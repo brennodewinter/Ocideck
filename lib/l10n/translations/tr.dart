@@ -2670,6 +2670,14 @@ const _dutchSourceAddTr = <String, String>{
   'Leeg bestand': 'Boş dosya',
   'Wissel naar presentatie': 'Sunuma geç',
   'Wissel naar document': 'Belgeye geç',
+  'Het codeblok op regel {n} mist een sluitregel. OciDeck leest de rest als code.':
+      '{n}. satırdaki kod bloğunun kapanış ayracı eksik. OciDeck geri kalanını kod olarak okur.',
+  'losse of onvolledige tabelregels': 'bağımsız veya eksik tablo satırları',
+  'HTML-commentaar': 'HTML yorumları',
+  'leestekens met een backslash':
+      'ters eğik çizgiyle kaçırılmış noktalama işaretleri',
+  'Het Mermaid-diagram kon niet worden weergegeven. Hieronder staat de broncode.':
+      'Mermaid diyagramı görüntülenemedi. Kaynak kodu aşağıda gösteriliyor.',
   'A4 · Sprekersnotities': 'A4 · Konuşmacı notları',
   'Titeldia': 'Başlık slaytı',
   'De afbeeldingen konden niet worden bewaard. Probeer opnieuw of laat de afbeeldingen weg.':
