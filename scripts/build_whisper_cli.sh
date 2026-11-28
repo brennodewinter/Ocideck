@@ -67,7 +67,13 @@ DEST_DIR="$OUT_DIR/$PLATFORM-$ARCH"
 BINARY_NAME="whisper-cli"
 [[ "$PLATFORM" == "windows" ]] && BINARY_NAME="whisper-cli.exe"
 
-if [[ -x "$DEST_DIR/$BINARY_NAME" ]]; then
+INPUTS_FILE="$DEST_DIR/inputs.sha256"
+if [[ "$PLATFORM" == "macos" ]]; then
+  # Een bestaande helper kan op de minimumversie van zijn bouwmachine staan.
+  INPUTS_HASH=$(shasum -a 256 "$MANIFEST" scripts/build_whisper_cli.sh | shasum -a 256 | awk '{print $1}')
+fi
+if [[ -x "$DEST_DIR/$BINARY_NAME" ]] &&
+  [[ "$PLATFORM" != "macos" || ( -f "$INPUTS_FILE" && "$(cat "$INPUTS_FILE")" == "$INPUTS_HASH" ) ]]; then
   echo "whisper-cli voor $PLATFORM-$ARCH is al gebouwd ($DEST_DIR/$BINARY_NAME)"
   exit 0
 fi
@@ -104,7 +110,15 @@ CMAKE_ARGS=(
 if [[ "$PLATFORM" == "macos" ]]; then
   CMAKE_ARGS+=(
     -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+    # Gelijk aan de minimumversie van Runner. Dit laat de compiler latere
+    # Metal-symbolen weak-linken waar upstream op beschikbaarheid controleert.
+    -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
     -DGGML_NATIVE=OFF
+    # De optionele BLAS-backend gebruikt de Accelerate-ABI van macOS 13.3.
+    # De CPU-backend kan de bestaande vDSP-routines blijven gebruiken.
+    -DGGML_BLAS=OFF
+    "-DCMAKE_C_FLAGS=${CFLAGS:+$CFLAGS }-Werror=unguarded-availability-new"
+    "-DCMAKE_CXX_FLAGS=${CXXFLAGS:+$CXXFLAGS }-Werror=unguarded-availability-new"
   )
 else
   CMAKE_ARGS+=(-DGGML_NATIVE=OFF)
@@ -123,4 +137,7 @@ if [[ ! -f "$BUILT" ]]; then
   exit 1
 fi
 install -m 0755 "$BUILT" "$DEST_DIR/$BINARY_NAME"
+if [[ "$PLATFORM" == "macos" ]]; then
+  printf '%s\n' "$INPUTS_HASH" > "$INPUTS_FILE"
+fi
 echo "whisper-cli $VERSION → $DEST_DIR/$BINARY_NAME"

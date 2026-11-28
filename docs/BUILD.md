@@ -414,8 +414,11 @@ macOS releases retain both Intel (`x86_64`) and Apple Silicon (`arm64`).
 The Flutter project configuration pins `enable-macos-arm64-only: false`, which
 takes precedence over host preferences and environment variables. The
 Release/Profile Xcode configuration selects both CPUs.
-The architecture gate rejects a thin main executable, startup framework or
-Whisper helper before signing; CI checks the packaged app again before upload.
+The release gate requires both architectures in the main executable, startup
+frameworks, and Whisper helper. It also checks that both Whisper slices target
+the app's minimum macOS version or earlier. CI checks the packaged app again
+before upload. When changing the Whisper build, run local transcription of a
+short WAV file from the packaged app on the minimum supported macOS version.
 Debug builds keep their normal host-only setting. The existing host-specific
 ffmpeg helper is outside this Universal startup/Whisper contract.
 
