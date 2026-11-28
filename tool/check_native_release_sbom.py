@@ -146,6 +146,18 @@ def linux_flatpak_copies(manifest):
         yield name
 
 
+def check_installed_package_files(bundle, installed_paths):
+    for row in installed_paths.read_text().splitlines():
+        path = Path(row)
+        require(path.is_absolute() and ".." not in path.parts,
+                f"Invalid installed package member: {row}")
+        if path.is_relative_to(bundle) or path.is_symlink() or not path.is_file():
+            continue
+        with path.open("rb") as stream:
+            require(not native_member(row, stream.read(4), "linux-x64"),
+                    f"unaccounted native release member outside the application bundle: {row}")
+
+
 def read_bundle(path, target, inventory, flatpak_manifest=None):
     if target == "macos":
         names = ("Contents/Frameworks/dartcv.framework/Versions/A/dartcv",
@@ -222,6 +234,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", type=Path, default=Path("sbom/native-release.json"))
     parser.add_argument("--flatpak-copies", type=Path)
+    parser.add_argument("--installed-files", type=Path)
     parser.add_argument("target", choices=("linux-x64", "windows-x64", "macos"))
     parser.add_argument("bundle", type=Path)
     args = parser.parse_args()
@@ -229,6 +242,10 @@ def main():
         inventory = json.loads(args.inventory.read_text())
         opencv, webrtc = read_bundle(args.bundle, args.target, inventory, args.flatpak_copies)
         verify_binaries(opencv, webrtc, args.target, inventory)
+        if args.installed_files is not None:
+            require(args.target == "linux-x64" and args.bundle.is_dir(),
+                    "Installed file list requires an installed Linux bundle")
+            check_installed_package_files(args.bundle.resolve(), args.installed_files)
     except (ValueError, KeyError, OSError, struct.error, zipfile.BadZipFile, tarfile.TarError) as error:
         print(f"Native release SBOM rejected {args.bundle}: {error}", file=sys.stderr)
         return 1

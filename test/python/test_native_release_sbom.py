@@ -6,7 +6,12 @@ import tempfile
 import unittest
 import zipfile
 
-from tool.check_native_release_sbom import read_bundle, verify_binaries, verify_opencv
+from tool.check_native_release_sbom import (
+    check_installed_package_files,
+    read_bundle,
+    verify_binaries,
+    verify_opencv,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,3 +91,19 @@ class NativeReleaseInventoryTest(unittest.TestCase):
                 bundle.writestr("OciDeck/dartcv.dll", WINDOWS_REPORT)
             with self.assertRaisesRegex(ValueError, "Expected one libwebrtc.dll"):
                 read_bundle(path, "windows-x64", self.inventory)
+
+    def test_installed_linux_packages_cannot_place_native_code_outside_bundle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            bundle = root / "ocideck"
+            bundle.mkdir()
+            already_checked = bundle / "app.so"
+            already_checked.write_bytes(b"\x7fELF")
+            launcher = root / "launch"
+            launcher.write_bytes(b"#!/bin/sh")
+            paths = root / "paths"
+            paths.write_text(f"{launcher}\n{already_checked}\n")
+            check_installed_package_files(bundle, paths)
+            launcher.write_bytes(b"\x7fELF")
+            with self.assertRaisesRegex(ValueError, "outside the application bundle"):
+                check_installed_package_files(bundle, paths)

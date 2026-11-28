@@ -49,8 +49,16 @@ test -x "$root/ocideck"
 if [[ -n "${NATIVE_SBOM_SOURCE:-}" && -f "$NATIVE_SBOM_SOURCE/sbom/native-release.json" ]]; then
   # Both the inventory and the embedded SBOM must match the frozen source.
   "$helpers/prepare_linux_probe.sh" native-sbom
+  installed=()
+  case "$profile" in
+    deb) dpkg-query -L ocideck > "$work/installed.txt" ;;
+    rpm) rpm -ql ocideck > "$work/installed.txt" ;;
+  esac
+  if [[ -f "$work/installed.txt" ]]; then
+    installed=(--installed-files "$work/installed.txt")
+  fi
   python3 "$helpers/../tool/check_native_release_sbom.py" \
-    --inventory "$NATIVE_SBOM_SOURCE/sbom/native-release.json" linux-x64 "$root"
+    --inventory "$NATIVE_SBOM_SOURCE/sbom/native-release.json" "${installed[@]}" linux-x64 "$root"
   cmp "$root/share/doc/ocideck/components.cdx.json" "$NATIVE_SBOM_SOURCE/sbom/ocideck.cdx.json"
 fi
 
