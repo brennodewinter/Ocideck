@@ -34,11 +34,15 @@ Ik geef toestemming voor publicatie.
 <!-- /field id=akkoord -->
 ''';
 
+const _snapshotHash =
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
 IntakePublicForm _publicForm({bool accepting = true}) => IntakePublicForm(
   formRef: 'ref-1',
   version: 2,
   accepting: accepting,
   operationalStatus: IntakeOperationalStatus.open,
+  snapshotSha256: _snapshotHash,
   snapshot: buildIntakeSnapshot(
     markdown: _form,
     title: 'Aanmelden',
@@ -67,7 +71,7 @@ class _FakeClient extends IntakeRespondentClient {
 Widget _app({
   required IntakeRespondentClient Function(String) clientFor,
   Future<void> Function(String)? onOpenPath,
-  void Function(String)? onOpenText,
+  void Function(String, FormIntakeSession)? onOpenText,
   Future<String?> Function(String, String)? pickDestination,
 }) => MaterialApp(
   locale: const Locale('nl'),
@@ -80,7 +84,7 @@ Widget _app({
     body: FormIntakeInvitationDialog(
       clientFor: clientFor,
       onOpenPath: onOpenPath ?? (_) async {},
-      onOpenText: onOpenText ?? (_) {},
+      onOpenText: onOpenText ?? (_, _) {},
       pickDestination: pickDestination,
     ),
   ),
@@ -135,11 +139,15 @@ void main() {
     final path = dir == null ? null : '${dir.path}/inzending.md';
     String? opened;
     String? openedText;
+    FormIntakeSession? openedSession;
     await tester.pumpWidget(
       _app(
         clientFor: (_) => _FakeClient(form: _publicForm()),
         onOpenPath: (p) async => opened = p,
-        onOpenText: (text) => openedText = text,
+        onOpenText: (text, session) {
+          openedText = text;
+          openedSession = session;
+        },
         pickDestination: (title, fileName) async => path,
       ),
     );
@@ -166,6 +174,9 @@ void main() {
 
     if (kIsWeb) {
       expect(opened, isNull);
+      expect(openedSession?.publishedMarkdown, _form);
+      expect(openedSession?.context.formRef, 'ref-1');
+      expect(openedSession?.context.formSha256, _snapshotHash);
       expect(templateTextIssues(_form, openedText!), isEmpty);
       final form = (FormFill.open(openedText!) as FormFillReady).fill;
       expect(form.answerOf('beeld').consent, isFalse);
@@ -176,10 +187,12 @@ void main() {
     // Het document is geschreven, de sidecar staat ernaast en de tab opent.
     expect(opened, path);
     expect(openedText, isNull);
+    expect(openedSession, isNull);
     expect(File(path!).readAsStringSync(), _form);
     final context = await tester.runAsync(() => readIntakeContext(path));
     expect(context, isNotNull);
     expect(context!.formRef, 'ref-1');
+    expect(context.formSha256, _snapshotHash);
     expect(context.baseUrl, 'https://s.example.org');
   });
 

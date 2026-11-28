@@ -13,6 +13,7 @@ import 'dart:io';
 
 import '../../models/ociserve_intake.dart';
 import '../../utils/atomic_file.dart';
+import 'form_image_service.dart';
 
 /// Waar een ingevuld formulier op de server om bekend is.
 class FormIntakeContext {
@@ -20,6 +21,7 @@ class FormIntakeContext {
     required this.baseUrl,
     required this.formRef,
     this.locator,
+    this.formSha256,
     this.revision,
     this.lastState,
   });
@@ -29,6 +31,7 @@ class FormIntakeContext {
 
   /// De publieke formuleerreferentie (`form_ref`) uit de link.
   final String formRef;
+  final String? formSha256;
 
   /// De locator van de eigen inzending, zodra die bestaat. Niet geheim —
   /// op zichzelf opent hij niets.
@@ -48,6 +51,7 @@ class FormIntakeContext {
   }) => FormIntakeContext(
     baseUrl: baseUrl,
     formRef: formRef,
+    formSha256: formSha256,
     locator: locator ?? this.locator,
     revision: revision ?? this.revision,
     lastState: lastState ?? this.lastState,
@@ -57,6 +61,7 @@ class FormIntakeContext {
     'v': 1,
     'base_url': baseUrl,
     'form_ref': formRef,
+    if (formSha256 != null) 'form_sha256': formSha256,
     if (locator != null) 'locator': locator,
     if (revision != null) 'revision': revision,
     if (lastState != null) 'last_state': lastState!.wireName,
@@ -79,11 +84,18 @@ class FormIntakeContext {
         'v',
         'base_url',
         'form_ref',
+        'form_sha256',
         'locator',
         'revision',
         'last_state',
       }.contains(key),
     )) {
+      return null;
+    }
+    final formSha256 = json['form_sha256'];
+    if (formSha256 != null &&
+        (formSha256 is! String ||
+            !RegExp(r'^[a-f0-9]{64}$').hasMatch(formSha256))) {
       return null;
     }
     final locator = json['locator'];
@@ -104,12 +116,69 @@ class FormIntakeContext {
     return FormIntakeContext(
       baseUrl: baseUrl.trim(),
       formRef: formRef.trim(),
+      formSha256: formSha256 as String?,
       locator: (locator as String?)?.trim(),
       revision: revision as int?,
       lastState: state,
     );
   }
 }
+
+/// Transient binding between one document tab and its original server snapshot.
+class FormIntakeSession {
+  FormIntakeSession({
+    required this.context,
+    required this.publishedMarkdown,
+    this.revisionGrant,
+  });
+
+  FormIntakeContext context;
+  final String publishedMarkdown;
+  IntakeGrant? revisionGrant;
+  final images = FormSessionImages();
+}
+
+/// Explicit web entry point. Ordinary deck imports and other hash routes are
+/// independent of this parameter.
+String? intakeInvitationFromWebUrl(Uri page) {
+  final String? link;
+  try {
+    link = Uri.splitQueryString(page.fragment)['intake'];
+  } on FormatException {
+    return null;
+  } on ArgumentError {
+    return null;
+  }
+  if (link == null) return null;
+  final uri = Uri.tryParse(link);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty ||
+      uri.hasQuery ||
+      uri.hasFragment) {
+    return null;
+  }
+  final path = uri.pathSegments;
+  if (path case [
+    'api',
+    'v1',
+    'intake',
+    'forms' || 'submissions',
+    final ref,
+  ] when _intakeWebReference.hasMatch(ref)) {
+    return link;
+  }
+  if (path case [
+    'intake',
+    final locator,
+  ] when _intakeWebReference.hasMatch(locator)) {
+    return link;
+  }
+  return null;
+}
+
+final _intakeWebReference = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
 
 /// Wat [parseIntakeLink] uit een geplakte link haalde.
 class FormIntakeLink {
@@ -146,6 +215,9 @@ FormIntakeLink? parseIntakeLink(String raw) {
     if (segments[i] == 'submissions') {
       return FormIntakeLink(baseUrl: baseUrl, locator: segments[i + 1]);
     }
+  }
+  if (segments case ['intake', final locator]) {
+    return FormIntakeLink(baseUrl: baseUrl, locator: locator);
   }
   final locator = uri.queryParameters['locator']?.trim();
   if (locator != null && locator.isNotEmpty) {
