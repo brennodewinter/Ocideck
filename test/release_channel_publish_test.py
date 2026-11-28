@@ -120,6 +120,12 @@ elif a[0]=='ls-remote':
     out='a'*40+'\t'+a[3]+'\n'+sha+'\t'+a[4]
 elif a[0]=='fetch':s['fetched']=True;out=''
 elif a[0]=='rev-parse':out=s['tag_sha']
+elif a[0]=='ls-tree':
+    assert a[1:]==['--name-only', '1'*40, '--', 'sbom/native-release.json']
+    out='sbom/native-release.json' if 'native_sbom' in s else ''
+elif a[0]=='show':
+    assert a[1:]==['1'*40+':sbom/native-release.json']
+    p.write_text(json.dumps(s));sys.stdout.write(s['native_sbom']);sys.exit(0)
 elif a[0]=='push':
     assert '--force' not in a
     assert s.get('fetched')
@@ -225,6 +231,26 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(9, len(self.state['assets']))
         self.assertFalse(any('workflow_id=linux-gate.yml' in url for url in self.state['calls']))
         self.assertTrue(any('/actions/workflows/windows-test-check.yml/runs?' in url for url in self.state['calls']))
+
+    def test_new_source_requires_the_exact_frozen_native_sbom_proof(self):
+        self.configure_windows()
+        self.state['native_sbom'] = '{"pinned":"yes"}\n'
+        manifest = self.proof / 'channel-manifest-windows.json'
+        original = json.loads(manifest.read_text())
+        for proof in (None, '0' * 64):
+            with self.subTest(proof=proof):
+                content = dict(original)
+                if proof is not None:
+                    content['native_sbom_sha256'] = proof
+                manifest.write_text(json.dumps(content))
+                result = self.run_publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('candidate native SBOM proof missing or differs', result.stderr)
+                self.assertFalse(self.state['assets'])
+        original['native_sbom_sha256'] = hashlib.sha256(self.state['native_sbom'].encode()).hexdigest()
+        manifest.write_text(json.dumps(original))
+        result = self.run_publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def configure_continuation(self):
         self.configure_windows()

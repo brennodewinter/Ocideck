@@ -251,7 +251,14 @@ jobs:
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: channel-build, path: dist }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.source_sha }}
+          path: source-sbom
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}/source-sbom
         run: bash controller/scripts/probe_linux_package.sh deb "./dist/ocideck-linux-amd64-${RELEASE_TAG#v}.deb" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -286,7 +293,14 @@ jobs:
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: channel-build, path: dist }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.source_sha }}
+          path: source-sbom
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}/source-sbom
         run: bash controller/scripts/probe_linux_package.sh debian12 "./dist/ocideck-linux-debian12-x86_64-${RELEASE_TAG#v}.tar.gz" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -323,7 +337,14 @@ jobs:
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: channel-build, path: dist }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.source_sha }}
+          path: source-sbom
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}/source-sbom
         run: bash controller/scripts/probe_linux_package.sh rpm "./dist/ocideck-linux-x86_64-${RELEASE_TAG#v}.rpm" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -358,7 +379,14 @@ jobs:
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: channel-build, path: dist }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.source_sha }}
+          path: source-sbom
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}/source-sbom
         run: bash controller/scripts/probe_linux_package.sh appimage "./dist/ocideck-linux-x86_64-${RELEASE_TAG#v}.AppImage" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -393,6 +421,11 @@ jobs:
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: channel-build, path: dist }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.source_sha }}
+          path: source-sbom
       - name: Installeren en inhoud controleren
         run: |
           set -eu
@@ -408,6 +441,10 @@ jobs:
           (cd "$app/files" && sha256sum -c share/doc/ocideck-flatpak/FILES.sha256)
           python3 controller/scripts/linux_source_bundle.py verify "$app/files/lib/ocideck" --copied-files "$app/files/share/doc/ocideck-flatpak/FILES.sha256"
           cmp "$app/files/share/doc/ocideck-flatpak/components.cdx.json" "dist/ocideck-linux-x86_64-${RELEASE_TAG#v}.flatpak.cdx.json"
+          if [ -f source-sbom/sbom/native-release.json ]; then
+            cmp "$app/files/lib/ocideck/share/doc/ocideck/components.cdx.json" source-sbom/sbom/ocideck.cdx.json
+            python3 controller/tool/check_native_release_sbom.py --inventory source-sbom/sbom/native-release.json --flatpak-copies "$app/files/share/doc/ocideck-flatpak/FILES.sha256" linux-x64 "$app/files/lib/ocideck"
+          fi
 
 
   consumer-tar:
@@ -435,7 +472,14 @@ jobs:
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: channel-build, path: dist }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.source_sha }}
+          path: source-sbom
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}/source-sbom
         run: bash controller/scripts/probe_linux_package.sh tar "./dist/ocideck-linux-x64-${RELEASE_TAG#v}.tar.gz" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -467,11 +511,29 @@ jobs:
         run: node tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a
         with: { name: channel-build, path: dist }
-      - name: Exacte kanaalbytes vastleggen
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: ${{ inputs.channel != 'web' }}
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.source_sha }}
+          path: source-sbom
+      - name: Exacte kanaalbytes en native release-SBOM vastleggen
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           CHANNEL: ${{ inputs.channel }}
-        run: python3 tool/release_channel.py create --tag "$RELEASE_TAG" --sha "$SOURCE_SHA" --controller-sha "$GITHUB_SHA" --channel "$CHANNEL" --run-id "$GITHUB_RUN_ID" --dist dist --output "dist/channel-manifest-$CHANNEL.json"
+        shell: bash
+        run: |
+          set -euo pipefail
+          native=()
+          if [[ -f source-sbom/sbom/native-release.json ]]; then
+            inventory=source-sbom/sbom/native-release.json
+            case "$CHANNEL" in
+              windows) python3 tool/check_native_release_sbom.py --inventory "$inventory" windows-x64 "dist/ocideck-windows-x64-${RELEASE_TAG#v}.zip" ;;
+              macos) python3 tool/check_native_release_sbom.py --inventory "$inventory" macos "dist/ocideck-macos-${RELEASE_TAG#v}.zip" ;;
+            esac
+            native=(--native-sbom "$inventory")
+          fi
+          python3 tool/release_channel.py create --tag "$RELEASE_TAG" --sha "$SOURCE_SHA" --controller-sha "$GITHUB_SHA" --channel "$CHANNEL" --run-id "$GITHUB_RUN_ID" --dist dist --output "dist/channel-manifest-$CHANNEL.json" "${native[@]}"
       - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
           name: channel-candidate-${{ inputs.channel }}

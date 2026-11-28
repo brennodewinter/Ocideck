@@ -330,6 +330,8 @@ jobs:
               throw "Payload ontbreekt na installatie: $doel\$f"
             }
           }
+          python tool/check_native_release_sbom.py windows-x64 "$doel"
+          if ($LASTEXITCODE -ne 0) { throw 'Native release SBOM does not match the installed package.' }
           $oc = Get-Item 'HKCU:\Software\Classes\.ocideck' -ErrorAction SilentlyContinue
           if (-not $oc -or $oc.GetValue('') -ne 'OciDeck.Package') {
             throw '.ocideck wijst na installatie niet naar OciDeck.Package.'
