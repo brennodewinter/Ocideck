@@ -134,6 +134,18 @@ def require_owned_member(name, magic, target, owned_paths):
         require(name in owned_paths, f"unaccounted native release member: {name}")
 
 
+def archive_member_name(path, magic, target, owned_paths, roots, seen):
+    root, separator, name = path.partition("/")
+    if native_member(name, magic, target):
+        require(separator and root not in (".", "..", ""), f"Invalid native archive path: {path}")
+        require(name not in seen, f"Duplicate native release member: {name}")
+        seen.add(name)
+        roots.add(root)
+        require(len(roots) == 1, f"Multiple native bundle roots in release archive: {sorted(roots)}")
+        require_owned_member(name, magic, target, owned_paths)
+    return name
+
+
 def linux_flatpak_copies(manifest):
     # The consumer verifies FILES.sha256 and the associated per-package
     # CycloneDX inventory before supplying this filesystem to the native gate.
@@ -191,16 +203,17 @@ def read_bundle(path, target, inventory, flatpak_manifest=None):
         binaries = {name: (path / name).read_bytes() for name in wanted}
         return verified_runtime_files(path, binaries, names, hashes)
 
+    roots = set()
+    seen = set()
     if target == "linux-x64":
         binaries = {}
         with tarfile.open(path, mode="r|gz") as archive:
             for member in archive:
                 if not member.isfile():
                     continue
-                name = member.name.partition("/")[2]
                 with archive.extractfile(member) as binary:
                     magic = binary.read(4)
-                    require_owned_member(name, magic, target, owned_paths)
+                    name = archive_member_name(member.name, magic, target, owned_paths, roots, seen)
                     if name in wanted:
                         require(name not in binaries, f"Expected one regular {name} in {path}")
                         binaries[name] = magic + binary.read()
@@ -211,10 +224,9 @@ def read_bundle(path, target, inventory, flatpak_manifest=None):
         for member in archive.infolist():
             if member.is_dir() or ((member.external_attr >> 16) & 0o170000) == 0o120000:
                 continue
-            name = member.filename.partition("/")[2]
             with archive.open(member) as binary:
                 magic = binary.read(4)
-                require_owned_member(name, magic, target, owned_paths)
+                name = archive_member_name(member.filename, magic, target, owned_paths, roots, seen)
                 if name in wanted:
                     require(name not in binaries, f"Expected one {name} in {path}")
                     binaries[name] = magic + binary.read()
