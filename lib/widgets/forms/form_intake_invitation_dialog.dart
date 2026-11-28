@@ -262,7 +262,9 @@ class _FormIntakeInvitationDialogState
     await rememberIntakeContext(spec: spec, context: intake);
     if (!mounted) return;
     Navigator.of(context).pop();
-    widget.onOpenText(markdown);
+    widget.onOpenText(
+      _submission == null ? intakeAnswerCopy(markdown) : markdown,
+    );
   }
 
   @override

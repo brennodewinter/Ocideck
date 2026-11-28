@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
@@ -9,6 +10,7 @@ import 'package:ocideck/services/form/form_intake_snapshot.dart';
 import 'package:ocideck/services/ociserve/ociserve_http.dart';
 import 'package:ocideck/services/ociserve/ociserve_intake_respondent.dart';
 import 'package:ocideck/widgets/forms/form_intake_invitation_dialog.dart';
+import 'package:ocideck_form_core/ocideck_form_core.dart';
 
 import 'support/pump_until.dart';
 import 'support/temp_dir.dart';
@@ -20,6 +22,16 @@ const _form = '''<!-- form id=kook version=1 overview="naam" -->
 **Naam**
 <!-- answer -->
 <!-- /field id=naam -->
+
+<!-- field id=beeld type=consent -->
+Ik geef toestemming voor het gebruik van de foto.
+<!-- answer -->
+<!-- /field id=beeld -->
+
+<!-- field id=akkoord type=consent required -->
+Ik geef toestemming voor publicatie.
+<!-- answer -->
+<!-- /field id=akkoord -->
 ''';
 
 IntakePublicForm _publicForm({bool accepting = true}) => IntakePublicForm(
@@ -75,14 +87,6 @@ Widget _app({
 );
 
 void main() {
-  late Directory dir;
-
-  setUp(() async {
-    dir = await Directory.systemTemp.createTemp('intake_inv');
-  });
-
-  tearDown(() => deleteTempDir(dir));
-
   testWidgets('een link die geen uitnodiging is krijgt een uitleg', (
     tester,
   ) async {
@@ -119,15 +123,23 @@ void main() {
     expect(find.textContaining('https://'), findsWidgets);
   });
 
-  testWidgets('een uitnodiging toont het formulier en vraagt om een plek', (
+  testWidgets('een uitnodiging opent het nieuwe formulier op dit platform', (
     tester,
   ) async {
-    final path = '${dir.path}/inzending.md';
+    final dir = kIsWeb
+        ? null
+        : await tester.runAsync(
+            () => Directory.systemTemp.createTemp('intake_inv'),
+          );
+    if (dir != null) addTearDown(() => deleteTempDir(dir));
+    final path = dir == null ? null : '${dir.path}/inzending.md';
     String? opened;
+    String? openedText;
     await tester.pumpWidget(
       _app(
         clientFor: (_) => _FakeClient(form: _publicForm()),
         onOpenPath: (p) async => opened = p,
+        onOpenText: (text) => openedText = text,
         pickDestination: (title, fileName) async => path,
       ),
     );
@@ -148,13 +160,23 @@ void main() {
     await tester.tap(find.text('Formulier invullen'));
     await pumpUntil(
       tester,
-      () => opened != null,
-      reason: 'het bestand werd niet geopend',
+      () => opened != null || openedText != null,
+      reason: 'het formulier werd niet geopend',
     );
+
+    if (kIsWeb) {
+      expect(opened, isNull);
+      expect(templateTextIssues(_form, openedText!), isEmpty);
+      final form = (FormFill.open(openedText!) as FormFillReady).fill;
+      expect(form.answerOf('beeld').consent, isFalse);
+      expect(form.answerOf('akkoord').consent, isFalse);
+      return;
+    }
 
     // Het document is geschreven, de sidecar staat ernaast en de tab opent.
     expect(opened, path);
-    expect(File(path).readAsStringSync(), contains('field id=naam'));
+    expect(openedText, isNull);
+    expect(File(path!).readAsStringSync(), _form);
     final context = await tester.runAsync(() => readIntakeContext(path));
     expect(context, isNotNull);
     expect(context!.formRef, 'ref-1');
