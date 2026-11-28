@@ -54,6 +54,23 @@ function sanitizeMermaid(){
   });
 }
 if(window.marked&&marked.setOptions){marked.setOptions({gfm:true,breaks:false});}
+function embeddedImage(index){
+  var uri=OCIDECK_IMG[index];
+  return typeof uri==='string'&&uri.indexOf('data:image/')===0?uri:null;
+}
+function appendMarkdown(target,html,source){
+  if(!window.DOMPurify){target.textContent=source;return;}
+  // Vervang afbeeldingsverwijzingen in het gesaniteerde fragment voordat de
+  // browser ze als bronnen van het geopende document kan behandelen.
+  var fragment=DOMPurify.sanitize(html,{RETURN_DOM_FRAGMENT:true});
+  fragment.querySelectorAll('img[src^="#ocideck-img-"]').forEach(function(el){
+    var match=el.getAttribute('src').match(/^#ocideck-img-(\d+)$/);
+    var uri=match&&embeddedImage(match[1]);
+    if(uri){el.setAttribute('src',uri);}
+    else{el.removeAttribute('src');}
+  });
+  target.appendChild(fragment);
+}
 // section.slide (dia-modus) én section.document (doorlopende documentmodus):
 // beide dragen hun body als inerte markdown-payload en worden hier client-side
 // door marked+DOMPurify gerenderd — de enige renderroute.
@@ -81,10 +98,7 @@ document.querySelectorAll('section.slide,section.document').forEach(function(sec
   }else{
     html=window.marked?marked.parse(src):src;
   }
-  // Sanitise rendered Markdown before it touches the DOM: a deck must not be
-  // able to run script/onerror/javascript: payloads when the export is opened.
-  // If the sanitiser somehow isn't present, fail closed to plain text.
-  if(window.DOMPurify){div.innerHTML=DOMPurify.sanitize(html);}else{div.textContent=src;}
+  appendMarkdown(div,html,src);
   // De index komt uit Dart, dezelfde bron als TOC, lezer en PDF. Expliciete
   // HTML-id's blijven staan; extra doelen worden als veilige DOM-nodes gezet.
   if(sec.classList.contains('document')){
@@ -170,25 +184,10 @@ document.querySelectorAll('.document .ocideck-timeline-marker').forEach(function
   });
   marker.replaceWith(list);table.remove();
 });
-// De ingesloten afbeeldingen terugzetten. Ze staan één keer in OCIDECK_IMG en
-// de dia's dragen alleen een verwijzing, zodat dezelfde achtergrond op veertig
-// dia's het bestand niet veertig keer zo groot maakt. Alleen een echte
-// data:image/-waarde uit onze eigen lijst wordt gezet — de index komt uit het
-// document en moet dus als onbetrouwbaar worden behandeld.
-document.querySelectorAll('img[src^="#ocideck-img-"]').forEach(function(el){
-  var n=parseInt(el.getAttribute('src').replace('#ocideck-img-',''),10);
-  var uri=OCIDECK_IMG[n];
-  if(typeof uri==='string'&&uri.indexOf('data:image/')===0){el.setAttribute('src',uri);}
-  else{el.removeAttribute('src');}
-});
+// Achtergronden delen dezelfde lijst als de overige ingesloten afbeeldingen.
 document.querySelectorAll('section.slide').forEach(function(sec){
-  var bg=sec.style.backgroundImage||'';
-  var bgMatch=bg.match(/#ocideck-img-(\d+)/);
-  if(bgMatch){
-    var bgUri=OCIDECK_IMG[parseInt(bgMatch[1],10)];
-    if(typeof bgUri==='string'&&bgUri.indexOf('data:image/')===0){sec.style.backgroundImage='url("'+bgUri+'")';}
-    else{sec.style.backgroundImage='none';}
-  }
+  var bgUri=embeddedImage(sec.dataset.marpBgIndex);
+  if(bgUri){sec.style.backgroundImage='url("'+bgUri+'")';}
   var img=sec.querySelector('img');
   if(!img)return;
   if(sec.dataset.marpBgFit==='contain')img.style.objectFit='contain';
@@ -206,8 +205,7 @@ function renderMarpChrome(sec,position){
   var html=window.marked
     ?(markdown.indexOf('\n')>=0?marked.parse(markdown):marked.parseInline(markdown))
     :markdown;
-  if(window.DOMPurify){node.innerHTML=DOMPurify.sanitize(html);}
-  else{node.textContent=markdown;}
+  appendMarkdown(node,html,markdown);
   if(source.parentElement===sec||sec.contains(source))source.replaceWith(node);
   else sec.appendChild(node);
   // Een kop hoger dan de standaard padding duwt de inhoud omlaag — zelfde

@@ -158,9 +158,8 @@ class MarpHtmlService {
   /// Builds the HTML. When [theme] is given, the slides take that profile's
   /// colours and font so the export matches the in-app / PDF look.
   ///
-  /// [embedImage] maakt van een afbeeldingsverwijzing een `data:`-URI. Zonder
-  /// deze functie blijven de paden staan zoals ze in de markdown stonden, en
-  /// dan is de uitvoer géén self-contained document — zie [_embedImages].
+  /// [embedImage] maakt van een afbeeldingsverwijzing een `data:`-URI. Geef
+  /// een resolver mee om bestandsafbeeldingen in de export zichtbaar te maken.
   Future<String> build(
     String deckMarkdown, {
     ThemeProfile? theme,
@@ -338,33 +337,14 @@ class MarpHtmlService {
   /// De Content-Security-Policy voor één export, als `<meta>`-element met de
   /// per-export [nonce] erin gebakken.
   ///
-  /// Neutralise injected inline scripts (defence-in-depth behind DOMPurify)
-  /// without over-restricting style, which would break locally opened
-  /// exports. No default-src: the inline <style> block must keep working
-  /// (adding one would force 'unsafe-inline' for style). Instead every
-  /// network-capable resource type is pinned to local sources so nothing a
-  /// crafted deck smuggles past DOMPurify can beacon home when the file is
-  /// opened: connect-src 'none' (fetch/XHR/beacon), img-src/media-src
-  /// self/data/blob/file (a surviving <img>/<video src="https://…">),
-  /// font-src self/data (a hostile @font-face url()), and form-action
-  /// 'none' (a planted <form action="https://…"> on submit). MathJax is
-  /// tex-svg (no web fonts) and the bundled theme/highlight CSS carry no
-  /// url()/@font-face, so these limits never bite a legitimate export.
-  ///
-  /// style-src 'unsafe-inline' sluit het laatste gat: zónder die richtlijn
-  /// valt stijl helemaal buiten de CSP, en kon een `@import url(https://…)`
-  /// in een `<style>`-blok alsnog naar buiten bellen — precies wat de rest
-  /// van deze regel belooft te verhinderen. 'unsafe-inline' klinkt ruimer
-  /// dan het is: het staat inline stijl toe (die er al was, want er stond
-  /// niets) maar géén enkele externe herkomst, dus het import-verzoek
-  /// wordt geweigerd. Een nonce zou strenger zijn, maar breekt de stijl
-  /// die MathJax en mermaid tijdens het renderen zelf injecteren.
+  /// Een zelfstandige export laadt alle bronnen uit het document zelf.
+  /// Alleen ingesloten data-URI's mogen als afbeelding, media of lettertype
+  /// laden. Inline stijl blijft nodig voor de export, MathJax en Mermaid.
   static String _cspMeta(String nonce) =>
       '<meta http-equiv="Content-Security-Policy" '
-      'content="script-src \'nonce-$nonce\'; object-src \'none\'; '
+      'content="default-src \'none\'; script-src \'nonce-$nonce\'; object-src \'none\'; '
       'base-uri \'none\'; frame-src \'none\'; form-action \'none\'; '
-      'img-src \'self\' data: blob: file:; '
-      'media-src \'self\' data: blob: file:; font-src \'self\' data:; '
+      'img-src data:; media-src data:; font-src data:; '
       'style-src \'unsafe-inline\'; '
       'connect-src \'none\'">';
 
@@ -688,10 +668,8 @@ class MarpHtmlService {
   ///
   /// De andere helft van dezelfde belofte als [_embedImages], en de enige die
   /// niet in te lossen is. Een videobestand insluiten maakt een document van
-  /// honderden megabytes; een YouTube- of Vimeo-speler kan per definitie niet
-  /// werken in een export die niets van internet mag halen — de eigen CSP van
-  /// het bestand zet `frame-src 'none'` en laat `media-src` alleen lokale
-  /// bronnen toe.
+  /// honderden megabytes. Een YouTube- of Vimeo-speler vereist een verbinding
+  /// met de aanbieder, terwijl de export alleen ingesloten media afspeelt.
   ///
   /// Wat er stond was dus een speler die zwart bleef en niets deed, zonder dat
   /// de ontvanger kon weten dat er iets ontbrak. Nu staat het er. Bij een

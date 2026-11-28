@@ -33,39 +33,35 @@ Normal text.
     expect(cspMatch, isNotNull, reason: 'the export must carry a CSP');
     final csp = cspMatch!.group(1)!;
 
-    expect(csp, contains("script-src 'nonce-"));
-    expect(csp, contains("object-src 'none'"));
-    expect(csp, contains("frame-src 'none'"));
-    expect(csp, contains("base-uri 'none'"));
-    // A surviving <img src="https://…"> or CSS url() must not beacon out.
-    expect(csp, contains("connect-src 'none'"));
-    expect(csp, contains('img-src'));
-    expect(csp, isNot(contains("img-src 'self' data: blob: file: https:")));
-    // Every other network-capable resource type is pinned to local sources too,
-    // so remote media, a hostile @font-face, or a planted form can't beacon out
-    // when the exported file is opened.
-    expect(csp, contains("media-src 'self' data: blob: file:"));
-    expect(csp, contains("font-src 'self' data:"));
-    expect(csp, contains("form-action 'none'"));
-    // Stijl valt óók onder de CSP. Zonder style-src is er geen enkele grens aan
-    // stylesheets, en belt een `@import url(https://…)` in een <style>-blok
-    // gewoon naar buiten. 'unsafe-inline' laat inline stijl staan — die was er
-    // al — maar noemt geen enkele externe herkomst, dus het import-verzoek valt.
-    expect(csp, contains("style-src 'unsafe-inline'"));
-    // None of these may quietly widen to a remote origin.
-    expect(csp, isNot(contains('https:')));
-    expect(csp, isNot(contains("'unsafe-eval'")));
-    expect(csp, isNot(contains("script-src 'self'")));
-    // Alleen stijl mag inline; script blijft strikt op de nonce.
+    final tokens = csp
+        .split(';')
+        .map((part) => part.trim().split(RegExp(r'\s+')));
+    final directives = {
+      for (final token in tokens) token.first: token.skip(1).toList(),
+    };
     expect(
-      RegExp(r"script-src [^;]*").firstMatch(csp)!.group(0),
-      isNot(contains("'unsafe-inline'")),
+      directives,
+      hasLength(tokens.length),
+      reason: 'unique CSP directives',
     );
-
-    // The executable scripts carry that exact nonce.
     final nonce = RegExp(
       r"script-src 'nonce-([^']+)'",
     ).firstMatch(csp)!.group(1)!;
+    expect(directives, {
+      'default-src': ["'none'"],
+      'connect-src': ["'none'"],
+      'object-src': ["'none'"],
+      'frame-src': ["'none'"],
+      'base-uri': ["'none'"],
+      'form-action': ["'none'"],
+      'img-src': ['data:'],
+      'media-src': ['data:'],
+      'font-src': ['data:'],
+      'style-src': ["'unsafe-inline'"],
+      'script-src': ["'nonce-$nonce'"],
+    });
+
+    // The executable scripts carry that exact nonce.
     expect(html, contains('<script nonce="$nonce">'));
   });
 
