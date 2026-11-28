@@ -103,6 +103,19 @@ jobs:
         # silently pull a different (unvetted) dependency set than CI vetted.
         run: flutter pub get --enforce-lockfile
 
+      - name: Node voor de gepinde HTML-exportproef
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Open de zelfstandige HTML-export offline in Chromium
+        shell: bash
+        run: |
+          npm ci --prefix tool/web-wasm-check
+          (cd tool/web-wasm-check && npx playwright install chromium)
+          flutter test --no-pub tool/web-wasm-check/offline_export_fixture_test.dart
+          node tool/web-wasm-check/export_offline.cjs
+
       - name: Build Windows
         # `make` is not reliably present on the Windows runner, so call Flutter
         # directly.
