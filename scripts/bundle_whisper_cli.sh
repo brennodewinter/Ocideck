@@ -43,8 +43,16 @@ case "$PLATFORM" in
     ;;
   windows)
     SRC="native/whisper_cli/bin/windows-$(arch_dir)/whisper-cli.exe"
-    DEST="build/windows/x64/runner/Release"
+    DEST="${2:-build/windows/x64/runner/Release}"
     [[ -d "$DEST" ]] || { echo "geen Windows-bundel onder $DEST" >&2; exit 1; }
+    # A developer machine can start the helper using its own MSVC runtime.
+    # Require the app-local copies for both the ZIP and the installer.
+    for runtime in msvcp140.dll vcruntime140.dll vcruntime140_1.dll vcomp140.dll; do
+      if [[ ! -f "$DEST/$runtime" || ! -s "$DEST/$runtime" ]]; then
+        echo "Windows-runtime ontbreekt in $DEST: $runtime. Bouw de app opnieuw met de MSVC-redistributables." >&2
+        exit 1
+      fi
+    done
     install -m 0755 "$SRC" "$DEST/whisper-cli.exe"
     echo "whisper-cli.exe → $DEST/"
     ;;

@@ -75,7 +75,7 @@ fi
 # dat nog niet gebeurd is (idempotent) en legt whisper-cli.exe naast
 # ocideck.exe — dezelfde stap die `make build-windows` al zette, hier als
 # vangnet voor een bundel die buiten die route om is gebouwd.
-scripts/bundle_whisper_cli.sh windows
+scripts/bundle_whisper_cli.sh windows "$BUNDLE_DIR"
 
 # One version, read from the one place that holds it. `version: 0.4.6+20` -> 0.4.6
 VERSION="${VERSION:-$(sed -n 's/^version:[[:space:]]*\([0-9][^+[:space:]]*\).*/\1/p' pubspec.yaml)}"
@@ -181,14 +181,12 @@ sign() {
 
 if [ -n "$SIGN_SHA1" ]; then
   echo "Signing the application (certificate $SIGN_SHA1, timestamp $TIMESTAMP_URL)."
-  # The .exe is what SmartScreen and the UAC prompt read, but the redistributed
-  # DLLs beside it carry no upstream signature either, so they are signed too —
-  # including data/app.so (the AOT-compiled Dart code: a PE binary despite the
-  # extension) and any DLL a plugin drops with capitals in its name.
+  # Sign the .exe, plugin DLLs and data/app.so (a PE binary despite its name).
+  # Ship the Microsoft OpenMP redistributable with its original signature.
   TE_TEKENEN=("$BUNDLE_DIR/ocideck.exe")
   while IFS= read -r extra; do
     TE_TEKENEN+=("$extra")
-  done < <(find "$BUNDLE_DIR" -maxdepth 2 \( -iname '*.dll' -o -name 'app.so' \) -print | sort)
+  done < <(find "$BUNDLE_DIR" -maxdepth 2 \( -iname '*.dll' -o -name 'app.so' \) ! -iname 'vcomp140.dll' -print | sort)
   sign "${TE_TEKENEN[@]}"
 fi
 
