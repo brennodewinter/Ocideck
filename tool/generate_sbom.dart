@@ -1,8 +1,7 @@
 // Generates OciDeck's Software Bill of Materials in two commonly used,
 // machine-readable formats — CycloneDX 1.6 JSON and SPDX 2.3 JSON — covering
-// every shipped component (Dart/Flutter packages direct + transitive, vendored
-// JS/CSS export bundles, vendored plugin forks, bundled fonts, and the pinned
-// build SDKs). This is the artefact as described in the EU Cyber Resilience
+// resolved packages, vendored bundles, fonts, pinned SDKs and verified
+// native runtime metadata. This is the artefact as described in the EU Cyber Resilience
 // Act (Regulation (EU) 2024/2847), Annex I, Part II §1.
 //
 //   dart run tool/generate_sbom.dart            (or: make sbom)
@@ -15,8 +14,8 @@
 //       was not regenerated. Wired into CI so the SBOM can never go stale.
 //
 // The inventory is derived entirely from files already under version control
-// (pubspec.lock, MANIFEST.json, pubspec.yaml, .tool-versions); see
-// tool/lib/sbom_build.dart. Run `flutter pub get` first so the resolved package
+// (pubspec.lock, vendored manifests, sbom/native-release.json, pubspec.yaml,
+// .tool-versions); see tool/sbom_build.dart. Run `flutter pub get` first so the resolved package
 // graph and licences are available.
 //
 // Exit codes:  0 = written / up to date   1 = drift (in --check)   2 = setup error

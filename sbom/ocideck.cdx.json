@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:7ccd50aa-03a3-5f7e-83ec-a14927635920",
+  "serialNumber": "urn:uuid:a5854541-18e7-520f-8daf-d7e359d6fe98",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-26T13:14:05.611105Z",
+    "timestamp": "2026-11-28T19:38:09.547636Z",
     "tools": {
       "components": [
         {
@@ -9473,6 +9473,46 @@
       ]
     },
     {
+      "bom-ref": "runtime:opencv/carotene@0.0.1",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "Carotene",
+      "version": "0.0.1",
+      "purl": "pkg:generic/carotene@0.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/hal/carotene"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
       "bom-ref": "runtime:ffmpeg-macos@9.0.2",
       "type": "application",
       "supplier": {
@@ -9519,6 +9559,186 @@
       ]
     },
     {
+      "bom-ref": "runtime:opencv/flatbuffers@25.9.23",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "FlatBuffers",
+      "version": "25.9.23",
+      "purl": "pkg:github/google/flatbuffers@v25.9.23",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/flatbuffers"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/libjasper@1.900.1",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "JasPer",
+      "version": "1.900.1",
+      "purl": "pkg:generic/jasper@1.900.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "JasPer-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libjasper"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/kleidicv@0.7.0",
+      "type": "library",
+      "supplier": {
+        "name": "gitlab.arm.com",
+        "url": [
+          "https://gitlab.arm.com"
+        ]
+      },
+      "name": "KleidiCV",
+      "version": "0.7.0",
+      "purl": "pkg:generic/kleidicv@0.7.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/hal/kleidicv/kleidicv.cmake"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/libtiff@4.7.1",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "LibTIFF",
+      "version": "4.7.1",
+      "purl": "pkg:generic/libtiff@4.7.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "libtiff"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libtiff"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
       "bom-ref": "runtime:webview2-loader@1.0.1661.34",
       "type": "library",
       "supplier": {
@@ -9561,6 +9781,110 @@
       ]
     },
     {
+      "bom-ref": "runtime:opencv@4.13.0",
+      "type": "library",
+      "supplier": {
+        "name": "OpenCV",
+        "url": [
+          "https://github.com/opencv/opencv"
+        ]
+      },
+      "name": "OpenCV",
+      "version": "4.13.0",
+      "purl": "pkg:github/opencv/opencv@4.13.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/opencv/opencv/archive/refs/tags/4.13.0.tar.gz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:resolved-revision",
+          "value": "fe38fc608f6acb8b68953438a62305d8318f4fcd"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Statically included in the desktop dartcv4 native library. The release gate checks its build report for each shipped target."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/libopenjp2@2.5.3",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "OpenJPEG",
+      "version": "2.5.3",
+      "purl": "pkg:github/uclouvain/openjpeg@v2.5.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/openjpeg"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
       "bom-ref": "runtime:pdfium@chromium-7811",
       "type": "library",
       "supplier": {
@@ -9595,6 +9919,58 @@
         {
           "name": "ocideck:note",
           "value": "Platform-specific runtime bundled by pdfium_dart/pdfium_flutter. The web WASM in pdfrx 2.6.1 has SHA-256 5b2cbb18e9dc361dae375e971c7e75f7306d39b7749ad4fced475579e6a549df; the Darwin XCFramework archive is pinned upstream as 948d9257f53f01cbed74b81bb8adc8758e52ac9390751772de7889026d32d5a1. Other native targets are release-pinned by the upstream build hook."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/libprotobuf@3.19.1",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "Protocol Buffers",
+      "version": "3.19.1",
+      "purl": "pkg:github/protocolbuffers/protobuf@v3.19.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/protobuf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
         }
       ]
     },
@@ -9645,6 +10021,362 @@
       ]
     },
     {
+      "bom-ref": "runtime:opencv/libjpeg-turbo@3.1.2",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "libjpeg-turbo",
+      "version": "3.1.2",
+      "purl": "pkg:github/libjpeg-turbo/libjpeg-turbo@3.1.2",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause AND IJG AND Zlib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libjpeg-turbo"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/libpng@1.6.53",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "libpng",
+      "version": "1.6.53",
+      "purl": "pkg:github/pnggroup/libpng@v1.6.53",
+      "licenses": [
+        {
+          "license": {
+            "id": "libpng-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libpng"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/libwebp@1.6.0",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "libwebp",
+      "version": "1.6.0",
+      "purl": "pkg:github/webmproject/libwebp@v1.6.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libwebp/src/dec/vp8i_dec.h"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:libwebrtc/linux-x64@libwebrtc.m150.7871.03",
+      "type": "library",
+      "supplier": {
+        "name": "WebRTC SDK",
+        "url": [
+          "https://github.com/webrtc-sdk"
+        ]
+      },
+      "name": "libwebrtc",
+      "version": "libwebrtc.m150.7871.03",
+      "purl": "pkg:github/webrtc-sdk/libwebrtc-wrapper@libwebrtc.m150.7871.03?arch=x86_64&os=linux",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause AND MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0acd09c7ae1bc9e61733337d6a4467010725b78734534124a4370f623c8a16db"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/webrtc-sdk/libwebrtc/releases/download/libwebrtc.m150.7871.03/libwebrtc-linux-x64-release.zip"
+        },
+        {
+          "type": "vcs",
+          "url": "https://webrtc.googlesource.com/src"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Upstream archive SHA-256. The release gate checks the packaged binary against the pinned upstream build. The upstream archive does not provide a dependency SBOM for its internal libraries."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:libwebrtc/macos@150.7871.01",
+      "type": "library",
+      "supplier": {
+        "name": "WebRTC SDK",
+        "url": [
+          "https://github.com/webrtc-sdk"
+        ]
+      },
+      "name": "libwebrtc",
+      "version": "150.7871.01",
+      "purl": "pkg:cocoapods/WebRTC-SDK@150.7871.01",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "03815cdf2f6a0ed328c94d74cce8fd1b8d2b6e95e2b37eab66795012fcecfdfa"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/webrtc-sdk/Specs/releases/download/150.7871.01/WebRTC.xcframework.zip"
+        },
+        {
+          "type": "vcs",
+          "url": "https://webrtc.googlesource.com/src"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Upstream archive SHA-256. The release gate checks the packaged binary against the pinned upstream build. The upstream archive does not provide a dependency SBOM for its internal libraries."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:libwebrtc/windows-x64@libwebrtc.m150.7871.03",
+      "type": "library",
+      "supplier": {
+        "name": "WebRTC SDK",
+        "url": [
+          "https://github.com/webrtc-sdk"
+        ]
+      },
+      "name": "libwebrtc",
+      "version": "libwebrtc.m150.7871.03",
+      "purl": "pkg:github/webrtc-sdk/libwebrtc-wrapper@libwebrtc.m150.7871.03?arch=x86_64&os=windows",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause AND MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4cd8fce2939b67b034200b124e4559cf343387a047118755925a0551328df84d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/webrtc-sdk/libwebrtc/releases/download/libwebrtc.m150.7871.03/libwebrtc-win-x64-release.zip"
+        },
+        {
+          "type": "vcs",
+          "url": "https://webrtc.googlesource.com/src"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Upstream archive SHA-256. The release gate checks the packaged binary against the pinned upstream build. The upstream archive does not provide a dependency SBOM for its internal libraries."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/quirc@1.0",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "quirc",
+      "version": "1.0",
+      "purl": "pkg:generic/quirc@1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/quirc/src/quirc.c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
+        }
+      ]
+    },
+    {
       "bom-ref": "runtime:whisper.cpp@1.9.5",
       "type": "application",
       "supplier": {
@@ -9687,6 +10419,104 @@
         {
           "name": "ocideck:note",
           "value": "Local speech-recognition engine compiled from the pinned source tarball twice over: scripts/build_whisper_cli.sh ships whisper-cli inside the desktop bundles, and the Emscripten build in web/whisper/ ships inside the web bundle (#2513, hash-pinned by web/whisper/manifest.json). Model weights are never bundled — the user downloads them through the guarded catalog flow."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:xclip@0.13",
+      "type": "application",
+      "supplier": {
+        "name": "FlutterQuill",
+        "url": [
+          "https://github.com/FlutterQuill"
+        ]
+      },
+      "name": "xclip",
+      "version": "0.13",
+      "purl": "pkg:github/astrand/xclip@0.13",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7bd2a1bb6ee2c881d5ef5c1162bf7dc275df58a029466fc07ecc82f2046bc127"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/astrand/xclip/tree/0.13"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "SHA-256 of the standalone binary shipped as a Linux asset of quill_native_bridge_linux. The version comes from the binary banner."
+        }
+      ]
+    },
+    {
+      "bom-ref": "runtime:opencv/zlib@1.3.1",
+      "type": "library",
+      "supplier": {
+        "name": "opencv",
+        "url": [
+          "https://github.com/opencv"
+        ]
+      },
+      "name": "zlib",
+      "version": "1.3.1",
+      "purl": "pkg:github/madler/zlib@v1.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Zlib"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/zlib"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "native-runtime"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "linux-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "windows-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-x64"
+        },
+        {
+          "name": "ocideck:platform",
+          "value": "macos-arm64"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
         }
       ]
     },
@@ -10634,7 +11464,8 @@
         "pkg:pub/logging@1.3.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/native_toolchain_cmake@0.3.2",
-        "pkg:pub/record_use@1.1.1"
+        "pkg:pub/record_use@1.1.1",
+        "runtime:opencv@4.13.0"
       ]
     },
     {
@@ -11656,7 +12487,8 @@
         "pkg:pub/file_selector_linux@0.9.4+1",
         "pkg:pub/file_selector_platform_interface@2.7.0",
         "pkg:pub/quill_native_bridge_platform_interface@0.0.2+1",
-        "sdk:flutter@0.0.0"
+        "sdk:flutter@0.0.0",
+        "runtime:xclip@0.13"
       ]
     },
     {
@@ -12270,6 +13102,23 @@
       "dependsOn": []
     },
     {
+      "ref": "runtime:opencv@4.13.0",
+      "dependsOn": [
+        "runtime:opencv/libprotobuf@3.19.1",
+        "runtime:opencv/libjpeg-turbo@3.1.2",
+        "runtime:opencv/libwebp@1.6.0",
+        "runtime:opencv/libpng@1.6.53",
+        "runtime:opencv/libtiff@4.7.1",
+        "runtime:opencv/libopenjp2@2.5.3",
+        "runtime:opencv/libjasper@1.900.1",
+        "runtime:opencv/zlib@1.3.1",
+        "runtime:opencv/quirc@1.0",
+        "runtime:opencv/flatbuffers@25.9.23",
+        "runtime:opencv/carotene@0.0.1",
+        "runtime:opencv/kleidicv@0.7.0"
+      ]
+    },
+    {
       "ref": "runtime:pdfium@chromium-7811",
       "dependsOn": []
     },
@@ -12296,7 +13145,10 @@
         "pkg:pub/path_provider@2.1.6",
         "pkg:pub/web@1.1.2",
         "pkg:pub/webrtc_interface@1.5.1",
-        "sdk:flutter@0.0.0"
+        "sdk:flutter@0.0.0",
+        "runtime:libwebrtc/linux-x64@libwebrtc.m150.7871.03",
+        "runtime:libwebrtc/windows-x64@libwebrtc.m150.7871.03",
+        "runtime:libwebrtc/macos@150.7871.01"
       ]
     },
     {

@@ -1,0 +1,353 @@
+{
+  "opencv": {
+    "version": "4.13.0",
+    "revision": "fe38fc608f6acb8b68953438a62305d8318f4fcd",
+    "dartcv4Version": "2.3.1",
+    "components": {
+      "libprotobuf": {
+        "name": "Protocol Buffers",
+        "version": "3.19.1",
+        "license": "BSD-3-Clause",
+        "purl": "pkg:github/protocolbuffers/protobuf@v3.19.1",
+        "source": "3rdparty/protobuf",
+        "status": {"Protobuf": "build (3.19.1)"}
+      },
+      "libjpeg-turbo": {
+        "name": "libjpeg-turbo",
+        "version": "3.1.2",
+        "license": "BSD-3-Clause AND IJG AND Zlib",
+        "purl": "pkg:github/libjpeg-turbo/libjpeg-turbo@3.1.2",
+        "source": "3rdparty/libjpeg-turbo",
+        "status": {"JPEG": "build-libjpeg-turbo (ver 3.1.2-70)"}
+      },
+      "libwebp": {
+        "name": "libwebp",
+        "version": "1.6.0",
+        "license": "BSD-3-Clause",
+        "purl": "pkg:github/webmproject/libwebp@v1.6.0",
+        "source": "3rdparty/libwebp/src/dec/vp8i_dec.h",
+        "status": {"WEBP": "build (ver decoder: 0x0210, encoder: 0x0210, demux: 0x0107)"}
+      },
+      "libpng": {
+        "name": "libpng",
+        "version": "1.6.53",
+        "license": "libpng-2.0",
+        "purl": "pkg:github/pnggroup/libpng@v1.6.53",
+        "source": "3rdparty/libpng",
+        "status": {"PNG": "build (ver 1.6.53)"}
+      },
+      "libtiff": {
+        "name": "LibTIFF",
+        "version": "4.7.1",
+        "license": "libtiff",
+        "purl": "pkg:generic/libtiff@4.7.1",
+        "source": "3rdparty/libtiff",
+        "status": {"TIFF": "build (ver 42 - 4.7.1)"}
+      },
+      "libopenjp2": {
+        "name": "OpenJPEG",
+        "version": "2.5.3",
+        "license": "BSD-2-Clause",
+        "purl": "pkg:github/uclouvain/openjpeg@v2.5.3",
+        "source": "3rdparty/openjpeg",
+        "status": {"JPEG 2000": "build (ver 2.5.3)"}
+      },
+      "libjasper": {
+        "name": "JasPer",
+        "version": "1.900.1",
+        "license": "JasPer-2.0",
+        "purl": "pkg:generic/jasper@1.900.1",
+        "source": "3rdparty/libjasper",
+        "status": {"JPEG 2000": "build Jasper (ver 1.900.1)"}
+      },
+      "zlib": {
+        "name": "zlib",
+        "version": "1.3.1",
+        "license": "Zlib",
+        "purl": "pkg:github/madler/zlib@v1.3.1",
+        "source": "3rdparty/zlib",
+        "status": {"ZLib": "build (ver 1.3.1)"}
+      },
+      "quirc": {
+        "name": "quirc",
+        "version": "1.0",
+        "license": "ISC",
+        "purl": "pkg:generic/quirc@1.0",
+        "source": "3rdparty/quirc/src/quirc.c"
+      },
+      "flatbuffers": {
+        "name": "FlatBuffers",
+        "version": "25.9.23",
+        "license": "Apache-2.0",
+        "purl": "pkg:github/google/flatbuffers@v25.9.23",
+        "source": "3rdparty/flatbuffers",
+        "linkNames": [],
+        "status": {"Flatbuffers": "builtin/3rdparty (25.9.23)"}
+      },
+      "carotene": {
+        "name": "Carotene",
+        "version": "0.0.1",
+        "license": "BSD-3-Clause",
+        "purl": "pkg:generic/carotene@0.0.1",
+        "source": "hal/carotene",
+        "linkNames": ["tegra_hal"]
+      },
+      "kleidicv": {
+        "name": "KleidiCV",
+        "version": "0.7.0",
+        "license": "Apache-2.0",
+        "purl": "pkg:generic/kleidicv@0.7.0",
+        "source": "hal/kleidicv/kleidicv.cmake",
+        "supplierUrl": "https://gitlab.arm.com/kleidi/kleidicv",
+        "linkNames": ["kleidicv_hal", "kleidicv", "kleidicv_thread"]
+      }
+    },
+    "targets": {
+      "linux-x64": {
+        "components": ["libprotobuf", "libjpeg-turbo", "libwebp", "libpng", "libtiff", "libopenjp2", "zlib", "quirc", "flatbuffers"],
+        "extraLibraries": ["dl", "m", "pthread", "rt"],
+        "customHal": "NO"
+      },
+      "windows-x64": {
+        "components": ["libprotobuf", "libjpeg-turbo", "libwebp", "libpng", "libtiff", "libopenjp2", "zlib", "quirc", "flatbuffers"],
+        "extraLibraries": [],
+        "customHal": "NO"
+      },
+      "macos-x64": {
+        "components": ["libprotobuf", "libjpeg-turbo", "libwebp", "libpng", "libjasper", "zlib", "quirc", "flatbuffers"],
+        "extraLibraries": ["-framework", "AppKit"],
+        "customHal": "NO"
+      },
+      "macos-arm64": {
+        "components": ["libprotobuf", "libjpeg-turbo", "libwebp", "libpng", "libjasper", "zlib", "quirc", "flatbuffers", "carotene", "kleidicv"],
+        "extraLibraries": ["-framework", "AppKit"],
+        "customHal": "YES (carotene (ver 0.0.1) KleidiCV (ver 0.7.0))"
+      }
+    }
+  },
+  "webrtc": {
+    "linux-x64": {
+      "version": "libwebrtc.m150.7871.03",
+      "downloadUrl": "https://github.com/webrtc-sdk/libwebrtc/releases/download/libwebrtc.m150.7871.03/libwebrtc-linux-x64-release.zip",
+      "archiveSha256": "0acd09c7ae1bc9e61733337d6a4467010725b78734534124a4370f623c8a16db",
+      "binarySha256": "c85858bbeb696ae532422759ae2995247c87deae49f2e0009be9ebd24f65d389"
+    },
+    "windows-x64": {
+      "version": "libwebrtc.m150.7871.03",
+      "downloadUrl": "https://github.com/webrtc-sdk/libwebrtc/releases/download/libwebrtc.m150.7871.03/libwebrtc-win-x64-release.zip",
+      "archiveSha256": "4cd8fce2939b67b034200b124e4559cf343387a047118755925a0551328df84d",
+      "binarySha256": "f3e2a50471e52dd9e0a1c597ba42232086063675621172940d7ce91703ed2273"
+    },
+    "macos": {
+      "version": "150.7871.01",
+      "downloadUrl": "https://github.com/webrtc-sdk/Specs/releases/download/150.7871.01/WebRTC.xcframework.zip",
+      "archiveSha256": "03815cdf2f6a0ed328c94d74cce8fd1b8d2b6e95e2b37eab66795012fcecfdfa",
+      "machIdentity": {
+        "macos-x64": {
+          "uuid": "4c4c44e555553144a14f524fd3caea07",
+          "textSha256": "8098b27608a699a5d0fd7385bfd13a52c3b0ad664997141e9ff788398bbde439"
+        },
+        "macos-arm64": {
+          "uuid": "d58568c476d734bdacbdb5bd55900541",
+          "textSha256": "0b10840c91f3fbebba4061ccecf96ac7a2245502404d95272918ceb803dacbc8"
+        }
+      }
+    }
+  },
+  "xclip": {
+    "version": "0.13",
+    "packageVersion": "0.0.3",
+    "binarySha256": "7bd2a1bb6ee2c881d5ef5c1162bf7dc275df58a029466fc07ecc82f2046bc127",
+    "artifactPath": "data/flutter_assets/packages/quill_native_bridge_linux/assets/xclip"
+  },
+  "nativeFiles": {
+    "linux-x64": {
+      "ocideck": [
+        "ocideck",
+        "ocideck-audio",
+        "lib/libapp.so"
+      ],
+      "xclip": [
+        "data/flutter_assets/packages/quill_native_bridge_linux/assets/xclip"
+      ],
+      "whisper.cpp (whisper-cli / whisper-wasm)": [
+        "whisper-cli"
+      ],
+      "PDFium": [
+        "lib/libpdfium.so"
+      ],
+      "pdfium_dart": [
+        "lib/libpdfrx_pdfium_gate.so"
+      ],
+      "flutter": [
+        "lib/libflutter_linux_gtk.so"
+      ],
+      "libwebrtc": [
+        "lib/libwebrtc.so"
+      ],
+      "cnativeapi": [
+        "lib/libcnativeapi.so"
+      ],
+      "dartcv4": [
+        "lib/libdartcv.so"
+      ],
+      "flutter_secure_storage_linux": [
+        "lib/libflutter_secure_storage_linux_plugin.so"
+      ],
+      "pasteboard": [
+        "lib/libpasteboard_plugin.so"
+      ],
+      "desktop_multi_window": [
+        "lib/libdesktop_multi_window_plugin.so"
+      ],
+      "webview_win_floating": [
+        "lib/libwebview_win_floating_plugin.so"
+      ],
+      "flutter_webrtc": [
+        "lib/libflutter_webrtc_plugin.so"
+      ],
+      "media_kit_video": [
+        "lib/libmedia_kit_video_plugin.so"
+      ],
+      "fullscreen_window": [
+        "lib/libfullscreen_window_plugin.so"
+      ],
+      "file_selector_linux": [
+        "lib/libfile_selector_linux_plugin.so"
+      ],
+      "desktop_drop": [
+        "lib/libdesktop_drop_plugin.so"
+      ],
+      "media_kit_libs_linux": [
+        "lib/libmedia_kit_libs_linux_plugin.so"
+      ],
+      "url_launcher_linux": [
+        "lib/liburl_launcher_linux_plugin.so"
+      ],
+      "system:AppImage distro package libayatana-appindicator3-1": [
+        "lib/libayatana-appindicator3.so.1"
+      ],
+      "system:AppImage distro package libayatana-indicator3-7": [
+        "lib/libayatana-indicator3.so.7"
+      ],
+      "system:AppImage distro package libayatana-ido3-0.4-0": [
+        "lib/libayatana-ido3-0.4.so.0"
+      ],
+      "system:AppImage distro package libdbusmenu-glib4": [
+        "lib/libdbusmenu-glib.so.4"
+      ],
+      "system:AppImage distro package libdbusmenu-gtk3-4": [
+        "lib/libdbusmenu-gtk3.so.4"
+      ]
+    },
+    "macos": {
+      "ocideck": [
+        "Contents/MacOS/OciDeck",
+        "Contents/Frameworks/App.framework/Versions/A/App"
+      ],
+      "FFmpeg macOS audio decoder": [
+        "Contents/Helpers/ffmpeg"
+      ],
+      "whisper.cpp (whisper-cli / whisper-wasm)": [
+        "Contents/Helpers/whisper-cli"
+      ],
+      "flutter": [
+        "Contents/Frameworks/FlutterMacOS.framework/Versions/A/FlutterMacOS"
+      ],
+      "libwebrtc": [
+        "Contents/Frameworks/WebRTC.framework/Versions/A/WebRTC"
+      ],
+      "cnativeapi": [
+        "Contents/Frameworks/cnativeapi.framework/Versions/A/cnativeapi"
+      ],
+      "dartcv4": [
+        "Contents/Frameworks/dartcv.framework/Versions/A/dartcv"
+      ],
+      "objective_c": [
+        "Contents/Frameworks/objective_c.framework/Versions/A/objective_c"
+      ],
+      "PDFium": [
+        "Contents/Frameworks/pdfium.framework/Versions/A/pdfium"
+      ],
+      "pdfium_dart": [
+        "Contents/Frameworks/pdfium_dart.framework/Versions/A/pdfium_dart",
+        "Contents/Frameworks/pdfrx_pdfium_gate.framework/Versions/A/pdfrx_pdfium_gate"
+      ]
+    },
+    "windows-x64": {
+      "ocideck": [
+        "ocideck.exe",
+        "ocideck-audio.exe",
+        "data/app.so"
+      ],
+      "flutter": [
+        "flutter_windows.dll"
+      ],
+      "cnativeapi": [
+        "cnativeapi.dll"
+      ],
+      "dartcv4": [
+        "dartcv.dll"
+      ],
+      "jni": [
+        "dartjni.dll"
+      ],
+      "libwebrtc": [
+        "libwebrtc.dll"
+      ],
+      "PDFium": [
+        "pdfium.dll"
+      ],
+      "pdfium_dart": [
+        "pdfrx_pdfium_gate.dll"
+      ],
+      "whisper.cpp (whisper-cli / whisper-wasm)": [
+        "whisper-cli.exe"
+      ],
+      "toolchain:Microsoft Visual C++ redistributable": [
+        "concrt140.dll",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "msvcp140_2.dll",
+        "msvcp140_atomic_wait.dll",
+        "msvcp140_codecvt_ids.dll",
+        "vcomp140.dll",
+        "vcruntime140.dll",
+        "vcruntime140_1.dll"
+      ],
+      "toolchain:Inno Setup generated uninstaller": [
+        "unins000.exe"
+      ],
+      "desktop_drop": [
+        "desktop_drop_plugin.dll"
+      ],
+      "desktop_multi_window": [
+        "desktop_multi_window_plugin.dll"
+      ],
+      "file_selector_windows": [
+        "file_selector_windows_plugin.dll"
+      ],
+      "flutter_secure_storage_windows": [
+        "flutter_secure_storage_windows_plugin.dll"
+      ],
+      "flutter_webrtc": [
+        "flutter_webrtc_plugin.dll"
+      ],
+      "fullscreen_window": [
+        "fullscreen_window_plugin.dll"
+      ],
+      "pasteboard": [
+        "pasteboard_plugin.dll"
+      ],
+      "url_launcher_windows": [
+        "url_launcher_windows_plugin.dll"
+      ],
+      "video_player_win": [
+        "video_player_win_plugin.dll"
+      ],
+      "webview_win_floating": [
+        "webview_win_floating_plugin.dll"
+      ]
+    }
+  }
+}

@@ -15,6 +15,8 @@
 //                                       source, licence.
 //   * pubspec.yaml                    — app version, vendored path forks, and
 //                                       the bundled fonts.
+//   * sbom/native-release.json       — recorded native build metadata checked
+//                                       against the packaged release binaries.
 //   * .tool-versions                  — the pinned Flutter SDK version.
 //
 // Determinism: the component list is stably sorted and the document identifier
@@ -29,6 +31,8 @@ import 'package:crypto/crypto.dart';
 import 'package:yaml/yaml.dart';
 
 import 'license_detect.dart';
+
+part 'sbom_native_runtimes.dart';
 
 const manifestPath = 'assets/web_export/MANIFEST.json';
 const cdxOutputPath = 'sbom/ocideck.cdx.json';
@@ -59,6 +63,10 @@ const _validSpdxIds = <String>{
   'Apache-2.0',
   'MPL-2.0',
   'ISC',
+  'GPL-2.0-or-later',
+  'JasPer-2.0',
+  'libpng-2.0',
+  'libtiff',
   'Zlib',
   'BSL-1.0',
   'Unlicense',
@@ -248,6 +256,7 @@ class SbomComponent {
     this.upstreamRevision,
     this.resolvedRevision,
     this.packageSubpath,
+    this.platforms = const [],
     this.scope,
     this.note,
     this.supplier,
@@ -281,6 +290,9 @@ class SbomComponent {
   /// Package directory inside a Git repository, when the dependency is a
   /// package from a monorepo rather than its repository root.
   final String? packageSubpath;
+
+  /// Release targets which actually carry this native component.
+  final List<String> platforms;
 
   /// Classified licence family or SPDX expression (e.g. `Apache-2.0 OR MPL-2.0`).
   final String license;
@@ -339,8 +351,12 @@ Inventory buildInventory() {
   final pubspec = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
   final appVersion = pubspec['version'].toString();
 
+  final roots = _packageRoots();
+  final nativeMetadata = _readJsonObject(nativeReleasePath);
+  final nativeInventory = _verifiedNativeInventory(roots, nativeMetadata);
   final components = <SbomComponent>[
-    ..._dartPackages(),
+    ..._dartPackages(roots, nativeInventory.wrapperEdges),
+    ...nativeInventory.components,
     ..._npmBundles(),
     ..._fonts(pubspec),
     ..._nativeRuntimes(),
@@ -348,6 +364,10 @@ Inventory buildInventory() {
     ..._sdks(pubspec),
   ];
 
+  _validateNativeFileOwners(nativeMetadata, {
+    'ocideck',
+    ...components.map((c) => c.name),
+  });
   components.sort((a, b) {
     final byGroup = a.group.compareTo(b.group);
     if (byGroup != 0) return byGroup;
@@ -361,9 +381,16 @@ Inventory buildInventory() {
   // vendored JS, the fonts, the build SDKs). Those last three would otherwise
   // sit in the document in no relation at all, and "shipped but unreferenced"
   // is exactly the state that makes an SBOM unusable for impact questions.
+  final packageNativeRefs = nativeInventory.components
+      .map((c) => c.ref)
+      .toSet();
   final rootEdges =
       components
-          .where((c) => _packageGroups.contains(c.group) ? c.isDirect : true)
+          .where(
+            (c) => _packageGroups.contains(c.group)
+                ? c.isDirect
+                : !packageNativeRefs.contains(c.ref),
+          )
           .map((c) => c.ref)
           .toList()
         ..sort();
@@ -437,10 +464,12 @@ bool _isFirstParty(YamlMap lockEntry) =>
 /// 153 of them unreferenced. An unreferenced component cannot be reasoned about
 /// ("can I drop this?", "what reaches the parser that just got a CVE?"), which
 /// is most of what a dependency graph is for.
-List<SbomComponent> _dartPackages() {
+List<SbomComponent> _dartPackages(
+  Map<String, Directory> roots,
+  Map<String, List<String>> nativeEdges,
+) {
   final lock = loadYaml(File('pubspec.lock').readAsStringSync()) as YamlMap;
   final packages = lock['packages'] as YamlMap;
-  final roots = _packageRoots();
 
   // Pass 1: the ref each package name resolves to, so pass 2 can turn a
   // declared dependency name into an edge to a component that really exists.
@@ -478,6 +507,9 @@ List<SbomComponent> _dartPackages() {
 
     final facts = _packageFacts(root);
     var edges = resolveEdges(facts?.dependencies, refByName);
+    if (nativeEdges[name] case final shipped?) {
+      edges = [...?edges, ...shipped];
+    }
     if (name == 'pdfium_dart') {
       edges = [...?edges, 'runtime:pdfium@chromium-7811'];
     }
@@ -1064,6 +1096,8 @@ Map<String, dynamic> _cdxComponent(SbomComponent c) {
       {'name': 'ocideck:resolved-revision', 'value': c.resolvedRevision!},
     if (c.packageSubpath != null)
       {'name': 'ocideck:package-subpath', 'value': c.packageSubpath!},
+    for (final platform in c.platforms)
+      {'name': 'ocideck:platform', 'value': platform},
     if (c.note != null) {'name': 'ocideck:note', 'value': c.note!},
   ];
   m['properties'] = props;
@@ -1182,7 +1216,11 @@ Map<String, dynamic> _spdxPackage(SbomComponent c, String spdxId) {
         'Resolved from ${c.vcsUrl ?? 'an unrecorded Git repository'} at '
         'commit ${c.resolvedRevision}$subpath.';
   }
-  if (c.note != null) pkg['comment'] = c.note;
+  final comment = [
+    if (c.platforms.isNotEmpty) 'Release targets: ${c.platforms.join(', ')}.',
+    if (c.note != null) c.note!,
+  ];
+  if (comment.isNotEmpty) pkg['comment'] = comment.join(' ');
   return pkg;
 }
 
@@ -1241,6 +1279,9 @@ String toSpdx(Inventory inv, String timestamp) {
 
 /// A short, scan-friendly source hint for the last table column.
 String _sourceHint(SbomComponent c) {
+  if (c.platforms.isNotEmpty && c.vcsUrl != null) {
+    return '[Build source](${c.vcsUrl}) · ${c.platforms.join(', ')}';
+  }
   if (c.purl != null) return '`${c.purl}`';
   if (c.resolvedRevision != null) {
     final path = c.packageSubpath == null ? '' : ' (${c.packageSubpath})';
@@ -1277,7 +1318,8 @@ String toMarkdown(Inventory inv) {
   b.writeln(
     '> **Generated file — do not edit by hand.** Produced by '
     '`dart run tool/generate_sbom.dart` (`make sbom`) from pubspec.lock, '
-    'assets/web_export/MANIFEST.json, pubspec.yaml and .tool-versions. '
+    'assets/web_export/MANIFEST.json, sbom/native-release.json, pubspec.yaml '
+    'and .tool-versions. '
     'The machine-readable equivalents are '
     '[`ocideck.cdx.json`](ocideck.cdx.json) (CycloneDX 1.6) and '
     '[`ocideck.spdx.json`](ocideck.spdx.json) (SPDX 2.3); those carry the '
@@ -1286,10 +1328,9 @@ String toMarkdown(Inventory inv) {
   final unknownSupplier = inv.all.where((c) => c.supplier == null).length;
   b.writeln(
     'This is **${inv.root.name} ${inv.root.version}** (licence '
-    '${inv.root.license}) and every third-party component it ships '
-    '(${inv.components.length} in total), direct and transitive — the '
-    'inventory as described in the EU Cyber Resilience Act (Reg. (EU) '
-    '2024/2847, Annex I Part II §1).\n',
+    '${inv.root.license}) with ${inv.components.length} inventoried third-party '
+    'components. See [coverage](../docs/SBOM.md#what-it-covers), including the '
+    'scope of the native release verification.\n',
   );
   b.writeln(
     'The JSON documents carry **${inv.edgeCount} dependency relations** between '

@@ -16,18 +16,22 @@ ARM = 0x0100000C
 INTEL = 0x01000007
 
 
-def thin(cpu):
-    return struct.pack("<8I", 0xFEEDFACF, cpu, 0, 2, 0, 0, 0, 0)
+def thin(cpu, minos=0x0C0000, legacy=False):
+    if legacy:
+        command = struct.pack("<4I", gate.LC_VERSION_MIN_MACOSX, 16, minos, 0x1B0200)
+    else:
+        command = struct.pack("<6I", gate.LC_BUILD_VERSION, 24, 1, minos, 0x1B0200, 0)
+    return struct.pack("<8I", 0xFEEDFACF, cpu, 0, 2, 1, len(command), 0, 0) + command
 
 
-def universal(cpus=(ARM, INTEL), wide=False, endian=">"):
+def universal(cpus=(ARM, INTEL), wide=False, endian=">", *, minimums=None, legacy=False):
     stride = 32 if wide else 20
     offset = 8 + len(cpus) * stride
     magic = 0xCAFEBABF if wide else 0xCAFEBABE
     header = struct.pack(endian + "II", magic, len(cpus))
     entries, slices = b"", b""
     for cpu in cpus:
-        data = thin(cpu)
+        data = thin(cpu, (minimums or {}).get(cpu, 0x0C0000), legacy)
         fmt = endian + ("IIQQII" if wide else "IIIII")
         values = (cpu, 0, offset, len(data), 0, 0) if wide else (
             cpu, 0, offset, len(data), 0)
@@ -44,7 +48,9 @@ class MacOSArchitectureTest(unittest.TestCase):
         self.app = Path(self.temp.name) / "OciDeck.app"
         info = self.app / "Contents/Info.plist"
         info.parent.mkdir(parents=True)
-        info.write_bytes(plistlib.dumps({"CFBundleExecutable": "OciDeck"}))
+        info.write_bytes(plistlib.dumps({
+            "CFBundleExecutable": "OciDeck", "LSMinimumSystemVersion": "12.0",
+        }))
         self.required = [
             "Contents/MacOS/OciDeck", "Contents/Frameworks/App.framework/App",
             "Contents/Frameworks/FlutterMacOS.framework/FlutterMacOS",
@@ -70,6 +76,25 @@ class MacOSArchitectureTest(unittest.TestCase):
                 with self.assertRaisesRegex(gate.ArchitectureError, "x86_64"):
                     gate.check_bundle(self.app)
                 self.write(relative, universal())
+
+    def test_whisper_cannot_require_a_newer_macos_on_either_slice(self):
+        for cpu in [ARM, INTEL]:
+            with self.subTest(cpu=cpu):
+                self.write(self.required[-1], universal(minimums={cpu: 0x0C0001}))
+                with self.assertRaisesRegex(
+                    gate.ArchitectureError, f"Whisper {gate.CPUS[cpu]} targets macOS 12.0.1"
+                ):
+                    gate.check_bundle(self.app)
+
+    def test_legacy_whisper_deployment_command_is_supported(self):
+        self.write(self.required[-1], universal(legacy=True))
+        self.assertEqual(len(gate.check_bundle(self.app)), 4)
+
+    def test_whisper_without_deployment_command_fails(self):
+        data = struct.pack("<8I", 0xFEEDFACF, ARM, 0, 2, 0, 0, 0, 0)
+        self.write(self.required[-1], data)
+        with self.assertRaisesRegex(gate.ArchitectureError, "no macOS deployment target"):
+            gate.check_bundle(self.app)
 
     def test_thin_native_plugin_also_fails(self):
         self.write("Contents/Frameworks/plugin.framework/plugin", thin(INTEL))
