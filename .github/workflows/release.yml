@@ -369,6 +369,31 @@ jobs:
           & ./scripts/windows_open_probe.ps1 -Executable "$doel\ocideck.exe" `
             -EvidenceDirectory "$env:GITHUB_WORKSPACE\build\windows-open-probe"
 
+          # The Visual Studio runner already has MSVC DLLs. Independently
+          # require the app-local files in each delivered package, then run
+          # the production local speech engine against each bundled helper.
+          $portable = Join-Path $env:RUNNER_TEMP 'ocideck-transcription-zip'
+          Expand-Archive -LiteralPath "$env:GITHUB_WORKSPACE\ocideck-windows-x64-$env:VERSIE.zip" `
+            -DestinationPath $portable
+          $evidence = New-Item -ItemType Directory -Force 'build/windows-transcription-probe'
+          $env:OCIDECK_CODEC_SPEECH_WAV_ONLY = '1'
+          $env:OCIDECK_CODEC_SPEECH_MODEL_CACHE = Join-Path $env:RUNNER_TEMP 'ocideck-whisper-models'
+          $bundles = [ordered]@{ zip = (Join-Path $portable 'OciDeck'); installer = $doel }
+          foreach ($bundle in $bundles.GetEnumerator()) {
+            foreach ($file in @('whisper-cli.exe', 'msvcp140.dll', 'vcruntime140.dll',
+                               'vcruntime140_1.dll', 'vcomp140.dll')) {
+              $expected = Get-FileHash -LiteralPath "build\windows\x64\runner\Release\$file"
+              $actual = Get-FileHash -LiteralPath (Join-Path $bundle.Value $file)
+              if ($actual.Hash -ne $expected.Hash) {
+                throw "$($bundle.Key) bevat een afwijkend bestand: $file"
+              }
+            }
+            $env:OCIDECK_CODEC_SPEECH_WHISPER = Join-Path $bundle.Value 'whisper-cli.exe'
+            $env:OCIDECK_CODEC_SPEECH_OUTPUT = Join-Path $evidence.FullName "$($bundle.Key).json"
+            flutter test --no-pub test/transcription/real_codec_speech_test.dart
+            if ($LASTEXITCODE -ne 0) { throw "Lokale transcriptie faalde voor $($bundle.Key)." }
+          }
+
           # 4. Stil verwijderen en aantoonbaar schoon achterlaten. unins000.exe
           #    retourneert vroeg (het echte werk doet een kindproces), dus pollen
           #    tot de map weg is in plaats van op de exitstatus alleen te leunen.
@@ -395,6 +420,14 @@ jobs:
         with:
           name: windows-open-probe
           path: build/windows-open-probe/
+          if-no-files-found: warn
+
+      - name: Bewaar bewijs van de Windows-transcriptieproef
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-transcription-probe
+          path: build/windows-transcription-probe/
           if-no-files-found: warn
 
       - name: Bewaar installer voor diagnose van een mislukte proef
