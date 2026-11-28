@@ -119,7 +119,9 @@ release jobs then check the final package:
   AppImage check covers the extracted payload inside the packaging runtime.
 - For packaged Linux variants, the installed or extracted payload must match
   the checked-out inventory and carry the exact CycloneDX document from that
-  source. The Windows mirror checks the installed EXE payload, and Pawprint
+  source. The DEB and RPM consumer checks also inspect package-owned files
+  installed outside the application directory. The Windows mirror checks
+  the installed EXE payload, and Pawprint
   independently checks the Windows ZIP and macOS ZIP. Before an independent
   desktop channel is published, its signed manifest must record the inventory
   hash from the frozen source commit. Candidates frozen before the inventory
