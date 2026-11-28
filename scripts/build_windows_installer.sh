@@ -181,7 +181,6 @@ sign() {
 
 if [ -n "$SIGN_SHA1" ]; then
   echo "Signing the application (certificate $SIGN_SHA1, timestamp $TIMESTAMP_URL)."
-  # Sign the .exe, plugin DLLs and data/app.so (a PE binary despite its name).
   # Ship the Microsoft OpenMP redistributable with its original signature.
   TE_TEKENEN=("$BUNDLE_DIR/ocideck.exe")
   while IFS= read -r extra; do
