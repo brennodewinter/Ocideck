@@ -1,4 +1,5 @@
 """Run with python3 -m unittest discover -s test -p release_channel_manifest_test.py."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -91,6 +92,18 @@ class ChannelManifestTest(unittest.TestCase):
         self.assertIn(sbom.name, result['files'])
         sbom.write_bytes(b'{"changed":true}')
         with self.assertRaises(ValueError):
+            channel.verify(self.args)
+
+    def test_native_sbom_uses_the_digest_of_the_exact_inventory(self):
+        self.args.native_sbom = self.base / 'native-release.json'
+        self.args.native_sbom.write_bytes(b'{"runtime":"version"}\n')
+        result = channel.create(self.args)
+        self.assertEqual(result['native_sbom_sha256'],
+                         hashlib.sha256(self.args.native_sbom.read_bytes()).hexdigest())
+        self.assertEqual(result, channel.verify(self.args))
+        result['native_sbom_sha256'] = 'unexpected'
+        self.args.output.write_text(json.dumps(result))
+        with self.assertRaisesRegex(ValueError, 'native SBOM proof'):
             channel.verify(self.args)
 
     def test_special_files_and_unknown_metadata_are_rejected(self):

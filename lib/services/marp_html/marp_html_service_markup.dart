@@ -76,16 +76,14 @@ String _splitImageWidthStyle(String slideMarkdown) {
 final RegExp _safeCssGradient = RegExp(
   r'^(?:(?:repeating-)?(?:linear|radial|conic)-gradient)\([#(),.%a-zA-Z0-9+\- ]+\)$',
 );
-final RegExp _safeCssLocalUrl = RegExp(r'''^url\((['"]?)([^'"\)]+)\1\)$''');
+final RegExp _cssImageUrl = RegExp(r'''^url\((['"]?)([^'"\)]+)\1\)$''');
+final RegExp _embeddedBackgroundIndex = RegExp(r'^url\(#ocideck-img-(\d+)\)$');
 
 String _marpBackgroundImage(String value) {
   final trimmed = value.trim();
   if (trimmed == 'none' || _safeCssGradient.hasMatch(trimmed)) return trimmed;
-  final url = _safeCssLocalUrl.firstMatch(trimmed)?.group(2)?.trim();
-  if (url == null || url.isEmpty || url.startsWith('//')) return '';
-  if (url.contains(':') && !url.startsWith('data:image/')) return '';
-  if (url.contains(';') && !url.startsWith('data:image/')) return '';
-  return trimmed;
+  final url = _cssImageUrl.firstMatch(trimmed)?.group(2)?.trim();
+  return url != null && url.startsWith('data:image/') ? trimmed : '';
 }
 
 String _marpCssFilters(List<String> filters) {
@@ -124,14 +122,17 @@ String _marpCssFilters(List<String> filters) {
   final color = normalizeMarpColor(style.color);
   final backgroundColor = normalizeMarpColor(style.backgroundColor);
   final backgroundImage = _marpBackgroundImage(style.backgroundImage);
+  final backgroundIndex = _embeddedBackgroundIndex
+      .firstMatch(style.backgroundImage.trim())
+      ?.group(1);
   final filter = _marpCssFilters(style.imageFilters);
   final titleColor = _titleColorComment.firstMatch(slideMarkdown)?.group(1);
   if (color != null) css.add('color:$color');
   if (backgroundColor != null) {
     css.add('background-color:$backgroundColor');
   }
-  if (backgroundImage.isNotEmpty) {
-    css.add('background-image:$backgroundImage');
+  if (backgroundImage.isNotEmpty) css.add('background-image:$backgroundImage');
+  if (backgroundImage.isNotEmpty || backgroundIndex != null) {
     css.add('background-repeat:no-repeat');
     css.add('background-position:center');
     css.add(
@@ -148,6 +149,9 @@ String _marpCssFilters(List<String> filters) {
   final imageWidth = _splitImageWidthStyle(slideMarkdown);
   if (imageWidth.isNotEmpty) css.add(imageWidth);
   final attrs = StringBuffer();
+  if (backgroundIndex != null) {
+    attrs.write(' data-marp-bg-index="$backgroundIndex"');
+  }
   if (style.imageFit == 'contain') attrs.write(' data-marp-bg-fit="contain"');
   if (filter.isNotEmpty) {
     attrs.write(' data-marp-bg-filter="${MarpHtmlService._htmlAttr(filter)}"');

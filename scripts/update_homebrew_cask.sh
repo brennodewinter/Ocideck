@@ -113,8 +113,12 @@ data = json.loads(Path(manifest).read_text(), object_pairs_hook=unique)
 if not re.fullmatch(r'v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', tag):
     raise SystemExit('macOS channel requires a canonical stable tag')
 fields = {'schema', 'tag', 'version', 'source', 'controller_sha', 'channel', 'run_id', 'files'}
-if not isinstance(data, dict) or set(data) != fields:
+if not isinstance(data, dict) or (data.keys() - {'native_sbom_sha256'}) != fields:
     raise SystemExit('invalid macOS manifest fields')
+if 'native_sbom_sha256' in data:
+    digest = data['native_sbom_sha256']
+    if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
+        raise SystemExit('invalid macOS native SBOM proof')
 if type(data['schema']) is not int or data['schema'] != 1 or data['tag'] != tag or data['version'] != version or data['channel'] != 'macos':
     raise SystemExit('macOS channel identity mismatch')
 for field in ('source', 'controller_sha'):

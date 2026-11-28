@@ -501,7 +501,11 @@ The HTML export is defence-in-depth against script injection in deck content:
   (`Random.secure`): `script-src 'nonce-…'`, `object-src 'none'`,
   `base-uri 'none'`, `connect-src 'none'`, `form-action 'none'` — so any inline
   script that survived sanitization still cannot execute, and a locally opened
-  export cannot beacon home.
+  export renders without network requests. The CSP denies resource loading by
+  default. Images, media and fonts may only load from embedded data URLs. The
+  pinned Chromium release checks open both export modes from disk with the
+  network disabled and verify that images and diagrams render. The check runs
+  on the Windows release candidate and prints its browser version and platform.
 - A `</script>` breakout guard neutralises case-insensitive `</script` inside
   inlined payloads, and Mermaid's injected SVG is re-sanitised with DOMPurify's
   SVG profile (Mermaid runs at `securityLevel: strict`, `htmlLabels: false` — its

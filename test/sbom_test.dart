@@ -128,6 +128,83 @@ void main() {
       );
     });
 
+    test(
+      'native components and dependency edges are serialized in both SBOMs',
+      () {
+        Iterable<String> cdxTargets(Map<String, dynamic> component) =>
+            (component['properties'] as List)
+                .where((property) => property['name'] == 'ocideck:platform')
+                .map((property) => property['value'] as String);
+
+        final cdxByName = {
+          for (final component in cdxComponents) component['name']: component,
+        };
+        final png = cdxByName['libpng']!;
+        expect(png['version'], '1.6.53');
+        expect(
+          cdxTargets(png),
+          unorderedEquals([
+            'linux-x64',
+            'windows-x64',
+            'macos-x64',
+            'macos-arm64',
+          ]),
+        );
+        expect(
+          cdxTargets(cdxByName['JasPer']!),
+          unorderedEquals(['macos-x64', 'macos-arm64']),
+        );
+        expect(
+          cdxTargets(cdxByName['LibTIFF']!),
+          unorderedEquals(['linux-x64', 'windows-x64']),
+        );
+        expect(cdxTargets(cdxByName['KleidiCV']!), ['macos-arm64']);
+
+        final cdxGraph = {
+          for (final dep in cdx['dependencies'] as List)
+            dep['ref']: dep['dependsOn'],
+        };
+        final openCv = cdxByName['OpenCV']!;
+        expect(
+          cdxGraph[cdxByName['dartcv4']!['bom-ref']],
+          contains(openCv['bom-ref']),
+        );
+        expect(cdxGraph[openCv['bom-ref']], contains(png['bom-ref']));
+        final webRtc = cdxComponents
+            .where((c) => c['name'] == 'libwebrtc')
+            .toList();
+        expect(webRtc, hasLength(3));
+        expect(
+          cdxGraph[cdxByName['flutter_webrtc']!['bom-ref']],
+          containsAll(webRtc.map((c) => c['bom-ref'])),
+        );
+
+        final packages = (spdx['packages'] as List)
+            .cast<Map<String, dynamic>>();
+        String spdxId(String name) =>
+            packages.singleWhere((p) => p['name'] == name)['SPDXID'] as String;
+        final allEdges = (spdx['relationships'] as List)
+            .cast<Map<String, dynamic>>();
+        void expectEdge(String from, String to) => expect(
+          allEdges.any(
+            (edge) =>
+                edge['spdxElementId'] == from &&
+                edge['relationshipType'] == 'DEPENDS_ON' &&
+                edge['relatedSpdxElement'] == to,
+          ),
+          isTrue,
+          reason: '$from must depend on $to',
+        );
+        expectEdge(spdxId('dartcv4'), spdxId('OpenCV'));
+        expectEdge(spdxId('OpenCV'), spdxId('libpng'));
+        expectEdge(spdxId('quill_native_bridge_linux'), spdxId('xclip'));
+        for (final binary in packages.where((p) => p['name'] == 'libwebrtc')) {
+          expectEdge(spdxId('flutter_webrtc'), binary['SPDXID'] as String);
+          expect(binary['comment'], contains('Release targets:'));
+        }
+      },
+    );
+
     test('both SBOMs list the same number of components', () {
       final spdxPackages = (spdx['packages'] as List).length;
       // SPDX includes the root application package; CycloneDX carries it in

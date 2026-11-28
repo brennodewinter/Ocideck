@@ -102,6 +102,14 @@ class HomebrewChannelTest(unittest.TestCase):
         mirror.write_text(self.out.read_text())
         self.assertEqual(subprocess.run(command, env=env, capture_output=True).returncode, 0)
 
+    def test_signed_native_sbom_proof_is_accepted_and_malformed_digest_is_rejected(self):
+        self.data['native_sbom_sha256'] = 'a' * 64
+        self.write_evidence()
+        self.assertEqual(self.generate().returncode, 0)
+        self.data['native_sbom_sha256'] = 'unexpected'
+        self.write_evidence()
+        self.assertNotEqual(self.generate().returncode, 0)
+
     def test_unknown_asset_and_duplicate_manifest_key_are_rejected(self):
         self.data['files']['other.zip'] = 'd' * 64
         self.write_evidence()

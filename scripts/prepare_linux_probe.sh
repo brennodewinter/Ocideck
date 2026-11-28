@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install probe tooling separately from the packaged application's dependencies.
 set -euo pipefail
-mode=${1:?Use appimage, debian12, elf, or desktop}
+mode=${1:?Use appimage, debian12, elf, desktop, or native-sbom}
 if command -v apt-get >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   install=(apt-get install -y --no-install-recommends)
@@ -13,6 +13,7 @@ fi
 
 case "$mode" in
   elf) "${install[@]}" binutils ;;
+  native-sbom) command -v python3 >/dev/null || "${install[@]}" python3 ;;
   desktop) "${install[@]}" "${desktop[@]}" ;;
   debian12)
     "${install[@]}" libgtk-3-0 libsecret-1-0 liblzma5 libxmu6 libgomp1 libayatana-appindicator3-1 \

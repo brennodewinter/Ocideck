@@ -91,7 +91,7 @@ def main():
     git_env = dict(os.environ, GIT_TERMINAL_PROMPT='0',
                    GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=yes -o BatchMode=yes')
 
-    def git(*arguments, allow_absent=False):
+    def git(*arguments, allow_absent=False, raw=False):
         try:
             result = subprocess.run(['git', '-C', str(root), *arguments], env=git_env,
                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=240)
@@ -101,7 +101,7 @@ def main():
             return None
         if result.returncode:
             raise ValueError('bounded Git remote operation failed')
-        return result.stdout.decode().strip()
+        return result.stdout if raw else result.stdout.decode().strip()
 
     for remote in ('origin', 'mirror'):
         url = git('remote', 'get-url', remote)
@@ -145,6 +145,15 @@ def main():
     verified = channel.verify(args)
     if verified['run_id'] != args.run_id:
         raise ValueError('manifest run mismatch')
+    if args.channel != 'web':
+        # Existing frozen candidates predate this inventory. For new source
+        # commits the signed proof must bind the inventory checked in CI.
+        inventory_path = 'sbom/native-release.json'
+        if git('ls-tree', '--name-only', args.sha, '--', inventory_path):
+            inventory = git('show', f'{args.sha}:{inventory_path}', raw=True)
+            if verified.get('native_sbom_sha256') != hashlib.sha256(inventory).hexdigest():
+                raise ValueError('candidate native SBOM proof missing or differs from the frozen source')
+
     expected_sums = ''.join(f'{digest}  {name}\n' for name, digest in sorted(verified['files'].items())).encode()
     if sums.is_symlink() or bounded_read(sums) != expected_sums:
         raise ValueError('checksum list differs from signed manifest')

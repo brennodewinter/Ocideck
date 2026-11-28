@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject a desktop release that silently drops either supported Mac CPU.
+"""Check both supported Mac CPUs and the bundled Whisper deployment target.
 
 Read Mach-O headers directly, so fixtures exercise the same gate on Linux and
 Windows. Signing/notarization still establish executable validity separately.
@@ -10,6 +10,7 @@ it was already arm64-only in the published 0.7.14 bundle.
 import argparse
 from pathlib import Path
 import plistlib
+import re
 import struct
 import sys
 
@@ -28,26 +29,69 @@ FAT = {
     b"\xca\xfe\xba\xbf": (">", True),
     b"\xbf\xba\xfe\xca": ("<", True),
 }
+LC_VERSION_MIN_MACOSX = 0x24
+LC_BUILD_VERSION = 0x32
+PLATFORM_MACOS = 1
 
 
 class ArchitectureError(ValueError):
     pass
 
 
-def thin_cpu(header, size):
+def slice_cpu(stream, header, offset, size, maximum_macos):
     layout = THIN.get(header[:4])
     if layout is None or size < layout[1] or len(header) < layout[1]:
         raise ArchitectureError("missing or truncated Mach-O slice")
-    return struct.unpack(layout[0] + "I", header[4:8])[0]
+    endian, header_size = layout
+    cpu = struct.unpack_from(endian + "I", header, 4)[0]
+    if maximum_macos is not None:
+        check_deployment_target(stream, header, offset, size, layout, cpu, maximum_macos)
+    return cpu
 
 
-def architectures(path):
+def check_deployment_target(stream, header, offset, size, layout, cpu, maximum):
+    endian, header_size = layout
+    count, length = struct.unpack_from(endian + "II", header, 16)
+    if length > size - header_size or count > length // 8:
+        raise ArchitectureError("invalid Mach-O deployment load command table")
+    end = offset + header_size + length
+    cursor = offset + header_size
+    raw_version = None
+    for _ in range(count):
+        if end - cursor < 8:
+            raise ArchitectureError("truncated Mach-O load command header")
+        stream.seek(cursor)
+        command, command_size = struct.unpack(endian + "II", stream.read(8))
+        if not 8 <= command_size <= end - cursor:
+            raise ArchitectureError("invalid Mach-O load command size")
+        cursor += command_size
+        if command not in (LC_BUILD_VERSION, LC_VERSION_MIN_MACOSX):
+            continue
+        required_size = 24 if command == LC_BUILD_VERSION else 16
+        if command_size < required_size or raw_version is not None:
+            raise ArchitectureError("invalid or duplicate Mach-O deployment command")
+        first, second = struct.unpack(endian + "II", stream.read(8))
+        if command == LC_BUILD_VERSION and first != PLATFORM_MACOS:
+            raise ArchitectureError("Whisper deployment platform is not macOS")
+        raw_version = second if command == LC_BUILD_VERSION else first
+    cpu_name = CPUS.get(cpu, hex(cpu))
+    if not raw_version:
+        raise ArchitectureError(f"Whisper {cpu_name} has no macOS deployment target")
+    version = (raw_version >> 16, raw_version >> 8 & 255, raw_version & 255)
+    if version > maximum:
+        actual = ".".join(map(str, version))
+        limit = ".".join(map(str, maximum))
+        raise ArchitectureError(f"Whisper {cpu_name} targets macOS {actual}; "
+                                f"the app supports macOS {limit}")
+
+
+def architectures(path, *, maximum_macos=None):
     """Return CPUs for Mach-O files, None for data; reject malformed headers."""
     size = path.stat().st_size
     with path.open("rb") as stream:
         header = stream.read(32)
         if header[:4] in THIN:
-            cpus = {thin_cpu(header, size)}
+            cpus = {slice_cpu(stream, header, 0, size, maximum_macos)}
         elif header[:4] in FAT:
             if len(header) < 8:
                 raise ArchitectureError("truncated universal header")
@@ -72,7 +116,8 @@ def architectures(path):
                 if any(offset < b and a < offset + length for a, b in ranges):
                     raise ArchitectureError("overlapping universal slices")
                 stream.seek(offset)
-                if thin_cpu(stream.read(min(32, length)), length) != cpu:
+                header = stream.read(min(32, length))
+                if slice_cpu(stream, header, offset, length, maximum_macos) != cpu:
                     raise ArchitectureError("slice CPU disagrees with table")
                 if cpu in cpus:
                     raise ArchitectureError("duplicate universal CPU")
@@ -89,11 +134,17 @@ def check_bundle(app):
     executable = info.get("CFBundleExecutable")
     if not isinstance(executable, str) or Path(executable).name != executable:
         raise ArchitectureError("invalid bundle executable name")
+    minimum = info.get("LSMinimumSystemVersion")
+    if not isinstance(minimum, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", minimum):
+        raise ArchitectureError("missing or invalid LSMinimumSystemVersion")
+    version = tuple(map(int, minimum.split(".")))
+    maximum_macos = version + (0,) * (3 - len(version))
+    whisper = app / "Contents/Helpers/whisper-cli"
     required = {
         app / "Contents/MacOS" / executable,
         app / "Contents/Frameworks/App.framework/App",
         app / "Contents/Frameworks/FlutterMacOS.framework/FlutterMacOS",
-        app / "Contents/Helpers/whisper-cli",
+        whisper,
     }
     files = set(required)
     for directory in [app / "Contents/MacOS", app / "Contents/Frameworks"]:
@@ -103,10 +154,10 @@ def check_bundle(app):
         real = path.resolve(strict=True)
         if not real.is_relative_to(app):
             raise ArchitectureError(f"code points outside bundle: {path}")
-        if real in seen:
+        if real in seen and path != whisper:
             continue
         seen.add(real)
-        cpus = architectures(real)
+        cpus = architectures(real, maximum_macos=maximum_macos if path == whisper else None)
         if cpus is None and path not in required:
             continue
         if cpus is None or not REQUIRED.issubset(cpus):

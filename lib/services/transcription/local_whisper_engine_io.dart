@@ -178,7 +178,7 @@ class IoLocalWhisperEngine implements LocalWhisperEngine {
       );
     }
 
-    final wav = File(audio.path);
+    final wav = File(audio.path).absolute;
     if (!await wav.exists()) {
       throw const IoFailed('het audiobestand bestaat niet (meer)');
     }
@@ -194,7 +194,7 @@ class IoLocalWhisperEngine implements LocalWhisperEngine {
     // De uitvoer gaat naar een eigen map onder de app-support-staging, niet
     // naast de audio (die mag schrijfbeveiligd of van iemand anders zijn)
     // en niet in `/tmp` onder een radbare naam.
-    final workDir = await _workDir();
+    final workDir = (await _workDir()).absolute;
     final outBase = p.join(
       workDir.path,
       'run-${DateTime.now().millisecondsSinceEpoch}',
@@ -278,9 +278,10 @@ class IoLocalWhisperEngine implements LocalWhisperEngine {
         'Instellingen → Transcriptie',
       );
     }
-    final file = File(path);
+    final file = File(path).absolute;
     final stat = await file.stat();
-    final key = '$path:${stat.size}:${stat.modified.microsecondsSinceEpoch}';
+    final key =
+        '${file.path}:${stat.size}:${stat.modified.microsecondsSinceEpoch}';
     if (_verifiedKey != key) {
       if (!await _store.verify(_model)) {
         throw EngineUnavailable(
@@ -290,7 +291,7 @@ class IoLocalWhisperEngine implements LocalWhisperEngine {
       }
       _verifiedKey = key;
     }
-    return path;
+    return file.path;
   }
 
   /// De werkmap voor uitvoer: app-support (privé) of een
@@ -443,9 +444,13 @@ class IoLocalWhisperEngine implements LocalWhisperEngine {
     var killed = false;
 
     Future<WhisperResult> run() async {
+      final windowsExecutable = Platform.isWindows
+          ? File(executable).absolute
+          : null;
       final proc = process = await Process.start(
-        executable,
+        windowsExecutable?.path ?? executable,
         arguments,
+        workingDirectory: windowsExecutable?.parent.path,
         environment: environment,
         includeParentEnvironment: false,
         runInShell: false,

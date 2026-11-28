@@ -200,7 +200,8 @@ backgroundImage: "url('images/bg.png')"
           source == 'images/bg.png' ? 'data:image/png;base64,AA==' : null,
     );
 
-    expect(html, contains('background-image:url(#ocideck-img-0)'));
+    expect(html, contains('data-marp-bg-index="0"'));
+    expect(html, isNot(contains('background-image:url(#ocideck-img-0)')));
     expect(html, contains('data:image/png;base64,AA=='));
     expect(html, contains("sec.style.backgroundImage='url(\"'+bgUri+'\")'"));
     expect(html, contains('background-repeat:no-repeat'));

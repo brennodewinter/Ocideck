@@ -13,7 +13,7 @@ import tempfile
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
-from release_channel import CHANNELS, identity, no_duplicates
+from release_channel import CHANNELS, identity, no_duplicates, valid_manifest_fields
 
 LIMIT = 2 * 1024 * 1024
 
@@ -151,7 +151,7 @@ def public_proof(transport, assets, tag, sha, key):
         body = read(name)
         signature(body, read(name + '.minisig'), key)
         data = json.loads(body, object_pairs_hook=no_duplicates)
-        if not isinstance(data, dict) or set(data) != {'schema', 'tag', 'version', 'source', 'controller_sha', 'channel', 'run_id', 'files'}:
+        if not valid_manifest_fields(data):
             raise ValueError('invalid channel manifest')
         identity(tag, data['controller_sha'], channel)
         if type(data['schema']) is not int or data['schema'] != 1 or data['tag'] != tag or data['version'] != version or data['source'] != sha or data['channel'] != channel:

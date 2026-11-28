@@ -438,6 +438,7 @@ jobs:
             esac
           else
             codesign --verify --deep --strict --verbose=2 "$APP"
+            python3 tool/check_macos_capture_entitlements.py "$APP"
             xcrun stapler validate "$APP"
             spctl -a -t exec -vvv "$APP"
           fi
@@ -717,6 +718,8 @@ jobs:
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: ocideck-linux, path: dist }
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}
         run: bash scripts/probe_linux_package.sh deb "./dist/ocideck-linux-amd64-${RELEASE_TAG#v}.deb" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -747,6 +750,8 @@ jobs:
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: ocideck-linux-debian12, path: dist }
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}
         run: bash scripts/probe_linux_package.sh debian12 "./dist/ocideck-linux-debian12-x86_64-${RELEASE_TAG#v}.tar.gz" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -776,6 +781,8 @@ jobs:
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: ocideck-linux, path: dist }
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}
         run: bash scripts/probe_linux_package.sh rpm "./dist/ocideck-linux-x86_64-${RELEASE_TAG#v}.rpm" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -806,6 +813,8 @@ jobs:
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: ocideck-linux, path: dist }
       - name: Pakket installeren of uitpakken, linken en starten
+        env:
+          NATIVE_SBOM_SOURCE: ${{ github.workspace }}
         run: bash scripts/probe_linux_package.sh appimage "./dist/ocideck-linux-x86_64-${RELEASE_TAG#v}.AppImage" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
@@ -848,6 +857,8 @@ jobs:
           (cd "$app/files" && sha256sum -c share/doc/ocideck-flatpak/FILES.sha256)
           python3 "$app/files/lib/ocideck/share/doc/ocideck/verify_sources.py" verify "$app/files/lib/ocideck" --copied-files "$app/files/share/doc/ocideck-flatpak/FILES.sha256"
           cmp "$app/files/share/doc/ocideck-flatpak/components.cdx.json" "dist/ocideck-linux-x86_64-${RELEASE_TAG#v}.flatpak.cdx.json"
+          cmp "$app/files/lib/ocideck/share/doc/ocideck/components.cdx.json" sbom/ocideck.cdx.json
+          python3 tool/check_native_release_sbom.py --flatpak-copies "$app/files/share/doc/ocideck-flatpak/FILES.sha256" linux-x64 "$app/files/lib/ocideck"
 
   candidate:
     name: Kandidaat volledig verpakken
@@ -888,6 +899,9 @@ jobs:
             '{version:$version, commit:$commit, windows_run_id:$windows_run_id}' \
             > candidate-manifest.json
           rm "$COHORT"
+          python3 tool/check_native_release_sbom.py windows-x64 "dist/ocideck-windows-x64-$VERSIE.zip"
+          python3 tool/check_native_release_sbom.py macos "dist/ocideck-macos-$VERSIE.zip"
+          python3 tool/check_native_release_sbom.py linux-x64 "dist/ocideck-linux-x64-$VERSIE.tar.gz"
           cp sbom/ocideck.cdx.json "dist/ocideck-$VERSIE.cdx.json"
           cp sbom/ocideck.spdx.json "dist/ocideck-$VERSIE.spdx.json"
           printf '%s\n' \
@@ -970,6 +984,12 @@ jobs:
             '.version == $version and .commit == $commit and (.windows_run_id | type == "number")' \
             candidate-manifest.json >/dev/null
           (cd dist && sha256sum -c SHA256SUMS)
+          VERSIE="${GITHUB_REF_NAME#v}"
+          cmp sbom/ocideck.cdx.json "dist/ocideck-$VERSIE.cdx.json"
+          cmp sbom/ocideck.spdx.json "dist/ocideck-$VERSIE.spdx.json"
+          python3 tool/check_native_release_sbom.py windows-x64 "dist/ocideck-windows-x64-$VERSIE.zip"
+          python3 tool/check_native_release_sbom.py macos "dist/ocideck-macos-$VERSIE.zip"
+          python3 tool/check_native_release_sbom.py linux-x64 "dist/ocideck-linux-x64-$VERSIE.tar.gz"
           echo "Kandidaatrun $RID voor $GITHUB_REF_NAME@$(git rev-parse HEAD) geverifieerd."
 
       - name: Releasetekst opmaken
