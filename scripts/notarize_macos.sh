@@ -452,6 +452,7 @@ codesign --force --options runtime --timestamp \
 
 section "Handtekening lokaal verifiëren"
 codesign --verify --deep --strict --verbose=2 "$APP"
+python3 "$ROOT_DIR/tool/check_macos_capture_entitlements.py" "$APP"
 
 # Bewaar de oorspronkelijke inzendzip; expliciet hervatten bouwt/tekent/zipt niets opnieuw.
 section "Inzendzip vastleggen"
@@ -468,6 +469,9 @@ NOTARY_MODE=submit
 [[ $RESUME_NOTARY -eq 0 ]] || NOTARY_MODE=resume
 python3 "$ROOT_DIR/tool/notary_submission.py" "$NOTARY_MODE" --state "$STATE" --archive "$ZIP" --app "$APP" \
   --profile "$PROFILE" --keychain "$KEYCHAIN" --identity "$IDENTITY"
+if [[ $RESUME_NOTARY -eq 1 ]]; then
+  python3 "$ROOT_DIR/tool/check_macos_capture_entitlements.py" "$APP"
+fi
 spctl -a -t exec -vvv "$APP"
 
 # ---------------------------------------------------------------------------

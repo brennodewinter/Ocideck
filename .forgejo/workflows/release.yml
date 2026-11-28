@@ -438,6 +438,7 @@ jobs:
             esac
           else
             codesign --verify --deep --strict --verbose=2 "$APP"
+            python3 tool/check_macos_capture_entitlements.py "$APP"
             xcrun stapler validate "$APP"
             spctl -a -t exec -vvv "$APP"
           fi
