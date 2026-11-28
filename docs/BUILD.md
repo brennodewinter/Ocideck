@@ -549,6 +549,14 @@ profile `ocideck-notary`; override with `OCIDECK_SIGN_IDENTITY` /
 `scripts/notarize_macos.sh --skip-build` signs and notarises whatever is already
 in `build/` without rebuilding.
 
+Signing and publication check the microphone and camera entitlements in both
+signed architectures and the usage descriptions in the app. For capture
+changes, open the notarised ZIP's app in a clean macOS user profile. Verify
+that explicitly starting microphone recording or enabling the camera in a
+test call prompts for permission. Check that granting it produces audio or
+video frames and that denying it produces a clear message. Record the
+artifact version, macOS version and results in the release evidence.
+
 After an interrupted submission, keep the same worktree, commit, `build/`
 contents, signing identity and keychain profile, then run
 `scripts/notarize_macos.sh --resume-notary` (add `--no-package` when CI packages
