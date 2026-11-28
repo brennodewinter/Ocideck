@@ -7,21 +7,26 @@ import 'package:ffi/ffi.dart';
 import 'package:nativeapi/nativeapi.dart';
 import 'dart:io';
 
-import 'package:flutter/widgets.dart' show runApp;
+import 'package:flutter/widgets.dart' show AppLifecycleState, runApp;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ocideck/app.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/platform/native_window.dart';
+import 'package:ocideck/services/diagnostics/diagnostics.dart';
+import 'package:ocideck/services/diagnostics/ui_stall_watch.dart';
 import 'package:ocideck/state/deck_provider.dart';
 import 'package:ocideck/state/tabs_provider.dart';
+import 'package:ocideck/utils/log.dart' show noteWork;
 import 'package:ocideck/widgets/app_shell.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import '../test_driver/desktop_recovery_plan.dart';
+import 'support/desktop_recovery_scenario.dart';
 import 'support/desktop_smoke_paths.dart';
 import 'support/desktop_roundtrip_scenario.dart';
 
@@ -44,7 +49,12 @@ void main() {
     final phase = File(p.join(root, 'phase.txt')).readAsStringSync().trim();
     rootPath = root;
     phaseName = phase;
-    PathProviderPlatform.instance = DesktopSmokePaths(root);
+    final recovery = nativeRecoveryPhases.contains(phase);
+    final support = recovery ? recoveryAppSupport(root, phase) : root;
+    PathProviderPlatform.instance = DesktopSmokePaths(support);
+    await Diagnostics.start(
+      name: recovery ? 'journey-recovery' : 'journey-$phase',
+    );
     SharedPreferences.setMockInitialValues({
       'app_consent_accepted': true,
       'languageCode': 'nl',
@@ -97,8 +107,21 @@ void main() {
     expect(nativeWindow, isNotNull, reason: 'The app must own a real window');
     nativeWindowId = nativeWindow!.id;
     expect(find.byType(AppShell), findsOneWidget);
+    Diagnostics.firstFrameShown();
+    if (phase == 'write' &&
+        Platform.environment['OCIDECK_APP_JOURNEY_INJECT_STALL'] == '1') {
+      await _injectStallForGateVerification();
+    }
     final Map<String, Object?> result;
-    if (roundtrip) {
+    if (recovery) {
+      result = await runNativeRecoveryScenario(
+        tester,
+        container,
+        root,
+        support,
+        phase,
+      );
+    } else if (roundtrip) {
       result = await runNativeRoundtripScenario(
         tester,
         container,
@@ -119,7 +142,10 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   tearDownAll(() async {
-    if (binding.reportData?['ready_to_close'] != true) return;
+    if (binding.reportData?['ready_to_close'] != true ||
+        isForcedExitPhase(phaseName)) {
+      return;
+    }
     // Widget tests unmount their tree before reporting success. Restore the
     // real shell around the SAME live state so the driver's later native quit
     // still traverses production cleanup. The driver has not requested it yet.
@@ -219,4 +245,19 @@ Future<Map<String, Object?>> _basicScenario(
     'dirty': deck.currentState.isDirty,
     'cmd_q_guard': Platform.isMacOS && phase == 'write',
   };
+}
+
+Future<void> _injectStallForGateVerification() async {
+  // The negative control also has to run on a background CI desktop.
+  final watch = UiStallWatch(lifecycle: () => AppLifecycleState.resumed)
+    ..start();
+  try {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    noteWork('app-reis-negatieve-controle');
+    final blocked = Stopwatch()..start();
+    while (blocked.elapsedMilliseconds < 1000) {}
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  } finally {
+    watch.stop();
+  }
 }

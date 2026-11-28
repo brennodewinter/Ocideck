@@ -798,10 +798,6 @@ class _MarkdownDeckEditorState extends ConsumerState<MarkdownDeckEditor> {
             _openCommandPalette,
         const SingleActivator(LogicalKeyboardKey.space, meta: true):
             _openCommandPalette,
-        const SingleActivator(LogicalKeyboardKey.tab): () =>
-            MarkdownEditorActions.indentSelection(_ctrl),
-        const SingleActivator(LogicalKeyboardKey.tab, shift: true): () =>
-            MarkdownEditorActions.outdentSelection(_ctrl),
         // Uit het bewerkveld zonder de tekst te wijzigen (#2729): Ctrl/Cmd+Tab
         // springt naar de volgende focusbare plek, net als Escape.
         const SingleActivator(LogicalKeyboardKey.tab, control: true):

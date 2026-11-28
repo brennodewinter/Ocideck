@@ -255,12 +255,29 @@ give the compressed bytes and elapsed time to the first frame for both web
 renderers. Serve the bundle compressed and keep the loading splash visible
 until that frame. See [HOSTING.md](HOSTING.md) §2.
 
-**Still missing, and worth saying so:** there is no measured wall-clock for a
-PDF export of a large deck, which is the figure a user actually feels.
-`test/large_deck_performance_test.dart` covers serialise/parse and the relative
-local-save regression above — not export or UI latency. There is no broad
-automated throughput suite in CI; profile a specific slowdown with Flutter
-DevTools rather than treating the relative guard as a fixed budget.
+**Export timing, measured 2026-11-28.** The benchmark lane measures the
+production PDF rasterizer and PDF writer, and each document writer with
+production projection and filesystem output. The laptop was an ARM64
+Mac15,7 with 18 GiB RAM, macOS 27.3 and Flutter 3.50.0. These are observations
+from that run.
+
+| Fixture | Wall-clock |
+| --- | ---: |
+| Presentation PDF, 150 text slides at 1920 px | 13.45 s |
+| Document PDF, 80 sections with headings and tables | 200 ms |
+| Document DOCX, same fixture | 74 ms |
+| Document ODT, same fixture | 70 ms |
+| Document ePub, same fixture | 79 ms |
+
+The isolated gate uses the median ratio between one export and two half-size
+exports, with alternating run order. It uses 640 px for the slide scale
+comparison and the production resolution for the separate timing sample.
+The presentation fixture uses text and bullets. A photo-heavy deck has
+additional decode costs.
+
+```sh
+OCIDECK_EXPORT_TIMINGS=1 flutter test --concurrency=1 --tags benchmark test/slide_rasterizer_test.dart test/document_export_write_test.dart
+```
 
 What a release build does record since #2618 is **freezes in the field**: the
 desktop log file gets one line whenever the UI isolate was unreachable for more
@@ -271,6 +288,45 @@ start-up milestones (`opstart: …`, with milliseconds since `main`) say how lon
 each step before the first frame took. That is observation, not a budget: it
 tells you where a user's machine stalled, and the fix still needs a measurement
 here.
+
+The native file journey also uses this timer. It starts the monitor at the
+first real frame, reads the isolated app log after each clean exit and fails
+if any stall warning occurs during the journey. The saved warning includes
+any work label logged by the operation. Labels belong at the shared export,
+scan, conversion, indexing and open boundaries so their callers inherit them.
+Use `OCIDECK_APP_JOURNEY_INJECT_STALL=1` with `make test-app-journey` to check
+that a known one-second blockage fails the journey.
+
+## Release size budgets
+
+The [size limits](../tool/release_size_limits.json) bound the uncompressed
+finished web tree, compressed Chromium startup resources and the four named
+desktop installers. The web packer measures the assembled tree. The browser
+probe counts response bodies for same-origin resource requests started by the
+first frame, from a fresh browser context. The release-channel manifest
+checks installer bytes before sealing a new candidate. Keep each limit at
+or below its current value unless the change is reviewed with new measurements.
+
+Measured on 2026-11-28. The web sample is pinned Chromium from
+[Linux web run 6943](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/6943)
+on source `d2e778167`. That report includes resources seen immediately after the
+first frame and provides the baseline for the more narrowly timed check.
+The installer and full web tree baselines are from the 0.7.19 candidate.
+
+| Surface | Baseline, bytes | Budget, bytes |
+| --- | ---: | ---: |
+| Web, assembled tree | 133321857 | 138000000 |
+| Chromium WASM, first frame | 15305007 | 16700000 |
+| Chromium JS fallback, first frame | 13830532 | 15800000 |
+| Debian package | 205331838 | 210000000 |
+| Linux AppImage | 224270840 | 229000000 |
+| macOS ZIP | 137380774 | 142000000 |
+| Windows setup | 47703554 | 52000000 |
+
+Static PDF font faces are bundled and loaded when exporting a document. The
+four retained style faces per family provide real bold and italic outlines
+with the PDF library, and bundling keeps document export available offline.
+The installed size check includes those bytes.
 
 ## WebAssembly release (Flutter 3.50, 2026-11-18)
 

@@ -1174,17 +1174,24 @@ still fails the gate.
 
 ### `make test-app-journey`
 
+The native file journey starts the production UI stall monitor after the first
+frame. It checks the isolated diagnostic log after each clean app exit and
+retains detected warnings with their work labels in the process evidence.
+Run the same journey with `OCIDECK_APP_JOURNEY_INJECT_STALL=1` to exercise the
+failure path. The run should fail on the labelled negative-control warning.
+
 - **Runs:** `python3 tool/app_journey.py` under the native gate lock. The short
   PR set runs the existing lifecycle harness in two separate app processes.
-  `FULL=true` adds the six-process roundtrip and the existing document-navigation
-  profile on every platform; Windows also runs the existing WebView2 focus,
+  `FULL=true` adds the six-process roundtrip, a forced-exit recovery scenario,
+  and the document-navigation profile on every platform. Windows also runs WebView2 focus,
   keyboard scenario and a local MP4 decode/play/pause/seek probe. Live provider
   acceptance remains an explicit separate diagnostic. The baseline-ref comparison remains a
   separate manual diagnostic; automatic navigation needs no baseline.
 - **Automatic lanes:** `.forgejo/workflows/app-journey.yml` runs one journey per
   platform for PRs to main and nightly at 03:27 UTC. Linux uses the pinned build
   image and an ordinary desktop user under Xvfb with a D-Bus session; macOS uses the registered Mac
-  host and its pinned semantics-build wrapper. Each macOS job copies the SDK
+  host and its pinned semantics-build wrapper. On Apple Silicon the journey
+  builds an arm64 app for that host. Each macOS job copies the SDK
   into its own temporary directory (copy-on-write on APFS), restores the known
   backport files from the pinned Git objects there, and removes only the copied
   SDK lock. Cache/worktree containment and a clean SDK diff are checked. The
@@ -2101,6 +2108,10 @@ For focused work, run only the relevant slice instead of the whole suite:
 
 ## When the gate fails on something that is not your change
 
+The [timing-sensitive test register](TEST_RELIABILITY.md) records known
+timing dependencies and how to investigate an intermittent result.
+
+
 ### `Failed to load "…_test.dart"` followed by a type-cast error
 
 **The signature** (#798) — the named test file differs from run to run:
@@ -2225,6 +2236,40 @@ that reaches beyond `build/test_cache`.
 
 ---
 
+## Escaped bugs reviewed in November 2026
+
+The [bug closure procedure](../CONTRIBUTING.md#closing-a-bug-that-escaped-to-users)
+was checked against eight reports submitted by accounts other than the
+maintainer and labelled `bug` in Pawprint, using the created-date window
+2026-10-25 through 2026-11-25 UTC. The original issue cited thirteen reports
+without a list or a query. The sample below uses the eight tracker records
+identified with these explicit filters.
+
+| Report | Where it should have been caught |
+| --- | --- |
+| [#2612] | A documentation render check. The section was present in the source, but the raw-text tag hid it on Forgejo. The Markdown raw-text tag check now covers that input. |
+| [#2660] | A browser journey with a real style edit and image input. The automatic browser probe added in #3212 now exercises a logo change. |
+| [#2899] | Native pointer interaction on a Wayland compositor. Successful startup with a window establishes neither input delivery nor behaviour on Sway. |
+| [#3106] | Compositor-driven resizing with a scale change. The Linux X11 and Wayland startup probes establish the backend and first frame. Live scale changes need separate coverage. |
+| [#3145] | File discovery with a renamed deck in a linked library directory. The scan regression checks the symlink case. |
+| [#3148] | An AppImage consumer job with a clean dependency environment and a required app frame. The earlier image supplied the missing library. See #3197–#3199. |
+| [#3149] | Closing a real extended-desktop presentation with Escape. The bounded-channel regression proves the control returns when the audience channel is stuck. |
+| [#3150] | Native presentation with extended displays and a display disappearing during placement. The snapshot regression in #3216 covers Dart decisions, and native multi-display acceptance is tracked in #3209. |
+
+The recurring gap in this sample is native desktop behaviour after startup.
+Four reports concern live compositor, input or display changes. See
+[#3209](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3209) for the
+extended-display scenario.
+
+[#2612]: https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/2612
+[#2660]: https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/2660
+[#2899]: https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/2899
+[#3106]: https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3106
+[#3145]: https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3145
+[#3148]: https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3148
+[#3149]: https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3149
+[#3150]: https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3150
+
 ## Continuous integration
 
 Pawprint’s registered Actions runners read `.forgejo/workflows/`. The GitHub
@@ -2287,8 +2332,8 @@ status is required.
 | [`time-degrading-checks.yml`](../.forgejo/workflows/time-degrading-checks.yml) | `workflow_dispatch` | On demand |
 | [`toolchain-rehearsal.yml`](../.forgejo/workflows/toolchain-rehearsal.yml) | `pull_request` · `paths` `.tool-versions` | Automatic before merge |
 | [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `workflow_dispatch` | On demand |
-| [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `push` · `branches` `main` · `paths` `lib/**`, `web/**`, `assets/**`, `packages/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `Makefile`, `tool/web-wasm-check/**`, `tool/*web*.dart`, `test/web_gate_triggers_test.dart`, `.forgejo/workflows/web-gate.yml` | Automatic on push to main |
-| [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `web/**`, `assets/**`, `packages/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `Makefile`, `tool/web-wasm-check/**`, `tool/*web*.dart`, `test/web_gate_triggers_test.dart`, `.forgejo/workflows/web-gate.yml` | Automatic before merge |
+| [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `push` · `branches` `main` · `paths` `lib/**`, `web/**`, `assets/**`, `packages/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `Makefile`, `tool/web-wasm-check/**`, `tool/release_size_limits.json`, `tool/*web*.dart`, `test/web_gate_triggers_test.dart`, `.forgejo/workflows/web-gate.yml` | Automatic on push to main |
+| [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `web/**`, `assets/**`, `packages/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `Makefile`, `tool/web-wasm-check/**`, `tool/release_size_limits.json`, `tool/*web*.dart`, `test/web_gate_triggers_test.dart`, `.forgejo/workflows/web-gate.yml` | Automatic before merge |
 | [`website-downloads.yml`](../.forgejo/workflows/website-downloads.yml) | `workflow_dispatch` | On demand |
 
 <!-- END PAWPRINT WORKFLOW TRIGGERS -->
