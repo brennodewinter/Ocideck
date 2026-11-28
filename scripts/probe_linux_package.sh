@@ -46,6 +46,14 @@ case "$profile" in
 esac
 test -x "$root/ocideck"
 
+if [[ -n "${NATIVE_SBOM_SOURCE:-}" && -f "$NATIVE_SBOM_SOURCE/sbom/native-release.json" ]]; then
+  # Both the inventory and the embedded SBOM must match the frozen source.
+  "$helpers/prepare_linux_probe.sh" native-sbom
+  python3 "$helpers/../tool/check_native_release_sbom.py" \
+    --inventory "$NATIVE_SBOM_SOURCE/sbom/native-release.json" linux-x64 "$root"
+  cmp "$root/share/doc/ocideck/components.cdx.json" "$NATIVE_SBOM_SOURCE/sbom/ocideck.cdx.json"
+fi
+
 "$helpers/prepare_linux_probe.sh" elf
 elf_profile=standard
 if [[ "$profile" = appimage ]]; then elf_profile=appimage; fi

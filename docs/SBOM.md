@@ -1,13 +1,12 @@
 # OciDeck — Software Bill of Materials (SBOM)
 
-> **Status:** current-state description of a generated artefact · **Status last reviewed:** 2026-10-04 · **Published by:** Stichting LibreKAT
+> **Status:** current-state description of a generated artefact · **Status last reviewed:** 2026-11-28 · **Published by:** Stichting LibreKAT
 
-OciDeck ships a machine-readable **Software Bill of Materials**: a complete,
-version-pinned inventory of every third-party component in the product. It is
-generated from the files that are already the source of truth, checked into the
-repository, kept current by a staleness gate in the test suite (enforced by every
-`make check`), and shipped with the web build and with release artefacts —
-see *Where it ships* below.
+OciDeck ships a machine-readable **Software Bill of Materials**. It records
+the resolved software dependencies and the native components identified in the
+build and release checks. The committed inventory is checked by `make check`
+and shipped with the web build and release artefacts. See [native release
+verification](#native-release-verification) for the evidence and its scope.
 
 Two industry-standard formats are produced from one generator:
 
@@ -38,8 +37,8 @@ Part II, §1** requires manufacturers of products with digital elements to:
 > in a commonly used and machine-readable format** covering at the very least
 > the top-level dependencies of the products".
 
-OciDeck goes beyond the "top-level" minimum and lists **all** components, direct
-**and** transitive. See [the CRA mapping](#cra-mapping) below.
+OciDeck records direct and transitive components for which it has dependency
+data. See [the CRA mapping](#cra-mapping) below.
 
 That paragraph describes an obligation on *manufacturers*. Stichting LibreKAT is
 not one: OciDeck is an open-source project, made freely available and not offered
@@ -88,10 +87,56 @@ mermaid" is the first question a reviewer asks.)*
 | **Bundled fonts** | `pubspec.yaml` (`flutter.fonts`) + the OFL texts in `assets/fonts/` | file SHA-256, licence (OFL-1.1), supplier |
 | **Build SDKs** | `.tool-versions`, `pubspec.yaml` | Flutter version, Dart SDK constraint, supplier |
 
+### Native release verification
+
+[`sbom/native-release.json`](../sbom/native-release.json) records the exact
+source or release pin and platform for OpenCV, its selected codecs and native
+libraries, and libwebrtc. Windows and Linux builds include LibTIFF and OpenJPEG.
+The macOS builds include JasPer. The macOS ARM64 slice also includes Carotene and
+KleidiCV. The SBOM links the Dart wrapper to these packaged libraries, and OpenCV
+to the components in its recorded build.
+
+`make sbom-verify` checks the inventory against the resolved dartcv4 package
+both WebRTC build pins, and the standalone xclip binary before regenerating
+CycloneDX and SPDX. The desktop
+release jobs then check the final package:
+
+- For OpenCV, each expected target's embedded build report must match the
+  inventory. The scanner compares the complete statically linked dependency
+  list and media/library fields. It detects missing and newly linked codecs
+  and reported version changes. Some versions come from the exact pinned
+  OpenCV source. The report exposes libwebp ABI values, and the vendored
+  libwebp source defines 1.6.0.
+- For WebRTC, Windows and Linux libraries must match the upstream binary
+  SHA-256. Each macOS slice must match the upstream Mach-O UUID and executable
+  text SHA-256 after OciDeck signs the app. The upstream package archives and
+  their SHA-256 values are also recorded. These archives identify the WebRTC
+  release but provide no component SBOM for its internals.
+- Every separate PE, ELF or Mach-O file in the shipped payload must have an
+  exact path linked to an inventory component or a documented redistributable.
+  The Linux xclip helper has its own inventory entry and hash. Flatpak adds
+  its separately verified manifest of copied distribution packages. The
+  AppImage check covers the extracted payload inside the packaging runtime.
+- For packaged Linux variants, the installed or extracted payload must match
+  the checked-out inventory and carry the exact CycloneDX document from that
+  source. The Windows mirror checks the installed EXE payload, and Pawprint
+  independently checks the Windows ZIP and macOS ZIP. Before an independent
+  desktop channel is published, its signed manifest must record the inventory
+  hash from the frozen source commit. Candidates frozen before the inventory
+  was introduced use their original signed evidence.
+
+Update the inventory from the upstream build inputs and a candidate's actual
+binary facts when changing either runtime or its build options. Regenerate
+both SBOM formats with `make sbom`. Run the same verification used by CI with
+`python3 tool/check_native_release_sbom.py <target> <archive-or-bundle>`.
+Supported target arguments are `windows-x64`, `linux-x64` and `macos`.
+System libraries supplied by the OS are represented as prerequisites where
+tracked. Embedded third-party code without upstream component metadata or an
+inspectable build report remains outside this binary check.
+
 ### The dependency graph
 
-The document carries the **whole** graph, not just the application's own row:
-every package declares the dependencies *it* pulls in, read from its own
+For each resolved Dart package, the graph records its dependencies as read from its own
 `pubspec.yaml` in the resolved package root and narrowed to the versions pub
 actually resolved. That is one CycloneDX `dependencies` entry per component and
 the matching SPDX `DEPENDS_ON` relations.
@@ -125,13 +170,9 @@ Each component names the entity that supplies it, **derived and never invented**
   own project URL;
 - OciDeck itself is `Stichting LibreKAT`.
 
-A **registry or CDN URL yields nothing**: `cdn.jsdelivr.net` delivers DOMPurify,
-it does not supply it, and naming it would be worse than an empty field. That is
-the one remaining gap — the six vendored JS/CSS bundles carry no supplier,
-because the only URL we hold for them locally is the CDN they were fetched from.
-Everything else (194 of 200 components) names one. There is no table of "who
-really maintains what" in the generator; such a table ages badly and reads as a
-fact once it is in an SBOM.
+Supplier identity comes from the build source for native components. A
+registry or CDN URL alone leaves the field empty. The inventory retains the
+OpenCV source reference for its vendored dependencies.
 
 SPDX carries the name (`Organization: dart-lang`); CycloneDX carries the name
 **and** the URL it was derived from, so the derivation is checkable. Whether a
@@ -228,39 +269,21 @@ want the answer for yourself.
 - **Web build** — `make build-web` copies all three files into
   `build/web/sbom/`, so a deployed instance serves them from `/sbom/` on the
   same origin.
-- **Desktop bundles** — the `.app`, `.exe` and Linux bundle do **not** carry the
-  SBOM inside them. `make build-macos`, `build-windows` and `build-linux` do run
-  the freshness gate (`sbom-verify`) first, so a stale inventory cannot be built
-  against, but the files themselves travel in the release artefact rather than
-  in the bundle.
-- **Releases** — `.forgejo/workflows/release.yml` attaches both formats to the
-  release itself, named after the version
-  (`ocideck-<versie>.cdx.json`, `ocideck-<versie>.spdx.json`), and the web
-  bundle carries its own copy under `/sbom/`. They are copied from the committed
-  `sbom/` directory, which `make sbom-verify` keeps current in every `make
-  check` — so the inventory attached to a tag is the inventory of that exact
-  source. *(Amended 2026-07-24: this said the release workflow had never run and
-  lived only on a GitHub mirror.)*
-- **Desktop builds do not carry it *inside* the bundle.** `make build-macos`,
-  `build-windows` and `build-linux` have no copy step. For a released binary
-  that is covered — the SBOM hangs off the same release page as the download.
-  For a bundle you built by hand, hand `sbom/` over alongside it (#520). All
-  three run `sbom-verify` first, so a desktop bundle cannot be built against a
-  stale inventory. *(Amended 2026-07-22: that prerequisite was added in the same
-  pass; before it, a hand-made desktop bundle could ship against a stale SBOM.
-  Amended 2026-07-24: released binaries now have the release page as the answer;
-  the gap is only in hand-made bundles.)*
-
-*(Corrected 2026-07-22: the summary at the top of this document said "shipped
-with every build", which was true only of the web build — and README calls
-OciDeck a desktop application, so the three targets that do not carry it are the
-primary product.)*
+- **Packaged Linux builds** carry CycloneDX under
+  `share/doc/ocideck/components.cdx.json`. Flatpak also carries its packaging
+  inventory. The macOS and Windows bundles link back to the release source.
+- **Full releases** carry both machine-readable formats alongside the platform
+  downloads. The Forgejo release workflow copies the SBOMs from the exact
+  source tag. For independent macOS and Windows channels, both files are
+  available from the matching source tag's `sbom/` directory.
+- **Local desktop builds** run the freshness gate before building. Local
+  distributors can provide `sbom/` alongside their downloads.
 
 ## CRA mapping
 
 | CRA item (Annex I, Part II) | Where this is done |
 | --- | --- |
-| §1 — SBOM in a commonly used, machine-readable format, covering ≥ top-level deps | `sbom/ocideck.cdx.json` (CycloneDX 1.6) + `sbom/ocideck.spdx.json` (SPDX 2.3), covering **all** components **and the relations between them** — see above |
+| §1 — SBOM in a commonly used, machine-readable format, covering ≥ top-level deps | `sbom/ocideck.cdx.json` (CycloneDX 1.6) + `sbom/ocideck.spdx.json` (SPDX 2.3), covering recorded components and their dependency relations |
 | §1 — identify and document components | Generated from `pubspec.lock` / `MANIFEST.json` / `pubspec.yaml`; completeness, graph reachability and supplier presence enforced by `test/sbom_test.dart` |
 | §2 — address and remediate vulnerabilities without delay | `make deps-check` queries [OSV](https://osv.dev) for the vendored JS bundles; the CycloneDX SBOM feeds external scanners (Dependency-Track / osv-scanner) for the Dart/Flutter graph |
 | Keeping the documentation up to date | `make sbom-verify` staleness gate in the test suite (`make check`); reproducible resolution via the committed `pubspec.lock` (`--enforce-lockfile` is declared in the CI workflows on the Forgejo Actions runner) |

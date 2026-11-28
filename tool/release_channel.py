@@ -117,10 +117,23 @@ def create(args):
     hashes = assets(args.dist, version, args.channel, size_limits=limits['desktopArtifactBytes'])
     manifest = {'schema': 1, 'tag': args.tag, 'version': version, 'source': args.sha, 'controller_sha': args.controller_sha, 'channel': args.channel,
                 'run_id': args.run_id, 'files': hashes}
+    if getattr(args, 'native_sbom', None) is not None:
+        manifest['native_sbom_sha256'] = file_hash(args.native_sbom, byte_limit=1024 * 1024)
     checksum = ''.join(f'{digest}  {name}\n' for name, digest in hashes.items()).encode()
     immutable_write(args.output, encoded(manifest))
     immutable_write(args.output.parent / ('SHA256SUMS.' + args.channel), checksum)
     return manifest
+
+
+def valid_manifest_fields(manifest):
+    fields = {'schema', 'tag', 'version', 'source', 'controller_sha', 'channel', 'run_id', 'files'}
+    optional = 'native_sbom_sha256'
+    if not isinstance(manifest, dict) or (manifest.keys() - {optional}) != fields:
+        return False
+    if optional not in manifest:
+        return True
+    digest = manifest[optional]
+    return isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest) is not None
 
 
 def verify(args):
@@ -129,8 +142,8 @@ def verify(args):
     if args.manifest.is_symlink() or not args.manifest.is_file():
         raise ValueError('manifest must be a regular file')
     manifest = json.loads(args.manifest.read_text(), object_pairs_hook=no_duplicates)
-    if not isinstance(manifest, dict) or set(manifest) != {'schema', 'tag', 'version', 'source', 'controller_sha', 'channel', 'run_id', 'files'}:
-        raise ValueError('invalid manifest fields')
+    if not valid_manifest_fields(manifest):
+        raise ValueError('invalid manifest fields or native SBOM proof')
     if type(manifest['schema']) is not int or manifest['schema'] != 1 or manifest['version'] != version or manifest['tag'] != args.tag or manifest['source'] != args.sha or manifest['controller_sha'] != args.controller_sha or manifest['channel'] != args.channel:
         raise ValueError('manifest identity mismatch')
     if not isinstance(manifest['run_id'], str) or not re.fullmatch(r'[1-9][0-9]*', manifest['run_id']):
@@ -150,6 +163,7 @@ def main():
         sub.add_argument('--dist', required=True, type=Path)
         if command == 'create':
             sub.add_argument('--run-id', required=True)
+            sub.add_argument('--native-sbom', type=Path)
             sub.add_argument('--output', required=True, type=Path)
         else:
             sub.add_argument('--manifest', required=True, type=Path)
