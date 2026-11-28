@@ -163,7 +163,7 @@ def check_installed_package_files(bundle, installed_paths):
         path = Path(row)
         require(path.is_absolute() and ".." not in path.parts,
                 f"Invalid installed package member: {row}")
-        if path.is_relative_to(bundle) or path.is_symlink() or not path.is_file():
+        if path.is_symlink() or not path.is_file() or path.resolve().is_relative_to(bundle):
             continue
         with path.open("rb") as stream:
             require(not native_member(row, stream.read(4), "linux-x64"),
