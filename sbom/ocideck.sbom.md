@@ -1,24 +1,31 @@
 # OciDeck — Software Bill of Materials
 
-> **Generated file — do not edit by hand.** Produced by `dart run tool/generate_sbom.dart` (`make sbom`) from pubspec.lock, assets/web_export/MANIFEST.json, pubspec.yaml and .tool-versions. The machine-readable equivalents are [`ocideck.cdx.json`](ocideck.cdx.json) (CycloneDX 1.6) and [`ocideck.spdx.json`](ocideck.spdx.json) (SPDX 2.3); those carry the SHA-256 hashes and purls. See [`../docs/SBOM.md`](../docs/SBOM.md).
+> **Generated file — do not edit by hand.** Produced by `dart run tool/generate_sbom.dart` (`make sbom`) from pubspec.lock, assets/web_export/MANIFEST.json, sbom/native-release.json, pubspec.yaml and .tool-versions. The machine-readable equivalents are [`ocideck.cdx.json`](ocideck.cdx.json) (CycloneDX 1.6) and [`ocideck.spdx.json`](ocideck.spdx.json) (SPDX 2.3); those carry the SHA-256 hashes and purls. See [`../docs/SBOM.md`](../docs/SBOM.md).
 
-This is **ocideck 0.7.15+57** (licence EUPL-1.2) and every third-party component it ships (249 in total), direct and transitive — the inventory as described in the EU Cyber Resilience Act (Reg. (EU) 2024/2847, Annex I Part II §1).
+This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 266 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
 
-The JSON documents carry **886 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
+The JSON documents carry **903 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
 
 ## Licences
 
 | Licence | Components |
 | --- | ---: |
-| BSD-3-Clause | 132 |
+| BSD-3-Clause | 139 |
 | MIT | 73 |
-| Apache-2.0 | 20 |
+| Apache-2.0 | 23 |
 | OFL-1.1 | 8 |
 | EUPL-1.2 | 6 |
 | NOASSERTION | 5 |
 | BSD | 3 |
 | MPL-2.0 | 1 |
 | LGPL-2.1-or-later | 1 |
+| JasPer-2.0 | 1 |
+| libtiff | 1 |
+| BSD-2-Clause | 1 |
+| libpng-2.0 | 1 |
+| ISC | 1 |
+| GPL-2.0-or-later | 1 |
+| Zlib | 1 |
 
 ## Components
 
@@ -289,15 +296,32 @@ The JSON documents carry **886 dependency relations** between these components: 
 | Roboto | — | OFL-1.1 | The Roboto Project Authors | `pkg:generic/Roboto` |
 | Roboto Mono | — | OFL-1.1 | The Roboto Mono Project Authors | `pkg:generic/Roboto%20Mono` |
 
-### Bundled native runtimes (5)
+### Bundled native runtimes (22)
 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
+| Carotene | 0.0.1 | BSD-3-Clause | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/hal/carotene) · macos-arm64 |
 | FFmpeg macOS audio decoder | 9.0.2 | LGPL-2.1-or-later | FFmpeg developers | `pkg:generic/ffmpeg@9.0.2` |
+| FlatBuffers | 25.9.23 | Apache-2.0 | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/flatbuffers) · linux-x64, windows-x64, macos-x64, macos-arm64 |
+| JasPer | 1.900.1 | JasPer-2.0 | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libjasper) · macos-x64, macos-arm64 |
+| KleidiCV | 0.7.0 | Apache-2.0 | gitlab.arm.com | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/hal/kleidicv/kleidicv.cmake) · macos-arm64 |
+| LibTIFF | 4.7.1 | libtiff | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libtiff) · linux-x64, windows-x64 |
 | Microsoft Edge WebView2 loader | 1.0.1661.34 | BSD-3-Clause | Microsoft Corporation | `pkg:nuget/Microsoft.Web.WebView2@1.0.1661.34` |
+| OpenCV | 4.13.0 | Apache-2.0 | OpenCV | [Build source](https://github.com/opencv/opencv) · linux-x64, windows-x64, macos-x64, macos-arm64 |
+| OpenJPEG | 2.5.3 | BSD-2-Clause | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/openjpeg) · linux-x64, windows-x64 |
 | PDFium | 144.0.7811.0 | BSD-3-Clause AND Apache-2.0 | The PDFium Authors | `pkg:generic/pdfium@144.0.7811.0` |
+| Protocol Buffers | 3.19.1 | BSD-3-Clause | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/protobuf) · linux-x64, windows-x64, macos-x64, macos-arm64 |
 | Windows Implementation Library | 1.0.220914.1 | MIT | Microsoft Corporation | `pkg:nuget/Microsoft.Windows.ImplementationLibrary@1.0.220914.1` |
+| libjpeg-turbo | 3.1.2 | BSD-3-Clause AND IJG AND Zlib | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libjpeg-turbo) · linux-x64, windows-x64, macos-x64, macos-arm64 |
+| libpng | 1.6.53 | libpng-2.0 | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libpng) · linux-x64, windows-x64, macos-x64, macos-arm64 |
+| libwebp | 1.6.0 | BSD-3-Clause | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/libwebp/src/dec/vp8i_dec.h) · linux-x64, windows-x64, macos-x64, macos-arm64 |
+| libwebrtc | libwebrtc.m150.7871.03 | BSD-3-Clause AND MIT | WebRTC SDK | [Build source](https://webrtc.googlesource.com/src) · linux-x64 |
+| libwebrtc | 150.7871.01 | BSD-3-Clause | WebRTC SDK | [Build source](https://webrtc.googlesource.com/src) · macos-x64, macos-arm64 |
+| libwebrtc | libwebrtc.m150.7871.03 | BSD-3-Clause AND MIT | WebRTC SDK | [Build source](https://webrtc.googlesource.com/src) · windows-x64 |
+| quirc | 1.0 | ISC | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/quirc/src/quirc.c) · linux-x64, windows-x64, macos-x64, macos-arm64 |
 | whisper.cpp (whisper-cli / whisper-wasm) | 1.9.5 | MIT | Georgi Gerganov and contributors | `pkg:github/ggml-org/whisper.cpp@1.9.5` |
+| xclip | 0.13 | GPL-2.0-or-later | FlutterQuill | [Build source](https://github.com/astrand/xclip/tree/0.13) · linux-x64 |
+| zlib | 1.3.1 | Zlib | opencv | [Build source](https://github.com/opencv/opencv/tree/fe38fc608f6acb8b68953438a62305d8318f4fcd/3rdparty/zlib) · linux-x64, windows-x64, macos-x64, macos-arm64 |
 
 ### External native runtime requirements (resolve per artifact) (5)
 
