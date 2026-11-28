@@ -96,7 +96,7 @@ The macOS builds include JasPer. The macOS ARM64 slice also includes Carotene an
 KleidiCV. The SBOM links the Dart wrapper to these packaged libraries, and OpenCV
 to the components in its recorded build.
 
-`make sbom-verify` checks the inventory against the resolved dartcv4 package
+`make sbom-verify` checks the inventory against the resolved dartcv4 package,
 both WebRTC build pins, and the standalone xclip binary before regenerating
 CycloneDX and SPDX. The desktop
 release jobs then check the final package:

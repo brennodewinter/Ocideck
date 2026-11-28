@@ -107,3 +107,18 @@ class NativeReleaseInventoryTest(unittest.TestCase):
             launcher.write_bytes(b"\x7fELF")
             with self.assertRaisesRegex(ValueError, "outside the application bundle"):
                 check_installed_package_files(bundle, paths)
+
+    def test_archive_requires_one_root_and_one_copy_of_each_native_member(self):
+        for name, message in (
+            ("Other/flutter_windows.dll", "Duplicate native release member"),
+            ("Other/ocideck.exe", "Multiple native bundle roots"),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "bundle.zip"
+                with zipfile.ZipFile(path, "w") as bundle:
+                    bundle.writestr("OciDeck/dartcv.dll", WINDOWS_REPORT)
+                    bundle.writestr("OciDeck/libwebrtc.dll", b"library")
+                    bundle.writestr("OciDeck/flutter_windows.dll", b"engine")
+                    bundle.writestr(name, b"second file")
+                with self.assertRaisesRegex(ValueError, message):
+                    read_bundle(path, "windows-x64", self.inventory)
