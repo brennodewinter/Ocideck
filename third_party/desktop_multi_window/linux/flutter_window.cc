@@ -1,7 +1,8 @@
 // NOTICE: This file was modified by the OciDeck project.
 // Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
 // ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
-// Change: implemented window_close, window_setFrame and window_coverScreen on GTK.
+// Change: implemented window_close, window_setFrame and window_coverScreen on GTK,
+// and retain the reusable audience engine on GTK Wayland until app shutdown.
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #include "flutter_window.h"
@@ -36,8 +37,12 @@ gboolean CloseWindowOnIdle(gpointer data) {
 
 FlutterWindow::FlutterWindow(const std::string& id,
                              const std::string& argument,
-                             GtkWidget* window)
-    : id_(id), window_argument_(argument), window_(window) {}
+                             GtkWidget* window,
+                             bool reusable_wayland)
+    : id_(id),
+      window_argument_(argument),
+      window_(window),
+      reusable_wayland_(reusable_wayland) {}
 
 FlutterWindow::~FlutterWindow() = default;
 
@@ -76,7 +81,9 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (strcmp(method, "window_close") == 0) {
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
-    if (window_) {
+    if (reusable_wayland_) {
+      Hide();
+    } else if (window_) {
       g_idle_add(CloseWindowOnIdle, g_object_ref(window_));
     }
     } else if (strcmp(method, "window_setFrame") == 0) {

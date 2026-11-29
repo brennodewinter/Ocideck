@@ -1,3 +1,9 @@
+// NOTICE: This file was modified by the OciDeck project.
+// Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
+// ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
+// Change: distinguish reusable Wayland audience windows at native close.
+// Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
+
 #ifndef DESKTOP_MULTI_WINDOW_WINDOWS_FLUTTER_WINDOW_H_
 #define DESKTOP_MULTI_WINDOW_WINDOWS_FLUTTER_WINDOW_H_
 
@@ -13,7 +19,8 @@ class FlutterWindow {
  public:
   FlutterWindow(const std::string& id,
                 const std::string& argument,
-                GtkWidget* window);
+                GtkWidget* window,
+                bool reusable_wayland = false);
   ~FlutterWindow();
 
   std::string GetWindowId() const { return id_; }
@@ -39,6 +46,7 @@ class FlutterWindow {
   std::string window_argument_;
   GtkWidget* window_ = nullptr;
   FlMethodChannel* channel_ = nullptr;
+  bool reusable_wayland_;
 };
 
 #endif  // DESKTOP_MULTI_WINDOW_WINDOWS_FLUTTER_WINDOW_H_

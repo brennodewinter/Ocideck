@@ -1,3 +1,9 @@
+// NOTICE: This file was modified by the OciDeck project.
+// Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
+// ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
+// Change: expose one reusable audience window when GTK is running on Wayland.
+// Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
+
 #include "include/desktop_multi_window/desktop_multi_window_plugin.h"
 
 #include <flutter_linux/flutter_linux.h>
@@ -57,11 +63,14 @@ static void desktop_multi_window_plugin_handle_method_call(
 
   g_autoptr(FlMethodResponse) response = nullptr;
   
-  if (strcmp(method, "createWindow") == 0) {
+  const bool reusable_wayland =
+      strcmp(method, "createReusableWaylandWindow") == 0;
+  if (strcmp(method, "createWindow") == 0 || reusable_wayland) {
     auto* args = fl_method_call_get_args(method_call);
-    auto window_id = MultiWindowManager::Instance()->Create(args);
-    response = FL_METHOD_RESPONSE(
-        fl_method_success_response_new(fl_value_new_string(window_id.c_str())));
+    const auto window_id =
+        MultiWindowManager::Instance()->Create(args, reusable_wayland);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(
+        window_id.empty() ? nullptr : fl_value_new_string(window_id.c_str())));
   } else if (strcmp(method, "getWindowDefinition") == 0) {
     auto window_id = self->window->GetWindowId();
     auto window_argument = self->window->GetWindowArgument();

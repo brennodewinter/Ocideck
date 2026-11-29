@@ -63,6 +63,18 @@ its existing Swift test file now exercises empty, removed and reordered lists, p
 C++ helper on macOS/Linux. Legacy `presenterScreen` remains for compatibility;
 OciDeck's callers no longer use it.
 
+## Reusable Wayland audience window (#3209)
+
+The native plugin creates one hidden audience window for GTK Wayland via
+`WindowController.reusableWaylandAudience`. The Flutter view is realized after
+plugin registration so Dart can prepare a presentation before mapping the
+window. A compositor close request reaches the audience isolate via
+`onReusableWaylandAudienceClose`. Dart ends the session before invoking the
+native close operation, which hides the reusable window. GTK destroys the
+audience window after the last main window is destroyed or when the app shuts
+down. This defers the Flutter engine's shared EGL teardown to application exit.
+The reusable-window call returns null on other GTK backends.
+
 ## Keeping it honest
 
 `tool/sbom_build.dart` records the upstream URL, this commit and a SHA-256 tree

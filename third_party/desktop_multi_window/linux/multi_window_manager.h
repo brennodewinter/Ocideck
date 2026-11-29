@@ -1,9 +1,16 @@
+// NOTICE: This file was modified by the OciDeck project.
+// Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
+// ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
+// Change: manage one reusable Wayland audience window per process.
+// Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
+
 #ifndef DESKTOP_MULTI_WINDOW_WINDOWS_MULTI_WINDOW_MANAGER_H_
 #define DESKTOP_MULTI_WINDOW_WINDOWS_MULTI_WINDOW_MANAGER_H_
 
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -21,7 +28,7 @@ class MultiWindowManager
 
   virtual ~MultiWindowManager();
 
-  std::string Create(FlValue* args);
+  std::string Create(FlValue* args, bool reusable_wayland = false);
 
   void AttachMainWindow(GtkWidget* main_flutter_window,
                         FlPluginRegistrar* registrar);
@@ -41,7 +48,12 @@ class MultiWindowManager
 
   void NotifyWindowsChanged();
 
+  void DestroyReusableWaylandWindow();
+
   std::map<std::string, std::unique_ptr<FlutterWindow>> windows_;
+  std::set<std::string> main_window_ids_;
+  std::string reusable_wayland_window_id_;
+  bool observes_shutdown_ = false;
 };
 
 #endif  // DESKTOP_MULTI_WINDOW_WINDOWS_MULTI_WINDOW_MANAGER_H_

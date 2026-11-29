@@ -2,6 +2,7 @@
 // Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
 // ../../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
 // Change: added the close(), setFrame() and coverScreen() window methods.
+// Change: expose the retained Wayland audience engine and compositor close event.
 // Modification notice per Apache-2.0 section 4(b); see ../../MODIFICATIONS.md.
 
 import 'dart:async';
@@ -22,6 +23,11 @@ Stream<void> get onWindowsChanged => _windowEvent.map((call) {
       }
       return null;
     }).where((event) => event != null);
+
+/// The compositor requested closing the retained Linux audience window.
+Stream<void> get onReusableWaylandAudienceClose => _windowEvent
+    .where((call) => call.method == 'onReusableAudienceClosed')
+    .map<void>((_) {});
 
 /// The [WindowController] instance that is used to control this window.
 class WindowController {
@@ -48,6 +54,17 @@ class WindowController {
     assert(windowId != null, 'windowId is null');
     assert(windowId!.isNotEmpty, 'windowId is empty');
     return WindowController._(windowId!, configuration.arguments);
+  }
+
+  /// Opens or retrieves the hidden audience engine scoped to GTK Wayland.
+  /// Returns null when GTK is using another backend.
+  static Future<WindowController?> reusableWaylandAudience(
+      String arguments) async {
+    final windowId = await _channel.invokeMethod<String>(
+      'createReusableWaylandWindow',
+      WindowConfiguration(arguments: arguments, hiddenAtLaunch: true).toJson(),
+    );
+    return windowId == null ? null : WindowController._(windowId, arguments);
   }
 
   static Future<WindowController> fromCurrentEngine() async {
