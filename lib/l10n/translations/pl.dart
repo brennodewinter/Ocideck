@@ -1551,6 +1551,18 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'To będzie wersja {n} Twojego zgłoszenia w {server}. Do publikacji możesz przesłać poprawkę w sekcji Moje zgłoszenia.',
+  'De artikellink kon niet worden geopend.':
+      'Nie udało się otworzyć odnośnika do artykułu.',
+  'Gepubliceerd': 'Opublikowano',
+  'Geweigerd': 'Odrzucono',
+  'Je hebt nog geen inzendingen.': 'Nie masz jeszcze żadnych zgłoszeń.',
+  'Meer laden': 'Załaduj więcej',
+  'Mijn inzendingen': 'Moje zgłoszenia',
+  'Nieuwe inzending': 'Nowe zgłoszenie',
+  'Wijziging indienen': 'Prześlij poprawkę',
+  'Goedgekeurd': 'Zatwierdzono',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Migawka: {items} elementów, {bytes} bajtów',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

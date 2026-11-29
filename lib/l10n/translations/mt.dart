@@ -1557,6 +1557,18 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Din se tkun il-verżjoni {n} tas-sottomissjoni tiegħek fuq {server}. Sa ma tiġi ppubblikata tista’ tibgħat bidla minn Is-sottomissjonijiet tiegħi.',
+  'De artikellink kon niet worden geopend.':
+      'Il-link tal-artiklu ma setax jinfetaħ.',
+  'Gepubliceerd': 'Ippubblikat',
+  'Geweigerd': 'Miċħud',
+  'Je hebt nog geen inzendingen.': 'Għad m’għandek ebda sottomissjoni.',
+  'Meer laden': 'Għabbi aktar',
+  'Mijn inzendingen': 'Is-sottomissjonijiet tiegħi',
+  'Nieuwe inzending': 'Sottomissjoni ġdida',
+  'Wijziging indienen': 'Ibgħat bidla',
+  'Goedgekeurd': 'Approvat',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Kopja fissa: {items} elementi, {bytes} bytes',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

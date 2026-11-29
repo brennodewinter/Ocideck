@@ -1541,6 +1541,18 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Toto bude revize {n} vašeho příspěvku na {server}. Do zveřejnění můžete odeslat úpravu přes Moje příspěvky.',
+  'De artikellink kon niet worden geopend.':
+      'Odkaz na článek se nepodařilo otevřít.',
+  'Gepubliceerd': 'Zveřejněno',
+  'Geweigerd': 'Zamítnuto',
+  'Je hebt nog geen inzendingen.': 'Zatím jste nic neodeslali.',
+  'Meer laden': 'Načíst další',
+  'Mijn inzendingen': 'Moje příspěvky',
+  'Nieuwe inzending': 'Nový příspěvek',
+  'Wijziging indienen': 'Odeslat úpravu',
+  'Goedgekeurd': 'Schváleno',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Snímek: {items} položek, {bytes} bajtů',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

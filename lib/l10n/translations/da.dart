@@ -1541,6 +1541,18 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Dette bliver revision {n} af din indsendelse på {server}. Indtil udgivelsen kan du indsende en ændring via Mine indsendelser.',
+  'De artikellink kon niet worden geopend.':
+      'Linket til artiklen kunne ikke åbnes.',
+  'Gepubliceerd': 'Udgivet',
+  'Geweigerd': 'Afvist',
+  'Je hebt nog geen inzendingen.': 'Du har endnu ingen indsendelser.',
+  'Meer laden': 'Indlæs flere',
+  'Mijn inzendingen': 'Mine indsendelser',
+  'Nieuwe inzending': 'Ny indsendelse',
+  'Wijziging indienen': 'Indsend ændring',
+  'Goedgekeurd': 'Godkendt',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Øjebliksbillede: {items} elementer, {bytes} bytes',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':
