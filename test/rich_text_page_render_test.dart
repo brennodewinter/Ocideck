@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart';
+import 'package:ocideck/services/markdown_service.dart';
 import 'package:ocideck/services/rich_text_layout.dart';
 import 'package:ocideck/widgets/slides/slide_preview.dart';
 
@@ -36,6 +37,30 @@ Slide _richSlide(int paras) => Slide.create(SlideType.bullets).copyWith(
 );
 
 void main() {
+  testWidgets('a Marp heading and its plain paragraph are both visible', (
+    tester,
+  ) async {
+    final slide = MarkdownService()
+        .parseDeck('''
+---
+marp: true
+---
+
+# Eerste dia
+
+Publieksweergave op de Philips.
+''')!
+        .slides
+        .single;
+    await tester.pumpWidget(_host(slide));
+
+    expect(find.text('Eerste dia', findRichText: true), findsOneWidget);
+    expect(
+      find.text('Publieksweergave op de Philips.', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
   const profile = ThemeProfile();
 
   testWidgets('a multi-page rich-text slide shows no page counter', (

@@ -1055,6 +1055,11 @@ typed:
 A paragraph, **bold**, a `- list` if you want one, all of it ordinary Markdown.
 ```
 
+When a classless Marp slide with the default list style would otherwise be
+read as a bullet slide, prose under its heading selects rich text. OciDeck
+keeps the paragraphs and any lists in their original order and writes the
+existing rich-text marker on save.
+
 **Inline formatting** in titles and text uses `**bold**`, `*italic*`,
 `~~strikethrough~~` and — the one deliberate non-Markdown extension —
 `<u>underlined</u>` (#2866). `__text__` stays bold; it never means underline.

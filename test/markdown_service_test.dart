@@ -6,6 +6,85 @@ import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/services/markdown_service.dart';
 
 void main() {
+  test('keeps paragraphs under headings in classless Marp slides', () {
+    const markdown = '''
+---
+marp: true
+title: Meerschermtest 3209
+---
+
+# Eerste dia
+
+Publieksweergave op de Philips.
+
+<!-- Sprekersnotitie voor de eerste dia. -->
+
+---
+
+# Tweede dia
+
+Controle van de diawissel op beide schermen.
+''';
+    final service = MarkdownService();
+    final deck = service.parseDeck(markdown)!;
+    final reopened = service.parseDeck(service.generateDeck(deck))!;
+
+    for (final slides in [deck.slides, reopened.slides]) {
+      expect(slides.map((slide) => slide.title), ['Eerste dia', 'Tweede dia']);
+      expect(
+        slides.map((slide) => slide.listStyle),
+        everyElement(ListStyle.richText),
+      );
+      expect(slides.map((slide) => slide.customMarkdown), [
+        'Publieksweergave op de Philips.',
+        'Controle van de diawissel op beide schermen.',
+      ]);
+      expect(slides.first.notes, 'Sprekersnotitie voor de eerste dia.');
+    }
+  });
+
+  test('keeps Marp prose and lists in source order under the slide title', () {
+    const markdown = '''
+---
+marp: true
+---
+
+# Agenda
+## Dag één
+
+Eerste **alinea**.
+
+- Eerste punt
+
+## Later op de dag
+
+Tweede alinea.
+
+---
+
+# Alleen een lijst
+
+- Gewoon punt
+''';
+    final service = MarkdownService();
+    final deck = service.parseDeck(markdown)!;
+    final reopened = service.parseDeck(service.generateDeck(deck))!;
+
+    for (final slides in [deck.slides, reopened.slides]) {
+      final mixed = slides.first;
+      expect(mixed.title, 'Agenda');
+      expect(mixed.subtitle, 'Dag één');
+      expect(mixed.listStyle, ListStyle.richText);
+      expect(mixed.bullets, isEmpty);
+      expect(
+        mixed.customMarkdown,
+        'Eerste **alinea**.\n\n- Eerste punt\n\n## Later op de dag\n\nTweede alinea.',
+      );
+      expect(slides.last.listStyle, ListStyle.bullets);
+      expect(slides.last.bullets, ['Gewoon punt']);
+    }
+  });
+
   test('media filenames do not enable autoplay on round trip', () {
     final service = MarkdownService();
     final deck = Deck(

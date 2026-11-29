@@ -547,10 +547,8 @@ extension _MarkdownParse on MarkdownService {
     // appends to the same list, so pass it through by reference.
     final bullets = visibleColumns ? columns.left : d.bullets;
     final bullets2 = visibleColumns ? columns.right : d.bullets2;
-    final body = _parseBodyLines(
-      d.remaining.split('\n'),
-      d.cssClass,
-      d.listStyle,
+    final (:body, :type, :tableRows, :tableAlignments) = _readSlideBody(
+      d,
       bullets,
       // Staat de inhoud al in de kolommen, dan zou de generieke regelwandeling
       // elk `<li>` van béíde kolommen nog eens op één hoop gooien.
@@ -558,26 +556,6 @@ extension _MarkdownParse on MarkdownService {
     );
 
     final imageSize = _cappedImageSize(body.imageSize, d.styleImageWidth);
-    final tableDecoded = _decodeTableWithAlignment(body.tableLines);
-    final tableRows = tableDecoded.rows;
-    final tableAlignments = _paddedTableAlignments(
-      tableRows,
-      tableDecoded.alignments,
-    );
-
-    final type = _inferSlideType(
-      cssClass: d.cssClass,
-      quote: body.quote,
-      imagePath: body.imagePath,
-      imagePath2: body.imagePath2,
-      bullets: bullets,
-      listStyle: body.listStyle,
-      videoPath: body.videoPath,
-      tableRows: tableRows,
-      h1: body.h1,
-      h2: body.h2,
-      paragraph: body.paragraph,
-    );
     final titleColumns = _titleColumnFields(
       type,
       body.sawBgLeft,
