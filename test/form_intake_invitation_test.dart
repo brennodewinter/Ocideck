@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -65,6 +66,81 @@ class _FakeClient extends IntakeRespondentClient {
   Future<IntakePublicForm> publicForm(String formRef) async {
     if (error != null) throw error!;
     return form!;
+  }
+}
+
+class _ReturnLinkClient extends _FakeClient {
+  static const locator = 'bestaande-inzending';
+  static const email = 'inzender@example.test';
+  final purposes = <IntakePurpose>[];
+  final verified = <IntakePurpose>[];
+  final receipt = Completer<IntakeWithdrawReceipt>();
+  int statusRequests = 0;
+  int withdrawals = 0;
+
+  @override
+  Future<IntakeChallenge> requestChallenge({
+    required IntakePurpose purpose,
+    required String email,
+    String? formRef,
+    String? locator,
+  }) async {
+    expect(email, _ReturnLinkClient.email);
+    expect(formRef, isNull);
+    expect(locator, _ReturnLinkClient.locator);
+    purposes.add(purpose);
+    return IntakeChallenge(
+      challengeId: purpose.name,
+      expiresIn: const Duration(minutes: 5),
+      resendAfter: Duration.zero,
+    );
+  }
+
+  @override
+  Future<IntakeGrant> verifyChallenge({
+    required String challengeId,
+    required String code,
+  }) async {
+    final purpose = IntakePurpose.values.byName(challengeId);
+    expect(code, purpose == IntakePurpose.resume ? '123456' : '654321');
+    verified.add(purpose);
+    return IntakeGrant(
+      token: 'test-${purpose.name}',
+      expiresIn: const Duration(minutes: 5),
+      purpose: purpose,
+      locator: locator,
+    );
+  }
+
+  @override
+  Future<OciServeEtag<IntakeRespondentSubmission>?> submission({
+    required IntakeGrant grant,
+    String? ifNoneMatch,
+  }) async {
+    expect(grant.purpose, IntakePurpose.resume);
+    statusRequests++;
+    return const OciServeEtag(
+      IntakeRespondentSubmission(
+        locator: locator,
+        state: IntakeSubmissionState.submitted,
+        revision: 2,
+        draftPresent: false,
+        allowedActions: [IntakeAllowedAction.withdraw],
+      ),
+      '"test-revisie"',
+    );
+  }
+
+  @override
+  Future<IntakeWithdrawReceipt> withdraw({
+    required IntakeGrant grant,
+    required String idempotencyKey,
+  }) {
+    expect(grant.purpose, IntakePurpose.withdraw);
+    expect(grant.locator, locator);
+    expect(idempotencyKey, isNotEmpty);
+    withdrawals++;
+    return receipt.future;
   }
 }
 
@@ -216,5 +292,71 @@ void main() {
       reason: 'de foutmelding verscheen niet',
     );
     expect(find.text('Link openen'), findsOneWidget);
+  });
+
+  testWidgets('een bestaande terugkeerlink vraagt bevestiging voor intrekken', (
+    tester,
+  ) async {
+    final client = _ReturnLinkClient();
+    await tester.pumpWidget(
+      _app(
+        clientFor: (baseUrl) {
+          expect(baseUrl, 'https://s.example.org');
+          return client;
+        },
+      ),
+    );
+    await tester.enterText(
+      find.byType(TextField),
+      'https://s.example.org/intake?locator=${_ReturnLinkClient.locator}',
+    );
+    await tester.tap(find.text('Link openen'));
+    await tester.pumpAndSettle();
+    const status = 'Je inzending is binnen (revisie 2).';
+    expect(find.text(status), findsNothing);
+    expect(client.statusRequests, 0);
+
+    Future<void> verifyMailbox(String code) async {
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Je e-mailadres'),
+        _ReturnLinkClient.email,
+      );
+      await tester.tap(find.text('Code aanvragen'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Code uit de e-mail'),
+        code,
+      );
+      final verify = find.text('Code controleren');
+      await tester.ensureVisible(verify);
+      await tester.tap(verify);
+      await tester.pumpAndSettle();
+    }
+
+    await verifyMailbox('123456');
+    expect(find.text(status), findsOneWidget);
+    expect(client.statusRequests, 1);
+    expect(find.text('Formulier invullen'), findsNothing);
+    await tester.tap(find.text('Inzending intrekken…'));
+    await tester.pumpAndSettle();
+    await verifyMailbox('654321');
+    expect(client.purposes, [IntakePurpose.resume, IntakePurpose.withdraw]);
+    expect(client.verified, client.purposes);
+    expect(
+      find.textContaining('kan niet ongedaan worden gemaakt'),
+      findsOneWidget,
+    );
+    expect(client.withdrawals, 0);
+
+    await tester.tap(find.text('Inzending intrekken'));
+    await tester.pump();
+    expect(client.withdrawals, 1);
+    const done = 'Je inzending is ingetrokken.';
+    expect(find.text(done), findsNothing);
+    client.receipt.complete(
+      const IntakeWithdrawReceipt(state: IntakeSubmissionState.withdrawn),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(done), findsOneWidget);
   });
 }
