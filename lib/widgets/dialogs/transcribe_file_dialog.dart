@@ -477,7 +477,7 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
     final tabs = ref.read(tabsProvider.notifier);
     await transfer.saveTranscript(markdown, keepAudio: _keepAudio);
     _checkTaskActive();
-    final result = await tabs.openFileByPath(transfer.document.path);
+    final result = await tabs.openFileByPath(transfer.documentPath);
     if (result != OpenResult.opened) {
       throw const DecodeFailed('Zendkat transcript');
     }

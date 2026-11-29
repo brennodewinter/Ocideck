@@ -668,7 +668,7 @@ void main() {
     'Zendkat-bron gaat na de bestaande startactie naar een bewerkbaar gespreksdocument',
     (tester) async {
       final inbox = ZendkatInbox(
-        supportDirectory: () async => Directory('${tmp.path}/support'),
+        supportDirectory: () async => '${tmp.path}/support',
       );
       final transfer = (await tester.runAsync(() async {
         final manifest = File('${tmp.path}/opname$zendkatHandoffSuffix');
@@ -698,7 +698,7 @@ void main() {
             ],
           }),
         );
-        return inbox.receive(manifest);
+        return inbox.receive(manifest.path);
       }))!;
       final engine = _FakeEngine(const [
         TranscriptSegment(
@@ -718,7 +718,7 @@ void main() {
             builder: (context) => TextButton(
               onPressed: () => showTranscribeFileDialog(
                 context,
-                sourcePath: transfer.audio.path,
+                sourcePath: transfer.audioPath,
                 displayName: 'Zendkat.wav',
                 zendkat: transfer,
               ),
@@ -727,7 +727,7 @@ void main() {
           ),
           overrides: [
             captureSourcesProvider.overrideWithValue({
-              CaptureSourceKind.file: _FakeFileSource(transfer.audio.path),
+              CaptureSourceKind.file: _FakeFileSource(transfer.audioPath),
             }),
             transcriptionEngineProvider.overrideWithValue(engine),
             recordingStagingProvider.overrideWithValue(_NoopStaging()),
@@ -757,7 +757,7 @@ void main() {
           .current!
           .documentNotifier!
           .currentState;
-      expect(state.filePath, transfer.document.path);
+      expect(state.filePath, transfer.documentPath);
       expect(state.document!.source, contains('77 · PC1234** Oproep'));
       expect(state.document!.source, contains('78 · Onbekend** Antwoord'));
       expect(state.document!.source, contains('78 · Audio ontbreekt'));

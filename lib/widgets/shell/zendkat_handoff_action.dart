@@ -34,22 +34,22 @@ Future<bool> _openZendkatHandoff(
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   try {
-    final accepted = await _inbox.receive(File(path));
+    final accepted = await _inbox.receive(path);
     if (!context.mounted || !_open.add(accepted.id)) return true;
     try {
-      if (await accepted.document.exists()) {
+      if (await accepted.documentExists()) {
         if (!context.mounted) return true;
         final result = await ref
             .read(tabsProvider.notifier)
-            .openFileByPath(accepted.document.path);
+            .openFileByPath(accepted.documentPath);
         if (result != OpenResult.opened) {
           throw const FileSystemException('Zendkat transcript');
         }
       } else if (context.mounted) {
         await showTranscribeFileDialog(
           context,
-          sourcePath: accepted.audio.path,
-          displayName: p.basename(accepted.audio.path),
+          sourcePath: accepted.audioPath,
+          displayName: p.basename(accepted.audioPath),
           zendkat: accepted,
         );
       }

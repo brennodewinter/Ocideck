@@ -18,7 +18,7 @@ void main() {
     sandbox = await Directory.systemTemp.createTemp('ocideck-zendkat-test-');
     sender = await Directory('${sandbox.path}/sender').create();
     receiver = await Directory('${sandbox.path}/receiver').create();
-    inbox = ZendkatInbox(supportDirectory: () async => receiver);
+    inbox = ZendkatInbox(supportDirectory: () async => receiver.path);
     wav = await File(
       'integration_test/fixtures/audio_formats/wav-pcm16.wav',
     ).copy('${sender.path}/source.wav');
@@ -35,7 +35,7 @@ void main() {
 
   Future<ZendkatTransfer> receive() async {
     await manifest.writeAsString(jsonEncode(input));
-    return inbox.receive(manifest);
+    return inbox.receive(manifest.path);
   }
 
   Future<Object?> receiptState() async =>
@@ -47,24 +47,29 @@ void main() {
       final transfer = await receive();
       expect(transfer.id, id);
       expect(transfer.fragments, isEmpty);
-      expect(await transfer.audio.readAsBytes(), await wav.readAsBytes());
+      expect(
+        await File(transfer.audioPath).readAsBytes(),
+        await wav.readAsBytes(),
+      );
       expect(await receiptState(), 'received');
       const generated = '<!-- transcript version=1 -->\n# Test\n\n---\n\nHallo';
       await transfer.saveTranscript(generated, keepAudio: false);
-      expect(await transfer.audio.exists(), isFalse);
+      expect(await File(transfer.audioPath).exists(), isFalse);
       expect(await wav.exists(), isTrue);
       await transfer.acknowledge(documentCreated: true);
       expect(await receiptState(), 'documentCreated');
-      await transfer.document.writeAsString('$generated\nHandmatige wijziging');
+      await File(
+        transfer.documentPath,
+      ).writeAsString('$generated\nHandmatige wijziging');
       await wav.delete();
-      inbox = ZendkatInbox(supportDirectory: () async => receiver);
+      inbox = ZendkatInbox(supportDirectory: () async => receiver.path);
       final retry = await receive();
       await retry.saveTranscript(
         'mag bestaande tekst nooit vervangen',
         keepAudio: false,
       );
       expect(
-        await retry.document.readAsString(),
+        await File(retry.documentPath).readAsString(),
         '$generated\nHandmatige wijziging',
       );
       expect(await receiptState(), 'documentCreated');
@@ -82,14 +87,16 @@ void main() {
         keepAudio: true,
       );
       final marker =
-          detectTranscript(await transfer.document.readAsString())
+          detectTranscript(await File(transfer.documentPath).readAsString())
               as ValidTranscript;
       expect(marker.marker.audioPath, startsWith('media/'));
       final attached = File.fromUri(
-        transfer.document.parent.uri.resolve(marker.marker.audioPath!),
+        File(
+          transfer.documentPath,
+        ).parent.uri.resolve(marker.marker.audioPath!),
       );
       expect(await attached.readAsBytes(), await wav.readAsBytes());
-      expect(await transfer.audio.exists(), isFalse);
+      expect(await File(transfer.audioPath).exists(), isFalse);
     },
   );
 
@@ -116,7 +123,7 @@ void main() {
           await Link('${sender.path}/link.wav').create(wav.path);
         }
         await manifest.writeAsString(jsonEncode({...input, ...bad}));
-        await expectLater(inbox.receive(manifest), throwsFormatException);
+        await expectLater(inbox.receive(manifest.path), throwsFormatException);
         expect(await receipt.exists(), isFalse);
       }
     },
