@@ -9,9 +9,9 @@ before merging. This is a maintainer agreement. Pawprint's protection for
 branch. It has no required status checks.
 
 Pawprint runs a separate secret scan on incoming PR commits. The macOS golden
-suite runs on pushes to `main`. The Linux suite and freshness checks run on a
-schedule, and native builds run when matching paths change on `main`. The
-release candidate has its own checks before tagging. Run `make help` for
+suite runs on matching pushes to `main`. The Linux suite and freshness checks
+run on a schedule. Native builds run when matching paths change on `main`.
+The release candidate has its own checks before tagging. Run `make help` for
 available commands and see [Continuous integration](#continuous-integration)
 for the workflow triggers.
 
@@ -439,7 +439,7 @@ now the only passing state.
 | [`make test-age-interop`](#make-test-age-interop) | Builds the pinned reference `age` (Go, network) and runs the interoperability test of the sealing layer against it | — | — | — | Manual |
 | [`make check-collab-field-parity`](#make-check-collab-field-parity) | Every field on `Slide` is accounted for in the collaboration surface — synced, deliberately excluded with a reason, or on the shrink-only debt baseline | ✅ | ✅ | Nightly suite | Maintainer agreement |
 | [`make check-roundtrip-field-parity`](#make-check-roundtrip-field-parity) | Every Slide and ThemeProfile field has an executable storage case or a reasoned transient exclusion; includes document style selection | ✅ | ✅ | Nightly suite | Maintainer agreement |
-| [`make test-app-journey`](#make-test-app-journey) | Shared native short PR and full nightly scenario set, exact-source Windows mirror bridge | — | — | All PRs; nightly on Linux, macOS and Windows | Required for app-journey changes |
+| [`make test-app-journey`](#make-test-app-journey) | Shared native short PR and full nightly scenario set, exact-source Windows mirror bridge | — | — | Matching PRs and nightly on Linux, macOS and Windows | Required for app-journey changes |
 | [`make test-desktop-smoke`](#make-test-desktop-smoke) | Real desktop app processes: open/add/save/native close/reopen, plus the macOS Cmd+Q dirty-work guard | — | — | Short PR journey on all platforms; full set nightly | Required for desktop lifecycle changes |
 | [`make test-desktop-roundtrip`](#make-test-desktop-roundtrip) | Every slide type, all persistent fields, Markdown/package reopen, rename/move/Save as, six native processes | — | — | Short PR journey on all platforms; full set nightly | Required for storage and file-operation changes |
 | [`make check-translated-mermaid`](#make-check-translated-mermaid) | No machine-translated `docs/NAME.<lang>.md` carries a `mermaid` diagram byte-identical to the English base | ✅ | ✅ | Nightly suite | Maintainer agreement |
@@ -856,7 +856,7 @@ These checks form the static portion of the maintainer’s local validation.
 
 `linux-start-smoke.yml` builds one release bundle and fans it out to two named
 `desktop-session` matrix jobs: `x11` and `wayland`. Both run automatically on
-matching pull requests and every push to `main`, and on manual dispatch. A
+matching pull requests and pushes to `main`, and on manual dispatch. A
 failure in one session does not cancel the other. The default run no longer
 requires a `desktop_window` input to exercise native windows.
 
@@ -1225,7 +1225,8 @@ failure path. The run should fail on the labelled negative-control warning.
   acceptance remains an explicit separate diagnostic. The baseline-ref comparison remains a
   separate manual diagnostic; automatic navigation needs no baseline.
 - **Automatic lanes:** `.forgejo/workflows/app-journey.yml` runs one journey per
-  platform for PRs to main and nightly at 03:27 UTC. Linux uses the pinned build
+  platform for PRs to main that change native app or journey inputs. The full
+  journey runs nightly at 03:27 UTC. Linux uses the pinned build
   image and an ordinary desktop user under Xvfb with a D-Bus session; macOS uses the registered Mac
   host and its pinned semantics-build wrapper. On Apple Silicon the journey
   builds an arm64 app for that host. Each macOS job copies the SDK
@@ -1286,7 +1287,7 @@ failure path. The run should fail on the labelled negative-control warning.
   forced stop. Removing the production exit listener must make this probe fail.
   AppKit event dispatch needs no Accessibility permission; physical keyboard
   delivery and logout remain separate OS-level acceptance work.
-- **CI:** the short lifecycle scenario runs per PR in `app-journey.yml`;
+- **CI:** the short lifecycle scenario runs on matching PRs in `app-journey.yml`;
   the expanded roundtrip runs nightly on all three platforms. Windows uses the
   build mirror's automatic branch-push workflow, and Pawprint waits for the run
   of the exact PR-head SHA. Reports upload even on failure. The
@@ -2110,10 +2111,10 @@ For focused work, run only the relevant slice instead of the whole suite:
   runs `flutter test test/golden --tags golden`, so it loads only the golden
   directory. Keep golden-tagged tests there; `macos_gate_concurrency_test.dart`
   guards literal tags outside that directory. On macOS, the workflow
-  compares committed PNGs before merging PRs from repository branches and on
-  pushes to `main`. PR checks are advisory because the Mac host is sometimes
-  offline. A fork needs a maintainer branch to use that host. The release
-  candidate compares the exact commit before tagging.
+  compares committed PNGs for matching PRs from repository branches and
+  matching pushes to `main`. PR checks are advisory because the Mac host is
+  sometimes offline. A fork needs a maintainer branch to use that host.
+  The release candidate compares the exact commit before tagging.
 
   Linux and Windows have no pixel-golden suite. Flutter's test font does not
   make platform rasterisation and text fallback identical, so the Mac PNGs
@@ -2331,11 +2332,20 @@ by the release script, and candidate success gates tagging. Pull-request jobs
 report results before a merge. The main-branch rule determines whether their
 status is required.
 
+The app journey, Linux start probe, macOS goldens, browser acceptance and
+native build workflows use path filters for automatic runs. Documentation-only
+changes, including package READMEs, skip these builds and tests. Markdown
+product templates under `assets/` still count as app input. The PR secret scan
+also covers documentation commits. A matching push to `main` replaces an older
+automatic run of the Linux start probe, macOS goldens or browser acceptance
+on `main`. Manual runs have their own concurrency groups. Scheduled runs and
+release candidates follow their own workflows and triggers.
+
 <!-- BEGIN PAWPRINT WORKFLOW TRIGGERS -->
 
 | Workflow | Trigger on Pawprint | When it runs |
 | --- | --- | --- |
-| [`app-journey.yml`](../.forgejo/workflows/app-journey.yml) | `pull_request` · `branches` `main` | Automatic before merge |
+| [`app-journey.yml`](../.forgejo/workflows/app-journey.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `macos/**`, `windows/**`, `native/**`, `.forgejo/ci-image/**`, `.forgejo/workflows/app-journey.yml`, `.github/workflows/windows-app-journey.yml`, `dart_test.yaml`, `tool/app_journey.py`, `tool/run_desktop_smoke.dart`, `integration_test/desktop_lifecycle_test.dart`, `integration_test/document_navigation_profile_test.dart`, `integration_test/windows_video_navigation_test.dart`, `integration_test/support/**`, `test/support/**`, `test_driver/**`, `scripts/gate_lock.sh`, `scripts/prepare_macos_app_journey_sdk.sh`, `scripts/with_macos_flutter_semantics_fix.sh`, `scripts/wait_windows_app_journey.py`, `scripts/prepare_windows_video.ps1`, `test/app_journey_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
 | [`app-journey.yml`](../.forgejo/workflows/app-journey.yml) | `schedule` · `27 3 * * *` | Automatic on the default branch, on schedule |
 | [`app-journey.yml`](../.forgejo/workflows/app-journey.yml) | `workflow_dispatch` | On demand |
 | [`ci-image-scans.yml`](../.forgejo/workflows/ci-image-scans.yml) | `workflow_dispatch` | On demand |
@@ -2344,19 +2354,19 @@ status is required.
 | [`ci-image.yml`](../.forgejo/workflows/ci-image.yml) | `push` · `branches` `main` · `paths` `.forgejo/ci-image/Dockerfile`, `.forgejo/workflows/ci-image.yml`, `.tool-versions` | Automatic on push to main |
 | [`ci.yml`](../.forgejo/workflows/ci.yml) | `workflow_dispatch` | On demand |
 | [`debian12-build.yml`](../.forgejo/workflows/debian12-build.yml) | `workflow_dispatch` | On demand |
-| [`debian12-build.yml`](../.forgejo/workflows/debian12-build.yml) | `push` · `branches` `main` · `paths` `.forgejo/workflows/debian12-build.yml`, `scripts/debian12_builder/**`, `scripts/build_debian12_release.sh`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions` | Automatic on push to main |
+| [`debian12-build.yml`](../.forgejo/workflows/debian12-build.yml) | `push` · `branches` `main` · `paths` `.forgejo/workflows/debian12-build.yml`, `scripts/debian12_builder/**`, `scripts/build_debian12_release.sh`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `!**/*.md` | Automatic on push to main |
 | [`linux-build.yml`](../.forgejo/workflows/linux-build.yml) | `workflow_dispatch` | On demand |
-| [`linux-build.yml`](../.forgejo/workflows/linux-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `linux/**`, `third_party/**`, `native/audio_tools/**`, `.tool-versions`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-build.yml`, `scripts/package_linux.sh`, `scripts/flatpak*.py`, `scripts/linux_source_bundle.py`, `scripts/apt_source_download.py`, `packaging/linux/**` | Automatic on push to main |
+| [`linux-build.yml`](../.forgejo/workflows/linux-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `linux/**`, `third_party/**`, `native/audio_tools/**`, `.tool-versions`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-build.yml`, `scripts/package_linux.sh`, `scripts/flatpak*.py`, `scripts/linux_source_bundle.py`, `scripts/apt_source_download.py`, `packaging/linux/**`, `!**/*.md` | Automatic on push to main |
 | [`linux-gate.yml`](../.forgejo/workflows/linux-gate.yml) | `workflow_dispatch` | On demand |
 | [`linux-gate.yml`](../.forgejo/workflows/linux-gate.yml) | `schedule` · `11 2 * * *` | Automatic on the default branch, on schedule |
 | [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `workflow_dispatch` | On demand |
-| [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `push` · `branches` `main` | Automatic on push to main |
-| [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `linux/**`, `native/**`, `third_party/**`, `packaging/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-start-smoke.yml`, `scripts/**`, `test/linux_session_workflow_test.dart`, `test/release_linux_sessions_test.py` | Automatic before merge |
+| [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `push` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `native/**`, `packaging/linux/**`, `Makefile`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-start-smoke.yml`, `scripts/prepare_linux_probe.sh`, `scripts/run_linux_window_probe.sh`, `scripts/linux_window_probe.py`, `scripts/linux_start_probe.sh`, `scripts/linux_startup_log.py`, `scripts/run_release_linux_build.sh`, `scripts/wayland_probe_pointer.c`, `tool/check_toolchain.dart`, `tool/check_upstream_workarounds.dart`, `test/linux_session_workflow_test.dart`, `test/release_linux_sessions_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic on push to main |
+| [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `native/**`, `packaging/linux/**`, `Makefile`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-start-smoke.yml`, `scripts/prepare_linux_probe.sh`, `scripts/run_linux_window_probe.sh`, `scripts/linux_window_probe.py`, `scripts/linux_start_probe.sh`, `scripts/linux_startup_log.py`, `scripts/run_release_linux_build.sh`, `scripts/wayland_probe_pointer.c`, `tool/check_toolchain.dart`, `tool/check_upstream_workarounds.dart`, `test/linux_session_workflow_test.dart`, `test/release_linux_sessions_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
 | [`macos-build.yml`](../.forgejo/workflows/macos-build.yml) | `workflow_dispatch` | On demand |
-| [`macos-build.yml`](../.forgejo/workflows/macos-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `macos/**`, `third_party/**`, `.tool-versions`, `.forgejo/workflows/macos-build.yml`, `scripts/macos_window_probe.swift` | Automatic on push to main |
+| [`macos-build.yml`](../.forgejo/workflows/macos-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `macos/**`, `third_party/**`, `.tool-versions`, `.forgejo/workflows/macos-build.yml`, `scripts/macos_window_probe.swift`, `!**/*.md` | Automatic on push to main |
 | [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `workflow_dispatch` | On demand |
-| [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `pull_request` · `branches` `main` | Automatic before merge |
-| [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `push` · `branches` `main` | Automatic on push to main |
+| [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `macos/**`, `native/**`, `Makefile`, `dart_test.yaml`, `test/golden/**`, `test/flutter_test_config.dart`, `test/support/**`, `test/meetings/fakes/**`, `test/openkat_wizard_test_fakes.dart`, `test/slide_fixtures.dart`, `scripts/prune_stale_hook_cache.sh`, `.forgejo/workflows/macos-gate.yml`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
+| [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `push` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `macos/**`, `native/**`, `Makefile`, `dart_test.yaml`, `test/golden/**`, `test/flutter_test_config.dart`, `test/support/**`, `test/meetings/fakes/**`, `test/openkat_wizard_test_fakes.dart`, `test/slide_fixtures.dart`, `scripts/prune_stale_hook_cache.sh`, `.forgejo/workflows/macos-gate.yml`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic on push to main |
 | [`macos-signing-preflight.yml`](../.forgejo/workflows/macos-signing-preflight.yml) | `workflow_dispatch` | On demand |
 | [`release-channel.yml`](../.forgejo/workflows/release-channel.yml) | `workflow_dispatch` | On demand |
 | [`release.yml`](../.forgejo/workflows/release.yml) | `workflow_dispatch` | On demand |
@@ -2369,8 +2379,8 @@ status is required.
 | [`time-degrading-checks.yml`](../.forgejo/workflows/time-degrading-checks.yml) | `workflow_dispatch` | On demand |
 | [`toolchain-rehearsal.yml`](../.forgejo/workflows/toolchain-rehearsal.yml) | `pull_request` · `paths` `.tool-versions` | Automatic before merge |
 | [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `workflow_dispatch` | On demand |
-| [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `push` · `branches` `main` · `paths` `lib/**`, `web/**`, `assets/**`, `packages/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `Makefile`, `tool/web-wasm-check/**`, `tool/release_size_limits.json`, `tool/*web*.dart`, `test/web_gate_triggers_test.dart`, `.forgejo/workflows/web-gate.yml` | Automatic on push to main |
-| [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `web/**`, `assets/**`, `packages/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `Makefile`, `tool/web-wasm-check/**`, `tool/release_size_limits.json`, `tool/*web*.dart`, `test/web_gate_triggers_test.dart`, `.forgejo/workflows/web-gate.yml` | Automatic before merge |
+| [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `push` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `web/**`, `Makefile`, `dart_test.yaml`, `native/whisper_wasm/**`, `sbom/**`, `scripts/prune_stale_hook_cache.sh`, `tool/web-wasm-check/**`, `tool/release_size_limits.json`, `tool/*web*.dart`, `tool/*sbom*.dart`, `tool/check_bundled_js.dart`, `tool/check_toolchain.dart`, `tool/check_upstream_workarounds.dart`, `tool/check_bundled_docs_fresh.dart`, `test/flutter_test_config.dart`, `test/web_gate_triggers_test.dart`, `.forgejo/ci-image/**`, `.forgejo/workflows/web-gate.yml`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic on push to main |
+| [`web-gate.yml`](../.forgejo/workflows/web-gate.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `web/**`, `Makefile`, `dart_test.yaml`, `native/whisper_wasm/**`, `sbom/**`, `scripts/prune_stale_hook_cache.sh`, `tool/web-wasm-check/**`, `tool/release_size_limits.json`, `tool/*web*.dart`, `tool/*sbom*.dart`, `tool/check_bundled_js.dart`, `tool/check_toolchain.dart`, `tool/check_upstream_workarounds.dart`, `tool/check_bundled_docs_fresh.dart`, `test/flutter_test_config.dart`, `test/web_gate_triggers_test.dart`, `.forgejo/ci-image/**`, `.forgejo/workflows/web-gate.yml`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
 | [`website-downloads.yml`](../.forgejo/workflows/website-downloads.yml) | `workflow_dispatch` | On demand |
 
 <!-- END PAWPRINT WORKFLOW TRIGGERS -->

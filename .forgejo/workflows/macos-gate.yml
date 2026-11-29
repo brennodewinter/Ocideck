@@ -34,8 +34,34 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
+    paths: &relevant-paths
+      - 'lib/**'
+      - 'packages/**'
+      - 'third_party/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.tool-versions'
+      - 'macos/**'
+      - 'native/**'
+      - 'Makefile'
+      - 'dart_test.yaml'
+      - 'test/golden/**'
+      - 'test/flutter_test_config.dart'
+      - 'test/support/**'
+      - 'test/meetings/fakes/**'
+      - 'test/openkat_wizard_test_fakes.dart'
+      - 'test/slide_fixtures.dart'
+      - 'scripts/prune_stale_hook_cache.sh'
+      - '.forgejo/workflows/macos-gate.yml'
+      # Markdown-sjablonen zijn app-invoer.
+      - '!**/*.md'
+      - 'assets/templates/**'
+      - 'assets/document_templates/**'
+      - 'assets/improvement/**'
   push:
     branches: [main]
+    paths: *relevant-paths
 
 # Zelfde concurrency-gedrag als static-gate: een nieuwe main-push zet de
 # lopende vangnetrun opzij. Een kandidaat draait zijn eigen golden-poort in
@@ -44,7 +70,7 @@ permissions:
   contents: read
 concurrency:
   group: macos-gate-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
   golden-gate:
