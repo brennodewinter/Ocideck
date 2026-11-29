@@ -499,8 +499,9 @@ class JitsiMeetingSession implements MeetingSession {
     // Ook onze eigen track-ids zijn van de oude connectie — een share op de
     // oude sender leeft niet verder; attachInitial zet camera/mic opnieuw.
     _localMedia.resetForConnection();
-    if (deferMicrophone)
+    if (deferMicrophone) {
       _refreshLocal((local) => local.copyWith(micMuted: true));
+    }
     _mediaEgress = {
       for (final content in initiate.contents)
         if (content.transport != null)
