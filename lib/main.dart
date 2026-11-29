@@ -3,8 +3,13 @@ import 'dart:io';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart' show audioTrackFrames;
+import 'package:ocideck_jitsi/ocideck_jitsi.dart'
+    show JitsiLocalization, WebrtcMediaCore, callPcmFrame16k;
 import 'package:material_ui/material_ui.dart';
+
 import 'theme/app_theme.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
@@ -72,6 +77,11 @@ void main(List<String> args) {
       replaceAddressBar(webLocation!.removeFragment());
     }
     WidgetsFlutterBinding.ensureInitialized();
+    JitsiLocalization.translate = (message) =>
+        AppLocalizations.active.d(message);
+    WebrtcMediaCore.readPcmFrames = (track) => audioTrackFrames(track).map(
+      (frame) => callPcmFrame16k(frame.pcm, frame.sampleRate, frame.channels),
+    );
     _installErrorHandlers();
 
     // Op Windows/Linux schrijft shared_preferences alles in één JSON-bestand

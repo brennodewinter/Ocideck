@@ -7,8 +7,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ocideck/meetings/providers/jitsi/jitsi_config.dart';
-import 'package:ocideck/meetings/providers/jitsi/jitsi_config_io.dart';
+import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_config.dart';
+import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_config_io.dart';
 
 void main() {
   HttpServer? server;

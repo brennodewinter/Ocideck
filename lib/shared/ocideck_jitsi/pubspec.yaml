@@ -1,0 +1,23 @@
+name: ocideck_jitsi
+description: Native Jitsi signaling and WebRTC media extracted from OciDeck.
+version: 0.1.0
+publish_to: none
+repository: https://pawprint.vigilis.online/LibreKAT/Ocideck
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.0
+  flutter_webrtc: ^1.5.2
+  logger: ^2.8.0
+  network_guard:
+    git:
+      url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
+      ref: network_guard-v0.1.0
+      path: packages/network_guard
+  shared_preferences: ^2.3.3
+  web: ^1.1.1
+  xml: ^7.0.1

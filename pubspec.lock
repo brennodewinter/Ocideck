@@ -924,6 +924,13 @@ packages:
       relative: true
     source: path
     version: "0.0.1"
+  ocideck_jitsi:
+    dependency: "direct main"
+    description:
+      path: "lib/shared/ocideck_jitsi"
+      relative: true
+    source: path
+    version: "0.1.0"
   ociserve_file_contract:
     dependency: "direct main"
     description:

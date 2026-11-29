@@ -132,6 +132,10 @@ void main() {
 String? _resolve(String uri, String fromPath) {
   if (uri.startsWith('dart:')) return null;
   if (uri.startsWith('package:')) {
+    const jitsiPrefix = 'package:ocideck_jitsi/';
+    if (uri.startsWith(jitsiPrefix)) {
+      return 'lib/shared/ocideck_jitsi/lib/${uri.substring(jitsiPrefix.length)}';
+    }
     const prefix = 'package:ocideck/';
     if (!uri.startsWith(prefix)) return null;
     return 'lib/${uri.substring(prefix.length)}';

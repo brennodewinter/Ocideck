@@ -57,7 +57,14 @@ bool LooksLikeDeckFile(const std::string& arg) {
                  [](unsigned char c) {
                    return static_cast<char>(std::tolower(c));
                  });
-  return ext == ".md" || ext == ".ocideck" || ext == ".zip";
+  if (ext == ".md" || ext == ".ocideck" || ext == ".zip") return true;
+  constexpr char suffix[] = ".zendkat-handoff.json";
+  constexpr size_t suffix_length = sizeof(suffix) - 1;
+  if (ext != ".json" || arg.size() < suffix_length) return false;
+  std::string tail = arg.substr(arg.size() - suffix_length);
+  std::transform(tail.begin(), tail.end(), tail.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return tail == suffix;
 }
 
 // Stuurt de te openen bestanden naar het primaire venster en haalt het naar

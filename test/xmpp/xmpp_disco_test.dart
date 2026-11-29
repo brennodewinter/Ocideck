@@ -6,7 +6,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ocideck/xmpp/xmpp_disco.dart';
+import 'package:ocideck_jitsi/xmpp/xmpp_disco.dart';
 import 'package:ocideck/xmpp/xmpp_session.dart';
 import 'package:ocideck/xmpp/xmpp_stanza.dart';
 
@@ -92,6 +92,38 @@ void main() {
     final r = await XmppDisco(channel: ch).findMucComponent('d.example');
     expect(r.failure, DiscoFailure.notFound);
   });
+
+  test(
+    'validates the configured room component even if breakout is first',
+    () async {
+      final ch = _ScriptedChannel({
+        'meet.jitsi': (id) =>
+            _items(id, ['breakout.meet.jitsi', 'muc.meet.jitsi']),
+        'breakout.meet.jitsi': (id) => _info(id, [_muc]),
+        'muc.meet.jitsi': (id) => _info(id, [_muc]),
+      });
+      final disco = XmppDisco(channel: ch);
+      final found = await disco.findMucComponent(
+        'meet.jitsi',
+        preferredComponent: 'muc.meet.jitsi',
+      );
+      expect(found.value, 'muc.meet.jitsi');
+      final generatedHost = await disco.findMucComponent(
+        'meet.jitsi',
+        preferredComponent: 'muc.',
+      );
+      expect(generatedHost.value, 'muc.meet.jitsi');
+      final unavailable = await disco.findMucComponent(
+        'meet.jitsi',
+        preferredComponent: 'missing.meet.jitsi',
+      );
+      expect(unavailable.failure, DiscoFailure.notFound);
+      expect(
+        ch.sent.map((stanza) => stanza.to),
+        isNot(contains('breakout.meet.jitsi')),
+      );
+    },
+  );
 
   test('an iq-error maps to refused', () async {
     final ch = _ScriptedChannel({

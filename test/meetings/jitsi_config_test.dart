@@ -3,7 +3,7 @@
 // upstream defaults, `wss://` URLs inside strings, and missing keys.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ocideck/meetings/providers/jitsi/jitsi_config.dart';
+import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_config.dart';
 
 void main() {
   test('reads the upstream object form', () {
