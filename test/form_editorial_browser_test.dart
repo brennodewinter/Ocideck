@@ -23,11 +23,21 @@ const _markdown = '''<!-- form id=recept version=1 lang=nl -->
 **Gerecht**
 <!-- answer -->
 <!-- /field id=gerecht -->
+<!-- field id=foto type=image -->
+**Foto**
+<!-- answer -->
+<!-- /field id=foto -->
 ''';
 
-final _filled = _markdown.replaceFirst(
-  '<!-- answer -->',
-  '<!-- answer -->\nNasi goreng',
+final _filled = _markdown
+    .replaceFirst('<!-- answer -->', '<!-- answer -->\nNasi goreng')
+    .replaceFirst(
+      '**Foto**\n<!-- answer -->',
+      '**Foto**\n<!-- answer -->\n![Foto van de nasi](images/foto-1.png "Eigen foto")',
+    );
+
+final _photo = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMw90sBAAGpAOr5IuiuAAAAAElFTkSuQmCC',
 );
 
 IntakeFormSnapshot _snapshot({String markdown = _markdown}) =>
@@ -42,9 +52,10 @@ IntakeFormSnapshot _snapshot({String markdown = _markdown}) =>
     );
 
 class _EditorialTransport implements OciServeHttpTransport {
-  _EditorialTransport({this.withoutFormHash = false});
+  _EditorialTransport({this.withoutFormHash = false, this.shortGrant = false});
 
   final bool withoutFormHash;
+  final bool shortGrant;
   final routes = <String>[];
   String? _purpose;
 
@@ -98,7 +109,7 @@ class _EditorialTransport implements OciServeHttpTransport {
         final resume = _purpose == 'resume';
         return _json({
           'grant': resume ? 'status-proof' : 'mailbox-proof',
-          'expires_in': 600,
+          'expires_in': !resume && shortGrant ? 2 : 600,
           'purpose': _purpose,
           'locator': resume ? 'existing' : '',
           'form_ref': 'ref',
@@ -166,7 +177,7 @@ class _EditorialTransport implements OciServeHttpTransport {
             submission: _filled,
             template: _markdown,
             spec: form.spec,
-            images: const {},
+            images: {'images/foto-1.png': _photo},
             submissionId: 'a' * 26,
             created: DateTime.utc(2026, 11, 27),
             clientRules: form.spec.rules,
@@ -222,13 +233,20 @@ void main() {
     'forms/ref',
     'submissions/existing',
     'forms/unversioned',
+    'forms/sign-out',
+    'forms/expire',
   ]) {
     final isReturnLink = link.startsWith('submissions/');
     final withoutFormHash = link == 'forms/unversioned';
+    final signsOut = link == 'forms/sign-out';
+    final expires = link == 'forms/expire';
     testWidgets('browserintake behoudt de formulierversie via $link', (
       tester,
     ) async {
-      final transport = _EditorialTransport(withoutFormHash: withoutFormHash);
+      final transport = _EditorialTransport(
+        withoutFormHash: withoutFormHash,
+        shortGrant: expires,
+      );
       FormIntakeSession? editing;
       String? openedText;
       await tester.binding.setSurfaceSize(const Size(1050, 850));
@@ -251,7 +269,7 @@ void main() {
                 openedText = text;
               },
               initialLink:
-                  'https://serve.example.nl/api/v1/intake/${withoutFormHash ? 'forms/ref' : link}',
+                  'https://serve.example.nl/api/v1/intake/${isReturnLink ? link : 'forms/ref'}',
             ),
           ),
         ),
@@ -315,6 +333,32 @@ void main() {
         find.text('https://public.example.nl/recept/indo'),
         findsOneWidget,
       );
+      if (signsOut || expires) {
+        final open = find.descendant(
+          of: find.widgetWithText(Card, 'Recept dat opnieuw kan'),
+          matching: find.text('Bekijken'),
+        );
+        await tester.ensureVisible(open);
+        await tester.tap(open);
+        await pumpUntil(
+          tester,
+          () => find.text('Eigen foto').evaluate().isNotEmpty,
+        );
+        expect(find.bySemanticsLabel('Foto van de nasi'), findsOneWidget);
+        if (signsOut) {
+          final signOut = find.text('Uitloggen');
+          await tester.ensureVisible(signOut);
+          await tester.tap(signOut);
+        } else {
+          await tester.pump(const Duration(seconds: 3));
+        }
+        await tester.pump();
+        expect(find.bySemanticsLabel('Foto van de nasi'), findsNothing);
+        expect(find.text('Recept dat opnieuw kan'), findsNothing);
+        expect(find.text('Mijn inzendingen'), findsOneWidget);
+        expect(editing, isNull);
+        return;
+      }
       final reviseRejected = find.descendant(
         of: find.widgetWithText(Card, 'Recept dat opnieuw kan'),
         matching: find.text('Wijziging indienen'),

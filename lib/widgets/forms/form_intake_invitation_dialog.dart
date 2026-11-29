@@ -7,6 +7,7 @@
 // eerst een verse mailboxcode voordat de inzendingstoestand zichtbaar wordt.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -20,6 +21,7 @@ import '../../models/ociserve_intake.dart';
 import '../../services/file_service.dart' show pickDocumentExportDestination;
 import '../../services/form/form_intake_context.dart';
 import '../../services/form/form_intake_snapshot.dart';
+import '../../services/form/form_image_service.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../services/ociserve/ociserve_intake_respondent.dart';
 import '../../utils/atomic_file.dart';
@@ -31,6 +33,7 @@ enum _Step {
   landing,
   challenge,
   history,
+  article,
   working,
   confirmWithdraw,
   done,
@@ -84,8 +87,11 @@ class _FormIntakeInvitationDialogState
   final _link = TextEditingController();
   bool _lookingUpHistory = false;
   IntakeGrant? _historyGrant;
+  Timer? _historyExpiry;
   List<IntakeOwnItem> _ownItems = [];
   String? _ownCursor;
+  ({String title, String text, Map<FormImageRef, ImageProvider> photos})?
+  _openedArticle;
 
   _Step _step = _Step.link;
   FormIntakeLink? _parsed;
@@ -110,8 +116,36 @@ class _FormIntakeInvitationDialogState
 
   @override
   void dispose() {
+    _historyExpiry?.cancel();
+    _clearArticle();
     _link.dispose();
     super.dispose();
+  }
+
+  void _clearArticle() {
+    for (final photo in _openedArticle?.photos.values ?? const []) {
+      unawaited(photo.evict());
+    }
+    _openedArticle = null;
+  }
+
+  void _leaveHistory({String? error}) {
+    _historyExpiry?.cancel();
+    _clearArticle();
+    setState(() {
+      _historyGrant = null;
+      _lookingUpHistory = false;
+      _ownItems = [];
+      _ownCursor = null;
+      _grant = null;
+      _submission = null;
+      _parsed = FormIntakeLink(
+        baseUrl: _parsed!.baseUrl,
+        formRef: _parsed!.formRef,
+      );
+      _error = error;
+      _step = _Step.landing;
+    });
   }
 
   String _errorFor(Object error) {
@@ -169,26 +203,39 @@ class _FormIntakeInvitationDialogState
   }
 
   Future<void> _loadHistory(IntakeGrant grant, {String? cursor}) async {
+    if (cursor == null) {
+      _historyExpiry?.cancel();
+      _historyGrant = grant;
+      _historyExpiry = Timer(grant.expiresIn, _leaveHistory);
+    }
     setState(() {
       _step = _Step.working;
       _error = null;
     });
     try {
       final page = await _client!.ownItems(grant, cursor: cursor);
-      if (!mounted) return;
+      if (!mounted || !identical(_historyGrant, grant)) return;
       setState(() {
-        _historyGrant = grant;
         _ownItems = [if (cursor != null) ..._ownItems, ...page.items];
         _ownCursor = page.next?.isEmpty == true ? null : page.next;
         _step = _Step.history;
       });
     } on Object catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = _errorFor(error);
-        _step = _Step.landing;
-      });
+      if (!mounted || !identical(_historyGrant, grant)) return;
+      _historyFailure(error, returnToList: cursor != null);
     }
+  }
+
+  void _historyFailure(Object error, {required bool returnToList}) {
+    final message = _errorFor(error);
+    if (error is OciServeException && error.statusCode == 401) {
+      _leaveHistory(error: message);
+      return;
+    }
+    setState(() {
+      _error = message;
+      _step = returnToList ? _Step.history : _Step.landing;
+    });
   }
 
   Future<void> _openOwn(IntakeOwnItem item, {required bool change}) async {
@@ -213,7 +260,7 @@ class _FormIntakeInvitationDialogState
           templateTextIssues(source, read.submission).isNotEmpty) {
         throw const FormatException('invalid submission source');
       }
-      if (!mounted) return;
+      if (!mounted || !identical(_historyGrant, history)) return;
       if (change) {
         final grant = await _client!.ownRevisionGrant(
           history,
@@ -233,37 +280,62 @@ class _FormIntakeInvitationDialogState
           revisionGrant: grant,
         );
         await session.images.restore(read.images);
-        if (!mounted) return;
+        if (!mounted || !identical(_historyGrant, history)) return;
+        _historyExpiry?.cancel();
         Navigator.of(context).pop();
         widget.onOpenText(read.submission, session);
       } else {
-        setState(() => _step = _Step.history);
-        await showDialog<void>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text(item.title),
-            content: SizedBox(
-              width: 540,
-              child: SingleChildScrollView(
-                child: SelectableText(read.submission),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: Text(dialogContext.l10n.d('Sluiten')),
-              ),
-            ],
-          ),
-        );
+        final photos = await _readPhotos(read);
+        if (!mounted || !identical(_historyGrant, history)) return;
+        setState(() {
+          _openedArticle = (
+            title: item.title,
+            text: read.submission,
+            photos: photos,
+          );
+          _step = _Step.article;
+        });
       }
     } on Object catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _step = _Step.history;
-        _error = _errorFor(error);
-      });
+      if (!mounted || !identical(_historyGrant, history)) return;
+      _historyFailure(error, returnToList: true);
     }
+  }
+
+  Future<Map<FormImageRef, ImageProvider>> _readPhotos(
+    FormPackageOpened article,
+  ) async {
+    if (article.images.isEmpty) return {};
+    final form = FormFill.open(article.submission);
+    if (form is! FormFillReady) return {};
+    final images = FormSessionImages();
+    await images.restore(article.images);
+    return {
+      for (final field in form.fill.spec.fields)
+        for (final image in form.fill.answerOf(field.id).value.images)
+          if (images.read(image.path) case final bytes?)
+            image: ResizeImage.resizeIfNeeded(920, null, MemoryImage(bytes)),
+    };
+  }
+
+  List<Widget> _article(AppLocalizations l10n) {
+    final article = _openedArticle!;
+    return [
+      Text(article.title),
+      SelectableText(article.text),
+      for (final photo in article.photos.entries) ...[
+        Image(image: photo.value, semanticLabel: photo.key.alt, height: 200),
+        if (photo.key.credit case final credit?) Text(credit),
+      ],
+      TextButton(
+        onPressed: () => setState(() {
+          _clearArticle();
+          _step = _Step.history;
+        }),
+        child: Text(l10n.d('Mijn inzendingen')),
+      ),
+      TextButton(onPressed: _leaveHistory, child: Text(l10n.d('Uitloggen'))),
+    ];
   }
 
   List<Widget> _history(AppLocalizations l10n) => [
@@ -343,6 +415,7 @@ class _FormIntakeInvitationDialogState
       ),
     if (_form?.accepting == true)
       FilledButton(onPressed: _fill, child: Text(l10n.d('Nieuwe inzending'))),
+    TextButton(onPressed: _leaveHistory, child: Text(l10n.d('Uitloggen'))),
   ];
 
   Future<void> _onGrant(IntakeGrant grant) async {
@@ -578,6 +651,7 @@ class _FormIntakeInvitationDialogState
     ],
     _Step.landing => _landing(l10n, theme),
     _Step.history => _history(l10n),
+    _Step.article => _article(l10n),
     _Step.confirmWithdraw => [
       Text(
         l10n.d(
