@@ -15,6 +15,7 @@ part of '../app_shell.dart';
 /// AppShell, en de bridge bewaakt geen UI-state.
 MarkdownTransferBridge? _markdownTransferBridge;
 
+/// Opent een vastgelegde formulieruitnodiging of de gewone `?deck=`-deeplink.
 Future<void> _openWebDeepLink(
   BuildContext context,
   WidgetRef ref,
