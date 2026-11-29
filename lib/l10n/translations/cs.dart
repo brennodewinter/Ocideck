@@ -1541,6 +1541,16 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Mijn inzendingen': 'Mé příspěvky',
+  'Je hebt nog geen inzendingen.': 'Zatím jsi neodeslal žádný příspěvek.',
+  'Goedgekeurd': 'Schváleno',
+  'Gepubliceerd': 'Zveřejněno',
+  'Geweigerd': 'Zamítnuto',
+  'De artikellink kon niet worden geopend.':
+      'Odkaz na článek se nepodařilo otevřít.',
+  'Wijziging indienen': 'Odeslat upravenou verzi',
+  'Meer laden': 'Načíst další',
+  'Nieuwe inzending': 'Nový příspěvek',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Snímek: {items} položek, {bytes} bajtů',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

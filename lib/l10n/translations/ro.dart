@@ -1555,6 +1555,16 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Mijn inzendingen': 'Contribuțiile mele',
+  'Je hebt nog geen inzendingen.': 'Încă nu ai trimis nicio contribuție.',
+  'Goedgekeurd': 'Aprobat',
+  'Gepubliceerd': 'Publicat',
+  'Geweigerd': 'Respins',
+  'De artikellink kon niet worden geopend.':
+      'Linkul către articol nu a putut fi deschis.',
+  'Wijziging indienen': 'Trimite versiunea revizuită',
+  'Meer laden': 'Încarcă mai multe',
+  'Nieuwe inzending': 'Contribuție nouă',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Instantaneu: {items} elemente, {bytes} octeți',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

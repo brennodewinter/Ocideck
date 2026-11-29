@@ -1566,6 +1566,16 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Mijn inzendingen': 'As minhas contribuições',
+  'Je hebt nog geen inzendingen.': 'Ainda não enviaste nenhuma contribuição.',
+  'Goedgekeurd': 'Aprovado',
+  'Gepubliceerd': 'Publicado',
+  'Geweigerd': 'Rejeitado',
+  'De artikellink kon niet worden geopend.':
+      'Não foi possível abrir a ligação para o artigo.',
+  'Wijziging indienen': 'Enviar revisão',
+  'Meer laden': 'Carregar mais',
+  'Nieuwe inzending': 'Nova contribuição',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Snapshot: {items} itens, {bytes} bytes',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

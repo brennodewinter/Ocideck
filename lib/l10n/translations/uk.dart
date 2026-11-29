@@ -1555,6 +1555,16 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Mijn inzendingen': 'Мої матеріали',
+  'Je hebt nog geen inzendingen.': 'У тебе ще немає надісланих матеріалів.',
+  'Goedgekeurd': 'Схвалено',
+  'Gepubliceerd': 'Опубліковано',
+  'Geweigerd': 'Відхилено',
+  'De artikellink kon niet worden geopend.':
+      'Не вдалося відкрити посилання на статтю.',
+  'Wijziging indienen': 'Надіслати виправлену версію',
+  'Meer laden': 'Завантажити ще',
+  'Nieuwe inzending': 'Новий матеріал',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Знімок: {items} елементів, {bytes} байтів',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

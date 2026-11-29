@@ -1541,6 +1541,16 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Mijn inzendingen': 'Omat lähetykset',
+  'Je hebt nog geen inzendingen.': 'Et ole vielä lähettänyt mitään.',
+  'Goedgekeurd': 'Hyväksytty',
+  'Gepubliceerd': 'Julkaistu',
+  'Geweigerd': 'Hylätty',
+  'De artikellink kon niet worden geopend.':
+      'Artikkelin linkkiä ei voitu avata.',
+  'Wijziging indienen': 'Lähetä korjattu versio',
+  'Meer laden': 'Lataa lisää',
+  'Nieuwe inzending': 'Uusi lähetys',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Tilannekuva: {items} kohdetta, {bytes} tavua',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

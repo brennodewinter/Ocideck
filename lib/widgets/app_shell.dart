@@ -256,11 +256,10 @@ part 'shell/status_bar.dart';
 part 'shell/shell_overlays.dart';
 part 'shell/native_quit.dart';
 
-/// Keuze uit de "niet-opgeslagen wijzigingen"-dialoog bij het sluiten.
-enum _CloseChoice { cancel, discard, save }
-
 class AppShell extends ConsumerStatefulWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, this.intakeInvitation});
+
+  final String? intakeInvitation;
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -335,9 +334,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       _openFileChannel.start();
       // Windows/Linux: bestandsassociatie-argumenten van deze start.
       _openLaunchFiles();
-      // Web: ?deck=<url>-deeplink die OciDeck én een presentatie tegelijk
-      // opent (zelfde security-gate als de importdialoog).
-      unawaited(_openDeckDeepLink(context, ref, () => mounted));
+      unawaited(
+        _openWebDeepLink(context, ref, () => mounted, widget.intakeInvitation),
+      );
     });
   }
 

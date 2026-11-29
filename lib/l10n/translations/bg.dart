@@ -1560,6 +1560,16 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Mijn inzendingen': 'Моите материали',
+  'Je hebt nog geen inzendingen.': 'Все още нямаш изпратени материали.',
+  'Goedgekeurd': 'Одобрено',
+  'Gepubliceerd': 'Публикувано',
+  'Geweigerd': 'Отхвърлено',
+  'De artikellink kon niet worden geopend.':
+      'Връзката към статията не можа да бъде отворена.',
+  'Wijziging indienen': 'Изпрати поправена версия',
+  'Meer laden': 'Зареди още',
+  'Nieuwe inzending': 'Нов материал',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Моментна снимка: {items} елемента, {bytes} байта',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

@@ -7,25 +7,38 @@
 // eerst een verse mailboxcode voordat de inzendingstoestand zichtbaar wordt.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 import 'package:uuid/uuid.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/ociserve_intake.dart';
 import '../../services/file_service.dart' show pickDocumentExportDestination;
 import '../../services/form/form_intake_context.dart';
 import '../../services/form/form_intake_snapshot.dart';
+import '../../services/form/form_image_service.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../services/ociserve/ociserve_intake_respondent.dart';
 import '../../utils/atomic_file.dart';
+import '../../utils/image_limits.dart';
 import 'form_intake_challenge.dart';
-import 'form_export_picker.dart' show rememberIntakeContext;
 
-enum _Step { link, loading, landing, challenge, working, confirmWithdraw, done }
+enum _Step {
+  link,
+  loading,
+  landing,
+  challenge,
+  history,
+  article,
+  working,
+  confirmWithdraw,
+  done,
+}
 
 /// Opent de respondentreis. [onOpenPath] opent een opgeslagen bestand in een
 /// tabblad, [onOpenText] een onopgeslagen document (het web); [pickDestination]
@@ -33,14 +46,16 @@ enum _Step { link, loading, landing, challenge, working, confirmWithdraw, done }
 Future<void> showFormIntakeInvitationDialog(
   BuildContext context, {
   required Future<void> Function(String path) onOpenPath,
-  required void Function(String text) onOpenText,
+  required void Function(String text, FormIntakeSession session) onOpenText,
   Future<String?> Function(String title, String fileName)? pickDestination,
   IntakeRespondentClient Function(String baseUrl)? clientFor,
+  String? initialLink,
 }) => showDialog<void>(
   context: context,
   builder: (_) => FormIntakeInvitationDialog(
     onOpenPath: onOpenPath,
     onOpenText: onOpenText,
+    initialLink: initialLink,
     pickDestination: pickDestination,
     clientFor: clientFor ?? (base) => IntakeRespondentClient(baseUrl: base),
   ),
@@ -52,13 +67,15 @@ class FormIntakeInvitationDialog extends StatefulWidget {
     required this.onOpenPath,
     required this.onOpenText,
     this.pickDestination,
+    this.initialLink,
     required this.clientFor,
   });
 
   final Future<void> Function(String path) onOpenPath;
-  final void Function(String text) onOpenText;
+  final void Function(String text, FormIntakeSession session) onOpenText;
   final Future<String?> Function(String title, String fileName)?
   pickDestination;
+  final String? initialLink;
   final IntakeRespondentClient Function(String baseUrl) clientFor;
 
   @override
@@ -69,6 +86,14 @@ class FormIntakeInvitationDialog extends StatefulWidget {
 class _FormIntakeInvitationDialogState
     extends State<FormIntakeInvitationDialog> {
   final _link = TextEditingController();
+  bool _lookingUpHistory = false;
+  IntakeGrant? _historyGrant;
+  Timer? _historyExpiry;
+  List<IntakeOwnItem> _ownItems = [];
+  String? _ownCursor;
+  ({String title, String text, Map<FormImageRef, ImageProvider> photos})?
+  _openedArticle;
+
   _Step _step = _Step.link;
   FormIntakeLink? _parsed;
   IntakePublicForm? _form;
@@ -80,9 +105,49 @@ class _FormIntakeInvitationDialogState
   IntakeRespondentClient? _client;
 
   @override
+  void initState() {
+    super.initState();
+    final initialLink = widget.initialLink;
+    if (initialLink == null) return;
+    _link.text = initialLink;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openLink();
+    });
+  }
+
+  @override
   void dispose() {
+    _historyExpiry?.cancel();
+    _clearArticle();
     _link.dispose();
     super.dispose();
+  }
+
+  void _clearArticle() {
+    for (final photo
+        in _openedArticle?.photos.values ?? const <ImageProvider>[]) {
+      unawaited(photo.evict());
+    }
+    _openedArticle = null;
+  }
+
+  void _leaveHistory({String? error}) {
+    _historyExpiry?.cancel();
+    _clearArticle();
+    setState(() {
+      _historyGrant = null;
+      _lookingUpHistory = false;
+      _ownItems = [];
+      _ownCursor = null;
+      _grant = null;
+      _submission = null;
+      _parsed = FormIntakeLink(
+        baseUrl: _parsed!.baseUrl,
+        formRef: _parsed!.formRef,
+      );
+      _error = error;
+      _step = _Step.landing;
+    });
   }
 
   String _errorFor(Object error) {
@@ -117,8 +182,8 @@ class _FormIntakeInvitationDialogState
       _error = null;
       _step = _Step.loading;
     });
-    _client ??= widget.clientFor(parsed.baseUrl);
     try {
+      _client = widget.clientFor(parsed.baseUrl);
       if (parsed.formRef != null) {
         final form = await _client!.publicForm(parsed.formRef!);
         if (!mounted) return;
@@ -138,6 +203,222 @@ class _FormIntakeInvitationDialogState
       });
     }
   }
+
+  Future<void> _loadHistory(IntakeGrant grant, {String? cursor}) async {
+    if (cursor == null) {
+      _historyExpiry?.cancel();
+      _historyGrant = grant;
+      _historyExpiry = Timer(grant.expiresIn, _leaveHistory);
+    }
+    setState(() {
+      _step = _Step.working;
+      _error = null;
+    });
+    try {
+      final page = await _client!.ownItems(grant, cursor: cursor);
+      if (!mounted || !identical(_historyGrant, grant)) return;
+      setState(() {
+        _ownItems = [if (cursor != null) ..._ownItems, ...page.items];
+        _ownCursor = page.next?.isEmpty == true ? null : page.next;
+        _step = _Step.history;
+      });
+    } on Object catch (error) {
+      if (!mounted || !identical(_historyGrant, grant)) return;
+      _historyFailure(error, returnToList: cursor != null);
+    }
+  }
+
+  void _historyFailure(Object error, {required bool returnToList}) {
+    final message = _errorFor(error);
+    if (error is OciServeException && error.statusCode == 401) {
+      _leaveHistory(error: message);
+      return;
+    }
+    setState(() {
+      _error = message;
+      _step = returnToList ? _Step.history : _Step.landing;
+    });
+  }
+
+  Future<void> _openOwn(IntakeOwnItem item, {required bool change}) async {
+    final history = _historyGrant;
+    if (history == null) return;
+    setState(() {
+      _step = _Step.working;
+      _error = null;
+    });
+    try {
+      final previous = await _client!.ownContent(
+        history,
+        item.id,
+        item.revision,
+      );
+      final read = readFormPackage(previous.package);
+      if (read is! FormPackageOpened) {
+        throw const FormatException('invalid submission package');
+      }
+      final source = intakeFormMarkdown(previous.snapshot);
+      if (source == null ||
+          templateTextIssues(source, read.submission).isNotEmpty) {
+        throw const FormatException('invalid submission source');
+      }
+      if (!mounted || !identical(_historyGrant, history)) return;
+      if (change) {
+        final grant = await _client!.ownRevisionGrant(
+          history,
+          item.id,
+          item.revision,
+        );
+        final session = FormIntakeSession(
+          context: FormIntakeContext(
+            baseUrl: _parsed!.baseUrl,
+            formRef: history.formRef!,
+            formSha256: previous.formSha,
+            locator: grant.locator,
+            revision: item.revision,
+            lastState: grant.state,
+          ),
+          publishedMarkdown: source,
+          revisionGrant: grant,
+        );
+        await session.images.restore(read.images);
+        if (!mounted || !identical(_historyGrant, history)) return;
+        _historyExpiry?.cancel();
+        Navigator.of(context).pop();
+        widget.onOpenText(read.submission, session);
+      } else {
+        final photos = await _readPhotos(read);
+        if (!mounted || !identical(_historyGrant, history)) return;
+        setState(() {
+          _openedArticle = (
+            title: item.title,
+            text: read.submission,
+            photos: photos,
+          );
+          _step = _Step.article;
+        });
+      }
+    } on Object catch (error) {
+      if (!mounted || !identical(_historyGrant, history)) return;
+      _historyFailure(error, returnToList: true);
+    }
+  }
+
+  Future<Map<FormImageRef, ImageProvider>> _readPhotos(
+    FormPackageOpened article,
+  ) async {
+    if (article.images.isEmpty) return {};
+    final form = FormFill.open(article.submission);
+    if (form is! FormFillReady) return {};
+    final images = FormSessionImages();
+    await images.restore(article.images);
+    return {
+      for (final field in form.fill.spec.fields)
+        for (final image in form.fill.answerOf(field.id).value.images)
+          if (images.read(image.path) case final bytes?)
+            image: cappedMemoryImage(bytes, maxEdge: 1024),
+    };
+  }
+
+  List<Widget> _article(AppLocalizations l10n) {
+    final article = _openedArticle!;
+    return [
+      Text(article.title),
+      SelectionArea(child: Text(article.text)),
+      for (final photo in article.photos.entries) ...[
+        Image(image: photo.value, semanticLabel: photo.key.alt, height: 200),
+        if (photo.key.credit case final credit?) Text(credit),
+      ],
+      TextButton(
+        onPressed: () => setState(() {
+          _clearArticle();
+          _step = _Step.history;
+        }),
+        child: Text(l10n.d('Mijn inzendingen')),
+      ),
+      TextButton(onPressed: _leaveHistory, child: Text(l10n.d('Uitloggen'))),
+    ];
+  }
+
+  List<Widget> _history(AppLocalizations l10n) => [
+    Text(l10n.d('Mijn inzendingen')),
+    if (_form case final form?) Text(form.snapshot.title),
+    if (_parsed case final parsed?)
+      Text(
+        l10n.d('Bestemming: {server}').replaceAll('{server}', parsed.baseUrl),
+      ),
+    if (_ownItems.isEmpty) Text(l10n.d('Je hebt nog geen inzendingen.')),
+    for (final item in _ownItems)
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.title),
+              Text(
+                l10n
+                    .d('Ontvangen {datum}')
+                    .replaceAll(
+                      '{datum}',
+                      MaterialLocalizations.of(
+                        context,
+                      ).formatShortDate(item.submittedAt.toLocal()),
+                    ),
+              ),
+              Text(switch (item.status) {
+                IntakeEditorialStatus.submitted => l10n.d('Ingediend'),
+                IntakeEditorialStatus.approved => l10n.d('Goedgekeurd'),
+                IntakeEditorialStatus.published => l10n.d('Gepubliceerd'),
+                IntakeEditorialStatus.rejected => l10n.d('Geweigerd'),
+              }),
+              if (item.reason case final reason?) SelectableText(reason),
+              if (Uri.tryParse(item.publicUrl ?? '') case final Uri uri
+                  when uri.scheme == 'https' &&
+                      uri.host.isNotEmpty &&
+                      uri.userInfo.isEmpty)
+                TextButton(
+                  onPressed: () async {
+                    if (!await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        ) &&
+                        mounted) {
+                      setState(
+                        () => _error = l10n.d(
+                          'De artikellink kon niet worden geopend.',
+                        ),
+                      );
+                    }
+                  },
+                  child: Text(uri.toString()),
+                ),
+              Wrap(
+                children: [
+                  TextButton(
+                    onPressed: () => _openOwn(item, change: false),
+                    child: Text(l10n.d('Bekijken')),
+                  ),
+                  if (item.status != IntakeEditorialStatus.published)
+                    TextButton(
+                      onPressed: () => _openOwn(item, change: true),
+                      child: Text(l10n.d('Wijziging indienen')),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    if (_ownCursor case final cursor?)
+      TextButton(
+        onPressed: () => _loadHistory(_historyGrant!, cursor: cursor),
+        child: Text(l10n.d('Meer laden')),
+      ),
+    if (_form?.accepting == true)
+      FilledButton(onPressed: _fill, child: Text(l10n.d('Nieuwe inzending'))),
+    TextButton(onPressed: _leaveHistory, child: Text(l10n.d('Uitloggen'))),
+  ];
 
   Future<void> _onGrant(IntakeGrant grant) async {
     if (_withdrawing) {
@@ -203,6 +484,17 @@ class _FormIntakeInvitationDialogState
   Future<void> _fill() async {
     final form = _form;
     if (form == null) return;
+    // A return link supplies status, not the snapshot bound to its revision.
+    final isInvitation = _parsed!.locator == null;
+    final formSha = isInvitation ? form.snapshotSha256 : null;
+    if (kIsWeb && isInvitation && formSha == null) {
+      setState(
+        () => _error = context.l10n.d(
+          'Deze publicatie bevat geen formulier dat OciDeck kan invullen.',
+        ),
+      );
+      return;
+    }
     final markdown = intakeFormMarkdown(form.snapshot);
     if (markdown == null) {
       setState(
@@ -212,11 +504,8 @@ class _FormIntakeInvitationDialogState
       );
       return;
     }
-    final spec = switch (parseForm(markdown)) {
-      ParsedForm(:final spec, canFill: true) => spec,
-      _ => null,
-    };
-    if (spec == null) {
+    final parsedForm = parseForm(markdown);
+    if (parsedForm is! ParsedForm || !parsedForm.canFill) {
       setState(
         () => _error = context.l10n.d(
           'Deze publicatie bevat geen formulier dat OciDeck kan invullen.',
@@ -227,6 +516,7 @@ class _FormIntakeInvitationDialogState
     final intake = FormIntakeContext(
       baseUrl: _parsed!.baseUrl,
       formRef: _parsed!.formRef ?? _grant?.formRef ?? '',
+      formSha256: formSha,
       locator: _parsed!.locator ?? _grant?.locator,
       revision: _submission?.revision,
       lastState: _submission?.state,
@@ -249,21 +539,16 @@ class _FormIntakeInvitationDialogState
       );
       if (path == null || !mounted) return;
       await writeStringAtomic(File(path), markdown);
-      await rememberIntakeContext(
-        spec: spec,
-        context: intake,
-        documentPath: path,
-      );
+      await writeIntakeContext(path, intake);
       if (!mounted) return;
       Navigator.of(context).pop();
       await widget.onOpenPath(path);
       return;
     }
-    await rememberIntakeContext(spec: spec, context: intake);
-    if (!mounted) return;
     Navigator.of(context).pop();
     widget.onOpenText(
       _submission == null ? intakeAnswerCopy(markdown) : markdown,
+      FormIntakeSession(context: intake, publishedMarkdown: markdown),
     );
   }
 
@@ -356,12 +641,19 @@ class _FormIntakeInvitationDialogState
         ),
       IntakeChallengeFlow(
         client: _client!,
-        purpose: _withdrawing ? IntakePurpose.withdraw : IntakePurpose.resume,
-        locator: _parsed!.locator,
-        onGrant: _onGrant,
+        purpose: _lookingUpHistory
+            ? IntakePurpose.history
+            : _withdrawing
+            ? IntakePurpose.withdraw
+            : IntakePurpose.resume,
+        formRef: _lookingUpHistory ? _parsed!.formRef : null,
+        locator: _lookingUpHistory ? null : _parsed!.locator,
+        onGrant: _lookingUpHistory ? _loadHistory : _onGrant,
       ),
     ],
     _Step.landing => _landing(l10n, theme),
+    _Step.history => _history(l10n),
+    _Step.article => _article(l10n),
     _Step.confirmWithdraw => [
       Text(
         l10n.d(
@@ -388,6 +680,11 @@ class _FormIntakeInvitationDialogState
   List<Widget> _landing(AppLocalizations l10n, ThemeData theme) {
     final form = _form;
     final submission = _submission;
+    final editorialReturn =
+        kIsWeb &&
+        form?.editorial == true &&
+        submission != null &&
+        submission.state != IntakeSubmissionState.draft;
     return [
       Text(
         l10n
@@ -454,11 +751,22 @@ class _FormIntakeInvitationDialogState
         runSpacing: 8,
         children: [
           if (form != null &&
+              !editorialReturn &&
+              (form.accepting ||
+                  submission?.state == IntakeSubmissionState.correctionOpen) &&
               (submission == null ||
                   submission.state != IntakeSubmissionState.withdrawn))
             FilledButton(
               onPressed: _fill,
               child: Text(l10n.d('Formulier invullen')),
+            ),
+          if (kIsWeb && form?.editorial == true && _parsed?.formRef != null)
+            OutlinedButton(
+              onPressed: () => setState(() {
+                _lookingUpHistory = true;
+                _step = _Step.challenge;
+              }),
+              child: Text(l10n.d('Mijn inzendingen')),
             ),
           if (submission != null &&
               submission.allowedActions.contains(IntakeAllowedAction.withdraw))

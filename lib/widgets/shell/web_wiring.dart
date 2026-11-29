@@ -1,6 +1,6 @@
 part of '../app_shell.dart';
 
-/// Web-wiring rond de twee browser-ingangen: de `?deck=`-deeplink (#2826)
+/// Web-wiring rond formulieruitnodigingen, de `?deck=`-deeplink (#2826)
 /// en de postMessage-browserkoppeling (#2827). Losse top-level functies in
 /// dezelfde library — [_AppShellState] riep ze als methodes aan, maar ze
 /// dragen geen eigen widget-state en droegen alleen bij aan de omvang van
@@ -14,6 +14,29 @@ part of '../app_shell.dart';
 /// Markdown-tekst aanbieden. Top-level in deze library — er is maar één
 /// AppShell, en de bridge bewaakt geen UI-state.
 MarkdownTransferBridge? _markdownTransferBridge;
+
+/// Opent een vastgelegde formulieruitnodiging of de gewone `?deck=`-deeplink.
+Future<void> _openWebDeepLink(
+  BuildContext context,
+  WidgetRef ref,
+  bool Function() isMounted,
+  String? invitation,
+) async {
+  if (!isMounted()) return;
+  if (invitation == null) {
+    await _openDeckDeepLink(context, ref, isMounted);
+    return;
+  }
+  await showFormIntakeInvitationDialog(
+    context,
+    initialLink: invitation,
+    onOpenPath: (path) =>
+        ref.read(tabsProvider.notifier).openFileByPath(path).then((_) {}),
+    onOpenText: (text, session) => ref
+        .read(tabsProvider.notifier)
+        .newDocumentFromMarkdown(text, intakeSession: session),
+  );
+}
 
 /// Web-deeplink: `?deck=<url>` haalt de presentatie op en opent haar —
 /// één link deelt zo de app én de inhoud. De volledige importpoort

@@ -612,6 +612,16 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Mijn inzendingen': 'Meine Einreichungen',
+  'Je hebt nog geen inzendingen.': 'Du hast noch keine Beiträge eingereicht.',
+  'Goedgekeurd': 'Genehmigt',
+  'Gepubliceerd': 'Veröffentlicht',
+  'Geweigerd': 'Abgelehnt',
+  'De artikellink kon niet worden geopend.':
+      'Der Artikellink konnte nicht geöffnet werden.',
+  'Wijziging indienen': 'Überarbeitung einreichen',
+  'Meer laden': 'Mehr laden',
+  'Nieuwe inzending': 'Neue Einreichung',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Snapshot: {items} Elemente, {bytes} Bytes',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

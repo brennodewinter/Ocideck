@@ -1547,6 +1547,16 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Mijn inzendingen': 'Mano pateikti darbai',
+  'Je hebt nog geen inzendingen.': 'Dar nepateikei nė vieno darbo.',
+  'Goedgekeurd': 'Patvirtinta',
+  'Gepubliceerd': 'Paskelbta',
+  'Geweigerd': 'Atmesta',
+  'De artikellink kon niet worden geopend.':
+      'Nepavyko atverti straipsnio nuorodos.',
+  'Wijziging indienen': 'Pateikti pataisytą versiją',
+  'Meer laden': 'Įkelti daugiau',
+  'Nieuwe inzending': 'Naujas darbas',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Momentinė kopija: {items} elementai, {bytes} baitai',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

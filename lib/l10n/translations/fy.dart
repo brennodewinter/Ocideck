@@ -613,6 +613,16 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Mijn inzendingen': 'Myn ynstjoeringen',
+  'Je hebt nog geen inzendingen.': 'Do hast noch gjin ynstjoeringen.',
+  'Goedgekeurd': 'Goedkard',
+  'Gepubliceerd': 'Publisearre',
+  'Geweigerd': 'Wegere',
+  'De artikellink kon niet worden geopend.':
+      'De keppeling nei it artikel koe net iepene wurde.',
+  'Wijziging indienen': 'Feroaring ynstjoere',
+  'Meer laden': 'Mear lade',
+  'Nieuwe inzending': 'Nije ynstjoering',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Momintopname: {items} ûnderdielen, {bytes} bytes',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

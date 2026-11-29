@@ -791,6 +791,9 @@ String emptyAudienceReason(
 /// Toont de "niet-opgeslagen wijzigingen"-dialoog en geeft de keuze terug.
 /// Top-level zodat zowel de tabbalk als het 'alleen afspelen'-scherm hetzelfde
 /// dialoog gebruiken.
+/// Keuze uit de dialoog voor niet-opgeslagen wijzigingen bij het sluiten.
+enum _CloseChoice { cancel, discard, save }
+
 Future<_CloseChoice> _confirmSaveBeforeCloseDialog(
   BuildContext context,
   String message,

@@ -612,6 +612,16 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Mijn inzendingen': 'Mi kontribushonnan',
+  'Je hebt nog geen inzendingen.': 'Ainda bo no a manda ningun kontribushon.',
+  'Goedgekeurd': 'Aprobá',
+  'Gepubliceerd': 'Publiká',
+  'Geweigerd': 'Rechasá',
+  'De artikellink kon niet worden geopend.':
+      'No por a habri e enlace pa e artíkulo.',
+  'Wijziging indienen': 'Manda e vershon koregí',
+  'Meer laden': 'Karga mas',
+  'Nieuwe inzending': 'Kontribushon nobo',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Kopia fiho: {items} elemento, {bytes} byte',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

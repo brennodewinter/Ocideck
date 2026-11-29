@@ -1569,6 +1569,16 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Mijn inzendingen': 'Mo chuid aighneachtaí',
+  'Je hebt nog geen inzendingen.': 'Níl aon aighneacht déanta agat fós.',
+  'Goedgekeurd': 'Ceadaithe',
+  'Gepubliceerd': 'Foilsithe',
+  'Geweigerd': 'Diúltaithe',
+  'De artikellink kon niet worden geopend.':
+      'Níorbh fhéidir nasc an ailt a oscailt.',
+  'Wijziging indienen': 'Cuir leagan leasaithe isteach',
+  'Meer laden': 'Lódáil tuilleadh',
+  'Nieuwe inzending': 'Aighneacht nua',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Léargas: {items} mír, {bytes} beart',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

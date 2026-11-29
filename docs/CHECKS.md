@@ -1145,7 +1145,7 @@ still fails the gate.
   hernoemde of hervormde route in OciServe laat deze poort rood worden —
   vóórdat een gebruiker een kapotte endpoint raakt.
 - **Pinned spec:** `test/fixtures/ociserve_openapi.yaml`, gekopieerd van
-  `brenno/OciServe` op commit `3c7c40f39456c71259b5958204de405b9dbd35af`
+  `brenno/OciServe` op commit `5ef6e7f9b68531557680dda9040c806ca5463883`
   (capabilitycatalogus v10, met het Managed Intake-contract uit ADR 0016).
 - **Omgekeerde richting (#2430):** de poort kijkt ook de andere kant op.
   `inOciDeckSurface` markeert het deelnemersoppervlak van de spec —
@@ -2516,6 +2516,12 @@ not simulate a physical runner or server outage.
   verifies the embedded image bytes in real style downloads before and after
   reopening the menu. Flutter's accessibility entry point supplies selectors;
   normal pointer/file-chooser/download operations exercise the product.
+- The public intake probe follows a real HTTP 303 into the compiled app, crosses
+  the licence screen in a fresh profile, and repeats with the licence already
+  accepted. It opens a fixture form at desktop and touch viewport sizes. The
+  intake response is a synthetic HTTPS contract fixture. To run it with WebKit
+  as well, install `webkit` with Playwright and use
+  `node tool/web-wasm-check/intake_start.cjs build/web chromium,webkit`.
 - The app is served only under `/ocideck/`; root-relative bootstrap/asset paths
   fail. The server uses the shipped CSP, isolation and MIME rules. Startup and
   the complete journey reject every `console.error`, uncaught page error and

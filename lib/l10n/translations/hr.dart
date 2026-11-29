@@ -1545,6 +1545,16 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Mijn inzendingen': 'Moji prilozi',
+  'Je hebt nog geen inzendingen.': 'Još nemaš predanih priloga.',
+  'Goedgekeurd': 'Odobreno',
+  'Gepubliceerd': 'Objavljeno',
+  'Geweigerd': 'Odbijeno',
+  'De artikellink kon niet worden geopend.':
+      'Poveznicu na članak nije bilo moguće otvoriti.',
+  'Wijziging indienen': 'Predaj izmijenjenu verziju',
+  'Meer laden': 'Učitaj više',
+  'Nieuwe inzending': 'Novi prilog',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Snimka: {items} stavki, {bytes} bajtova',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

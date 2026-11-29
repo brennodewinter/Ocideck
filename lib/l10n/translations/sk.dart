@@ -1544,6 +1544,16 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Mijn inzendingen': 'Moje príspevky',
+  'Je hebt nog geen inzendingen.': 'Ešte nemáš žiadne odoslané príspevky.',
+  'Goedgekeurd': 'Schválené',
+  'Gepubliceerd': 'Zverejnené',
+  'Geweigerd': 'Zamietnuté',
+  'De artikellink kon niet worden geopend.':
+      'Odkaz na článok sa nepodarilo otvoriť.',
+  'Wijziging indienen': 'Odoslať upravenú verziu',
+  'Meer laden': 'Načítať ďalšie',
+  'Nieuwe inzending': 'Nový príspevok',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Snímka: {items} položiek, {bytes} bajtov',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':
