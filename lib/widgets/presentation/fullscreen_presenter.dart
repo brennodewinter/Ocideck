@@ -471,7 +471,7 @@ class FullscreenPresenter extends StatefulWidget {
       // Volledig scherm is best-effort: op web kan de browser weigeren en op
       // een onbekend platform ontbreekt het venster. Nooit blokkerend — de
       // presenter-route wordt hoe dan ook geopend.
-      // The Wayland fallback keeps the existing surface and geometry.
+      // De Wayland-terugval behoudt het bestaande venster en zijn afmetingen.
       if (useNativeFullscreen) await setPresenterFullscreen(true);
       if (context.mounted) {
         return await Navigator.push<String>(
