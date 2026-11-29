@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/meetings/call_audio_capture_source.dart';
 import 'package:ocideck/meetings/call_audio_source.dart';
+import 'package:ocideck/meetings/call_recording.dart';
 import 'package:ocideck/meetings/meeting_participant.dart';
 import 'package:ocideck/meetings/meeting_provider.dart';
 import 'package:ocideck/models/asr_server_profile.dart';
@@ -207,6 +208,18 @@ Future<void> until(bool Function() condition) async {
   expect(condition(), isTrue, reason: 'voorwaarde niet bereikt');
 }
 
+Future<void> _firstCallTick(ProviderContainer container) {
+  final seen = Completer<void>();
+  final subscription = container.listen(
+    callRecordingProvider.select((state) => state.capturedChunks),
+    (_, ticks) {
+      if (ticks > 0 && !seen.isCompleted) seen.complete();
+    },
+  );
+  addTearDown(subscription.close);
+  return seen.future;
+}
+
 Future<FakeCaptureSource> startMic(
   ProviderContainer c, {
   ServerConsent? liveConsent,
@@ -324,15 +337,11 @@ void main() {
 
     // Eén remote brok → de mixer emiteert een 20 ms-tick → die gaat als
     // binair frame de socket op, zijn echo komt als voorlopige tekst terug.
-    final tickSeen = Completer<void>();
-    final tickSubscription = c.listen(callRecordingProvider, (_, next) {
-      if (next.capturedChunks > 0 && !tickSeen.isCompleted) tickSeen.complete();
-    });
-    addTearDown(tickSubscription.close);
+    final tickSeen = _firstCallTick(c);
     session.captureController!.add(_callChunk());
     await Future.wait([
       server.firstBinaryFrame.future,
-      tickSeen.future,
+      tickSeen,
       partialReady.future,
     ]).timeout(
       const Duration(seconds: 30),
@@ -422,9 +431,18 @@ void main() {
     final notifier = c.read(callRecordingProvider.notifier)..bind(session);
     notifier.setNotice(true);
     await notifier.start();
+    expect(c.read(callRecordingProvider).phase, CallRecordingPhase.bezig);
 
+    final tickSeen = _firstCallTick(c);
     session.captureController!.add(_callChunk());
-    await until(() => c.read(callRecordingProvider).capturedChunks > 0);
+    await tickSeen.timeout(
+      const Duration(seconds: 30),
+      onTimeout: () => throw TestFailure(
+        'Duurzame callaudio-tick ontbreekt; '
+        'fase=${c.read(callRecordingProvider).phase}, '
+        'captureStarts=${session.captureStarts}',
+      ),
+    );
     expect(server.wsConnections, isEmpty);
     expect(c.read(liveServerStatusProvider), LiveServerStatus.off);
     expect(c.read(recordingSessionProvider.notifier).liveSessionHost, isNull);
@@ -432,6 +450,7 @@ void main() {
     // De duurzame mix staat op schijf — later transcriberen kan.
     final stagingDir = c.read(recordingSessionProvider)!.stagingDir!;
     await notifier.stop();
+    expect(server.wsConnections, isEmpty);
     final wav = File('$stagingDir/recording.wav');
     expect(await wav.exists(), isTrue);
     expect(await wav.length(), greaterThan(44));
