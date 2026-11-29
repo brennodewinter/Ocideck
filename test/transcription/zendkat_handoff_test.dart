@@ -7,7 +7,7 @@ import 'package:ocideck/services/transcription/transcript_marker.dart';
 import 'package:ocideck/services/transcription/transcription_engine.dart';
 import 'package:ocideck/services/transcription/zendkat_handoff.dart';
 import 'package:ocideck/services/transcription/zendkat_handoff_stub.dart'
-    as withoutDesktopFiles;
+    as without_desktop_files;
 import 'package:ocideck/services/transcription/zendkat_transcript.dart';
 
 void main() {
@@ -38,7 +38,7 @@ void main() {
   test(
     'zonder desktopbestanden is lokale overdracht niet beschikbaar',
     () async {
-      final browserInbox = withoutDesktopFiles.ZendkatInbox();
+      final browserInbox = without_desktop_files.ZendkatInbox();
       await expectLater(
         browserInbox.receive(manifest.path),
         throwsUnsupportedError,
