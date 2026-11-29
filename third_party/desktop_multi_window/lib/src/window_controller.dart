@@ -2,6 +2,7 @@
 // Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
 // ../../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
 // Change: added the close(), setFrame() and coverScreen() window methods.
+// Change: added a GTK backend check for opening Linux audience windows.
 // Modification notice per Apache-2.0 section 4(b); see ../../MODIFICATIONS.md.
 
 import 'dart:async';
@@ -39,10 +40,23 @@ class WindowController {
   factory WindowController.fromWindowId(String id) =>
       WindowController._(id, '');
 
-  static Future<WindowController> create(
-      WindowConfiguration configuration) async {
+  static Future<WindowController> create(WindowConfiguration configuration) =>
+      _create('createWindow', configuration);
+
+  /// Whether GTK is using the X11 backend. Available on Linux only.
+  static Future<bool> canCreateLinuxAudience() async =>
+      await _channel.invokeMethod<bool>('canCreateLinuxAudience') == true;
+
+  /// Creates an audience window on GTK X11. Available on Linux only.
+  /// The native handler checks the backend before it creates a Flutter engine.
+  static Future<WindowController> createLinuxAudience(
+          WindowConfiguration configuration) =>
+      _create('createLinuxAudience', configuration);
+
+  static Future<WindowController> _create(
+      String method, WindowConfiguration configuration) async {
     final windowId = await _channel.invokeMethod<String>(
-      'createWindow',
+      method,
       configuration.toJson(),
     );
     assert(windowId != null, 'windowId is null');
