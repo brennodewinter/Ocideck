@@ -99,6 +99,82 @@ switch (FormRegister.parse(text)) {
 
 Sealing (`age`) and the signed bundle follow (FORM_INTAKE.md §12).
 
+## Standalone validator
+
+`ocideck-form-validator` uses the same parser and package review as OciDeck.
+It runs offline and handles one request per process. Send one UTF-8 JSON
+object on standard input and close it. The executable writes one JSON
+response on standard output.
+
+```json
+{"protocol":"ocideck-form-validator/1","operation":"parse","markdown":"<!-- form id=contact version=1 -->\n<!-- field id=name type=text required -->\nName\n<!-- answer -->\n<!-- /field id=name -->\n"}
+```
+
+The `parse` operation checks that the source is a publishable form. It
+rejects unknown rules, unsupported rules versions, forms without fields and
+filled answer regions. A valid parse includes the declared fields in order,
+each with an `id` and `type`. The `declares_retention` boolean reports whether
+the form marker specifies `retain-unused`.
+
+The `review` operation takes the exact published `markdown` and a
+`package_base64` string containing the ZIP as canonical, padded standard
+Base64. It matches the manifest to that publication and checks archive
+structure, hashes, template text, answers and consent. When the caller
+decodes images separately, it can pass the ZIP paths it rejected in the
+optional `undecodable` array. Image decoding belongs to the caller.
+
+```json
+{"protocol":"ocideck-form-validator/1","rules_version":1,"valid":false,"diagnostics":[{"code":"required-empty","severity":"error","field_id":"name"}]}
+```
+
+A diagnostic includes the stable engine code and severity (`error`,
+`warning` or `info`) and may give a one-based `line` and a safe `field_id`.
+Review only identifies fields from the published form. Diagnostics include
+only these codes and references. Only errors block validation. A response
+includes up to 100 diagnostics and retains a blocking error when truncating.
+
+The request limit is 161 MiB, with 64 KiB for Markdown and 120 MiB for the
+decoded ZIP. The form core enforces its regular archive limits, including
+160 MiB extracted bytes, 64 entries and 25 MiB per image. The response
+limit is 256 KiB.
+
+- Exit 0 gives a completed validation with `valid: true` or `false`.
+- Exit 64 means the request is malformed, unsupported or over its limit.
+- Exit 70 means the process could not finish validation.
+
+Exit 64 and 70 report only a fixed message on standard error. Treat a
+nonzero exit, timeout or missing response as unavailable validation.
+`--version` returns the protocol and supported rules version without reading
+standard input.
+
+### Build and distribution
+
+Build from the release commit using the Dart SDK pinned through the
+repository's Flutter toolchain. Resolve the package graph from its lockfile.
+
+```sh
+cd packages/ocideck_form_core
+dart pub get --enforce-lockfile
+dart test test/form_validator_cli_test.dart
+dart compile exe -o .dart_tool/ocideck-form-validator bin/ocideck_form_validator.dart
+.dart_tool/ocideck-form-validator --version
+```
+
+To package Linux builds, run the release script from the repository root in a
+clean checkout. It produces a binary archive for the requested architecture,
+the matching source archive and checksums. Keep the EUPL licence and
+corresponding source alongside published binaries. Use the existing release
+signing process for the checksum file before distribution.
+
+```sh
+packages/ocideck_form_core/tool/build_validator_release.sh amd64 /path/to/artifacts
+packages/ocideck_form_core/tool/build_validator_release.sh arm64 /path/to/artifacts
+```
+
+The Linux executables need a compatible glibc runtime. Check each binary
+with `--version` and a validation request on the target architecture.
+The runtime needs neither the Dart SDK nor network access.
+
 ## Working on it
 
 ```sh
