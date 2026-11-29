@@ -34,6 +34,8 @@ import '../../services/transcription/media_sniff.dart';
 import '../../services/transcription/transcript_document.dart';
 import '../../services/transcription/transcription_engine.dart';
 import '../../services/transcription/transcription_errors.dart';
+import '../../services/transcription/zendkat_handoff.dart';
+import '../../services/transcription/zendkat_transcript.dart';
 import '../../state/tabs_provider.dart';
 import '../../state/transcription_provider.dart';
 import '../../theme/app_theme.dart';
@@ -47,6 +49,7 @@ Future<void> showTranscribeFileDialog(
   required String displayName,
   MediaTranscriptOrigin? mediaOrigin,
   Duration mediaAudioOffset = Duration.zero,
+  ZendkatTransfer? zendkat,
 }) async {
   final lease = WebAssetStore.lease([
     sourcePath,
@@ -61,6 +64,7 @@ Future<void> showTranscribeFileDialog(
         displayName: displayName,
         mediaOrigin: mediaOrigin,
         mediaAudioOffset: mediaAudioOffset,
+        zendkat: zendkat,
         onDrained: () {
           if (!drained.isCompleted) drained.complete();
         },
@@ -94,6 +98,7 @@ class TranscribeFileDialog extends ConsumerStatefulWidget {
     required this.displayName,
     this.mediaOrigin,
     this.mediaAudioOffset = Duration.zero,
+    this.zendkat,
     this.onDrained,
   });
 
@@ -101,6 +106,7 @@ class TranscribeFileDialog extends ConsumerStatefulWidget {
   final String displayName;
   final MediaTranscriptOrigin? mediaOrigin;
   final Duration mediaAudioOffset;
+  final ZendkatTransfer? zendkat;
 
   /// Source owners may remove temporary files only after native work drains.
   final VoidCallback? onDrained;
@@ -308,7 +314,7 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
       );
 
       _checkTaskActive();
-      final body = formatTranscriptBody(result.segments);
+      final body = _formatBody(result);
       if (body.trim().isEmpty) {
         await _discardStaging();
         if (mounted) {
@@ -319,7 +325,7 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
         }
         return;
       }
-      await _openDocument(result, audio.duration, engine);
+      await _openDocument(result, audio.duration, engine, body);
     } on Cancelled {
       await _discardStaging();
       if (mounted) Navigator.of(context).pop();
@@ -372,10 +378,29 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
     }
   }
 
+  String _formatBody(TranscriptResult result) {
+    final l10n = context.l10n;
+    final zendkat = widget.zendkat;
+    if (zendkat != null) {
+      return formatZendkatTranscript(
+        result.segments,
+        zendkat.fragments,
+        unknown: l10n.d('Onbekend'),
+        missing: "${l10n.d('Audio')} ${l10n.d('ontbreekt')}",
+      );
+    }
+    return formatTranscriptBody(
+      result.segments,
+      speakerLabel: l10n.d('Spreker'),
+      unknownLabel: l10n.d('Onbekend'),
+    );
+  }
+
   Future<void> _openDocument(
     TranscriptResult result,
     Duration duration,
     TranscriptionEngine engine,
+    String body,
   ) async {
     _checkTaskActive();
     final l10n = context.l10n;
@@ -385,8 +410,12 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
     final provenance = TranscriptProvenance(
       title: title,
       sourceLabel: widget.displayName,
-      recordedAt: _formatNow(),
-      sourceKindLabel: call ? l10n.d('vergadering') : l10n.d('bestand'),
+      recordedAt: widget.zendkat == null ? _formatNow() : l10n.d('Onbekend'),
+      sourceKindLabel: widget.zendkat != null
+          ? l10n.d('Zendkat')
+          : call
+          ? l10n.d('vergadering')
+          : l10n.d('bestand'),
       durationLabel: duration > Duration.zero
           ? _formatDuration(duration)
           : null,
@@ -419,16 +448,14 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
             speakerLabel: l10n.d('Spreker'),
             unknownLabel: l10n.d('Onbekend'),
           )
-        : buildTranscriptMarkdown(
-            provenance,
-            formatTranscriptBody(
-              result.segments,
-              speakerLabel: l10n.d('Spreker'),
-              unknownLabel: l10n.d('Onbekend'),
-            ),
-          );
+        : buildTranscriptMarkdown(provenance, body);
     await _discardStaging();
     _checkTaskActive();
+    final zendkat = widget.zendkat;
+    if (zendkat != null) {
+      await _openZendkatDocument(zendkat, markdown);
+      return;
+    }
     ref
         .read(tabsProvider.notifier)
         .newDocumentFromMarkdown(
@@ -440,6 +467,21 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
               ? widget.sourcePath
               : null,
         );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _openZendkatDocument(
+    ZendkatTransfer transfer,
+    String markdown,
+  ) async {
+    final tabs = ref.read(tabsProvider.notifier);
+    await transfer.saveTranscript(markdown, keepAudio: _keepAudio);
+    _checkTaskActive();
+    final result = await tabs.openFileByPath(transfer.document.path);
+    if (result != OpenResult.opened) {
+      throw const DecodeFailed('Zendkat transcript');
+    }
+    await transfer.acknowledge(documentCreated: true);
     if (mounted) Navigator.of(context).pop();
   }
 

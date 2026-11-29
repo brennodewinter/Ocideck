@@ -12,7 +12,10 @@ final List<String> pendingLaunchFiles = [];
 /// argumenten mogen nooit als bestandspad worden geïnterpreteerd.
 bool looksLikeDeckLaunchArg(String arg) {
   final ext = p.extension(arg).toLowerCase();
-  return ext == '.md' || ext == '.ocideck' || ext == '.zip';
+  return ext == '.md' ||
+      ext == '.ocideck' ||
+      ext == '.zip' ||
+      arg.toLowerCase().endsWith('.zendkat-handoff.json');
 }
 
 /// De deck-URL uit een web-deeplink (`?deck=<url>`), of null. Los van
