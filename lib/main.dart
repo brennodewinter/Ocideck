@@ -24,6 +24,7 @@ import 'services/single_instance.dart';
 import 'utils/json_depth_guard.dart';
 import 'utils/log.dart';
 import 'widgets/presentation/audience_window.dart';
+import 'widgets/presentation/wayland_audience.dart';
 
 void _runAudienceWindow(String raw) {
   try {
@@ -35,7 +36,11 @@ void _runAudienceWindow(String raw) {
         'Audience window arguments must be an object',
       );
     }
-    runApp(AudienceWindowApp(args: parsed));
+    runApp(
+      parsed[waylandAudienceBootstrap] == true
+          ? const WaylandAudienceHost()
+          : AudienceWindowApp(args: parsed),
+    );
   } on FormatException catch (error) {
     logWarning('publieksvenster: ongeldige startargumenten', error.message);
     runApp(

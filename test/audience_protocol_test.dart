@@ -76,9 +76,13 @@ void main() {
       for (final match in invocation.allMatches(source)) match.group(1)!,
     };
 
-    expect(methods(RegExp(r'\bAudienceMethod\.(\w+)\s*\.send\(')), {
-      for (final method in AudienceMethod.values) method.name,
-    });
+    expect(
+      {
+        ...methods(RegExp(r'\bAudienceMethod\.(\w+)\s*\.send\(')),
+        ...methods(RegExp(r'\.send\(\s*AudienceMethod\.(\w+)')),
+      },
+      {for (final method in AudienceMethod.values) method.name},
+    );
     expect(
       {
         ...methods(RegExp(r'\bPresenterMethod\.(\w+)\s*\.send\(')),
@@ -93,7 +97,8 @@ void main() {
     // channel invocation outside the protocol would bypass that contract.
     expect(
       RegExp(
-        r'\b(audienceChannel|presenterChannel)\s*\.invokeMethod',
+        r'(\b(?:audienceChannel|presenterChannel)|\.(?:audience|presenter))'
+        r'\s*\.invokeMethod',
       ).hasMatch(source),
       isFalse,
     );

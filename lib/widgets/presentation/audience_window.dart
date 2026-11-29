@@ -102,8 +102,13 @@ bool _permanentChannelFailure(Object error) =>
 /// current slide fullscreen; the presenter window drives it via [audienceChannel].
 class AudienceWindowApp extends StatefulWidget {
   final Map<String, dynamic> args;
+  final AudienceSessionChannels channels;
 
-  const AudienceWindowApp({super.key, required this.args});
+  const AudienceWindowApp({
+    super.key,
+    required this.args,
+    this.channels = const AudienceSessionChannels.standard(),
+  });
 
   @override
   State<AudienceWindowApp> createState() => _AudienceWindowAppState();
@@ -282,7 +287,11 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
   Future<void> _connectChannels() async {
     while (mounted) {
       try {
-        await audienceChannel.setMethodCallHandler(_onPresenterCall);
+        await widget.channels.audience.setMethodCallHandler(_onPresenterCall);
+        if (!mounted) {
+          await widget.channels.audience.setMethodCallHandler(null);
+          return;
+        }
         break;
       } catch (e) {
         if (_permanentChannelFailure(e)) {
@@ -295,7 +304,7 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
     }
     while (mounted) {
       try {
-        await PresenterMethod.ready.send();
+        await PresenterMethod.ready.send(null, widget.channels.presenter);
         if (!_presenterReady.isCompleted) _presenterReady.complete(true);
         return;
       } catch (e) {
@@ -312,7 +321,7 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
   @override
   void dispose() {
     if (!_presenterReady.isCompleted) _presenterReady.complete(false);
-    audienceChannel.setMethodCallHandler(null);
+    widget.channels.audience.setMethodCallHandler(null);
     _mermaidView.dispose();
     _timelineView.dispose();
     _chartHover.removeListener(_broadcastChartHover);
@@ -588,7 +597,9 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
     if (!await _presenterReady.future || !mounted) return;
     // De presenter kan intussen gesloten zijn; invoer naar een verdwenen
     // venster mag het beamerscherm niet laten vastlopen.
-    await method.send(arguments).catchError((_) => null);
+    await method
+        .send(arguments, widget.channels.presenter)
+        .catchError((_) => null);
   }
 
   /// Reveal count for a timeline in step mode, mirroring the presenter so the

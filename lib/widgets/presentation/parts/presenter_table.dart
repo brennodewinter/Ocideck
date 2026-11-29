@@ -76,8 +76,8 @@ extension _PresenterTable on _FullscreenPresenterState {
   /// Spiegel een tabelwijziging naar het publieksscherm (alleen bij dual).
   void _pushTableToAudience(int slideIndex, Slide updated) {
     if (!_dual) return;
-    AudienceMethod.tableUpdate
-        .send({
+    widget.audience!
+        .send(AudienceMethod.tableUpdate, {
           'seq': _audienceSync.nextContentSequence,
           'slideIndex': slideIndex,
           'tableRows': updated.tableRows,

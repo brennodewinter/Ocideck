@@ -72,6 +72,7 @@ import 'annotation_overlay.dart';
 import 'audience_controls_bar.dart';
 import 'audience_protocol.dart';
 import 'audience_window.dart' hide audienceChannel, presenterChannel;
+import 'wayland_audience.dart';
 import 'cost_overlay.dart';
 import 'cost_session_start.dart';
 import 'rehearsal_summary.dart';
@@ -134,7 +135,7 @@ const _muted = PresenterPalette.textMuted;
   required int index,
   required ({double scale, double fx, double fy})? lastSent,
 }) {
-  if (audience?.controller == null) return lastSent;
+  if (audience == null) return lastSent;
   final view = (scale: controller.scale, fx: controller.fx, fy: controller.fy);
   if (lastSent != null &&
       (view.scale - lastSent.scale).abs() < 0.005 &&
@@ -142,8 +143,13 @@ const _muted = PresenterPalette.textMuted;
       (view.fy - lastSent.fy).abs() < 0.005) {
     return lastSent;
   }
-  AudienceMethod.mermaidView
-      .send({'index': index, 'scale': view.scale, 'fx': view.fx, 'fy': view.fy})
+  audience
+      .send(AudienceMethod.mermaidView, {
+        'index': index,
+        'scale': view.scale,
+        'fx': view.fx,
+        'fy': view.fy,
+      })
       .catchError((Object e) {
         logWarning('FullscreenPresenter: mermaid view sync failed', e);
         return null;
@@ -574,13 +580,9 @@ class FullscreenPresenter extends StatefulWidget {
       cockpitColorScheme: cockpitColorScheme,
       slideSize: slideSize,
     );
-    WindowController? audience;
     AudienceWindowHandle? audienceHandle;
     try {
-      audience = await WindowController.create(
-        WindowConfiguration(arguments: argument, hiddenAtLaunch: true),
-      );
-      audienceHandle = AudienceWindowHandle(audience);
+      audienceHandle = await AudienceWindowHandle.open(argument);
       // `coverScreen` also reveals the window. Showing it first could make the
       // fresh macOS window join the fullscreen Space before becoming borderless.
       await audienceHandle.cover(captureDisplaySnapshot());
@@ -592,11 +594,10 @@ class FullscreenPresenter extends StatefulWidget {
       if (audienceHandle != null) {
         await audienceHandle.close();
       }
-      audience = null;
       audienceHandle = null;
     }
 
-    if (audience == null || audienceHandle == null) {
+    if (audienceHandle == null) {
       if (context.mounted) {
         // #2741: geen stille terugval — zeg dat de zaal dit scherm deelt.
         ScaffoldMessenger.of(context).showSnackBar(
@@ -929,7 +930,7 @@ class _FullscreenPresenterState extends State<FullscreenPresenter> {
       // The laptop shows the presenter view; the slide lives on the beamer.
       // Navigation triggered on the beamer (clicks) and its audio-end events
       // come back over this channel.
-      presenterChannel.setMethodCallHandler((call) async {
+      widget.audience!.channels.presenter.setMethodCallHandler((call) async {
         final message = PresenterMethod.decode(call);
         if (message == null) return null;
         final (:method, arguments: args) = message;
@@ -1028,7 +1029,7 @@ class _FullscreenPresenterState extends State<FullscreenPresenter> {
     _userNoteCtrl?.dispose();
     _tableEditor?.dispose();
     _stopMicMonitor(this);
-    if (_dual) presenterChannel.setMethodCallHandler(null);
+    widget.audience?.channels.presenter.setMethodCallHandler(null);
     super.dispose();
   }
 

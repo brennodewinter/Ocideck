@@ -54,19 +54,15 @@ Future<AudienceWindowHandle?> openDocumentAudience({
 }) async {
   AudienceWindowHandle? handle;
   try {
-    final controller = await WindowController.create(
-      WindowConfiguration(
-        arguments: documentAudienceArguments(
-          markdown: markdown,
-          projectPath: projectPath,
-          initialIndex: initialIndex,
-          themeProfile: themeProfile,
-          chapterBreaks: chapterBreaks,
-        ),
-        hiddenAtLaunch: true,
+    handle = await AudienceWindowHandle.open(
+      documentAudienceArguments(
+        markdown: markdown,
+        projectPath: projectPath,
+        initialIndex: initialIndex,
+        themeProfile: themeProfile,
+        chapterBreaks: chapterBreaks,
       ),
     );
-    handle = AudienceWindowHandle(controller);
     await handle.cover(captureDisplaySnapshot());
     return handle;
   } catch (e) {
@@ -182,6 +178,22 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
   /// bevestigd is. Een mislukte sync is zichtbaar, nooit stil (#2487).
   bool? _syncOk;
   var _exitOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final audience = widget.audience;
+    if (audience == null || !audience.isRetainedWayland) return;
+    unawaited(
+      audience.channels.presenter.setMethodCallHandler((call) async {
+        final message = PresenterMethod.decode(call);
+        if (message?.method == PresenterMethod.exit && mounted) {
+          unawaited(_requestExit());
+        }
+        return true;
+      }),
+    );
+  }
 
   String get _pageMarkdown {
     final lines = _source.split('\n');
@@ -360,8 +372,8 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
     final audience = widget.audience;
     if (audience == null || audience.isClosed) return;
     setState(() => _syncOk = null);
-    AudienceMethod.docUpdate
-        .send({
+    audience
+        .send(AudienceMethod.docUpdate, {
           'seq': ++_seq,
           'index': _page,
           'markdown': _pageMarkdown,
@@ -619,6 +631,10 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
 
   @override
   void dispose() {
+    final audience = widget.audience;
+    if (audience != null && audience.isRetainedWayland) {
+      unawaited(audience.channels.presenter.setMethodCallHandler(null));
+    }
     HardwareKeyboard.instance.removeHandler(_hardwareKeyDuringEdit);
     _editor?.dispose();
     _focusNode.dispose();

@@ -5,9 +5,13 @@ part of '../fullscreen_presenter.dart';
 extension _PresenterInk on _FullscreenPresenterState {
   /// Send the current slide's strokes to the beamer (keyed by index there).
   void _pushInk() {
-    if (widget.audience == null) return;
-    AudienceMethod.ink
-        .send({'index': _index, 'strokes': encodeStrokes(_currentStrokes)})
+    final audience = widget.audience;
+    if (audience == null) return;
+    audience
+        .send(AudienceMethod.ink, {
+          'index': _index,
+          'strokes': encodeStrokes(_currentStrokes),
+        })
         .catchError((Object e) {
           // Audience-window sync is best-effort, but a fully silent failure
           // left the beamer out of sync with no trace; make it observable.
@@ -30,7 +34,8 @@ extension _PresenterInk on _FullscreenPresenterState {
   }
 
   void _onLaserMove(Offset? point) {
-    if (widget.audience == null) return;
+    final audience = widget.audience;
+    if (audience == null) return;
     final now = DateTime.now();
     // Throttle to keep the channel calm; always send the "gone" (null) event.
     if (point != null &&
@@ -38,8 +43,8 @@ extension _PresenterInk on _FullscreenPresenterState {
       return;
     }
     _lastLaserSent = now;
-    AudienceMethod.laser
-        .send({
+    audience
+        .send(AudienceMethod.laser, {
           'index': _index,
           'point': point == null ? null : [point.dx, point.dy],
         })
@@ -56,7 +61,8 @@ extension _PresenterInk on _FullscreenPresenterState {
   /// pen lifts. The committed stroke still follows over the 'ink' channel; this
   /// just keeps the in-progress preview in sync for the same slide.
   void _onActiveStroke(InkStroke? stroke) {
-    if (widget.audience == null) return;
+    final audience = widget.audience;
+    if (audience == null) return;
     final now = DateTime.now();
     // Throttle growth events; always send the "done" (null) event so the
     // beamer drops its live preview the moment the stroke commits.
@@ -65,8 +71,11 @@ extension _PresenterInk on _FullscreenPresenterState {
       return;
     }
     _lastInkLiveSent = now;
-    AudienceMethod.inkLive
-        .send({'index': _index, 'stroke': stroke?.toJson()})
+    audience
+        .send(AudienceMethod.inkLive, {
+          'index': _index,
+          'stroke': stroke?.toJson(),
+        })
         .catchError((Object e) {
           // Audience-window sync is best-effort, but a fully silent failure
           // left the beamer out of sync with no trace; make it observable.

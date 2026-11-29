@@ -75,7 +75,7 @@ void sendDeckReplaceToAudience(
   required ImprovementY01Metric improvementY01,
   required Map<String, List<InkStroke>> annotations,
 }) {
-  if (audience?.controller == null) return;
+  if (audience == null) return;
   final markdown = buildBeamerMarkdown(
     slides: slides,
     projectPath: projectPath,
@@ -85,8 +85,8 @@ void sendDeckReplaceToAudience(
     reportLanguage: reportLanguage,
     improvementY01: improvementY01,
   );
-  AudienceMethod.replaceDeck
-      .send({
+  audience
+      .send(AudienceMethod.replaceDeck, {
         'markdown': markdown,
         'index': index,
         // De beamer houdt annotaties per index bij; na een splitsing schuiven
@@ -237,8 +237,8 @@ extension _PresenterContent on _FullscreenPresenterState {
     _rebuild(() => _replaceSlide(widget.slides, slideIndex, updated));
     widget.onSessionEdit?.call(updated);
     if (_dual) {
-      AudienceMethod.checklistUpdate
-          .send({
+      widget.audience!
+          .send(AudienceMethod.checklistUpdate, {
             'seq': _audienceSync.nextContentSequence,
             'slideIndex': slideIndex,
             'bullets': updated.bullets,

@@ -314,11 +314,14 @@ extension _PresenterQuestions on _FullscreenPresenterState {
 
   /// Push de huidige vraag-toestand naar het publieksvenster.
   void _pushQuestion() {
-    final aw = widget.audience?.controller;
-    if (aw == null) return;
+    final audience = widget.audience;
+    if (audience == null) return;
     final view = _currentQuestionView;
-    AudienceMethod.question
-        .send({'index': _index, 'view': view?.toJson()})
+    audience
+        .send(AudienceMethod.question, {
+          'index': _index,
+          'view': view?.toJson(),
+        })
         .catchError((Object e) {
           // Audience-window sync is best-effort, but a fully silent failure
           // left the beamer out of sync with no trace; make it observable.

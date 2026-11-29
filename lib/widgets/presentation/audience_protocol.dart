@@ -71,8 +71,10 @@ enum AudienceMethod {
   final Map<String, _Field> _optional;
   static final _members = values.asNameMap();
 
-  Future<Object?> send(Map<String, Object?> arguments) =>
-      _send(audienceChannel, name, arguments, _required, _optional);
+  Future<Object?> send(
+    Map<String, Object?> arguments, {
+    WindowMethodChannel channel = audienceChannel,
+  }) => _send(channel, name, arguments, _required, _optional);
 
   static WindowMessage<AudienceMethod>? decode(MethodCall call) {
     final method = _members[call.method];
@@ -111,8 +113,10 @@ enum PresenterMethod {
   final Map<String, _Field> _optional;
   static final _members = values.asNameMap();
 
-  Future<Object?> send([Map<String, Object?>? arguments]) =>
-      _send(presenterChannel, name, arguments, _required, _optional);
+  Future<Object?> send([
+    Map<String, Object?>? arguments,
+    WindowMethodChannel channel = presenterChannel,
+  ]) => _send(channel, name, arguments, _required, _optional);
 
   static WindowMessage<PresenterMethod>? decode(MethodCall call) {
     final method = _members[call.method];
@@ -130,6 +134,27 @@ const presenterChannel = WindowMethodChannel(
   'ocideck/presenter',
   mode: ChannelMode.unidirectional,
 );
+
+/// Routed separately for each presentation on a retained Wayland engine.
+/// Late messages from a closed presentation keep their old channel name.
+class AudienceSessionChannels {
+  const AudienceSessionChannels.standard()
+    : audience = audienceChannel,
+      presenter = presenterChannel;
+
+  AudienceSessionChannels.forSession(String id)
+    : audience = WindowMethodChannel(
+        'ocideck/audience/$id',
+        mode: ChannelMode.unidirectional,
+      ),
+      presenter = WindowMethodChannel(
+        'ocideck/presenter/$id',
+        mode: ChannelMode.unidirectional,
+      );
+
+  final WindowMethodChannel audience;
+  final WindowMethodChannel presenter;
+}
 
 typedef WindowMessage<T extends Enum> = ({
   T method,

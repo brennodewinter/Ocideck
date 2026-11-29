@@ -18,7 +18,7 @@ Future<void> _setAudienceVideoPlaying(
   bool playing,
 ) async {
   try {
-    await AudienceMethod.videoPlayback.send({
+    await state.widget.audience?.send(AudienceMethod.videoPlayback, {
       'index': state._index,
       'seq': state._audienceSync.sequence,
       'playing': playing,
@@ -32,7 +32,8 @@ void _syncPresenterAudience(
   _FullscreenPresenterState state, {
   bool force = false,
 }) {
-  if (state.widget.audience?.controller == null) return;
+  final audience = state.widget.audience;
+  if (audience == null) return;
   final snapshot = (
     index: state._index,
     blank: state._blankCode,
@@ -47,8 +48,8 @@ void _syncPresenterAudience(
   );
   final indexChanged = state._audienceSync.indexChanged(snapshot);
   if (!state._audienceSync.begin(snapshot, force: force)) return;
-  AudienceMethod.update
-      .send({
+  audience
+      .send(AudienceMethod.update, {
         'seq': state._audienceSync.nextSequence,
         'index': snapshot.index,
         'blank': snapshot.blank,
@@ -155,12 +156,16 @@ class _TimelineViewSync {
   }
 
   void _broadcast() {
-    if (audience?.controller == null) return;
+    final audience = this.audience;
+    if (audience == null) return;
     final fraction = controller.fraction;
     if (_lastSent != null && (fraction - _lastSent!).abs() < 0.005) return;
     _lastSent = fraction;
-    AudienceMethod.timelineView
-        .send({'index': index(), 'fraction': fraction})
+    audience
+        .send(AudienceMethod.timelineView, {
+          'index': index(),
+          'fraction': fraction,
+        })
         .catchError((Object e) {
           logWarning('FullscreenPresenter: timeline view sync failed', e);
           return null;
@@ -180,16 +185,42 @@ class AudienceWindowHandle {
     this.controller, {
     this.displayId,
     Future<void> Function(WindowController controller)? closeImpl,
-  }) : _closeImpl = closeImpl ?? ((c) => c.close());
+  }) : _closeImpl = closeImpl ?? ((c) => c.close()),
+       channels = const AudienceSessionChannels.standard(),
+       _wayland = null;
+
+  AudienceWindowHandle._retained(WaylandAudienceLease lease)
+    : controller = lease.controller,
+      channels = lease.channels,
+      _wayland = lease,
+      _closeImpl = null;
+
+  static Future<AudienceWindowHandle> open(String arguments) async {
+    final wayland = await WaylandAudienceLease.open(arguments);
+    if (wayland != null) return AudienceWindowHandle._retained(wayland);
+    return AudienceWindowHandle(
+      await WindowController.create(
+        WindowConfiguration(arguments: arguments, hiddenAtLaunch: true),
+      ),
+    );
+  }
 
   final WindowController controller;
+  final AudienceSessionChannels channels;
+  final WaylandAudienceLease? _wayland;
 
   /// Last successfully placed audience identity; session-only, never an index.
   String? displayId;
-  final Future<void> Function(WindowController controller) _closeImpl;
+  final Future<void> Function(WindowController controller)? _closeImpl;
   bool _closed = false;
 
   bool get isClosed => _closed;
+  bool get isRetainedWayland => _wayland != null;
+
+  Future<Object?> send(AudienceMethod method, Map<String, Object?> arguments) =>
+      _closed
+      ? Future.value()
+      : method.send(arguments, channel: channels.audience);
 
   /// Records a new audience identity only after native placement succeeds.
   Future<void> cover(
@@ -215,7 +246,9 @@ class AudienceWindowHandle {
       // Een vastzittende platform-thread (o.a. Wayland onder Hyprland, #3149)
       // laat de kanaalreactie nooit terugkomen; zonder grens hing het hele
       // afsluitpad en bleef de presentator "bevroren" volledig scherm staan.
-      await _closeImpl(controller).timeout(const Duration(seconds: 2));
+      await (_wayland?.close(wasVisible: displayId != null) ??
+              _closeImpl!(controller))
+          .timeout(const Duration(seconds: 2));
     } catch (e) {
       logWarning('AudienceWindowHandle.close: audience window', e);
     }
@@ -350,9 +383,13 @@ void _sendChartHover({
   required int index,
   required int sequence,
 }) {
-  if (audience?.controller == null) return;
-  AudienceMethod.chartHover
-      .send({'seq': sequence, 'index': index, 'hover': hover?.toJson()})
+  if (audience == null) return;
+  audience
+      .send(AudienceMethod.chartHover, {
+        'seq': sequence,
+        'index': index,
+        'hover': hover?.toJson(),
+      })
       .catchError((Object e) {
         logWarning('FullscreenPresenter: chart hover sync failed', e);
         return null;
@@ -368,9 +405,9 @@ void _sendCostTick(
   PresentationCostSession? session,
   int run,
 ) {
-  if (session == null || audience?.controller == null) return;
-  AudienceMethod.costTick
-      .send({
+  if (session == null || audience == null) return;
+  audience
+      .send(AudienceMethod.costTick, {
         'minor': session.currentCostMinor,
         'currency': session.currency.code,
         'eur': session.eurMinorOf(session.currentCostMinor),
