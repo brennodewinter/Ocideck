@@ -1541,6 +1541,16 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Mijn inzendingen': 'Kiriman saya',
+  'Je hebt nog geen inzendingen.': 'Kamu belum memiliki kiriman.',
+  'Goedgekeurd': 'Disetujui',
+  'Gepubliceerd': 'Diterbitkan',
+  'Geweigerd': 'Ditolak',
+  'De artikellink kon niet worden geopend.':
+      'Tautan artikel tidak dapat dibuka.',
+  'Wijziging indienen': 'Kirim revisi',
+  'Meer laden': 'Muat lebih banyak',
+  'Nieuwe inzending': 'Kiriman baru',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Snapshot: {items} item, {bytes} byte',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

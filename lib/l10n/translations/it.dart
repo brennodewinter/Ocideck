@@ -611,6 +611,16 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Mijn inzendingen': 'I miei contributi',
+  'Je hebt nog geen inzendingen.': 'Non hai ancora inviato contributi.',
+  'Goedgekeurd': 'Approvato',
+  'Gepubliceerd': 'Pubblicato',
+  'Geweigerd': 'Rifiutato',
+  'De artikellink kon niet worden geopend.':
+      'Impossibile aprire il link all’articolo.',
+  'Wijziging indienen': 'Invia revisione',
+  'Meer laden': 'Mostra altri',
+  'Nieuwe inzending': 'Nuovo contributo',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Istantanea: {items} elementi, {bytes} byte',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

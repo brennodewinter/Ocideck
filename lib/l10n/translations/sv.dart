@@ -1540,6 +1540,16 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Mijn inzendingen': 'Mina bidrag',
+  'Je hebt nog geen inzendingen.': 'Du har inte skickat in några bidrag än.',
+  'Goedgekeurd': 'Godkänd',
+  'Gepubliceerd': 'Publicerad',
+  'Geweigerd': 'Avvisad',
+  'De artikellink kon niet worden geopend.':
+      'Det gick inte att öppna länken till artikeln.',
+  'Wijziging indienen': 'Skicka in ändring',
+  'Meer laden': 'Läs in fler',
+  'Nieuwe inzending': 'Nytt bidrag',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Ögonblicksbild: {items} objekt, {bytes} byte',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

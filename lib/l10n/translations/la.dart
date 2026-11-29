@@ -1552,6 +1552,16 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Mijn inzendingen': 'Scripta mea',
+  'Je hebt nog geen inzendingen.': 'Nihil adhuc misisti.',
+  'Goedgekeurd': 'Probatum',
+  'Gepubliceerd': 'Editum',
+  'Geweigerd': 'Reiectum',
+  'De artikellink kon niet worden geopend.':
+      'Nexus ad articulum aperiri non potuit.',
+  'Wijziging indienen': 'Versionem emendatam mitte',
+  'Meer laden': 'Plura onera',
+  'Nieuwe inzending': 'Scriptum novum',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Exemplar fixum: {items} res, {bytes} octeti',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

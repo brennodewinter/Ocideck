@@ -1533,6 +1533,15 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Mijn inzendingen': 'Minu kaastööd',
+  'Je hebt nog geen inzendingen.': 'Sa pole veel ühtegi kaastööd esitanud.',
+  'Goedgekeurd': 'Heaks kiidetud',
+  'Gepubliceerd': 'Avaldatud',
+  'Geweigerd': 'Tagasi lükatud',
+  'De artikellink kon niet worden geopend.': 'Artikli linki ei saanud avada.',
+  'Wijziging indienen': 'Esita parandatud versioon',
+  'Meer laden': 'Laadi rohkem',
+  'Nieuwe inzending': 'Uus kaastöö',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Hetktõmmis: {items} üksust, {bytes} baiti',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

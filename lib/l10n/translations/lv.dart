@@ -1537,6 +1537,16 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Mijn inzendingen': 'Mani iesniegumi',
+  'Je hebt nog geen inzendingen.': 'Tev vēl nav neviena iesnieguma.',
+  'Goedgekeurd': 'Apstiprināts',
+  'Gepubliceerd': 'Publicēts',
+  'Geweigerd': 'Noraidīts',
+  'De artikellink kon niet worden geopend.':
+      'Neizdevās atvērt saiti uz rakstu.',
+  'Wijziging indienen': 'Iesniegt labojumu',
+  'Meer laden': 'Ielādēt vēl',
+  'Nieuwe inzending': 'Jauns iesniegums',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Momentuzņēmums: {items} vienumi, {bytes} baiti',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

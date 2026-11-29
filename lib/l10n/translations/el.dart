@@ -1564,6 +1564,16 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Mijn inzendingen': 'Οι υποβολές μου',
+  'Je hebt nog geen inzendingen.': 'Δεν έχεις κάνει ακόμη καμία υποβολή.',
+  'Goedgekeurd': 'Εγκρίθηκε',
+  'Gepubliceerd': 'Δημοσιεύτηκε',
+  'Geweigerd': 'Απορρίφθηκε',
+  'De artikellink kon niet worden geopend.':
+      'Δεν ήταν δυνατό να ανοίξει ο σύνδεσμος του άρθρου.',
+  'Wijziging indienen': 'Υποβολή τροποποιημένης έκδοσης',
+  'Meer laden': 'Φόρτωση περισσότερων',
+  'Nieuwe inzending': 'Νέα υποβολή',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Στιγμιότυπο: {items} στοιχεία, {bytes} byte',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

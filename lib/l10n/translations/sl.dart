@@ -1541,6 +1541,16 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Mijn inzendingen': 'Moji prispevki',
+  'Je hebt nog geen inzendingen.': 'Nimaš še oddanih prispevkov.',
+  'Goedgekeurd': 'Odobreno',
+  'Gepubliceerd': 'Objavljeno',
+  'Geweigerd': 'Zavrnjeno',
+  'De artikellink kon niet worden geopend.':
+      'Povezave do članka ni bilo mogoče odpreti.',
+  'Wijziging indienen': 'Oddaj popravljeno različico',
+  'Meer laden': 'Naloži več',
+  'Nieuwe inzending': 'Nov prispevek',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Posnetek: {items} elementov, {bytes} bajtov',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

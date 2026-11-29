@@ -766,6 +766,15 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Mijn inzendingen': 'My submissions',
+  'Je hebt nog geen inzendingen.': 'You have no submissions yet.',
+  'Goedgekeurd': 'Approved',
+  'Gepubliceerd': 'Published',
+  'Geweigerd': 'Rejected',
+  'De artikellink kon niet worden geopend.': 'Could not open the article link.',
+  'Wijziging indienen': 'Submit revision',
+  'Meer laden': 'Load more',
+  'Nieuwe inzending': 'New submission',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Snapshot: {items} items, {bytes} bytes',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

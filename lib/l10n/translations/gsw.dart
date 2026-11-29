@@ -1541,6 +1541,16 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Mijn inzendingen': 'Mini Iireichige',
+  'Je hebt nog geen inzendingen.': 'Du hesch no kei Iireichige.',
+  'Goedgekeurd': 'Genehmigt',
+  'Gepubliceerd': 'Veröffentlecht',
+  'Geweigerd': 'Abglehnt',
+  'De artikellink kon niet worden geopend.':
+      'De Link zum Artikel hät sich nöd la ufmache.',
+  'Wijziging indienen': 'Überarbeitig iireiche',
+  'Meer laden': 'Meh lade',
+  'Nieuwe inzending': 'Neui Iireichig',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Momentufnahm: {items} Elemänt, {bytes} Bytes',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

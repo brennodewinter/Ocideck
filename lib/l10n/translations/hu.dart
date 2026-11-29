@@ -1542,6 +1542,16 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Mijn inzendingen': 'Beküldéseim',
+  'Je hebt nog geen inzendingen.': 'Még nincs beküldésed.',
+  'Goedgekeurd': 'Jóváhagyva',
+  'Gepubliceerd': 'Közzétéve',
+  'Geweigerd': 'Elutasítva',
+  'De artikellink kon niet worden geopend.':
+      'Nem sikerült megnyitni a cikk hivatkozását.',
+  'Wijziging indienen': 'Módosított változat beküldése',
+  'Meer laden': 'Továbbiak betöltése',
+  'Nieuwe inzending': 'Új beküldés',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Pillanatkép: {items} elem, {bytes} bájt',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

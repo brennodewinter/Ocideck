@@ -1551,6 +1551,16 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Mijn inzendingen': 'Moje zgłoszenia',
+  'Je hebt nog geen inzendingen.': 'Nie masz jeszcze żadnych zgłoszeń.',
+  'Goedgekeurd': 'Zatwierdzone',
+  'Gepubliceerd': 'Opublikowane',
+  'Geweigerd': 'Odrzucone',
+  'De artikellink kon niet worden geopend.':
+      'Nie udało się otworzyć linku do artykułu.',
+  'Wijziging indienen': 'Prześlij poprawioną wersję',
+  'Meer laden': 'Wczytaj więcej',
+  'Nieuwe inzending': 'Nowe zgłoszenie',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Migawka: {items} elementów, {bytes} bajtów',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':

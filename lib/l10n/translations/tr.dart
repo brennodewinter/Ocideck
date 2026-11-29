@@ -2397,6 +2397,15 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Mijn inzendingen': 'Gönderilerim',
+  'Je hebt nog geen inzendingen.': 'Henüz hiç gönderin yok.',
+  'Goedgekeurd': 'Onaylandı',
+  'Gepubliceerd': 'Yayımlandı',
+  'Geweigerd': 'Reddedildi',
+  'De artikellink kon niet worden geopend.': 'Makale bağlantısı açılamadı.',
+  'Wijziging indienen': 'Düzeltilmiş sürümü gönder',
+  'Meer laden': 'Daha fazla yükle',
+  'Nieuwe inzending': 'Yeni gönderi',
   'Momentopname: {items} onderdelen, {bytes} bytes':
       'Anlık görüntü: {items} öğe, {bytes} bayt',
   'Op web beheert de server de sessiecookie. Niet-verstuurde voortgang blijft alleen in dit tabblad.':
