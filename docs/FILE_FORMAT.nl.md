@@ -1011,6 +1011,11 @@ getypt:
 A paragraph, **bold**, a `- list` if you want one, all of it ordinary Markdown.
 ```
 
+Bij een Marp-dia zonder klasse die als gewone opsommingsdia zou worden ingelezen,
+zorgt proza onder de kop voor rijke tekst. OciDeck behoudt de volgorde
+van alinea’s en eventuele lijsten en schrijft bij opslaan de bestaande
+rijke-tekstrichtlijn.
+
 **Een `![alt](path)` alleen op een regel in zo'n body is een afbeelding**, getekend in de
 loop van de tekst in plaats van als letterlijke Markdown gelaten (sinds 2026-07-22). Hij wordt
 letterlijk geschreven en teruggelezen — er zit geen OciDeck-markering omheen — dus dit

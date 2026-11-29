@@ -7,38 +7,58 @@
 part of '../markdown_service.dart';
 
 extension _MarkdownParseBody on MarkdownService {
+  ({
+    BodyParse body,
+    SlideType type,
+    List<List<String>> tableRows,
+    List<TableAlign> tableAlignments,
+  })
+  _readSlideBody(
+    _BlockDirectives directives,
+    List<String> bullets, {
+    required bool skipContentLines,
+  }) {
+    final lines = directives.remaining.split('\n');
+    final cssClass = directives.cssClass;
+    final listStyle = directives.listStyle;
+    var body = _parseBodyLines(
+      lines,
+      cssClass,
+      listStyle,
+      bullets,
+      skipContentLines: skipContentLines,
+    );
+    final table = _decodeTableWithAlignment(body.tableLines);
+    final type = _inferSlideType(cssClass, body, bullets, table.rows);
+
+    // Herlees de oorspronkelijke regels als rijke tekst om alinea's, lijsten
+    // en tussenkoppen in hun volgorde te houden.
+    if (type == SlideType.bullets &&
+        cssClass.isEmpty &&
+        listStyle == ListStyle.bullets &&
+        body.paragraph.isNotEmpty) {
+      bullets.clear();
+      body = _parseBodyLines(
+        lines,
+        cssClass,
+        ListStyle.richText,
+        bullets,
+        skipContentLines: false,
+      );
+    }
+
+    return (
+      body: body,
+      type: type,
+      tableRows: table.rows,
+      tableAlignments: _paddedTableAlignments(table.rows, table.alignments),
+    );
+  }
+
   /// Walk the (non-fenced) body lines, accumulating headings, bullets, images,
   /// captions, video/audio, quote and table content. [bullets] is appended in
   /// place; [listStyle] may be refined (checklist/numbered) and is returned.
-  ({
-    String h1,
-    String h2,
-    String paragraph,
-    String imagePath,
-    String imagePath2,
-    String imageCaption,
-    String imageCaption2,
-    String imageAlt,
-    String imageAlt2,
-    int imageSize,
-    bool sawBgLeft,
-    bool sawBgRight,
-    int bgLeftWidth,
-    int bgRightWidth,
-    String videoPath,
-    bool videoAutoplay,
-    int videoStartMs,
-    int videoEndMs,
-    String videoCaptions,
-    String audioPath,
-    bool audioAutoplay,
-    String quote,
-    String quoteAuthor,
-    List<String> tableLines,
-    List<String> richTextLines,
-    ListStyle listStyle,
-  })
-  _parseBodyLines(
+  BodyParse _parseBodyLines(
     List<String> lines,
     String cssClass,
     ListStyle listStyle,
@@ -78,34 +98,7 @@ extension _MarkdownParseBody on MarkdownService {
       b.listStyle = ListStyle.bullets;
     }
 
-    return (
-      h1: b.h1,
-      h2: b.h2,
-      paragraph: b.paragraph,
-      imagePath: b.imagePath,
-      imagePath2: b.imagePath2,
-      imageCaption: b.imageCaption,
-      imageCaption2: b.imageCaption2,
-      imageAlt: b.imageAlt,
-      imageAlt2: b.imageAlt2,
-      imageSize: b.imageSize,
-      sawBgLeft: b.sawBgLeft,
-      sawBgRight: b.sawBgRight,
-      bgLeftWidth: b.bgLeftWidth,
-      bgRightWidth: b.bgRightWidth,
-      videoPath: b.videoPath,
-      videoAutoplay: b.videoAutoplay,
-      videoStartMs: b.videoStartMs,
-      videoEndMs: b.videoEndMs,
-      videoCaptions: b.videoCaptions,
-      audioPath: b.audioPath,
-      audioAutoplay: b.audioAutoplay,
-      quote: b.quote,
-      quoteAuthor: b.quoteAuthor,
-      tableLines: b.tableLines,
-      richTextLines: b.richTextLines,
-      listStyle: b.listStyle,
-    );
+    return b;
   }
 
   void _consumeRichTextLine(String line, BodyParse b) {
@@ -311,19 +304,12 @@ extension _MarkdownParseBody on MarkdownService {
 
   /// Decide the slide type from the class tokens, falling back to content
   /// heuristics (quote/images/bullets/video/table) when no explicit token says.
-  SlideType _inferSlideType({
-    required String cssClass,
-    required String quote,
-    required String imagePath,
-    required String imagePath2,
-    required List<String> bullets,
-    required ListStyle listStyle,
-    required String videoPath,
-    required List<List<String>> tableRows,
-    required String h1,
-    required String h2,
-    required String paragraph,
-  }) {
+  SlideType _inferSlideType(
+    String cssClass,
+    BodyParse body,
+    List<String> bullets,
+    List<List<String>> tableRows,
+  ) {
     // Het token beslist, en welk token bij welk type hoort staat in de registry
     // die de serialisatie óók gebruikt ([slideTypeByMarpClass]) — niet in een
     // tweede lijst hier. Exacte tokens, dus geen conflict onderling ('finding'
@@ -332,24 +318,24 @@ extension _MarkdownParseBody on MarkdownService {
     if (declared != null) return declared;
 
     // No explicit class token — fall back to content heuristics.
-    if (quote.isNotEmpty) return SlideType.quote;
-    if (imagePath.isNotEmpty && imagePath2.isNotEmpty) {
+    if (body.quote.isNotEmpty) return SlideType.quote;
+    if (body.imagePath.isNotEmpty && body.imagePath2.isNotEmpty) {
       return SlideType.twoImages;
     }
-    if (bullets.isNotEmpty && imagePath.isNotEmpty) {
+    if (bullets.isNotEmpty && body.imagePath.isNotEmpty) {
       return SlideType.bulletsImage;
     }
-    if (listStyle == ListStyle.richText) return SlideType.bullets;
+    if (body.listStyle == ListStyle.richText) return SlideType.bullets;
     if (bullets.isNotEmpty) return SlideType.bullets;
-    if (videoPath.isNotEmpty) return SlideType.video;
-    if (imagePath.isNotEmpty) return SlideType.image;
+    if (body.videoPath.isNotEmpty) return SlideType.video;
+    if (body.imagePath.isNotEmpty) return SlideType.image;
     if (tableRows.isNotEmpty &&
         bullets.isEmpty &&
-        h2.isEmpty &&
-        paragraph.isEmpty) {
+        body.h2.isEmpty &&
+        body.paragraph.isEmpty) {
       return SlideType.table;
     }
-    if (h1.isEmpty && h2.isEmpty && bullets.isEmpty) {
+    if (body.h1.isEmpty && body.h2.isEmpty && bullets.isEmpty) {
       return SlideType.freeMarkdown;
     }
     return SlideType.bullets;
