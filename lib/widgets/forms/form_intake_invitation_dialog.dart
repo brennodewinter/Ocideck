@@ -409,6 +409,17 @@ class _FormIntakeInvitationDialogState
   Future<void> _fill() async {
     final form = _form;
     if (form == null) return;
+    // A return link supplies status, not the snapshot bound to its revision.
+    final isInvitation = _parsed!.locator == null;
+    final formSha = isInvitation ? form.snapshotSha256 : null;
+    if (kIsWeb && isInvitation && formSha == null) {
+      setState(
+        () => _error = context.l10n.d(
+          'Deze publicatie bevat geen formulier dat OciDeck kan invullen.',
+        ),
+      );
+      return;
+    }
     final markdown = intakeFormMarkdown(form.snapshot);
     if (markdown == null) {
       setState(
@@ -430,9 +441,7 @@ class _FormIntakeInvitationDialogState
     final intake = FormIntakeContext(
       baseUrl: _parsed!.baseUrl,
       formRef: _parsed!.formRef ?? _grant?.formRef ?? '',
-      // Return links currently resolve metadata against the current form.
-      // A first invitation has the exact original snapshot to bind.
-      formSha256: _parsed!.formRef == null ? null : form.snapshotSha256,
+      formSha256: formSha,
       locator: _parsed!.locator ?? _grant?.locator,
       revision: _submission?.revision,
       lastState: _submission?.state,
@@ -595,6 +604,11 @@ class _FormIntakeInvitationDialogState
   List<Widget> _landing(AppLocalizations l10n, ThemeData theme) {
     final form = _form;
     final submission = _submission;
+    final editorialReturn =
+        kIsWeb &&
+        form?.editorial == true &&
+        submission != null &&
+        submission.state != IntakeSubmissionState.draft;
     return [
       Text(
         l10n
@@ -661,6 +675,7 @@ class _FormIntakeInvitationDialogState
         runSpacing: 8,
         children: [
           if (form != null &&
+              !editorialReturn &&
               (form.accepting ||
                   submission?.state == IntakeSubmissionState.correctionOpen) &&
               (submission == null ||
