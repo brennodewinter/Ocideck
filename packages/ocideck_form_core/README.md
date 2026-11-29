@@ -175,6 +175,12 @@ The Linux executables need a compatible glibc runtime. Check each binary
 with `--version` and a validation request on the target architecture.
 The runtime needs neither the Dart SDK nor network access.
 
+Consumers should verify the authenticated checksum manifest before extracting
+the selected binary archive. Record the revision from its `REVISION`
+file and retain the matching source archive together with the deployed binary.
+That revision identifies the source for a deployment or rollback even when
+the JSON protocol and rules version are the same.
+
 ## Working on it
 
 ```sh
