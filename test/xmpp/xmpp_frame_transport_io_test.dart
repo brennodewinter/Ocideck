@@ -39,6 +39,26 @@ void main() {
     );
   });
 
+  test(
+    'authenticated upgrades require clean WSS before resolving the host',
+    () async {
+      for (final endpoint in [
+        'ws://127.0.0.1/socket',
+        'wss://127.0.0.1/socket?token=other',
+        'wss://127.0.0.1/socket#other',
+        'wss://user@127.0.0.1/socket',
+      ]) {
+        await expectLater(
+          openXmppFrameTransport(
+            XmppSettings(serverUrl: endpoint, trustedInternal: true),
+            accessToken: 'header.payload.signature',
+          ),
+          refusesWith('invalid authenticated XMPP endpoint'),
+        );
+      }
+    },
+  );
+
   test('refuses an untrusted loopback endpoint', () async {
     await expectLater(
       openXmppFrameTransport(

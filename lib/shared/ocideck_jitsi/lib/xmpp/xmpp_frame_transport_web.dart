@@ -22,7 +22,15 @@ import '../utils/literal_loopback.dart';
 import '../utils/log.dart';
 import 'xmpp_frame_transport.dart';
 
-Future<XmppFrameTransport> openXmppFrameTransport(XmppSettings settings) async {
+Future<XmppFrameTransport> openXmppFrameTransport(
+  XmppSettings settings, {
+  String? accessToken,
+}) async {
+  if (accessToken != null) {
+    throw const XmppConnectException(
+      'authenticated XMPP requires native transport',
+    );
+  }
   final endpoint = settings.endpoint;
   if (endpoint == null) {
     throw const XmppConnectException('unparseable XMPP server URL');

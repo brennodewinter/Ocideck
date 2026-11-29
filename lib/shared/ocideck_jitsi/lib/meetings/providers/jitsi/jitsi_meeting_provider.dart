@@ -73,6 +73,25 @@ typedef JitsiSignallingProbe =
 typedef JitsiTransportOpener =
     Future<XmppFrameTransport> Function(XmppSettings settings);
 
+typedef JitsiTokenTransportOpener =
+    Future<XmppFrameTransport> Function(XmppSettings settings, String token);
+
+/// Runtime access supplied by the controller for exactly one approved room.
+class JitsiRoomToken {
+  JitsiRoomToken({required this.room, required this.token}) {
+    if (!RegExp(r'^[a-z0-9][a-z0-9_-]{0,159}$').hasMatch(room) ||
+        token.length > 8192 ||
+        !RegExp(
+          r'^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$',
+        ).hasMatch(token)) {
+      throw const FormatException('invalid Jitsi room access');
+    }
+  }
+
+  final String room;
+  final String token;
+}
+
 /// Uitkomst van de signalling-proef: het ontdekte MUC-component, of de
 /// getypeerde reden waarom niet — direct in contracttermen, zodat de provider
 /// niets meer hoeft te vertalen.
@@ -86,26 +105,30 @@ class JitsiSignallingResult {
   bool get ok => failure == null;
 }
 
-/// The Jitsi provider (`jitsi`). Construct once with the registered profiles
-/// available at resolve-time — the resolver hands each match its profile, so
-/// the provider itself stays stateless.
+/// The Jitsi provider (`jitsi`). The guest provider can be shared across rooms.
+/// Construct a scoped instance for a single room when supplying a token.
 class JitsiMeetingProvider implements MeetingProvider {
   JitsiMeetingProvider({
     JitsiConfigFetcher? configFetcher,
     JitsiSignallingProbe? signallingProbe,
     MeetingMediaCore Function()? mediaCoreFactory,
     JitsiTransportOpener? transportOpener,
+    JitsiTokenTransportOpener? tokenTransportOpener,
+    this._roomToken,
     String Function()? nickFactory,
   }) : _configFetcher = configFetcher ?? fetchJitsiConfig,
        _signallingProbe = signallingProbe ?? _liveSignallingProbe,
        _mediaCoreFactory = mediaCoreFactory ?? WebrtcMediaCore.new,
        _transportOpener = transportOpener ?? openXmppFrameTransport,
+       _tokenTransportOpener = tokenTransportOpener ?? _openJitsiToken,
        _nickFactory = nickFactory ?? uniqueMeetingNick;
 
   final JitsiConfigFetcher _configFetcher;
   final JitsiSignallingProbe _signallingProbe;
   final MeetingMediaCore Function() _mediaCoreFactory;
   final JitsiTransportOpener _transportOpener;
+  final JitsiTokenTransportOpener _tokenTransportOpener;
+  final JitsiRoomToken? _roomToken;
   final String Function() _nickFactory;
 
   @override
@@ -135,6 +158,10 @@ class JitsiMeetingProvider implements MeetingProvider {
   Future<MeetingPreflight> preflight(MeetingLinkMatch link) async {
     final invitation = link.invitation;
     final profile = link.viaProfile;
+    final token = _roomToken;
+    if (token != null && !_allowsTokenRoom(link, token)) {
+      return _unsupported('ongeldige kamer voor Jitsi-toegang');
+    }
 
     // Stap 1: de deploymentvertaling ophalen. `resolve('config.js')` vervangt
     // het kamernsegment — `https://host/meet/foo` → `https://host/meet/
@@ -169,8 +196,11 @@ class JitsiMeetingProvider implements MeetingProvider {
     // Stap 3: gasttoegang. Geen anonymousdomain = de deployment kent geen
     // anonieme kamers; een proef-connect zou dan alleen een auth-fout
     // opleveren — meld direct en eerlijk `accountRequired`.
-    final anonymousDomain = config.anonymousDomain;
-    if (anonymousDomain == null || anonymousDomain.isEmpty) {
+    final connectionDomain = token != null ? domain : config.anonymousDomain;
+    if (token != null && !_allowsTokenSocket(invitation, websocket)) {
+      return _unsupported('verkeerd signaleringseindpunt voor Jitsi-toegang');
+    }
+    if (connectionDomain == null || connectionDomain.isEmpty) {
       return MeetingPreflight(
         support: MeetingSupport.nativeClient,
         capabilities: _capabilities,
@@ -185,11 +215,18 @@ class JitsiMeetingProvider implements MeetingProvider {
     // ontdekken. Alles fail-closed: de proef houdt niets open.
     final settings = XmppSettings(
       serverUrl: websocket,
-      domainOverride: anonymousDomain,
+      domainOverride: connectionDomain,
       trustedInternal: profile?.trustedInternal ?? false,
       pinnedCertSha256: profile?.pinnedCertSha256 ?? '',
     );
-    final signalling = await _signallingProbe(settings, domain, config.muc);
+    final signalling = token == null
+        ? await _signallingProbe(settings, domain, config.muc)
+        : await _liveSignallingProbe(
+            settings,
+            domain,
+            config.muc,
+            open: () => _tokenTransportOpener(settings, token.token),
+          );
     if (!signalling.ok) {
       return MeetingPreflight(
         support: MeetingSupport.nativeClient,
@@ -219,6 +256,13 @@ class JitsiMeetingProvider implements MeetingProvider {
   Future<MeetingSession> join(MeetingJoinRequest request) async {
     final invitation = request.link.invitation;
     final profile = request.link.viaProfile;
+    final token = _roomToken;
+    if (token != null && !_allowsTokenRoom(request.link, token)) {
+      throw const MeetingJoinException(
+        MeetingFailureReason.meetingTypeUnsupported,
+        'ongeldige kamer voor Jitsi-toegang',
+      );
+    }
 
     final String source;
     try {
@@ -251,15 +295,21 @@ class JitsiMeetingProvider implements MeetingProvider {
         'deployment zonder websocket/xmpp-domain',
       );
     }
-    final anonymousDomain = config.anonymousDomain;
-    if (anonymousDomain == null || anonymousDomain.isEmpty) {
+    final connectionDomain = token != null ? domain : config.anonymousDomain;
+    if (token != null && !_allowsTokenSocket(invitation, websocket)) {
+      throw const MeetingJoinException(
+        MeetingFailureReason.meetingTypeUnsupported,
+        'verkeerd signaleringseindpunt voor Jitsi-toegang',
+      );
+    }
+    if (connectionDomain == null || connectionDomain.isEmpty) {
       throw const MeetingJoinException(
         MeetingFailureReason.accountRequired,
         'geen gasttoegang',
       );
     }
     // De kamer is het pad van de link — match() vereist al een non-root pad.
-    final room = invitation.path.replaceAll('/', '');
+    final room = token?.room ?? invitation.path.replaceAll('/', '');
     if (room.isEmpty) {
       throw const MeetingJoinException(
         MeetingFailureReason.meetingTypeUnsupported,
@@ -269,17 +319,20 @@ class JitsiMeetingProvider implements MeetingProvider {
 
     final settings = XmppSettings(
       serverUrl: websocket,
-      domainOverride: anonymousDomain,
+      domainOverride: connectionDomain,
       trustedInternal: profile?.trustedInternal ?? false,
       pinnedCertSha256: profile?.pinnedCertSha256 ?? '',
     );
+    Future<XmppFrameTransport> open() => token == null
+        ? _transportOpener(settings)
+        : _tokenTransportOpener(settings, token.token);
     final XmppFrameTransport transport;
     try {
-      transport = await _transportOpener(settings);
+      transport = await open();
     } on XmppConnectException catch (e) {
       throw MeetingJoinException(
         MeetingFailureReason.providerUnavailable,
-        e.toString(),
+        token == null ? e.toString() : 'Jitsi-signalering niet beschikbaar',
       );
     }
     // `live` wordt pas gevuld als de sessie staat; onRejoin vuurt alleen op
@@ -288,7 +341,7 @@ class JitsiMeetingProvider implements MeetingProvider {
     final session = XmppSession(
       transport: transport,
       settings: settings,
-      reconnectTransportFactory: () => _transportOpener(settings),
+      reconnectTransportFactory: open,
       onRejoin: (_) => live?.rejoin() ?? Future.value(false),
       // Jicofo ontdekt onze endpoint-features via disco#info — zonder dat
       // antwoord komt de session-initiate zonder data-content (#2535).
@@ -376,16 +429,44 @@ class JitsiMeetingProvider implements MeetingProvider {
   }
 }
 
+bool _allowsTokenRoom(MeetingLinkMatch link, JitsiRoomToken token) {
+  final uri = link.invitation;
+  return uri.scheme == 'https' &&
+      uri.userInfo.isEmpty &&
+      !uri.hasQuery &&
+      !uri.hasFragment &&
+      uri.path == '/${token.room}' &&
+      link.viaProfile?.allows(uri) == true;
+}
+
+bool _allowsTokenSocket(Uri invitation, String websocket) {
+  final uri = Uri.tryParse(websocket);
+  return uri != null &&
+      uri.scheme == 'wss' &&
+      uri.host == invitation.host &&
+      (uri.hasPort ? uri.port : 443) == invitation.port &&
+      uri.userInfo.isEmpty &&
+      uri.path.isNotEmpty &&
+      !uri.hasFragment &&
+      !uri.hasQuery;
+}
+
+Future<XmppFrameTransport> _openJitsiToken(
+  XmppSettings settings,
+  String token,
+) => openXmppFrameTransport(settings, accessToken: token);
+
 /// De live signalling-proef: WebSocket → SASL-anonymous → XEP-0030-walk naar
 /// de MUC-component. Houdt per ontwerp niets open; de sessie sluit altijd.
 Future<JitsiSignallingResult> _liveSignallingProbe(
   XmppSettings settings,
   String xmppDomain,
-  String? preferredMuc,
-) async {
+  String? preferredMuc, {
+  Future<XmppFrameTransport> Function()? open,
+}) async {
   final XmppFrameTransport transport;
   try {
-    transport = await openXmppFrameTransport(settings);
+    transport = await (open?.call() ?? openXmppFrameTransport(settings));
   } on XmppConnectException {
     return const JitsiSignallingResult.failed(
       MeetingFailureReason.providerUnavailable,

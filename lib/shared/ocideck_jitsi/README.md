@@ -18,3 +18,10 @@ de verbinding afzonderlijke audiotracks voor opname beschikbaar heeft.
 
 De bestaande OciDeck-tests onder `test/meetings/` oefenen configuratie,
 signalering, media en sessiegedrag via dezelfde implementatie uit.
+
+Voor één besloten kamer kan een native client de provider bouwen met een
+`JitsiRoomToken` en een expliciet goedgekeurde serverorigin. De token blijft
+buiten `XmppSettings` en profielopslag. Preflight en deelname openen alleen
+het WSS-eindpunt zonder query of fragment van dezelfde origin op het primaire XMPP-domein.
+De authenticator van Prosody controleert vervolgens de JWT en de kamer.
+De bestaande gaststroom blijft de standaard.
