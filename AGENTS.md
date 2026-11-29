@@ -13,5 +13,7 @@
 # Commits en back-up
 
 - Leg wijzigingen altijd vast in kleine, logisch afgebakende commits.
+- Gebruik `git commit --signoff` en `git merge --signoff` voor eigen commits.
+  Controleer vóór het pushen van een PR-branch of elke nieuwe commit de DCO-trailer van de auteur bevat.
 - Push afgeronde commits naar Pawprint als back-up. Gebruik een werkbranch
   tenzij de gebruiker vraagt om rechtstreeks naar de hoofdbranch te pushen.
