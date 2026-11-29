@@ -886,8 +886,10 @@ cannot satisfy that counterfactual. The ordinary static workaround checks remain
 
 Closing a second Flutter engine on the pinned Linux SDK can stop the editor
 from repainting. On GTK's Wayland backend, the two-screen presentation route
-offers single-screen presentation or the existing offline HTML export when
-the deck or document is eligible. X11 uses the native audience window.
+offers presentation in the current window or the existing offline HTML export
+when the deck or document is eligible. The in-window option keeps the native
+window geometry and avoids a GTK fullscreen transition. X11 uses the native
+audience window.
 [OciDeck #3323](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3323),
 [Flutter engine fix #194520](https://github.com/flutter/flutter/pull/194520)
 
@@ -897,6 +899,13 @@ editor and verify fresh frames and input. Open the exported files in a browser
 with networking disabled and check that navigation and embedded content work
 on the second display. Verify that an export-restricted presentation retains
 its single-screen option. Check native audience placement on X11 separately.
+
+The Wayland job also runs
+`scripts/run_linux_window_probe.sh wayland APP EVIDENCE --wayland-presentation-fallback`.
+It uses `wtype` and a virtual pointer to verify the HTML export dialog,
+two visibly different single-screen runs, both returns to the editor, and
+normal app exit with Sway outputs at 100% and 200%. It saves screenshots,
+native window geometry, and the process exit status.
 
 To remove the workaround, confirm that the pinned stable Flutter engine
 contains `8efc67209cec5790e967f7bb4b906442104a5d19` or an equivalent fix.

@@ -36,12 +36,20 @@ void main() {
       (s) => '${s['uses']}'.contains('download-artifact'),
     );
     expect(downloaded['with']['name'], uploaded['with']['name']);
-    final probe = steps.singleWhere(
+    final probes = steps.where(
       (s) => '${s['run']}'.contains('run_linux_window_probe.sh'),
     );
+    final probe = probes.singleWhere((s) => !s.containsKey('if'));
     expect(probe.containsKey('if'), isFalse);
     expect(probe['run'], contains(r"'${{ matrix.backend }}'"));
     expect(probe['run'], contains('desktop-bundle/bundle/ocideck'));
+    final presentation = probes.singleWhere((s) => s.containsKey('if'));
+    expect(presentation['if'], r"${{ matrix.backend == 'wayland' }}");
+    expect(
+      presentation['run'],
+      contains('wayland desktop-bundle/bundle/ocideck '),
+    );
+    expect(presentation['run'], contains('--wayland-presentation-fallback'));
     final evidence = steps.singleWhere(
       (s) => '${s['uses']}'.contains('upload-artifact'),
     );
