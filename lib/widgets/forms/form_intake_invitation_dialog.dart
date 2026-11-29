@@ -25,6 +25,7 @@ import '../../services/form/form_image_service.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../services/ociserve/ociserve_intake_respondent.dart';
 import '../../utils/atomic_file.dart';
+import '../../utils/image_limits.dart';
 import 'form_intake_challenge.dart';
 
 enum _Step {
@@ -315,7 +316,7 @@ class _FormIntakeInvitationDialogState
       for (final field in form.fill.spec.fields)
         for (final image in form.fill.answerOf(field.id).value.images)
           if (images.read(image.path) case final bytes?)
-            image: ResizeImage.resizeIfNeeded(920, null, MemoryImage(bytes)),
+            image: cappedMemoryImage(bytes, maxEdge: 1024),
     };
   }
 
