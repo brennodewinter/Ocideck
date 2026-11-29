@@ -196,6 +196,7 @@ class FullscreenPresenter extends StatefulWidget {
   /// om áf te spelen, en de meetgegevens van wie het afspeelt gaan de maker van
   /// het deck niets aan.
   final bool playOnly;
+  final bool useNativeFullscreen;
 
   /// When set, this presenter drives a separate audience (beamer) window: the
   /// laptop shows the presenter view, the slide goes to [audience]. Null
@@ -275,6 +276,7 @@ class FullscreenPresenter extends StatefulWidget {
     this.rehearsalMode = false,
     this.showRehearsalSummary = true,
     this.playOnly = false,
+    this.useNativeFullscreen = true,
     this.audience,
     this.initialAnnotations = const {},
     this.onAnnotationsChanged,
@@ -393,6 +395,7 @@ class FullscreenPresenter extends StatefulWidget {
     } else {
       return await show(
         context,
+        useNativeFullscreen: screens != _PresentationScreens.waylandFallback,
         slides: slides,
         projectPath: projectPath,
         remoteAssetBase: remoteAssetBase,
@@ -431,6 +434,7 @@ class FullscreenPresenter extends StatefulWidget {
     BuildContext context, {
     required List<Slide> slides,
     required String? projectPath,
+    bool useNativeFullscreen = true,
     String? remoteAssetBase,
     required ThemeProfile themeProfile,
     Map<String, ThemeProfile> slideStyles = const {},
@@ -467,7 +471,8 @@ class FullscreenPresenter extends StatefulWidget {
       // Volledig scherm is best-effort: op web kan de browser weigeren en op
       // een onbekend platform ontbreekt het venster. Nooit blokkerend — de
       // presenter-route wordt hoe dan ook geopend.
-      await setPresenterFullscreen(true);
+      // The Wayland fallback keeps the existing surface and geometry.
+      if (useNativeFullscreen) await setPresenterFullscreen(true);
       if (context.mounted) {
         return await Navigator.push<String>(
           context,
@@ -494,6 +499,7 @@ class FullscreenPresenter extends StatefulWidget {
                 targetDuration: targetDuration,
                 showRehearsalSummary: showRehearsalSummary,
                 playOnly: playOnly,
+                useNativeFullscreen: useNativeFullscreen,
                 presentationTiming: presentationTiming,
                 rehearsalMode: rehearsalMode,
                 initialAnnotations: annotations,
@@ -512,7 +518,12 @@ class FullscreenPresenter extends StatefulWidget {
             ),
             transitionsBuilder: (context, animation, secondary, child) =>
                 FadeTransition(opacity: animation, child: child),
-            transitionDuration: const Duration(milliseconds: 200),
+            transitionDuration: useNativeFullscreen
+                ? const Duration(milliseconds: 200)
+                : Duration.zero,
+            reverseTransitionDuration: useNativeFullscreen
+                ? const Duration(milliseconds: 300)
+                : Duration.zero,
           ),
         );
       }
@@ -995,6 +1006,7 @@ class _FullscreenPresenterState extends State<FullscreenPresenter> {
       // macOS en de browser onderscheppen Escape op platformniveau om het te
       // verlaten — de toets bereikt Flutter niet. Poll het venster en verlaat
       // de presentatie zodra het volledig scherm onverwacht verdwijnt.
+      if (!widget.useNativeFullscreen) return;
       _fullscreenGuard = Timer.periodic(const Duration(milliseconds: 300), (_) {
         if (!mounted || _exiting) return;
         final fs = isPresenterFullscreen();

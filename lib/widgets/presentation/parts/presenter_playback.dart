@@ -227,7 +227,7 @@ extension _PresenterPlayback on _FullscreenPresenterState {
     }
     // Het presentatorvenster staat in beide modi volledig scherm — ook met een
     // publieksvenster ernaast (#2289).
-    await setPresenterFullscreen(false);
+    if (widget.useNativeFullscreen) await setPresenterFullscreen(false);
     if (mounted) Navigator.pop(context, _exitSlideId(widget.slides, _index));
   }
 

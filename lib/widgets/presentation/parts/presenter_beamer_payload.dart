@@ -2,7 +2,7 @@
 // Split out for navigability; all imports live in the main library file.
 part of '../fullscreen_presenter.dart';
 
-enum _PresentationScreens { single, dual }
+enum _PresentationScreens { single, dual, waylandFallback }
 
 enum _WaylandChoice { single, html }
 
@@ -63,7 +63,9 @@ Future<_PresentationScreens?> _choosePresentationScreens(
   if (choice == _WaylandChoice.html && context.mounted) {
     await onHtmlExport?.call();
   }
-  return choice == _WaylandChoice.single ? _PresentationScreens.single : null;
+  return choice == _WaylandChoice.single
+      ? _PresentationScreens.waylandFallback
+      : null;
 }
 
 typedef _AudienceSyncSnapshot = ({

@@ -92,9 +92,9 @@ minimal system: `sudo apt install libgtk-3-0 libsecret-1-0` (Debian/Ubuntu).
 
 On Wayland, opening a second OciDeck window for the audience can leave the
 editor unresponsive after the presentation. When you start a two-screen
-presentation, choose **Continue** to present on one screen. For a second
-screen, choose **HTML file (works offline)** when available for your deck or
-document. For a document, this opens the export dialog with HTML selected.
+presentation, choose **Continue** to present in the current OciDeck window.
+For a second screen, choose **HTML file (works offline)** when available for
+your deck or document. For a document, this opens the export dialog with HTML selected.
 Save the `.html` file and open it in a browser. Move the browser to the second
 screen, switch it to fullscreen and navigate the presentation there.
 On X11, choose the audience display in OciDeck.

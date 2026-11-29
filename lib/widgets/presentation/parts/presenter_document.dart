@@ -93,11 +93,12 @@ Future<DocumentPresentationResult?> presentDocument(
         )
       : _PresentationScreens.single;
   if (screens == null || !context.mounted) return null;
+  final useNativeFullscreen = screens != _PresentationScreens.waylandFallback;
   final hadWakeLock = await _wakeLockEnabled();
   await _enableWakeLock();
   AudienceWindowHandle? audience;
   try {
-    await setPresenterFullscreen(true);
+    if (useNativeFullscreen) await setPresenterFullscreen(true);
     if (screens == _PresentationScreens.dual) {
       audience = await openDocumentAudience(
         markdown: body,
@@ -122,12 +123,17 @@ Future<DocumentPresentationResult?> presentDocument(
         ),
         transitionsBuilder: (context, animation, secondary, child) =>
             FadeTransition(opacity: animation, child: child),
-        transitionDuration: const Duration(milliseconds: 200),
+        transitionDuration: useNativeFullscreen
+            ? const Duration(milliseconds: 200)
+            : Duration.zero,
+        reverseTransitionDuration: useNativeFullscreen
+            ? const Duration(milliseconds: 300)
+            : Duration.zero,
       ),
     );
   } finally {
     await audience?.close();
-    await setPresenterFullscreen(false);
+    if (useNativeFullscreen) await setPresenterFullscreen(false);
     await _restoreWakeLock(hadWakeLock);
   }
 }
