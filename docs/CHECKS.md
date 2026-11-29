@@ -882,14 +882,37 @@ and it is accepted only when the native probe fails on visible content/geometry
 after moving to the other-scale output. A static pin failure or startup crash
 cannot satisfy that counterfactual. The ordinary static workaround checks remain.
 
+### Ending a presentation on two Wayland displays (#3209)
+
+Flutter 3.50.0 can stop updating the editor after the audience window closes.
+Disposing the audience engine terminates the EGL display that it shares with
+the editor. OciDeck keeps a single audience engine available for reuse on native
+Linux Wayland. At the end of each presentation it clears the presentation state
+and hides the window. Each deck or document opens a fresh presentation session in
+the reused window. [OciDeck #3209](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3209)
+
+Before removing this workaround, verify that the selected stable SDK contains
+the Flutter engine fix `8efc67209cec5790e967f7bb4b906442104a5d19` or an equivalent
+patch in `fl_opengl_manager_dispose`. Build a Linux desktop release without the
+workaround. Present on two native Wayland displays set to 100% and 200%. End the
+presentation with **Esc**, then check that the audience window disappears and the
+editor visibly redraws and responds to input. Immediately present a different
+deck or document and close its audience window by using the system window
+manager. Verify that the second presentation starts with its own content and
+that OciDeck closes normally after the test. Repeat with a display disconnected
+and reconnected during the presentation. Remove the workaround and its release
+note and register entry when the stable SDK passes these checks.
+[Flutter #194520](https://github.com/flutter/flutter/pull/194520)
+
 ### `make check-toolchain`
 - **Upstream workaround review (#3219):** the register
-  `tool/upstream_workarounds.json` records the Linux Impeller and Wayland scale
-  workarounds, macOS Impeller opt-out and macOS semantics backport. Each entry
-  names the upstream issues, locally observed Flutter version, files that pin
-  the workaround, removal reproduction, and the decision/date for the reviewed
-  Flutter pin. The gate rejects an empty/invalid register, missing pin files,
-  or a `reviewed_flutter` that differs from the current pin.
+  `tool/upstream_workarounds.json` records the Linux Impeller, Wayland scale and
+  audience window workarounds, the macOS Impeller opt-out and the macOS
+  semantics backport. Each entry names the upstream issues, locally observed
+  Flutter version, files that pin the workaround, removal reproduction, and
+  the decision/date for the reviewed Flutter pin. The gate rejects an
+  empty/invalid register, missing pin files, or a `reviewed_flutter` that
+  differs from the current pin.
 - **Live closure report:** public GitHub issue states are fetched concurrently
   with an eight-second deadline and no credentials. Every closed issue is
   reported with the retained-workaround decision and removal test; closures

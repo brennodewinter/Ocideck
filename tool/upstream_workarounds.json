@@ -40,6 +40,27 @@
       "reviewed_at": "2026-11-26"
     },
     {
+      "id": "linux-wayland-audience",
+      "issue": 3209,
+      "observed_flutter": "3.50.0",
+      "upstream": [
+        {
+          "number": 194399,
+          "state": "closed"
+        }
+      ],
+      "pins": [
+        "lib/widgets/presentation/fullscreen_presenter.dart",
+        "lib/widgets/presentation/wayland_audience.dart",
+        "third_party/desktop_multi_window/linux/flutter_window.cc",
+        ".forgejo/release-body.md"
+      ],
+      "verification": "Verify the pinned stable engine contains Flutter PR #194520 (8efc67209cec5790e967f7bb4b906442104a5d19) or an equivalent fix. Without the workaround, finish two successive native Wayland presentations on 100% and 200% displays, one with Escape and one with the system window close. Verify visible, interactive editor recovery, correct fresh content on the second display, display disconnect and reconnect, and normal app exit. Remove workaround, release note and register entry together after verification.",
+      "decision": "Keep the reusable Wayland audience engine. Flutter #194399 was closed on 2026-11-12 with a fix on master. The pinned stable 3.50.0 still terminates the shared EGL display when an engine is disposed.",
+      "reviewed_flutter": "3.50.0",
+      "reviewed_at": "2026-11-29"
+    },
+    {
       "id": "macos-impeller",
       "issue": 3076,
       "observed_flutter": "3.50.0",
