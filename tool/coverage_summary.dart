@@ -54,6 +54,9 @@ const Set<String> uncoveredBaseline = {
   // een export-directive, dus lcov emitteert geen record. De inhoud zelf is
   // getest in het package en via de karakterisering in net_guard_address_test.
   'lib/shared/ocideck_jitsi/lib/utils/net_guard.dart',
+  // NO EXECUTABLE LINES: the package entry point contains only exports. Each
+  // implementation stays in the main coverage report and under the same floor.
+  'lib/shared/ocideck_jitsi/lib/ocideck_jitsi.dart',
   // NO EXECUTABLE LINES: `slide_taxonomy.dart` is a `part` containing only
   // public enum declarations. Their persisted names are asserted directly in
   // slide_taxonomy_test.dart, but lcov emits no record for declaration-only
