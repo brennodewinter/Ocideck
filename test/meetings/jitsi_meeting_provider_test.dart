@@ -6,7 +6,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/meetings/meeting_provider.dart';
-import 'package:ocideck/meetings/providers/jitsi/jitsi_config.dart';
+import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_config.dart';
 import 'package:ocideck/meetings/providers/jitsi/jitsi_meeting_provider.dart';
 import 'package:ocideck/xmpp/xmpp_frame_transport.dart';
 
@@ -29,7 +29,7 @@ JitsiMeetingProvider _provider({
     }
     return Future.value(configSource);
   },
-  signallingProbe: (settings, domain) => Future.value(
+  signallingProbe: (settings, domain, preferredMuc) => Future.value(
     signalling ?? const JitsiSignallingResult.ok('muc.meet.jitsi'),
   ),
   nickFactory: () => 'ocideck_00000001',
@@ -117,7 +117,7 @@ void main() {
               "var config = { hosts: { domain: 'meet.jitsi' }, "
               "websocket: 'wss://h/ws' };",
             ),
-        signallingProbe: (s, d) {
+        signallingProbe: (s, d, preferredMuc) {
           probed = true;
           return Future.value(const JitsiSignallingResult.ok('m'));
         },

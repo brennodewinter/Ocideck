@@ -127,6 +127,8 @@ dependencies:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
       ref: secret_storage-v0.1.0
       path: packages/secret_storage
+  ocideck_jitsi:
+    path: lib/shared/ocideck_jitsi
   network_guard:
     git:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git

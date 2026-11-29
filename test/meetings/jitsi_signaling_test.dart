@@ -9,8 +9,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/meetings/meeting_participant.dart'
     show MeetingTrackKind;
-import 'package:ocideck/meetings/providers/jitsi/jitsi_signaling.dart';
-import 'package:ocideck/meetings/providers/jitsi/jitsi_source_wire.dart';
+import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_signaling.dart';
+import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_source_wire.dart';
 import 'package:ocideck/xmpp/xmpp_stanza.dart';
 import 'package:xml/xml.dart';
 

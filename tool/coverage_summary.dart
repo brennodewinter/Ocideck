@@ -53,7 +53,7 @@ const Set<String> uncoveredBaseline = {
   // export-shim op AppFoundation `network_guard` — het bestand bevat alleen
   // een export-directive, dus lcov emitteert geen record. De inhoud zelf is
   // getest in het package en via de karakterisering in net_guard_address_test.
-  'lib/utils/net_guard.dart',
+  'lib/shared/ocideck_jitsi/lib/utils/net_guard.dart',
   // NO EXECUTABLE LINES: `slide_taxonomy.dart` is a `part` containing only
   // public enum declarations. Their persisted names are asserted directly in
   // slide_taxonomy_test.dart, but lcov emits no record for declaration-only
@@ -76,17 +76,17 @@ const Set<String> uncoveredBaseline = {
   // fact — is proven directly on `mediaE2eeFor` in meeting_media_core_test.dart,
   // and no decision logic hides here. Keep this list to genuine such bindings,
   // not a hiding place for logic testable via a fake.
-  'lib/meetings/meeting_media_core_webrtc.dart',
+  'lib/shared/ocideck_jitsi/lib/meetings/meeting_media_core_webrtc.dart',
   // NO EXECUTABLE LINES (#2533): `jitsi_config_platform.dart` is een kale
   // conditional-export facade (io/web-seam); lcov emitteert geen record.
-  'lib/meetings/providers/jitsi/jitsi_config_platform.dart',
+  'lib/shared/ocideck_jitsi/lib/meetings/providers/jitsi/jitsi_config_platform.dart',
   // PLATFORM: `jitsi_config_web.dart` (#2544) is de webhelft van de
   // config.js-fetch — `dart:js_interop`/`package:web` (fetch +
   // AbortController + TextDecoder) laden niet in de VM-runner. Zijn enige
   // toetsbare beslissing — de schemegrens met de lexicale loopback-check —
   // staat in `literal_loopback.dart` en wordt daar gedekt; de browser-`fetch`
   // zelf wordt live in het testbed bewezen.
-  'lib/meetings/providers/jitsi/jitsi_config_web.dart',
+  'lib/shared/ocideck_jitsi/lib/meetings/providers/jitsi/jitsi_config_web.dart',
   // NO EXECUTABLE LINES (#2529): `call_audio_manifest.dart` is een kale
   // conditional-export facade (io/web-seam); lcov emitteert geen record.
   // PLATFORM: `call_audio_manifest_stub.dart` is de webhelft — de manifest-
@@ -343,14 +343,14 @@ const Set<String> uncoveredBaseline = {
   // PLATFORM: de XMPP-transportfacade is eveneens één kale conditional export
   // zonder uitvoerbare regels. De io-helft wordt door de verbindingstests
   // geraakt.
-  'lib/xmpp/xmpp_frame_transport_platform.dart',
+  'lib/shared/ocideck_jitsi/lib/xmpp/xmpp_frame_transport_platform.dart',
   // PLATFORM: `xmpp_frame_transport_web.dart` (#2544) is de webhelft van de
   // XMPP-egress — `dart:js_interop`/`package:web` (browser-WebSocket) laden
   // niet in de VM-runner. Zijn toetsbare schemegrens deelt de lexicale
   // loopback-check uit `literal_loopback.dart` (gedekt in
   // literal_loopback_test.dart); de echte socket wordt live in het testbed
   // bewezen.
-  'lib/xmpp/xmpp_frame_transport_web.dart',
+  'lib/shared/ocideck_jitsi/lib/xmpp/xmpp_frame_transport_web.dart',
   // PLATFORM: the git draft store's conditional-export facade. Both halves
   // (FileDraftStore, PrefsDraftStore) are exercised by the DeckMirror contract
   // in test/git_deck_mirror_contract_test.dart; only this one-line barrel has no
@@ -558,12 +558,14 @@ bool _checkInstrumented(File report) {
   }
 
   final absent = <String>[];
+  final jitsiFacade = RegExp(r"^export 'package:ocideck_jitsi/[^']+\.dart';$");
   for (final entry in Directory('lib').listSync(recursive: true)) {
     if (entry is! File || !entry.path.endsWith('.dart')) continue;
     final path = entry.path.replaceAll(r'\', '/');
     if (_isTranslationData(path)) continue;
     if (instrumented.contains(path)) continue;
     if (uncoveredBaseline.contains(path)) continue;
+    if (jitsiFacade.hasMatch(entry.readAsStringSync().trim())) continue;
     absent.add(path);
   }
   absent.sort();

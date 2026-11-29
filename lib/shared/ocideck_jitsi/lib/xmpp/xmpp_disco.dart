@@ -142,10 +142,29 @@ class XmppDisco {
   /// Discover the MUC component serving [domain]: `items` on the domain, then
   /// `info` on each item until one advertises the MUC feature. Returns the
   /// component JID (e.g. `muc.meet.jitsi`), or [DiscoFailure.notFound].
-  Future<DiscoResult<String>> findMucComponent(String domain) async {
+  Future<DiscoResult<String>> findMucComponent(
+    String domain, {
+    String? preferredComponent,
+  }) async {
     final list = await items(domain);
     if (!list.ok) return DiscoResult.failed(list.failure!);
-    for (final item in list.value!.take(maxItemsToInspect)) {
+    final preferred = preferredComponent?.toLowerCase();
+    // Some Jitsi configs compose the room service from a literal prefix and a
+    // tenant. Select it only if discovery identifies a single matching service.
+    final isPrefix =
+        preferred != null && RegExp(r'^[a-z0-9-]+\.$').hasMatch(preferred);
+    final candidates = list.value!
+        .where((item) {
+          if (preferred == null) return true;
+          final jid = item.jid.toLowerCase();
+          return isPrefix ? jid.startsWith(preferred) : jid == preferred;
+        })
+        .take(maxItemsToInspect)
+        .toList();
+    if (isPrefix && candidates.length != 1) {
+      return const DiscoResult.failed(DiscoFailure.notFound);
+    }
+    for (final item in candidates) {
       final itemInfo = await info(item.jid);
       if (itemInfo.ok && itemInfo.value!.hasFeature(_mucFeature)) {
         return DiscoResult.ok(item.jid);

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ocideck/xmpp/xmpp_sasl.dart';
+import 'package:ocideck_jitsi/xmpp/xmpp_sasl.dart';
 
 void main() {
   group('SCRAM-SHA-1 against the RFC 5802 §5 test vector', () {

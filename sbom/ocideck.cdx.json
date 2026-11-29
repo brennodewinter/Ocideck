@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:1ecfc580-3b63-583f-85a3-6290561b02c3",
+  "serialNumber": "urn:uuid:1475f969-3d11-533c-81a8-1ec30c4d0784",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-29T10:04:20.102316Z",
+    "timestamp": "2026-11-29T21:36:40.056115Z",
     "tools": {
       "components": [
         {
@@ -11095,6 +11095,39 @@
       ]
     },
     {
+      "bom-ref": "fork:ocideck_jitsi@0.1.0",
+      "type": "library",
+      "supplier": {
+        "name": "pawprint.vigilis.online",
+        "url": [
+          "https://pawprint.vigilis.online"
+        ]
+      },
+      "name": "ocideck_jitsi",
+      "version": "0.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "EUPL-1.2"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "vendored-fork"
+        },
+        {
+          "name": "cdx:pub:scope",
+          "value": "direct main"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Vendored fork in third_party/ocideck_jitsi; the local changes are recorded in third_party/ocideck_jitsi/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
+        }
+      ]
+    },
+    {
       "bom-ref": "fork:webview_win_floating@3.0.3",
       "type": "library",
       "supplier": {
@@ -11153,6 +11186,7 @@
         "fork:flutter_webrtc@1.6.2+hotfix.4",
         "fork:markdown_quill@4.3.0",
         "fork:media_kit_video@2.0.1",
+        "fork:ocideck_jitsi@0.1.0",
         "fork:webview_win_floating@3.0.3",
         "git:app_appearance@0.1.0",
         "git:app_localizations@0.1.0",
@@ -13171,6 +13205,19 @@
         "pkg:pub/web@1.1.2",
         "sdk:flutter@0.0.0",
         "system:libmpv"
+      ]
+    },
+    {
+      "ref": "fork:ocideck_jitsi@0.1.0",
+      "dependsOn": [
+        "fork:flutter_webrtc@1.6.2+hotfix.4",
+        "git:network_guard@0.1.0",
+        "pkg:pub/crypto@3.0.8",
+        "pkg:pub/logger@2.8.0",
+        "pkg:pub/shared_preferences@2.5.6",
+        "pkg:pub/web@1.1.2",
+        "pkg:pub/xml@7.0.1",
+        "sdk:flutter@0.0.0"
       ]
     },
     {
