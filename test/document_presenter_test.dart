@@ -7,7 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ocideck/platform/presenter_fullscreen.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import 'support/pump_until.dart';
 
 const _doc = '''
 # Rapport
@@ -59,6 +63,98 @@ Widget _overLauncher(
 );
 
 void main() {
+  group('Wayland fallback for document presentations (#3323)', () {
+    const channel = MethodChannel('mixin.one/desktop_multi_window');
+    const wakelockChannel = MethodChannel('wakelock_plus_macos');
+    final methods = <String>[];
+    final fullscreen = <bool>[];
+
+    Future<void> start(
+      WidgetTester tester, {
+      Future<void> Function()? onHtmlExport,
+    }) async {
+      methods.clear();
+      fullscreen.clear();
+      debugCanCreateLinuxAudience = () async => false;
+      debugSetPresenterFullscreen = (value) async => fullscreen.add(value);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      // Use a mocked method-channel wakelock on every test host.
+      final wakelock = wakelockPlusPlatformInstance;
+      wakelockPlusPlatformInstance = WakelockPlusMacOSPlugin();
+      messenger.setMockMethodCallHandler(
+        wakelockChannel,
+        (call) async => call.method == 'enabled' ? false : null,
+      );
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        methods.add(call.method);
+        return null;
+      });
+      addTearDown(() {
+        debugCanCreateLinuxAudience = null;
+        debugSetPresenterFullscreen = null;
+        wakelockPlusPlatformInstance = wakelock;
+        messenger.setMockMethodCallHandler(wakelockChannel, null);
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => presentDocument(
+                context,
+                body: _doc,
+                projectPath: null,
+                themeProfile: null,
+                editableTables: const {},
+                dualScreen: true,
+                onHtmlExport: onHtmlExport,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('ander scherm: niet bereikbaar'), findsOneWidget);
+      expect(find.byType(DocumentPresenterScreen), findsNothing);
+    }
+
+    tearDown(() {
+      expect(methods.where((name) => name.startsWith('create')), isEmpty);
+      expect(fullscreen, isEmpty);
+    });
+
+    testWidgets('HTML export leaves the document editor open', (tester) async {
+      var exports = 0;
+      await start(tester, onHtmlExport: () async => exports++);
+      await tester.tap(find.text('HTML-bestand (werkt offline)'));
+      await tester.pumpAndSettle();
+      expect(exports, 1);
+      expect(find.byType(DocumentPresenterScreen), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('Continue presents on one screen and Escape returns', (
+      tester,
+    ) async {
+      await start(tester);
+      await tester.tap(find.text('Doorgaan'));
+      final presenter = find.byType(DocumentPresenterScreen);
+      await pumpUntil(tester, () => presenter.evaluate().isNotEmpty);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<DocumentPresenterScreen>(presenter).audience,
+        isNull,
+      );
+      expect(find.textContaining('1 / 2'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(presenter, findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+  });
+
   testWidgets('paginatie en paginanavigatie volgen de bron', (tester) async {
     final resultHolder = <DocumentPresentationResult?>[];
     await tester.pumpWidget(_overLauncher(resultHolder));

@@ -10,15 +10,20 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/annotation.dart';
 import 'package:ocideck/models/chart.dart';
+import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/models/timeline.dart';
 import 'package:ocideck/platform/presenter_fullscreen.dart';
+import 'package:ocideck/services/privacy/privacy_projection.dart';
 import 'package:ocideck/widgets/presentation/display_info.dart';
 import 'package:ocideck/services/split_run.dart';
 import 'package:ocideck/widgets/presentation/annotation_overlay.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
 import 'package:ocideck/widgets/slides/slide_preview.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import 'support/pump_until.dart';
 
 Widget _host(
   List<Slide> slides, {
@@ -105,6 +110,137 @@ void main() {
       shouldUseDualScreen(isDesktopNative: false, displayCount: 2),
       isFalse,
     );
+  });
+
+  group('Wayland fallback for deck presentations (#3323)', () {
+    const channel = MethodChannel('mixin.one/desktop_multi_window');
+    const wakelockChannel = MethodChannel('wakelock_plus_macos');
+    const html = 'HTML-bestand (werkt offline)';
+    const notice =
+        "Het andere scherm doet niet mee. De dia's staan op dit scherm.";
+    final methods = <String>[];
+    final fullscreen = <bool>[];
+    final displayMoves = <int>[];
+
+    Future<void> start(
+      WidgetTester tester, {
+      Future<void> Function()? onHtmlExport,
+    }) async {
+      methods.clear();
+      fullscreen.clear();
+      displayMoves.clear();
+      debugCanCreateLinuxAudience = () async => false;
+      debugSetPresenterFullscreen = (value) async => fullscreen.add(value);
+      debugMoveToDisplay = (index, _) => displayMoves.add(index);
+      debugGetAllDisplays = () => const [
+        DisplayInfo(nativeId: 'laptop', x: 0, y: 0, width: 1280, height: 800),
+        DisplayInfo(
+          nativeId: 'beamer',
+          x: 1280,
+          y: 0,
+          width: 1280,
+          height: 800,
+        ),
+      ];
+      debugGetCurrentWindowCenter = () => const Offset(640, 400);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      // Use a mocked method-channel wakelock on every test host.
+      final wakelock = wakelockPlusPlatformInstance;
+      wakelockPlusPlatformInstance = WakelockPlusMacOSPlugin();
+      messenger.setMockMethodCallHandler(
+        wakelockChannel,
+        (call) async => call.method == 'enabled' ? false : null,
+      );
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        methods.add(call.method);
+        return null;
+      });
+      addTearDown(() {
+        debugCanCreateLinuxAudience = null;
+        debugSetPresenterFullscreen = null;
+        debugMoveToDisplay = null;
+        debugGetAllDisplays = null;
+        debugGetCurrentWindowCenter = null;
+        wakelockPlusPlatformInstance = wakelock;
+        messenger.setMockMethodCallHandler(wakelockChannel, null);
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+      final audienceDeck = PrivacyProjection.forAudience(
+        Deck(title: 'Proef', slides: slides),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => FullscreenPresenter.present(
+                  context,
+                  audienceDeck: audienceDeck,
+                  initialIndex: 0,
+                  showRehearsalSummary: false,
+                  onHtmlExport: onHtmlExport,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text(notice), findsOneWidget);
+      expect(find.byType(FullscreenPresenter), findsNothing);
+    }
+
+    tearDown(() {
+      expect(methods.where((name) => name.startsWith('create')), isEmpty);
+      expect(fullscreen, isEmpty);
+      expect(displayMoves, isEmpty);
+    });
+
+    testWidgets('HTML export leaves the deck editor open', (tester) async {
+      var exports = 0;
+      await start(tester, onHtmlExport: () async => exports++);
+      await tester.tap(find.text(html));
+      await tester.pumpAndSettle();
+      expect(exports, 1);
+      expect(find.byType(FullscreenPresenter), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('Continue presents on one screen and Escape returns', (
+      tester,
+    ) async {
+      await start(tester);
+      expect(find.text(html), findsNothing);
+      await tester.tap(find.text('Doorgaan'));
+      final presenter = find.byType(FullscreenPresenter);
+      await pumpUntil(tester, () => presenter.evaluate().isNotEmpty);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FullscreenPresenter>(presenter).audience, isNull);
+      expect(find.text('Eerste'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(presenter, findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('Cancel leaves the deck editor open without exporting', (
+      tester,
+    ) async {
+      var exports = 0;
+      await start(tester, onHtmlExport: () async => exports++);
+      final dialog = tester.element(find.byType(AlertDialog));
+      await tester.tap(
+        find.text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+      );
+      await tester.pumpAndSettle();
+      expect(exports, 0);
+      expect(find.byType(FullscreenPresenter), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
   });
 
   test('AudienceWindowHandle closes only once', () async {
@@ -332,7 +468,10 @@ void main() {
         call,
       ) async {
         methods.add(call.method);
-        return call.method == 'createWindow' ? 'document-test' : null;
+        return switch (call.method) {
+          'createWindow' || 'createLinuxAudience' => 'document-test',
+          _ => null,
+        };
       });
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
