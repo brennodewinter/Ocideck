@@ -344,6 +344,7 @@ void main() {
           tester,
           () => find.text('Eigen foto').evaluate().isNotEmpty,
         );
+        expect(find.text(_filled), findsOneWidget);
         expect(find.bySemanticsLabel('Foto van de nasi'), findsOneWidget);
         if (signsOut) {
           final signOut = find.text('Uitloggen');

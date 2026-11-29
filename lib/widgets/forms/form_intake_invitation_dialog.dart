@@ -323,7 +323,7 @@ class _FormIntakeInvitationDialogState
     final article = _openedArticle!;
     return [
       Text(article.title),
-      SelectableText(article.text),
+      SelectionArea(child: Text(article.text)),
       for (final photo in article.photos.entries) ...[
         Image(image: photo.value, semanticLabel: photo.key.alt, height: 200),
         if (photo.key.credit case final credit?) Text(credit),
