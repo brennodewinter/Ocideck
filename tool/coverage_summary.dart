@@ -474,6 +474,9 @@ const Set<String> uncoveredBaseline = {
   // select this unknown-liveness fallback and have no native recovery store.
   // The native implementation remains subject to coverage and its floor.
   'lib/services/recovery_process_stub.dart',
+  // NO EXECUTABLE LINES: platformselectie en exports voor bestandsoverdracht.
+  // De desktopimplementatie en de stub worden afzonderlijk getest.
+  'lib/services/transcription/zendkat_handoff.dart',
 };
 
 /// The per-file coverage floor: a lib/ file below this fraction of executed

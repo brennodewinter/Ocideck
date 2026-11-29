@@ -1099,6 +1099,15 @@ broncontroles en testdekking.
 - `utils/*.dart` — netwerkrandvoorwaarden, TLS en lokale logfuncties.
 - `xmpp/*.dart` — signaaltransport, sessie, stanzas en conferentieruimtes.
 
+## Zendkat-overdracht
+
+- `lib/services/transcription/zendkat_handoff.dart` — platformingang voor ontvangst van Zendkat-opnamen.
+- `lib/services/transcription/zendkat_handoff_io.dart` — bestandvalidatie, idempotente ontvangst en bevestiging op desktop.
+- `lib/services/transcription/zendkat_handoff_stub.dart` — beschikbaarheidsmelding voor platforms zonder lokale overdracht.
+- `lib/services/transcription/zendkat_handoff_types.dart` — overdracht-ID, fragmentgegevens en ontvangststatus.
+- `lib/services/transcription/zendkat_transcript.dart` — tijdcodes, bronvermelding en radio-informatie in het transcript.
+- `lib/widgets/shell/zendkat_handoff_action.dart` — opent een overdracht via de bestaande transcriptiedialoog.
+
 ## `lib/xmpp/` — native calls: the from-scratch XMPP client (design: `docs/design/NATIVE_CALLS.md` §5)
 
 OciDeck's own XMPP-over-WebSocket client (no fork — own code over a dependency), the single spine the Jitsi calls and the collaboration data-plane are meant to share (§5). F2 drives it only to SASL authentication — enough to prove an account works, which is what the module's "test connection" needs; MUC/Jingle/Colibri2 arrive with the Jitsi adapter (F3). Stanza parsing reuses `package:xml` (already a dependency) and is XXE-safe.

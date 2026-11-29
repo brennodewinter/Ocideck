@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/services/transcription/transcript_marker.dart';
 import 'package:ocideck/services/transcription/transcription_engine.dart';
 import 'package:ocideck/services/transcription/zendkat_handoff.dart';
+import 'package:ocideck/services/transcription/zendkat_handoff_stub.dart'
+    as withoutDesktopFiles;
 import 'package:ocideck/services/transcription/zendkat_transcript.dart';
 
 void main() {
@@ -32,6 +34,18 @@ void main() {
     };
   });
   tearDown(() => sandbox.delete(recursive: true));
+
+  test(
+    'zonder desktopbestanden is lokale overdracht niet beschikbaar',
+    () async {
+      final browserInbox = withoutDesktopFiles.ZendkatInbox();
+      await expectLater(
+        browserInbox.receive(manifest.path),
+        throwsUnsupportedError,
+      );
+      expect(await receipt.exists(), isFalse);
+    },
+  );
 
   Future<ZendkatTransfer> receive() async {
     await manifest.writeAsString(jsonEncode(input));
