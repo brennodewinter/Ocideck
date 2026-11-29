@@ -123,7 +123,8 @@ class _FormIntakeInvitationDialogState
   }
 
   void _clearArticle() {
-    for (final photo in _openedArticle?.photos.values ?? const []) {
+    for (final photo
+        in _openedArticle?.photos.values ?? const <ImageProvider>[]) {
       unawaited(photo.evict());
     }
     _openedArticle = null;
