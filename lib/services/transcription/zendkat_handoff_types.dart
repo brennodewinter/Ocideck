@@ -1,3 +1,5 @@
+import 'transcription_engine.dart' show TranscriptSegment;
+
 const zendkatHandoffSuffix = '.zendkat-handoff.json';
 
 abstract interface class ZendkatTransfer {
@@ -71,4 +73,21 @@ String? _label(Object? value) {
     return value;
   }
   throw const FormatException('invalid Zendkat label');
+}
+
+ZendkatFragment? zendkatAttributionCandidate(List<ZendkatFragment> overlaps) =>
+    overlaps.length == 1 && overlaps.single.kind == 'speech'
+    ? overlaps.single
+    : null;
+
+List<ZendkatFragment> zendkatOverlaps(
+  TranscriptSegment segment,
+  List<ZendkatFragment> fragments,
+) {
+  final start = segment.start;
+  final end = segment.end;
+  if (start == null || end == null || start >= end) return const [];
+  return fragments
+      .where((fragment) => start < fragment.end && end > fragment.start)
+      .toList();
 }
