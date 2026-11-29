@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/theme/app_theme.dart';
 import 'package:ocideck/state/settings_provider.dart';
+import 'package:ocideck/state/transcription_provider.dart';
 import 'package:ocideck/widgets/dialogs/settings/chrome_font_size_slider.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:ocideck/widgets/document_page_chrome.dart';
@@ -40,6 +41,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        // Het instellingendialoog bouwt ook de transcriptiestatus op. De
+        // profieltests hebben geen audiobronnen van de testhost nodig.
+        overrides: [captureSourcesProvider.overrideWithValue(const {})],
         child: MaterialApp(
           home: Scaffold(
             // De watch triggert _load vóór de tik op 'open': het dialoog
