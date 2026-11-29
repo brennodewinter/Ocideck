@@ -6,6 +6,8 @@ void main() {
     expect(looksLikeDeckLaunchArg(r'C:\Decks\demo.ocideck'), isTrue);
     expect(looksLikeDeckLaunchArg('/tmp/demo.md'), isTrue);
     expect(looksLikeDeckLaunchArg('pakket.ZIP'), isTrue);
+    expect(looksLikeDeckLaunchArg('Zendkat.ZENDKAT-HANDOFF.JSON'), isTrue);
+    expect(looksLikeDeckLaunchArg('settings.json'), isFalse);
     // Flags, andere bestanden en lege argumenten nooit.
     expect(looksLikeDeckLaunchArg('--verbose'), isFalse);
     expect(looksLikeDeckLaunchArg('multi_window'), isFalse);

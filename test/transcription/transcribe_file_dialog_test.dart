@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -23,11 +24,14 @@ import 'package:ocideck/services/transcription/media_sniff.dart';
 import 'package:ocideck/services/transcription/recording_staging.dart';
 import 'package:ocideck/services/transcription/transcription_engine.dart';
 import 'package:ocideck/services/transcription/transcription_errors.dart';
+import 'package:ocideck/services/transcription/zendkat_handoff.dart';
 import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/state/transcription_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:ocideck/widgets/dialogs/transcribe_file_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/pump_until.dart';
 
 List<int> _le16(int v) => [v & 0xff, (v >> 8) & 0xff];
 List<int> _le32(int v) => [
@@ -659,4 +663,104 @@ void main() {
     expect(doc.source, contains('Bron: bestand'));
     expect(doc.source, isNot(contains('Ontbrekend')));
   });
+
+  testWidgets(
+    'Zendkat-bron gaat na de bestaande startactie naar een bewerkbaar gespreksdocument',
+    (tester) async {
+      final inbox = ZendkatInbox(
+        supportDirectory: () async => Directory('${tmp.path}/support'),
+      );
+      final transfer = (await tester.runAsync(() async {
+        final manifest = File('${tmp.path}/opname$zendkatHandoffSuffix');
+        await manifest.writeAsString(
+          jsonEncode({
+            'schemaVersion': 1,
+            'transferId': '39e10265-f389-46ea-ae6f-b4cf489e87a5',
+            'audio': 'clip.wav',
+            'audioSha256': (await sha256.bind(File(wavPath).openRead()).first)
+                .toString(),
+            'fragments': [
+              {
+                'startMs': 0,
+                'endMs': 650,
+                'kind': 'speech',
+                'channel': '77',
+                'callsign': 'PC1234',
+              },
+              {
+                'startMs': 650,
+                'endMs': 1550,
+                'kind': 'speech',
+                'channel': '78',
+                'mixed': true,
+              },
+              {'startMs': 1600, 'endMs': 1850, 'kind': 'gap', 'channel': '78'},
+            ],
+          }),
+        );
+        return inbox.receive(manifest);
+      }))!;
+      final engine = _FakeEngine(const [
+        TranscriptSegment(
+          text: 'Oproep',
+          start: Duration(milliseconds: 20),
+          end: Duration(milliseconds: 600),
+        ),
+        TranscriptSegment(
+          text: 'Antwoord',
+          start: Duration(milliseconds: 700),
+          end: Duration(milliseconds: 1400),
+        ),
+      ]);
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showTranscribeFileDialog(
+                context,
+                sourcePath: transfer.audio.path,
+                displayName: 'Zendkat.wav',
+                zendkat: transfer,
+              ),
+              child: const Text('open Zendkat'),
+            ),
+          ),
+          overrides: [
+            captureSourcesProvider.overrideWithValue({
+              CaptureSourceKind.file: _FakeFileSource(transfer.audio.path),
+            }),
+            transcriptionEngineProvider.overrideWithValue(engine),
+            recordingStagingProvider.overrideWithValue(_NoopStaging()),
+            recoveryServiceProvider.overrideWithValue(
+              RecoveryService(baseDir: tmp),
+            ),
+          ],
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold)),
+      );
+      await tester.tap(find.text('open Zendkat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Transcriberen'));
+      await pumpUntil(
+        tester,
+        () => find.text('Audio of video transcriberen').evaluate().isEmpty,
+        reason: 'De Zendkat-transcriptiedialoog is voltooid',
+      );
+      final receipt = await tester.runAsync(
+        () => File('${tmp.path}/receipt.json').readAsString(),
+      );
+      expect(receipt, contains('documentCreated'));
+      final state = container
+          .read(tabsProvider)
+          .current!
+          .documentNotifier!
+          .currentState;
+      expect(state.filePath, transfer.document.path);
+      expect(state.document!.source, contains('77 · PC1234** Oproep'));
+      expect(state.document!.source, contains('78 · Onbekend** Antwoord'));
+      expect(state.document!.source, contains('78 · Audio ontbreekt'));
+    },
+  );
 }
