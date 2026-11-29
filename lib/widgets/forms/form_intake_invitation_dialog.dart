@@ -287,8 +287,9 @@ class _FormIntakeInvitationDialogState
                     .d('Ontvangen {datum}')
                     .replaceAll(
                       '{datum}',
-                      MaterialLocalizations.of(context)
-                          .formatShortDate(item.submittedAt.toLocal()),
+                      MaterialLocalizations.of(
+                        context,
+                      ).formatShortDate(item.submittedAt.toLocal()),
                     ),
               ),
               Text(switch (item.status) {
