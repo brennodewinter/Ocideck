@@ -1,11 +1,15 @@
 import 'transcription_engine.dart';
-import 'zendkat_handoff.dart';
+import 'zendkat_handoff_types.dart';
+
+export 'zendkat_transcript_silence_stub.dart'
+    if (dart.library.io) 'zendkat_transcript_silence_io.dart';
 
 String formatZendkatTranscript(
   List<TranscriptSegment> segments,
   List<ZendkatFragment> fragments, {
   required String unknown,
   required String missing,
+  Set<TranscriptSegment> withVerifiedSilence = const {},
 }) {
   final lines = <String>[];
   final signals = fragments
@@ -20,13 +24,17 @@ String formatZendkatTranscript(
     }
     final words = segment.text.trim();
     if (words.isEmpty) continue;
-    final matches = _overlaps(segment, fragments);
-    final speech = matches
-        .where((fragment) => fragment.kind == 'speech')
-        .toList();
-    if (matches.isNotEmpty && speech.isEmpty) continue;
-    final proven = speech.length == 1 && _contains(speech.single, segment)
-        ? speech.single
+    final matches = zendkatOverlaps(segment, fragments);
+    if (matches.isNotEmpty &&
+        !matches.any((fragment) => fragment.kind == 'speech')) {
+      continue;
+    }
+    final candidate = zendkatAttributionCandidate(matches);
+    final proven =
+        candidate != null &&
+            (_contains(candidate, segment) ||
+                withVerifiedSilence.contains(segment))
+        ? candidate
         : null;
     final name = proven?.mixed == true ? unknown : proven?.callSign ?? unknown;
     final label = [
@@ -50,18 +58,6 @@ String _signal(ZendkatFragment fragment, String missing) {
     fragment.kind == 'atis' ? 'ATIS' : missing,
   ].map(_inline).join(' · ');
   return '**$label**';
-}
-
-List<ZendkatFragment> _overlaps(
-  TranscriptSegment segment,
-  List<ZendkatFragment> fragments,
-) {
-  final start = segment.start;
-  final end = segment.end;
-  if (start == null || end == null || start >= end) return const [];
-  return fragments
-      .where((fragment) => start < fragment.end && end > fragment.start)
-      .toList();
 }
 
 bool _contains(ZendkatFragment fragment, TranscriptSegment segment) =>

@@ -314,7 +314,8 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
       );
 
       _checkTaskActive();
-      final body = _formatBody(result);
+      final body = await _formatBody(result);
+      _checkTaskActive();
       if (body.trim().isEmpty) {
         await _discardStaging();
         if (mounted) {
@@ -378,13 +379,19 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
     }
   }
 
-  String _formatBody(TranscriptResult result) {
+  Future<String> _formatBody(TranscriptResult result) async {
     final l10n = context.l10n;
     final zendkat = widget.zendkat;
     if (zendkat != null) {
+      final withVerifiedSilence = await verifyZendkatTranscriptSilence(
+        zendkat.audioPath,
+        result.segments,
+        zendkat.fragments,
+      );
       return formatZendkatTranscript(
         result.segments,
         zendkat.fragments,
+        withVerifiedSilence: withVerifiedSilence,
         unknown: l10n.d('Onbekend'),
         missing: "${l10n.d('Audio')} ${l10n.d('ontbreekt')}",
       );

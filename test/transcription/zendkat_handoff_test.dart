@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,6 +143,87 @@ void main() {
       }
     },
   );
+
+  test('attributes rounded bounds only when the extra PCM is silent', () async {
+    const fragments = [
+      ZendkatFragment(
+        'speech',
+        Duration(milliseconds: 100),
+        Duration(milliseconds: 400),
+        channel: '77',
+        callSign: 'Alpha',
+      ),
+      ZendkatFragment(
+        'speech',
+        Duration(milliseconds: 600),
+        Duration(milliseconds: 1000),
+        channel: '78',
+        mixed: true,
+      ),
+    ];
+    const padded = TranscriptSegment(
+      text: 'Oproep',
+      start: Duration(milliseconds: 90),
+      end: Duration(milliseconds: 460),
+    );
+    const ambiguous = TranscriptSegment(
+      text: 'Onzeker',
+      start: Duration(milliseconds: 390),
+      end: Duration(milliseconds: 610),
+    );
+    const beyondEof = TranscriptSegment(
+      text: 'Antwoord',
+      start: Duration(milliseconds: 600),
+      end: Duration(milliseconds: 1500),
+    );
+    const segments = [padded, ambiguous, beyondEof];
+    final audio = ByteData(44 + 8000 * 2);
+    void word(int offset, String value) {
+      for (var i = 0; i < value.length; i++) {
+        audio.setUint8(offset + i, value.codeUnitAt(i));
+      }
+    }
+
+    word(0, 'RIFF');
+    audio.setUint32(4, audio.lengthInBytes - 8, Endian.little);
+    word(8, 'WAVE');
+    word(12, 'fmt ');
+    audio.setUint32(16, 16, Endian.little);
+    audio.setUint16(20, 1, Endian.little);
+    audio.setUint16(22, 1, Endian.little);
+    audio.setUint32(24, 8000, Endian.little);
+    audio.setUint32(28, 16000, Endian.little);
+    audio.setUint16(32, 2, Endian.little);
+    audio.setUint16(34, 16, Endian.little);
+    word(36, 'data');
+    audio.setUint32(40, audio.lengthInBytes - 44, Endian.little);
+    for (final ms in [200, 800]) {
+      audio.setInt16(44 + ms * 16, 10, Endian.little);
+    }
+    await wav.writeAsBytes(audio.buffer.asUint8List());
+    final verified = await verifyZendkatTranscriptSilence(
+      wav.path,
+      segments,
+      fragments,
+    );
+    expect(verified, {padded, beyondEof});
+    final markdown = formatZendkatTranscript(
+      segments,
+      fragments,
+      unknown: 'Onbekend',
+      missing: 'Audio ontbreekt',
+      withVerifiedSilence: verified,
+    );
+    expect(markdown, contains('77 · Alpha** Oproep'));
+    expect(markdown, contains('Onbekend** Onzeker'));
+    expect(markdown, contains('78 · Onbekend** Antwoord'));
+    audio.setInt16(44 + 420 * 16, 10, Endian.little);
+    await wav.writeAsBytes(audio.buffer.asUint8List());
+    expect(
+      await verifyZendkatTranscriptSilence(wav.path, segments, fragments),
+      {beyondEof},
+    );
+  });
 
   test(
     'only ties a known callsign to a fully supported, unmixed segment',
