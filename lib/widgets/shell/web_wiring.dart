@@ -1,6 +1,6 @@
 part of '../app_shell.dart';
 
-/// Web-wiring rond de twee browser-ingangen: de `?deck=`-deeplink (#2826)
+/// Web-wiring rond formulieruitnodigingen, de `?deck=`-deeplink (#2826)
 /// en de postMessage-browserkoppeling (#2827). Losse top-level functies in
 /// dezelfde library — [_AppShellState] riep ze als methodes aan, maar ze
 /// dragen geen eigen widget-state en droegen alleen bij aan de omvang van
@@ -22,7 +22,7 @@ Future<void> _openWebDeepLink(
   bool Function() isMounted,
   String? invitation,
 ) async {
-  if (!isWebPlatform || !isMounted()) return;
+  if (!isMounted()) return;
   if (invitation == null) {
     await _openDeckDeepLink(context, ref, isMounted);
     return;

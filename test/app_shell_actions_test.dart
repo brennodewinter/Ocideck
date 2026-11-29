@@ -14,6 +14,7 @@ import 'package:ocideck/widgets/dialogs/command_palette.dart';
 import 'package:ocideck/widgets/dialogs/finalize_seal_dialog.dart';
 import 'package:ocideck/widgets/dialogs/find_replace_dialog.dart';
 import 'package:ocideck/widgets/dialogs/presentation_info_dialog.dart';
+import 'package:ocideck/widgets/forms/form_intake_invitation_dialog.dart';
 import 'package:ocideck/widgets/panels/preview_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -90,6 +91,46 @@ void main() {
     await tester.pumpAndSettle();
     return tab;
   }
+
+  testWidgets(
+    'de formulieruitnodiging opent na het accepteren van de licentie',
+    (tester) async {
+      const invitation = 'onvolledige-uitnodigingslink';
+      SharedPreferences.setMockInitialValues({});
+      await tester.binding.setSurfaceSize(const Size(1600, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        const ProviderScope(child: OciDeckApp(intakeInvitation: invitation)),
+      );
+      await tester.pumpAndSettle();
+
+      final dialog = find.byType(FormIntakeInvitationDialog);
+      expect(find.byType(AppShell), findsNothing);
+      expect(dialog, findsNothing);
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Akkoord gaan'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppShell), findsOneWidget);
+      expect(dialog, findsOneWidget);
+      final field = tester.widget<TextField>(
+        find.descendant(of: dialog, matching: find.byType(TextField)),
+      );
+      expect(field.controller!.text, invitation);
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.text(
+            'Dat is geen uitnodigings- of terugkeerlink die OciDeck kent. '
+            'Een link begint met https://.',
+          ),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('opening a deck swaps the welcome screen for the editor', (
     tester,
