@@ -54,19 +54,15 @@ Future<AudienceWindowHandle?> openDocumentAudience({
 }) async {
   AudienceWindowHandle? handle;
   try {
-    final controller = await WindowController.create(
-      WindowConfiguration(
-        arguments: documentAudienceArguments(
-          markdown: markdown,
-          projectPath: projectPath,
-          initialIndex: initialIndex,
-          themeProfile: themeProfile,
-          chapterBreaks: chapterBreaks,
-        ),
-        hiddenAtLaunch: true,
+    handle = await AudienceWindowHandle.open(
+      documentAudienceArguments(
+        markdown: markdown,
+        projectPath: projectPath,
+        initialIndex: initialIndex,
+        themeProfile: themeProfile,
+        chapterBreaks: chapterBreaks,
       ),
     );
-    handle = AudienceWindowHandle(controller);
     await handle.cover(captureDisplaySnapshot());
     return handle;
   } catch (e) {
@@ -87,13 +83,22 @@ Future<DocumentPresentationResult?> presentDocument(
   required Set<int> editableTables,
   required bool dualScreen,
   bool chapterBreaks = false,
+  Future<void> Function()? onHtmlExport,
 }) async {
+  final screens = dualScreen
+      ? await _choosePresentationScreens(
+          context,
+          document: true,
+          onHtmlExport: onHtmlExport,
+        )
+      : _PresentationScreens.single;
+  if (screens == null || !context.mounted) return null;
   final hadWakeLock = await _wakeLockEnabled();
   await _enableWakeLock();
   AudienceWindowHandle? audience;
   try {
     await setPresenterFullscreen(true);
-    if (dualScreen) {
+    if (screens == _PresentationScreens.dual) {
       audience = await openDocumentAudience(
         markdown: body,
         projectPath: projectPath,

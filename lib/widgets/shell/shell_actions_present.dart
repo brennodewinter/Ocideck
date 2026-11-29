@@ -2,19 +2,6 @@
 // Split out for navigability; all imports live in the main library file.
 part of '../app_shell.dart';
 
-/// Opent de fullscreen-presenter voor het open deck. Gedeeld door de
-/// hoofd-toolbar en het 'alleen afspelen'-scherm zodat beide exact dezelfde
-/// slide-filtering, annotatie-koppeling en fullscreen-overgang gebruiken.
-///
-/// Met [fromStart] begint de presentatie bij de eerste zichtbare slide; anders
-/// bij de huidige selectie — sinds #846 ook wat de gewone startknop doet.
-/// Toont een melding en doet niets als er (na filtering) geen slides zijn.
-/// Presenteer vanaf een gekozen dia: selecteer hem eerst, dan [presentDeck].
-void _presentFromSlide(BuildContext context, WidgetRef ref, int index) {
-  ref.read(editorProvider.notifier).select(index);
-  presentDeck(context, ref);
-}
-
 List<int> _visiblePresentationIndexes(Deck deck) => <int>[
   for (var i = 0; i < deck.slides.length; i++)
     if (slideReachesAudience(
@@ -99,11 +86,19 @@ Future<void> _reportCoursePlayback(
   }
 }
 
+/// Opent de fullscreen-presenter voor het open deck. Gedeeld door de
+/// hoofd-toolbar en het 'alleen afspelen'-scherm zodat beide exact dezelfde
+/// slide-filtering, annotatie-koppeling en fullscreen-overgang gebruiken.
+///
+/// Met [fromStart] begint de presentatie bij de eerste zichtbare slide; anders
+/// bij de huidige selectie — sinds #846 ook wat de gewone startknop doet.
+/// Toont een melding en doet niets als er (na filtering) geen slides zijn.
 void presentDeck(
   BuildContext context,
   WidgetRef ref, {
   bool fromStart = false,
   bool rehearsalMode = false,
+  Future<void> Function()? onHtmlExport,
 }) {
   final deckNotifier = ref.read(deckProvider.notifier);
   final editorNotifier = ref.read(editorProvider.notifier);
@@ -165,6 +160,7 @@ void presentDeck(
     ),
     cockpitColorScheme: settings.cockpitColorScheme,
     initialIndex: renderInitial,
+    onHtmlExport: onHtmlExport,
     showClassificationWatermark: settings.classificationWatermarkEnabled,
     allowRemoteMedia: settings.allowRemoteMedia,
     showRehearsalSummary: deck.showRehearsalSummary,

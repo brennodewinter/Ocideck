@@ -581,7 +581,10 @@ bool _pasteInlineAtVisualCaret(
 /// projecteert (nooit de rauwe bron), een pad laat kiezen en atomisch
 /// wegschrijft. De bron zelf blijft ongemoeid — export is een afgeleid
 /// bestand.
-Future<void> _exportDocument(_DocumentEditorScreenState s) async {
+Future<void> _exportDocument(
+  _DocumentEditorScreenState s, {
+  DocumentExportFormat initialFormat = DocumentExportFormat.md,
+}) async {
   s.ref.read(documentProvider.notifier).flushPendingVisualEdit();
   final state = s.ref.read(documentProvider);
   final document = state.document;
@@ -589,6 +592,7 @@ Future<void> _exportDocument(_DocumentEditorScreenState s) async {
   final settings = s.ref.read(settingsProvider);
   await DocumentExportDialog.show(
     s.context,
+    initialFormat: initialFormat,
     privacyChecksEnabled: settings.privacyChecksEnabled,
     // #2753: het auteursgekozen lettertype gaat heen; de schrijfweg terug
     // loopt via de bestaande instellingen-notifier.

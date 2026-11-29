@@ -39,6 +39,8 @@ Future<void> _presentDocumentSession(_DocumentEditorScreenState s) async {
     ),
     editableTables: editable,
     dualScreen: dualScreen,
+    onHtmlExport: () =>
+        _exportDocument(s, initialFormat: DocumentExportFormat.html),
     // Dezelfde pagina-einden als de export (FILE_FORMAT.md §14.6).
     chapterBreaks: settings.documentChapterPageBreak,
   );

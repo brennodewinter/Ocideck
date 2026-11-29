@@ -315,6 +315,7 @@ class FullscreenPresenter extends StatefulWidget {
     ValueChanged<String>? onSlideSplit,
     ValueChanged<Slide>? onSessionEdit,
     Future<void> Function(PlaybackReport report)? onPlaybackFinished,
+    Future<void> Function()? onHtmlExport,
     Map<String, String> initialUserNotes = const {},
     void Function(Map<String, String>)? onUserNotesChanged,
   }) async {
@@ -331,16 +332,6 @@ class FullscreenPresenter extends StatefulWidget {
     final slideSize = deck.slideSize;
     final costConfig = deck.presentationCosts;
 
-    // Het kostenstartscherm (#2436, #2438) komt vóór de route: het
-    // publieksscherm bestaat dan nog niet. Annuleren start niets.
-    final costStart = await runCostStart(
-      context,
-      costConfig,
-      rehearsalMode: rehearsalMode,
-    );
-    if (costStart.cancelled) return null;
-    final costSeed = costStart.seed;
-
     final snapshot = supportsDualScreenPresenter
         ? captureDisplaySnapshot()
         : null;
@@ -352,7 +343,20 @@ class FullscreenPresenter extends StatefulWidget {
       displayCount: displayCount,
     );
     if (!context.mounted) return null;
-    if (dual && !rehearsalMode) {
+    final screens = dual && !rehearsalMode
+        ? await _choosePresentationScreens(context, onHtmlExport: onHtmlExport)
+        : _PresentationScreens.single;
+    if (screens == null || !context.mounted) return null;
+    // Het kostenstartscherm (#2436, #2438) hoort bij live presenteren. Wie
+    // op Wayland voor HTML koos, heeft die keuze hierboven al afgehandeld.
+    final costStart = await runCostStart(
+      context,
+      costConfig,
+      rehearsalMode: rehearsalMode,
+    );
+    if (costStart.cancelled || !context.mounted) return null;
+    final costSeed = costStart.seed;
+    if (screens == _PresentationScreens.dual) {
       return await showDualScreen(
         context,
         slides: slides,
@@ -574,13 +578,9 @@ class FullscreenPresenter extends StatefulWidget {
       cockpitColorScheme: cockpitColorScheme,
       slideSize: slideSize,
     );
-    WindowController? audience;
     AudienceWindowHandle? audienceHandle;
     try {
-      audience = await WindowController.create(
-        WindowConfiguration(arguments: argument, hiddenAtLaunch: true),
-      );
-      audienceHandle = AudienceWindowHandle(audience);
+      audienceHandle = await AudienceWindowHandle.open(argument);
       // `coverScreen` also reveals the window. Showing it first could make the
       // fresh macOS window join the fullscreen Space before becoming borderless.
       await audienceHandle.cover(captureDisplaySnapshot());
@@ -592,11 +592,10 @@ class FullscreenPresenter extends StatefulWidget {
       if (audienceHandle != null) {
         await audienceHandle.close();
       }
-      audience = null;
       audienceHandle = null;
     }
 
-    if (audience == null || audienceHandle == null) {
+    if (audienceHandle == null) {
       if (context.mounted) {
         // #2741: geen stille terugval — zeg dat de zaal dit scherm deelt.
         ScaffoldMessenger.of(context).showSnackBar(

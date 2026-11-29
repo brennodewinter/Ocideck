@@ -2,6 +2,70 @@
 // Split out for navigability; all imports live in the main library file.
 part of '../fullscreen_presenter.dart';
 
+enum _PresentationScreens { single, dual }
+
+enum _WaylandChoice { single, html }
+
+@visibleForTesting
+Future<bool> Function()? debugCanCreateLinuxAudience;
+
+Future<bool> _canCreateNativeAudience() async {
+  final check = debugCanCreateLinuxAudience;
+  if (!isLinuxDesktop && check == null) return true;
+  try {
+    return await (check ?? WindowController.canCreateLinuxAudience)().timeout(
+      const Duration(milliseconds: 500),
+    );
+  } catch (error) {
+    logWarning('Presenter: GTK backend could not be determined', error);
+    return false;
+  }
+}
+
+Future<_PresentationScreens?> _choosePresentationScreens(
+  BuildContext context, {
+  bool document = false,
+  Future<void> Function()? onHtmlExport,
+}) async {
+  if (await _canCreateNativeAudience()) return _PresentationScreens.dual;
+  if (!context.mounted) return null;
+  final l10n = context.l10n;
+  final choice = await showDialog<_WaylandChoice>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.d('Presenteren')),
+      content: Text(
+        document
+            ? l10n.d('ander scherm: niet bereikbaar')
+            : l10n.d(
+                "Het andere scherm doet niet mee. De dia's staan op dit scherm.",
+              ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: Text(
+            MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+          ),
+        ),
+        if (onHtmlExport != null)
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, _WaylandChoice.html),
+            child: Text(l10n.t('exportAsHtml')),
+          ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, _WaylandChoice.single),
+          child: Text(l10n.d('Doorgaan')),
+        ),
+      ],
+    ),
+  );
+  if (choice == _WaylandChoice.html && context.mounted) {
+    await onHtmlExport?.call();
+  }
+  return choice == _WaylandChoice.single ? _PresentationScreens.single : null;
+}
+
 typedef _AudienceSyncSnapshot = ({
   int index,
   int blank,
@@ -181,6 +245,17 @@ class AudienceWindowHandle {
     this.displayId,
     Future<void> Function(WindowController controller)? closeImpl,
   }) : _closeImpl = closeImpl ?? ((c) => c.close());
+
+  static Future<AudienceWindowHandle> open(String arguments) async {
+    final configuration = WindowConfiguration(
+      arguments: arguments,
+      hiddenAtLaunch: true,
+    );
+    final controller = await (isLinuxDesktop
+        ? WindowController.createLinuxAudience(configuration)
+        : WindowController.create(configuration));
+    return AudienceWindowHandle(controller);
+  }
 
   final WindowController controller;
 
