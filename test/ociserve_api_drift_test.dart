@@ -4,7 +4,7 @@
 // a route, this test goes red — *before* a user hits a broken endpoint.
 //
 // Pinned spec:  test/fixtures/ociserve_openapi.yaml
-// OciServe commit:  5cfba224c7b337d438baacf6f7eb203665487b69
+// OciServe commit:  5ef6e7f9b68531557680dda9040c806ca5463883
 //
 // Updaten:  zie docs/CHECKS.md → "OciServe contractpoort".
 
@@ -19,12 +19,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/ociserve_privacy_dictionary.dart';
 
 /// The OciServe commit the pinned spec was copied from.
-const pinnedOciServeCommit = '5cfba224c7b337d438baacf6f7eb203665487b69';
+const pinnedOciServeCommit = '5ef6e7f9b68531557680dda9040c806ca5463883';
 
 /// SHA-256 of the pinned spec file itself — a spec silently replaced or
 /// hand-edited shows up here, not in a subtle field rename.
 const pinnedOciServeSpecSha256 =
-    'bf8617a9ba2f88148771d3b7ad3a5cb9efa3345ee59f324f305eb05f39adb7c0';
+    '1a7829bbc037fd89188dbaaba44f765d717f3bfa89904e5c9ae879059ac11588';
 
 /// The capability catalogue the pinned spec declares (`info.x-capability-
 /// catalog-version`) and the intake capabilities OciDeck may rely on.
