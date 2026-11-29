@@ -40,6 +40,28 @@
       "reviewed_at": "2026-11-26"
     },
     {
+      "id": "linux-wayland-audience",
+      "issue": 3323,
+      "observed_flutter": "3.50.0",
+      "upstream": [
+        {
+          "number": 194399,
+          "state": "closed"
+        }
+      ],
+      "pins": [
+        "lib/widgets/presentation/fullscreen_presenter.dart",
+        "lib/widgets/presentation/parts/presenter_beamer_payload.dart",
+        "lib/widgets/presentation/parts/presenter_document.dart",
+        "third_party/desktop_multi_window/linux/desktop_multi_window_plugin.cc",
+        ".forgejo/release-body.md"
+      ],
+      "verification": "Verify the pinned stable engine contains Flutter PR #194520 (8efc67209cec5790e967f7bb4b906442104a5d19) or an equivalent fix. Remove the guard in a test build and run successive native Wayland deck and document presentations on 100% and 200% displays. Verify audience placement and fresh content, editor repaint and input after Escape and audience window close, and recovery after audience display disconnect and reconnect. Remove the workaround, release note and register entry after native verification.",
+      "decision": "Keep the GTK Wayland single-screen or offline HTML choice. Flutter #194399 closed on 2026-11-12 after the fix reached master. The pinned stable 3.50.0 still terminates the shared EGL display when an engine is disposed.",
+      "reviewed_flutter": "3.50.0",
+      "reviewed_at": "2026-11-29"
+    },
+    {
       "id": "macos-impeller",
       "issue": 3076,
       "observed_flutter": "3.50.0",

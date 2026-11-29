@@ -88,6 +88,19 @@ The non-Flatpak builds need GTK 3, `libsecret-1` and `liblzma5`; the `.deb` and 
 them in, and any GTK desktop already has them. For the AppImage or tarball on a
 minimal system: `sudo apt install libgtk-3-0 libsecret-1-0` (Debian/Ubuntu).
 
+### Presenting on Linux Wayland
+
+On Wayland, opening a second OciDeck window for the audience can leave the
+editor unresponsive after the presentation. When you start a two-screen
+presentation, choose **Continue** to present in the current OciDeck window.
+For a second screen, choose **HTML file (works offline)** when available for
+your deck or document. For a document, the export dialog opens with HTML
+selected.
+Save the `.html` file and open it in a browser. Move the browser to the second
+screen, switch it to fullscreen and scroll through the slides or document.
+On X11, choose the audience display in OciDeck.
+[Wayland workaround #3323](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3323)
+
 ## Verifying what you downloaded
 
 First check that the checksum list vouches for your files:

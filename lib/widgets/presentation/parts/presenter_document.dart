@@ -54,19 +54,15 @@ Future<AudienceWindowHandle?> openDocumentAudience({
 }) async {
   AudienceWindowHandle? handle;
   try {
-    final controller = await WindowController.create(
-      WindowConfiguration(
-        arguments: documentAudienceArguments(
-          markdown: markdown,
-          projectPath: projectPath,
-          initialIndex: initialIndex,
-          themeProfile: themeProfile,
-          chapterBreaks: chapterBreaks,
-        ),
-        hiddenAtLaunch: true,
+    handle = await AudienceWindowHandle.open(
+      documentAudienceArguments(
+        markdown: markdown,
+        projectPath: projectPath,
+        initialIndex: initialIndex,
+        themeProfile: themeProfile,
+        chapterBreaks: chapterBreaks,
       ),
     );
-    handle = AudienceWindowHandle(controller);
     await handle.cover(captureDisplaySnapshot());
     return handle;
   } catch (e) {
@@ -87,13 +83,23 @@ Future<DocumentPresentationResult?> presentDocument(
   required Set<int> editableTables,
   required bool dualScreen,
   bool chapterBreaks = false,
+  Future<void> Function()? onHtmlExport,
 }) async {
+  final screens = dualScreen
+      ? await _choosePresentationScreens(
+          context,
+          document: true,
+          onHtmlExport: onHtmlExport,
+        )
+      : _PresentationScreens.single;
+  if (screens == null || !context.mounted) return null;
+  final useNativeFullscreen = screens != _PresentationScreens.waylandFallback;
   final hadWakeLock = await _wakeLockEnabled();
   await _enableWakeLock();
   AudienceWindowHandle? audience;
   try {
-    await setPresenterFullscreen(true);
-    if (dualScreen) {
+    if (useNativeFullscreen) await setPresenterFullscreen(true);
+    if (screens == _PresentationScreens.dual) {
       audience = await openDocumentAudience(
         markdown: body,
         projectPath: projectPath,
@@ -117,12 +123,17 @@ Future<DocumentPresentationResult?> presentDocument(
         ),
         transitionsBuilder: (context, animation, secondary, child) =>
             FadeTransition(opacity: animation, child: child),
-        transitionDuration: const Duration(milliseconds: 200),
+        transitionDuration: useNativeFullscreen
+            ? const Duration(milliseconds: 200)
+            : Duration.zero,
+        reverseTransitionDuration: useNativeFullscreen
+            ? const Duration(milliseconds: 300)
+            : Duration.zero,
       ),
     );
   } finally {
     await audience?.close();
-    await setPresenterFullscreen(false);
+    if (useNativeFullscreen) await setPresenterFullscreen(false);
     await _restoreWakeLock(hadWakeLock);
   }
 }

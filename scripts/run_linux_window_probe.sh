@@ -23,7 +23,7 @@ fi
 case "$backend" in
   x11)
     "${launcher[@]}" xvfb-run -a -s '-screen 0 1800x1100x24' \
-      dbus-run-session -- /usr/bin/python3 "$script" x11 "$executable" "$evidence"
+      dbus-run-session -- /usr/bin/python3 "$script" x11 "$executable" "$evidence" "${@:4}"
     ;;
   wayland)
     if [[ -z "${OCIDECK_WAYLAND_POINTER:-}" ]]; then
@@ -36,7 +36,7 @@ case "$backend" in
         -o "$pointer_dir/pointer" "${wayland_flags[@]}"
       export OCIDECK_WAYLAND_POINTER="$pointer_dir/pointer"
     fi
-    "${launcher[@]}" dbus-run-session -- /usr/bin/python3 "$script" wayland "$executable" "$evidence"
+    "${launcher[@]}" dbus-run-session -- /usr/bin/python3 "$script" wayland "$executable" "$evidence" "${@:4}"
     ;;
   *) exit 2 ;;
 esac

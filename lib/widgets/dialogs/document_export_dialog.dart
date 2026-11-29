@@ -166,6 +166,7 @@ class DocumentExportDialog extends StatefulWidget {
   /// Of de privacycontrole tijdens het bewerken aanstaat. Documentexport
   /// controleert de inhoud alsnog tegen de exportregel.
   final bool privacyChecksEnabled;
+  final DocumentExportFormat initialFormat;
 
   /// #2753: het door de auteur aangewezen lettertypebestand, of `null`.
   /// Het dialoog zelf kent geen provider — de aanroeper draagt beide kanten
@@ -178,6 +179,7 @@ class DocumentExportDialog extends StatefulWidget {
     super.key,
     required this.onExport,
     required this.privacyChecksEnabled,
+    this.initialFormat = DocumentExportFormat.md,
     this.pdfFontPath,
     this.onPdfFontPathChanged,
   });
@@ -191,6 +193,7 @@ class DocumentExportDialog extends StatefulWidget {
     })
     onExport,
     required bool privacyChecksEnabled,
+    DocumentExportFormat initialFormat = DocumentExportFormat.md,
     String? pdfFontPath,
     ValueChanged<String?>? onPdfFontPathChanged,
   }) => showDialog(
@@ -198,6 +201,7 @@ class DocumentExportDialog extends StatefulWidget {
     builder: (_) => DocumentExportDialog(
       onExport: onExport,
       privacyChecksEnabled: privacyChecksEnabled,
+      initialFormat: initialFormat,
       pdfFontPath: pdfFontPath,
       onPdfFontPathChanged: onPdfFontPathChanged,
     ),
@@ -211,7 +215,7 @@ class _DocumentExportDialogState extends State<DocumentExportDialog> {
   /// Voor de opdrachtgever is volledig de standaard: alleen wat je zelf op
   /// "weglaten" zette gaat eruit. Dezelfde standaard als de deck-export.
   PrivacyExportProfile _profile = PrivacyExportProfile.full;
-  DocumentExportFormat _format = DocumentExportFormat.md;
+  late DocumentExportFormat _format = widget.initialFormat;
 
   bool _busy = false;
   bool _cancelRequested = false;

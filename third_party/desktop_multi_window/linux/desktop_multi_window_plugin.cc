@@ -1,7 +1,16 @@
+// NOTICE: This file was modified by the OciDeck project.
+// Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
+// ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
+// Change: guard Linux audience engines with a check for the actual GTK backend.
+// Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
+
 #include "include/desktop_multi_window/desktop_multi_window_plugin.h"
 
 #include <flutter_linux/flutter_linux.h>
 #include <gtk/gtk.h>
+#ifdef GDK_WINDOWING_X11
+#include <gdk/gdkx.h>
+#endif
 
 #include <cstring>
 
@@ -22,6 +31,17 @@ struct _DesktopMultiWindowPlugin {
 G_DEFINE_TYPE(DesktopMultiWindowPlugin,
               desktop_multi_window_plugin,
               g_object_get_type())
+
+static bool can_create_linux_audience() {
+  // Disposing a second Flutter engine can invalidate the editor's shared EGL
+  // display on Wayland. Check GTK itself so XWayland keeps the X11 path.
+#ifdef GDK_WINDOWING_X11
+  GdkDisplay* display = gdk_display_get_default();
+  return display != nullptr && GDK_IS_X11_DISPLAY(display);
+#else
+  return false;
+#endif
+}
 
 // Called when a method call is received from Flutter.
 static void desktop_multi_window_plugin_handle_method_call(
@@ -57,11 +77,19 @@ static void desktop_multi_window_plugin_handle_method_call(
 
   g_autoptr(FlMethodResponse) response = nullptr;
   
-  if (strcmp(method, "createWindow") == 0) {
+  const bool create_audience = strcmp(method, "createLinuxAudience") == 0;
+  if (strcmp(method, "canCreateLinuxAudience") == 0) {
+    g_autoptr(FlValue) available = fl_value_new_bool(can_create_linux_audience());
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(available));
+  } else if (create_audience && !can_create_linux_audience()) {
+    response = FL_METHOD_RESPONSE(fl_method_error_response_new(
+        "WAYLAND_AUDIENCE_UNAVAILABLE",
+        "The Linux audience window requires GTK X11", nullptr));
+  } else if (create_audience || strcmp(method, "createWindow") == 0) {
     auto* args = fl_method_call_get_args(method_call);
     auto window_id = MultiWindowManager::Instance()->Create(args);
-    response = FL_METHOD_RESPONSE(
-        fl_method_success_response_new(fl_value_new_string(window_id.c_str())));
+    g_autoptr(FlValue) id_value = fl_value_new_string(window_id.c_str());
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(id_value));
   } else if (strcmp(method, "getWindowDefinition") == 0) {
     auto window_id = self->window->GetWindowId();
     auto window_argument = self->window->GetWindowArgument();

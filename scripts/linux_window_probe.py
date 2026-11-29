@@ -206,6 +206,17 @@ class Wayland:
         self.msg(f'[con_id={window}]', 'move', 'container', 'to', 'output', output)
         self.msg(f'[con_id={window}]', 'focus')
 
+    def windows(self, pid):
+        def visit(node, output=None):
+            if node['type'] == 'output':
+                output = node['name']
+            if node.get('pid') == pid and output in self.outputs:
+                yield {'id': node['id'], 'output': output, 'rect': node['rect'],
+                       'fullscreen': node.get('fullscreen_mode', 0)}
+            for child in node.get('nodes', []) + node.get('floating_nodes', []):
+                yield from visit(child, output)
+        return list(visit(self.msg('-t', 'get_tree')))
+
     @staticmethod
     def capture(rect):
         geometry = f'{rect.x},{rect.y} {rect.width}x{rect.height}'
@@ -307,11 +318,186 @@ def check_content(driver, rect, evidence, label):
     raise RuntimeError(f'{label}: {reason}')
 
 
+def presentation_deck(profile):
+    fixture = profile / 'dualprobe.md'
+    fixture.write_text('---\nmarp: true\ntitle: Dualprobe\n---\n\n'
+                       '# Dualprobe\n\n- Presenter and audience\n\n---\n\n'
+                       '# Freshprobe\n\n- Second slide\n')
+    return fixture
+
+
+def exercise_wayland_fallback(driver, app, evidence):
+    rows = []
+    report = evidence / 'presentation-displays.json'
+
+    def note(step, windows):
+        outputs = [
+            {key: output[key] for key in ('name', 'scale', 'rect', 'current_mode')}
+            for output in driver.msg('-t', 'get_outputs') if output['active']
+        ]
+        rows.append({'step': step, 'windows': windows, 'outputs': outputs})
+        report.write_text(json.dumps(rows, indent=2) + '\n')
+
+    def text_position(rect, name, min_height=0):
+        frame = driver.capture(rect)
+        frame.save(evidence / 'presentation-latest.png')
+        # Tesseract keeps punctuation on words such as the command hint
+        # 'commando…' and the opened tab's 'dualprobe.md' label.
+        for row in recognized(frame):
+            if (int(row['height']) >= min_height and
+                    name in re.findall(r'[a-z0-9]+', row['text'].casefold())):
+                return (rect.x + int(row['left']) + int(row['width']) // 2,
+                        rect.y + int(row['top']) + int(row['height']) // 2)
+        return None
+
+    def open_deck():
+        state = driver.window(app.pid)
+        # The title appears in both the slide and the editor. This label is editor-only.
+        if state and state[2] == 'HEADLESS-1' and text_position(state[1], 'opsommingsteken'):
+            return state
+        return None
+
+    main, rect, _ = wait_for('opened deck on left output', open_deck, app, seconds=60)
+
+    def focus_presenter():
+        replies = driver.msg(f'[con_id={main}]', 'focus')
+        if not replies or not all(reply.get('success') for reply in replies):
+            raise RuntimeError(f'Sway could not focus the presenter: {replies}')
+
+    def press_keys(*keys):
+        # GTK must bind the new keyboard before the first event and retain it
+        # through release. Each wtype process creates a keyboard on this seat.
+        run('wtype', '-s', '700', *keys, '-s', '350')
+
+    def start(choice):
+        focus_presenter()
+        # Keep the pointer from obscuring the command label in the OCR image.
+        driver.motion(rect.x + 25, rect.y + 80)
+        press_keys('-M', 'ctrl', '-k', 'k', '-m', 'ctrl')
+        wait_for('command palette', lambda: text_position(rect, 'commando'), app)
+        command = wait_for('Presenteren command',
+                           lambda: text_position(rect, 'presenteren'), app)
+        driver.motion(*command)
+        driver.click()
+        driver.motion(rect.x + 25, rect.y + 80)
+        proceed = wait_for('single-screen Doorgaan choice',
+                           lambda: text_position(rect, 'doorgaan'), app)
+        html = wait_for('offline HTML choice',
+                        lambda: text_position(rect, 'offline'), app)
+        driver.capture(rect).save(evidence / f'choices-{len(rows)}.png')
+        windows = driver.windows(app.pid)
+        note('display-choice', windows)
+        if len(windows) != 1 or windows[0]['id'] != main:
+            raise RuntimeError(f'Expected only the main editor at the display choice: {windows}')
+        driver.motion(*(html if choice == 'html' else proceed))
+        driver.click()
+
+    def current_window():
+        windows = driver.windows(app.pid)
+        if len(windows) != 1:
+            return None
+        window = windows[0]
+        if (window['id'] != main or window['output'] != driver.outputs[0] or
+                window['fullscreen'] or Rect(**window['rect']) != rect):
+            return None
+        return windows
+
+    def wait_for_placement(step, title):
+        def single_audience():
+            windows = current_window()
+            # Titles in the editor and underneath a modal are much smaller.
+            if windows and text_position(rect, title, min_height=36):
+                return windows
+            return None
+
+        windows = wait_for(f'{step}: slide painted in the original window', single_audience, app)
+        note(step, windows)
+        driver.capture(rect).save(evidence / f'{step}.png')
+
+    def verify_editor(failure_step):
+        try:
+            def editor_ready():
+                return open_deck() if current_window() else None
+
+            wait_for('editor repaints in the original window', editor_ready, app)
+        except RuntimeError:
+            note(failure_step, driver.windows(app.pid))
+            driver.capture(rect).save(evidence / f'{failure_step}.png')
+            raise
+
+    def close_toplevel(window_id):
+        # Sway sends xdg_toplevel.close to this Wayland window. The application
+        # process remains running while it handles the request.
+        replies = driver.msg(f'[con_id={window_id}]', 'kill')
+        if not replies or not all(reply.get('success') for reply in replies):
+            raise RuntimeError(f'Sway could not close window {window_id}: {replies}')
+
+    def select_slide(title):
+        # Restrict OCR to the slide thumbnails in the left editor pane.
+        sidebar = Rect(rect.x, rect.y + 150, 320, 520)
+        position = wait_for(f'{title} editor thumbnail',
+                            lambda: text_position(sidebar, title), app)
+        driver.motion(*position)
+        driver.click()
+
+    start('html')
+    driver.motion(rect.x + 25, rect.y + 80)
+    wait_for('canonical export dialog shows multiple formats',
+             lambda: text_position(rect, 'powerpoint'), app)
+    driver.capture(rect).save(evidence / 'export-dialog.png')
+    note('html-choice-opened-export-dialog', driver.windows(app.pid))
+    close_export = wait_for('export Sluiten button',
+                            lambda: text_position(rect, 'sluiten'), app)
+    driver.motion(*close_export)
+    driver.click()
+    wait_for('canonical export dialog closed',
+             lambda: not text_position(rect, 'powerpoint'), app)
+    verify_editor('export-dialog-did-not-close')
+    note('editor-after-export-dialog', driver.windows(app.pid))
+
+    cycles = (('initial', 'dualprobe'), ('repeat', 'freshprobe'))
+    for cycle, title in cycles:
+        if cycle != 'initial':
+            select_slide(title)
+        start('single')
+        wait_for_placement(f'{cycle}-presentation', title)
+        focus_presenter()
+        press_keys('-k', 'Escape')
+        verify_editor(f'{cycle}-editor-failed')
+        note(f'{cycle}-editor', driver.windows(app.pid))
+        driver.capture(rect).save(evidence / f'{cycle}-editor.png')
+
+    close_toplevel(main)
+    try:
+        exit_status = app.wait(timeout=20)
+    except subprocess.TimeoutExpired as error:
+        driver.capture(rect).save(evidence / 'application-quit-failed.png')
+        raise RuntimeError('Main window close did not quit the application') from error
+    if exit_status != 0:
+        raise RuntimeError(f'The application quit with status {exit_status}')
+    note('application-quit-normally', driver.windows(app.pid))
+    app_log = (evidence / 'app.log').read_text(errors='replace')
+    fence_warnings = app_log.count('Failed to create fence')
+    shell_closes = len(re.findall(r'(?<!-> )xdg_toplevel@\d+\.close\(\)', app_log))
+    (evidence / 'presentation-completion.json').write_text(json.dumps({
+        'exit_status': exit_status,
+        'egl_fence_warnings': fence_warnings,
+        'xdg_toplevel_close_events': shell_closes,
+    }, indent=2) + '\n')
+    if shell_closes != 1:
+        raise RuntimeError(f'Expected a single Wayland close event, saw {shell_closes}')
+    if fence_warnings:
+        raise RuntimeError(f'The application emitted {fence_warnings} EGL fence warnings')
+
+
 def exercise(args, profile):
     args.evidence.mkdir(parents=True, exist_ok=True)
     data = profile / 'data' / 'com.dewinter.ocideck'
     data.mkdir(parents=True)
-    (data / 'shared_preferences.json').write_text('{"flutter.app_consent_accepted":true}')
+    preferences = {'flutter.app_consent_accepted': True}
+    if args.wayland_presentation_fallback:
+        preferences['flutter.languageCode'] = 'nl'
+    (data / 'shared_preferences.json').write_text(json.dumps(preferences))
     runtime = profile / 'runtime'
     runtime.mkdir(mode=0o700)
     (profile / 'cache').mkdir(mode=0o700)
@@ -353,7 +539,10 @@ def exercise(args, profile):
             app_env = dict(os.environ)
             if args.backend == 'wayland':
                 app_env['WAYLAND_DEBUG'] = 'client'
-            app = subprocess.Popen([args.executable], env=app_env, stdout=app_log,
+            launch_args = [args.executable]
+            if args.wayland_presentation_fallback:
+                launch_args.append(presentation_deck(profile))
+            app = subprocess.Popen(launch_args, env=app_env, stdout=app_log,
                                    stderr=subprocess.STDOUT)
             log = data / 'logs' / 'ocideck.log'
             # Allow GTK and the software renderer to initialize on a busy runner.
@@ -365,6 +554,10 @@ def exercise(args, profile):
                 raise RuntimeError('OciDeck did not stay running after its first frame')
             session.update(first_frame=True, stayed_running=True)
             (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
+            if args.wayland_presentation_fallback:
+                exercise_wayland_fallback(driver, app, args.evidence)
+                startup_frame(log)
+                return
             try:
                 window = wait_for('visible native window', lambda: driver.window(app.pid), app,
                                   seconds=launch_timeout)
@@ -452,5 +645,9 @@ if __name__ == '__main__':
     parser.add_argument('backend', choices=('x11', 'wayland'))
     parser.add_argument('executable', type=lambda value: Path(value).resolve(strict=True))
     parser.add_argument('evidence', type=Path)
+    parser.add_argument('--wayland-presentation-fallback', action='store_true')
+    args = parser.parse_args()
+    if args.wayland_presentation_fallback and args.backend != 'wayland':
+        parser.error('--wayland-presentation-fallback requires the wayland backend')
     with tempfile.TemporaryDirectory(prefix='ocideck-window-') as workspace:
-        exercise(parser.parse_args(), Path(workspace))
+        exercise(args, Path(workspace))

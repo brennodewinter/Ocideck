@@ -882,11 +882,48 @@ and it is accepted only when the native probe fails on visible content/geometry
 after moving to the other-scale output. A static pin failure or startup crash
 cannot satisfy that counterfactual. The ordinary static workaround checks remain.
 
+### Presenting on two screens under Wayland (#3323)
+
+Closing a second Flutter engine on the pinned Linux SDK can stop the editor
+from repainting. On GTK's Wayland backend, the two-screen presentation route
+offers presentation in the current window or the existing offline HTML export
+when the deck or document is eligible. The in-window option keeps the native
+window geometry and avoids a GTK fullscreen transition. X11 uses the native
+audience window.
+[OciDeck #3323](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3323),
+[Flutter engine fix #194520](https://github.com/flutter/flutter/pull/194520)
+
+Verify the workaround in a native Wayland session with two displays. Exercise
+both the continue and export choices for a deck and a document. Return to the
+editor and verify fresh frames and input. Open the exported files in a browser
+with networking disabled and check that navigation and embedded content work
+on the second display. Verify that an export-restricted presentation retains
+its single-screen option. Check native audience placement on X11 separately.
+
+The Wayland job also runs
+`scripts/run_linux_window_probe.sh wayland APP EVIDENCE --wayland-presentation-fallback`.
+It uses `wtype` and a virtual pointer to verify the HTML export dialog,
+two visibly different single-screen runs, both returns to the editor, and
+normal app exit with Sway outputs at 100% and 200%. It saves screenshots,
+native window geometry, and the process exit status.
+
+To remove the workaround, confirm that the pinned stable Flutter engine
+contains `8efc67209cec5790e967f7bb4b906442104a5d19` or an equivalent fix.
+With the guard removed in a test build, run successive native Wayland
+presentations on 100% and 200% displays. Present both a deck and a document and
+close once with Escape and once with the audience window's close action.
+Verify correct audience placement and fresh content, a visible editor that
+repaints and accepts input after each close, and recovery after disconnecting
+and reconnecting the audience display. Remove the workaround, the temporary
+release note and the register entry together after the native proof passes.
+Track the native checks in [OciDeck #3209](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3209).
+
 ### `make check-toolchain`
 - **Upstream workaround review (#3219):** the register
-  `tool/upstream_workarounds.json` records the Linux Impeller and Wayland scale
-  workarounds, macOS Impeller opt-out and macOS semantics backport. Each entry
-  names the upstream issues, locally observed Flutter version, files that pin
+  `tool/upstream_workarounds.json` records Linux Wayland presentation and scale
+  workarounds, Impeller opt-outs on Linux and macOS, the macOS semantics
+  backport and the tooltip traversal workaround. Each entry names the
+  upstream issues, locally observed Flutter version, files that pin
   the workaround, removal reproduction, and the decision/date for the reviewed
   Flutter pin. The gate rejects an empty/invalid register, missing pin files,
   or a `reviewed_flutter` that differs from the current pin.

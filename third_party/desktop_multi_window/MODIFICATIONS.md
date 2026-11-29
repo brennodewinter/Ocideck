@@ -35,6 +35,7 @@ be positioned, and the presenter's keyboard focus cannot be kept on the laptop.
 | `windows/flutter_window_wrapper.h` | Implemented `window_close`, `window_setFrame` and `window_coverScreen` on Win32, including monitor enumeration to pick the external display. `window_coverScreen` honours an optional `presenterScreen` index (#1913) and refuses when the caller asked for a different screen but only one monitor remains (#3162); a stale `HMONITOR` is already refused via the `GetMonitorInfo` return check. |
 | `linux/flutter_window.cc` | Implemented `window_close` (destroying the GTK window on idle), `window_setFrame` and `window_coverScreen` with GDK monitor selection. `window_coverScreen` honours an optional `presenterScreen` index (#1913), refuses the call when the target monitor disappeared between enumeration and use (#3150), and refuses when the caller asked for a different screen but only one monitor remains (#3162). |
 | `linux/multi_window_manager.cc` | Stopped removing the `FlView` from its container on window destroy; letting GTK tear the view down with the window avoids `FlutterEngineRemoveView` errors. |
+| `linux/desktop_multi_window_plugin.cc`, `lib/src/window_controller.dart` | Added Linux-specific audience methods that query the actual GTK backend and require X11 before creating an audience engine. On Wayland, disposing such an engine can invalidate the editor’s EGL display (#3323). |
 
 ## Display snapshot identity (#3216)
 

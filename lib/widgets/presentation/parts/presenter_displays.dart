@@ -92,6 +92,7 @@ Future<void> _movePresenterToDisplay(
 
 extension _PresenterDisplays on _FullscreenPresenterState {
   Future<void> _loadDisplays() async {
+    if (!widget.useNativeFullscreen) return;
     final snapshot = captureDisplaySnapshot();
     if (!mounted) return;
     _rebuild(
@@ -102,7 +103,7 @@ extension _PresenterDisplays on _FullscreenPresenterState {
   }
 
   Future<void> _cycleDisplay() async {
-    if (_displayGuard.switching) return;
+    if (!widget.useNativeFullscreen || _displayGuard.switching) return;
     final snapshot = captureDisplaySnapshot();
     if (!mounted) return;
     _rebuild(

@@ -133,7 +133,10 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
             onSlideRailResize: (w) {
               if (mounted) setState(() => _slideRailWidth = w);
             },
-            onPresentFromSlide: (i) => _presentFromSlide(context, ref, i),
+            onPresentFromSlide: (i) {
+              ref.read(editorProvider.notifier).select(i);
+              _presentDeck();
+            },
             onOpenOverview: _openFullDeckPreview,
           ),
         ),
@@ -543,7 +546,13 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
   /// méér dan het beschermde (#846 draait de #607-keuze terug). "Presenteer
   /// vanaf hier" in het diamenu blijft voor wie een andere dia wil kiezen
   /// zonder er eerst naartoe te navigeren; "alleen afspelen" begint bij dia 1.
-  void _presentDeck() => presentDeck(context, ref);
+  void _presentDeck() => presentDeck(
+    context,
+    ref,
+    onHtmlExport: _canExport
+        ? () => _exportDeck(format: ExportFormat.html)
+        : null,
+  );
 
   /// Spring naar de eerste slide met een openstaande kwaliteits- of
   /// privacybevinding. Kwaliteit gaat vóór privacy (net als in de export-gate),
