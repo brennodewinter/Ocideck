@@ -30,6 +30,8 @@ final class JitsiLocalMedia {
   int? videoSsrc;
   var micEnabled = true;
   var camEnabled = false;
+  var _microphoneRevision = 0;
+  Future<({String trackId, int? ssrc})?>? _pendingMicrophone;
 
   /// Een lopende share die door een verse session-initiate (bridge-failover)
   /// sneuvelde — na de heronderhandeling meldt de lokale participant dat het
@@ -65,7 +67,7 @@ final class JitsiLocalMedia {
   /// SourceInfo+source-add.
   Future<void> attachInitial(String kind) async {
     final attached = kind == 'audio'
-        ? await _s._media!.addLocalAudio()
+        ? await _s._media!.addLocalAudio(initiallyEnabled: !_s.startMuted)
         : await _s._media!.addLocalVideo();
     if (attached == null) return;
     if (kind == 'audio') {
@@ -90,7 +92,9 @@ final class JitsiLocalMedia {
   void resetForConnection() {
     audioTrackId = videoTrackId = cameraTrackId = null;
     audioSsrc = videoSsrc = null;
-    micEnabled = !_s.startMuted;
+    micEnabled = !_s.startMuted && !_s.deferMicrophone;
+    _microphoneRevision++;
+    _pendingMicrophone = null;
     camEnabled = false;
     if (screenTrackId != null) {
       screenTrackId = null;
@@ -120,19 +124,27 @@ final class JitsiLocalMedia {
   Future<void> setMedia({required String kind, required bool enabled}) async {
     final media = _s._media;
     if (_s._left || media == null) return;
+    final microphoneRevision = kind == 'audio' && _s.deferMicrophone
+        ? ++_microphoneRevision
+        : null;
     var trackId = kind == 'audio' ? audioTrackId : cameraTrackId;
     if (enabled && trackId == null) {
       // Eerste keer aan: echte track ophalen — pas daarna adverteren we het
       // vermogen (nooit audio/video veinzen vóór een track bestaat). Tijdens
       // schermdelen blijft het scherm op de video-sender: de camera komt
       // erbij zonder die te verdringen (#2537).
+      final pending = microphoneRevision == null
+          ? null
+          : _pendingMicrophone ??= media.addLocalAudio(initiallyEnabled: false);
       final attached = kind == 'audio'
-          ? await media.addLocalAudio()
+          ? await (pending ?? media.addLocalAudio())
           : await media.addLocalVideo(attachToSender: screenTrackId == null);
+      if (identical(_pendingMicrophone, pending)) _pendingMicrophone = null;
+      if (_s._left || !identical(_s._media, media)) return;
       if (attached == null) {
         _s._emit(
           MeetingErrorEvent(
-            message: AppLocalizations.active.d(
+            message: JitsiLocalization.d(
               'Het apparaat geeft geen toegang tot deze bron.',
             ),
           ),
@@ -141,8 +153,12 @@ final class JitsiLocalMedia {
       }
       trackId = attached.trackId;
       if (kind == 'audio') {
+        final needsAnnouncement = audioTrackId == null;
         audioTrackId = trackId;
         audioSsrc = attached.ssrc;
+        if (needsAnnouncement && microphoneRevision != null) {
+          _unannounced.add('audio');
+        }
       } else {
         cameraTrackId = trackId;
         // Op de sender (en dus als -v0-bron) komt de camera alleen als er
@@ -153,7 +169,8 @@ final class JitsiLocalMedia {
           videoSsrc = attached.ssrc;
         }
       }
-      if (kind == 'audio' || screenTrackId == null) {
+      if (microphoneRevision == null &&
+          (kind == 'audio' || screenTrackId == null)) {
         await announceNewSource(
           kind,
           videoType: kind == 'video' ? 'camera' : null,
@@ -161,6 +178,10 @@ final class JitsiLocalMedia {
       }
     }
     if (trackId == null) return;
+    if (microphoneRevision != null &&
+        microphoneRevision != _microphoneRevision) {
+      return;
+    }
     if (kind == 'audio') {
       micEnabled = enabled;
     } else {
@@ -196,7 +217,7 @@ final class JitsiLocalMedia {
     if (attached == null) {
       _s._emit(
         MeetingErrorEvent(
-          message: AppLocalizations.active.d(
+          message: JitsiLocalization.d(
             'Scherm delen is niet gelukt — de bron is geweigerd of weggevallen.',
           ),
         ),
@@ -241,7 +262,7 @@ final class JitsiLocalMedia {
     if (lost) {
       _s._emit(
         MeetingErrorEvent(
-          message: AppLocalizations.active.d(
+          message: JitsiLocalization.d(
             'De gedeelde bron viel weg; het delen is gestopt.',
           ),
         ),
@@ -288,7 +309,7 @@ final class JitsiLocalMedia {
     }
     _s._emit(
       MeetingErrorEvent(
-        message: AppLocalizations.active.d(
+        message: JitsiLocalization.d(
           'Je microfoon of camera viel weg; zet de bron opnieuw aan als je die terug hebt.',
         ),
       ),
@@ -343,7 +364,7 @@ final class JitsiLocalMedia {
       if (enabled) {
         _s._emit(
           MeetingErrorEvent(
-            message: AppLocalizations.active.d(
+            message: JitsiLocalization.d(
               kind == 'audio'
                   ? 'De vergadering kon je geluid niet doorgeven — probeer de bron opnieuw aan te zetten.'
                   : 'De vergadering kon je beeld niet doorgeven — probeer de bron opnieuw aan te zetten.',

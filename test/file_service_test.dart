@@ -15,6 +15,33 @@ import 'package:path/path.dart' as p;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('Marp theme uses the government font with a system fallback', () async {
+    final temp = await Directory.systemTemp.createTemp('ocideck_style_');
+    addTearDown(() => temp.delete(recursive: true));
+    const profile = ThemeProfile.middenlogoAfgerondeHoek;
+    final service = FileService(
+      MarkdownService(),
+      ImageService(),
+      () => profile,
+    );
+    final deck = Deck(
+      title: 'Presentatie',
+      themeProfile: profile,
+      slides: [Slide.create(SlideType.title).copyWith(title: 'Presentatie')],
+    );
+    final path = p.join(temp.path, 'deck.md');
+
+    await service.saveDeck(deck, path);
+
+    final css = await File(
+      p.join(temp.path, 'themes', 'ocideck.css'),
+    ).readAsString();
+    expect(css, contains('"RijksoverheidSansText", "Verdana", sans-serif'));
+    final reopened = await service.openDeck(path);
+    expect(reopened?.themeProfile.preferredFontFamily, 'RijksoverheidSansText');
+    expect(reopened?.themeProfile.slideRoundedPanel, isTrue);
+  });
+
   test('saveDeck copies logo into project logos directory', () async {
     final temp = await Directory.systemTemp.createTemp('ocideck_logo_test_');
     addTearDown(() async {
@@ -39,6 +66,40 @@ void main() {
 
     expect(saved.themeProfile.logoPath, 'logos/client.png');
     expect(await File(p.join(temp.path, 'logos', 'client.png')).exists(), true);
+  });
+
+  test('Marp lijnt het gekozen punt van een middenlogo uit', () async {
+    final temp = await Directory.systemTemp.createTemp('ocideck_logo_test_');
+    addTearDown(() => temp.delete(recursive: true));
+    final logo = await File(
+      p.join(temp.path, 'client.png'),
+    ).writeAsBytes([1, 2, 3]);
+    final profile = ThemeProfile(
+      logoPath: logo.path,
+      logoPosition: 'top-center',
+      slideLogoAnchorX: 0.25,
+    );
+    final service = FileService(
+      MarkdownService(),
+      ImageService(),
+      () => profile,
+    );
+    final deck = Deck(
+      title: 'Logo test',
+      themeProfile: profile,
+      slides: [Slide.create(SlideType.title)],
+    );
+
+    await service.saveDeck(deck, p.join(temp.path, 'deck.md'));
+
+    final css = await File(
+      p.join(temp.path, 'themes', 'ocideck.css'),
+    ).readAsString();
+    expect(css, contains('background-position: 25.0000% top;'));
+    expect(
+      css,
+      contains('top: 0;\n  left: 50%;\n  transform: translateX(-25.0000%);'),
+    );
   });
 
   test(

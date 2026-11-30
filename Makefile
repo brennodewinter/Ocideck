@@ -203,12 +203,13 @@ test:
 # file no test imports, so such a file is not 0% — it is outside the fraction
 # altogether, and a percentage alone can never catch it. This also enumerates
 # lib/ from disk and fails on any non-baselined file that is in no test.
+# The shared Jitsi module lives in lib/ and uses the same coverage policy.
 coverage:
 	@echo "== OciDeck check: coverage =="
-	@echo "Command: flutter test --coverage && dart run tool/coverage_summary.dart --min=80 --require-instrumented"
+	@echo "Command: flutter test --coverage for ocideck and ocideck_jitsi, then tool/coverage_summary.dart --min=80 --require-instrumented"
 	@echo "Covers: line coverage over lib/, plus: every lib/ file is in at least one test."
 	@echo "Failure means: coverage fell below the floor, or a lib/ file is in no test at all."
-	$(RAISE_FDS) flutter test $(TEST_JOBS_FLAG) $(TEST_TIMEOUT_FLAG) --coverage --test-randomize-ordering-seed random --exclude-tags 'golden || benchmark || codec-matrix' $(SUITE_REPORT) $(ON_SUITE_FAILURE)
+	$(RAISE_FDS) flutter test $(TEST_JOBS_FLAG) $(TEST_TIMEOUT_FLAG) --coverage --coverage-package='^(ocideck|ocideck_jitsi)$$' --test-randomize-ordering-seed random --exclude-tags 'golden || benchmark || codec-matrix' $(SUITE_REPORT) $(ON_SUITE_FAILURE)
 	dart run tool/coverage_summary.dart --min=80 --require-instrumented
 	$(MAKE) test-benchmarks
 

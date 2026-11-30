@@ -8,6 +8,7 @@ class _LogoOverlay extends StatelessWidget {
   final String position;
   final double size;
   final double slideWidth;
+  final double anchorX;
   final String? brandStripPath;
   final double brandStripHeight;
   final String titleSubtitle;
@@ -20,6 +21,7 @@ class _LogoOverlay extends StatelessWidget {
     required this.position,
     required this.size,
     required this.slideWidth,
+    required this.anchorX,
     this.brandStripPath,
     this.brandStripHeight = 0,
     this.titleSubtitle = '',
@@ -72,13 +74,16 @@ class _LogoOverlay extends StatelessWidget {
         ),
       );
     }
+    final centered = position == 'top-center';
     final horizontalInset = size * kLogoHorizontalInsetFraction;
     final topInset = size * kLogoTopInsetFraction;
     final bottomInset = size * kLogoBottomInsetFraction;
     return Positioned(
-      top: position.startsWith('top') ? topInset : null,
+      top: centered ? 0 : (position.startsWith('top') ? topInset : null),
       bottom: position.startsWith('bottom') ? bottomInset : null,
-      left: position.endsWith('left') ? horizontalInset : null,
+      left: centered
+          ? slideWidth / 2 - size * anchorX
+          : (position.endsWith('left') ? horizontalInset : null),
       right: position.endsWith('right') ? horizontalInset : null,
       child: SizedBox(
         width: size,
@@ -88,9 +93,56 @@ class _LogoOverlay extends StatelessWidget {
           logoPath,
           projectPath,
           fit: BoxFit.contain,
+          alignment: centered
+              ? Alignment(2 * anchorX - 1, -1)
+              : Alignment.center,
           // The logo is the user's trusted style profile, applied to every
           // deck regardless of where it lives on disk.
           trustedAsset: true,
+        ),
+      ),
+    );
+  }
+}
+
+class _RoundedSlidePanel extends StatelessWidget {
+  const _RoundedSlidePanel({
+    required this.w,
+    required this.profile,
+    required this.hasLogo,
+  });
+
+  final double w;
+  final ThemeProfile profile;
+  final bool hasLogo;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = w / 1280;
+    final edge = scale * kSlidePanelInset;
+    final (logoTop, _) = hasLogo
+        ? logoSafeReserveEdges(
+            w,
+            profile,
+            slideAspect: SlideAspectScope.of(context),
+          )
+        : (0.0, 0.0);
+    return Positioned(
+      left: edge,
+      right: edge,
+      top: math.max(edge, logoTop),
+      bottom: scale * kSlidePanelBottomInset,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: AppTheme.parseHexColor(
+              profile.accentColor,
+            ).withValues(alpha: kSlidePanelOpacity),
+            width: scale * kSlidePanelBorderWidth,
+          ),
+          borderRadius: BorderRadius.only(
+            topRight: Radius.circular(scale * kSlidePanelRadius),
+          ),
         ),
       ),
     );

@@ -28,7 +28,7 @@ import 'package:ocideck/meetings/meeting_participant.dart';
 import 'package:ocideck/meetings/meeting_provider.dart';
 import 'package:ocideck/meetings/meeting_provider_profile.dart';
 import 'package:ocideck/meetings/providers/jitsi/jitsi_meeting_provider.dart';
-import 'package:ocideck/meetings/providers/jitsi/jitsi_signaling.dart';
+import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_signaling.dart';
 import 'package:ocideck/models/xmpp_settings.dart';
 import 'package:ocideck/xmpp/xmpp_frame_transport_platform.dart';
 import 'package:ocideck/xmpp/xmpp_muc.dart';
@@ -149,7 +149,9 @@ class _FakeMediaConnection implements MeetingMediaConnection {
   }) async => localSources[kind];
 
   @override
-  Future<({String trackId, int? ssrc})?> addLocalAudio() async {
+  Future<({String trackId, int? ssrc})?> addLocalAudio({
+    bool initiallyEnabled = true,
+  }) async {
     final ssrc = _ssrcSeq++;
     localSources['audio'] = MeetingLocalSource(msid: 'ma ta', ssrcs: [ssrc]);
     return (trackId: 'ta', ssrc: ssrc);

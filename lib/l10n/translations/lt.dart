@@ -1547,6 +1547,16 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Logotipo lygiavimo taškas nuo kairės (%)',
+  'Eigen kopletter (OciDeck)': 'Pasirinktinis antraščių šriftas (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Pasirinktinis šriftas (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Įveskite savo įrenginyje įdiegto šrifto pavadinimą.',
+  'Logo alleen op eerste en laatste dia':
+      'Logotipas tik pirmoje ir paskutinėje skaidrėje',
+  'Kader met afgeronde hoek': 'Rėmelis su užapvalintu kampu',
+  'Middenboven': 'Viršuje per vidurį',
   'Mijn inzendingen': 'Mano pateikti darbai',
   'Je hebt nog geen inzendingen.': 'Dar nepateikei nė vieno darbo.',
   'Goedgekeurd': 'Patvirtinta',
@@ -2183,6 +2193,10 @@ const _dutchSourceAddLt = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Įklijuokite nuorodą į susitikimą. OciDeck pirmiausia vietoje patikrina, kokia tai paslauga; su serveriu jungiamasi tik tada, kai paprašote išankstinio patikrinimo.',
   'Vergaderlink': 'Susitikimo nuoroda',
+  'ongeldige kamer voor Jitsi-toegang':
+      'netinkamas prieigos prie Jitsi kambarys',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'netinkamas signalizavimo galinis taškas prieigai prie Jitsi',
   'Preflight uitvoeren': 'Vykdyti išankstinį patikrinimą',
   'Controleer': 'Tikrinti',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

@@ -613,6 +613,16 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Uitlijnpunt logo vanaf links (%)':
+      'Point d’alignement du logo depuis la gauche (%)',
+  'Eigen kopletter (OciDeck)': 'Police de titres personnalisée (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Police personnalisée (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Saisissez le nom d’une police installée sur votre appareil.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo uniquement sur la première et la dernière diapositive',
+  'Kader met afgeronde hoek': 'Cadre avec un angle arrondi',
+  'Middenboven': 'En haut au centre',
   'Mijn inzendingen': 'Mes contributions',
   'Je hebt nog geen inzendingen.': 'Tu n’as encore envoyé aucune contribution.',
   'Goedgekeurd': 'Approuvé',
@@ -1261,6 +1271,9 @@ const _dutchSourceAddFr = {
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Collez un lien vers une réunion. OciDeck vérifie d\'abord localement de quel service il s\'agit ; une connexion au serveur n\'est établie que si vous demandez un préflight.',
   'Vergaderlink': 'Lien de réunion',
+  'ongeldige kamer voor Jitsi-toegang': 'salle non valide pour l’accès à Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'point de terminaison de signalisation non valide pour l’accès à Jitsi',
   'Preflight uitvoeren': 'Exécuter le préflight',
   'Controleer': 'Vérifier',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

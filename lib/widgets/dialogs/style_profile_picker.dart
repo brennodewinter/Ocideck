@@ -78,7 +78,10 @@ class StyleProfilePicker extends ConsumerWidget {
                     isExpanded: true,
                     isDense: true,
                     items: [
-                      for (final profile in profiles)
+                      for (final profile in AppLocalizations.sortByDisplayName(
+                        profiles,
+                        (profile) => profile.name,
+                      ))
                         DropdownMenuItem(
                           value: profile.name,
                           child: Row(

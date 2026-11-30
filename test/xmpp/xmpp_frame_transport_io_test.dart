@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/xmpp_settings.dart';
 import 'package:ocideck/xmpp/xmpp_frame_transport.dart';
-import 'package:ocideck/xmpp/xmpp_frame_transport_io.dart';
+import 'package:ocideck_jitsi/xmpp/xmpp_frame_transport_io.dart';
 
 void main() {
   Matcher refusesWith(String message) => throwsA(
@@ -38,6 +38,26 @@ void main() {
       refusesWith('endpoint must be wss://'),
     );
   });
+
+  test(
+    'authenticated upgrades require clean WSS before resolving the host',
+    () async {
+      for (final endpoint in [
+        'ws://127.0.0.1/socket',
+        'wss://127.0.0.1/socket?token=other',
+        'wss://127.0.0.1/socket#other',
+        'wss://user@127.0.0.1/socket',
+      ]) {
+        await expectLater(
+          openXmppFrameTransport(
+            XmppSettings(serverUrl: endpoint, trustedInternal: true),
+            accessToken: 'header.payload.signature',
+          ),
+          refusesWith('invalid authenticated XMPP endpoint'),
+        );
+      }
+    },
+  );
 
   test('refuses an untrusted loopback endpoint', () async {
     await expectLater(

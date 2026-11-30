@@ -210,6 +210,7 @@ import 'shell/openkat_import_action.dart';
 import 'shell/dropped_files.dart';
 import 'shell/presentation_import_action.dart';
 import 'shell/transcribe_file_action.dart';
+import 'shell/zendkat_handoff_action.dart';
 import 'shell/record_microphone_action.dart';
 import 'shell/record_system_action.dart';
 import 'shell/quit_lifecycle.dart';
@@ -719,7 +720,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               importFailureMessage(context.l10n, failure),
             );
           }
-        } else if (await openMediaPathIfMedia(context, path)) {
+        } else if (await openHandoffOrMedia(context, ref, path)) {
           // Audio/video kreeg de transcriptievoorbeschouwing — ook via
           // sleep, Finder-"Open met" en start-argumenten (#2932).
         } else if (droppedImageExtensions.contains(ext)) {

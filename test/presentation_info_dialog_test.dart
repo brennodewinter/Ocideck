@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,10 +8,12 @@ import 'package:ocideck/models/marp_style.dart';
 import 'package:ocideck/models/presentation_timing.dart';
 import 'package:ocideck/models/page_size.dart';
 import 'package:ocideck/models/presentation_cost.dart';
+import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/models/used_tool.dart';
 import 'package:ocideck/state/info_safety_provider.dart';
 import 'package:ocideck/widgets/dialogs/presentation_info_dialog.dart';
+import 'package:ocideck/widgets/dialogs/style_profile_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -453,6 +457,34 @@ void main() {
     );
     final field = tester.widget<TextField>(dateField);
     expect(field.controller!.text, expected);
+  });
+
+  testWidgets('stijlkeuzelijst sorteert op naam ongeacht hoofdletters', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'themeProfiles': jsonEncode([
+        const ThemeProfile(name: 'Zulu').toJson(),
+        const ThemeProfile(name: 'álfa').toJson(),
+        const ThemeProfile(name: 'Bravo').toJson(),
+      ]),
+    });
+    await pumpDialog(tester, reveal: false);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    final dropdown = tester.widget<DropdownButton<String>>(
+      find.descendant(
+        of: find.byType(StyleProfilePicker),
+        matching: find.byType(DropdownButton<String>),
+      ),
+    );
+    expect(dropdown.items!.map((item) => item.value), [
+      'álfa',
+      'Bravo',
+      'Zulu',
+    ]);
+    expect(dropdown.value, 'Zulu');
   });
 
   testWidgets('gekozen stijlprofiel komt in het resultaat', (tester) async {

@@ -1541,6 +1541,15 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Usrichtigspunkt vom Logo vo links (%)',
+  'Eigen kopletter (OciDeck)': 'Eigeti Titelschrift (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Eigeti Schrift (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Gib de Name vo ere Schrift i, wo uf dim Grät installiert isch.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo nume uf de erschte und letschte Folie',
+  'Kader met afgeronde hoek': 'Rahme mit abgrundeter Egge',
+  'Middenboven': 'Obe i de Mitti',
   'Mijn inzendingen': 'Mini Iireichige',
   'Je hebt nog geen inzendingen.': 'Du hesch no kei Iireichige.',
   'Goedgekeurd': 'Genehmigt',
@@ -2181,6 +2190,9 @@ const _dutchSourceAddGsw = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Füeg e Link zu ere Besprächig ii. OciDeck prüeft zerscht lokaal, um welle Dienscht es goot; e Verbindig zum Server wird erst gmacht, wenn Si en Preflight aaforderet.',
   'Vergaderlink': 'Meeting-Link',
+  'ongeldige kamer voor Jitsi-toegang': 'ungültige Ruum für de Jitsi-Zuegang',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'ungültige Signalisierigs-Endpunkt für de Jitsi-Zuegang',
   'Preflight uitvoeren': 'Preflight uusfüere',
   'Controleer': 'Prüefe',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.15+57",
-  "documentNamespace": "https://ocideck.app/spdx/3152163f-fc28-5ad5-8c56-8d17df893251",
+  "documentNamespace": "https://ocideck.app/spdx/ad7daf8e-6a8b-552e-8049-54fda96c60d8",
   "creationInfo": {
-    "created": "2026-11-29T10:04:20.102316Z",
+    "created": "2026-11-29T21:36:40.056115Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -5739,7 +5739,18 @@
       "comment": "Vendored fork in third_party/media_kit_video; the local changes are recorded in third_party/media_kit_video/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
     },
     {
-      "SPDXID": "SPDXRef-266-webview-win-floating",
+      "SPDXID": "SPDXRef-266-ocideck-jitsi",
+      "name": "ocideck_jitsi",
+      "versionInfo": "0.1.0",
+      "supplier": "Organization: pawprint.vigilis.online",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "EUPL-1.2",
+      "licenseDeclared": "EUPL-1.2",
+      "comment": "Vendored fork in third_party/ocideck_jitsi; the local changes are recorded in third_party/ocideck_jitsi/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
+    },
+    {
+      "SPDXID": "SPDXRef-267-webview-win-floating",
       "name": "webview_win_floating",
       "versionInfo": "3.0.3",
       "supplier": "Organization: jakky1",
@@ -5840,7 +5851,12 @@
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-266-webview-win-floating"
+      "relatedSpdxElement": "SPDXRef-266-ocideck-jitsi"
+    },
+    {
+      "spdxElementId": "SPDXRef-0-ocideck",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-267-webview-win-floating"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
@@ -10243,37 +10259,77 @@
       "relatedSpdxElement": "SPDXRef-261-libmpv"
     },
     {
-      "spdxElementId": "SPDXRef-266-webview-win-floating",
+      "spdxElementId": "SPDXRef-266-ocideck-jitsi",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-80-fullscreen-window"
+      "relatedSpdxElement": "SPDXRef-263-flutter-webrtc"
     },
     {
-      "spdxElementId": "SPDXRef-266-webview-win-floating",
+      "spdxElementId": "SPDXRef-266-ocideck-jitsi",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-134-plugin-platform-interface"
+      "relatedSpdxElement": "SPDXRef-112-network-guard"
     },
     {
-      "spdxElementId": "SPDXRef-266-webview-win-floating",
+      "spdxElementId": "SPDXRef-266-ocideck-jitsi",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-208-webview-flutter-platform-interface"
+      "relatedSpdxElement": "SPDXRef-23-crypto"
     },
     {
-      "spdxElementId": "SPDXRef-266-webview-win-floating",
+      "spdxElementId": "SPDXRef-266-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-99-logger"
+    },
+    {
+      "spdxElementId": "SPDXRef-266-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-157-shared-preferences"
+    },
+    {
+      "spdxElementId": "SPDXRef-266-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-203-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-266-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-215-xml"
+    },
+    {
+      "spdxElementId": "SPDXRef-266-ocideck-jitsi",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-56-flutter"
     },
     {
-      "spdxElementId": "SPDXRef-266-webview-win-floating",
+      "spdxElementId": "SPDXRef-267-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-80-fullscreen-window"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-134-plugin-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-208-webview-flutter-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-56-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-webview-win-floating",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-234-Microsoft-Edge-WebView2-loader"
     },
     {
-      "spdxElementId": "SPDXRef-266-webview-win-floating",
+      "spdxElementId": "SPDXRef-267-webview-win-floating",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-239-Windows-Implementation-Library"
     },
     {
-      "spdxElementId": "SPDXRef-266-webview-win-floating",
+      "spdxElementId": "SPDXRef-267-webview-win-floating",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-260-WebKitGTK"
     }

@@ -147,11 +147,17 @@ class _TitlePreview extends StatelessWidget {
   /// the content is too tall.
   Widget _lockup(BuildContext context) {
     final pad = w * 0.08;
-    final bottomPad = slide.showLogo && profile.logoPosition == 'bottom-left'
-        ? math.max(pad, logoSafeReserve(w, profile))
+    final (logoTop, logoBottom) = slide.showLogo
+        ? logoSafeReserveEdges(w, profile)
+        : (0.0, 0.0);
+    final topPad = profile.logoPosition == 'top-center'
+        ? math.max(pad, logoTop)
+        : pad;
+    final bottomPad = profile.logoPosition == 'bottom-left'
+        ? math.max(pad, logoBottom)
         : pad;
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, pad, pad, bottomPad),
+      padding: EdgeInsets.fromLTRB(pad, topPad, pad, bottomPad),
       child: Align(
         alignment: Alignment.bottomLeft,
         child: FittedBox(
@@ -170,6 +176,9 @@ class _TitlePreview extends StatelessWidget {
     final layout = slide.titleColumnLayout;
     final frac = slide.titleColumnWidth.clamp(10, 40) / 100.0;
     final bg = AppTheme.parseHexColor(profile.titleBackgroundColor);
+    final logoTop = slide.showLogo && profile.logoPosition == 'top-center'
+        ? logoSafeReserve(w, profile, slideAspect: SlideAspectScope.of(context))
+        : 0.0;
 
     Widget columnImage(String path, double fx, double fy) {
       if (path.isEmpty) return ColoredBox(color: bg);
@@ -197,13 +206,16 @@ class _TitlePreview extends StatelessWidget {
     }
     children.add(
       Expanded(
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.center,
-            child: SizedBox(
-              width: w * (1 - 2 * frac) - w * 0.04,
-              child: _lockupColumn(context),
+        child: Padding(
+          padding: EdgeInsets.only(top: logoTop),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: w * (1 - 2 * frac) - w * 0.04,
+                child: _lockupColumn(context),
+              ),
             ),
           ),
         ),

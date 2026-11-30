@@ -2,9 +2,9 @@
 
 > **Generated file — do not edit by hand.** Produced by `dart run tool/generate_sbom.dart` (`make sbom`) from pubspec.lock, assets/web_export/MANIFEST.json, sbom/native-release.json, pubspec.yaml and .tool-versions. The machine-readable equivalents are [`ocideck.cdx.json`](ocideck.cdx.json) (CycloneDX 1.6) and [`ocideck.spdx.json`](ocideck.spdx.json) (SPDX 2.3); those carry the SHA-256 hashes and purls. See [`../docs/SBOM.md`](../docs/SBOM.md).
 
-This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 266 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
+This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 267 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
 
-The JSON documents carry **903 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
+The JSON documents carry **912 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
 
 ## Licences
 
@@ -14,7 +14,7 @@ The JSON documents carry **903 dependency relations** between these components: 
 | MIT | 73 |
 | Apache-2.0 | 23 |
 | OFL-1.1 | 8 |
-| EUPL-1.2 | 6 |
+| EUPL-1.2 | 7 |
 | NOASSERTION | 5 |
 | BSD | 3 |
 | MPL-2.0 | 1 |
@@ -257,7 +257,7 @@ The JSON documents carry **903 dependency relations** between these components: 
 | ocideck_form_core _(direct main)_ | 0.0.1 | EUPL-1.2 | Stichting LibreKAT | First-party package in packages/ocideck_form_core, part of this repository and released with it; it has no archive hash of its own. |
 | ociserve_file_contract _(direct main)_ | 1.0.0 | EUPL-1.2 | Stichting LibreKAT | First-party package in packages/ociserve_file_contract, part of this repository and released with it; it has no archive hash of its own. |
 
-### Vendored plugin forks (third_party/) (5)
+### Vendored plugin forks (third_party/) (6)
 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
@@ -265,6 +265,7 @@ The JSON documents carry **903 dependency relations** between these components: 
 | flutter_webrtc _(direct main)_ | 1.6.2+hotfix.4 | MIT AND EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/flutter_webrtc/tree/b82f0db567e10aecd152c4039336d09e48f295a8 |
 | markdown_quill _(direct main)_ | 4.3.0 | MIT | TarekkMA | https://github.com/TarekkMA/markdown_quill/tree/49641654bd584c6f0fc398c2c91383cf13a3424b |
 | media_kit_video _(direct overridden)_ | 2.0.1 | MIT | media-kit | Vendored fork in third_party/media_kit_video; the local changes are recorded in third_party/media_kit_video/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none. |
+| ocideck_jitsi _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | Vendored fork in third_party/ocideck_jitsi; the local changes are recorded in third_party/ocideck_jitsi/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none. |
 | webview_win_floating _(direct main)_ | 3.0.3 | BSD-3-Clause | jakky1 | Vendored fork in third_party/webview_win_floating; the local changes are recorded in third_party/webview_win_floating/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none. |
 
 ### Vendored JavaScript bundles (HTML export) (5)

@@ -1569,6 +1569,16 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Pointe ailínithe an lógó ón taobh clé (%)',
+  'Eigen kopletter (OciDeck)': 'Cló saincheaptha ceannteidil (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Cló saincheaptha (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Cuir isteach ainm cló atá suiteáilte ar do ghléas.',
+  'Logo alleen op eerste en laatste dia':
+      'Lógó ar an gcéad sleamhnán agus ar an sleamhnán deireanach amháin',
+  'Kader met afgeronde hoek': 'Fráma le cúinne cruinn',
+  'Middenboven': 'Barr sa lár',
   'Mijn inzendingen': 'Mo chuid aighneachtaí',
   'Je hebt nog geen inzendingen.': 'Níl aon aighneacht déanta agat fós.',
   'Goedgekeurd': 'Ceadaithe',
@@ -2213,6 +2223,10 @@ const _dutchSourceAddGa = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Greamaigh nasc chuig cruinniú. Seiceálann OciDeck ar dtús go háitiúil cén seirbhís é; ní dhéantar nasc leis an bhfreastalaí ach amháin nuair a iarraidh tú réamhsheiceáil.',
   'Vergaderlink': 'Nasc an chruinnithe',
+  'ongeldige kamer voor Jitsi-toegang':
+      'seomra neamhbhailí le haghaidh rochtain ar Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'críochphointe comharthaíochta neamhbhailí le haghaidh rochtain ar Jitsi',
   'Preflight uitvoeren': 'Rith an réamhsheiceáil',
   'Controleer': 'Seiceáil',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

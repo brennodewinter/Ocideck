@@ -23,6 +23,7 @@ const _gebundeld = <String, ThemeProfile>{
   'LibreKAT': ThemeProfile.libreKat,
   'Security': ThemeProfile.security,
   'Vigilis': ThemeProfile.vigilis,
+  'Rijkshuisstijl': ThemeProfile.middenlogoAfgerondeHoek,
 };
 
 /// Contrastbevindingen die bewust blijven staan, met de reden.

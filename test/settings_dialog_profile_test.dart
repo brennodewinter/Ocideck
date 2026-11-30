@@ -77,23 +77,187 @@ void main() {
   /// De stijlbouwer opent op het algemene vlak — daar staat wat beide vlakken
   /// delen. Wie het documentvlak wil toetsen, moet er dus eerst heen.
   Future<void> openSurface(WidgetTester tester, String surface) async {
-    await tester.tap(find.byKey(Key('style-surface-$surface')));
+    final selector = find.byKey(Key('style-surface-$surface'));
+    await tester.ensureVisible(selector);
+    await tester.tap(selector);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('het profiel-menu toont de beschikbare profielen', (
+  testWidgets(
+    'overzicht en keuzelijst sorteren eigen en ingebouwde profielen samen',
+    (tester) async {
+      const prefix = 'style-profile-';
+      const expected = [
+        'alfa',
+        'Bravo',
+        'LibreKAT',
+        'Rijkshuisstijl',
+        'Security',
+        'Standaard',
+        'Vigilis',
+        'Zulu',
+      ];
+      final container = await openAppearanceTab(
+        tester,
+        prefs: {
+          'themeProfiles': jsonEncode([
+            const ThemeProfile(name: 'Zulu').toJson(),
+            const ThemeProfile(name: 'alfa').toJson(),
+            const ThemeProfile(name: 'Bravo').toJson(),
+          ]),
+        },
+      );
+      addTearDown(container.dispose);
+
+      final cards = tester.widgetList<InkWell>(
+        find.byWidgetPredicate((widget) {
+          final key = widget.key;
+          return widget is InkWell &&
+              key is ValueKey<String> &&
+              key.value.startsWith(prefix);
+        }),
+      );
+      expect(cards.map((card) => card.key), [
+        for (final name in expected) Key('$prefix$name'),
+        const Key('${prefix}create-card'),
+      ]);
+
+      final profileMenu = find.descendant(
+        of: find.byType(PopupMenuButton<String>),
+        matching: find.byIcon(Icons.arrow_drop_down),
+      );
+      await tester.ensureVisible(profileMenu);
+      await tester.tap(profileMenu);
+      await tester.pumpAndSettle();
+
+      final items = tester.widgetList<PopupMenuItem<String>>(
+        find.byType(PopupMenuItem<String>),
+      );
+      expect(items.map((item) => item.value).whereType<String>(), expected);
+    },
+  );
+
+  testWidgets(
+    'bestaande installatie kan het profiel met middenlogo activeren',
+    (tester) async {
+      final container = await openAppearanceTab(
+        tester,
+        prefs: {
+          'themeProfiles': jsonEncode([
+            const ThemeProfile(name: 'Eigen huisstijl').toJson(),
+          ]),
+          'selectedThemeProfileName': 'Eigen huisstijl',
+        },
+      );
+      addTearDown(container.dispose);
+
+      await tester.tap(find.byKey(const Key('style-profile-Rijkshuisstijl')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Opslaan'));
+      await tester.pumpAndSettle();
+
+      final settings = container.read(settingsProvider);
+      expect(settings.themeProfile.name, 'Rijkshuisstijl');
+      expect(settings.themeProfiles.map((profile) => profile.name), [
+        'Eigen huisstijl',
+        'Rijkshuisstijl',
+      ]);
+      expect(settings.themeProfile.logoPosition, 'top-center');
+      expect(settings.themeProfile.documentLogoPosition, 'top-center');
+      expect(settings.themeProfile.slideRoundedPanel, isTrue);
+    },
+  );
+
+  testWidgets('een eigen profiel kan middenlogo en diaomranding instellen', (
     tester,
   ) async {
-    final container = await openAppearanceTab(tester);
+    const custom = ThemeProfile(
+      name: 'Eigen huisstijl',
+      accentColor: '#572576',
+    );
+    final container = await openAppearanceTab(
+      tester,
+      prefs: {
+        'themeProfiles': jsonEncode([custom.toJson()]),
+        'selectedThemeProfileName': custom.name,
+      },
+    );
     addTearDown(container.dispose);
 
-    // Het dropdown-icoon opent het popup-menu met profielnamen.
-    await tester.tap(find.byIcon(Icons.arrow_drop_down).first);
+    Future<void> centerLogo(String key) async {
+      final position = find.byKey(Key(key));
+      await tester.ensureVisible(position);
+      await tester.tap(position);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Middenboven').last);
+      await tester.pumpAndSettle();
+    }
+
+    await openSurface(tester, 'presentation');
+    await centerLogo('style-logo-position');
+    final anchor = find.byKey(const Key('style-logo-anchor-Eigen huisstijl'));
+    await tester.ensureVisible(anchor);
+    await tester.enterText(anchor, '25,636');
+    await tester.pumpAndSettle();
+    for (final key in [
+      'style-logo-cover-closing-only',
+      'style-rounded-slide-panel',
+    ]) {
+      final option = find.byKey(Key(key));
+      await tester.ensureVisible(option);
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+    }
+
+    await openSurface(tester, 'document');
+    await centerLogo('document-logo-position');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Opslaan'));
     await tester.pumpAndSettle();
 
-    // Het standaardprofiel heet "Standaard" en moet in de lijst staan.
-    expect(find.text('Standaard'), findsWidgets);
+    final profile = container.read(settingsProvider).themeProfile;
+    expect(profile.name, custom.name);
+    expect(profile.accentColor, custom.accentColor);
+    expect(profile.logoPosition, 'top-center');
+    expect(profile.slideLogoAnchorX, closeTo(0.25636, 0.000001));
+    expect(profile.documentLogoPosition, 'top-center');
+    expect(profile.slideLogoCoverAndClosingOnly, isTrue);
+    expect(profile.slideRoundedPanel, isTrue);
   });
+
+  for (final position in ['top-center', 'bottom-center']) {
+    testWidgets('beide logokiezers openen met opgeslagen $position', (
+      tester,
+    ) async {
+      final container = await openAppearanceTab(
+        tester,
+        prefs: {
+          'themeProfiles': jsonEncode([
+            {
+              'name': 'Opgeslagen stijl',
+              'logoPosition': position,
+              'documentLogoPosition': position,
+            },
+          ]),
+          'selectedThemeProfileName': 'Opgeslagen stijl',
+        },
+      );
+      addTearDown(container.dispose);
+
+      for (final (surface, key, fallback) in [
+        ('presentation', 'style-logo-position', 'bottom-right'),
+        ('document', 'document-logo-position', 'top-right'),
+      ]) {
+        await openSurface(tester, surface);
+        final field = tester.widget<DropdownButtonFormField<String>>(
+          find.byKey(Key(key)),
+        );
+        expect(
+          field.initialValue,
+          position == 'top-center' ? position : fallback,
+        );
+      }
+    });
+  }
 
   testWidgets('het tekstveld bijt de profielnaam bij', (tester) async {
     final container = await openAppearanceTab(tester);

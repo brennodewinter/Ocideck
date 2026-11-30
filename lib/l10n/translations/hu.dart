@@ -1542,6 +1542,14 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'A logó igazítási pontja balról (%)',
+  'Eigen kopletter (OciDeck)': 'Egyéni címsorbetűtípus (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Egyéni betűtípus (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Adja meg az eszközére telepített betűtípus nevét.',
+  'Logo alleen op eerste en laatste dia': 'Logó csak az első és az utolsó dián',
+  'Kader met afgeronde hoek': 'Keret lekerekített sarokkal',
+  'Middenboven': 'Felül középen',
   'Mijn inzendingen': 'Beküldéseim',
   'Je hebt nog geen inzendingen.': 'Még nincs beküldésed.',
   'Goedgekeurd': 'Jóváhagyva',
@@ -2182,6 +2190,10 @@ const _dutchSourceAddHu = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Illessze be az értekezlet hivatkozását. Az OciDeck először helyben ellenőrzi, melyik szolgáltatásról van szó; a kiszolgálóhoz csak akkor kapcsolódik, ha előzetes ellenőrzést kér.',
   'Vergaderlink': 'Értekezlet-hivatkozás',
+  'ongeldige kamer voor Jitsi-toegang':
+      'érvénytelen szoba a Jitsi-hozzáféréshez',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'érvénytelen jelzési végpont a Jitsi-hozzáféréshez',
   'Preflight uitvoeren': 'Előzetes ellenőrzés futtatása',
   'Controleer': 'Ellenőrzés',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

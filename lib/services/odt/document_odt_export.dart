@@ -272,6 +272,7 @@ String _buildContentXml(
   ThemeProfile theme,
   ({String header, String footer}) chrome,
 ) {
+  final showPageNumbers = theme.documentShowPageNumbers;
   final buf = StringBuffer()
     ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
     ..writeln(
@@ -294,9 +295,9 @@ String _buildContentXml(
     )
     ..writeln('<office:automatic-styles>')
     ..writeln(_odtStyles(theme))
-    ..writeln(_odtPageLayout(chrome))
+    ..writeln(_odtPageLayout(chrome, showPageNumbers: showPageNumbers))
     ..writeln('</office:automatic-styles>')
-    ..writeln(_odtMasterStyles(chrome))
+    ..writeln(_odtMasterStyles(chrome, showPageNumbers: showPageNumbers))
     ..writeln('<office:body>')
     ..writeln('<office:text>')
     ..write(body)
@@ -381,7 +382,10 @@ String _buildManifest(List<_OdtImage> images) {
 /// De pagina-layout met de bandruimte voor kop en voet. Zonder
 /// `style:header-footer-properties` kapt LibreOffice de band af op haar
 /// minimale hoogte; met meerregelige chrome groeit hij mee (#3166).
-String _odtPageLayout(({String header, String footer}) chrome) {
+String _odtPageLayout(
+  ({String header, String footer}) chrome, {
+  required bool showPageNumbers,
+}) {
   final buf = StringBuffer()
     ..writeln('<style:page-layout style:name="OciDeckPageLayout">')
     ..writeln(
@@ -396,7 +400,7 @@ String _odtPageLayout(({String header, String footer}) chrome) {
       'fo:min-height="0.5cm" fo:margin-bottom="0.5cm"/></style:header-style>',
     );
   }
-  if (chrome.footer.isNotEmpty) {
+  if (chrome.footer.isNotEmpty || showPageNumbers) {
     buf.writeln(
       '<style:footer-style><style:header-footer-properties '
       'fo:min-height="0.5cm" fo:margin-top="0.5cm"/></style:footer-style>',
@@ -409,8 +413,12 @@ String _odtPageLayout(({String header, String footer}) chrome) {
 /// De master-page die elke pagina van het document een kop- en/of voetband
 /// geeft. ODF herhaalt `<style:header>`/`<style:footer>` vanzelf op elke
 /// pagina — de inhoud zit eenmaal in het bestand (#3166).
-String _odtMasterStyles(({String header, String footer}) chrome) {
-  if (chrome.header.isEmpty && chrome.footer.isEmpty) {
+String _odtMasterStyles(
+  ({String header, String footer}) chrome, {
+  required bool showPageNumbers,
+}) {
+  final hasFooter = chrome.footer.isNotEmpty || showPageNumbers;
+  if (chrome.header.isEmpty && !hasFooter) {
     return '<office:master-styles>'
         '<style:master-page style:name="Standard" '
         'style:page-layout-name="OciDeckPageLayout"/>'
@@ -422,19 +430,35 @@ String _odtMasterStyles(({String header, String footer}) chrome) {
       '<style:master-page style:name="Standard" '
       'style:page-layout-name="OciDeckPageLayout">',
     );
-  void band(String element, String styleName, String text) {
+  void band(
+    String element,
+    String styleName,
+    String text, {
+    bool pageNumber = false,
+  }) {
     buf.writeln('<style:$element>');
-    for (final line in text.split('\n')) {
+    if (text.isNotEmpty) {
+      for (final line in text.split('\n')) {
+        buf.writeln(
+          '<text:p text:style-name="$styleName">'
+          '${markdownToOdtInline(line)}</text:p>',
+        );
+      }
+    }
+    if (pageNumber) {
       buf.writeln(
-        '<text:p text:style-name="$styleName">'
-        '${markdownToOdtInline(line)}</text:p>',
+        '<text:p text:style-name="FooterPageNumber">'
+        '<text:page-number text:select-page="current">1</text:page-number>'
+        '</text:p>',
       );
     }
     buf.writeln('</style:$element>');
   }
 
   if (chrome.header.isNotEmpty) band('header', 'Header', chrome.header);
-  if (chrome.footer.isNotEmpty) band('footer', 'Footer', chrome.footer);
+  if (hasFooter) {
+    band('footer', 'Footer', chrome.footer, pageNumber: showPageNumbers);
+  }
   buf
     ..writeln('</style:master-page>')
     ..writeln('</office:master-styles>');
@@ -487,6 +511,18 @@ String _odtBandSize(ThemeProfile theme, bool header) {
   return size == null ? '80%' : '${size}pt';
 }
 
+String _odtPageNumberStyle(ThemeProfile theme) {
+  final color = theme.documentBandTextColor;
+  final bandColor = color == null ? '' : ' fo:color="#${hexRgbTriplet(color)}"';
+  final fontFamily = xmlAttr(theme.exportFontFamily);
+  return '''
+<style:style style:name="FooterPageNumber" style:family="paragraph">
+  <style:paragraph-properties fo:margin-bottom="0cm" fo:text-align="right"/>
+  <style:text-properties style:font-name="$fontFamily" fo:font-size="${_odtBandSize(theme, false)}"$bandColor/>
+</style:style>
+''';
+}
+
 String _odtStyles(ThemeProfile t) {
   final bodyFont = 'style:font-name="${xmlAttr(t.exportFontFamily)}"';
   final headingFont =
@@ -498,13 +534,19 @@ String _odtStyles(ThemeProfile t) {
   final tableHeader = '#${hexRgbTriplet(t.tableHeaderBackgroundColor)}';
   final tableHeaderText = '#${hexRgbTriplet(t.tableHeaderTextColor)}';
   final tableText = '#${hexRgbTriplet(t.tableTextColor)}';
+  // LibreOffice past het standaard-lettertype toe via de alineastijl zelf.
+  final bodyTextProperties =
+      '<style:text-properties $bodyFont '
+      'fo:font-size="${_odtBodyPoints(t)}pt" fo:color="$text" '
+      'style:font-name-asian="Noto Sans CJK SC"/>';
   return '''
 <style:default-style style:family="paragraph">
   <style:paragraph-properties fo:margin-bottom="0.3cm" fo:line-height="115%" fo:text-align="start" style:justify-single-word="false"/>
-  <style:text-properties $bodyFont fo:font-size="${_odtBodyPoints(t)}pt" fo:color="$text" style:font-name-asian="Noto Sans CJK SC"/>
+  $bodyTextProperties
 </style:default-style>
 <style:style style:name="Standard" style:family="paragraph" style:class="text">
   <style:paragraph-properties fo:margin-bottom="0.3cm" fo:line-height="115%"/>
+  $bodyTextProperties
 </style:style>
 <style:style style:name="Header" style:family="paragraph">
   <style:paragraph-properties fo:margin-bottom="0cm"/>
@@ -514,7 +556,7 @@ String _odtStyles(ThemeProfile t) {
   <style:paragraph-properties fo:margin-bottom="0cm"/>
   <style:text-properties fo:font-size="${_odtBandSize(t, false)}"/>
 </style:style>
-<style:style style:name="Heading_20_1" style:family="paragraph" style:next-style-name="Standard" style:class="text">
+${t.documentShowPageNumbers ? _odtPageNumberStyle(t) : ''}<style:style style:name="Heading_20_1" style:family="paragraph" style:next-style-name="Standard" style:class="text">
   <style:paragraph-properties fo:margin-top="0.8cm" fo:margin-bottom="0.3cm" fo:keep-with-next="true"/>
   <style:text-properties $headingFont fo:font-size="170%" fo:font-weight="bold" fo:color="$heading" style:font-name-asian="Noto Sans CJK SC" style:font-weight-asian="bold" style:font-weight-complex="bold"/>
 </style:style>

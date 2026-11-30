@@ -103,12 +103,13 @@ Future<Uint8List> buildDocumentExportDocx(
 
   // 5. XML-onderdelen bouwen.
   final chrome = resolveDocumentChrome(bundle.audience.deck);
+  final hasFooter = chrome.footer.isNotEmpty || theme.documentShowPageNumbers;
   final documentXml = _buildDocumentXml(
     prepared.body,
     pageSize,
     pageMargins,
     hasHeader: chrome.header.isNotEmpty,
-    hasFooter: chrome.footer.isNotEmpty,
+    hasFooter: hasFooter,
   );
   final stylesXml = _buildStylesXml(theme);
   final numberingXml = _buildNumberingXml();
@@ -128,7 +129,7 @@ Future<Uint8List> buildDocumentExportDocx(
         footnotePlacement == FootnotePlacement.document &&
         conversion.footnotes.isNotEmpty,
     hasHeader: chrome.header.isNotEmpty,
-    hasFooter: chrome.footer.isNotEmpty,
+    hasFooter: hasFooter,
   );
   final relsXml = _buildRelsXml();
   final docRelsXml = _buildDocumentRelsXml(
@@ -140,7 +141,7 @@ Future<Uint8List> buildDocumentExportDocx(
         conversion.footnotes.isNotEmpty &&
         footnotePlacement == FootnotePlacement.document,
     hasHeader: chrome.header.isNotEmpty,
-    hasFooter: chrome.footer.isNotEmpty,
+    hasFooter: hasFooter,
   );
 
   // 6. ZIP samenstellen.
@@ -163,8 +164,16 @@ Future<Uint8List> buildDocumentExportDocx(
   if (chrome.header.isNotEmpty) {
     addText('word/header1.xml', buildDocxBandXml('hdr', chrome.header));
   }
-  if (chrome.footer.isNotEmpty) {
-    addText('word/footer1.xml', buildDocxBandXml('ftr', chrome.footer));
+  if (hasFooter) {
+    addText(
+      'word/footer1.xml',
+      buildDocxBandXml(
+        'ftr',
+        chrome.footer,
+        showPageNumber: theme.documentShowPageNumbers,
+        pageNumberColor: theme.documentBandTextColor,
+      ),
+    );
   }
   addText('word/_rels/document.xml.rels', docRelsXml);
   addText('docProps/core.xml', coreXml);

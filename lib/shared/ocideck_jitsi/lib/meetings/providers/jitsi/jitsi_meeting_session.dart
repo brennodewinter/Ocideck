@@ -26,7 +26,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:xml/xml.dart';
 
-import '../../../l10n/app_localizations.dart';
+import '../../../jitsi_localization.dart';
 import '../../../xmpp/xmpp_muc.dart';
 import '../../../xmpp/xmpp_session.dart' show XmppStanzaChannel;
 import '../../../xmpp/xmpp_stanza.dart';
@@ -48,7 +48,13 @@ part 'jitsi_local_media.dart';
 /// Één actieve Jitsi-vergadering. Gemaakt via [JitsiMeetingSession.start];
 /// die werpt [MeetingJoinException] bij elke mislukte stap vóór `connected` —
 /// een geretourneerde sessie heeft dus altijd een mediapad.
-class JitsiMeetingSession implements MeetingSession {
+abstract interface class JitsiRemoteAudioSelection {
+  /// Null closes playback. The selected endpoint must be the only source
+  /// confirmed by the current bridge signalling before playback is opened.
+  void selectRemoteAudioEndpoint(String? endpoint);
+}
+
+class JitsiMeetingSession implements MeetingSession, JitsiRemoteAudioSelection {
   JitsiMeetingSession._(
     this._channel,
     this._mediaCore,
@@ -58,6 +64,8 @@ class JitsiMeetingSession implements MeetingSession {
     required this.focusJid,
     required this.displayName,
     required this.startMuted,
+    required this.deferMicrophone,
+    required this.restrictRemoteAudio,
     required this.startCameraOff,
     String Function()? nickFactory,
     this.conferenceTimeout = const Duration(seconds: 15),
@@ -75,6 +83,8 @@ class JitsiMeetingSession implements MeetingSession {
     required String focusJid,
     required String displayName,
     required bool startMuted,
+    bool deferMicrophone = false,
+    bool restrictRemoteAudio = false,
     required bool startCameraOff,
     required Future<void> Function() closeSession,
     String Function()? nickFactory,
@@ -92,6 +102,8 @@ class JitsiMeetingSession implements MeetingSession {
       focusJid: focusJid,
       displayName: displayName,
       startMuted: startMuted,
+      deferMicrophone: deferMicrophone,
+      restrictRemoteAudio: restrictRemoteAudio,
       startCameraOff: startCameraOff,
       nickFactory: nickFactory,
       conferenceTimeout: conferenceTimeout,
@@ -122,6 +134,9 @@ class JitsiMeetingSession implements MeetingSession {
   String _nick;
   final String displayName;
   final bool startMuted;
+  final bool deferMicrophone;
+  final bool restrictRemoteAudio;
+  String? _remoteAudioEndpoint;
   final bool startCameraOff;
   final String Function() _nickFactory;
   final Future<void> Function() _closeSession;
@@ -223,7 +238,7 @@ class JitsiMeetingSession implements MeetingSession {
     roster: true,
     // flutter_webrtc levert geen samples per deelnemer. De capability zegt
     // dat, zodat een latere opnameknop de call niet als opgenomen bestempelt.
-    callAudio: callAudioCaptureOfCurrentBinding(),
+    callAudio: _media?.callAudioCapture ?? unavailableCallAudio,
   );
 
   @override
@@ -471,7 +486,13 @@ class JitsiMeetingSession implements MeetingSession {
 
   Future<void> _negotiateMedia(JingleSessionInitiate initiate) async {
     try {
-      _media = await _mediaCore.openConnection();
+      final connection = _media = await _mediaCore.openConnection();
+      if (restrictRemoteAudio) {
+        if (connection is! MeetingRemoteAudioGate) {
+          throw StateError('The media binding cannot restrict remote audio');
+        }
+        (connection as MeetingRemoteAudioGate).setRemoteAudioEnabled(false);
+      }
     } catch (e) {
       throw MeetingJoinException(
         MeetingFailureReason.providerUnavailable,
@@ -495,6 +516,9 @@ class JitsiMeetingSession implements MeetingSession {
     // Ook onze eigen track-ids zijn van de oude connectie — een share op de
     // oude sender leeft niet verder; attachInitial zet camera/mic opnieuw.
     _localMedia.resetForConnection();
+    if (deferMicrophone) {
+      _refreshLocal((local) => local.copyWith(micMuted: true));
+    }
     _mediaEgress = {
       for (final content in initiate.contents)
         if (content.transport != null)
@@ -507,7 +531,7 @@ class JitsiMeetingSession implements MeetingSession {
       // receive-only, en SourceInfo meldt dan eerlijk géén bron. Pas ná
       // de offer: de track moet op de transceiver van zijn m-line, niet
       // op een wees die nooit de wire haalt (#2541).
-      await _localMedia.attachInitial('audio');
+      if (!deferMicrophone) await _localMedia.attachInitial('audio');
       if (!startCameraOff) await _localMedia.attachInitial('video');
       final answerSdp = await _media!.completeAnswer();
       final answer = parseSdpAnswer(answerSdp);
@@ -755,7 +779,28 @@ class JitsiMeetingSession implements MeetingSession {
   /// als eigenaar aanwijst — welke track bij wie hoort beheert
   /// [JitsiRemoteMedia]; hier zetten we dat om in participant-updates.
   /// Nooit een tegel verzinnen — zonder feit geen track.
+  @override
+  void selectRemoteAudioEndpoint(String? endpoint) {
+    _remoteAudioEndpoint = endpoint;
+    _updateRemoteAudio();
+  }
+
+  void _updateRemoteAudio() {
+    final connection = _media;
+    if (!restrictRemoteAudio || connection is! MeetingRemoteAudioGate) return;
+    final endpoint = _remoteAudioEndpoint;
+    (connection as MeetingRemoteAudioGate).setRemoteAudioEnabled(
+      !_left &&
+          _state == MeetingConnectionState.connected &&
+          endpoint != null &&
+          endpoint != _nick &&
+          _participants.containsKey(endpoint) &&
+          _remoteMedia.onlyAudioFrom(endpoint),
+    );
+  }
+
   void _remapRemoteTiles() {
+    _updateRemoteAudio();
     for (final entry in _participants.entries.toList()) {
       final p = entry.value;
       if (p.isLocal) continue;
@@ -781,7 +826,7 @@ class JitsiMeetingSession implements MeetingSession {
       _setConnection(MeetingConnectionState.connected);
     } on MeetingJoinException {
       await _terminalError(
-        AppLocalizations.active.d('De mediaverbinding is weggevallen.'),
+        JitsiLocalization.d('De mediaverbinding is weggevallen.'),
       );
     }
   }
@@ -800,7 +845,7 @@ class JitsiMeetingSession implements MeetingSession {
       case MeetingMediaLiveness.dead:
         unawaited(
           _terminalError(
-            AppLocalizations.active.d('De mediaverbinding is weggevallen.'),
+            JitsiLocalization.d('De mediaverbinding is weggevallen.'),
           ),
         );
       case MeetingMediaLiveness.connecting || MeetingMediaLiveness.closed:
@@ -819,7 +864,7 @@ class JitsiMeetingSession implements MeetingSession {
     _setConnection(MeetingConnectionState.failed);
     _emit(
       MeetingErrorEvent(
-        message: AppLocalizations.active.d('De verbinding is verbroken.'),
+        message: JitsiLocalization.d('De verbinding is verbroken.'),
         terminal: true,
       ),
     );
@@ -838,6 +883,7 @@ class JitsiMeetingSession implements MeetingSession {
   Future<void> _teardown({bool silent = false}) async {
     if (_left) return;
     _left = true;
+    _updateRemoteAudio();
     _initiateTimer?.cancel();
     _initiateCompleter = null;
     if (!silent && _initiate != null) {
@@ -900,6 +946,7 @@ class JitsiMeetingSession implements MeetingSession {
   void _setConnection(MeetingConnectionState next) {
     if (_state == next || _events.isClosed) return;
     _state = next;
+    _updateRemoteAudio();
     _emit(ConnectionStateChanged(next));
   }
 

@@ -385,10 +385,18 @@ $titleSubtitle''';
 
 /// Een letterfamilienaam in een stylesheet. Alleen het tekenarsenaal dat de
 /// profielkiezer ook toelaat, zodat een naam de CSS niet kan sluiten.
-String _cssFontFamily(String family) {
-  final cleaned = family.replaceAll(RegExp(r'[^A-Za-z0-9 .,_-]'), '').trim();
-  final name = cleaned.isEmpty ? 'Arial' : cleaned;
-  return '"$name", sans-serif';
+String _cssFontFamily(String family, {String? preferred}) {
+  final trimmed = family.trim();
+  final name = kPreferredFontFamilyPattern.hasMatch(trimmed)
+      ? trimmed
+      : 'Arial';
+  final prefix =
+      preferred != null &&
+          preferred != name &&
+          kPreferredFontFamilyPattern.hasMatch(preferred)
+      ? '"$preferred", '
+      : '';
+  return '$prefix"$name", sans-serif';
 }
 
 /// Tabelstijl van het profiel in de Marp-CSS. De standaard (omrand, geen
@@ -678,12 +686,13 @@ section::before {
   background-repeat: no-repeat;
   background-position: center;
   opacity: 0.9;
-  ${_logoPositionCss(profile.logoPosition)}
+  ${_logoPositionCss(profile)}
 }
 
 section.no-logo::before {
   display: none;
 }
+${profile.slideLogoCoverAndClosingOnly ? 'section:not(.logo-safe)::before{display:none}' : ''}
 ''';
 
     String backgroundCss({required bool title}) {
@@ -700,7 +709,7 @@ section {
   background: ${profile.slideBackgroundColor};
   ${backgroundCss(title: false)}
   color: ${profile.textColor};
-  font-family: ${_cssFontFamily(profile.fontFamily)};
+  font-family: ${_cssFontFamily(profile.fontFamily, preferred: profile.preferredFontFamily)};
   position: relative;
 }
 
@@ -737,12 +746,19 @@ section.section h1 {
 }
 
 ${_marpTableCss(profile)}
+${profile.slideRoundedPanel ? roundedSlidePanelCss('section.ocideck-rounded-panel', profile, slideAspect: slideAspectRatio(slideSize), keepMarpPagination: true) : ''}
 $logoCss
 ''';
   }
 
-  String _logoPositionCss(String position) {
-    switch (position) {
+  String _logoPositionCss(ThemeProfile profile) {
+    switch (profile.logoPosition) {
+      case 'top-center':
+        final anchor = slideLogoAnchorCss(profile.slideLogoAnchorX);
+        return 'top: 0;\n  left: 50%;\n'
+            '  transform: translateX(${anchor.translateX});\n'
+            '  background-position: ${anchor.backgroundPosition};\n'
+            '  opacity: 1;';
       case 'top-left':
         return 'top: 40px;\n  left: 28px;';
       case 'top-right':
@@ -757,6 +773,8 @@ $logoCss
 
   String _logoSafePaddingCss(ThemeProfile profile) {
     switch (profile.logoPosition) {
+      case 'top-center':
+        return 'padding-top: ${profile.logoSize + 24}px;';
       case 'top-left':
       case 'top-right':
         final reserved = profile.logoSize + 52;

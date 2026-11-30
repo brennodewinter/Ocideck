@@ -71,6 +71,20 @@ class AppLocalizations {
   /// expects them instead of after all plain-Latin names.
   static String sortKey(String s) => foundation.AppLanguages.sortKey(s);
 
+  /// Returns a copy sorted by display name, preserving the order of equal keys.
+  static List<T> sortByDisplayName<T>(
+    Iterable<T> items,
+    String Function(T) displayName,
+  ) {
+    final sorted = items.toList();
+    mergeSort(
+      sorted,
+      compare: (a, b) =>
+          sortKey(displayName(a)).compareTo(sortKey(displayName(b))),
+    );
+    return sorted;
+  }
+
   /// Language options sorted by a Latin-folded key of the display name, for
   /// pickers (the map itself keeps its own order for lookups).
   static List<MapEntry<String, String>> get languageOptions =>

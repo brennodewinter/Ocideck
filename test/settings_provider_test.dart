@@ -40,6 +40,7 @@ void main() {
     () {
       const profile = ThemeProfile(
         logoPath: 'asset:assets/images/vigilis-logo.png',
+        slideLogoAnchorX: 0.25,
         documentLogoPosition: 'top-left',
         documentLogoSize: 224,
         documentHeaderText: 'Bestuurlijk rapport',
@@ -53,6 +54,7 @@ void main() {
       expect(profile.effectiveDocumentLogoPath, profile.logoPath);
       final back = ThemeProfile.fromJson(profile.toJson());
       expect(back.effectiveDocumentLogoPath, profile.logoPath);
+      expect(back.effectiveDocumentLogoAnchorX, 0.25);
       expect(back.documentLogoPosition, 'top-left');
       expect(back.documentLogoSize, 224);
       expect(back.effectiveDocumentLogoSize, 224);
@@ -65,12 +67,10 @@ void main() {
 
       final overridden = back.copyWith(documentLogoPath: 'ander-logo.png');
       expect(overridden.effectiveDocumentLogoPath, 'ander-logo.png');
-      expect(
-        overridden
-            .copyWith(clearDocumentLogoOverride: true)
-            .effectiveDocumentLogoPath,
-        profile.logoPath,
-      );
+      expect(overridden.effectiveDocumentLogoAnchorX, 0.5);
+      final shared = overridden.copyWith(clearDocumentLogoOverride: true);
+      expect(shared.effectiveDocumentLogoPath, profile.logoPath);
+      expect(shared.effectiveDocumentLogoAnchorX, 0.25);
     },
   );
 
@@ -169,7 +169,7 @@ void main() {
     expect(back.tableHeaderBackgroundColor, '#2E7D64');
   });
 
-  test('ThemeProfile.fromJson whitelists font families', () {
+  test('ThemeProfile.fromJson rejects unsafe font family names', () {
     final back = ThemeProfile.fromJson(const {
       'fontFamily': "Arial'}</style><style>",
       'codeFontFamily': "monospace'},body{display:none",
@@ -195,11 +195,27 @@ void main() {
     expect(back.titleTextColor, '#FFFFFF');
   });
 
+  test('ThemeProfile bounds the restored horizontal slide logo anchor', () {
+    expect(const ThemeProfile().toJson(), isNot(contains('slideLogoAnchorX')));
+    for (final (stored, expected) in [
+      (null, 0.5),
+      ('0.25', 0.5),
+      (double.nan, 0.5),
+      (double.infinity, 0.5),
+      (-2, 0.0),
+      (2, 1.0),
+      (0.25, 0.25),
+    ]) {
+      final theme = ThemeProfile.fromJson({'slideLogoAnchorX': stored});
+      expect(theme.slideLogoAnchorX, expected, reason: 'stored: $stored');
+    }
+  });
+
   test('ThemeProfile.fromJson sanitises EVERY style field (fuzz)', () {
     // Guards the *class* of bug behind S2: a theme colour/font interpolated
     // raw into the export <style> block (and audience-window inline styles)
     // without validation. Every style field is read back via toJson() and must
-    // be a strict #RRGGBB literal or a whitelisted font — never the payload.
+    // be a strict #RRGGBB literal or a safe family name — never the payload.
     // When a new style field is added, extend the relevant list here (this is
     // the single checklist of CSS-interpolated fields).
     const colorKeys = <String>[
@@ -249,7 +265,7 @@ void main() {
       expect(
         AppSettings.availableFonts.contains(font),
         isTrue,
-        reason: 'fontFamily not whitelisted for "$payload" → "$font"',
+        reason: 'fontFamily not sanitised for "$payload" → "$font"',
       );
       final codeFont = ThemeProfile.fromJson({
         'codeFontFamily': payload,
@@ -264,11 +280,13 @@ void main() {
 
   test('starts with the built-in profiles, LibreKAT selected', () async {
     final notifier = await _loadedNotifier();
-    expect(notifier.state.themeProfiles, hasLength(4));
-    expect(
-      notifier.state.themeProfiles.map((p) => p.name),
-      containsAll(['LibreKAT', 'Standaard', 'Security', 'Vigilis']),
-    );
+    expect(notifier.state.themeProfiles.map((p) => p.name), [
+      'LibreKAT',
+      'Standaard',
+      'Security',
+      'Vigilis',
+      'Rijkshuisstijl',
+    ]);
     expect(notifier.state.selectedThemeProfileName, 'LibreKAT');
     // Het LibreKAT-logo is een gebundelde asset zodat het overal (ook web)
     // rendert en mee kan in pakket-exports.
@@ -280,13 +298,15 @@ void main() {
 
   test('createThemeProfile adds and selects a new profile', () async {
     final notifier = await _loadedNotifier();
+    final initialCount = notifier.state.themeProfiles.length;
     final created = await notifier.createThemeProfile();
-    expect(notifier.state.themeProfiles, hasLength(5));
+    expect(notifier.state.themeProfiles, hasLength(initialCount + 1));
     expect(notifier.state.selectedThemeProfileName, created.name);
   });
 
   test('renaming a profile updates it in place (no duplicate)', () async {
     final notifier = await _loadedNotifier();
+    final initialCount = notifier.state.themeProfiles.length;
     final created = await notifier.createThemeProfile();
 
     await notifier.saveThemeProfile(
@@ -301,7 +321,7 @@ void main() {
       isNot(contains(created.name)),
       reason: 'The old name should be replaced, not duplicated',
     );
-    expect(notifier.state.themeProfiles, hasLength(5));
+    expect(notifier.state.themeProfiles, hasLength(initialCount + 1));
     expect(notifier.state.selectedThemeProfileName, 'Mijn stijl');
   });
 
@@ -339,14 +359,15 @@ void main() {
 
   test('deleteThemeProfile removes it and selects another', () async {
     final notifier = await _loadedNotifier();
+    final initialCount = notifier.state.themeProfiles.length;
     final created = await notifier.createThemeProfile();
-    expect(notifier.state.themeProfiles, hasLength(5));
+    expect(notifier.state.themeProfiles, hasLength(initialCount + 1));
 
     await notifier.deleteThemeProfile(created.name);
 
     final names = notifier.state.themeProfiles.map((p) => p.name).toList();
     expect(names, isNot(contains(created.name)));
-    expect(notifier.state.themeProfiles, hasLength(4));
+    expect(notifier.state.themeProfiles, hasLength(initialCount));
     expect(notifier.state.selectedThemeProfileName, names.first);
   });
 

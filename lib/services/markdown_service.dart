@@ -146,6 +146,7 @@ class MarkdownService {
           // volgen de wissel mee. `indexOf` omdat de gefilterde lijst op zijn
           // eigen index niet met `deck.slides` correspondeert.
           themeProfile: profile,
+          allowSlideLogo: profile.allowsSlideLogo(i + 1, slides.length),
           inlineChartData: inlineChartData,
           forExport: forExport,
         ),
@@ -255,6 +256,7 @@ class MarkdownService {
   String generateSlide(
     Slide slide, {
     ThemeProfile? themeProfile,
+    bool allowSlideLogo = true,
     bool inlineChartData = false,
     bool forExport = false,
   }) {
@@ -269,6 +271,7 @@ class MarkdownService {
     return _generateSlideImpl(
       activeSlide,
       themeProfile: themeProfile,
+      allowSlideLogo: allowSlideLogo,
       inlineChartData: inlineChartData,
       forExport: forExport,
     );
@@ -277,11 +280,16 @@ class MarkdownService {
   String _generateSlideImpl(
     Slide slide, {
     ThemeProfile? themeProfile,
+    bool allowSlideLogo = true,
     bool inlineChartData = false,
     bool forExport = false,
   }) {
     final buf = StringBuffer();
-    final classes = slideClassTokens(slide, themeProfile);
+    final classes = slideClassTokens(
+      slide,
+      themeProfile,
+      allowSlideLogo: allowSlideLogo,
+    );
 
     _writeSlideDirectives(buf, slide, classes, forExport);
 

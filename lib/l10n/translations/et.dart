@@ -1533,6 +1533,15 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Logo joonduspunkt vasakult (%)',
+  'Eigen kopletter (OciDeck)': 'Kohandatud pealkirjafont (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Kohandatud font (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Sisestage seadmesse paigaldatud fondi nimi.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo ainult esimesel ja viimasel slaidil',
+  'Kader met afgeronde hoek': 'Ümardatud nurgaga raam',
+  'Middenboven': 'Ülal keskel',
   'Mijn inzendingen': 'Minu kaastööd',
   'Je hebt nog geen inzendingen.': 'Sa pole veel ühtegi kaastööd esitanud.',
   'Goedgekeurd': 'Heaks kiidetud',
@@ -2168,6 +2177,9 @@ const _dutchSourceAddEt = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Kleebi link koosolekule. OciDeck kontrollib esmalt kohalikult, millise teenusega on tegu; serveriga luuakse ühendus alles siis, kui küsite eelkontrolli.',
   'Vergaderlink': 'Koosoleku link',
+  'ongeldige kamer voor Jitsi-toegang': 'kehtetu ruum Jitsile juurdepääsuks',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'kehtetu signaliseerimise otspunkt Jitsile juurdepääsuks',
   'Preflight uitvoeren': 'Käivita eelkontroll',
   'Controleer': 'Kontrolli',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

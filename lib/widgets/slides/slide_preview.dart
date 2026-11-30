@@ -69,6 +69,7 @@ import '../../models/discoveries_spec.dart';
 import '../../models/scorecard_spec.dart';
 import '../../models/settings.dart';
 import '../../models/slide.dart';
+import '../../models/slide_style.dart';
 import '../../models/slide_format.dart';
 import 'slide_aspect_scope.dart';
 import '../../services/menu_blocks.dart';
@@ -573,9 +574,15 @@ class SlidePreviewWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final markingTlp = effectiveTlp(deckTlp: tlp, slideTlp: slide.tlp);
+    final hideLogo =
+        slide.showLogo &&
+        themeProfile.logoPath?.isNotEmpty == true &&
+        !themeProfile.allowsSlideLogo(slideNumber, slideCount);
+    final visibleSlide = hideLogo ? slide.copyWith(showLogo: false) : slide;
     final hasBottomRightTlp =
         markingTlp != TlpLevel.none &&
-        !((themeProfile.logoPath?.isNotEmpty == true && slide.showLogo) &&
+        !((themeProfile.logoPath?.isNotEmpty == true &&
+                visibleSlide.showLogo) &&
             themeProfile.logoPosition == 'bottom-right');
     // Make the widget self-sufficient for text rendering. On screen it sits
     // inside a Material (which supplies a clean DefaultTextStyle), but the
@@ -631,7 +638,9 @@ class SlidePreviewWidget extends StatelessWidget {
                         themeProfile.slideBackgroundColor,
                       ),
                       onEnableOnlineMedia: onEnableOnlineMedia,
-                      child: _buildSlide(slide.projectionWithViewLimit()),
+                      child: _buildSlide(
+                        visibleSlide.projectionWithViewLimit(),
+                      ),
                     ),
                   ),
                 ),
@@ -702,6 +711,12 @@ class SlidePreviewWidget extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
+                      if (themeProfile.slideRoundedPanel)
+                        _RoundedSlidePanel(
+                          w: w,
+                          profile: themeProfile,
+                          hasLogo: slide.showLogo,
+                        ),
                       if (showClassificationWatermark &&
                           markingTlp != TlpLevel.none)
                         _ClassificationWatermark(
@@ -748,22 +763,7 @@ class SlidePreviewWidget extends StatelessWidget {
                         ),
                       if (themeProfile.logoPath?.isNotEmpty == true &&
                           slide.showLogo)
-                        _LogoOverlay(
-                          logoPath: effectiveSlideLogoPath(themeProfile)!,
-                          projectPath: projectPath,
-                          position: themeProfile.logoPosition,
-                          size: w * (themeProfile.logoSize / 1280),
-                          slideWidth: w,
-                          brandStripPath: themeProfile.brandStripPath,
-                          brandStripHeight: themeProfile.brandStripHeight,
-                          titleSubtitle:
-                              slide.type == SlideType.title &&
-                                  themeProfile.titleSubtitleInBrandStrip
-                              ? slide.subtitle
-                              : '',
-                          font: fontFamily,
-                          accentColor: themeProfile.accentColor,
-                        ),
+                        _buildLogoOverlay(slide, w),
                     ],
                   ),
                 ),
@@ -798,6 +798,23 @@ class SlidePreviewWidget extends StatelessWidget {
       },
     );
   }
+
+  Widget _buildLogoOverlay(Slide slide, double w) => _LogoOverlay(
+    logoPath: effectiveSlideLogoPath(themeProfile)!,
+    projectPath: projectPath,
+    position: themeProfile.logoPosition,
+    size: w * (themeProfile.logoSize / 1280),
+    slideWidth: w,
+    anchorX: themeProfile.slideLogoAnchorX,
+    brandStripPath: themeProfile.brandStripPath,
+    brandStripHeight: themeProfile.brandStripHeight,
+    titleSubtitle:
+        slide.type == SlideType.title && themeProfile.titleSubtitleInBrandStrip
+        ? slide.subtitle
+        : '',
+    font: fontFamily,
+    accentColor: themeProfile.accentColor,
+  );
 
   Widget _buildContent(Slide slide, double w) {
     switch (slide.type) {

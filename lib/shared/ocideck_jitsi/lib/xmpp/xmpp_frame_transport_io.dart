@@ -16,12 +16,25 @@ import '../utils/log.dart';
 import '../utils/net_guard.dart';
 import 'xmpp_frame_transport.dart';
 
-Future<XmppFrameTransport> openXmppFrameTransport(XmppSettings settings) async {
+Future<XmppFrameTransport> openXmppFrameTransport(
+  XmppSettings settings, {
+  String? accessToken,
+}) async {
   final endpoint = settings.endpoint;
   if (endpoint == null) {
     throw const XmppConnectException('unparseable XMPP server URL');
   }
   final scheme = endpoint.scheme.toLowerCase();
+  if (accessToken != null &&
+      (scheme != 'wss' ||
+          endpoint.hasQuery ||
+          endpoint.hasFragment ||
+          endpoint.userInfo.isNotEmpty)) {
+    throw const XmppConnectException('invalid authenticated XMPP endpoint');
+  }
+  final upgrade = accessToken == null
+      ? endpoint
+      : endpoint.replace(queryParameters: {'token': accessToken});
   if (scheme == 'ws') {
     // Plain ws only to a literal loopback address (the local testbed); never to a
     // named host — the whole stream, password included, would cross in the clear.
@@ -79,6 +92,15 @@ Future<XmppFrameTransport> openXmppFrameTransport(XmppSettings settings) async {
           'refusing an unpinned XMPP socket (factory saw $uriScheme)',
         );
       }
+      if (accessToken != null &&
+          (uri.host != endpoint.host ||
+              uri.port != (endpoint.hasPort ? endpoint.port : 443) ||
+              uri.path != endpoint.path ||
+              uri.query != upgrade.query)) {
+        throw const XmppConnectException(
+          'unexpected authenticated XMPP upgrade',
+        );
+      }
       return NetGuard.connectPinned(
         pinned,
         uri,
@@ -89,12 +111,17 @@ Future<XmppFrameTransport> openXmppFrameTransport(XmppSettings settings) async {
   final WebSocket socket;
   try {
     socket = await WebSocket.connect(
-      settings.serverUrl,
+      upgrade.toString(),
       protocols: const ['xmpp'],
       customClient: client,
     ).timeout(const Duration(seconds: 20));
   } catch (e) {
     client.close(force: true);
+    if (accessToken != null) {
+      throw const XmppConnectException(
+        'could not open the authenticated XMPP WebSocket',
+      );
+    }
     if (e is XmppConnectException) rethrow;
     throw XmppConnectException('could not open the XMPP WebSocket: $e');
   }
