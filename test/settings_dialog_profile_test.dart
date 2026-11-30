@@ -111,18 +111,16 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await tester.tap(
-        find.byKey(const Key('style-profile-Middenlogo en één afgeronde hoek')),
-      );
+      await tester.tap(find.byKey(const Key('style-profile-Rijkshuisstijl')));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ElevatedButton, 'Opslaan'));
       await tester.pumpAndSettle();
 
       final settings = container.read(settingsProvider);
-      expect(settings.themeProfile.name, 'Middenlogo en één afgeronde hoek');
+      expect(settings.themeProfile.name, 'Rijkshuisstijl');
       expect(settings.themeProfiles.map((profile) => profile.name), [
         'Eigen huisstijl',
-        'Middenlogo en één afgeronde hoek',
+        'Rijkshuisstijl',
       ]);
       expect(settings.themeProfile.logoPosition, 'top-center');
       expect(settings.themeProfile.documentLogoPosition, 'top-center');

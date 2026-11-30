@@ -40,7 +40,7 @@
 - [Video meetings (Jitsi)](#video-meetings-jitsi)
 - [What the browser version cannot do](#what-the-browser-version-cannot-do)
 - [Theming and language](#theming-and-language)
-  - [Middenlogo en één afgeronde hoek](#middenlogo-en-één-afgeronde-hoek)
+  - [Rijkshuisstijl](#rijkshuisstijl)
 
 *(Added 2026-07-22: this document is around 6,000 lines and had no way in other than scrolling. In the app the documentation reader has full search; on the repository page it did not. Figure corrected 2026-07-24, 2026-07-30, 2026-08-30, 2026-09-06 and 2026-09-21; it said 2,992, then 3,350, then 3,800, then 5,300, then 5,500, each true when written.)*
 
@@ -6511,13 +6511,13 @@ find it.
   Greek, the Nordic and Baltic languages, Frisian and Papiamento. *Settings →
   General → Language* has the full list.
 
-### Middenlogo en één afgeronde hoek
+### Rijkshuisstijl
 
-Choose **Middenlogo en één afgeronde hoek** in the presentation or document
-style picker. If it is missing, open **Settings → Styles**, select the
-**Middenlogo en één afgeronde hoek** card and save. Slides have a frame with one
-rounded corner. The profile starts with ribbon blue (`#154273`) as its accent
-and white as its background. You can choose other colours in the profile.
+Choose **Rijkshuisstijl** in the presentation or document style picker. If it
+is missing, open **Settings → Styles**, select the **Rijkshuisstijl** card and
+save. Slides have a frame with one rounded corner. The profile starts with
+ribbon blue (`#154273`) as its accent and white as its background. You can
+choose other colours in the profile.
 Add your authorised organisation logo to place it at the top centre of the
 first and last slides and in the document header in the reader, HTML and PDF.
 For a logo with a wordmark, use a transparent canvas with the ribbon at

@@ -100,7 +100,7 @@ const _lintblauw = '#154273';
 /// Middenlogo en diaomranding met een afgeronde hoek.
 /// Het profiel heeft een instelbare logoplaatsing en kleurenpalet.
 const _middenlogoAfgerondeHoekProfile = ThemeProfile(
-  name: 'Middenlogo en één afgeronde hoek',
+  name: 'Rijkshuisstijl',
   textColor: '#000000',
   accentColor: _lintblauw,
   checklistCheckedColor: _lintblauw,
