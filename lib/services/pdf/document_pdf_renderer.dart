@@ -46,6 +46,7 @@ class DocumentPdfChrome {
     this.logoAtTop = false,
     this.logoAtRight = true,
     this.logoAtCenter = false,
+    this.logoAnchorX = 0.5,
     this.logoWidth = 24,
   });
 
@@ -62,6 +63,7 @@ class DocumentPdfChrome {
   final bool logoAtTop;
   final bool logoAtRight;
   final bool logoAtCenter;
+  final double logoAnchorX;
 
   /// Hoe breed het logo op het blad staat, in punten. De hoogte volgt uit de
   /// beeldverhouding (zie [_logo]); een breed logo wordt dus niet op zijn
@@ -384,10 +386,11 @@ pw.Widget _band(
   // ruimte houden (aandeel van de tekstspiegel) en de band mag de marge niet
   // overstijgen (hoogtebudget). `package:pdf` zou een breder beeld gewoon
   // tekenen — tot over de tekst heen.
-  final logoWidth = math.min(
-    chrome.logoWidth,
-    context.page.pageFormat.availableWidth * kDocumentBandLogoWidthShare,
-  );
+  final bandWidth = context.page.pageFormat.availableWidth;
+  final logoWidthShare = chrome.logoAtCenter
+      ? documentLogoWidthShare(chrome.logoAnchorX)
+      : kDocumentBandLogoWidthShare;
+  final logoWidth = math.min(chrome.logoWidth, bandWidth * logoWidthShare);
   final logoHeight = math.min(
     logoWidth,
     documentBandLogoHeightBudgetPt(
@@ -460,7 +463,13 @@ pw.Widget _band(
         ? pw.Column(
             mainAxisSize: pw.MainAxisSize.min,
             children: [
-              pw.Center(child: _logo(logo, logoWidth, logoHeight)),
+              _centeredLogo(
+                logo,
+                logoWidth,
+                logoHeight,
+                bandWidth,
+                chrome.logoAnchorX,
+              ),
               if (spans.isNotEmpty || !top) row,
             ],
           )
@@ -523,3 +532,21 @@ pw.Widget _logo(pw.ImageProvider image, double width, double height) =>
       height: height,
       fit: pw.BoxFit.contain,
     );
+
+pw.Widget _centeredLogo(
+  pw.ImageProvider image,
+  double width,
+  double height,
+  double bandWidth,
+  double anchor,
+) {
+  final drawableWidth = math.min(width, height * image.width! / image.height!);
+  // Align verdeelt alleen de ruimte naast het getekende beeld. Schaal de
+  // afwijking van het midden daarom naar die vrije breedte.
+  final alignmentX =
+      (1 - 2 * anchor) * drawableWidth / (bandWidth - drawableWidth);
+  return pw.Align(
+    alignment: pw.Alignment(alignmentX, 0),
+    child: _logo(image, width, height),
+  );
+}

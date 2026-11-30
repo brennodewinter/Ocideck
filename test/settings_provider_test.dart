@@ -40,6 +40,7 @@ void main() {
     () {
       const profile = ThemeProfile(
         logoPath: 'asset:assets/images/vigilis-logo.png',
+        slideLogoAnchorX: 0.25,
         documentLogoPosition: 'top-left',
         documentLogoSize: 224,
         documentHeaderText: 'Bestuurlijk rapport',
@@ -53,6 +54,7 @@ void main() {
       expect(profile.effectiveDocumentLogoPath, profile.logoPath);
       final back = ThemeProfile.fromJson(profile.toJson());
       expect(back.effectiveDocumentLogoPath, profile.logoPath);
+      expect(back.effectiveDocumentLogoAnchorX, 0.25);
       expect(back.documentLogoPosition, 'top-left');
       expect(back.documentLogoSize, 224);
       expect(back.effectiveDocumentLogoSize, 224);
@@ -65,12 +67,10 @@ void main() {
 
       final overridden = back.copyWith(documentLogoPath: 'ander-logo.png');
       expect(overridden.effectiveDocumentLogoPath, 'ander-logo.png');
-      expect(
-        overridden
-            .copyWith(clearDocumentLogoOverride: true)
-            .effectiveDocumentLogoPath,
-        profile.logoPath,
-      );
+      expect(overridden.effectiveDocumentLogoAnchorX, 0.5);
+      final shared = overridden.copyWith(clearDocumentLogoOverride: true);
+      expect(shared.effectiveDocumentLogoPath, profile.logoPath);
+      expect(shared.effectiveDocumentLogoAnchorX, 0.25);
     },
   );
 

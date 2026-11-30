@@ -112,7 +112,9 @@ class DocumentChromeBand extends StatelessWidget {
         (compact ? 1 : kCssPxPerPoint);
     final centeredLogo =
         logoPath != null && profile.documentLogoPosition.endsWith('center');
+    final anchor = centeredLogo ? profile.effectiveDocumentLogoAnchorX : 0.5;
     final rightLogo = profile.documentLogoPosition.endsWith('right');
+    final horizontalPadding = compact ? 0.0 : 24.0;
     // Hoeveel pixels één punt op deze band beslaat: in de compacte
     // voorvertoning is de band een verkleind vel, in de volle band staat
     // elke punt voor `kCssPxPerPoint` pixels — dezelfde fysieke maat als de
@@ -120,13 +122,16 @@ class DocumentChromeBand extends StatelessWidget {
     final bandWidth = constraints.hasBoundedWidth
         ? constraints.maxWidth
         : contentWidthPt * kCssPxPerPoint;
+    final logoBandWidth = anchor == 0.5
+        ? bandWidth
+        : math.max(0.0, bandWidth - 2 * horizontalPadding);
     final pxPerPt = compact ? bandWidth / contentWidthPt : kCssPxPerPoint;
     // Dezelfde begrenzing als de PDF-band: het logo krijgt de gevraagde
     // papierbreedte, maar nooit meer dan het vaste aandeel van de spiegel —
     // de kop- of voetregel houdt zijn ruimte.
     final logoWidth = math.min(
       profile.documentLogoWidthPt * pxPerPt,
-      bandWidth * kDocumentBandLogoWidthShare,
+      logoBandWidth * documentLogoWidthShare(anchor),
     );
     // In compact hoort de hoogte bij de marge die de band voorstelt; in de
     // volle band geldt de bestaande eigen begrenzing.
@@ -193,7 +198,7 @@ class DocumentChromeBand extends StatelessWidget {
       color: background,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? 0 : 24,
+          horizontal: horizontalPadding,
           vertical: compact ? 6 : 10,
         ),
         child: Column(
@@ -201,9 +206,7 @@ class DocumentChromeBand extends StatelessWidget {
           children: [
             if (!header) divider,
             if (centeredLogo)
-              Center(
-                child: _logo(logoPath, logoWidth, logoHeight, Alignment.center),
-              ),
+              _centerLogo(logoPath, logoWidth, logoHeight, anchor),
             if (!centeredLogo || text.isNotEmpty || showPage || showTlp) row,
             if (header) divider,
           ],
@@ -211,6 +214,16 @@ class DocumentChromeBand extends StatelessWidget {
       ),
     );
   }
+
+  Widget _centerLogo(String path, double width, double height, double anchor) =>
+      Center(
+        // Verschuif het logovak en lijn de afbeelding daarin op dezelfde
+        // fractie uit, ook als een staand logo het vak niet helemaal vult.
+        child: Transform.translate(
+          offset: Offset(width * (0.5 - anchor), 0),
+          child: _logo(path, width, height, Alignment(2 * anchor - 1, 0)),
+        ),
+      );
 
   Widget _logo(String path, double width, double height, Alignment alignment) =>
       ThemeProfileLogo(

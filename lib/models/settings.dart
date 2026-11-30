@@ -821,6 +821,11 @@ class ThemeProfile {
       number == count;
 
   String? get effectiveDocumentLogoPath => documentLogoPath ?? logoPath;
+
+  /// Het uitlijnpunt hoort bij het gekozen afbeeldingsbestand.
+  double get effectiveDocumentLogoAnchorX =>
+      documentLogoPath == null ? slideLogoAnchorX : 0.5;
+
   int get effectiveDocumentLogoSize =>
       (documentLogoSize ?? logoSize).clamp(32, 480);
 
