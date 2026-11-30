@@ -1547,6 +1547,10 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Pasirinktinis antraščių šriftas (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Pasirinktinis šriftas (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Įveskite savo įrenginyje įdiegto šrifto pavadinimą.',
   'Logo alleen op eerste en laatste dia':
       'Logotipas tik pirmoje ir paskutinėje skaidrėje',
   'Kader met afgeronde hoek': 'Rėmelis su užapvalintu kampu',

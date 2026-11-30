@@ -613,6 +613,10 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Eigen kopletter (OciDeck)': 'Police de titres personnalisée (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Police personnalisée (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Saisissez le nom d’une police installée sur votre appareil.',
   'Logo alleen op eerste en laatste dia':
       'Logo uniquement sur la première et la dernière diapositive',
   'Kader met afgeronde hoek': 'Cadre avec un angle arrondi',

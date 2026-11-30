@@ -1551,6 +1551,10 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Własna czcionka nagłówków (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Własna czcionka (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Wpisz nazwę czcionki zainstalowanej na Twoim urządzeniu.',
   'Logo alleen op eerste en laatste dia':
       'Logo tylko na pierwszym i ostatnim slajdzie',
   'Kader met afgeronde hoek': 'Ramka z zaokrąglonym rogiem',

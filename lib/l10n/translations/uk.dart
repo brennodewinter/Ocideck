@@ -1555,6 +1555,10 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Власний шрифт заголовків (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Власний шрифт (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Введіть назву шрифту, установленого на вашому пристрої.',
   'Logo alleen op eerste en laatste dia':
       'Логотип лише на першому й останньому слайдах',
   'Kader met afgeronde hoek': 'Рамка із заокругленим кутом',

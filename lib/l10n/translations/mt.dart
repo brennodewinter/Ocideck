@@ -1557,6 +1557,11 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Eigen kopletter (OciDeck)':
+      'Tip ta’ ittri personalizzat għall-intestaturi (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Tip ta’ ittri personalizzat (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Daħħal l-isem ta’ tip ta’ ittri installat fuq it-tagħmir tiegħek.',
   'Logo alleen op eerste en laatste dia': 'Logo fl-ewwel u fl-aħħar slajd biss',
   'Kader met afgeronde hoek': 'Qafas b’rokna tonda',
   'Middenboven': 'Fuq fin-nofs',

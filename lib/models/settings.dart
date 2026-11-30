@@ -272,7 +272,7 @@ class ThemeProfile {
   /// die het wél heeft het echte gezicht laat zien. `null`: geen voorkeur, het
   /// scherm en de export zetten dezelfde letter.
   ///
-  /// Vrije tekst, dus gesaneerd bij het lezen ([_preferredFont]): de naam
+  /// Vrije tekst, dus gesaneerd bij het lezen ([_styleFont]): de naam
   /// belandt in een CSS-declaratie en in een XML-attribuut.
   final String? preferredFontFamily;
 
@@ -651,22 +651,12 @@ class ThemeProfile {
   static String _color(Object? value, String fallback) =>
       normalizeChartColor(value is String ? value : null) ?? fallback;
 
-  /// Whitelists a font family against the offered set; an unknown value can
-  /// break out of the `font-family:'…'` declaration, so reject it.
-  static String _font(Object? value, List<String> allowed, String fallback) =>
-      value is String && allowed.contains(value) ? value : fallback;
-
-  /// Als [_font], maar voor een veld dat leeg mag zijn: een onbekende naam
-  /// wordt `null` (volg de bodyletter), niet een willekeurige terugval.
-  static String? _optionalFont(Object? value, List<String> allowed) =>
-      value is String && allowed.contains(value) ? value : null;
-
-  /// Saneert een gewenst lettertype. De naam is vrije tekst uit een
+  /// Saneert een lettertypenaam. De naam is vrije tekst uit een
   /// brondocument of uit een tekstveld en belandt in `font-family:'…'` en in
   /// `w:rFonts w:ascii="…"`; alles wat uit een aanhalingsteken of een attribuut
   /// kan breken valt af. Letters, cijfers, spatie, punt en koppelteken volstaan
   /// voor elke lettertypenaam die een kantoorpakket schrijft.
-  static String? _preferredFont(Object? value) {
+  static String? _styleFont(Object? value) {
     if (value is! String) return null;
     final name = value.trim();
     return kPreferredFontFamilyPattern.hasMatch(name) ? name : null;
@@ -729,11 +719,9 @@ class ThemeProfile {
       codeBackgroundColor: _color(json['codeBackgroundColor'], '#282C34'),
       codeTextColor: _color(json['codeTextColor'], '#ABB2BF'),
       codeHighlightSyntax: boolValue('codeHighlightSyntax', true),
-      codeFontFamily: _font(
-        json['codeFontFamily'],
-        AppSettings.codeFonts,
-        'monospace',
-      ),
+      codeFontFamily: AppSettings.codeFonts.contains(json['codeFontFamily'])
+          ? json['codeFontFamily'] as String
+          : 'monospace',
       logoPath: stringValue('logoPath'),
       logoPosition: stringValue('logoPosition') ?? 'bottom-right',
       logoSize: numValue('logoSize')?.round() ?? 96,
@@ -777,19 +765,12 @@ class ThemeProfile {
           ? null
           : _color(json['documentBandBackgroundColor'], '#FFFFFF'),
       documentShowPageNumbers: boolValue('documentShowPageNumbers', false),
-      documentHeadingFontFamily: _optionalFont(
-        json['documentHeadingFontFamily'],
-        AppSettings.availableFonts,
-      ),
-      preferredFontFamily: _preferredFont(json['preferredFontFamily']),
-      preferredDocumentHeadingFontFamily: _preferredFont(
+      documentHeadingFontFamily: _styleFont(json['documentHeadingFontFamily']),
+      preferredFontFamily: _styleFont(json['preferredFontFamily']),
+      preferredDocumentHeadingFontFamily: _styleFont(
         json['preferredDocumentHeadingFontFamily'],
       ),
-      fontFamily: _font(
-        json['fontFamily'],
-        AppSettings.availableFonts,
-        'Arial',
-      ),
+      fontFamily: _styleFont(json['fontFamily']) ?? 'Arial',
       footerText: stringValue('footerText') ?? '',
       footerShowPageNumbers: boolValue('footerShowPageNumbers', false),
       footerPosition: stringValue('footerPosition') ?? 'right',
@@ -919,7 +900,7 @@ ThemeProfile themeWithFooterSafeLogo(ThemeProfile profile, String footerText) {
   );
 }
 
-/// Wat een gewenst lettertype ([ThemeProfile.preferredFontFamily]) mag zijn:
+/// Wat een lettertypenaam in een stijlprofiel mag zijn:
 /// letters, cijfers, spatie, punt en koppelteken, beginnend met een letter of
 /// cijfer, hooguit 64 tekens. Geen aanhalingstekens, puntkomma's, accolades of
 /// haken — de naam wordt in CSS en XML geïnterpoleerd. Publiek zodat het

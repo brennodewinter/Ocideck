@@ -613,6 +613,10 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Eigen kopletter (OciDeck)': 'Eigen koplettertype (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Pleatslik lettertype (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Fier de namme yn fan in lettertype dat op dyn apparaat ynstallearre is.',
   'Logo alleen op eerste en laatste dia':
       'Logo allinnich op de earste en lêste dia',
   'Kader met afgeronde hoek': 'Ramt mei in ôfrûne hoeke',

@@ -1540,6 +1540,10 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Eget rubriktypsnitt (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Eget typsnitt (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Ange namnet på ett typsnitt som är installerat på din enhet.',
   'Logo alleen op eerste en laatste dia':
       'Logotyp endast på den första och sista bilden',
   'Kader met afgeronde hoek': 'Ram med ett rundat hörn',

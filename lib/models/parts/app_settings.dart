@@ -468,9 +468,6 @@ class AppSettings {
     'Calibri',
     'Segoe UI',
     'Courier New',
-    'RijksoverheidSansText',
-    'RijksoverheidSansHeading',
-    'RijksoverheidSerif',
   ];
 
   /// Monospace families offered for code slides. `monospace` is the system

@@ -766,6 +766,10 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Eigen kopletter (OciDeck)': 'Custom heading font (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Custom font (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Enter the name of a font installed on your device.',
   'Logo alleen op eerste en laatste dia':
       'Logo on the first and last slide only',
   'Kader met afgeronde hoek': 'Frame with a rounded corner',

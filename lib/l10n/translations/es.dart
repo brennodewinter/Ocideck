@@ -610,6 +610,10 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Eigen kopletter (OciDeck)': 'Fuente de encabezados personalizada (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Fuente personalizada (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Introduce el nombre de una fuente instalada en tu dispositivo.',
   'Logo alleen op eerste en laatste dia':
       'Logotipo solo en la primera y última diapositiva',
   'Kader met afgeronde hoek': 'Marco con una esquina redondeada',

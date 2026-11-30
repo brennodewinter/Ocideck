@@ -1533,6 +1533,10 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Kohandatud pealkirjafont (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Kohandatud font (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Sisestage seadmesse paigaldatud fondi nimi.',
   'Logo alleen op eerste en laatste dia':
       'Logo ainult esimesel ja viimasel slaidil',
   'Kader met afgeronde hoek': 'Ümardatud nurgaga raam',

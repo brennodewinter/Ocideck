@@ -88,7 +88,7 @@ void main() {
   });
 
   group('poort', () {
-    test('een kopletter buiten de aangeboden lijst wordt null', () {
+    test('een ongeldige kopletter wordt null', () {
       final profile = ThemeProfile.fromJson(const {
         'documentHeadingFontFamily': "Aptos'; } body{",
       });
@@ -99,6 +99,20 @@ void main() {
         }).documentHeadingFontFamily,
         'Georgia',
       );
+    });
+
+    test('eigen weergaveletters reizen mee met een stijlprofiel', () {
+      final profile = ThemeProfile.fromJson(const {
+        'fontFamily': '  Atlas Public  ',
+        'documentHeadingFontFamily': 'Écritoire',
+        'preferredFontFamily': 'Export Sans',
+        'codeFontFamily': 'Écritoire',
+      });
+      final restored = ThemeProfile.fromJson(profile.toJson());
+      expect(restored.fontFamily, 'Atlas Public');
+      expect(restored.effectiveDocumentHeadingFontFamily, 'Écritoire');
+      expect(restored.exportFontFamily, 'Export Sans');
+      expect(restored.codeFontFamily, 'monospace');
     });
 
     test('een gewenste letter met CSS- of XML-breekpunten valt af', () {

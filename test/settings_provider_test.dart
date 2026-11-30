@@ -169,7 +169,7 @@ void main() {
     expect(back.tableHeaderBackgroundColor, '#2E7D64');
   });
 
-  test('ThemeProfile.fromJson whitelists font families', () {
+  test('ThemeProfile.fromJson rejects unsafe font family names', () {
     final back = ThemeProfile.fromJson(const {
       'fontFamily': "Arial'}</style><style>",
       'codeFontFamily': "monospace'},body{display:none",
@@ -199,7 +199,7 @@ void main() {
     // Guards the *class* of bug behind S2: a theme colour/font interpolated
     // raw into the export <style> block (and audience-window inline styles)
     // without validation. Every style field is read back via toJson() and must
-    // be a strict #RRGGBB literal or a whitelisted font — never the payload.
+    // be a strict #RRGGBB literal or a safe family name — never the payload.
     // When a new style field is added, extend the relevant list here (this is
     // the single checklist of CSS-interpolated fields).
     const colorKeys = <String>[
@@ -249,7 +249,7 @@ void main() {
       expect(
         AppSettings.availableFonts.contains(font),
         isTrue,
-        reason: 'fontFamily not whitelisted for "$payload" → "$font"',
+        reason: 'fontFamily not sanitised for "$payload" → "$font"',
       );
       final codeFont = ThemeProfile.fromJson({
         'codeFontFamily': payload,
@@ -264,11 +264,13 @@ void main() {
 
   test('starts with the built-in profiles, LibreKAT selected', () async {
     final notifier = await _loadedNotifier();
-    expect(notifier.state.themeProfiles, hasLength(4));
-    expect(
-      notifier.state.themeProfiles.map((p) => p.name),
-      containsAll(['LibreKAT', 'Standaard', 'Security', 'Vigilis']),
-    );
+    expect(notifier.state.themeProfiles.map((p) => p.name), [
+      'LibreKAT',
+      'Standaard',
+      'Security',
+      'Vigilis',
+      'Rijkshuisstijl',
+    ]);
     expect(notifier.state.selectedThemeProfileName, 'LibreKAT');
     // Het LibreKAT-logo is een gebundelde asset zodat het overal (ook web)
     // rendert en mee kan in pakket-exports.
@@ -280,13 +282,15 @@ void main() {
 
   test('createThemeProfile adds and selects a new profile', () async {
     final notifier = await _loadedNotifier();
+    final initialCount = notifier.state.themeProfiles.length;
     final created = await notifier.createThemeProfile();
-    expect(notifier.state.themeProfiles, hasLength(5));
+    expect(notifier.state.themeProfiles, hasLength(initialCount + 1));
     expect(notifier.state.selectedThemeProfileName, created.name);
   });
 
   test('renaming a profile updates it in place (no duplicate)', () async {
     final notifier = await _loadedNotifier();
+    final initialCount = notifier.state.themeProfiles.length;
     final created = await notifier.createThemeProfile();
 
     await notifier.saveThemeProfile(
@@ -301,7 +305,7 @@ void main() {
       isNot(contains(created.name)),
       reason: 'The old name should be replaced, not duplicated',
     );
-    expect(notifier.state.themeProfiles, hasLength(5));
+    expect(notifier.state.themeProfiles, hasLength(initialCount + 1));
     expect(notifier.state.selectedThemeProfileName, 'Mijn stijl');
   });
 
@@ -339,14 +343,15 @@ void main() {
 
   test('deleteThemeProfile removes it and selects another', () async {
     final notifier = await _loadedNotifier();
+    final initialCount = notifier.state.themeProfiles.length;
     final created = await notifier.createThemeProfile();
-    expect(notifier.state.themeProfiles, hasLength(5));
+    expect(notifier.state.themeProfiles, hasLength(initialCount + 1));
 
     await notifier.deleteThemeProfile(created.name);
 
     final names = notifier.state.themeProfiles.map((p) => p.name).toList();
     expect(names, isNot(contains(created.name)));
-    expect(notifier.state.themeProfiles, hasLength(4));
+    expect(notifier.state.themeProfiles, hasLength(initialCount));
     expect(notifier.state.selectedThemeProfileName, names.first);
   });
 

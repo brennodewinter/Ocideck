@@ -1541,6 +1541,10 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Pisava po meri za naslove (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Pisava po meri (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Vnesite ime pisave, nameščene v vaši napravi.',
   'Logo alleen op eerste en laatste dia':
       'Logotip samo na prvi in zadnji prosojnici',
   'Kader met afgeronde hoek': 'Okvir z zaobljenim vogalom',

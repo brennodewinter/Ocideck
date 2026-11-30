@@ -386,8 +386,10 @@ $titleSubtitle''';
 /// Een letterfamilienaam in een stylesheet. Alleen het tekenarsenaal dat de
 /// profielkiezer ook toelaat, zodat een naam de CSS niet kan sluiten.
 String _cssFontFamily(String family, {String? preferred}) {
-  final cleaned = family.replaceAll(RegExp(r'[^A-Za-z0-9 .,_-]'), '').trim();
-  final name = cleaned.isEmpty ? 'Arial' : cleaned;
+  final trimmed = family.trim();
+  final name = kPreferredFontFamilyPattern.hasMatch(trimmed)
+      ? trimmed
+      : 'Arial';
   final prefix =
       preferred != null &&
           preferred != name &&

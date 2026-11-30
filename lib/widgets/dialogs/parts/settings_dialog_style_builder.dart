@@ -345,6 +345,14 @@ class _DocumentStyleBuilder {
           _sectionTitle(l10n.d('Lettertype')),
           const SizedBox(height: 8),
           _fontSection(),
+          _localStyleFontField(
+            l10n,
+            _themeProfile,
+            (profile) => _rebuild(() {
+              _themeProfile = profile;
+              _profileTouched = true;
+            }),
+          ),
           // De letter die de huisstijl écht vraagt (#2119): een export noemt
           // hem als eerste; op het scherm blijft de keuze hierboven staan.
           _PreferredFontField(

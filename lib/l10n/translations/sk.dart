@@ -1544,6 +1544,10 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Vlastné písmo nadpisov (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Vlastné písmo (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Zadajte názov písma nainštalovaného v zariadení.',
   'Logo alleen op eerste en laatste dia':
       'Logo len na prvej a poslednej snímke',
   'Kader met afgeronde hoek': 'Rám so zaobleným rohom',

@@ -612,6 +612,10 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Eigen kopletter (OciDeck)': 'Eigene Überschriftenschrift (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Eigene Schriftart (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Gib den Namen einer Schriftart ein, die auf deinem Gerät installiert ist.',
   'Logo alleen op eerste en laatste dia':
       'Logo nur auf der ersten und letzten Folie',
   'Kader met afgeronde hoek': 'Rahmen mit abgerundeter Ecke',
