@@ -1545,6 +1545,8 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Ovo će biti revizija {n} vašeg priloga na {server}. Do objave možete poslati izmjenu u Mojim prilozima.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Vaša je potvrda istekla. Zatražite novi kôd kako biste poslali ispunjeni obrazac.',
   'Gewenste naamvermelding in het boek': 'Ime koje će biti navedeno u knjizi',

@@ -1537,6 +1537,8 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Šī būs jūsu iesnieguma {n}. versija vietnē {server}. Līdz publicēšanai varat iesniegt labojumu sadaļā Mani iesniegumi.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Verifikācijas termiņš ir beidzies. Pieprasiet jaunu kodu, lai nosūtītu aizpildīto veidlapu.',
   'Gewenste naamvermelding in het boek': 'Grāmatā norādāmais vārds',

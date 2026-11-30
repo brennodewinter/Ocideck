@@ -1541,6 +1541,8 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Toto bude revize {n} vašeho příspěvku na {server}. Do zveřejnění můžete odeslat úpravu přes Moje příspěvky.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Platnost ověření vypršela. Požádejte o nový kód, abyste mohli odeslat vyplněný formulář.',
   'Gewenste naamvermelding in het boek': 'Jméno, které má být uvedeno v knize',

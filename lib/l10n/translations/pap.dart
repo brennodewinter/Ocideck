@@ -612,6 +612,8 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Esaki ta bira revision {n} di bo entrega na {server}. Te publikashon bo por entregá un kambio via Mi entreganan.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Bo verifikashon a kaduká. Pidi un kódigo nobo pa manda e formulario ku bo a yena.',
   'Gewenste naamvermelding in het boek': 'Nòmber ku bo ke publiká den e buki',

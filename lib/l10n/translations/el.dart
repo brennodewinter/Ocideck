@@ -1564,6 +1564,8 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Αυτή θα είναι η έκδοση {n} της υποβολής σας στο {server}. Μέχρι τη δημοσίευση μπορείτε να υποβάλετε αλλαγή από τις υποβολές σας.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Η επαλήθευσή σας έχει λήξει. Ζητήστε νέο κωδικό για να στείλετε τη συμπληρωμένη φόρμα.',
   'Gewenste naamvermelding in het boek': 'Όνομα που θα αναγραφεί στο βιβλίο',

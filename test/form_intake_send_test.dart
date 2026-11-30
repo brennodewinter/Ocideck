@@ -26,11 +26,12 @@ const _context = FormIntakeContext(
   formRef: 'ref-1',
 );
 
-IntakePublicForm _publicForm() => IntakePublicForm(
+IntakePublicForm _publicForm({required bool editorial}) => IntakePublicForm(
   formRef: 'ref-1',
   version: 2,
   accepting: true,
   operationalStatus: IntakeOperationalStatus.open,
+  editorial: editorial,
   snapshot: buildIntakeSnapshot(
     markdown: _form,
     title: 'Aanmelden',
@@ -49,12 +50,14 @@ class _FakeClient extends IntakeRespondentClient {
     this.failSubmit = false,
     this.loseFirstReceipt = false,
     this.expiredStartGrant = false,
+    this.editorial = false,
     this.beforeReceipt,
   }) : super(baseUrl: 'https://s.example.org');
 
   final bool failSubmit;
   final bool loseFirstReceipt;
   final bool expiredStartGrant;
+  final bool editorial;
   final Future<void>? beforeReceipt;
   final submissionKeys = <String>[];
   IntakePurpose? challengedPurpose;
@@ -73,7 +76,8 @@ class _FakeClient extends IntakeRespondentClient {
   );
 
   @override
-  Future<IntakePublicForm> publicForm(String formRef) async => _publicForm();
+  Future<IntakePublicForm> publicForm(String formRef) async =>
+      _publicForm(editorial: editorial);
 
   @override
   Future<IntakeChallenge> requestChallenge({
@@ -316,6 +320,21 @@ void main() {
       expect(result!.lastState, IntakeSubmissionState.submitted);
     },
   );
+
+  testWidgets('het redactionele formulier noemt wijzigen vóór publicatie', (
+    tester,
+  ) async {
+    final client = _FakeClient(editorial: true);
+    await tester.pumpWidget(_app(client: client, onDone: (_) {}));
+
+    await _driveToConfirm(tester);
+    expect(
+      find.textContaining(
+        'Tot publicatie kun je via Mijn inzendingen een wijziging indienen.',
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets(
     'na een ontoegankelijk ontvangstbewijs herhaalt de app dezelfde indiening',

@@ -1555,6 +1555,8 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Aceasta va fi versiunea {n} a contribuției dvs. pe {server}. Până la publicare puteți trimite o modificare din Contribuțiile mele.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Verificarea a expirat. Solicită un cod nou pentru a trimite formularul completat.',
   'Gewenste naamvermelding in het boek': 'Numele care va fi menționat în carte',

@@ -1541,6 +1541,8 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'To bo različica {n} vašega prispevka na {server}. Do objave lahko spremembo oddate v razdelku Moji prispevki.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Potrditev je potekla. Zahtevajte novo kodo za oddajo izpolnjenega obrazca.',
   'Gewenste naamvermelding in het boek': 'Ime za navedbo v knjigi',

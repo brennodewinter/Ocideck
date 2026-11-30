@@ -1533,6 +1533,8 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Sellest saab sinu kaastöö versioon {n} serveris {server}. Avaldamiseni saad muudatusi esitada jaotises Minu kaastööd.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Sinu kinnituse kehtivus on lõppenud. Täidetud vormi saatmiseks küsi uus kood.',
   'Gewenste naamvermelding in het boek': 'Nimi, mis avaldatakse raamatus',

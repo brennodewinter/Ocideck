@@ -613,6 +613,8 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Dit wurdt revyzje {n} fan dyn ynstjoering op {server}. Oant publikaasje kinst fia Myn ynstjoeringen in wiziging ynstjoere.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Dyn ferifikaasje is ferrûn. Freegje in nije koade oan om dyn ynfolle formulier te ferstjoeren.',
   'Gewenste naamvermelding in het boek': 'Namme foar fermelding yn it boek',

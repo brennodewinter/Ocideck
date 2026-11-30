@@ -1547,6 +1547,8 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Tai bus jūsų įrašo {n} versija serveryje {server}. Iki paskelbimo galite pateikti pataisymą skiltyje Mano pateikti įrašai.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Patvirtinimo galiojimas baigėsi. Paprašykite naujo kodo, kad galėtumėte išsiųsti užpildytą formą.',
   'Gewenste naamvermelding in het boek': 'Vardas, kurį norite nurodyti knygoje',

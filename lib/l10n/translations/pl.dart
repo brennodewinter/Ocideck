@@ -1551,6 +1551,8 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'To będzie wersja {n} Twojego zgłoszenia w {server}. Do publikacji możesz przesłać poprawkę w sekcji Moje zgłoszenia.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Weryfikacja wygasła. Poproś o nowy kod, aby wysłać wypełniony formularz.',
   'Gewenste naamvermelding in het boek':

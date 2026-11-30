@@ -613,6 +613,8 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Ce sera la version {n} de votre contribution sur {server}. Vous pouvez soumettre une modification depuis Mes contributions jusqu’à la publication.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Votre vérification a expiré. Demandez un nouveau code pour envoyer le formulaire rempli.',
   'Gewenste naamvermelding in het boek': 'Nom à faire figurer dans le livre',

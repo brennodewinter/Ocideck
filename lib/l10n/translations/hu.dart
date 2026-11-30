@@ -1542,6 +1542,8 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Ez lesz a beküldés {n}. változata a következő helyen: {server}. A közzétételig a Beküldéseim oldalon adhat be módosítást.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'A hitelesítés lejárt. Kérj új kódot a kitöltött űrlap beküldéséhez.',
   'Gewenste naamvermelding in het boek': 'A könyvben feltüntetendő név',

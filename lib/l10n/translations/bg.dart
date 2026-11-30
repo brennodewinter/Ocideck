@@ -1560,6 +1560,8 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Това ще е версия {n} на вашия материал в {server}. До публикуването можете да подадете промяна през Моите материали.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Срокът на потвърждението изтече. Поискайте нов код, за да изпратите попълнения формуляр.',
   'Gewenste naamvermelding in het boek': 'Име за изписване в книгата',

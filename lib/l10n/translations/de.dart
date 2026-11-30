@@ -612,6 +612,8 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Das wird Revision {n} deiner Einreichung auf {server}. Bis zur Veröffentlichung kannst du über Meine Einreichungen eine Änderung einreichen.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Deine Verifizierung ist abgelaufen. Fordere einen neuen Code an, um das ausgefüllte Formular einzureichen.',
   'Gewenste naamvermelding in het boek':

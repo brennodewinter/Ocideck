@@ -1555,6 +1555,8 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Це буде версія {n} вашого матеріалу на {server}. До публікації ви можете подати зміни в розділі Мої матеріали.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Термін дії підтвердження минув. Запросіть новий код, щоб надіслати заповнену форму.',
   'Gewenste naamvermelding in het boek': 'Ім’я, яке буде зазначено в книжці',

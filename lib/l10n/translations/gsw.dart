@@ -1541,6 +1541,8 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Das wird Version {n} vo diner Iiriichig uf {server}. Bis zur Veröffentlichig chasch über Mini Iiriichige e Änderig iiriiche.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Dini Verifizierig isch abgloffe. Fordere en neue Code aa, zum s usgfüllte Formular abzschicke.',
   'Gewenste naamvermelding in het boek': 'Name, wo im Buech söll stah',

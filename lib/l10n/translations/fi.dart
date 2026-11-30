@@ -1541,6 +1541,8 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Tämä on lähetyksesi versio {n} palvelussa {server}. Voit lähettää muutoksen Omat lähetykset -sivulta julkaisuun asti.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Vahvistuksesi on vanhentunut. Pyydä uusi koodi täytetyn lomakkeen lähettämistä varten.',
   'Gewenste naamvermelding in het boek': 'Kirjassa mainittava nimi',

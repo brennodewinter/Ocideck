@@ -1541,6 +1541,8 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Dette bliver revision {n} af din indsendelse på {server}. Indtil udgivelsen kan du indsende en ændring via Mine indsendelser.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
       'Din bekræftelse er udløbet. Bed om en ny kode for at sende den udfyldte formular.',
   'Gewenste naamvermelding in het boek': 'Navn, der skal stå i bogen',
