@@ -219,6 +219,41 @@ void main() {
     expect(profile.slideRoundedPanel, isTrue);
   });
 
+  for (final position in ['top-center', 'bottom-center']) {
+    testWidgets('beide logokiezers openen met opgeslagen $position', (
+      tester,
+    ) async {
+      final container = await openAppearanceTab(
+        tester,
+        prefs: {
+          'themeProfiles': jsonEncode([
+            {
+              'name': 'Opgeslagen stijl',
+              'logoPosition': position,
+              'documentLogoPosition': position,
+            },
+          ]),
+          'selectedThemeProfileName': 'Opgeslagen stijl',
+        },
+      );
+      addTearDown(container.dispose);
+
+      for (final (surface, key, fallback) in [
+        ('presentation', 'style-logo-position', 'bottom-right'),
+        ('document', 'document-logo-position', 'top-right'),
+      ]) {
+        await openSurface(tester, surface);
+        final field = tester.widget<DropdownButtonFormField<String>>(
+          find.byKey(Key(key)),
+        );
+        expect(
+          field.initialValue,
+          position == 'top-center' ? position : fallback,
+        );
+      }
+    });
+  }
+
   testWidgets('het tekstveld bijt de profielnaam bij', (tester) async {
     final container = await openAppearanceTab(tester);
     addTearDown(container.dispose);
