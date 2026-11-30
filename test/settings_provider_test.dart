@@ -269,7 +269,7 @@ void main() {
       'Standaard',
       'Security',
       'Vigilis',
-      'Rijkshuisstijl',
+      'Middenlogo en één afgeronde hoek',
     ]);
     expect(notifier.state.selectedThemeProfileName, 'LibreKAT');
     // Het LibreKAT-logo is een gebundelde asset zodat het overal (ook web)

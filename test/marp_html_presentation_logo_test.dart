@@ -161,7 +161,7 @@ void main() {
     'middenlogo op de buitenste dia’s en afgerond kader op elke dia',
     () async {
       const profile = ThemeProfile(
-        name: 'Rijkshuisstijl',
+        name: 'Eigen profiel',
         logoPath: 'asset:assets/images/vigilis-logo.png',
         logoPosition: 'top-center',
         slideLogoCoverAndClosingOnly: true,
@@ -172,7 +172,7 @@ void main() {
 marp: true
 ---
 
-<!-- ocideck_style: Rijkshuisstijl -->
+<!-- ocideck_style: Eigen profiel -->
 
 # Voorblad
 
@@ -199,7 +199,7 @@ marp: true
         hasLength(2),
       );
       expect(sections.elementAt(1), isNot(contains('logo-safe')));
-      expect(html, contains('.slide.stijl-rijkshuisstijl.logo-safe::before'));
+      expect(html, contains('.slide.stijl-eigen-profiel.logo-safe::before'));
       expect(html, contains('top:0px;left:50%;transform:translateX(-50%)'));
       expect(html, contains('border-radius:0 64px 0 0'));
     },

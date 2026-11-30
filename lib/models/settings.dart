@@ -393,7 +393,7 @@ class ThemeProfile {
   static const libreKat = _libreKat;
   static const security = _security;
   static const vigilis = _vigilis;
-  static const rijkshuisstijl = _rijkshuisstijlProfile;
+  static const middenlogoAfgerondeHoek = _middenlogoAfgerondeHoekProfile;
 
   /// Ingebouwde stijlprofielen voor een verse installatie: LibreKAT voorop
   /// (en dus de standaardselectie), met het neutrale 'Standaard' en het
@@ -404,7 +404,7 @@ class ThemeProfile {
     ThemeProfile(),
     security,
     vigilis,
-    rijkshuisstijl,
+    middenlogoAfgerondeHoek,
   ];
 
   ThemeProfile copyWith({

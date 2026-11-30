@@ -18,7 +18,7 @@ void main() {
   test('Marp theme uses the government font with a system fallback', () async {
     final temp = await Directory.systemTemp.createTemp('ocideck_style_');
     addTearDown(() => temp.delete(recursive: true));
-    const profile = ThemeProfile.rijkshuisstijl;
+    const profile = ThemeProfile.middenlogoAfgerondeHoek;
     final service = FileService(
       MarkdownService(),
       ImageService(),

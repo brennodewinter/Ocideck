@@ -95,21 +95,22 @@ const _vigilis = ThemeProfile(
   documentShowPageNumbers: true,
 );
 
-/// Het profiel volgt de huisstijlkleuren en de vormtaal van het Rijk.
-/// Het logo kan per organisatie worden toegevoegd aan het profiel.
-const _rijkshuisstijlLintblauw = '#154273';
-const _rijkshuisstijlProfile = ThemeProfile(
-  name: 'Rijkshuisstijl',
+const _lintblauw = '#154273';
+
+/// Middenlogo en diaomranding met een afgeronde hoek.
+/// Het profiel heeft een instelbare logoplaatsing en kleurenpalet.
+const _middenlogoAfgerondeHoekProfile = ThemeProfile(
+  name: 'Middenlogo en één afgeronde hoek',
   textColor: '#000000',
-  accentColor: _rijkshuisstijlLintblauw,
-  checklistCheckedColor: _rijkshuisstijlLintblauw,
-  checklistUncheckedColor: _rijkshuisstijlLintblauw,
+  accentColor: _lintblauw,
+  checklistCheckedColor: _lintblauw,
+  checklistUncheckedColor: _lintblauw,
   tableBorderStyle: TableBorderStyle.lined,
   tableBorderColor: '#B8C6D5',
   tableZebraStriped: true,
   tableZebraColor: '#DCE3EA',
   titleBackgroundColor: '#FFFFFF',
-  titleTextColor: _rijkshuisstijlLintblauw,
+  titleTextColor: _lintblauw,
   sectionBackgroundColor: '#FFFFFF',
   slideRoundedPanel: true,
   slideLogoCoverAndClosingOnly: true,
@@ -118,8 +119,8 @@ const _rijkshuisstijlProfile = ThemeProfile(
   fontFamily: 'Verdana',
   preferredFontFamily: 'RijksoverheidSansText',
   preferredDocumentHeadingFontFamily: 'RijksoverheidSansHeading',
-  documentHeadingColor: _rijkshuisstijlLintblauw,
-  documentBandTextColor: _rijkshuisstijlLintblauw,
+  documentHeadingColor: _lintblauw,
+  documentBandTextColor: _lintblauw,
   documentLogoPosition: 'top-center',
   documentShowPageNumbers: true,
 );

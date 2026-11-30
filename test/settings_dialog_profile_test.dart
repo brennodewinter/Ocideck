@@ -77,7 +77,9 @@ void main() {
   /// De stijlbouwer opent op het algemene vlak — daar staat wat beide vlakken
   /// delen. Wie het documentvlak wil toetsen, moet er dus eerst heen.
   Future<void> openSurface(WidgetTester tester, String surface) async {
-    await tester.tap(find.byKey(Key('style-surface-$surface')));
+    final selector = find.byKey(Key('style-surface-$surface'));
+    await tester.ensureVisible(selector);
+    await tester.tap(selector);
     await tester.pumpAndSettle();
   }
 
@@ -95,34 +97,88 @@ void main() {
     expect(find.text('Standaard'), findsWidgets);
   });
 
-  testWidgets('bestaande installatie kan de Rijkshuisstijl activeren', (
+  testWidgets(
+    'bestaande installatie kan het profiel met middenlogo activeren',
+    (tester) async {
+      final container = await openAppearanceTab(
+        tester,
+        prefs: {
+          'themeProfiles': jsonEncode([
+            const ThemeProfile(name: 'Eigen huisstijl').toJson(),
+          ]),
+          'selectedThemeProfileName': 'Eigen huisstijl',
+        },
+      );
+      addTearDown(container.dispose);
+
+      await tester.tap(
+        find.byKey(const Key('style-profile-Middenlogo en één afgeronde hoek')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Opslaan'));
+      await tester.pumpAndSettle();
+
+      final settings = container.read(settingsProvider);
+      expect(settings.themeProfile.name, 'Middenlogo en één afgeronde hoek');
+      expect(settings.themeProfiles.map((profile) => profile.name), [
+        'Eigen huisstijl',
+        'Middenlogo en één afgeronde hoek',
+      ]);
+      expect(settings.themeProfile.logoPosition, 'top-center');
+      expect(settings.themeProfile.documentLogoPosition, 'top-center');
+      expect(settings.themeProfile.slideRoundedPanel, isTrue);
+    },
+  );
+
+  testWidgets('een eigen profiel kan middenlogo en diaomranding instellen', (
     tester,
   ) async {
+    const custom = ThemeProfile(
+      name: 'Eigen huisstijl',
+      accentColor: '#572576',
+    );
     final container = await openAppearanceTab(
       tester,
       prefs: {
-        'themeProfiles': jsonEncode([
-          const ThemeProfile(name: 'Eigen huisstijl').toJson(),
-        ]),
-        'selectedThemeProfileName': 'Eigen huisstijl',
+        'themeProfiles': jsonEncode([custom.toJson()]),
+        'selectedThemeProfileName': custom.name,
       },
     );
     addTearDown(container.dispose);
 
-    await tester.tap(find.byKey(const Key('style-profile-Rijkshuisstijl')));
-    await tester.pumpAndSettle();
+    Future<void> centerLogo(String key) async {
+      final position = find.byKey(Key(key));
+      await tester.ensureVisible(position);
+      await tester.tap(position);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Middenboven').last);
+      await tester.pumpAndSettle();
+    }
+
+    await openSurface(tester, 'presentation');
+    await centerLogo('style-logo-position');
+    for (final key in [
+      'style-logo-cover-closing-only',
+      'style-rounded-slide-panel',
+    ]) {
+      final option = find.byKey(Key(key));
+      await tester.ensureVisible(option);
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+    }
+
+    await openSurface(tester, 'document');
+    await centerLogo('document-logo-position');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Opslaan'));
     await tester.pumpAndSettle();
 
-    final settings = container.read(settingsProvider);
-    expect(settings.themeProfile.name, 'Rijkshuisstijl');
-    expect(settings.themeProfiles.map((profile) => profile.name), [
-      'Eigen huisstijl',
-      'Rijkshuisstijl',
-    ]);
-    expect(settings.themeProfile.logoPosition, 'top-center');
-    expect(settings.themeProfile.documentLogoPosition, 'top-center');
-    expect(settings.themeProfile.slideRoundedPanel, isTrue);
+    final profile = container.read(settingsProvider).themeProfile;
+    expect(profile.name, custom.name);
+    expect(profile.accentColor, custom.accentColor);
+    expect(profile.logoPosition, 'top-center');
+    expect(profile.documentLogoPosition, 'top-center');
+    expect(profile.slideLogoCoverAndClosingOnly, isTrue);
+    expect(profile.slideRoundedPanel, isTrue);
   });
 
   testWidgets('het tekstveld bijt de profielnaam bij', (tester) async {

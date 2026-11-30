@@ -224,11 +224,11 @@ void main() {
   });
 
   test(
-    'Rijkshuisstijl behoudt lettertypen, lintblauwe koppen en paginanummers in Office',
+    'Het profiel behoudt lettertypen, lintblauwe koppen en paginanummers in Office',
     () async {
       final bundle = await buildBundle(
         '# Rapport\n\nEen alinea.\n',
-        style: ThemeProfile.rijkshuisstijl,
+        style: ThemeProfile.middenlogoAfgerondeHoek,
       );
 
       final docx = await buildDocumentExportDocx(bundle);
