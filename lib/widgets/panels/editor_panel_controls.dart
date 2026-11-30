@@ -346,7 +346,10 @@ class _SlideStylePicker extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              for (final name in names)
+              for (final name in AppLocalizations.sortByDisplayName(
+                names,
+                (name) => name,
+              ))
                 DropdownMenuItem(
                   value: name,
                   child: Text(name, overflow: TextOverflow.ellipsis),

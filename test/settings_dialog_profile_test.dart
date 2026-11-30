@@ -83,19 +83,59 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('het profiel-menu toont de beschikbare profielen', (
-    tester,
-  ) async {
-    final container = await openAppearanceTab(tester);
-    addTearDown(container.dispose);
+  testWidgets(
+    'overzicht en keuzelijst sorteren eigen en ingebouwde profielen samen',
+    (tester) async {
+      const prefix = 'style-profile-';
+      const expected = [
+        'alfa',
+        'Bravo',
+        'LibreKAT',
+        'Rijkshuisstijl',
+        'Security',
+        'Standaard',
+        'Vigilis',
+        'Zulu',
+      ];
+      final container = await openAppearanceTab(
+        tester,
+        prefs: {
+          'themeProfiles': jsonEncode([
+            const ThemeProfile(name: 'Zulu').toJson(),
+            const ThemeProfile(name: 'alfa').toJson(),
+            const ThemeProfile(name: 'Bravo').toJson(),
+          ]),
+        },
+      );
+      addTearDown(container.dispose);
 
-    // Het dropdown-icoon opent het popup-menu met profielnamen.
-    await tester.tap(find.byIcon(Icons.arrow_drop_down).first);
-    await tester.pumpAndSettle();
+      final cards = tester.widgetList<InkWell>(
+        find.byWidgetPredicate((widget) {
+          final key = widget.key;
+          return widget is InkWell &&
+              key is ValueKey<String> &&
+              key.value.startsWith(prefix);
+        }),
+      );
+      expect(cards.map((card) => card.key), [
+        for (final name in expected) Key('$prefix$name'),
+        const Key('${prefix}create-card'),
+      ]);
 
-    // Het standaardprofiel heet "Standaard" en moet in de lijst staan.
-    expect(find.text('Standaard'), findsWidgets);
-  });
+      final profileMenu = find.descendant(
+        of: find.byType(PopupMenuButton<String>),
+        matching: find.byIcon(Icons.arrow_drop_down),
+      );
+      await tester.ensureVisible(profileMenu);
+      await tester.tap(profileMenu);
+      await tester.pumpAndSettle();
+
+      final items = tester.widgetList<PopupMenuItem<String>>(
+        find.byType(PopupMenuItem<String>),
+      );
+      expect(items.map((item) => item.value).whereType<String>(), expected);
+    },
+  );
 
   testWidgets(
     'bestaande installatie kan het profiel met middenlogo activeren',

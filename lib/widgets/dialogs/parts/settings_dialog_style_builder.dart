@@ -4,14 +4,14 @@ part of '../settings_dialog.dart';
 
 List<ThemeProfile> _availableStyleProfiles(List<ThemeProfile> stored) {
   final seen = <String>{};
-  return [
+  return AppLocalizations.sortByDisplayName([
     for (final profile in stored)
       if (seen.add(profile.name)) profile,
     // Toon nieuwe presets ook aan bestaande installaties, zonder de provider
     // te muteren voordat de gebruiker Opslaan kiest.
     for (final profile in ThemeProfile.builtIns)
       if (seen.add(profile.name)) profile,
-  ];
+  ], (profile) => profile.name);
 }
 
 double _settingsDialogWidth({
