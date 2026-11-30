@@ -6653,8 +6653,6 @@ const _dutchSourceAddMt = <String, String>{
       'il-politika tal-klassifikazzjoni tgħasses x\'jista\' joħroġ.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'il-marka tivvjaġġa magħha, imma m\'hemm ebda ostakolu: ixgħel il-politika tal-klassifikazzjoni taħt Settings → Ġenerali.',
-  'Dit document bestaat alleen in het Engels.':
-      'Dan id-dokument jeżisti bl-Ingliż biss.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Dan il-fajl m’għadux jinsab f’dan il-post.',
   'Dit bestand is te groot om te openen.':

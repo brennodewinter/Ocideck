@@ -3,6 +3,41 @@ name: app-reis
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'lib/**'
+      - 'packages/**'
+      - 'third_party/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.tool-versions'
+      - 'linux/**'
+      - 'macos/**'
+      - 'windows/**'
+      - 'native/**'
+      - '.forgejo/ci-image/**'
+      - '.forgejo/workflows/app-journey.yml'
+      - '.github/workflows/windows-app-journey.yml'
+      - 'dart_test.yaml'
+      - 'tool/app_journey.py'
+      - 'tool/run_desktop_smoke.dart'
+      - 'integration_test/desktop_lifecycle_test.dart'
+      - 'integration_test/document_navigation_profile_test.dart'
+      - 'integration_test/windows_video_navigation_test.dart'
+      - 'integration_test/support/**'
+      - 'test/support/**'
+      - 'test_driver/**'
+      - 'scripts/gate_lock.sh'
+      - 'scripts/prepare_macos_app_journey_sdk.sh'
+      - 'scripts/with_macos_flutter_semantics_fix.sh'
+      - 'scripts/wait_windows_app_journey.py'
+      - 'scripts/prepare_windows_video.ps1'
+      - 'test/app_journey_test.py'
+      # Markdown-sjablonen zijn app-invoer.
+      - '!**/*.md'
+      - 'assets/templates/**'
+      - 'assets/document_templates/**'
+      - 'assets/improvement/**'
   schedule:
     - cron: '27 3 * * *'
   workflow_dispatch:

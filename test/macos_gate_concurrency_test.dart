@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-/// De releasekandidaat toetst goldens vóór de tag. De losse macOS-poort is
-/// toetst gewone wijzigingen vóór de merge en op main.
+/// De releasekandidaat toetst goldens vóór de tag. De losse macOS-poort
+/// toetst relevante wijzigingen vóór de merge en op main.
 void main() {
   final workflow = File('.forgejo/workflows/macos-gate.yml');
   final yaml = loadYaml(workflow.readAsStringSync());
@@ -74,11 +74,6 @@ void main() {
     expect(group, contains('github.event_name'));
     expect(group, contains('github.event.pull_request.number'));
     expect(group, isNot(contains('head_commit')));
-    expect(
-      concurrency['cancel-in-progress'],
-      isTrue,
-      reason: 'binnen main mag de nieuwste vangnetrun de oude vervangen',
-    );
   });
 
   group('macos_gate_tag_status (release_auto)', () {

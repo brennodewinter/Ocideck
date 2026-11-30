@@ -35,6 +35,24 @@ no separate agreement to sign, no account, no CLA. Missing the sign-off is the
 one thing that will hold a pull request even when the code is fine; `git commit
 --amend -s` or `git rebase --signoff` fixes a branch after the fact.
 
+To sign off your own commits automatically, set the exact name and email you
+use as both author and committer. If you use `core.hooksPath` or already have a
+`prepare-commit-msg` hook, keep that setup and have it call
+`scripts/dco-prepare-commit-msg.sh` with the original arguments. With the default
+hooks directory and no existing hook, install it with these commands:
+
+```bash
+hooks_dir="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks_dir"
+install -m 755 scripts/dco-prepare-commit-msg.sh "$hooks_dir/prepare-commit-msg"
+git config --local ocideck.dcoSigner 'Jane Doe <jane@example.org>'
+```
+
+The configured identity is local to this repository and shared by its linked
+worktrees. The hook preserves existing trailers and skips commits whose author
+or committer differs from that identity. After changing your Git name or email,
+explicitly update `ocideck.dcoSigner` as well.
+
 *(Adopted 2026-07-23, #594. A sentence in a document was the weakest contributor
 agreement the open-source world recognises and left no per-commit record; the
 DCO is the lightest thing that fixes both, and it is what `AUTHORS.md` now

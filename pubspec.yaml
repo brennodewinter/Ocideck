@@ -318,9 +318,40 @@ flutter:
     # split is enforced by test/docs_registration_test.dart — add a new doc to one
     # side there, or the gate fails.
     #
-    # Source-language files; translated variants (e.g. docs/USER_GUIDE.de.md) can
+    # Source-language files; translated variants (e.g. docs/USER_HANDBOOK.de.md) can
     # be added alongside and are picked up automatically by DocumentationService
     # once declared here.
+    - docs/USER_HANDBOOK.md
+    - docs/USER_HANDBOOK.bg.md
+    - docs/USER_HANDBOOK.cs.md
+    - docs/USER_HANDBOOK.da.md
+    - docs/USER_HANDBOOK.de.md
+    - docs/USER_HANDBOOK.el.md
+    - docs/USER_HANDBOOK.es.md
+    - docs/USER_HANDBOOK.et.md
+    - docs/USER_HANDBOOK.fi.md
+    - docs/USER_HANDBOOK.fr.md
+    - docs/USER_HANDBOOK.fy.md
+    - docs/USER_HANDBOOK.ga.md
+    - docs/USER_HANDBOOK.gsw.md
+    - docs/USER_HANDBOOK.hr.md
+    - docs/USER_HANDBOOK.hu.md
+    - docs/USER_HANDBOOK.id.md
+    - docs/USER_HANDBOOK.it.md
+    - docs/USER_HANDBOOK.la.md
+    - docs/USER_HANDBOOK.lt.md
+    - docs/USER_HANDBOOK.lv.md
+    - docs/USER_HANDBOOK.mt.md
+    - docs/USER_HANDBOOK.nl.md
+    - docs/USER_HANDBOOK.pap.md
+    - docs/USER_HANDBOOK.pl.md
+    - docs/USER_HANDBOOK.pt.md
+    - docs/USER_HANDBOOK.ro.md
+    - docs/USER_HANDBOOK.sk.md
+    - docs/USER_HANDBOOK.sl.md
+    - docs/USER_HANDBOOK.sv.md
+    - docs/USER_HANDBOOK.tr.md
+    - docs/USER_HANDBOOK.uk.md
     - docs/USER_GUIDE.md
     - docs/USER_GUIDE.nl.md
     - docs/TRANSCRIPTION_SETUP.md

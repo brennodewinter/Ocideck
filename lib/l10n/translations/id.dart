@@ -6577,8 +6577,6 @@ const _dutchSourceAddId = <String, String>{
       'kebijakan klasifikasi menjaga apa yang boleh keluar.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'penandaan ikut serta, tetapi tidak ada penghalang: aktifkan kebijakan klasifikasi di Pengaturan → Umum.',
-  'Dit document bestaat alleen in het Engels.':
-      'Dokumen ini hanya tersedia dalam bahasa Inggris.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Berkas ini tidak ada lagi di lokasi ini.',
   'Dit bestand is te groot om te openen.':

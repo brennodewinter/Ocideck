@@ -11,6 +11,7 @@ on:
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.tool-versions'
+      - '!**/*.md'
 
 jobs:
   native-build:

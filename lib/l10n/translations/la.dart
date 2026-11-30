@@ -6590,8 +6590,6 @@ const _dutchSourceAddLa = <String, String>{
       'consilium classificationis custodit quid exire liceat.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'nota comitatur, sed nullus est obex: consilium classificationis apud Optiones → Generalia adhibe.',
-  'Dit document bestaat alleen in het Engels.':
-      'Hoc documentum Anglice tantum exstat.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Hic fasciculus hoc loco iam non est.',
   'Dit bestand is te groot om te openen.':

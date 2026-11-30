@@ -5798,8 +5798,6 @@ const _dutchSourceAddEn = {
       'the classification policy guards what may leave.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'the marking travels with it, but there is no barrier: turn on the classification policy under Settings → General.',
-  'Dit document bestaat alleen in het Engels.':
-      'This document is available in English only.',
   'Dit bestand bestaat niet meer op deze plek.':
       'This file is no longer in this location.',
   'Dit bestand is te groot om te openen.': 'This file is too large to open.',

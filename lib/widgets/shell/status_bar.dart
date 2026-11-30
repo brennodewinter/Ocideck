@@ -938,7 +938,7 @@ class _TlpChip extends StatelessWidget {
             MaterialPageRoute<void>(
               builder: (_) => DocumentReaderScreen(
                 title: l10n.d('Gebruikershandleiding'),
-                assetBase: 'docs/USER_GUIDE.md',
+                assetBase: 'docs/USER_HANDBOOK.md',
               ),
             ),
           ),

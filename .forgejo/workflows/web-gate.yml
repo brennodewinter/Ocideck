@@ -5,43 +5,47 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
+    paths: &relevant-paths
       - 'lib/**'
-      - 'web/**'
-      - 'assets/**'
       - 'packages/**'
+      - 'third_party/**'
+      - 'assets/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.tool-versions'
+      - 'web/**'
       - 'Makefile'
+      - 'dart_test.yaml'
+      - 'native/whisper_wasm/**'
+      - 'sbom/**'
+      - 'scripts/prune_stale_hook_cache.sh'
       - 'tool/web-wasm-check/**'
       - 'tool/release_size_limits.json'
       - 'tool/*web*.dart'
+      - 'tool/*sbom*.dart'
+      - 'tool/check_bundled_js.dart'
+      - 'tool/check_toolchain.dart'
+      - 'tool/check_upstream_workarounds.dart'
+      - 'tool/check_bundled_docs_fresh.dart'
+      - 'test/flutter_test_config.dart'
       - 'test/web_gate_triggers_test.dart'
+      - '.forgejo/ci-image/**'
       - '.forgejo/workflows/web-gate.yml'
+      # Markdown-sjablonen zijn app-invoer.
+      - '!**/*.md'
+      - 'assets/templates/**'
+      - 'assets/document_templates/**'
+      - 'assets/improvement/**'
   pull_request:
     branches: [main]
-    paths:
-      - 'lib/**'
-      - 'web/**'
-      - 'assets/**'
-      - 'packages/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - '.tool-versions'
-      - 'Makefile'
-      - 'tool/web-wasm-check/**'
-      - 'tool/release_size_limits.json'
-      - 'tool/*web*.dart'
-      - 'test/web_gate_triggers_test.dart'
-      - '.forgejo/workflows/web-gate.yml'
+    paths: *relevant-paths
 
 permissions:
   contents: read
 
 concurrency:
   group: web-gate-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
   web-gate:
