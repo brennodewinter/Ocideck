@@ -21,19 +21,22 @@ bool _slideHasRemoteMedia(Slide slide) {
 /// 'gewoon'/'uit' — dan bestaat er niets om per ongeluk te tonen. Sessie-
 /// overlay, geen dia-inhoud: hij komt nooit in een export terecht. De overlay
 /// tikt zelf; [onTick] duwt het verse bedrag naar het publieksvenster.
+/// [cornerReserve] tilt hem boven wat de hoek rechtsonder al bezet — de
+/// TLP-badge of het logo (#3356).
 Widget? _costOverlayFor(
   PresentationCostSession? session,
   PresentationCostConfig config,
   double slideW,
   double slideH,
-  VoidCallback onTick,
-) {
+  VoidCallback onTick, {
+  double cornerReserve = 0,
+}) {
   if (session == null || config.mode != PresentationCostMode.explicit) {
     return null;
   }
   return Positioned(
     right: slideW * 0.015,
-    bottom: slideH * 0.02,
+    bottom: slideH * 0.02 + cornerReserve,
     child: CostOverlay(
       session: session,
       currency: session.currency,
@@ -71,6 +74,16 @@ Widget _presenterPanelLayout(bool compact, Widget current, Widget sidebar) {
 }
 
 extension _PresenterViews on _FullscreenPresenterState {
+  /// Wat de hoek rechtsonder van de huidige dia al bezet — de TLP-badge of
+  /// het logo — en waar de kostenteller dus boven uitwijkt (#3356).
+  double _costCornerReserve(Slide slide, double slideW) =>
+      bottomRightCornerReserve(
+        slide,
+        _profileAt(_index),
+        effectiveTlp(deckTlp: widget.tlp, slideTlp: slide.tlp),
+        slideW,
+      );
+
   /// A slide in the deck's aspect sized to fit within the given constraints.
   Widget _slideCanvas(Slide slide) {
     return PresentationKeyScope.layout(
@@ -214,6 +227,7 @@ extension _PresenterViews on _FullscreenPresenterState {
                     _costSession,
                     _costSession?.runId ?? 0,
                   ),
+                  cornerReserve: _costCornerReserve(slide, slideW),
                 ),
               ],
             ),

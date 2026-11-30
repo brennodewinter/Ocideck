@@ -865,11 +865,19 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
                 ),
                 // Expliciete kostenmodus (#2437): het lopende sessietotaal
                 // rechtsonder op de beamerdia. Leest `_costMinor` uit de
-                // 'costTick'-berichten — nooit een dia-onderdeel.
+                // 'costTick'-berichten — nooit een dia-onderdeel. Wijkt uit
+                // voor de TLP-badge of het logo als die de hoek bezet (#3356).
                 if (_costMinor != null)
                   Positioned(
                     right: slideW * 0.015,
-                    bottom: slideH * 0.02,
+                    bottom:
+                        slideH * 0.02 +
+                        bottomRightCornerReserve(
+                          slide,
+                          _profileAt(_index),
+                          effectiveTlp(deckTlp: _tlp, slideTlp: slide.tlp),
+                          slideW,
+                        ),
                     child: CostOverlay(
                       minor: _costMinor!,
                       eurMinor: _costEurMinor,
