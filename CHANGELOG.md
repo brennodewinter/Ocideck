@@ -19,9 +19,11 @@ All notable changes to OciDeck are documented in this file.
 
 ### Changed
 
-- Open openbare OciServe-formulieruitnodigingen in OciDeck Web. Bekijk eerdere
-  inzendingen met de bijbehorende formulierversie en vraag een verloren
-  ontvangstbewijs opnieuw op (#3294, #3295, #3299).
+- Open openbare OciServe-formulieren via hun eigen webadres of een
+  uitnodigingslink. Bevestig je e-mailadres en vul het formulier in op een
+  zelfstandige meertalige pagina. Download de verzonden ZIP na ontvangst en
+  bekijk eerdere inzendingen met de bijbehorende formulierversie. Vraag een
+  verloren ontvangstbewijs opnieuw op (#3294, #3295, #3299, #3374).
 - Presenteer onder Wayland in het huidige venster of speel een zelfstandige
   HTML-export offline af op een publieksscherm (#3323).
 - Open de taakgerichte gebruikershandleiding in de gekozen interfacetaal.
