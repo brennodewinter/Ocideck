@@ -1541,6 +1541,28 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Toto bude revize {n} vašeho příspěvku na {server}. Do zveřejnění můžete odeslat úpravu přes Moje příspěvky.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Platnost ověření vypršela. Požádejte o nový kód, abyste mohli odeslat vyplněný formulář.',
+  'Gewenste naamvermelding in het boek': 'Jméno, které má být uvedeno v knize',
+  'Naam, initialen of pseudoniem': 'Jméno, iniciály nebo pseudonym',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Zadejte jméno, iniciály nebo pseudonym, které mají být uvedeny v knize.',
+  'Foto {n} vergroten': 'Zvětšit fotografii {n}',
+  'Inzending versturen…': 'Odeslat příspěvek…',
+  'Inzending verstuurd': 'Příspěvek byl odeslán',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Soubor ZIP obsahuje vyplněný formulář a případné fotografie.',
+  'Download mijn inzending (.zip)': 'Stáhnout můj příspěvek (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Tento příspěvek nyní nelze odeslat.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Příspěvek je příliš velký. Zmenšete nebo odstraňte některou fotografii a zkuste to znovu.',
+  'Eerder iets ingestuurd?': 'Už jste něco odeslali?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Ověřte svou e-mailovou adresu, abyste si mohli zobrazit dřívější příspěvky.',
+  'Bekijk wat je kunt insturen': 'Podívejte se, co můžete odeslat',
   'Uitlijnpunt logo vanaf links (%)': 'Bod zarovnání loga zleva (%)',
   'Eigen kopletter (OciDeck)': 'Vlastní písmo nadpisů (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Vlastní písmo (OciDeck)',

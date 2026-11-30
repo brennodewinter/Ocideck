@@ -39,6 +39,16 @@
     return;
   }
 
+  // An operator can serve this index at a named URL and bind that page to
+  // one public form. Use the normal intake hand-off before Flutter starts.
+  // The app consumes the fragment while keeping the named path.
+  var invitation = document.querySelector('meta[name="ocideck-intake-invitation"]');
+  if (invitation && invitation.content) {
+    var entry = new URL(location.href);
+    entry.hash = new URLSearchParams({intake: invitation.content}).toString();
+    history.replaceState(history.state, '', entry.href);
+  }
+
   // Same effect as <script src="flutter_bootstrap.js" async>: the engine
   // starts fetching immediately and runs when ready. Injected rather than
   // written as a tag so the file:// branch above can skip it entirely.

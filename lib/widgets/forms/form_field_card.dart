@@ -31,10 +31,14 @@ class FormFieldCard extends StatefulWidget {
     this.onAddImages,
     this.scrubbed = const {},
     this.preview,
+    this.labelOverride,
+    this.tableColumns,
   });
 
   final FormFill fill;
   final String fieldId;
+  final String? labelOverride;
+  final List<String>? tableColumns;
 
   /// Of "dit veld is verplicht" al getoond mag worden: pas nadat de invuller het
   /// veld heeft aangeraakt of heeft geprobeerd te versturen. Een leeg verplicht
@@ -98,7 +102,8 @@ class _FormFieldCardState extends State<FormFieldCard> {
   /// Het label van het veld als Markdown: wat de auteur tussen de markers zette.
   String get _labelMarkdown {
     final region = _field.label;
-    return widget.fill.text.substring(region.start, region.end).trim();
+    return widget.labelOverride ??
+        widget.fill.text.substring(region.start, region.end).trim();
   }
 
   Widget _label(BuildContext context) => DocumentMarkdownView(
@@ -165,6 +170,7 @@ class _FormFieldCardState extends State<FormFieldCard> {
                 value: _draft,
                 onChanged: _change,
                 label: title,
+                tableColumns: widget.tableColumns,
                 labelBuilder: consent ? _label : null,
                 onAddImages: widget.onAddImages,
                 scrubbed: widget.scrubbed,

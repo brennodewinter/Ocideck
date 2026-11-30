@@ -1545,6 +1545,28 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Ovo će biti revizija {n} vašeg priloga na {server}. Do objave možete poslati izmjenu u Mojim prilozima.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Vaša je potvrda istekla. Zatražite novi kôd kako biste poslali ispunjeni obrazac.',
+  'Gewenste naamvermelding in het boek': 'Ime koje će biti navedeno u knjizi',
+  'Naam, initialen of pseudoniem': 'Ime, inicijali ili pseudonim',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Unesite ime, inicijale ili pseudonim koji će biti navedeni u knjizi.',
+  'Foto {n} vergroten': 'Povećaj fotografiju {n}',
+  'Inzending versturen…': 'Pošalji prilog…',
+  'Inzending verstuurd': 'Prilog je poslan',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP datoteka sadrži ispunjeni obrazac i eventualno priložene fotografije.',
+  'Download mijn inzending (.zip)': 'Preuzmi moj prilog (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Ovaj se prilog trenutačno ne može poslati.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Prilog je prevelik. Smanjite ili uklonite jednu fotografiju i pokušajte ponovno.',
+  'Eerder iets ingestuurd?': 'Jeste li već nešto poslali?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Potvrdite svoju adresu e-pošte kako biste vidjeli ranije poslane priloge.',
+  'Bekijk wat je kunt insturen': 'Pogledajte što možete poslati',
   'Uitlijnpunt logo vanaf links (%)': 'Točka poravnanja logotipa slijeva (%)',
   'Eigen kopletter (OciDeck)': 'Prilagođeni font naslova (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Prilagođeni font (OciDeck)',

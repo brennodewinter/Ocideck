@@ -8,6 +8,7 @@ import 'theme/app_theme.dart';
 import 'theme/appearance_scope.dart';
 import 'widgets/app_shell.dart';
 import 'widgets/dialogs/consent_dialog.dart';
+import 'widgets/forms/public_intake_form_page.dart';
 
 class OciDeckApp extends ConsumerWidget {
   const OciDeckApp({super.key, this.intakeInvitation});
@@ -16,6 +17,7 @@ class OciDeckApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final invitation = intakeInvitation;
     final languageCode = ref.watch(
       settingsProvider.select((s) => s.languageCode),
     );
@@ -59,16 +61,16 @@ class OciDeckApp extends ConsumerWidget {
       ],
       home: AppearanceScope(
         appearance: appearance,
-        child: _ConsentGate(intakeInvitation: intakeInvitation),
+        child: invitation == null
+            ? const _ConsentGate()
+            : PublicIntakeFormPage(invitation: invitation),
       ),
     );
   }
 }
 
 class _ConsentGate extends ConsumerWidget {
-  const _ConsentGate({required this.intakeInvitation});
-
-  final String? intakeInvitation;
+  const _ConsentGate();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,6 +102,6 @@ class _ConsentGate extends ConsumerWidget {
       return const Scaffold(body: Center(child: ConsentDialog()));
     }
 
-    return AppShell(intakeInvitation: intakeInvitation);
+    return const AppShell();
   }
 }

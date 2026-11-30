@@ -84,6 +84,7 @@ class _ReturnLinkClient extends _FakeClient {
     required String email,
     String? formRef,
     String? locator,
+    String? languageCode,
   }) async {
     expect(email, _ReturnLinkClient.email);
     expect(formRef, isNull);

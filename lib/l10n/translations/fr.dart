@@ -613,6 +613,28 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Ce sera la version {n} de votre contribution sur {server}. Vous pouvez soumettre une modification depuis Mes contributions jusqu’à la publication.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Votre vérification a expiré. Demandez un nouveau code pour envoyer le formulaire rempli.',
+  'Gewenste naamvermelding in het boek': 'Nom à faire figurer dans le livre',
+  'Naam, initialen of pseudoniem': 'Nom, initiales ou pseudonyme',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Indiquez le nom, les initiales ou le pseudonyme à faire figurer dans le livre.',
+  'Foto {n} vergroten': 'Agrandir la photo {n}',
+  'Inzending versturen…': 'Envoyer la contribution…',
+  'Inzending verstuurd': 'Contribution envoyée',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Le fichier ZIP contient votre formulaire rempli et les éventuelles photos jointes.',
+  'Download mijn inzending (.zip)': 'Télécharger ma contribution (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Cette contribution ne peut pas être envoyée pour le moment.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'La contribution est trop volumineuse. Réduisez la taille d’une photo ou supprimez-la, puis réessayez.',
+  'Eerder iets ingestuurd?': 'Avez-vous déjà envoyé une contribution ?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Confirmez votre adresse e-mail pour consulter vos contributions précédentes.',
+  'Bekijk wat je kunt insturen': 'Voir ce que vous pouvez envoyer',
   'Uitlijnpunt logo vanaf links (%)':
       'Point d’alignement du logo depuis la gauche (%)',
   'Eigen kopletter (OciDeck)': 'Police de titres personnalisée (OciDeck)',

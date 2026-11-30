@@ -611,6 +611,28 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Questa sarà la revisione {n} del tuo contributo su {server}. Fino alla pubblicazione puoi inviare modifiche da I miei contributi.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'La verifica è scaduta. Richiedi un nuovo codice per inviare il modulo compilato.',
+  'Gewenste naamvermelding in het boek': 'Nome da indicare nel libro',
+  'Naam, initialen of pseudoniem': 'Nome, iniziali o pseudonimo',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Inserisci il nome, le iniziali o lo pseudonimo da indicare nel libro.',
+  'Foto {n} vergroten': 'Ingrandisci la foto {n}',
+  'Inzending versturen…': 'Invia il contributo…',
+  'Inzending verstuurd': 'Contributo inviato',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Il file ZIP contiene il modulo compilato e le eventuali foto allegate.',
+  'Download mijn inzending (.zip)': 'Scarica il mio contributo (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Al momento non è possibile inviare questo contributo.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Il contributo è troppo grande. Ridimensiona o rimuovi una foto e riprova.',
+  'Eerder iets ingestuurd?': 'Hai già inviato qualcosa?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Conferma il tuo indirizzo e-mail per vedere i contributi che hai già inviato.',
+  'Bekijk wat je kunt insturen': 'Scopri cosa puoi inviare',
   'Uitlijnpunt logo vanaf links (%)':
       'Punto di allineamento del logo da sinistra (%)',
   'Eigen kopletter (OciDeck)':

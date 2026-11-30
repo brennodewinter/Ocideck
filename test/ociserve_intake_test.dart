@@ -534,10 +534,12 @@ void main() {
         purpose: IntakePurpose.resume,
         email: 'deelnemer@example.nl',
         locator: 'locator-1',
+        languageCode: 'id',
       );
 
       final request = transport.requests.single;
       expect(request.url.path, '/api/v1/intake/challenges');
+      expect(request.headers['accept-language'], 'id');
       final body = jsonDecode(utf8.decode(request.body!)) as Map;
       expect(body['purpose'], 'resume');
       expect(body['locator'], 'locator-1');

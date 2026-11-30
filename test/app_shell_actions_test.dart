@@ -93,7 +93,7 @@ void main() {
   }
 
   testWidgets(
-    'de formulieruitnodiging opent na het accepteren van de licentie',
+    'een openbare uitnodiging opent direct en laat de gewone toestemmingspoort intact',
     (tester) async {
       const invitation = 'onvolledige-uitnodigingslink';
       SharedPreferences.setMockInitialValues({});
@@ -105,20 +105,13 @@ void main() {
       await tester.pumpAndSettle();
 
       final dialog = find.byType(FormIntakeInvitationDialog);
+      final agree = find.widgetWithText(ElevatedButton, 'Akkoord gaan');
       expect(find.byType(AppShell), findsNothing);
-      expect(dialog, findsNothing);
-
-      await tester.tap(find.byType(Checkbox));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Akkoord gaan'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(AppShell), findsOneWidget);
       expect(dialog, findsOneWidget);
-      final field = tester.widget<TextField>(
-        find.descendant(of: dialog, matching: find.byType(TextField)),
-      );
-      expect(field.controller!.text, invitation);
+      expect(find.byType(Checkbox), findsNothing);
+      expect(agree, findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Opnieuw proberen'), findsOneWidget);
       expect(
         find.descendant(
           of: dialog,
@@ -129,6 +122,16 @@ void main() {
         ),
         findsOneWidget,
       );
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.containsKey('app_consent_accepted'), isFalse);
+
+      await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
+      await tester.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(find.byType(AppShell), findsNothing);
+      expect(find.byType(Checkbox), findsOneWidget);
+      expect(agree, findsOneWidget);
+      expect(tester.widget<ElevatedButton>(agree).onPressed, isNull);
     },
   );
 

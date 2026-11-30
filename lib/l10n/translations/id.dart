@@ -1541,6 +1541,8 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Ini akan menjadi revisi {n} dari kiriman Anda di {server}. Hingga diterbitkan, Anda dapat mengirim revisi melalui Kiriman saya.',
   'Uitlijnpunt logo vanaf links (%)': 'Titik perataan logo dari kiri (%)',
   'Eigen kopletter (OciDeck)': 'Font judul khusus (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Font khusus (OciDeck)',
@@ -1551,6 +1553,10 @@ const _dutchSourceAddId = <String, String>{
   'Kader met afgeronde hoek': 'Bingkai dengan satu sudut membulat',
   'Middenboven': 'Tengah atas',
   'Mijn inzendingen': 'Kiriman saya',
+  'Eerder iets ingestuurd?': 'Pernah mengirim sebelumnya?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Konfirmasi alamat e-mailmu untuk melihat kiriman sebelumnya.',
+  'Bekijk wat je kunt insturen': 'Lihat apa yang bisa kamu kirim',
   'Je hebt nog geen inzendingen.': 'Kamu belum memiliki kiriman.',
   'Goedgekeurd': 'Disetujui',
   'Gepubliceerd': 'Diterbitkan',
@@ -3246,6 +3252,20 @@ const _dutchSourceAddId = <String, String>{
       'Kode sedang dikirim ke alamat itu (bahkan jika alamatnya tidak ada — kamu tidak akan mendengarnya di sini).',
   'Code uit de e-mail': 'Kode dari e-mail',
   'Code controleren': 'Periksa kode',
+  'Gewenste naamvermelding in het boek':
+      'Nama yang ingin dicantumkan dalam buku',
+  'Naam, initialen of pseudoniem': 'Nama, inisial, atau nama pena',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Masukkan nama, inisial, atau nama pena yang ingin dicantumkan dalam buku.',
+  'Inzending versturen…': 'Kirim formulir…',
+  'Inzending verstuurd': 'Formulir terkirim',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Berkas ZIP berisi formulir yang kamu isi beserta foto yang disertakan.',
+  'Download mijn inzending (.zip)': 'Unduh kiriman saya (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Kiriman ini belum dapat dikirim.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Kiriman terlalu besar. Perkecil atau hapus satu foto, lalu coba lagi.',
   'Deze inzending kan nu niet worden verstuurd — hij is gesloten, ingetrokken of er loopt geen correctieronde. Je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.':
       'Kiriman ini tidak dapat dikirim sekarang — sudah ditutup, ditarik, atau tidak ada putaran koreksi terbuka. Pekerjaanmu aman di berkas ini; simpan sebagai zip untuk mengirimkannya.',
   'Het pakket wordt verstuurd…': 'Paket sedang dikirim…',
@@ -3253,6 +3273,8 @@ const _dutchSourceAddId = <String, String>{
   'De inzending wordt ingetrokken…': 'Kiriman sedang ditarik…',
   'De toegang is verlopen. Vraag via de terugkeerlink een nieuwe code aan; je werk staat veilig in dit bestand.':
       'Akses telah kedaluwarsa. Minta kode baru melalui tautan kembali; pekerjaanmu aman di berkas ini.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Verifikasimu telah kedaluwarsa. Minta kode baru untuk mengirim formulir yang sudah kamu isi.',
   'Het pakket is te groot om te versturen. Haal een foto weg en probeer het opnieuw — of sla het op als zip en stuur dat mee.':
       'Paket terlalu besar untuk dikirim. Hapus satu foto dan coba lagi — atau simpan sebagai zip dan kirim itu.',
   'De server ontving niet precies wat er verstuurd is. Er is niets vastgelegd; probeer het opnieuw.':
@@ -3852,6 +3874,7 @@ const _dutchSourceAddId = <String, String>{
   'Punt {n} verwijderen': 'Hapus butir {n}',
   'Rij {n} verwijderen': 'Hapus baris {n}',
   'Foto {n} verwijderen': 'Hapus foto {n}',
+  'Foto {n} vergroten': 'Perbesar foto {n}',
   'Wat is er te zien op de foto?': 'Apa yang terlihat di foto?',
   'Van wie is de foto?': 'Foto ini milik siapa?',
   'Foto toevoegen': 'Tambahkan foto',

@@ -18,6 +18,9 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/form_issue_localization.dart';
 import '../../services/form/form_image_service.dart'
     show FormImageBatch, FormImageRefusal;
+import '../../services/form/form_intake_snapshot.dart';
+import '../../services/form/form_submission_export.dart'
+    show FormSubmissionBuilt;
 import '../../models/settings.dart' show ThemeProfile;
 import '../markdown_editor/markdown_editor_theme.dart' show DocumentStyleScope;
 import '../reader/document_markdown_view.dart';
@@ -35,10 +38,13 @@ class FormFillView extends StatefulWidget {
     this.onShowSource,
     this.images,
     this.export,
+    this.onSubmitted,
+    this.translation,
   });
 
   /// De tekst van het document (zonder front matter).
   final String body;
+  final IntakeFormTranslation? translation;
 
   /// De nieuwe tekst na een antwoord, met het veld dat veranderde. De aanroeper
   /// schrijft hem in het document.
@@ -53,6 +59,10 @@ class FormFillView extends StatefulWidget {
 
   /// Wat nodig is om de inzending als pakket op te slaan; `null` laat de knop weg.
   final FormExportSupport? export;
+
+  /// Als dit is ingesteld, toont de pagina alleen de inzendactie en geeft ze
+  /// het verzonden pakket na bevestiging door aan de zelfstandige invulpagina.
+  final ValueChanged<FormSubmissionBuilt>? onSubmitted;
 
   @override
   State<FormFillView> createState() => _FormFillViewState();
@@ -307,12 +317,16 @@ class _FormFillViewState extends State<FormFillView> {
                 Semantics(
                   header: true,
                   child: Text(
-                    fill.title,
+                    widget.translation?.formTitle ?? fill.title,
                     style: theme.textTheme.headlineMedium,
                   ),
                 ),
                 const SizedBox(height: 12),
-                _Summary(fill: fill, onJump: _jumpTo),
+                _Summary(
+                  fill: fill,
+                  onJump: _jumpTo,
+                  translation: widget.translation,
+                ),
                 const SizedBox(height: 8),
                 for (final item in fill.items) _item(context, fill, item),
                 if (widget.export case final support?)
@@ -320,6 +334,7 @@ class _FormFillViewState extends State<FormFillView> {
                     fill: fill,
                     support: support,
                     onBlocked: _showOpen,
+                    onSubmitted: widget.onSubmitted,
                   ),
               ],
             ),
@@ -345,6 +360,8 @@ class _FormFillViewState extends State<FormFillView> {
           key: _keyOf(fieldId),
           fill: fill,
           fieldId: fieldId,
+          labelOverride: widget.translation?.fieldLabel(fieldId),
+          tableColumns: widget.translation?.tableColumns(fieldId),
           showRequired: _touched.contains(fieldId),
           onCommit: _commit,
           onAddImages: _addersFor(fieldId),
@@ -357,10 +374,11 @@ class _FormFillViewState extends State<FormFillView> {
 
 /// Bovenaan: hoeveel er nog openstaat, elk met een sprong naar het veld.
 class _Summary extends StatelessWidget {
-  const _Summary({required this.fill, required this.onJump});
+  const _Summary({required this.fill, required this.onJump, this.translation});
 
   final FormFill fill;
   final ValueChanged<String> onJump;
+  final IntakeFormTranslation? translation;
 
   @override
   Widget build(BuildContext context) {
@@ -403,12 +421,13 @@ class _Summary extends StatelessWidget {
                     onPressed: () => onJump(id),
                     child: Text(
                       formFieldTitle(
-                        fill.text
-                            .substring(
-                              fill.fieldOf(id).label.start,
-                              fill.fieldOf(id).label.end,
-                            )
-                            .trim(),
+                        translation?.fieldLabel(id) ??
+                            fill.text
+                                .substring(
+                                  fill.fieldOf(id).label.start,
+                                  fill.fieldOf(id).label.end,
+                                )
+                                .trim(),
                         id,
                       ),
                     ),

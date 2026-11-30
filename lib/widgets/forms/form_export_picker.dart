@@ -18,6 +18,7 @@ import '../../services/export_metadata.dart' show kOciDeckVersion;
 import '../../services/file_service.dart' show pickDocumentExportDestination;
 import '../../services/form/form_image_service.dart';
 import '../../services/form/form_intake_context.dart';
+import '../../services/ociserve/ociserve_intake_respondent.dart';
 import '../../utils/atomic_file.dart';
 import 'form_export_support.dart';
 import 'form_text_helpers.dart' show formTextOf;
@@ -69,6 +70,7 @@ FormExportSupport formExportSupportFor({
   String? bundleTitle,
   String? documentPath,
   FormIntakeSession? intakeSession,
+  IntakeRespondentClient Function(String baseUrl)? intakeClientFor,
   Future<String?> Function(String dialogTitle)? pick,
   Future<String?> Function(String dialogTitle)? pickBundle,
   FormExportDestination? destination,
@@ -110,7 +112,8 @@ FormExportSupport formExportSupportFor({
             forget: (spec) => _sealMemory.remove(_intakeKey(spec)),
           ),
     intake: FormIntakeSupport(
-      revisionGrant: () => intakeSession?.revisionGrant,
+      verifiedGrant: () => intakeSession?.verifiedGrant,
+      clientFor: intakeClientFor,
       load: (_) async {
         if (intakeSession != null) return intakeSession.context;
         if (documentPath == null || kIsWeb) return null;
@@ -119,7 +122,7 @@ FormExportSupport formExportSupportFor({
       save: (_, context) async {
         if (intakeSession != null) {
           if (context.revision != intakeSession.context.revision) {
-            intakeSession.revisionGrant = null;
+            intakeSession.verifiedGrant = null;
           }
           intakeSession.context = context;
         }

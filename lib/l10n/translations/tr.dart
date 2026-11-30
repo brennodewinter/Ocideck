@@ -2397,6 +2397,28 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Bu, {server} adresindeki gönderinizin {n}. sürümü olacak. Yayımlanana kadar Gönderilerim üzerinden düzeltme gönderebilirsiniz.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Doğrulamanızın süresi doldu. Doldurduğunuz formu göndermek için yeni bir kod isteyin.',
+  'Gewenste naamvermelding in het boek': 'Kitapta yer alacak ad',
+  'Naam, initialen of pseudoniem': 'Ad, baş harfler veya takma ad',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Kitapta yer almasını istediğiniz adı, baş harfleri veya takma adı girin.',
+  'Foto {n} vergroten': 'Fotoğrafı büyüt ({n})',
+  'Inzending versturen…': 'Gönderimi ilet…',
+  'Inzending verstuurd': 'Gönderim iletildi',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP dosyası doldurduğunuz formu ve varsa eklediğiniz fotoğrafları içerir.',
+  'Download mijn inzending (.zip)': 'Gönderimimi indir (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Bu gönderim şu anda iletilemiyor.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Gönderim çok büyük. Bir fotoğrafı küçültün veya kaldırın ve yeniden deneyin.',
+  'Eerder iets ingestuurd?': 'Daha önce bir şey gönderdiniz mi?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Önceki gönderimlerinizi görmek için e-posta adresinizi doğrulayın.',
+  'Bekijk wat je kunt insturen': 'Neler gönderebileceğinizi görün',
   'Uitlijnpunt logo vanaf links (%)': 'Soldan logo hizalama noktası (%)',
   'Eigen kopletter (OciDeck)': 'Özel başlık yazı tipi (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Özel yazı tipi (OciDeck)',

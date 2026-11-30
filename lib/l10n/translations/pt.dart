@@ -1566,6 +1566,28 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Esta será a revisão {n} da tua contribuição em {server}. Até à publicação podes enviar alterações em As minhas contribuições.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'A verificação expirou. Peça um novo código para enviar o formulário preenchido.',
+  'Gewenste naamvermelding in het boek': 'Nome a mencionar no livro',
+  'Naam, initialen of pseudoniem': 'Nome, iniciais ou pseudónimo',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Introduza o nome, as iniciais ou o pseudónimo a mencionar no livro.',
+  'Foto {n} vergroten': 'Ampliar a foto {n}',
+  'Inzending versturen…': 'Enviar a contribuição…',
+  'Inzending verstuurd': 'Contribuição enviada',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'O ficheiro ZIP contém o formulário preenchido e as fotografias anexadas, se houver.',
+  'Download mijn inzending (.zip)': 'Descarregar a minha contribuição (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Não é possível enviar esta contribuição agora.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'A contribuição é demasiado grande. Reduza o tamanho de uma fotografia ou remova-a e tente novamente.',
+  'Eerder iets ingestuurd?': 'Já enviou alguma contribuição?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Confirme o seu endereço de e-mail para ver as contribuições anteriores.',
+  'Bekijk wat je kunt insturen': 'Veja o que pode enviar',
   'Uitlijnpunt logo vanaf links (%)':
       'Ponto de alinhamento do logótipo a partir da esquerda (%)',
   'Eigen kopletter (OciDeck)':

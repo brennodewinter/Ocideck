@@ -226,6 +226,7 @@ class IntakeRespondentClient {
     required String email,
     String? formRef,
     String? locator,
+    String? languageCode,
   }) async {
     final trimmedEmail = email.trim();
     final needsForm =
@@ -240,7 +241,10 @@ class IntakeRespondentClient {
     final response = await _send(
       method: 'POST',
       url: _api(['intake', 'challenges']),
-      headers: const {'content-type': 'application/json'},
+      headers: {
+        'content-type': 'application/json',
+        'accept-language': ?languageCode,
+      },
       body: utf8.encode(
         jsonEncode({
           'purpose': purpose.wireName,

@@ -766,6 +766,8 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'This will be revision {n} of your submission on {server}. Until publication, you can submit changes through My submissions.',
   'Uitlijnpunt logo vanaf links (%)': 'Logo alignment point from the left (%)',
   'Eigen kopletter (OciDeck)': 'Custom heading font (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Custom font (OciDeck)',
@@ -776,6 +778,10 @@ const _dutchSourceAddEn = {
   'Kader met afgeronde hoek': 'Frame with a rounded corner',
   'Middenboven': 'Top center',
   'Mijn inzendingen': 'My submissions',
+  'Eerder iets ingestuurd?': 'Have you submitted before?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Confirm your email address to view your earlier submissions.',
+  'Bekijk wat je kunt insturen': 'See what you can submit',
   'Je hebt nog geen inzendingen.': 'You have no submissions yet.',
   'Goedgekeurd': 'Approved',
   'Gepubliceerd': 'Published',
@@ -2468,6 +2474,19 @@ const _dutchSourceAddEn = {
       'A code is on its way to that address (even if the address does not exist — you will not hear that here).',
   'Code uit de e-mail': 'Code from the e-mail',
   'Code controleren': 'Check code',
+  'Gewenste naamvermelding in het boek': 'Name to credit in the book',
+  'Naam, initialen of pseudoniem': 'Name, initials or pen name',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Enter a name, initials or a pen name for the book credit.',
+  'Inzending versturen…': 'Send submission…',
+  'Inzending verstuurd': 'Submission sent',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'The ZIP file contains your completed form and any photos.',
+  'Download mijn inzending (.zip)': 'Download my submission (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'This submission cannot be sent right now.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'The submission is too large. Resize or remove a photo and try again.',
   'Deze inzending kan nu niet worden verstuurd — hij is gesloten, ingetrokken of er loopt geen correctieronde. Je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.':
       'This submission cannot be sent now — it is closed, withdrawn, or no correction round is open. Your work is safe in this file; save it as a zip to send it along.',
   'Het pakket wordt verstuurd…': 'Sending the package…',
@@ -2475,6 +2494,8 @@ const _dutchSourceAddEn = {
   'De inzending wordt ingetrokken…': 'Withdrawing the submission…',
   'De toegang is verlopen. Vraag via de terugkeerlink een nieuwe code aan; je werk staat veilig in dit bestand.':
       'Access has expired. Request a new code via the return link; your work is safe in this file.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Your verification has expired. Request a new code to send your completed form.',
   'Het pakket is te groot om te versturen. Haal een foto weg en probeer het opnieuw — of sla het op als zip en stuur dat mee.':
       'The package is too large to send. Remove a photo and try again — or save it as a zip and send that along.',
   'De server ontving niet precies wat er verstuurd is. Er is niets vastgelegd; probeer het opnieuw.':
@@ -3077,6 +3098,7 @@ const _dutchSourceAddEn = {
   'Punt {n} verwijderen': 'Remove item {n}',
   'Rij {n} verwijderen': 'Remove row {n}',
   'Foto {n} verwijderen': 'Remove photo {n}',
+  'Foto {n} vergroten': 'Enlarge photo {n}',
   'Wat is er te zien op de foto?': 'What can be seen in the photo?',
   'Van wie is de foto?': 'Who is the photo by?',
   'Foto toevoegen': 'Add photo',

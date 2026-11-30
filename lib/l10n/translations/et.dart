@@ -1533,6 +1533,28 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Sellest saab sinu kaastöö versioon {n} serveris {server}. Avaldamiseni saad muudatusi esitada jaotises Minu kaastööd.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Sinu kinnituse kehtivus on lõppenud. Täidetud vormi saatmiseks küsi uus kood.',
+  'Gewenste naamvermelding in het boek': 'Nimi, mis avaldatakse raamatus',
+  'Naam, initialen of pseudoniem': 'Nimi, initsiaalid või pseudonüüm',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Sisesta nimi, initsiaalid või pseudonüüm, mille soovid raamatus avaldada.',
+  'Foto {n} vergroten': 'Suurenda fotot {n}',
+  'Inzending versturen…': 'Saada kaastöö…',
+  'Inzending verstuurd': 'Kaastöö on saadetud',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP-failis on sinu täidetud vorm ja kõik lisatud fotod.',
+  'Download mijn inzending (.zip)': 'Laadi minu kaastöö alla (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Seda kaastööd ei saa praegu saata.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Kaastöö on liiga suur. Vähenda mõne foto suurust või eemalda see ja proovi uuesti.',
+  'Eerder iets ingestuurd?': 'Kas oled varem midagi saatnud?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Kinnita oma e-posti aadress, et näha varem saadetud kaastöid.',
+  'Bekijk wat je kunt insturen': 'Vaata, mida saad esitada',
   'Uitlijnpunt logo vanaf links (%)': 'Logo joonduspunkt vasakult (%)',
   'Eigen kopletter (OciDeck)': 'Kohandatud pealkirjafont (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Kohandatud font (OciDeck)',

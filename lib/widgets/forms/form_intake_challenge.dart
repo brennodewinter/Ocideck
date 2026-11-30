@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/ociserve_intake.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../services/ociserve/ociserve_intake_respondent.dart';
+import 'form_intake_error.dart';
 
 class IntakeChallengeFlow extends StatefulWidget {
   const IntakeChallengeFlow({
@@ -25,6 +26,7 @@ class IntakeChallengeFlow extends StatefulWidget {
     required this.onGrant,
     this.formRef,
     this.locator,
+    this.creditName,
   });
 
   final IntakeRespondentClient client;
@@ -35,6 +37,13 @@ class IntakeChallengeFlow extends StatefulWidget {
 
   /// Voor de andere doelen: de inzending die de challenge betreft.
   final String? locator;
+
+  final ({
+    TextEditingController controller,
+    int? maxChars,
+    bool Function(String) valid,
+  })?
+  creditName;
 
   /// De code klopte: [grant] is het bewijs voor de volgende stap.
   final void Function(IntakeGrant grant) onGrant;
@@ -92,7 +101,7 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
 
   Future<void> _request() async {
     final email = _email.text.trim();
-    if (email.isEmpty || _busy) return;
+    if (_busy || !_checkCreditName() || email.isEmpty) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -103,6 +112,7 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
         email: email,
         formRef: widget.formRef,
         locator: widget.locator,
+        languageCode: context.l10n.languageCode,
       );
       if (!mounted) return;
       setState(() {
@@ -130,7 +140,7 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
 
   Future<void> _verify() async {
     final challenge = _challenge;
-    if (challenge == null || _busy) return;
+    if (challenge == null || _busy || !_checkCreditName()) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -156,6 +166,17 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
     }
   }
 
+  bool _checkCreditName() {
+    final credit = widget.creditName;
+    if (credit == null || credit.valid(credit.controller.text)) return true;
+    setState(() {
+      _error = context.l10n.d(
+        'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.',
+      );
+    });
+    return false;
+  }
+
   bool get _resendWaiting =>
       _resendAfter != null && DateTime.now().isBefore(_resendAfter!);
 
@@ -174,6 +195,21 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 12),
+        if (widget.creditName case final credit?) ...[
+          TextField(
+            controller: credit.controller,
+            enabled: !_busy,
+            maxLength: credit.maxChars,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: l10n.d('Gewenste naamvermelding in het boek'),
+              helperText: l10n.d('Naam, initialen of pseudoniem'),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         TextField(
           controller: _email,
           enabled: !_busy,
@@ -248,13 +284,7 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
         ],
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              _error!,
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-          ),
+          CopyableIntakeError(message: _error!),
         ],
       ],
     );

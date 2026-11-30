@@ -1540,6 +1540,28 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Det här blir version {n} av ditt bidrag på {server}. Fram till publiceringen kan du skicka in ändringar via Mina bidrag.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Din verifiering har gått ut. Begär en ny kod för att skicka det ifyllda formuläret.',
+  'Gewenste naamvermelding in het boek': 'Namn som ska anges i boken',
+  'Naam, initialen of pseudoniem': 'Namn, initialer eller pseudonym',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Ange det namn, de initialer eller den pseudonym som ska stå i boken.',
+  'Foto {n} vergroten': 'Förstora foto {n}',
+  'Inzending versturen…': 'Skicka in bidraget…',
+  'Inzending verstuurd': 'Bidraget har skickats in',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP-filen innehåller ditt ifyllda formulär och eventuella bifogade foton.',
+  'Download mijn inzending (.zip)': 'Ladda ner mitt bidrag (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Det här bidraget går inte att skicka in just nu.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Bidraget är för stort. Förminska eller ta bort ett foto och försök igen.',
+  'Eerder iets ingestuurd?': 'Har du skickat in något tidigare?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Bekräfta din e-postadress för att se dina tidigare bidrag.',
+  'Bekijk wat je kunt insturen': 'Se vad du kan skicka in',
   'Uitlijnpunt logo vanaf links (%)':
       'Logotypens justeringspunkt från vänster (%)',
   'Eigen kopletter (OciDeck)': 'Eget rubriktypsnitt (OciDeck)',

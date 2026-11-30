@@ -1537,6 +1537,28 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Šī būs jūsu iesnieguma {n}. versija vietnē {server}. Līdz publicēšanai varat iesniegt labojumu sadaļā Mani iesniegumi.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Verifikācijas termiņš ir beidzies. Pieprasiet jaunu kodu, lai nosūtītu aizpildīto veidlapu.',
+  'Gewenste naamvermelding in het boek': 'Grāmatā norādāmais vārds',
+  'Naam, initialen of pseudoniem': 'Vārds, iniciāļi vai pseidonīms',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Ievadiet vārdu, iniciāļus vai pseidonīmu, ko norādīt grāmatā.',
+  'Foto {n} vergroten': 'Palielināt fotoattēlu {n}',
+  'Inzending versturen…': 'Nosūtīt iesniegumu…',
+  'Inzending verstuurd': 'Iesniegums nosūtīts',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP failā ir aizpildītā veidlapa un pievienotie fotoattēli, ja tādi ir.',
+  'Download mijn inzending (.zip)': 'Lejupielādēt manu iesniegumu (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Šo iesniegumu pašlaik nevar nosūtīt.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Iesniegums ir pārāk liels. Samaziniet vai noņemiet kādu fotoattēlu un mēģiniet vēlreiz.',
+  'Eerder iets ingestuurd?': 'Vai jau esat kaut ko iesniedzis?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Apstipriniet savu e-pasta adresi, lai skatītu iepriekšējos iesniegumus.',
+  'Bekijk wat je kunt insturen': 'Skatiet, ko varat iesniegt',
   'Uitlijnpunt logo vanaf links (%)':
       'Logotipa līdzināšanas punkts no kreisās malas (%)',
   'Eigen kopletter (OciDeck)': 'Pielāgots virsrakstu fonts (OciDeck)',

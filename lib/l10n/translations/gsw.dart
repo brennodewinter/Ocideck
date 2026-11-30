@@ -1541,6 +1541,28 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Das wird Version {n} vo diner Iiriichig uf {server}. Bis zur Veröffentlichig chasch über Mini Iiriichige e Änderig iiriiche.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Dini Verifizierig isch abgloffe. Fordere en neue Code aa, zum s usgfüllte Formular abzschicke.',
+  'Gewenste naamvermelding in het boek': 'Name, wo im Buech söll stah',
+  'Naam, initialen of pseudoniem': 'Name, Initiale oder Pseudonym',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Gib de Name, d Initiale oder s Pseudonym ii, wo im Buech söll stah.',
+  'Foto {n} vergroten': 'Foti {n} vergrössere',
+  'Inzending versturen…': 'Iiriichig abschicke…',
+  'Inzending verstuurd': 'Iiriichig abgschickt',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'D ZIP-Datei enthält dis usgfüllte Formular und allfälligi Fotis.',
+  'Download mijn inzending (.zip)': 'Mini Iiriichig abelade (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Die Iiriichig chan grad nöd abgschickt werde.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'D Iiriichig isch z gross. Mach es Foti chliiner oder nimm es use und probier’s nomal.',
+  'Eerder iets ingestuurd?': 'Hesch scho öppis iigriicht?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Bestätig dini E-Mail-Adrässe, zum dini bisherige Iiriichige azluege.',
+  'Bekijk wat je kunt insturen': 'Lueg, was du iiriiche chasch',
   'Uitlijnpunt logo vanaf links (%)': 'Usrichtigspunkt vom Logo vo links (%)',
   'Eigen kopletter (OciDeck)': 'Eigeti Titelschrift (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Eigeti Schrift (OciDeck)',

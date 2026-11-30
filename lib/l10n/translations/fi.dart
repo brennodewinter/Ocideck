@@ -1541,6 +1541,28 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Tämä on lähetyksesi versio {n} palvelussa {server}. Voit lähettää muutoksen Omat lähetykset -sivulta julkaisuun asti.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Vahvistuksesi on vanhentunut. Pyydä uusi koodi täytetyn lomakkeen lähettämistä varten.',
+  'Gewenste naamvermelding in het boek': 'Kirjassa mainittava nimi',
+  'Naam, initialen of pseudoniem': 'Nimi, nimikirjaimet tai nimimerkki',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Anna nimi, nimikirjaimet tai nimimerkki, joka mainitaan kirjassa.',
+  'Foto {n} vergroten': 'Suurenna kuvaa {n}',
+  'Inzending versturen…': 'Lähetä lomake…',
+  'Inzending verstuurd': 'Lomake lähetetty',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP-tiedosto sisältää täytetyn lomakkeesi ja mahdolliset kuvat.',
+  'Download mijn inzending (.zip)': 'Lataa oma lähetykseni (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Tätä lomaketta ei voi lähettää juuri nyt.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Lähetys on liian suuri. Pienennä kuvaa tai poista se ja yritä uudelleen.',
+  'Eerder iets ingestuurd?': 'Oletko lähettänyt lomakkeen aiemmin?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Vahvista sähköpostiosoitteesi, jotta näet aiemmat lähetyksesi.',
+  'Bekijk wat je kunt insturen': 'Katso, mitä voit lähettää',
   'Uitlijnpunt logo vanaf links (%)': 'Logon kohdistuspiste vasemmalta (%)',
   'Eigen kopletter (OciDeck)': 'Mukautettu otsikkofontti (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Mukautettu fontti (OciDeck)',

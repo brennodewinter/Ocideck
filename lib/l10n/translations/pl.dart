@@ -1551,6 +1551,29 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'To będzie wersja {n} Twojego zgłoszenia w {server}. Do publikacji możesz przesłać poprawkę w sekcji Moje zgłoszenia.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Weryfikacja wygasła. Poproś o nowy kod, aby wysłać wypełniony formularz.',
+  'Gewenste naamvermelding in het boek':
+      'Podpis, który ma się pojawić w książce',
+  'Naam, initialen of pseudoniem': 'Imię i nazwisko, inicjały lub pseudonim',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Wpisz imię i nazwisko, inicjały lub pseudonim, które mają się pojawić w książce.',
+  'Foto {n} vergroten': 'Powiększ zdjęcie {n}',
+  'Inzending versturen…': 'Wyślij zgłoszenie…',
+  'Inzending verstuurd': 'Zgłoszenie wysłane',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Plik ZIP zawiera wypełniony formularz i ewentualne załączone zdjęcia.',
+  'Download mijn inzending (.zip)': 'Pobierz moje zgłoszenie (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Nie można teraz wysłać tego zgłoszenia.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Zgłoszenie jest za duże. Zmniejsz lub usuń jedno zdjęcie i spróbuj ponownie.',
+  'Eerder iets ingestuurd?': 'Czy wcześniej wpłynęło już Twoje zgłoszenie?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Potwierdź swój adres e-mail, aby zobaczyć wcześniejsze zgłoszenia.',
+  'Bekijk wat je kunt insturen': 'Zobacz, co możesz przesłać',
   'Uitlijnpunt logo vanaf links (%)': 'Punkt wyrównania logo od lewej (%)',
   'Eigen kopletter (OciDeck)': 'Własna czcionka nagłówków (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Własna czcionka (OciDeck)',

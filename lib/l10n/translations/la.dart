@@ -1552,6 +1552,28 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Haec erit versio {n} operis tui apud {server}. Ante publicationem mutationem mittere potes per Quae misi.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Probatio tua exspiravit. Novum codicem pete ut formulam completam mittas.',
+  'Gewenste naamvermelding in het boek': 'Nomen in libro referendum',
+  'Naam, initialen of pseudoniem': 'Nomen, litterae initiales vel pseudonymum',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Insere nomen, litteras initiales vel pseudonymum quod in libro referatur.',
+  'Foto {n} vergroten': 'Amplifica imaginem photographicam {n}',
+  'Inzending versturen…': 'Mitte contributionem…',
+  'Inzending verstuurd': 'Contributio missa est',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Fasciculus ZIP formulam tuam completam et imagines photographicas additas, si adsunt, continet.',
+  'Download mijn inzending (.zip)': 'Excipe contributionem meam (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Haec contributio nunc mitti non potest.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Contributio nimis magna est. Minue vel remove imaginem photographicam et iterum conare.',
+  'Eerder iets ingestuurd?': 'Iamne aliquid misisti?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Confirma inscriptionem cursus electronici ut contributiones tuas priores videas.',
+  'Bekijk wat je kunt insturen': 'Vide quae mittere possis',
   'Uitlijnpunt logo vanaf links (%)':
       'Punctum ad insigne dirigendum a sinistra (%)',
   'Eigen kopletter (OciDeck)': 'Litterae propriae titulorum (OciDeck)',

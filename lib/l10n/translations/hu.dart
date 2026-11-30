@@ -1542,6 +1542,28 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Ez lesz a beküldés {n}. változata a következő helyen: {server}. A közzétételig a Beküldéseim oldalon adhat be módosítást.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'A hitelesítés lejárt. Kérj új kódot a kitöltött űrlap beküldéséhez.',
+  'Gewenste naamvermelding in het boek': 'A könyvben feltüntetendő név',
+  'Naam, initialen of pseudoniem': 'Név, monogram vagy álnév',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Add meg a könyvben feltüntetendő nevet, monogramot vagy álnevet.',
+  'Foto {n} vergroten': 'A(z) {n}. fénykép nagyítása',
+  'Inzending versturen…': 'Űrlap beküldése…',
+  'Inzending verstuurd': 'Sikeres beküldés',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'A ZIP-fájl tartalmazza a kitöltött űrlapot és az esetleg csatolt fényképeket.',
+  'Download mijn inzending (.zip)': 'Saját beküldésem letöltése (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Ez az űrlap most nem küldhető be.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'A beküldés túl nagy. Csökkentsd egy fénykép méretét vagy távolítsd el, majd próbálkozz újra.',
+  'Eerder iets ingestuurd?': 'Küldtél már be valamit?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Erősítsd meg az e-mail-címedet a korábbi beküldéseid megtekintéséhez.',
+  'Bekijk wat je kunt insturen': 'Nézd meg, mit küldhetsz be',
   'Uitlijnpunt logo vanaf links (%)': 'A logó igazítási pontja balról (%)',
   'Eigen kopletter (OciDeck)': 'Egyéni címsorbetűtípus (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Egyéni betűtípus (OciDeck)',

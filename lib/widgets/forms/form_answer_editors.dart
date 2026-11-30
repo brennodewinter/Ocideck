@@ -33,6 +33,7 @@ class FormAnswerEditor extends StatelessWidget {
     this.onAddImages,
     this.scrubbed = const {},
     this.preview,
+    this.tableColumns,
   });
 
   final FormFieldSpec field;
@@ -41,6 +42,7 @@ class FormAnswerEditor extends StatelessWidget {
 
   /// De korte naam van het veld, voor de schermlezer.
   final String label;
+  final List<String>? tableColumns;
 
   /// Tekent het label (Markdown) van het veld; een toestemmingsveld zet het naast
   /// zijn vakje in plaats van erboven.
@@ -95,6 +97,7 @@ class FormAnswerEditor extends StatelessWidget {
       case 'table':
         return _TableAnswer(
           field: field,
+          columnLabels: tableColumns,
           value: value,
           onChanged: onChanged,
           label: label,
@@ -613,12 +616,14 @@ class _TableAnswer extends StatefulWidget {
     required this.value,
     required this.onChanged,
     required this.label,
+    this.columnLabels,
   });
 
   final FormFieldSpec field;
   final FormAnswerValue value;
   final ValueChanged<FormAnswerValue> onChanged;
   final String label;
+  final List<String>? columnLabels;
 
   @override
   State<_TableAnswer> createState() => _TableAnswerState();
@@ -706,6 +711,10 @@ class _TableAnswerState extends State<_TableAnswer> {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final rows = _rows;
+    final translated = widget.columnLabels;
+    final labels = translated?.length == _columns.length
+        ? translated!
+        : _columns;
     return Semantics(
       label: widget.label,
       child: Column(
@@ -713,7 +722,7 @@ class _TableAnswerState extends State<_TableAnswer> {
         children: [
           Row(
             children: [
-              for (final column in _columns)
+              for (final column in labels)
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(right: 6, bottom: 4),
@@ -734,7 +743,7 @@ class _TableAnswerState extends State<_TableAnswer> {
                       child: Padding(
                         padding: const EdgeInsets.only(right: 6),
                         child: Semantics(
-                          label: _columns[c],
+                          label: labels[c],
                           child: TextField(
                             controller: _controllers[r][c],
                             maxLines: 1,

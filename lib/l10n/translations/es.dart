@@ -610,6 +610,28 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
+      'Esta será la revisión {n} de tu envío en {server}. Hasta que se publique, puedes enviar cambios desde Mis envíos.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Tu verificación ha caducado. Solicita un código nuevo para enviar el formulario completado.',
+  'Gewenste naamvermelding in het boek': 'Nombre que aparecerá en el libro',
+  'Naam, initialen of pseudoniem': 'Nombre, iniciales o seudónimo',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Introduce el nombre, las iniciales o el seudónimo que quieres que aparezca en el libro.',
+  'Foto {n} vergroten': 'Ampliar la foto {n}',
+  'Inzending versturen…': 'Enviar la contribución…',
+  'Inzending verstuurd': 'Contribución enviada',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'El archivo ZIP contiene el formulario completado y las fotos adjuntas, si las hay.',
+  'Download mijn inzending (.zip)': 'Descargar mi contribución (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Esta contribución no se puede enviar en este momento.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'La contribución es demasiado grande. Reduce el tamaño de una foto o elimínala e inténtalo de nuevo.',
+  'Eerder iets ingestuurd?': '¿Ya has enviado algo?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Confirma tu dirección de correo electrónico para ver tus contribuciones anteriores.',
+  'Bekijk wat je kunt insturen': 'Consulta qué puedes enviar',
   'Uitlijnpunt logo vanaf links (%)':
       'Punto de alineación del logotipo desde la izquierda (%)',
   'Eigen kopletter (OciDeck)': 'Fuente de encabezados personalizada (OciDeck)',

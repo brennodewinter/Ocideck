@@ -14,6 +14,7 @@ import 'dart:io';
 import '../../models/ociserve_intake.dart';
 import '../../utils/atomic_file.dart';
 import 'form_image_service.dart';
+import 'form_intake_snapshot.dart';
 
 /// Waar een ingevuld formulier op de server om bekend is.
 class FormIntakeContext {
@@ -129,12 +130,14 @@ class FormIntakeSession {
   FormIntakeSession({
     required this.context,
     required this.publishedMarkdown,
-    this.revisionGrant,
+    this.verifiedGrant,
+    this.translation,
   });
 
   FormIntakeContext context;
   final String publishedMarkdown;
-  IntakeGrant? revisionGrant;
+  IntakeGrant? verifiedGrant;
+  final IntakeFormTranslation? translation;
   final images = FormSessionImages();
 }
 

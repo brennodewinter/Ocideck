@@ -78,6 +78,36 @@ fetch-proxy (§4, §7) resolve against the same directory automatically.
 
 Serve over **HTTPS** in production.
 
+### Named URLs for OciServe intake forms
+
+Give each published form its own path on the OciDeck site, such as
+`https://forms.example.org/cookbook/`. Serve a copy of the bundled `index.html`
+directly at that path. In the copy, replace the existing `<base>` element and
+add the intake marker in the document head:
+
+```html
+<base href="/">
+<meta name="ocideck-intake-invitation"
+      content="https://api.example.org/api/v1/intake/forms/FORM_REF">
+```
+
+Set the base to the actual mount of the shared bundle, for example `/ocideck/`.
+Use an exact route for each alias and set its marker to the form's public HTTPS
+API URL. The public form reference stays the same when you publish a new
+version of that form. OciDeck opens the associated form and keeps the named path
+in the address bar, so reloading opens the same form again. Existing invitation
+and return links still work.
+
+Set the marker from deployment-controlled configuration and use public form
+references only. Allow the OciDeck site origin in OciServe's intake CORS
+configuration. If the editorial box has a configured web origin, set it to the
+same site origin. Include the OciServe API origin in the site's `connect-src`
+if you restrict allowed API hosts.
+
+Serve alias pages with the same headers and cache policy as `index.html`.
+Regenerate them from the current bundle with each web deployment. Check each
+alias in a fresh browser tab and reload it to verify the matching form opens.
+
 ### Publishing an update: `make deploy-web`
 
 Copying a new bundle over a live directory means visitors briefly get a mixture
