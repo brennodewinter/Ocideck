@@ -1,12 +1,11 @@
-// De verzendweg van de respondent (FORM_INTAKE.md §6.4): bestemming en doel
-// tonen → mailboxcode → bevestigen → pakket en instemming naar OciServe.
+// De verzendweg van de respondent (FORM_INTAKE.md §6.4): mailbox verifiëren
+// als dat nog nodig is → bevestigen → pakket en instemming naar OciServe.
 // Alles blijft een expliciete keuze: er wordt nooit automatisch verstuurd, en
 // "opslaan als bestand" blijft ernaast gewoon bestaan — bij elke fout staat
 // die uitweg er weer.
 //
-// De code en de grant leven alleen in dit venster en in de transportclient;
-// wat er na afloop overblijft is de bijgewerkte intake-context (locator en
-// revisie — verwijzingen, geen sleutels).
+// De verificatie blijft in sessiegeheugen. Alleen de bijgewerkte intake-context
+// met locator, revisie en toestand kan na het versturen worden opgeslagen.
 library;
 
 import 'package:crypto/crypto.dart';
@@ -19,6 +18,7 @@ import '../../services/form/form_intake_context.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../services/ociserve/ociserve_intake_respondent.dart';
 import 'form_intake_challenge.dart';
+import 'form_intake_error.dart';
 
 enum _Step {
   loading,
@@ -41,14 +41,14 @@ Future<FormIntakeContext?> showFormIntakeSendDialog(
   BuildContext context, {
   required FormIntakeContext intakeContext,
   required List<int> package,
-  IntakeGrant? revisionGrant,
+  IntakeGrant? verifiedGrant,
   IntakeRespondentClient Function(String baseUrl)? clientFor,
 }) => showDialog<FormIntakeContext>(
   context: context,
   builder: (_) => FormIntakeSendDialog(
     intakeContext: intakeContext,
     package: package,
-    revisionGrant: revisionGrant,
+    verifiedGrant: verifiedGrant,
     clientFor:
         clientFor ?? (baseUrl) => IntakeRespondentClient(baseUrl: baseUrl),
   ),
@@ -59,12 +59,12 @@ class FormIntakeSendDialog extends StatefulWidget {
     super.key,
     required this.intakeContext,
     required this.package,
-    this.revisionGrant,
+    this.verifiedGrant,
     required this.clientFor,
   });
 
   final FormIntakeContext intakeContext;
-  final IntakeGrant? revisionGrant;
+  final IntakeGrant? verifiedGrant;
 
   /// Het gebouwde inzendpakket — dezelfde bytes als "opslaan als zip".
   final List<int> package;
@@ -106,6 +106,12 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
     try {
       final form = await _client.publicForm(_context.formRef);
       if (!mounted) return;
+      final grant = widget.verifiedGrant;
+      if (form.accepting && grant?.purpose == IntakePurpose.start) {
+        _form = form;
+        await _onGrant(grant!);
+        return;
+      }
       setState(() {
         _form = form;
         _step = _Step.intro;
@@ -129,11 +135,25 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
         _ => IntakePurpose.resume,
       };
 
-  void _startChallenge({required bool withdraw}) => setState(() {
+  void _startChallenge({required bool withdraw, String? error}) => setState(() {
     _withdrawing = withdraw;
     _step = _Step.challenge;
-    _error = null;
+    _notice = null;
+    _error = error;
   });
+
+  bool _needsDraftVerification(Object error, IntakeGrant grant) =>
+      _context.locator == grant.locator &&
+      _context.lastState == IntakeSubmissionState.draft &&
+      error is OciServeException &&
+      error.code == 'unauthorized';
+
+  void _verifyDraftAgain() => _startChallenge(
+    withdraw: false,
+    error: context.l10n.d(
+      'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.',
+    ),
+  );
 
   Future<void> _onGrant(IntakeGrant grant) async {
     if (_withdrawing) {
@@ -147,6 +167,7 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
       _grant = grant;
       _step = _Step.working;
       _notice = null;
+      _error = null;
     });
     try {
       final fetched = await _client.submission(grant: grant);
@@ -170,6 +191,10 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
       });
     } on Object catch (error) {
       if (!mounted) return;
+      if (_needsDraftVerification(error, grant)) {
+        _verifyDraftAgain();
+        return;
+      }
       setState(() {
         _error = _errorFor(error);
         _step = _Step.intro;
@@ -209,6 +234,10 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
       });
     } on Object catch (error) {
       if (!mounted) return;
+      if (_needsDraftVerification(error, grant)) {
+        _verifyDraftAgain();
+        return;
+      }
       // The submit may already have committed. Reuse the same request for
       // this locator and package, without writing over the staged draft.
       final canReplay =
@@ -343,15 +372,9 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
                   const SizedBox(height: 8),
                   Semantics(liveRegion: true, child: Text(_notice!)),
                 ],
-                if (_error != null) ...[
+                if (_error case final error?) ...[
                   const SizedBox(height: 12),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _error!,
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                  ),
+                  CopyableIntakeError(message: error),
                 ],
                 const SizedBox(height: 20),
                 Row(
@@ -425,10 +448,10 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
           runSpacing: 8,
           children: [
             if ((form != null && form.accepting) ||
-                widget.revisionGrant != null)
+                widget.verifiedGrant != null)
               FilledButton(
                 onPressed: () {
-                  final grant = widget.revisionGrant;
+                  final grant = widget.verifiedGrant;
                   if (grant != null) {
                     _onGrant(grant);
                   } else {
@@ -436,7 +459,8 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
                   }
                 },
                 child: Text(
-                  _context.locator == null
+                  _context.locator == null ||
+                          _context.lastState == IntakeSubmissionState.draft
                       ? l10n.d('Insturen…')
                       : _context.lastState ==
                             IntakeSubmissionState.correctionOpen
@@ -456,7 +480,9 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
         IntakeChallengeFlow(
           client: _client,
           purpose: _withdrawing ? IntakePurpose.withdraw : _purpose,
-          formRef: _context.formRef,
+          formRef: !_withdrawing && _purpose == IntakePurpose.start
+              ? _context.formRef
+              : null,
           locator: _context.locator ?? _grant?.locator,
           onGrant: _onGrant,
         ),

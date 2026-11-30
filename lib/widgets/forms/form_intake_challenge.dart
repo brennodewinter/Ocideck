@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/ociserve_intake.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../services/ociserve/ociserve_intake_respondent.dart';
+import 'form_intake_error.dart';
 
 class IntakeChallengeFlow extends StatefulWidget {
   const IntakeChallengeFlow({
@@ -248,13 +249,7 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
         ],
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              _error!,
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-          ),
+          CopyableIntakeError(message: _error!),
         ],
       ],
     );
