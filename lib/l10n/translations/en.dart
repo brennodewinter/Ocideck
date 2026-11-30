@@ -2466,6 +2466,8 @@ const _dutchSourceAddEn = {
   'De inzending wordt ingetrokken…': 'Withdrawing the submission…',
   'De toegang is verlopen. Vraag via de terugkeerlink een nieuwe code aan; je werk staat veilig in dit bestand.':
       'Access has expired. Request a new code via the return link; your work is safe in this file.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Your verification has expired. Request a new code to send your completed form.',
   'Het pakket is te groot om te versturen. Haal een foto weg en probeer het opnieuw — of sla het op als zip en stuur dat mee.':
       'The package is too large to send. Remove a photo and try again — or save it as a zip and send that along.',
   'De server ontving niet precies wat er verstuurd is. Er is niets vastgelegd; probeer het opnieuw.':

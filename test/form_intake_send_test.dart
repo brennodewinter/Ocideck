@@ -43,12 +43,16 @@ IntakePublicForm _publicForm() => IntakePublicForm(
 /// De respondenttransport gesimuleerd: de stappen lopen zoals de server ze
 /// beschrijft, zodat de reis zelf — en wat hij teruggeeft — getoetst wordt.
 class _FakeClient extends IntakeRespondentClient {
-  _FakeClient({this.failSubmit = false})
+  _FakeClient({this.failSubmit = false, this.expiredStartGrant = false})
     : super(baseUrl: 'https://s.example.org');
 
   final bool failSubmit;
+  final bool expiredStartGrant;
+  IntakePurpose? challengedPurpose;
+  String? challengedLocator;
 
   List<int>? drafted;
+  var draftWrites = 0;
   var submitted = false;
 
   static const _grant = IntakeGrant(
@@ -68,38 +72,56 @@ class _FakeClient extends IntakeRespondentClient {
     required String email,
     String? formRef,
     String? locator,
-  }) async => const IntakeChallenge(
-    challengeId: 'ch-1',
-    expiresIn: Duration(minutes: 10),
-    resendAfter: Duration(seconds: 30),
-  );
+  }) async {
+    challengedPurpose = purpose;
+    challengedLocator = locator;
+    return const IntakeChallenge(
+      challengeId: 'ch-1',
+      expiresIn: Duration(minutes: 10),
+      resendAfter: Duration(seconds: 30),
+    );
+  }
 
   @override
   Future<IntakeGrant> verifyChallenge({
     required String challengeId,
     required String code,
-  }) async => _grant;
+  }) async => challengedPurpose == IntakePurpose.resume
+      ? const IntakeGrant(
+          token: 'renewed',
+          expiresIn: Duration(minutes: 5),
+          purpose: IntakePurpose.resume,
+          locator: 'loc-1',
+          formRef: 'ref-1',
+        )
+      : _grant;
 
   @override
   Future<OciServeEtag<IntakeRespondentSubmission>?> submission({
     required IntakeGrant grant,
     String? ifNoneMatch,
-  }) async => OciServeEtag(
-    IntakeRespondentSubmission(
-      locator: grant.locator,
-      state: IntakeSubmissionState.draft,
-      revision: 0,
-      draftPresent: false,
-      allowedActions: const [IntakeAllowedAction.submit],
-    ),
-    'e1',
-  );
+  }) async {
+    if (expiredStartGrant && grant.purpose == IntakePurpose.start) {
+      throw const OciServeException('unauthorized', statusCode: 401);
+    }
+    return OciServeEtag(
+      IntakeRespondentSubmission(
+        locator: grant.locator,
+        state: IntakeSubmissionState.draft,
+        revision: 0,
+        draftPresent: false,
+        allowedActions: const [IntakeAllowedAction.submit],
+      ),
+      'e1',
+    );
+  }
 
   @override
   Future<IntakeDraftReceipt> putDraft({
     required IntakeGrant grant,
     required List<int> bytes,
   }) async {
+    draftWrites++;
     drafted = bytes;
     return IntakeDraftReceipt(sha256: 'x' * 64, size: bytes.length);
   }
@@ -126,6 +148,7 @@ class _FakeClient extends IntakeRespondentClient {
 Widget _app({
   required _FakeClient client,
   required void Function(FormIntakeContext?) onDone,
+  IntakeGrant? verifiedGrant,
 }) => MaterialApp(
   locale: const Locale('nl'),
   localizationsDelegates: const [
@@ -139,8 +162,14 @@ Widget _app({
         onPressed: () async => onDone(
           await showFormIntakeSendDialog(
             context,
-            intakeContext: _context,
+            intakeContext: verifiedGrant == null
+                ? _context
+                : _context.copyWith(
+                    locator: verifiedGrant.locator,
+                    lastState: IntakeSubmissionState.draft,
+                  ),
             package: const [1, 2, 3],
+            verifiedGrant: verifiedGrant,
             clientFor: (_) => client,
           ),
         ),
@@ -161,6 +190,10 @@ Future<void> _driveToConfirm(WidgetTester tester) async {
   );
   await tester.tap(find.text('Insturen…'));
   await tester.pump();
+  await _verify(tester);
+}
+
+Future<void> _verify(WidgetTester tester) async {
   await tester.enterText(
     find.widgetWithText(TextField, 'Je e-mailadres'),
     'sari@example.org',
@@ -187,6 +220,45 @@ Future<void> _driveToConfirm(WidgetTester tester) async {
 }
 
 void main() {
+  for (final expires in [false, true]) {
+    testWidgets(
+      'hergebruikt de verificatie van de invuller (verlopen: $expires)',
+      (tester) async {
+        final client = _FakeClient(expiredStartGrant: expires);
+        await tester.pumpWidget(
+          _app(
+            client: client,
+            verifiedGrant: _FakeClient._grant,
+            onDone: (_) {},
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await pumpUntil(
+          tester,
+          () => find
+              .text(expires ? 'Code aanvragen' : 'Definitief insturen')
+              .evaluate()
+              .isNotEmpty,
+        );
+        expect(client.draftWrites, 0);
+        expect(client.challengedPurpose, isNull);
+        if (expires) {
+          expect(
+            find.textContaining('Je verificatie is verlopen'),
+            findsOneWidget,
+          );
+          await _verify(tester);
+          expect(client.challengedPurpose, IntakePurpose.resume);
+          expect(client.challengedLocator, 'loc-1');
+        }
+        await tester.tap(find.text('Definitief insturen'));
+        await pumpUntil(tester, () => client.submitted);
+        expect(client.drafted, [1, 2, 3]);
+        expect(client.draftWrites, 1);
+      },
+    );
+  }
+
   testWidgets(
     'de volledige verzendreis legt de revisie vast en meldt de context',
     (tester) async {

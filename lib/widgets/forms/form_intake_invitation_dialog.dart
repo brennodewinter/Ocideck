@@ -24,6 +24,7 @@ import '../../services/ociserve/ociserve_http.dart';
 import '../../services/ociserve/ociserve_intake_respondent.dart';
 import '../../utils/atomic_file.dart';
 import 'form_intake_challenge.dart';
+import 'form_intake_error.dart';
 
 enum _Step {
   link,
@@ -230,7 +231,7 @@ class _FormIntakeInvitationDialogState
             lastState: grant.state,
           ),
           publishedMarkdown: source,
-          revisionGrant: grant,
+          verifiedGrant: grant,
         );
         await session.images.restore(read.images);
         if (!mounted) return;
@@ -327,8 +328,26 @@ class _FormIntakeInvitationDialogState
         child: Text(l10n.d('Meer laden')),
       ),
     if (_form?.accepting == true)
-      FilledButton(onPressed: _fill, child: Text(l10n.d('Nieuwe inzending'))),
+      FilledButton(
+        onPressed: _newSubmissionFromHistory,
+        child: Text(l10n.d('Nieuwe inzending')),
+      ),
   ];
+
+  void _newSubmissionFromHistory() => setState(() {
+    _lookingUpHistory = false;
+    _historyGrant = null;
+    _ownItems = [];
+    _ownCursor = null;
+    _grant = null;
+    _submission = null;
+    _parsed = FormIntakeLink(
+      baseUrl: _parsed!.baseUrl,
+      formRef: _parsed!.formRef,
+    );
+    _error = null;
+    _step = _Step.landing;
+  });
 
   Future<void> _onGrant(IntakeGrant grant) async {
     if (_withdrawing) {
@@ -391,25 +410,12 @@ class _FormIntakeInvitationDialogState
 
   /// Het formulier als invulbaar document openen: de template-markdown uit
   /// de snapshot wordt een gewoon `.md`, met de intake-context ernaast.
-  Future<void> _fill() async {
+  Future<void> _fill({IntakeGrant? startGrant}) async {
     final form = _form;
     if (form == null) return;
-    final markdown = intakeFormMarkdown(form.snapshot);
+    final markdown = _fillableMarkdown(form, requiresHash: startGrant != null);
     if (markdown == null) {
-      setState(
-        () => _error = context.l10n.d(
-          'Deze publicatie bevat geen formulier dat OciDeck kan invullen.',
-        ),
-      );
-      return;
-    }
-    final parsedForm = parseForm(markdown);
-    if (parsedForm is! ParsedForm || !parsedForm.canFill) {
-      setState(
-        () => _error = context.l10n.d(
-          'Deze publicatie bevat geen formulier dat OciDeck kan invullen.',
-        ),
-      );
+      setState(() => _error = _invalidForm(context.l10n));
       return;
     }
     final intake = FormIntakeContext(
@@ -418,9 +424,11 @@ class _FormIntakeInvitationDialogState
       // Return links currently resolve metadata against the current form.
       // A first invitation has the exact original snapshot to bind.
       formSha256: _parsed!.formRef == null ? null : form.snapshotSha256,
-      locator: _parsed!.locator ?? _grant?.locator,
+      locator: startGrant?.locator ?? _parsed!.locator ?? _grant?.locator,
       revision: _submission?.revision,
-      lastState: _submission?.state,
+      lastState: startGrant == null
+          ? _submission?.state
+          : IntakeSubmissionState.draft,
     );
 
     // Desktop: het bestand eerst opslaan, dan openen — de sidecar staat er
@@ -449,9 +457,27 @@ class _FormIntakeInvitationDialogState
     Navigator.of(context).pop();
     widget.onOpenText(
       intakeAnswerCopy(markdown),
-      FormIntakeSession(context: intake, publishedMarkdown: markdown),
+      FormIntakeSession(
+        context: intake,
+        publishedMarkdown: markdown,
+        verifiedGrant: startGrant,
+      ),
     );
   }
+
+  String? _fillableMarkdown(
+    IntakePublicForm form, {
+    required bool requiresHash,
+  }) {
+    if (requiresHash && form.snapshotSha256 == null) return null;
+    final markdown = intakeFormMarkdown(form.snapshot);
+    if (markdown == null) return null;
+    final parsed = parseForm(markdown);
+    return parsed is ParsedForm && parsed.canFill ? markdown : null;
+  }
+
+  String _invalidForm(AppLocalizations l10n) =>
+      l10n.d('Deze publicatie bevat geen formulier dat OciDeck kan invullen.');
 
   @override
   Widget build(BuildContext context) {
@@ -478,13 +504,7 @@ class _FormIntakeInvitationDialogState
                 ..._body(l10n, theme),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _error!,
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                  ),
+                  CopyableIntakeError(message: _error!),
                 ],
                 const SizedBox(height: 20),
                 Row(
@@ -580,6 +600,8 @@ class _FormIntakeInvitationDialogState
   List<Widget> _landing(AppLocalizations l10n, ThemeData theme) {
     final form = _form;
     final submission = _submission;
+    final verifyBeforeFilling =
+        kIsWeb && form?.editorial == true && _parsed?.locator == null;
     return [
       Text(
         l10n
@@ -641,11 +663,24 @@ class _FormIntakeInvitationDialogState
         }),
       ],
       const SizedBox(height: 16),
+      if (verifyBeforeFilling && form != null && form.accepting) ...[
+        if (_fillableMarkdown(form, requiresHash: true) != null)
+          IntakeChallengeFlow(
+            client: _client!,
+            purpose: IntakePurpose.start,
+            formRef: form.formRef,
+            onGrant: (grant) => _fill(startGrant: grant),
+          )
+        else
+          CopyableIntakeError(message: _invalidForm(l10n)),
+        const SizedBox(height: 12),
+      ],
       Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           if (form != null &&
+              !verifyBeforeFilling &&
               (form.accepting ||
                   submission?.state == IntakeSubmissionState.correctionOpen) &&
               (submission == null ||

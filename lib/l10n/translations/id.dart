@@ -3243,6 +3243,8 @@ const _dutchSourceAddId = <String, String>{
   'De inzending wordt ingetrokken…': 'Kiriman sedang ditarik…',
   'De toegang is verlopen. Vraag via de terugkeerlink een nieuwe code aan; je werk staat veilig in dit bestand.':
       'Akses telah kedaluwarsa. Minta kode baru melalui tautan kembali; pekerjaanmu aman di berkas ini.',
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Verifikasimu telah kedaluwarsa. Minta kode baru untuk mengirim formulir yang sudah kamu isi.',
   'Het pakket is te groot om te versturen. Haal een foto weg en probeer het opnieuw — of sla het op als zip en stuur dat mee.':
       'Paket terlalu besar untuk dikirim. Hapus satu foto dan coba lagi — atau simpan sebagai zip dan kirim itu.',
   'De server ontving niet precies wat er verstuurd is. Er is niets vastgelegd; probeer het opnieuw.':

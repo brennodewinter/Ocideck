@@ -70,10 +70,10 @@ class FormIntakeSupport {
   const FormIntakeSupport({
     required this.load,
     required this.save,
-    this.revisionGrant,
+    this.verifiedGrant,
   });
 
-  final IntakeGrant? Function()? revisionGrant;
+  final IntakeGrant? Function()? verifiedGrant;
 
   /// De bewaarde context van [spec], of `null` als dit document er geen
   /// heeft.

@@ -129,12 +129,12 @@ class FormIntakeSession {
   FormIntakeSession({
     required this.context,
     required this.publishedMarkdown,
-    this.revisionGrant,
+    this.verifiedGrant,
   });
 
   FormIntakeContext context;
   final String publishedMarkdown;
-  IntakeGrant? revisionGrant;
+  IntakeGrant? verifiedGrant;
   final images = FormSessionImages();
 }
 

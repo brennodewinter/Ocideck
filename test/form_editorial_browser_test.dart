@@ -42,6 +42,7 @@ IntakeFormSnapshot _snapshot() => buildIntakeSnapshot(
 
 class _EditorialTransport implements OciServeHttpTransport {
   final routes = <String>[];
+  String? _purpose;
 
   @override
   Future<OciServeHttpResponse> send({
@@ -69,8 +70,12 @@ class _EditorialTransport implements OciServeHttpTransport {
           headers: {'x-ociserve-editorial': 'true', 'etag': '"${'a' * 64}"'},
         );
       case '/api/v1/intake/challenges':
-        expect(jsonDecode(utf8.decode(body!)), {
-          'purpose': 'history',
+        final challenge = jsonDecode(utf8.decode(body!)) as Map;
+        final purpose = challenge['purpose'] as String;
+        expect(purpose, anyOf('start', 'history'));
+        _purpose = purpose;
+        expect(challenge, {
+          'purpose': purpose,
           'form_ref': 'ref',
           'email': 'auteur@example.nl',
         });
@@ -81,12 +86,14 @@ class _EditorialTransport implements OciServeHttpTransport {
         }, status: 202);
       case '/api/v1/intake/challenges/challenge/verify':
         expect(jsonDecode(utf8.decode(body!)), {'code': '258469'});
+        final start = _purpose == 'start';
         return _json({
-          'grant': 'mailbox-proof',
+          'grant': start ? 'start-proof' : 'mailbox-proof',
           'expires_in': 600,
-          'purpose': 'history',
-          'locator': '',
+          'purpose': _purpose,
+          'locator': start ? 'new-draft' : '',
           'form_ref': 'ref',
+          if (start) 'state': 'draft',
         });
       case '/api/v1/intake/own':
         expect(headers['authorization'], 'Bearer mailbox-proof');
@@ -160,85 +167,110 @@ OciServeHttpResponse _json(
 );
 
 void main() {
-  testWidgets(
-    'browserlink geeft na mailboxcode toegang tot de eigen revisies',
-    (tester) async {
-      final transport = _EditorialTransport();
-      FormIntakeSession? editing;
-      String? openedText;
-      await tester.binding.setSurfaceSize(const Size(1050, 850));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('nl'),
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: FormIntakeInvitationDialog(
-              clientFor: (origin) =>
-                  IntakeRespondentClient(baseUrl: origin, transport: transport),
-              onOpenPath: (_) async {},
-              onOpenText: (text, session) {
-                editing = session;
-                openedText = text;
-              },
-              initialLink: 'https://serve.example.nl/api/v1/intake/forms/ref',
+  for (final startsNew in [false, true]) {
+    testWidgets(
+      'browserlink controleert mailbox vóór formulier of eigen revisies: $startsNew',
+      (tester) async {
+        final transport = _EditorialTransport();
+        FormIntakeSession? editing;
+        String? openedText;
+        await tester.binding.setSurfaceSize(const Size(1050, 850));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('nl'),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: FormIntakeInvitationDialog(
+                clientFor: (origin) => IntakeRespondentClient(
+                  baseUrl: origin,
+                  transport: transport,
+                ),
+                onOpenPath: (_) async {},
+                onOpenText: (text, session) {
+                  editing = session;
+                  openedText = text;
+                },
+                initialLink: 'https://serve.example.nl/api/v1/intake/forms/ref',
+              ),
             ),
           ),
-        ),
-      );
-      await pumpUntil(
-        tester,
-        () => find.text('Mijn inzendingen').evaluate().isNotEmpty,
-      );
-      expect(find.text('Recept dat opnieuw kan'), findsNothing);
-      await tester.tap(find.text('Mijn inzendingen'));
-      await tester.pump();
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Je e-mailadres'),
-        'auteur@example.nl',
-      );
-      await tester.tap(find.text('Code aanvragen'));
-      await pumpUntil(
-        tester,
-        () => find.text('Code controleren').evaluate().isNotEmpty,
-      );
-      expect(find.text('Recept dat opnieuw kan'), findsNothing);
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Code uit de e-mail'),
-        '258469',
-      );
-      await tester.tap(find.text('Code controleren'));
-      await pumpUntil(
-        tester,
-        () => find.text('Gepubliceerd').evaluate().isNotEmpty,
-      );
-      expect(find.text('Geweigerd'), findsOneWidget);
-      expect(find.text('Voeg de bereiding toe.'), findsOneWidget);
-      expect(find.text('Wijziging indienen'), findsOneWidget);
-      expect(
-        find.text('https://public.example.nl/recept/indo'),
-        findsOneWidget,
-      );
-      await tester.ensureVisible(find.text('Wijziging indienen'));
-      await tester.tap(find.text('Wijziging indienen'));
-      await pumpUntil(tester, () => editing != null);
-      expect(openedText, _filled);
-      expect(editing!.context.revision, 1);
-      expect(editing!.context.locator, 'existing');
-      expect(editing!.revisionGrant?.token, 'revision-proof');
-      expect(transport.routes, [
-        'GET /api/v1/intake/forms/ref',
-        'POST /api/v1/intake/challenges',
-        'POST /api/v1/intake/challenges/challenge/verify',
-        'GET /api/v1/intake/own',
-        'GET /api/v1/intake/own/one',
-        'GET /api/v1/intake/own/one/content',
-        'POST /api/v1/intake/own/one/revision-grant',
-      ]);
-    },
-  );
+        );
+        await pumpUntil(
+          tester,
+          () => find.text('Mijn inzendingen').evaluate().isNotEmpty,
+        );
+        expect(find.text('Recept dat opnieuw kan'), findsNothing);
+        if (startsNew) {
+          expect(editing, isNull);
+          expect(find.text('Formulier invullen'), findsNothing);
+          expect(transport.routes, ['GET /api/v1/intake/forms/ref']);
+        } else {
+          await tester.ensureVisible(find.text('Mijn inzendingen'));
+          await tester.tap(find.text('Mijn inzendingen'));
+          await tester.pump();
+        }
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Je e-mailadres'),
+          'auteur@example.nl',
+        );
+        await tester.tap(find.text('Code aanvragen'));
+        await pumpUntil(
+          tester,
+          () => find.text('Code controleren').evaluate().isNotEmpty,
+        );
+        expect(find.text('Recept dat opnieuw kan'), findsNothing);
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Code uit de e-mail'),
+          '258469',
+        );
+        await tester.tap(find.text('Code controleren'));
+        if (startsNew) {
+          await pumpUntil(tester, () => editing != null);
+          expect(openedText, contains('version=1'));
+          expect(editing!.context.locator, 'new-draft');
+          expect(editing!.context.lastState, IntakeSubmissionState.draft);
+          expect(editing!.context.formSha256, 'a' * 64);
+          expect(editing!.verifiedGrant?.token, 'start-proof');
+          expect(transport.routes, [
+            'GET /api/v1/intake/forms/ref',
+            'POST /api/v1/intake/challenges',
+            'POST /api/v1/intake/challenges/challenge/verify',
+          ]);
+          return;
+        }
+        await pumpUntil(
+          tester,
+          () => find.text('Gepubliceerd').evaluate().isNotEmpty,
+        );
+        expect(find.text('Geweigerd'), findsOneWidget);
+        expect(find.text('Voeg de bereiding toe.'), findsOneWidget);
+        expect(find.text('Wijziging indienen'), findsOneWidget);
+        expect(
+          find.text('https://public.example.nl/recept/indo'),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(find.text('Wijziging indienen'));
+        await tester.tap(find.text('Wijziging indienen'));
+        await pumpUntil(tester, () => editing != null);
+        expect(openedText, _filled);
+        expect(editing!.context.revision, 1);
+        expect(editing!.context.locator, 'existing');
+        expect(editing!.verifiedGrant?.token, 'revision-proof');
+        expect(transport.routes, [
+          'GET /api/v1/intake/forms/ref',
+          'POST /api/v1/intake/challenges',
+          'POST /api/v1/intake/challenges/challenge/verify',
+          'GET /api/v1/intake/own',
+          'GET /api/v1/intake/own/one',
+          'GET /api/v1/intake/own/one/content',
+          'POST /api/v1/intake/own/one/revision-grant',
+        ]);
+      },
+    );
+  }
 }
