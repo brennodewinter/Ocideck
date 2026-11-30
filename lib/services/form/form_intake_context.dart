@@ -163,12 +163,19 @@ String? intakeInvitationFromWebUrl(Uri page) {
     return null;
   }
   final path = uri.pathSegments;
-  if (path case ['api', 'v1', 'intake', 'forms' || 'submissions', final ref]
-      when _intakeWebReference.hasMatch(ref)) {
+  if (path case [
+    'api',
+    'v1',
+    'intake',
+    'forms' || 'submissions',
+    final ref,
+  ] when _intakeWebReference.hasMatch(ref)) {
     return link;
   }
-  if (path case ['intake', final locator]
-      when _intakeWebReference.hasMatch(locator)) {
+  if (path case [
+    'intake',
+    final locator,
+  ] when _intakeWebReference.hasMatch(locator)) {
     return link;
   }
   return null;
