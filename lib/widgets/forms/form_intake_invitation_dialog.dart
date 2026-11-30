@@ -83,6 +83,7 @@ class FormIntakeInvitationDialog extends StatefulWidget {
 class _FormIntakeInvitationDialogState
     extends State<FormIntakeInvitationDialog> {
   final _link = TextEditingController();
+  final _creditName = TextEditingController();
   bool _lookingUpHistory = false;
   IntakeGrant? _historyGrant;
   List<IntakeOwnItem> _ownItems = [];
@@ -112,6 +113,7 @@ class _FormIntakeInvitationDialogState
   @override
   void dispose() {
     _link.dispose();
+    _creditName.dispose();
     super.dispose();
   }
 
@@ -413,11 +415,12 @@ class _FormIntakeInvitationDialogState
   Future<void> _fill({IntakeGrant? startGrant}) async {
     final form = _form;
     if (form == null) return;
-    final markdown = _fillableMarkdown(form, requiresHash: startGrant != null);
-    if (markdown == null) {
+    final template = _fillableForm(form, requiresHash: startGrant != null);
+    if (template == null) {
       setState(() => _error = _invalidForm(context.l10n));
       return;
     }
+    final markdown = template.markdown;
     final intake = FormIntakeContext(
       baseUrl: _parsed!.baseUrl,
       formRef: _parsed!.formRef ?? _grant?.formRef ?? '',
@@ -454,9 +457,19 @@ class _FormIntakeInvitationDialogState
       await widget.onOpenPath(path);
       return;
     }
+    var answer = intakeAnswerCopy(markdown);
+    final creditField = template.creditField;
+    if (startGrant != null && creditField != null) {
+      final named = _withCreditName(answer, creditField, _creditName.text);
+      if (named == null) {
+        setState(() => _error = _invalidForm(context.l10n));
+        return;
+      }
+      answer = named;
+    }
     Navigator.of(context).pop();
     widget.onOpenText(
-      intakeAnswerCopy(markdown),
+      answer,
       FormIntakeSession(
         context: intake,
         publishedMarkdown: markdown,
@@ -465,7 +478,7 @@ class _FormIntakeInvitationDialogState
     );
   }
 
-  String? _fillableMarkdown(
+  ({String markdown, FormFieldSpec? creditField})? _fillableForm(
     IntakePublicForm form, {
     required bool requiresHash,
   }) {
@@ -473,7 +486,28 @@ class _FormIntakeInvitationDialogState
     final markdown = intakeFormMarkdown(form.snapshot);
     if (markdown == null) return null;
     final parsed = parseForm(markdown);
-    return parsed is ParsedForm && parsed.canFill ? markdown : null;
+    if (parsed is! ParsedForm || !parsed.canFill) return null;
+    final credit = parsed.spec.fieldById('auteur');
+    return (
+      markdown: markdown,
+      creditField: credit?.type == 'text' && credit?.required == true
+          ? credit
+          : null,
+    );
+  }
+
+  String? _withCreditName(String markdown, FormFieldSpec field, String value) {
+    final opened = FormFill.open(markdown);
+    if (opened is! FormFillReady) return null;
+    final edit = opened.fill.setAnswer(
+      field.id,
+      FormAnswerValue(text: value.trim()),
+    );
+    if (edit is! FormFillChanged ||
+        formIssuesBlock(edit.fill.problemsOf(field.id))) {
+      return null;
+    }
+    return edit.fill.text;
   }
 
   String _invalidForm(AppLocalizations l10n) =>
@@ -602,6 +636,9 @@ class _FormIntakeInvitationDialogState
     final submission = _submission;
     final verifyBeforeFilling =
         kIsWeb && form?.editorial == true && _parsed?.locator == null;
+    final start = verifyBeforeFilling && form?.accepting == true
+        ? _fillableForm(form!, requiresHash: true)
+        : null;
     return [
       Text(
         l10n
@@ -664,11 +701,20 @@ class _FormIntakeInvitationDialogState
       ],
       const SizedBox(height: 16),
       if (verifyBeforeFilling && form != null && form.accepting) ...[
-        if (_fillableMarkdown(form, requiresHash: true) != null)
+        if (start != null)
           IntakeChallengeFlow(
             client: _client!,
             purpose: IntakePurpose.start,
             formRef: form.formRef,
+            creditName: switch (start.creditField) {
+              final field? => (
+                controller: _creditName,
+                maxChars: field.intRule('max-chars'),
+                valid: (value) =>
+                    _withCreditName(start.markdown, field, value) != null,
+              ),
+              null => null,
+            },
             onGrant: (grant) => _fill(startGrant: grant),
           )
         else
