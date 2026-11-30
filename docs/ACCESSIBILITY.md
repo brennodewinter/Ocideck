@@ -25,7 +25,9 @@ already asks for (`uiTextScale` in `AppSettings`). This is the WCAG 1.4.4
 resize-text requirement. The slide canvas is deliberately excluded: a slide is a
 fixed 16:9 design surface, so what you see stays what you present and export.
 The documentation reader has its own **A− / A+** control on top of that, because
-reading a guide and operating an editor want different sizes.
+reading a guide and operating an editor want different sizes. Guide headings
+carry their level for assistive technology. The reader exposes the language of
+the loaded text, including when a reference opens in English.
 
 **Screen-reader labels where the interface is not text.** Slide thumbnails carry
 a composed label (`Slide 3/12: <title>`, plus skipped state, whether the slide is

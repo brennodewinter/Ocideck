@@ -1,14 +1,23 @@
-# OciDeck — User Guide
+# OciDeck — Feature reference
 
-> **Status:** current-state user manual · **Status last reviewed:** 2026-11-08 · **Published by:** Stichting LibreKAT
+> **Status:** current feature reference · **Status last reviewed:** 2026-11-30 · **Published by:** Stichting LibreKAT
+
+Use the [user guide](USER_HANDBOOK.md) to install OciDeck or make your first
+presentation or document. Use this reference to look up a feature. In the
+app, the search button at the top searches this document.
 
 ## Contents
 
-- [Installing on Linux](#installing-on-linux)
+- [Open or install OciDeck](#open-or-install-ocideck)
+  - [Browser](#browser)
+  - [Windows](#windows)
+  - [macOS](#macos)
+  - [Installing on Linux](#installing-on-linux)
 - [Creating and opening decks](#creating-and-opening-decks)
 - [Command palette](#command-palette)
 - [The menu bar (macOS)](#the-menu-bar-macos)
 - [Storage](#storage)
+  - [OciServe files and share links](#ociserve-files-and-share-links)
 - [S3 bucket](#s3-bucket)
 - [Git repository](#git-repository)
 - [Image-rights check](#image-rights-check)
@@ -19,6 +28,8 @@
 - [Images and media travel with the presentation](#images-and-media-travel-with-the-presentation)
 - [Image library](#image-library)
 - [Per-slide options](#per-slide-options)
+- [Importing OpenKAT reports](#importing-openkat-reports-desktop)
+- [Importing presentations](#importing-presentations-powerpoint-keynote-impress)
 - [Traffic Light Protocol (TLP)](#traffic-light-protocol-tlp)
 - [Privacy check](#privacy-check)
 - [What to do with a finding](#what-to-do-with-a-finding)
@@ -40,8 +51,6 @@
 - [Video meetings (Jitsi)](#video-meetings-jitsi)
 - [What the browser version cannot do](#what-the-browser-version-cannot-do)
 - [Theming and language](#theming-and-language)
-
-*(Added 2026-07-22: this document is around 6,000 lines and had no way in other than scrolling. In the app the documentation reader has full search; on the repository page it did not. Figure corrected 2026-07-24, 2026-07-30, 2026-08-30, 2026-09-06 and 2026-09-21; it said 2,992, then 3,350, then 3,800, then 5,300, then 5,500, each true when written.)*
 
 OciDeck builds [Marp](https://marp.app/) presentations through a structured,
 slide-by-slide editor. You compose typed slides, preview them live, present them
@@ -74,7 +83,44 @@ flowchart LR
     Export --> Reuse[Reopen in OciDeck or another Marp tool]
 ```
 
-## Installing on Linux
+## Open or install OciDeck
+
+The [user guide](USER_HANDBOOK.md) gives the steps for the browser, Windows,
+macOS and Linux, in that order. Start in the browser to get going straight
+away. Use the desktop app for local project folders or for a separate audience
+window on macOS, Windows or Linux with X11.
+
+On desktop, use **Settings → About OciDeck → New versions** to check for an
+update. OciDeck can also ask Pawprint for you, at most once a day. Install
+updates through the same route you used to install the app.
+
+### Browser
+
+[Open OciDeck in your browser](https://ocideck.librekat.nl/). Download your work
+before you close the tab. See [optional browser copies](#optional-browser-copies)
+if you want to keep presentations in this browser.
+
+### Windows
+
+Choose the x64 installer on the [release page](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
+Close the app before installing an update. If you use the portable ZIP, extract
+the new ZIP to the same parent folder and replace the application files. Move
+any work out of an older versioned app folder before removing that folder.
+
+### macOS
+
+Extract the signed ZIP from the [release page](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest)
+and move `OciDeck.app` to Applications. The ZIP works on Apple Silicon and Intel.
+On Apple Silicon, you can also use the Homebrew tap:
+
+```sh
+brew tap librekat/ocideck https://pawprint.vigilis.online/LibreKAT/homebrew-ocideck.git
+brew install --cask librekat/ocideck/ocideck
+```
+
+Update a Homebrew installation with `brew upgrade --cask ocideck`.
+
+### Installing on Linux
 
 The release page offers a direct Flatpak download for x86-64 Linux. After
 installing Flatpak through your distribution, add a remote that provides the
@@ -355,6 +401,21 @@ server and your git repository become connections in that order, so the ones
 that were the default stay the default.
 
 The network kinds are described in full below.
+
+### OciServe files and share links
+
+Choose **OciServe files** on the welcome screen or use **File → OciServe**.
+Sign in using your system browser, choose your organisation, then open a
+Markdown file or `.ocideck` package. You can use a passkey if your server offers
+one. OciDeck opens a local copy. Saving in the editor does not write changes
+back to your organisation. Signing in with an organisation account in the
+browser requires OciServe support on the OciDeck site you use.
+
+If you have permission, choose **Share** beside a published file or folder.
+The link uses the version currently on the server. Choose an expiry and add a
+password if you need one. To open a link you received, use **Open via URL…**
+and enter the password if asked. Create a new link when the recipient needs
+a newer version.
 
 ## S3 bucket
 
@@ -809,11 +870,9 @@ reader announces on the card itself. The dialog works entirely with the keyboard
 the left and a live preview on the right. You can change an existing slide's type
 at any time from the **TYPE** control in the editor header: it opens the same
 chooser, so adding and re-typing a slide always offer exactly the same set of
-types. (Both pickers are category-filtered: the seven Informatieveiligheid types
-— asset overview, discoveries, finding, findings-summary, checklist, scope matrix
-and sign-off — appear only once the security module is enabled; see the
-pentest-reporting section below. The same holds for the Procesverbetering,
-Managementsysteem and eLearning types, each behind its own module switch.)
+types. **Process improvement**, **Management systems** and **eLearning** slide
+types appear when you enable the corresponding extension. You can still open and
+edit [existing information-security slides](#information-security-module-pentest-reports).
 
 Not sure what a slide type is for? The chooser already tells you before you pick
 (above), and afterwards the small **"What can I do here?"**
@@ -1614,9 +1673,7 @@ table directly. See [FILE_FORMAT.md](FILE_FORMAT.md) §5 for the columns.
 
 ### Asset overview slides
 
-An asset-overview slide belongs to the [information security
-module](#information-security-module-pentest-reports) and is offered only while
-that module is on; an existing deck that uses one always renders it regardless.
+This existing slide type remains readable in older presentations.
 
 An asset-overview slide shows your **attack surface** — the objects reachable
 from outside — broken into up to eight **kinds**: web applications, mail servers,
@@ -1652,9 +1709,7 @@ write the slide directly — see [FILE_FORMAT.md](FILE_FORMAT.md) §5.
 
 ### Discovery slides
 
-A discoveries slide belongs to the [information security
-module](#information-security-module-pentest-reports) and is offered only while
-that module is on; an existing deck that uses one always renders it regardless.
+This existing slide type remains readable in older presentations.
 
 Where the asset overview *counts* what is new, a discoveries slide **names** it:
 the handful of objects the scan turned up that were not in any inventory
@@ -1923,6 +1978,471 @@ to read. Expanding or collapsing by hand sticks while you stay on that slide (an
 on that page of a multi-page rich-text slide); moving to another slide asks the
 question again for that slide.
 - An optional **audio** attachment.
+
+### Style from a slide onward (#2996)
+
+Use **From this slide onward** above the slide editor to choose a style
+profile. Each choice applies **from the active slide to the end** and replaces
+any later style switches. To switch again, select a style on the later slide.
+Choose *Deck style* to use the presentation’s default style from the active
+slide onward. The control shows the current style. If it was set on an earlier
+slide, the tooltip shows the slide number. The slide that starts the switch
+has a badge. Thumbnails, the overview, the presenter, the audience window and every
+export show and carry the switch; in the Markdown it travels as
+`<!-- ocideck_style: <profile name> -->`, a comment other Marp tools quietly
+ignore. A marker naming a profile that does not exist here renders in the deck
+style — never an error, never lost text.
+
+The deck-style choice in *Presentation properties* only changes the *default*
+style: slides under a switch keep theirs, and the dialog says how many that
+is. To unify the whole deck anyway, tick *Apply to all slides* — one undoable
+step that sets the chosen profile and removes this deck's switches (#3143).
+
+## Importing OpenKAT reports (desktop)
+
+*(Changed 2026-08-03, #1158: OpenKAT is now its own integration with its own
+switch on the Integraties tab. Until then it shared the Importeren module's
+single switch.)*
+
+OpenKAT is an integration: **Instellingen → Integraties**, off by default. On
+the Integraties tab each connection has its own on/off switch (plus an *Alles
+inschakelen* / *Alles uitschakelen* control for all of them at once). Switch
+OpenKAT on and two blocks appear below the switch: **Vanuit een map** (folder
+import) and **Vanuit een OpenKAT-server** (live connection to one or more Rocky
+installations). The folder import only reads the folder you choose — nothing in
+it is changed or sent anywhere.
+
+The Integraties tab lists every integration your platform can show. On web the
+OpenKAT card stays visible but disabled — the folder picker and OS keychain exist
+only on desktop — with a line that the connection works only in the desktop build.
+
+Switching OpenKAT off later does not take the entry point away as long as a
+report folder is set **or at least one server is connected**: an existing
+OpenKAT deck can still be updated or safely recreated as a new report. What goes
+away is the menu item for someone who never imports anything.
+
+#### From a folder
+
+There are three ways to start the same desktop route: **Rapportages
+controleren…** in the Integrations tab, **OpenKAT-rapport maken…** on the
+opening screen, and the menu item. First choose (or reuse) the report folder.
+OciDeck checks it read-only — nothing in the folder is changed or sent — and
+then opens a short wizard. The opening screen is where you land when no
+presentation is open, which is often where you start with yesterday's export.
+
+The wizard asks one question first and derives the report layout from it:
+
+| Question | What you choose next |
+| --- | --- |
+| **Welke organisaties vragen aandacht?** | The earlier measurement (the newest is current); optionally the organisations, language and title. |
+| **Wat veranderde er bij één organisatie?** | The organisation and its earlier measurement (the newest is current); optionally language and title. |
+| **Welke systemen zijn kwetsbaar voor een CVE?** | A CVE found in the reports; optionally language and title. |
+| **Zijn de metingen compleet en actueel?** | No required extra input; language and title remain optional. |
+
+The side-by-side preview and review step show the selected scenario and the
+facts OciDeck actually found. Review warnings identify the affected
+organisation; an outdated measurement also shows its age and the configured
+freshness limit. A question is unavailable rather than guessed when its
+evidence is missing: a comparison needs two measurements, and the CVE question
+needs reliable CVE references explicitly declared by the source. The
+concrete OpenKAT adapters currently do **not** declare that CVE reliability.
+Consequently the CVE card can correctly remain unavailable even when an export
+contains values that look like CVE IDs.
+
+With an OpenKAT report open, the wizard first asks whether to **update this
+report** or **make a new report**. Updating refreshes only generated OpenKAT
+views and keeps slides you added by hand; making a new report opens a new tab.
+OciDeck verifies the unchanged generated originals before replacing them. If a
+legacy deck or a slide copied and edited in another Markdown tool no longer
+proves which block is the generated original, the update stops and offers
+**Als nieuw rapport maken**; the existing deck remains unchanged.
+If building fails, the choices stay in place and the wizard offers **Opnieuw
+proberen**, **Keuzes wijzigen…**, and the import report instead of sending you
+back to the beginning.
+The resulting report is an ordinary deck, using the same view limits below so
+large sources stay readable. Most overview slides keep every row that was
+built into the deck and only show a selection. Lifecycle, CVE, and monitoring
+tables are deliberately different: the deck contains at most the configured
+number of rows plus a visible notice that results were omitted. The OpenKAT
+source directory remains complete and unchanged; Markdown and exports contain
+only the report data that was actually built for their audience.
+
+For the management question, a portfolio with more than one organisation first
+shows where attention is needed, then what changed and the detail. Its
+**Deze organisaties vragen aandacht** table is transparently ranked by critical
+findings, high findings and the systems vulnerable to those findings. Organisations
+without either are omitted; when none qualify, the slide says so directly.
+In a Dutch report, severity, finding and control terms are Dutch too:
+
+| Slide | What it says |
+| --- | --- |
+| Deze organisaties vragen aandacht | Organisations ranked by critical findings, high findings and vulnerable systems. It is absent for one organisation. |
+| Wat dit rapport zegt | The conclusion in words ("42 meer middelzware bevindingen"), and better/worse/mixed. It appears only when the measurements are demonstrably comparable; a first report has no change to report. |
+| Kerncijfers | A scorecard: each severity band and the number of vulnerable systems, next to what it was, with the change coloured. |
+| Verloop over de tijd | A line per severity band across every measurement date. With a single measurement it stays a bar chart of the current distribution. When measurement coverage is not comparable, this slide itself says not to read the series as a trend; no separate warning slide is added. |
+| Wat er in beeld is | The inventory — systems, hostnames, IPv4/IPv6, finding types. Kept apart from the figures that colour, because more systems in view is not bad news. |
+| Ernst per organisatie | A heatmap, one row per organisation, showing the full severity distribution behind the attention ranking. |
+| Meest voorkomende bevindingen | The finding types, worst first, with how many are new since the previous measurement. |
+| Wat OpenKAT aanraadt | The recommendation OpenKAT itself gives for the heaviest issues, under a heading each. |
+| Langst openstaande bevindingen | Oldest first, with severity and days open — counted against the report date, not today's clock, so the deck still shows the same numbers in six months. |
+| Beveiligingscontroles | Per control: the compliant count, assessed total and resulting share. The slide is absent when the source has no usable denominator. |
+
+Then, per organisation: a section slide, its own scorecard, its own trend line
+(from its second measurement on), the systems with the most findings, and the
+systems that improved.
+
+A slide with nothing to say is left out rather than shown empty: no heatmap for
+a single organisation, no recommendation slide when the source carries no
+recommendations, no trend line through a single point. And nothing is invented
+on top of the measurement — no made-up overall risk score, and no target bands
+under the controls chart, because which percentage counts as good enough is not
+something OpenKAT measured.
+The import is honest about what it did — the message counts what was loaded
+and what was skipped (duplicates, unrecognised or invalid files, and files
+over the size cap; the folder comes from outside, so it is read within
+bounds). Desktop only: the import reads a folder from disk.
+
+#### From an OpenKAT server
+
+*(Added 2026-08-05: live Rocky connection, multi-installation.)*
+
+On desktop you can connect one or more OpenKAT environments (for example
+production and acceptance). **Server toevoegen…** opens a short wizard: display
+name, Rocky base URL, an optional *Eigen netwerk (LAN)* switch when OpenKAT runs
+on your private network (HTTP and private addresses are allowed only with that
+switch on; otherwise HTTPS is required), and an API token from your OpenKAT
+administrator. The token is stored in the OS keychain on this device — not in
+the deck or in app preferences. You test the connection before saving; each
+saved server appears as a card with **Testen**, **Bewerken** and **Verwijderen**.
+
+**Rapportage van server…** (Integrations, menu or command palette) walks you
+through choosing a server, organisation and aggregate organisation report — the
+same report shape the folder import expects. Rocky’s public REST API lists
+organisations and reports but does not always expose the full JSON envelope.
+OciDeck therefore fetches the report **content** the same way as a manual export:
+export the chosen report as JSON in OpenKAT, then pick that JSON file or a folder
+of exports in the dialog. If your Rocky version already offers
+`GET /api/v1/report/{id}/json/`, OciDeck tries that first and skips the manual
+step when it succeeds. There is no recipe scheduling, no direct Octopoes or Bytes
+access, and no hidden session login. Each run uses exactly one server; nothing
+silently switches the “active” installation.
+
+Two export shapes are recognised, both of which OpenKAT writes today: the
+**organisation report** (one flat summary of the whole organisation) and the
+**per-asset reports** export (keyed by report type and then by object). In the
+per-asset shape the findings live in the sub-reports — `findings-report` is
+normally empty — which is where they are read from. Files that are not OpenKAT
+reports are skipped and named in the import log rather than half-imported.
+
+The snapshot date comes from the export itself where it carries one
+(`created_at`), otherwise from the filename stamp OpenKAT uses
+(`<organisation>_20260319200604.json`), and otherwise from the file's
+modification date. Never from "now": re-importing the same folder must produce
+the same deck, or the trend line becomes a graph of how often you pressed
+Import.
+
+#### Headless reporting API and wizard
+
+The same canonical OpenKAT facts can be given to a **headless** reporting API by
+another Dart caller. It takes a stable scenario ID, portfolio or organisation
+scope, as-of dates, optional CVE ID, Dutch or English, title and bounded policy.
+It returns a normal OciDeck deck together with the actual measurements, source
+traces and typed warnings or errors; it does not create a report file format.
+The desktop wizard is a separate frontend: it prepares a local folder, offers
+four understandable starting questions, then asks **Welk rapport beantwoordt
+uw vraag?** The engine itself has no picker, provider or widget dependency.
+
+The four wizard families and their recipes are:
+
+| Starting question | Scenario IDs |
+| --- | --- |
+| **Welke organisaties vragen aandacht?** | `management-overview`, `organization-comparison`, `portfolio-trend`, `finding-type-prevalence`, `critical-high-concentration`, `control-coverage`, `recommendations-overview` |
+| **Wat veranderde er bij één organisatie?** | `organization-overview`, `weekly-comparison`, `finding-lifecycle`, `finding-age`, `system-hotspots`, `system-changes`, `control-changes`, `asset-inventory`, `monitoring-coverage`, `monitoring-changes` |
+| **Wie is geraakt door een CVE?** | `cve-exposure`, `cve-landscape`, `cve-changes` |
+| **Zijn de metingen compleet en actueel?** | `data-quality`, `measurement-accountability` |
+
+The first few recipes in each family are recommended; the rest are behind
+**Meer rapportvragen**. A card is either available or gives its concrete
+evidence-based reason. It is not enabled merely because a field happens to
+look useful.
+
+Every recipe is a declarative ordered selection of reusable report blocks,
+such as organisation comparison, portfolio trend, finding prevalence, lifecycle,
+age, system hotspots, CVE landscape, controls, recommendations, asset inventory,
+monitoring and measurement accountability. The block registry, not the wizard,
+owns each block's scope, required capability, previous-date/CVE requirement,
+omission behaviour and limits. This is why a new recipe does not require a new
+chain of UI conditionals and why an injected recipe cannot weaken a safety gate.
+
+The desktop wizard keeps that route and its choices, while its dialog, cards and
+preview follow the selected application appearance profile: its surfaces and
+colour roles, the OciDeck accent language, and the same compact rounded corners.
+
+An explicit comparison date must precede the current date and must resolve to a
+genuinely older measurement. The configured table limit is a real construction
+budget for lifecycle, CVE and monitoring tables; if more rows exist, the final
+visible row says that results were omitted. A weekly lifecycle table is left out
+when the source cannot prove stable finding identities.
+
+The CVE recipes do not guess CVE IDs from incidental text: they require
+adapter-declared `reliableCveReferences`. Monitoring coverage requires
+adapter-declared `reliableMonitoringStatus`; monitoring changes also require
+history and stable asset identity. CVE changes additionally require comparable
+coverage. Finding age requires reliable `openedAt`; lifecycle requires stable
+finding identity; control changes require reliable denominators and comparable
+coverage. The two current folder-import adapters declare neither reliable CVE
+references nor reliable monitoring status. Those questions therefore stay
+visible but unavailable and return a typed missing-capability result, rather
+than inventing an answer. A missing asset or an unknown status is never called
+added, removed or monitored.
+
+“Absent”, “unknown” and “no longer observed” are deliberately different. A
+missing selected measurement is reported as missing; a null status, date or
+unproven identity is unknown; and a historical comparison may say **niet meer
+waargenomen** only for proven comparable observations. It never means solved.
+Likewise, few findings do not establish safety, an asset in an export does not
+establish monitoring, and a ratio is only shown where its numerator and
+denominator are both reliable.
+
+Selection uses the latest usable snapshot on or before each requested date.
+Recipes that ask for an earlier comparison date require you to choose that
+date explicitly; the engine then verifies that it resolves to a genuinely
+older snapshot. The report always records the requested and actually used
+dates, age and organisation. Source filename, hash and schema are carried for
+diagnostics and are shown only by the source-accountability block. Rankings have deterministic
+tie-breakers: organisation comparison is critical, high, affected systems,
+then name; finding types and CVEs start with affected organisations; CVEs are
+deduplicated per CVE, organisation, system and finding. The composer applies a
+construction budget before building rows and a non-destructive display window
+to tables; it shows a clear omission notice where rows were not built.
+
+Generated slides carry a stable scenario/block/view marker. Updating replaces
+only proven, unchanged generated originals; it removes obsolete generated views
+when the recipe changes, but preserves manual slides and copies. A changed or
+ambiguous generated origin stops the update fail-closed and leaves the existing
+deck unchanged.
+
+## Importing presentations (PowerPoint, Keynote, Impress)
+
+*(Added 2026-07-24.)*
+
+**Presentaties importeren…** turns a PowerPoint (`.pptx`, or a `.potx` template
+containing sample slides), LibreOffice Impress (`.odp`) or Apple Keynote (`.key`)
+file into a real OciDeck deck: typed
+slides you can edit, in ordinary Marp Markdown, not a stack of pictures of
+somebody else's slides. It lives behind the **Importeren** module
+(**Instellingen → Uitbreidingen → Importeren**, off by default), so it appears
+once that module is switched on. *(Changed 2026-08-03, #1158: the Importeren
+module now covers only this presentation import; OpenKAT moved out to its own
+integration, described above.)* Unlike the OpenKAT import it reads the bytes of
+the file you picked rather than a folder on disk, so this one exists in the
+browser version too.
+
+**A PowerPoint template without slides becomes a reusable style.** Select the
+`.potx` through the same import action. OciDeck previews title, content and
+section colours and lists the values it can and cannot take. Give the style a
+new name and save it; existing presentations keep their selected style. The
+first slide master's colours and font, and any available background, footer and
+slide numbers can be used. After inspecting a fixed corner logo or brand strip,
+you can choose to include it. Free positioning, PowerPoint layouts, animations,
+transitions, additional masters and other fixed pictures are not carried into
+the style. A template without usable style properties is rejected without
+creating an empty profile. `.potm` is unsupported. A `.potx` with sample slides
+follows the normal presentation import; check the slides and formatting after
+conversion. A slide-free `.potx` in an import queue is not saved as an empty
+deck: import that file separately to review its style.
+
+You will find it in two places: on the **opening screen**, directly under
+*Nieuwe presentatie* — the same spot *Document importeren…* occupies under
+*Nieuw document* — and in the **… menu** of an open workspace. *(The
+opening-screen button was added 21-09-2026; before that the only route went
+through the menu of an open deck, so someone arriving with a `.pptx` found the
+document import instead, where presentations are greyed out because that road
+leads to `.docx`/`.odt`.)*
+
+**If you reach for "Openen…" instead, OciDeck points you the right way.**
+*(Added 2026-08-03, #1175.)* "Openen…" is for Markdown and `.ocideck` files, so
+picking a `.pptx`/`.potx`/`.odp`/`.key` there used to dead-end on "this file is not
+readable text — OciDeck opens Markdown", with no hint that an import even exists.
+Now that message recognises the presentation and offers a way out: with the
+**Importeren** module on, the notice carries an **Importeren** button that starts
+the conversion on the file you just picked — no need to find the menu item or
+choose the file again. With the module still off, it names what you chose and
+sends you to **Instellingen** to switch the module on, rather than silently
+enabling it.
+
+**You can also drag presentations straight onto the window.** *(Added
+2026-08-03, #1175.)* Dropping one or more `.pptx`/`.potx`/`.odp`/`.key` files onto
+OciDeck sends them into the same import — one file opens directly, several go to
+the queue dialog (order and destination), exactly like the menu item. A mixed
+drop is fine: Markdown, images and presentations each take their own route. With
+the **Importeren** module off, a dropped presentation shows the same pointer to
+**Instellingen** rather than importing silently. Works on desktop and in the
+browser.
+
+The format is decided by looking *inside* the file, not by the extension: a
+`.pptx` is recognised by the presentation part it always carries, an `.odp` by
+its declared media type, a `.key` by its `Index/` archives. A file that is not a
+readable archive is refused with the actual reason ("this file is not a valid
+zip archive", "damaged zip archive") instead of the far more confusing "no
+slides found". The deck title comes from the source's own document properties,
+falling back to the file name.
+
+**The window stays responsive, and you can stop.** Reading a presentation —
+unzipping, parsing, decompressing, reconstructing, classifying — is real work,
+and a large or hostile file used to freeze the window for seconds with no way to
+tell a long import from a hung one. That work now runs on a background worker, so
+the interface keeps drawing and taking input while it goes. A single-file import
+shows a small progress window with a *Stoppen* button; stopping ends the read
+within a moment and produces nothing — no half-built deck, nothing written to
+disk. The browser version has no second thread, so there the same work runs in
+the page, still with the progress window and the *Stoppen* button and still
+bounded by the import's own size and time limits.
+
+**A repeated image at the top or bottom can become the deck logo.** OciDeck
+compares images by their actual contents, so the file name does not have to be
+the same, and two occurrences are enough — the logo need not appear on every
+slide. PowerPoint templates sometimes put a small logo inside a full-width
+white header or footer on the slide master. OciDeck recognises that construction
+too: it offers the compact corner mark for recognition, while retaining the
+complete strip as part of the imported house style. Its source edge, height and
+logo size are kept. On a title slide the title and additional information stay
+above the strip, while the subtitle/byline can sit inside it just as in the
+source. If that image is already the logo of one of your
+style profiles, OciDeck
+shows that match as additional evidence and can reuse the durable logo file; the
+other style values still come from the source presentation. You always choose
+what happens to it: keep it as an ordinary slide image, omit it from the import
+altogether, or use it as the logo. Using it as the logo moves it out of the
+slide layouts and into the deck style; you then choose between using that
+style only in this presentation or adding it to OciDeck under a name for later
+use. In the web version the logo stays with
+this presentation: the browser cannot retain it as part of a reusable style.
+The queue does not interrupt a batch for this question and therefore keeps
+unknown candidates as ordinary images.
+
+**A title slide can carry more than a title and subtitle.** In the title editor,
+*Additional information* holds ordinary Markdown for details such as a date,
+location or version. In the file these are simply paragraphs after the `#`
+title and optional `##` subtitle, so they remain readable outside OciDeck and
+survive saving and reopening. Existing title slides need no migration: with the
+field empty, and with a style that has no brand strip, the familiar classic
+title layout is unchanged.
+
+**It is not a one-to-one copy, and it says so before it starts.** OciDeck's
+slide model is deliberately simpler than PowerPoint's — fixed layouts, one
+chart or one table per slide, no free positioning — so a conversion always
+loses something. A dialog says that up front, together with the advice to keep
+imported presentations in a folder of their own, and offers *Niet meer tonen*
+once you have read it. Telling someone afterwards what was lost is not the same
+promise as telling them beforehand.
+
+**What does not fit becomes a slide you can read.** After each source slide that
+lost something, the import inserts a free-Markdown note slide — *Niet
+overgenomen van slide 7* — naming every dropped feature and, where part of it
+was rescued, where that part went. Losses that belong to the document as a whole
+rather than to one slide get one such note at the end of the deck. Nothing
+disappears quietly: you read the note, decide what to do, and delete it. The
+message after the import counts how many slides carried real loss, so you know
+whether there is anything to look at at all.
+
+**You decide per slide what a half conversion should become.** Importing a
+single file stops once, after reading the file and before building the deck, and
+asks — but only when there are slides that genuinely lose something. A slide
+that converts cleanly is never part of the question and is never touched by the
+answer, however you answer it: one choice may not empty a whole deck. Each
+problem slide is listed by its source number and title with the reasons
+underneath, because without knowing *what* went wrong the choice is a guess, and
+each offers:
+
+- **Zo volledig mogelijk** — the slide is carried over as completely as it can
+  be, with the "not carried over" note beside it. This is the behaviour
+  described above, and it stays the fallback wherever the question is not put:
+  in the queue, after *Niet meer vragen*, and for any slide the answer does not
+  mention.
+- **Alleen de afbeelding** — the pictures the slide already contained (one, or
+  two) become an image slide and the text is dropped. **This does not render the
+  source slide.** OciDeck starts no external program and takes no external
+  dependency to turn a slide into a bitmap; what you keep is what was in the
+  file as a picture, nothing more. Only offered for a slide that has an image —
+  and if you set it for everything at once, a slide without an image is skipped
+  instead, because an image slide without an image is nothing.
+- **Overslaan** — the slide itself is not created at all; what stays is the note
+  saying which slide this was and why it is gone. For a slide whose layout
+  carried the meaning, half a conversion can be worse than none.
+
+The note slide's heading follows the choice, so the deck itself says what
+happened: *Niet overgenomen van slide 7*, *Dia 7 overgeslagen*, or *Dia 7:
+alleen de afbeelding overgenomen*. Each slide starts on the import's own
+proposal — *Alleen de afbeelding* where the slide has a picture, *Zo volledig
+mogelijk* where it does not — and one row of buttons sets every slide at once,
+which is the only workable answer at twenty problem slides. *Niet meer vragen*
+skips the question from then on and takes *Zo volledig mogelijk* every time; it
+is remembered only when you go on to import, not when you cancel.
+
+**Cancelling cancels the import.** *Import afbreken*, or closing the dialog,
+produces no deck at all — not a silently best-effort one. A question you can
+answer with "no" and still get the thing anyway is not a question.
+
+**The queue does not ask.** Importing more than one file at once always carries
+everything over as completely as possible. Ten files times a question per slide
+is not a route, so the bulk path keeps the old, lossless-by-note behaviour
+without interruption.
+
+| Comes across | Left behind |
+| --- | --- |
+| Titles and subtitles; section slides. | Animations and slide transitions — OciDeck has neither. |
+| Bullet lists, including their nesting level. | Free positioning. Independently placed text boxes are merged in reading order, and the note slide says how many there were. |
+| Two text columns, recognised from how the text boxes sit side by side. | Merged table cells. GFM tables have no spans, so the cells are flattened and the merge is reported. |
+| One or two images per slide, with their captions, as the author placed them: a picture rotated, mirrored or cropped in PowerPoint, Impress or Keynote arrives that way, because the crop and the flip are baked into the pixels rather than dropped. PowerPoint cover and closing images inherited from a slide layout, and fixed imagery inherited from its slide master, count as visible slide content too. Text-oriented EMF pictures are converted to a bounded PNG; an unsupported metafile is reported as loss rather than disappearing. Identical images are stored once. | Audio. There is no audio slide type to put it on, so the file name ends up in the note. |
+| Tables, first row as the header. | A table *and* a chart on the same slide: one of the two per slide, and the note says which one was dropped. |
+| Charts — type, categories and numeric series. | The source's colours and fonts when no repeated logo is confirmed. A confirmed logo makes the available source colours and font part of the imported deck style. |
+| Video (PowerPoint and Keynote), quotes, and timelines where the bullets read as `marker :: event`. | |
+| Speaker notes, and hyperlinks — added as items of their own rather than woven back into the sentence they came from. A link with an executable scheme (`javascript:`, `data:`, `vbscript:`, `file:`) is neutralised instead of carried over. | |
+| Hidden slides, which stay hidden: they arrive as skipped slides rather than being dropped or silently shown. | |
+
+**Long lists and big tables are limited, not cut.** A source table of five
+hundred rows would make an unreadable slide, but throwing rows away to fix that
+is exactly what OciDeck does not do. Above eight bullets or twelve table rows
+the imported slide gets a [view limit](#showing-part-of-the-data-without-losing-any-of-it-view-limits):
+every item stays in the deck and only the *display* is bounded, with the "N of
+total" line telling the audience it is looking at a selection. The limit follows
+the source order rather than picking a top N — an importer has no grounds to
+decide which rows matter most — and you switch it off in the slide settings when
+you want everything shown.
+
+**Keynote is a special case.** A `.key` holds no XML at all; its content is
+compressed protocol-buffer data whose meaning lives in Apple's own application.
+OciDeck reconstructs what it can recognise, which in practice is the slide text,
+the slide order, notes, and — where the structures are recognisable — tables,
+charts and media. Where the object graph cannot be reconstructed at all, the
+import falls back to the preview image stored in the file plus a *Geredde tekst*
+slide of the text it could recover, which is noisy and labelled as such. Either
+way a document-wide note slide says which route was taken, so a thin Keynote
+import never looks like a complete one.
+
+**One file, or several.** Picking a single file opens the result as a new tab,
+unsaved: where an import belongs on disk is your call, not the app's. Picking
+more than one opens a queue instead, because ten tabs is not a result. In the
+queue you set the order (up, down, or take a file out again), point at one
+target folder, and watch the row run file by file. Each deck is saved there as
+its own `.md` with its own `images/` folder beside it, under a name that never
+overwrites anything — a second deck with the same title becomes `-2`. A file
+that fails does not stop the row; it is marked, named, and the next one starts.
+*Stoppen* takes effect immediately — it breaks off the file being read as well
+as the ones not yet started — and never leaves a half-written deck behind: the
+file it interrupts counts as not-reached, not as failed.
+Afterwards the dialog counts what succeeded, what failed, how many slides need
+attention and how many never came up, and — most importantly — names the folder,
+because these decks do not open in tabs and without that path nobody knows where
+their work went. **The queue is desktop-only**: it writes each deck as a file
+into a folder you point at, and a browser has no folder to point at. The dialog
+says so instead of offering a button that cannot work.
+
+**Why a separate folder.** The advice appears twice, in the warning and again
+above the folder picker, and it is not filler. Conversion quality differs per
+source file and per format, so imported material needs checking in a way your
+own work does not. Keeping it apart means you always know which is which.
 
 ## Traffic Light Protocol (TLP)
 
@@ -2391,471 +2911,6 @@ The same four values exist deck-wide (`privacy:` in the front matter). A slide
 **overrides** the deck — unlike TLP, where the stricter level wins. A deck set to
 *accept* (the whole briefing is known) with one slide set to *leave out* (this one
 detail is for nobody) has to just work, and the author of that slide knows best.
-
-### Style from a slide onward (#2996)
-
-Use **From this slide onward** above the slide editor to choose a style
-profile. Each choice applies **from the active slide to the end** and replaces
-any later style switches. To switch again, select a style on the later slide.
-Choose *Deck style* to use the presentation’s default style from the active
-slide onward. The control shows the current style. If it was set on an earlier
-slide, the tooltip shows the slide number. The slide that starts the switch
-has a badge. Thumbnails, the overview, the presenter, the audience window and every
-export show and carry the switch; in the Markdown it travels as
-`<!-- ocideck_style: <profile name> -->`, a comment other Marp tools quietly
-ignore. A marker naming a profile that does not exist here renders in the deck
-style — never an error, never lost text.
-
-The deck-style choice in *Presentation properties* only changes the *default*
-style: slides under a switch keep theirs, and the dialog says how many that
-is. To unify the whole deck anyway, tick *Apply to all slides* — one undoable
-step that sets the chosen profile and removes this deck's switches (#3143).
-
-### Importing OpenKAT reports (desktop)
-
-*(Changed 2026-08-03, #1158: OpenKAT is now its own integration with its own
-switch on the Integraties tab. Until then it shared the Importeren module's
-single switch.)*
-
-OpenKAT is an integration: **Instellingen → Integraties**, off by default. On
-the Integraties tab each connection has its own on/off switch (plus an *Alles
-inschakelen* / *Alles uitschakelen* control for all of them at once). Switch
-OpenKAT on and two blocks appear below the switch: **Vanuit een map** (folder
-import) and **Vanuit een OpenKAT-server** (live connection to one or more Rocky
-installations). The folder import only reads the folder you choose — nothing in
-it is changed or sent anywhere.
-
-The Integraties tab lists every integration your platform can show. On web the
-OpenKAT card stays visible but disabled — the folder picker and OS keychain exist
-only on desktop — with a line that the connection works only in the desktop build.
-
-Switching OpenKAT off later does not take the entry point away as long as a
-report folder is set **or at least one server is connected**: an existing
-OpenKAT deck can still be updated or safely recreated as a new report. What goes
-away is the menu item for someone who never imports anything.
-
-#### From a folder
-
-There are three ways to start the same desktop route: **Rapportages
-controleren…** in the Integrations tab, **OpenKAT-rapport maken…** on the
-opening screen, and the menu item. First choose (or reuse) the report folder.
-OciDeck checks it read-only — nothing in the folder is changed or sent — and
-then opens a short wizard. The opening screen is where you land when no
-presentation is open, which is often where you start with yesterday's export.
-
-The wizard asks one question first and derives the report layout from it:
-
-| Question | What you choose next |
-| --- | --- |
-| **Welke organisaties vragen aandacht?** | The earlier measurement (the newest is current); optionally the organisations, language and title. |
-| **Wat veranderde er bij één organisatie?** | The organisation and its earlier measurement (the newest is current); optionally language and title. |
-| **Welke systemen zijn kwetsbaar voor een CVE?** | A CVE found in the reports; optionally language and title. |
-| **Zijn de metingen compleet en actueel?** | No required extra input; language and title remain optional. |
-
-The side-by-side preview and review step show the selected scenario and the
-facts OciDeck actually found. Review warnings identify the affected
-organisation; an outdated measurement also shows its age and the configured
-freshness limit. A question is unavailable rather than guessed when its
-evidence is missing: a comparison needs two measurements, and the CVE question
-needs reliable CVE references explicitly declared by the source. The
-concrete OpenKAT adapters currently do **not** declare that CVE reliability.
-Consequently the CVE card can correctly remain unavailable even when an export
-contains values that look like CVE IDs.
-
-With an OpenKAT report open, the wizard first asks whether to **update this
-report** or **make a new report**. Updating refreshes only generated OpenKAT
-views and keeps slides you added by hand; making a new report opens a new tab.
-OciDeck verifies the unchanged generated originals before replacing them. If a
-legacy deck or a slide copied and edited in another Markdown tool no longer
-proves which block is the generated original, the update stops and offers
-**Als nieuw rapport maken**; the existing deck remains unchanged.
-If building fails, the choices stay in place and the wizard offers **Opnieuw
-proberen**, **Keuzes wijzigen…**, and the import report instead of sending you
-back to the beginning.
-The resulting report is an ordinary deck, using the same view limits below so
-large sources stay readable. Most overview slides keep every row that was
-built into the deck and only show a selection. Lifecycle, CVE, and monitoring
-tables are deliberately different: the deck contains at most the configured
-number of rows plus a visible notice that results were omitted. The OpenKAT
-source directory remains complete and unchanged; Markdown and exports contain
-only the report data that was actually built for their audience.
-
-For the management question, a portfolio with more than one organisation first
-shows where attention is needed, then what changed and the detail. Its
-**Deze organisaties vragen aandacht** table is transparently ranked by critical
-findings, high findings and the systems vulnerable to those findings. Organisations
-without either are omitted; when none qualify, the slide says so directly.
-In a Dutch report, severity, finding and control terms are Dutch too:
-
-| Slide | What it says |
-| --- | --- |
-| Deze organisaties vragen aandacht | Organisations ranked by critical findings, high findings and vulnerable systems. It is absent for one organisation. |
-| Wat dit rapport zegt | The conclusion in words ("42 meer middelzware bevindingen"), and better/worse/mixed. It appears only when the measurements are demonstrably comparable; a first report has no change to report. |
-| Kerncijfers | A scorecard: each severity band and the number of vulnerable systems, next to what it was, with the change coloured. |
-| Verloop over de tijd | A line per severity band across every measurement date. With a single measurement it stays a bar chart of the current distribution. When measurement coverage is not comparable, this slide itself says not to read the series as a trend; no separate warning slide is added. |
-| Wat er in beeld is | The inventory — systems, hostnames, IPv4/IPv6, finding types. Kept apart from the figures that colour, because more systems in view is not bad news. |
-| Ernst per organisatie | A heatmap, one row per organisation, showing the full severity distribution behind the attention ranking. |
-| Meest voorkomende bevindingen | The finding types, worst first, with how many are new since the previous measurement. |
-| Wat OpenKAT aanraadt | The recommendation OpenKAT itself gives for the heaviest issues, under a heading each. |
-| Langst openstaande bevindingen | Oldest first, with severity and days open — counted against the report date, not today's clock, so the deck still shows the same numbers in six months. |
-| Beveiligingscontroles | Per control: the compliant count, assessed total and resulting share. The slide is absent when the source has no usable denominator. |
-
-Then, per organisation: a section slide, its own scorecard, its own trend line
-(from its second measurement on), the systems with the most findings, and the
-systems that improved.
-
-A slide with nothing to say is left out rather than shown empty: no heatmap for
-a single organisation, no recommendation slide when the source carries no
-recommendations, no trend line through a single point. And nothing is invented
-on top of the measurement — no made-up overall risk score, and no target bands
-under the controls chart, because which percentage counts as good enough is not
-something OpenKAT measured.
-The import is honest about what it did — the message counts what was loaded
-and what was skipped (duplicates, unrecognised or invalid files, and files
-over the size cap; the folder comes from outside, so it is read within
-bounds). Desktop only: the import reads a folder from disk.
-
-#### From an OpenKAT server
-
-*(Added 2026-08-05: live Rocky connection, multi-installation.)*
-
-On desktop you can connect one or more OpenKAT environments (for example
-production and acceptance). **Server toevoegen…** opens a short wizard: display
-name, Rocky base URL, an optional *Eigen netwerk (LAN)* switch when OpenKAT runs
-on your private network (HTTP and private addresses are allowed only with that
-switch on; otherwise HTTPS is required), and an API token from your OpenKAT
-administrator. The token is stored in the OS keychain on this device — not in
-the deck or in app preferences. You test the connection before saving; each
-saved server appears as a card with **Testen**, **Bewerken** and **Verwijderen**.
-
-**Rapportage van server…** (Integrations, menu or command palette) walks you
-through choosing a server, organisation and aggregate organisation report — the
-same report shape the folder import expects. Rocky’s public REST API lists
-organisations and reports but does not always expose the full JSON envelope.
-OciDeck therefore fetches the report **content** the same way as a manual export:
-export the chosen report as JSON in OpenKAT, then pick that JSON file or a folder
-of exports in the dialog. If your Rocky version already offers
-`GET /api/v1/report/{id}/json/`, OciDeck tries that first and skips the manual
-step when it succeeds. There is no recipe scheduling, no direct Octopoes or Bytes
-access, and no hidden session login. Each run uses exactly one server; nothing
-silently switches the “active” installation.
-
-Two export shapes are recognised, both of which OpenKAT writes today: the
-**organisation report** (one flat summary of the whole organisation) and the
-**per-asset reports** export (keyed by report type and then by object). In the
-per-asset shape the findings live in the sub-reports — `findings-report` is
-normally empty — which is where they are read from. Files that are not OpenKAT
-reports are skipped and named in the import log rather than half-imported.
-
-The snapshot date comes from the export itself where it carries one
-(`created_at`), otherwise from the filename stamp OpenKAT uses
-(`<organisation>_20260319200604.json`), and otherwise from the file's
-modification date. Never from "now": re-importing the same folder must produce
-the same deck, or the trend line becomes a graph of how often you pressed
-Import.
-
-#### Headless reporting API and wizard
-
-The same canonical OpenKAT facts can be given to a **headless** reporting API by
-another Dart caller. It takes a stable scenario ID, portfolio or organisation
-scope, as-of dates, optional CVE ID, Dutch or English, title and bounded policy.
-It returns a normal OciDeck deck together with the actual measurements, source
-traces and typed warnings or errors; it does not create a report file format.
-The desktop wizard is a separate frontend: it prepares a local folder, offers
-four understandable starting questions, then asks **Welk rapport beantwoordt
-uw vraag?** The engine itself has no picker, provider or widget dependency.
-
-The four wizard families and their recipes are:
-
-| Starting question | Scenario IDs |
-| --- | --- |
-| **Welke organisaties vragen aandacht?** | `management-overview`, `organization-comparison`, `portfolio-trend`, `finding-type-prevalence`, `critical-high-concentration`, `control-coverage`, `recommendations-overview` |
-| **Wat veranderde er bij één organisatie?** | `organization-overview`, `weekly-comparison`, `finding-lifecycle`, `finding-age`, `system-hotspots`, `system-changes`, `control-changes`, `asset-inventory`, `monitoring-coverage`, `monitoring-changes` |
-| **Wie is geraakt door een CVE?** | `cve-exposure`, `cve-landscape`, `cve-changes` |
-| **Zijn de metingen compleet en actueel?** | `data-quality`, `measurement-accountability` |
-
-The first few recipes in each family are recommended; the rest are behind
-**Meer rapportvragen**. A card is either available or gives its concrete
-evidence-based reason. It is not enabled merely because a field happens to
-look useful.
-
-Every recipe is a declarative ordered selection of reusable report blocks,
-such as organisation comparison, portfolio trend, finding prevalence, lifecycle,
-age, system hotspots, CVE landscape, controls, recommendations, asset inventory,
-monitoring and measurement accountability. The block registry, not the wizard,
-owns each block's scope, required capability, previous-date/CVE requirement,
-omission behaviour and limits. This is why a new recipe does not require a new
-chain of UI conditionals and why an injected recipe cannot weaken a safety gate.
-
-The desktop wizard keeps that route and its choices, while its dialog, cards and
-preview follow the selected application appearance profile: its surfaces and
-colour roles, the OciDeck accent language, and the same compact rounded corners.
-
-An explicit comparison date must precede the current date and must resolve to a
-genuinely older measurement. The configured table limit is a real construction
-budget for lifecycle, CVE and monitoring tables; if more rows exist, the final
-visible row says that results were omitted. A weekly lifecycle table is left out
-when the source cannot prove stable finding identities.
-
-The CVE recipes do not guess CVE IDs from incidental text: they require
-adapter-declared `reliableCveReferences`. Monitoring coverage requires
-adapter-declared `reliableMonitoringStatus`; monitoring changes also require
-history and stable asset identity. CVE changes additionally require comparable
-coverage. Finding age requires reliable `openedAt`; lifecycle requires stable
-finding identity; control changes require reliable denominators and comparable
-coverage. The two current folder-import adapters declare neither reliable CVE
-references nor reliable monitoring status. Those questions therefore stay
-visible but unavailable and return a typed missing-capability result, rather
-than inventing an answer. A missing asset or an unknown status is never called
-added, removed or monitored.
-
-“Absent”, “unknown” and “no longer observed” are deliberately different. A
-missing selected measurement is reported as missing; a null status, date or
-unproven identity is unknown; and a historical comparison may say **niet meer
-waargenomen** only for proven comparable observations. It never means solved.
-Likewise, few findings do not establish safety, an asset in an export does not
-establish monitoring, and a ratio is only shown where its numerator and
-denominator are both reliable.
-
-Selection uses the latest usable snapshot on or before each requested date.
-Recipes that ask for an earlier comparison date require you to choose that
-date explicitly; the engine then verifies that it resolves to a genuinely
-older snapshot. The report always records the requested and actually used
-dates, age and organisation. Source filename, hash and schema are carried for
-diagnostics and are shown only by the source-accountability block. Rankings have deterministic
-tie-breakers: organisation comparison is critical, high, affected systems,
-then name; finding types and CVEs start with affected organisations; CVEs are
-deduplicated per CVE, organisation, system and finding. The composer applies a
-construction budget before building rows and a non-destructive display window
-to tables; it shows a clear omission notice where rows were not built.
-
-Generated slides carry a stable scenario/block/view marker. Updating replaces
-only proven, unchanged generated originals; it removes obsolete generated views
-when the recipe changes, but preserves manual slides and copies. A changed or
-ambiguous generated origin stops the update fail-closed and leaves the existing
-deck unchanged.
-
-### Importing presentations (PowerPoint, Keynote, Impress)
-
-*(Added 2026-07-24.)*
-
-**Presentaties importeren…** turns a PowerPoint (`.pptx`, or a `.potx` template
-containing sample slides), LibreOffice Impress (`.odp`) or Apple Keynote (`.key`)
-file into a real OciDeck deck: typed
-slides you can edit, in ordinary Marp Markdown, not a stack of pictures of
-somebody else's slides. It lives behind the **Importeren** module
-(**Instellingen → Uitbreidingen → Importeren**, off by default), so it appears
-once that module is switched on. *(Changed 2026-08-03, #1158: the Importeren
-module now covers only this presentation import; OpenKAT moved out to its own
-integration, described above.)* Unlike the OpenKAT import it reads the bytes of
-the file you picked rather than a folder on disk, so this one exists in the
-browser version too.
-
-**A PowerPoint template without slides becomes a reusable style.** Select the
-`.potx` through the same import action. OciDeck previews title, content and
-section colours and lists the values it can and cannot take. Give the style a
-new name and save it; existing presentations keep their selected style. The
-first slide master's colours and font, and any available background, footer and
-slide numbers can be used. After inspecting a fixed corner logo or brand strip,
-you can choose to include it. Free positioning, PowerPoint layouts, animations,
-transitions, additional masters and other fixed pictures are not carried into
-the style. A template without usable style properties is rejected without
-creating an empty profile. `.potm` is unsupported. A `.potx` with sample slides
-follows the normal presentation import; check the slides and formatting after
-conversion. A slide-free `.potx` in an import queue is not saved as an empty
-deck: import that file separately to review its style.
-
-You will find it in two places: on the **opening screen**, directly under
-*Nieuwe presentatie* — the same spot *Document importeren…* occupies under
-*Nieuw document* — and in the **… menu** of an open workspace. *(The
-opening-screen button was added 21-09-2026; before that the only route went
-through the menu of an open deck, so someone arriving with a `.pptx` found the
-document import instead, where presentations are greyed out because that road
-leads to `.docx`/`.odt`.)*
-
-**If you reach for "Openen…" instead, OciDeck points you the right way.**
-*(Added 2026-08-03, #1175.)* "Openen…" is for Markdown and `.ocideck` files, so
-picking a `.pptx`/`.potx`/`.odp`/`.key` there used to dead-end on "this file is not
-readable text — OciDeck opens Markdown", with no hint that an import even exists.
-Now that message recognises the presentation and offers a way out: with the
-**Importeren** module on, the notice carries an **Importeren** button that starts
-the conversion on the file you just picked — no need to find the menu item or
-choose the file again. With the module still off, it names what you chose and
-sends you to **Instellingen** to switch the module on, rather than silently
-enabling it.
-
-**You can also drag presentations straight onto the window.** *(Added
-2026-08-03, #1175.)* Dropping one or more `.pptx`/`.potx`/`.odp`/`.key` files onto
-OciDeck sends them into the same import — one file opens directly, several go to
-the queue dialog (order and destination), exactly like the menu item. A mixed
-drop is fine: Markdown, images and presentations each take their own route. With
-the **Importeren** module off, a dropped presentation shows the same pointer to
-**Instellingen** rather than importing silently. Works on desktop and in the
-browser.
-
-The format is decided by looking *inside* the file, not by the extension: a
-`.pptx` is recognised by the presentation part it always carries, an `.odp` by
-its declared media type, a `.key` by its `Index/` archives. A file that is not a
-readable archive is refused with the actual reason ("this file is not a valid
-zip archive", "damaged zip archive") instead of the far more confusing "no
-slides found". The deck title comes from the source's own document properties,
-falling back to the file name.
-
-**The window stays responsive, and you can stop.** Reading a presentation —
-unzipping, parsing, decompressing, reconstructing, classifying — is real work,
-and a large or hostile file used to freeze the window for seconds with no way to
-tell a long import from a hung one. That work now runs on a background worker, so
-the interface keeps drawing and taking input while it goes. A single-file import
-shows a small progress window with a *Stoppen* button; stopping ends the read
-within a moment and produces nothing — no half-built deck, nothing written to
-disk. The browser version has no second thread, so there the same work runs in
-the page, still with the progress window and the *Stoppen* button and still
-bounded by the import's own size and time limits.
-
-**A repeated image at the top or bottom can become the deck logo.** OciDeck
-compares images by their actual contents, so the file name does not have to be
-the same, and two occurrences are enough — the logo need not appear on every
-slide. PowerPoint templates sometimes put a small logo inside a full-width
-white header or footer on the slide master. OciDeck recognises that construction
-too: it offers the compact corner mark for recognition, while retaining the
-complete strip as part of the imported house style. Its source edge, height and
-logo size are kept. On a title slide the title and additional information stay
-above the strip, while the subtitle/byline can sit inside it just as in the
-source. If that image is already the logo of one of your
-style profiles, OciDeck
-shows that match as additional evidence and can reuse the durable logo file; the
-other style values still come from the source presentation. You always choose
-what happens to it: keep it as an ordinary slide image, omit it from the import
-altogether, or use it as the logo. Using it as the logo moves it out of the
-slide layouts and into the deck style; you then choose between using that
-style only in this presentation or adding it to OciDeck under a name for later
-use. In the web version the logo stays with
-this presentation: the browser cannot retain it as part of a reusable style.
-The queue does not interrupt a batch for this question and therefore keeps
-unknown candidates as ordinary images.
-
-**A title slide can carry more than a title and subtitle.** In the title editor,
-*Additional information* holds ordinary Markdown for details such as a date,
-location or version. In the file these are simply paragraphs after the `#`
-title and optional `##` subtitle, so they remain readable outside OciDeck and
-survive saving and reopening. Existing title slides need no migration: with the
-field empty, and with a style that has no brand strip, the familiar classic
-title layout is unchanged.
-
-**It is not a one-to-one copy, and it says so before it starts.** OciDeck's
-slide model is deliberately simpler than PowerPoint's — fixed layouts, one
-chart or one table per slide, no free positioning — so a conversion always
-loses something. A dialog says that up front, together with the advice to keep
-imported presentations in a folder of their own, and offers *Niet meer tonen*
-once you have read it. Telling someone afterwards what was lost is not the same
-promise as telling them beforehand.
-
-**What does not fit becomes a slide you can read.** After each source slide that
-lost something, the import inserts a free-Markdown note slide — *Niet
-overgenomen van slide 7* — naming every dropped feature and, where part of it
-was rescued, where that part went. Losses that belong to the document as a whole
-rather than to one slide get one such note at the end of the deck. Nothing
-disappears quietly: you read the note, decide what to do, and delete it. The
-message after the import counts how many slides carried real loss, so you know
-whether there is anything to look at at all.
-
-**You decide per slide what a half conversion should become.** Importing a
-single file stops once, after reading the file and before building the deck, and
-asks — but only when there are slides that genuinely lose something. A slide
-that converts cleanly is never part of the question and is never touched by the
-answer, however you answer it: one choice may not empty a whole deck. Each
-problem slide is listed by its source number and title with the reasons
-underneath, because without knowing *what* went wrong the choice is a guess, and
-each offers:
-
-- **Zo volledig mogelijk** — the slide is carried over as completely as it can
-  be, with the "not carried over" note beside it. This is the behaviour
-  described above, and it stays the fallback wherever the question is not put:
-  in the queue, after *Niet meer vragen*, and for any slide the answer does not
-  mention.
-- **Alleen de afbeelding** — the pictures the slide already contained (one, or
-  two) become an image slide and the text is dropped. **This does not render the
-  source slide.** OciDeck starts no external program and takes no external
-  dependency to turn a slide into a bitmap; what you keep is what was in the
-  file as a picture, nothing more. Only offered for a slide that has an image —
-  and if you set it for everything at once, a slide without an image is skipped
-  instead, because an image slide without an image is nothing.
-- **Overslaan** — the slide itself is not created at all; what stays is the note
-  saying which slide this was and why it is gone. For a slide whose layout
-  carried the meaning, half a conversion can be worse than none.
-
-The note slide's heading follows the choice, so the deck itself says what
-happened: *Niet overgenomen van slide 7*, *Dia 7 overgeslagen*, or *Dia 7:
-alleen de afbeelding overgenomen*. Each slide starts on the import's own
-proposal — *Alleen de afbeelding* where the slide has a picture, *Zo volledig
-mogelijk* where it does not — and one row of buttons sets every slide at once,
-which is the only workable answer at twenty problem slides. *Niet meer vragen*
-skips the question from then on and takes *Zo volledig mogelijk* every time; it
-is remembered only when you go on to import, not when you cancel.
-
-**Cancelling cancels the import.** *Import afbreken*, or closing the dialog,
-produces no deck at all — not a silently best-effort one. A question you can
-answer with "no" and still get the thing anyway is not a question.
-
-**The queue does not ask.** Importing more than one file at once always carries
-everything over as completely as possible. Ten files times a question per slide
-is not a route, so the bulk path keeps the old, lossless-by-note behaviour
-without interruption.
-
-| Comes across | Left behind |
-| --- | --- |
-| Titles and subtitles; section slides. | Animations and slide transitions — OciDeck has neither. |
-| Bullet lists, including their nesting level. | Free positioning. Independently placed text boxes are merged in reading order, and the note slide says how many there were. |
-| Two text columns, recognised from how the text boxes sit side by side. | Merged table cells. GFM tables have no spans, so the cells are flattened and the merge is reported. |
-| One or two images per slide, with their captions, as the author placed them: a picture rotated, mirrored or cropped in PowerPoint, Impress or Keynote arrives that way, because the crop and the flip are baked into the pixels rather than dropped. PowerPoint cover and closing images inherited from a slide layout, and fixed imagery inherited from its slide master, count as visible slide content too. Text-oriented EMF pictures are converted to a bounded PNG; an unsupported metafile is reported as loss rather than disappearing. Identical images are stored once. | Audio. There is no audio slide type to put it on, so the file name ends up in the note. |
-| Tables, first row as the header. | A table *and* a chart on the same slide: one of the two per slide, and the note says which one was dropped. |
-| Charts — type, categories and numeric series. | The source's colours and fonts when no repeated logo is confirmed. A confirmed logo makes the available source colours and font part of the imported deck style. |
-| Video (PowerPoint and Keynote), quotes, and timelines where the bullets read as `marker :: event`. | |
-| Speaker notes, and hyperlinks — added as items of their own rather than woven back into the sentence they came from. A link with an executable scheme (`javascript:`, `data:`, `vbscript:`, `file:`) is neutralised instead of carried over. | |
-| Hidden slides, which stay hidden: they arrive as skipped slides rather than being dropped or silently shown. | |
-
-**Long lists and big tables are limited, not cut.** A source table of five
-hundred rows would make an unreadable slide, but throwing rows away to fix that
-is exactly what OciDeck does not do. Above eight bullets or twelve table rows
-the imported slide gets a [view limit](#showing-part-of-the-data-without-losing-any-of-it-view-limits):
-every item stays in the deck and only the *display* is bounded, with the "N of
-total" line telling the audience it is looking at a selection. The limit follows
-the source order rather than picking a top N — an importer has no grounds to
-decide which rows matter most — and you switch it off in the slide settings when
-you want everything shown.
-
-**Keynote is a special case.** A `.key` holds no XML at all; its content is
-compressed protocol-buffer data whose meaning lives in Apple's own application.
-OciDeck reconstructs what it can recognise, which in practice is the slide text,
-the slide order, notes, and — where the structures are recognisable — tables,
-charts and media. Where the object graph cannot be reconstructed at all, the
-import falls back to the preview image stored in the file plus a *Geredde tekst*
-slide of the text it could recover, which is noisy and labelled as such. Either
-way a document-wide note slide says which route was taken, so a thin Keynote
-import never looks like a complete one.
-
-**One file, or several.** Picking a single file opens the result as a new tab,
-unsaved: where an import belongs on disk is your call, not the app's. Picking
-more than one opens a queue instead, because ten tabs is not a result. In the
-queue you set the order (up, down, or take a file out again), point at one
-target folder, and watch the row run file by file. Each deck is saved there as
-its own `.md` with its own `images/` folder beside it, under a name that never
-overwrites anything — a second deck with the same title becomes `-2`. A file
-that fails does not stop the row; it is marked, named, and the next one starts.
-*Stoppen* takes effect immediately — it breaks off the file being read as well
-as the ones not yet started — and never leaves a half-written deck behind: the
-file it interrupts counts as not-reached, not as failed.
-Afterwards the dialog counts what succeeded, what failed, how many slides need
-attention and how many never came up, and — most importantly — names the folder,
-because these decks do not open in tabs and without that path nobody knows where
-their work went. **The queue is desktop-only**: it writes each deck as a file
-into a folder you point at, and a browser has no folder to point at. The dialog
-says so instead of offering a button that cannot work.
-
-**Why a separate folder.** The advice appears twice, in the warning and again
-above the folder picker, and it is not filler. Conversion quality differs per
-source file and per format, so imported material needs checking in a way your
-own work does not. Keeping it apart means you always know which is which.
 
 ### Showing part of the data without losing any of it (view limits)
 
@@ -3466,23 +3521,16 @@ setting of a *document* is a separate setting and is not affected.
 
 ### Two screens (beamer + laptop)
 
-When a second display is connected on **macOS, Windows, or Linux**, OciDeck
-automatically shows the **slide on the beamer** and the **presenter view on your
-laptop** (current slide, next slide, notes, clock). Use an *extended* (not
-mirrored) display. Notes:
+On **Windows, macOS or Linux with X11**, extend your desktop and choose the
+audience screen when you start presenting. That screen shows the slide.
+Your own screen shows the current and next slides, notes and clock. Leaving
+the presentation restores both windows. The arrow keys and `Esc` work from
+either window.
 
-- Both windows go full screen: the beamer fills the external display and the
-  presenter view fills your laptop screen. Leaving the presentation restores
-  both.
-- Shortcuts work from either window: whichever one has the keyboard focus, the
-  keys end up in the presentation. Click on the beamer image and `Esc`, the
-  arrows and the rest keep working.
-- Clicking the beamer also advances.
-- Hovering a chart is mirrored between the two screens. Point at a bar, a line
-  point, or a pie slice — or a legend entry — and the beamer highlights the same
-  one and shows its tooltip; hovering on the beamer does the same on your laptop.
-  It works whichever screen you touch, and moving to another slide clears it.
-- On macOS the "external" screen is the one without the menu bar.
+**Linux with Wayland.** Choose **Continue** to present in the current window.
+If **HTML file (works offline)** is available and you want an audience screen,
+save the export, open it in a browser on that screen and move through the slides.
+For a document, the export dialog opens with HTML selected.
 
 ### Text alternative for a diagram
 
@@ -5850,6 +5898,11 @@ submit a new version; earlier versions stay on the server. **Inzending intrekken
 organiser. If something fails — server down, code expired — the window says that nothing was recorded and
 your work is safe in your document; saving as a zip and sending it yourself always remains possible.
 
+**Previous submissions in the browser.** Open the return link and verify your
+email address with a new code. You can retrieve earlier submissions and view
+the form version you submitted. You can request a receipt again from the
+submission if you lost the original.
+
 ### Receiving submissions (organiser)
 
 The other side of a form is receiving what comes back. It is an optional extension: switch on
@@ -6258,6 +6311,11 @@ Per-platform setup, permissions, model sizes, server configuration and
 the evidence each claim rests on are in
 [TRANSCRIPTION_SETUP.md](TRANSCRIPTION_SETUP.md).
 
+**Open recordings from Zendkat.** On desktop, open the `.zendkat-handoff.json`
+file created by Zendkat. Choose your transcription settings in the dialog. If
+you have already transcribed that handoff, OciDeck opens the existing document.
+Source labels such as microphone and radio remain available in the transcript.
+
 ## Video meetings (Jitsi)
 
 The module is off until you turn **Video meetings** on under
@@ -6355,12 +6413,12 @@ before you open a client's deck on it. Hosting the same bundle yourself is
 |---|---|
 | Local project folders and sidecar files | Absent. Decks start in tab memory; Save offers a download or an explicit browser package copy. |
 | WebDAV / Nextcloud as a deck source | Absent. |
+| OciServe | Public share links and form invitations work. To access organisation files with an account, the OciDeck site must support signing in to OciServe. |
 | An S3 bucket as a deck source | Absent. |
 | A git repository as a deck source | **Works**, over the forge's REST interface — see *Git repository* above; opening, saving, review, merging and versions are all there. What is absent is the local clone, which needs the real `git` program: no durable offline commit history, and no `git grep` to speed up cross-deck search. *(Corrected 21-07-2026; this row said "absent", which contradicted the git section of this same guide.)* |
 | The second-screen presenter view | Absent — it needs a real second window. |
 | **Recovery after a crash** | Absent for unsaved changes. There are no recovery snapshots or automatic browser-copy saves; an explicitly saved browser copy can be reopened from Settings → Storage. The app says this once, at your first edit, and the browser asks for confirmation before you close a tab that holds unsaved work. |
 | **The image half of the privacy check** | Absent. See below. |
-| The offline CVE database | Absent — and so is the online lookup, which is desktop-only (SSRF-safe subprocess). The **Zoek CVE…** button reports "niet beschikbaar in de webversie". |
 | Image caption sidecars | Absent — they are files beside the image. |
 | The "missing media" warning | Absent — it looks on disk. |
 | Cloud AI | Blocked on purpose, not by the browser. |
@@ -6384,13 +6442,12 @@ check out rather than showing it as passed, because "we found nothing" and
 notice. If your slides contain photographs of people, check them on a desktop
 build.
 
-Everything else — all slide types, the editor, TLP, redaction, exports, theming
-— works the same in both.
+Both versions offer the editor, TLP markings and the main export formats.
+Check which recording, import and presentation options your platform offers.
 
 ## Theming and language
 
-**Finding a setting.** There are around sixty settings across twelve tabs, so the
-settings window has a **search box** in its header. Type a word and you get the
+**Finding a setting.** Use the **search box** at the top of the settings window. Type a word and you get the
 matching settings, each with the tab and section it lives in; click one and the
 window jumps to that tab, scrolls the section into view and briefly highlights it.
 Search also matches **synonyms that aren't printed on screen** — `youtube`,
@@ -6497,7 +6554,5 @@ find it.
   app settings, not fields stored in the `.md` file. See
   [Cockpit dashboards](#cockpit-dashboards) for the instruments and power-on
   sequence.
-- The interface is available in 31 languages — among them Dutch, English,
-  German, French, Spanish, Italian, Portuguese, Polish, Ukrainian, Turkish,
-  Greek, the Nordic and Baltic languages, Frisian and Papiamento. *Settings →
-  General → Language* has the full list.
+- Choose the interface language under **Settings → General → Language**.
+  The [user guide](USER_HANDBOOK.md) is available in every interface language.

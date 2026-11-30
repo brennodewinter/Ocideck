@@ -1,6 +1,6 @@
 # OciDeck — Documentation
 
-> **Status:** index of this folder, current · **Status last reviewed:** 2026-11-08 · **Published by:** Stichting LibreKAT
+> **Status:** index of this folder, current · **Status last reviewed:** 2026-11-30 · **Published by:** Stichting LibreKAT
 
 OciDeck is a privacy-first Marp presentation builder for desktop and web, with
 no required editing backend. Optional integrations contact the services you
@@ -22,7 +22,8 @@ what you need.
 
 | Document | What it covers |
 |---|---|
-| [USER_GUIDE.md](USER_GUIDE.md) | Full user manual — every feature, workflow, and slide type. |
+| [User guide](USER_HANDBOOK.md) | Install OciDeck, work with files, present and share. [Choose a language](#user-guide-languages). |
+| [Feature reference](USER_GUIDE.md) | Detailed instructions for individual features. |
 | [SHORTCUTS.md](SHORTCUTS.md) | Keyboard shortcuts. |
 | [FAQ.md](FAQ.md) | Common questions about features, security, and privacy. |
 | [PRIVACY.md](PRIVACY.md) | What data stays local, what leaves only on your action, and how. |
@@ -31,6 +32,42 @@ what you need.
 | [TRANSCRIPTION_SETUP.md](TRANSCRIPTION_SETUP.md) | Recording and transcription per platform: permissions, models, server routes, and the evidence behind each claim. |
 | [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | What is not there yet, in one list, so you do not meet it one surprise at a time. |
 | [FILE_FORMAT.md](FILE_FORMAT.md) | The on-disk Markdown/Marp format — the stable contract. |
+
+## User guide languages
+
+In OciDeck, the guide follows the language you select under **Settings → General**. On Pawprint, choose your language below.
+
+- [Bahasa Indonesia](USER_HANDBOOK.id.md)
+- [Dansk](USER_HANDBOOK.da.md)
+- [Deutsch](USER_HANDBOOK.de.md)
+- [Eesti](USER_HANDBOOK.et.md)
+- [English](USER_HANDBOOK.md)
+- [Español](USER_HANDBOOK.es.md)
+- [Français](USER_HANDBOOK.fr.md)
+- [Frysk](USER_HANDBOOK.fy.md)
+- [Gaeilge](USER_HANDBOOK.ga.md)
+- [Hrvatski](USER_HANDBOOK.hr.md)
+- [Italiano](USER_HANDBOOK.it.md)
+- [Latina](USER_HANDBOOK.la.md)
+- [Latviešu](USER_HANDBOOK.lv.md)
+- [Lietuvių](USER_HANDBOOK.lt.md)
+- [Magyar](USER_HANDBOOK.hu.md)
+- [Malti](USER_HANDBOOK.mt.md)
+- [Nederlands](USER_HANDBOOK.nl.md)
+- [Papiamento](USER_HANDBOOK.pap.md)
+- [Polski](USER_HANDBOOK.pl.md)
+- [Português](USER_HANDBOOK.pt.md)
+- [Română](USER_HANDBOOK.ro.md)
+- [Schwiizerdütsch](USER_HANDBOOK.gsw.md)
+- [Slovenčina](USER_HANDBOOK.sk.md)
+- [Slovenščina](USER_HANDBOOK.sl.md)
+- [Suomi](USER_HANDBOOK.fi.md)
+- [Svenska](USER_HANDBOOK.sv.md)
+- [Türkçe](USER_HANDBOOK.tr.md)
+- [Čeština](USER_HANDBOOK.cs.md)
+- [Ελληνικά](USER_HANDBOOK.el.md)
+- [Български](USER_HANDBOOK.bg.md)
+- [Українська](USER_HANDBOOK.uk.md)
 
 ## For contributors & developers
 
@@ -214,8 +251,7 @@ developer-internal rather than something a user reaches for, make it repo-only
 instead — add it to `repoOnlyDocs` in the test (and leave it out of the asset
 list and the reader), or drop it under `docs/design/`, which is repo-only
 wholesale and needs no test change. A `NAME.<lang>.md` translation of an existing
-document is the exception — it is picked up automatically and must *not* get its
-own asset line or tile.
+document needs its own asset line. It uses the base document’s reader tile.
 
 **Examples must be unmistakably invented.** These documents ship inside the app,
 and the privacy scanner reads the whole folder as one document. A single

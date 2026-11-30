@@ -1157,11 +1157,14 @@ exit 0
             'told about.',
       );
       expect(
-        releaseBody.contains('Neither checks for updates'),
-        isTrue,
+        releaseBody,
+        allOf(
+          contains('close OciDeck and run the new installer'),
+          contains('For optional desktop update checks'),
+        ),
         reason:
-            'The release notes offer an installer without saying it has no '
-            'update channel — the one thing a reader will assume it has.',
+            'Explain manual installation separately from the optional in-app '
+            'update check.',
       );
       expect(
         releaseBody.contains('SHA256SUMS'),
