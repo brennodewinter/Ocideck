@@ -93,7 +93,7 @@ void main() {
   }
 
   testWidgets(
-    'de formulieruitnodiging opent na de licentie zonder de OciDeck-schil',
+    'een openbare uitnodiging opent direct en laat de gewone toestemmingspoort intact',
     (tester) async {
       const invitation = 'onvolledige-uitnodigingslink';
       SharedPreferences.setMockInitialValues({});
@@ -105,20 +105,11 @@ void main() {
       await tester.pumpAndSettle();
 
       final dialog = find.byType(FormIntakeInvitationDialog);
-      expect(find.byType(AppShell), findsNothing);
-      expect(dialog, findsNothing);
-      expect(
-        find.textContaining('Presentaties die gewone Markdown-bestanden'),
-        findsNothing,
-      );
-
-      await tester.tap(find.byType(Checkbox));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Akkoord gaan'));
-      await tester.pumpAndSettle();
-
+      final agree = find.widgetWithText(ElevatedButton, 'Akkoord gaan');
       expect(find.byType(AppShell), findsNothing);
       expect(dialog, findsOneWidget);
+      expect(find.byType(Checkbox), findsNothing);
+      expect(agree, findsNothing);
       expect(find.byType(TextField), findsNothing);
       expect(find.text('Opnieuw proberen'), findsOneWidget);
       expect(
@@ -131,6 +122,16 @@ void main() {
         ),
         findsOneWidget,
       );
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.containsKey('app_consent_accepted'), isFalse);
+
+      await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
+      await tester.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(find.byType(AppShell), findsNothing);
+      expect(find.byType(Checkbox), findsOneWidget);
+      expect(agree, findsOneWidget);
+      expect(tester.widget<ElevatedButton>(agree).onPressed, isNull);
     },
   );
 

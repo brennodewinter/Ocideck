@@ -33,6 +33,7 @@ const articleForm = {
     ...form.snapshot,
     title: 'Public article intake',
     purposes: ['Articles'],
+    privacy_text: 'Keep article submissions for up to one year.',
     definition: {
       ...form.snapshot.definition,
       markdown: form.snapshot.definition.markdown.replace('id=cookbook', 'id=article'),
@@ -71,12 +72,16 @@ async function enableSemantics(page) {
   await semantics.dispatchEvent('click');
 }
 
-async function acceptLicense(page, reads) {
-  const agree = page.getByRole('button', {name: 'Agree', exact: true});
-  await agree.waitFor();
-  assert.equal(reads.length, 0, 'the fresh profile must still observe licensing');
-  await page.getByRole('checkbox').click();
-  await agree.click();
+async function assertPublicStart(page, publicForm) {
+  const {title, privacy_text: privacyText} = publicForm.snapshot;
+  await page.getByText(title, {exact: true}).waitFor();
+  await page.getByRole('textbox', {name: /e-?mail/i}).waitFor();
+  await page.getByRole('button', {name: 'Request code', exact: true}).waitFor();
+  await page.getByText(privacyText, {exact: true}).waitFor();
+  assert.equal(await page.getByRole('button', {name: 'Agree', exact: true}).count(), 0);
+  assert.equal(await page.getByRole('checkbox').count(), 0);
+  assert.equal(await page.getByRole('button', {name: 'Fill in form', exact: true}).count(), 0);
+  assert.equal(await page.getByText('Recipe name', {exact: true}).count(), 0);
 }
 
 function assertPublicRead(read, url) {
@@ -94,15 +99,12 @@ async function verify(browser, appUrl, invitation, viewport) {
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     const reads = await observeForms(page, appUrl, [[formUrl, form]]);
-    for (const firstLaunch of [true, false]) {
+    for (const expectedReads of [1, 2]) {
       await page.goto(invitation);
       await enableSemantics(page);
-      if (firstLaunch) await acceptLicense(page, reads);
-      await page.getByText(title, {exact: true}).waitFor();
-      assert.equal(reads.length, firstLaunch ? 1 : 2);
+      await assertPublicStart(page, form);
+      assert.equal(reads.length, expectedReads);
       assertPublicRead(reads.at(-1), formUrl);
-      await page.getByRole('button', {name: 'Fill in form', exact: true}).click();
-      await page.getByText('Recipe name', {exact: true}).first().waitFor();
     }
   } finally {
     await context.close();
@@ -131,9 +133,7 @@ async function verifyAliases(browser, appUrl) {
       const response = await navigate(canonical);
       assert.equal(response.status(), 200);
       await enableSemantics(page);
-      if (count === 0) await acceptLicense(page, reads);
-      await page.getByText(form.snapshot.title, {exact: true}).waitFor();
-      await page.getByRole('button', {name: 'Request code', exact: true}).waitFor();
+      await assertPublicStart(page, form);
       assert.equal(page.url(), canonical, 'the alias stays in the address bar');
       assert.deepEqual(documents.slice(navigationCount), [pathname], 'the alias serves the document directly');
       assert.equal(reads.length, count + 1);
@@ -146,6 +146,12 @@ async function verifyAliases(browser, appUrl) {
     }
     await verifyAlias('/indoit-koken/', canonical =>
       page.goto(`${canonical}#intake=${encodeURIComponent(articleFormUrl)}`));
+
+    await page.goto(appUrl);
+    await enableSemantics(page);
+    const agree = page.getByRole('button', {name: 'Agree', exact: true});
+    await agree.waitFor();
+    assert.equal(await agree.isEnabled(), false, 'opening public forms does not accept the app licence');
   } finally {
     await context.close();
   }
@@ -180,7 +186,7 @@ async function main() {
         for (const viewport of [{width: 1440, height: 900}, {width: 430, height: 932}]) {
           await verify(browser, url, invitation, viewport);
         }
-        console.log(`${name} ${browser.version()}: published invitation opens in fresh and returning profiles at both widths`);
+        console.log(`${name} ${browser.version()}: published invitation opens directly at email verification in fresh and returning profiles at both widths`);
         await verifyAliases(browser, url);
         console.log(`${name} ${browser.version()}: direct aliases retain their paths through reload and reject a conflicting fragment`);
       } finally {
