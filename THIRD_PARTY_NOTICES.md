@@ -23,8 +23,8 @@ from its project or package page.
 > **First-party packages are not listed here.** Code under `packages/` (today
 > `ocideck_form_core`) is part of OciDeck itself and licensed EUPL-1.2 like the rest;
 > it is not a third-party component. The SBOM lists it in its own `first-party` group.
-> Shared LibreKAT packages from another repository are listed with the direct
-> dependencies below, so this notice remains complete across repository boundaries.
+> Shared LibreKAT packages used across repositories are listed with the direct
+> dependencies below, regardless of which repository contains their source.
 
 ## Bundled runtime assets
 
@@ -130,6 +130,7 @@ same answer `make licenses` and the SBOM give.
 | `media_kit_libs_linux` | Linux native media support | MIT |
 | `webview_win_floating` | Windows WebView2 and Linux WebKitGTK embeds | BSD-3-Clause |
 | `flutter_webrtc` | WebRTC media (audio/video, ICE/SRTP via libwebrtc) for native calls — the media plane behind the meeting adapters (`docs/design/NATIVE_CALLS.md`), reached only through the default-off Videovergaderingen module | MIT |
+| `ocideck_jitsi` | OciDeck’s shared native Jitsi signalling and WebRTC media module for OciDeck and Zendkat ([licence text](lib/shared/ocideck_jitsi/LICENSE.md)) | EUPL-1.2 |
 | `characters` | Grapheme-correct text truncation | BSD-3-Clause |
 | `url_launcher` | External links (scheme allowlist) | BSD-3-Clause |
 | `desktop_drop` | Drag-and-drop of files onto the deck | Apache-2.0 |

@@ -110,7 +110,7 @@ const Set<String> _quoteScannerHomes = {
   // Not a CSV splitter: strips // and /* */ comments from a deployment's
   // config.js while respecting '…', "…" and `…` literals with backslash
   // escapes — a text-level scan no CSV or JSON parser can do.
-  'lib/meetings/providers/jitsi/jitsi_config.dart',
+  'lib/shared/ocideck_jitsi/lib/meetings/providers/jitsi/jitsi_config.dart',
 };
 
 /// UI imports inside `lib/services/`. RATCHET: may shrink, never grow.

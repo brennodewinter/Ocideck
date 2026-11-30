@@ -342,7 +342,8 @@ Future<void> _openPickedPaths(
     // Media gaat vóór de tekstlezing: een audio-/videobestand hoort de
     // transcriptievoorbeschouwing te krijgen, geen UTF-8-parsefout
     // (#2932). Annuleren daar is afgehandeld — de volgende keuze volgt.
-    if (await openMediaPathIfMedia(context, path)) continue;
+    if (await openHandoffOrMedia(context, ref, path)) continue;
+    if (!context.mounted) return;
     final openResult = await tabs.openFileByPath(
       path,
       selectIndex: single ? selectIndex : null,

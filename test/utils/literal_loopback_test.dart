@@ -144,10 +144,10 @@ void main() {
     // package:web laadt niet in de VM-runner, dus de socket zelf niet.
     // Wel afdwingen dat die bestanden de geteste beslissing niet omzeilen.
     final config = File(
-      'lib/meetings/providers/jitsi/jitsi_config_web.dart',
+      'lib/shared/ocideck_jitsi/lib/meetings/providers/jitsi/jitsi_config_web.dart',
     ).readAsStringSync();
     final xmpp = File(
-      'lib/xmpp/xmpp_frame_transport_web.dart',
+      'lib/shared/ocideck_jitsi/lib/xmpp/xmpp_frame_transport_web.dart',
     ).readAsStringSync();
     expect(config, contains('allowsWebConfigFetch('));
     expect(xmpp, contains('allowsWebXmppSocket('));

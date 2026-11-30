@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as path;
 
 /// Source-scan guard (in the spirit of asset_path_guard_test.dart) against the
 /// class of bug fixed in "Close SSRF on the live remote-media path": a network
@@ -48,11 +49,11 @@ void main() {
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'));
 
-  // Normaliseer eerst naar '/': op Windows geeft listSync backslashes, waardoor
-  // de '/lib/'-regex niet matchte en rel het hele absolute pad teruggaf — dan
-  // klopt geen enkele vergelijking met de 'lib/…'-allowlist meer.
-  String rel(File f) =>
-      f.path.replaceAll(r'\', '/').replaceFirst(RegExp(r'^.*/lib/'), 'lib/');
+  // Behoud alle mappen van het pad vanaf de projectmap. Gedeelde modules
+  // kunnen zelf ook een lib-map bevatten.
+  String rel(File f) => path
+      .relative(f.absolute.path, from: Directory.current.path)
+      .replaceAll(r'\', '/');
 
   void scan({
     required RegExp sink,
@@ -92,13 +93,13 @@ void main() {
   const pinnedClientCount = <String, int>{
     // net_guard.dart staat wél op de allowlist hierboven maar construeert zelf
     // geen client — het levert de `connectionFactory` die de andere gebruiken.
-    'lib/utils/net_guard.dart': 0,
+    'lib/shared/ocideck_jitsi/lib/utils/net_guard.dart': 0,
     // De gedeelde pinning-helper: bouwt de HttpClient die de transports
     // delen. De resolve + scheme-check + body-cap blijven per transport; alleen
     // het recept staat hier. Eerder stonden media_fetch_io,
     // file_service_import, libreplan_client en openkat_rocky_client hier ook
     // met elk hun eigen kopie — die zijn nu naar deze helper verplaatst.
-    'lib/utils/pinned_http_client.dart': 1,
+    'lib/shared/ocideck_jitsi/lib/utils/pinned_http_client.dart': 1,
     // De gepinde fetch achter guardedNetworkImage.
     'lib/services/webdav_service.dart': 0,
     'lib/services/s3/s3_service.dart': 0,
@@ -112,7 +113,7 @@ void main() {
     // XMPP-over-WebSocket egress (desktop): één gepinde client op de
     // wss-endpoint-origin, resolveConfigured + connectPinned + een fail-closed
     // schema-assert; WebSocket.connect gebruikt deze customClient.
-    'lib/xmpp/xmpp_frame_transport_io.dart': 1,
+    'lib/shared/ocideck_jitsi/lib/xmpp/xmpp_frame_transport_io.dart': 1,
     // LibrePlan-connector (desktop): gebruikt buildPinnedClient — de enige
     // uitgaande socket van lib/services/libreplan/.
     'lib/services/libreplan/libreplan_client.dart': 0,
@@ -152,11 +153,11 @@ void main() {
       // ten onrechte als een constructie van dart:io HttpClient tellen.
       sink: RegExp(r'\bHttpClient\('),
       allowedFiles: {
-        'lib/utils/net_guard.dart',
+        'lib/shared/ocideck_jitsi/lib/utils/net_guard.dart',
         // De gedeelde pinning-helper die de transports delen. De resolve
         // + scheme-check + body-cap blijven per transport; alleen het
         // HttpClient-bouw-recept staat hier.
-        'lib/utils/pinned_http_client.dart',
+        'lib/shared/ocideck_jitsi/lib/utils/pinned_http_client.dart',
         // guardedNetworkImage: haalt de bytes van een remote dia-afbeelding
         // op via buildPinnedClient — safeResolve + pin + geen redirects +
         // bytecap — in plaats van NetworkImage de hostnaam nóg eens te laten
@@ -188,7 +189,7 @@ void main() {
         // trustedInternal-opt-in + socket-pin via connectPinned, plus een
         // fail-closed schema-assert die een ongepinde (niet-https) socket weigert
         // i.p.v. TLS te droppen. De enige uitgaande socket van lib/xmpp/.
-        'lib/xmpp/xmpp_frame_transport_io.dart',
+        'lib/shared/ocideck_jitsi/lib/xmpp/xmpp_frame_transport_io.dart',
         // LibrePlan-connector (desktop): gebruikt buildPinnedClient —
         // safeResolve(Trusted) + pin + geen redirects + bytecap. GET-only,
         // Basic Auth. De enige uitgaande socket van lib/services/libreplan/.
@@ -381,7 +382,9 @@ void main() {
     // en weigert de fail-closed https-assert een downgrade-hop. Een omleiding
     // bereikt zo nooit een nieuwe, ongekeurde host; een 3xx is bovendien geen 101
     // en laat de upgrade sowieso mislukken. Zie xmpp_frame_transport_io.dart.
-    const redirectsPinnedNotRefused = {'lib/xmpp/xmpp_frame_transport_io.dart'};
+    const redirectsPinnedNotRefused = {
+      'lib/shared/ocideck_jitsi/lib/xmpp/xmpp_frame_transport_io.dart',
+    };
     final missing = <String>[];
     for (final path in pinnedClientCount.keys) {
       if (pinnedClientCount[path] == 0) continue; // net_guard maakt er geen
@@ -451,12 +454,12 @@ void main() {
         // NetGuard-gepinde customClient (zie de raw-HttpClient-allowlist hierboven,
         // plus de fail-closed schema-assert). Bewust WebSocket.connect en niet
         // IOWebSocketChannel, zodat deze scan de socket wél ziet.
-        'lib/xmpp/xmpp_frame_transport_io.dart',
+        'lib/shared/ocideck_jitsi/lib/xmpp/xmpp_frame_transport_io.dart',
         // XMPP-over-WebSocket egress (web, #2544): `web.WebSocket(`. Pinnen
         // kan in een browser niet; de schemegrens (`allowsWebXmppSocket`:
         // wss, of ws alleen naar letterlijk loopback) en de pagina-CSP
         // (`connect-src` met `wss:`, geen `ws:`) zijn de grens.
-        'lib/xmpp/xmpp_frame_transport_web.dart',
+        'lib/shared/ocideck_jitsi/lib/xmpp/xmpp_frame_transport_web.dart',
         // Live-ASR WebSocket egress (desktop, #2525): WebSocket.connect met
         // een buildPinnedClient-customClient — de upgrade-GET en elke
         // 3xx-sprong pinnen op het door `resolveAsrPinned` (gate-strategie)

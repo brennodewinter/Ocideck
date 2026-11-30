@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 // Tests for JitsiMeetingProvider (#2533): host recognition (suffix-safe),
 // and the preflight mapping — config fetch → deployment declaration → guest
 // check → XEP-0030 discovery — with the network seams injected. Verifies the
@@ -6,9 +8,13 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/meetings/meeting_provider.dart';
-import 'package:ocideck/meetings/providers/jitsi/jitsi_config.dart';
+import 'package:ocideck_jitsi/meetings/meeting_provider_profile.dart';
+import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_config.dart';
 import 'package:ocideck/meetings/providers/jitsi/jitsi_meeting_provider.dart';
 import 'package:ocideck/xmpp/xmpp_frame_transport.dart';
+import 'package:xml/xml.dart';
+
+import '../xmpp/xmpp_session_test.dart' show FakeXmppTransport, happyServer;
 
 const _config = '''
   var config = {
@@ -29,7 +35,7 @@ JitsiMeetingProvider _provider({
     }
     return Future.value(configSource);
   },
-  signallingProbe: (settings, domain) => Future.value(
+  signallingProbe: (settings, domain, preferredMuc) => Future.value(
     signalling ?? const JitsiSignallingResult.ok('muc.meet.jitsi'),
   ),
   nickFactory: () => 'ocideck_00000001',
@@ -117,7 +123,7 @@ void main() {
               "var config = { hosts: { domain: 'meet.jitsi' }, "
               "websocket: 'wss://h/ws' };",
             ),
-        signallingProbe: (s, d) {
+        signallingProbe: (s, d, preferredMuc) {
           probed = true;
           return Future.value(const JitsiSignallingResult.ok('m'));
         },
@@ -136,6 +142,170 @@ void main() {
       expect(pre.canJoin, isFalse);
       expect(pre.failureReason, MeetingFailureReason.accountRequired);
     });
+  });
+
+  group('authenticated Jitsi rooms (#3339)', () {
+    final origin = Uri.parse('https://exercise.example');
+    final profile = MeetingProviderProfile(
+      id: 'exercise',
+      providerId: 'jitsi',
+      origin: origin,
+      trustedInternal: true,
+    );
+    const fixtureToken = 'header.payload.signature';
+    final token = JitsiRoomToken(room: 'exercise_77', token: fixtureToken);
+    MeetingLinkMatch match(Uri uri, {bool approved = true}) => MeetingLinkMatch(
+      providerId: 'jitsi',
+      invitation: uri,
+      viaProfile: approved ? profile : null,
+    );
+    final room = origin.resolve('/exercise_77');
+
+    test(
+      'requires an exact approved room before requesting configuration',
+      () async {
+        for (final value in [
+          match(room, approved: false),
+          match(origin.resolve('/exercise_16')),
+          match(origin.resolve('/tenant/exercise_77')),
+          match(origin.resolve('/exercise_77?token=other')),
+          match(Uri.parse('https://different.example/exercise_77')),
+        ]) {
+          final provider = JitsiMeetingProvider(
+            roomToken: token,
+            configFetcher:
+                (_, {required allowPrivate, pinnedCertSha256 = ''}) =>
+                    throw StateError('A wrong room must not send requests'),
+          );
+          expect((await provider.preflight(value)).canJoin, isFalse);
+          await expectLater(
+            provider.join(
+              MeetingJoinRequest(link: value, displayName: 'Zendkat'),
+            ),
+            throwsA(isA<MeetingJoinException>()),
+          );
+        }
+        for (final value in [
+          '',
+          'a.b',
+          'a.b.c.d',
+          'a.b.c?other=1',
+          'a' * 8193,
+        ]) {
+          expect(
+            () => JitsiRoomToken(room: 'exercise_77', token: value),
+            throwsFormatException,
+          );
+        }
+        expect(
+          () => JitsiRoomToken(room: '*', token: fixtureToken),
+          throwsFormatException,
+        );
+      },
+    );
+
+    test(
+      'reaches only the approved WSS origin and never uses a guest fallback',
+      () async {
+        for (final endpoint in [
+          'ws://exercise.example/xmpp',
+          'wss://exercise.example:4443/xmpp',
+          'wss://outside.example/xmpp',
+          'wss://exercise.example/xmpp?token=from-config',
+          'wss://exercise.example/xmpp#other',
+          'wss://user@exercise.example/xmpp',
+        ]) {
+          final provider = JitsiMeetingProvider(
+            roomToken: token,
+            configFetcher:
+                (_, {required allowPrivate, pinnedCertSha256 = ''}) async =>
+                    "var config = { hosts: { domain: 'exercise.xmpp' }, websocket: '$endpoint' };",
+            tokenTransportOpener: (_, _) =>
+                throw StateError('Refused endpoint must not receive a token'),
+          );
+          expect((await provider.preflight(match(room))).canJoin, isFalse);
+          await expectLater(
+            provider.join(
+              MeetingJoinRequest(link: match(room), displayName: 'Zendkat'),
+            ),
+            throwsA(isA<MeetingJoinException>()),
+          );
+        }
+      },
+    );
+
+    test(
+      'probes a deployment without guest access using the primary XMPP domain',
+      () async {
+        const primary = 'meet.exercise';
+        const muc = 'muc.meet.exercise';
+        final authenticated = happyServer(
+          mechanisms: ['ANONYMOUS'],
+          sasl: (_) => ['<success xmlns="urn:ietf:params:xml:ns:xmpp-sasl"/>'],
+          jid: 'test@meet.exercise/fixture',
+        );
+        final transport = FakeXmppTransport((frame) {
+          final xml = XmlDocument.parse(frame).rootElement;
+          if (frame.contains('http://jabber.org/protocol/disco#items')) {
+            return [
+              '<iq type="result" id="${xml.getAttribute('id')}">'
+                  '<query xmlns="http://jabber.org/protocol/disco#items">'
+                  '<item jid="$muc"/></query></iq>',
+            ];
+          }
+          if (frame.contains('http://jabber.org/protocol/disco#info')) {
+            return [
+              '<iq type="result" id="${xml.getAttribute('id')}">'
+                  '<query xmlns="http://jabber.org/protocol/disco#info">'
+                  '<feature var="http://jabber.org/protocol/muc"/></query></iq>',
+            ];
+          }
+          return authenticated.respond(frame);
+        });
+        var opens = 0;
+        final provider = JitsiMeetingProvider(
+          roomToken: token,
+          configFetcher:
+              (uri, {required allowPrivate, pinnedCertSha256 = ''}) async {
+                expect(uri, origin.resolve('/config.js'));
+                return "var config = { hosts: { domain: '$primary' }, "
+                    "websocket: 'wss://exercise.example/xmpp-websocket' };";
+              },
+          tokenTransportOpener: (settings, value) async {
+            opens++;
+            expect(settings.domain, primary);
+            expect(settings.isAnonymous, isTrue);
+            expect(settings.trustedInternal, isTrue);
+            expect(value, fixtureToken);
+            expect(
+              jsonEncode(settings.toJson()),
+              isNot(contains(fixtureToken)),
+            );
+            if (opens == 1) return transport;
+            throw const XmppConnectException(fixtureToken);
+          },
+          transportOpener: (_) =>
+              throw StateError('Guest access must not open'),
+        );
+        final preflight = await provider.preflight(match(room));
+        expect(preflight.canJoin, isTrue);
+        expect(preflight.egressOrigins, contains('xmpp:$muc'));
+        expect(transport.closed, isTrue);
+        await expectLater(
+          provider.join(
+            MeetingJoinRequest(link: match(room), displayName: 'Zendkat'),
+          ),
+          throwsA(
+            isA<MeetingJoinException>().having(
+              (error) => error.toString(),
+              'redacted error',
+              isNot(contains(fixtureToken)),
+            ),
+          ),
+        );
+        expect(opens, 2);
+      },
+    );
   });
 
   group('join (#2534)', () {
