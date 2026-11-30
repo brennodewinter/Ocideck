@@ -678,6 +678,7 @@ deze velden (met standaardwaarden):
 | `severityNoneColor` | `#475569` | Bevindings-/CVSS-kleur voor de band Informatief. |
 
 Onbekende of ontbrekende velden vallen terug op standaardwaarden, zodat oudere bestanden schoon migreren.
+Een onbekende logopositie valt terug op de standaardpositie van het betreffende veld.
 OciDeck schrijft `slideLogoCoverAndClosingOnly` en `slideRoundedPanel` alleen
 als ze `true` zijn. Een ontbrekende sleutel of de waarde `false` behoudt het
 gebruikelijke logogedrag en de dia-opmaak zonder kader.

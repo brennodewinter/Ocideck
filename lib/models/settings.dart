@@ -651,6 +651,9 @@ class ThemeProfile {
   static String _color(Object? value, String fallback) =>
       normalizeChartColor(value is String ? value : null) ?? fallback;
 
+  static String _logoPosition(Object? value, String fallback) =>
+      value is String && logoPositions.contains(value) ? value : fallback;
+
   /// Saneert een lettertypenaam. De naam is vrije tekst uit een
   /// brondocument of uit een tekstveld en belandt in `font-family:'…'` en in
   /// `w:rFonts w:ascii="…"`; alles wat uit een aanhalingsteken of een attribuut
@@ -723,7 +726,7 @@ class ThemeProfile {
           ? json['codeFontFamily'] as String
           : 'monospace',
       logoPath: stringValue('logoPath'),
-      logoPosition: stringValue('logoPosition') ?? 'bottom-right',
+      logoPosition: _logoPosition(json['logoPosition'], 'bottom-right'),
       logoSize: numValue('logoSize')?.round() ?? 96,
       slideLogoCoverAndClosingOnly: boolValue(
         'slideLogoCoverAndClosingOnly',
@@ -741,7 +744,10 @@ class ThemeProfile {
       titleSubtitleInBrandStrip: boolValue('titleSubtitleInBrandStrip', false),
       logoDarkPath: stringValue('logoDarkPath'),
       documentLogoPath: stringValue('documentLogoPath'),
-      documentLogoPosition: stringValue('documentLogoPosition') ?? 'top-right',
+      documentLogoPosition: _logoPosition(
+        json['documentLogoPosition'],
+        'top-right',
+      ),
       documentLogoSize: numValue('documentLogoSize')?.round().clamp(32, 480),
       documentBodyFontSize: clampDocumentBodyFontSize(
         numValue('documentBodyFontSize')?.toDouble() ??

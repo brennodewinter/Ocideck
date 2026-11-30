@@ -706,6 +706,7 @@ these fields (with defaults):
 Unknown fields are ignored. Missing fields use their defaults. The two slide
 flags are written when true. A missing or non-boolean value reads as false.
 Both flags and the centred logo positions are available to any profile (§3.3).
+An unsupported logo position uses the default for its field.
 
 The body, heading and preferred font fields accept names of up to 64 characters.
 A name starts with a Unicode letter or number and can also contain spaces,
