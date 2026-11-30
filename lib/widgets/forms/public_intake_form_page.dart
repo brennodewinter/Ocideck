@@ -13,9 +13,14 @@ import 'form_intake_error.dart';
 import 'form_intake_invitation_dialog.dart';
 
 class PublicIntakeFormPage extends StatefulWidget {
-  const PublicIntakeFormPage({super.key, required this.invitation});
+  const PublicIntakeFormPage({
+    super.key,
+    required this.invitation,
+    this.clientFor,
+  });
 
   final String invitation;
+  final IntakeRespondentClient Function(String baseUrl)? clientFor;
 
   @override
   State<PublicIntakeFormPage> createState() => _PublicIntakeFormPageState();
@@ -74,7 +79,9 @@ class _PublicIntakeFormPageState extends State<PublicIntakeFormPage> {
         initialLink: widget.invitation,
         onOpenPath: (_) async {},
         onOpenText: _openForm,
-        clientFor: (origin) => IntakeRespondentClient(baseUrl: origin),
+        clientFor:
+            widget.clientFor ??
+            (origin) => IntakeRespondentClient(baseUrl: origin),
       );
     }
 
@@ -100,6 +107,7 @@ class _PublicIntakeFormPageState extends State<PublicIntakeFormPage> {
         pickTitle: l10n.d('Kies het formulier zoals je het kreeg'),
         saveTitle: l10n.d('Inzending opslaan'),
         intakeSession: draft.session,
+        intakeClientFor: widget.clientFor,
       ),
       onSubmitted: _showReceipt,
     );

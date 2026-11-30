@@ -15,6 +15,7 @@ import 'dart:typed_data';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
 import '../../services/form/form_intake_context.dart';
+import '../../services/ociserve/ociserve_intake_respondent.dart';
 
 class FormExportSupport {
   const FormExportSupport({
@@ -71,9 +72,11 @@ class FormIntakeSupport {
     required this.load,
     required this.save,
     this.verifiedGrant,
+    this.clientFor,
   });
 
   final IntakeGrant? Function()? verifiedGrant;
+  final IntakeRespondentClient Function(String baseUrl)? clientFor;
 
   /// De bewaarde context van [spec], of `null` als dit document er geen
   /// heeft.

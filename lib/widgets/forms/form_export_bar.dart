@@ -260,6 +260,7 @@ class _FormExportBarState extends State<FormExportBar> {
         intakeContext: intakeContext,
         package: built.bytes,
         verifiedGrant: widget.support.intake?.verifiedGrant?.call(),
+        clientFor: widget.support.intake?.clientFor,
         onSubmitted: onSubmitted == null ? null : (_) => submitted = true,
       );
       if (updated != null) {
