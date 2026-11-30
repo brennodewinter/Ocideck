@@ -7,7 +7,9 @@ import 'dart:convert';
 // accountRequired, and the honest "no join yet".
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/meetings/meeting_provider.dart';
+import 'package:ocideck_jitsi/jitsi_localization.dart';
 import 'package:ocideck_jitsi/meetings/meeting_provider_profile.dart';
 import 'package:ocideck_jitsi/meetings/providers/jitsi/jitsi_config.dart';
 import 'package:ocideck/meetings/providers/jitsi/jitsi_meeting_provider.dart';
@@ -145,6 +147,18 @@ void main() {
   });
 
   group('authenticated Jitsi rooms (#3339)', () {
+    setUp(() {
+      final previousTranslation = JitsiLocalization.translate;
+      final previousLanguage = AppLocalizations.activeLanguageCode;
+      AppLocalizations.setActiveLanguageCode('en');
+      JitsiLocalization.translate = (message) =>
+          AppLocalizations.active.d(message);
+      addTearDown(() {
+        JitsiLocalization.translate = previousTranslation;
+        AppLocalizations.setActiveLanguageCode(previousLanguage);
+      });
+    });
+
     final origin = Uri.parse('https://exercise.example');
     final profile = MeetingProviderProfile(
       id: 'exercise',
@@ -177,7 +191,13 @@ void main() {
                 (_, {required allowPrivate, pinnedCertSha256 = ''}) =>
                     throw StateError('A wrong room must not send requests'),
           );
-          expect((await provider.preflight(value)).canJoin, isFalse);
+          final preflight = await provider.preflight(value);
+          expect(preflight.canJoin, isFalse);
+          expect(
+            preflight.failureReason,
+            MeetingFailureReason.meetingTypeUnsupported,
+          );
+          expect(preflight.diagnosticsDetail, 'invalid room for Jitsi access');
           await expectLater(
             provider.join(
               MeetingJoinRequest(link: value, displayName: 'Zendkat'),
@@ -223,7 +243,16 @@ void main() {
             tokenTransportOpener: (_, _) =>
                 throw StateError('Refused endpoint must not receive a token'),
           );
-          expect((await provider.preflight(match(room))).canJoin, isFalse);
+          final preflight = await provider.preflight(match(room));
+          expect(preflight.canJoin, isFalse);
+          expect(
+            preflight.failureReason,
+            MeetingFailureReason.meetingTypeUnsupported,
+          );
+          expect(
+            preflight.diagnosticsDetail,
+            'invalid signalling endpoint for Jitsi access',
+          );
           await expectLater(
             provider.join(
               MeetingJoinRequest(link: match(room), displayName: 'Zendkat'),

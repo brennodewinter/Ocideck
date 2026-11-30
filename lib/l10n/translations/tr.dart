@@ -2397,6 +2397,14 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Soldan logo hizalama noktası (%)',
+  'Eigen kopletter (OciDeck)': 'Özel başlık yazı tipi (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Özel yazı tipi (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Cihazınıza yüklü bir yazı tipinin adını girin.',
+  'Logo alleen op eerste en laatste dia': 'Logo yalnızca ilk ve son slaytta',
+  'Kader met afgeronde hoek': 'Köşesi yuvarlatılmış çerçeve',
+  'Middenboven': 'Üst orta',
   'Mijn inzendingen': 'Gönderilerim',
   'Je hebt nog geen inzendingen.': 'Henüz hiç gönderin yok.',
   'Goedgekeurd': 'Onaylandı',
@@ -3025,6 +3033,9 @@ const _dutchSourceAddTr = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Bir toplantı bağlantısı yapıştırın. OciDeck önce yerel olarak hangi hizmet olduğunu denetler; sunucuya yalnızca siz ön denetim istediğinizde bağlanılır.',
   'Vergaderlink': 'Toplantı bağlantısı',
+  'ongeldige kamer voor Jitsi-toegang': 'Jitsi erişimi için geçersiz oda',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'Jitsi erişimi için geçersiz sinyalleşme uç noktası',
   'Preflight uitvoeren': 'Ön denetimi çalıştır',
   'Controleer': 'Denetle',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

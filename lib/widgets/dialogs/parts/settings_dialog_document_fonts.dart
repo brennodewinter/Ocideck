@@ -8,11 +8,8 @@
 
 part of '../settings_dialog.dart';
 
-/// Een tekstveld voor een gewenst lettertype ([ThemeProfile.preferredFontFamily]
-/// of de kopvariant). Leeg betekent "geen voorkeur": dan noemt de export wat
-/// het scherm toont. Een naam die niet door [kPreferredFontFamilyPattern]
-/// komt wordt niet bewaard en krijgt een foutmelding — dezelfde poort als de
-/// lezer van het profiel, zodat wat je hier ziet ook is wat er opgeslagen is.
+/// Tekstveld voor een lettertypenaam voor weergave of export.
+/// Namen volgen dezelfde validatie als bij het lezen van een profiel.
 class _PreferredFontField extends StatefulWidget {
   const _PreferredFontField({
     super.key,
@@ -20,11 +17,15 @@ class _PreferredFontField extends StatefulWidget {
     required this.label,
     required this.helper,
     required this.onChanged,
+    this.hideOfferedValue = false,
   });
 
   final String? value;
   final String label;
   final String helper;
+
+  /// Het keuzelijstje toont deze namen al bij de weergave-instellingen.
+  final bool hideOfferedValue;
 
   /// Krijgt de gesaneerde naam, of `null` wanneer het veld leeg is.
   final ValueChanged<String?> onChanged;
@@ -37,10 +38,16 @@ class _PreferredFontFieldState extends State<_PreferredFontField> {
   late final TextEditingController _controller;
   String? _error;
 
+  String get _displayText =>
+      widget.hideOfferedValue &&
+          AppSettings.availableFonts.contains(widget.value)
+      ? ''
+      : widget.value ?? '';
+
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.value ?? '');
+    _controller = TextEditingController(text: _displayText);
   }
 
   @override
@@ -48,9 +55,11 @@ class _PreferredFontFieldState extends State<_PreferredFontField> {
     super.didUpdateWidget(oldWidget);
     // Een ander profiel gekozen: het veld volgt, zonder de cursor te storen
     // terwijl iemand typt (dan is de tekst al gelijk).
-    final next = widget.value ?? '';
-    if (widget.value != oldWidget.value && _controller.text.trim() != next) {
-      _controller.text = next;
+    final entered = _controller.text.trim();
+    if (widget.value != oldWidget.value &&
+        entered != widget.value &&
+        entered != _displayText) {
+      _controller.text = _displayText;
       _error = null;
     }
   }
@@ -96,6 +105,38 @@ class _PreferredFontFieldState extends State<_PreferredFontField> {
     ),
   );
 }
+
+/// Naast de veelgebruikte keuzes kan elk profiel een lokale lettertypenaam
+/// opgeven. De profielvelden worden door zowel meting als weergave gebruikt.
+Widget _localStyleFontField(
+  AppLocalizations l10n,
+  ThemeProfile profile,
+  ValueChanged<ThemeProfile> onChanged, {
+  bool heading = false,
+}) => KeyedSubtree(
+  key: ValueKey(profile.name),
+  child: _PreferredFontField(
+    key: heading
+        ? const Key('custom-document-heading-font-family')
+        : const Key('custom-font-family'),
+    value: heading ? profile.documentHeadingFontFamily : profile.fontFamily,
+    hideOfferedValue: true,
+    label: heading
+        ? l10n.d('Eigen kopletter (OciDeck)')
+        : l10n.d('Eigen lettertype (OciDeck)'),
+    helper: l10n.d(
+      'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.',
+    ),
+    onChanged: (value) => onChanged(
+      heading
+          ? profile.copyWith(
+              documentHeadingFontFamily: value,
+              clearDocumentHeadingFontFamily: value == null,
+            )
+          : profile.copyWith(fontFamily: value ?? 'Arial'),
+    ),
+  ),
+);
 
 /// De kopletter van een document: dezelfde lijst als het lettertype, met
 /// vooraan de keuze om de koppen de lopende tekst te laten volgen — de stand
@@ -196,6 +237,7 @@ List<Widget> _documentHeadingFontControls(
           : profile.copyWith(documentHeadingFontFamily: font),
     ),
   ),
+  _localStyleFontField(l10n, profile, onChanged, heading: true),
   _PreferredFontField(
     key: const Key('preferred-document-heading-font-family'),
     value: profile.preferredDocumentHeadingFontFamily,

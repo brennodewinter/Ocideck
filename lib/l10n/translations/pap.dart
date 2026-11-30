@@ -612,6 +612,16 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punto di aliniashon di logo for di robes (%)',
+  'Eigen kopletter (OciDeck)': 'Tipo di letra propio pa título (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Tipo di letra propio (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Yena e nòmber di un tipo di letra instalá riba bo aparato.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo solamente riba e promé i último diapositiva',
+  'Kader met afgeronde hoek': 'Marco ku un skina rondó',
+  'Middenboven': 'Ariba den sentro',
   'Mijn inzendingen': 'Mi kontribushonnan',
   'Je hebt nog geen inzendingen.': 'Ainda bo no a manda ningun kontribushon.',
   'Goedgekeurd': 'Aprobá',
@@ -1250,6 +1260,9 @@ const _dutchSourceAddPap = {
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Pega un link di reunion. OciDeck promé ta kontrolá lokalmente kua servicio ta esaki; solamente ora bo pidi un preflight ta hasi konekshon ku e servidor.',
   'Vergaderlink': 'Link di reunion',
+  'ongeldige kamer voor Jitsi-toegang': 'sala inválido pa akseso na Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'punto final di señalisaashon inválido pa akseso na Jitsi',
   'Preflight uitvoeren': 'Hasi preflight',
   'Controleer': 'Kontrolá',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

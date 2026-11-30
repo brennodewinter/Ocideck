@@ -133,7 +133,15 @@ void main() {
         customBulletSvg:
             '<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">'
             '<path d="M0 0h10v10z"/></svg>',
+        logoPosition: 'top-center',
+        slideLogoCoverAndClosingOnly: true,
+        slideRoundedPanel: true,
+        documentLogoPosition: 'top-center',
         documentLogoSize: 224,
+        fontFamily: 'Lokale Tekstletter',
+        documentHeadingFontFamily: 'Lokale Kopletter',
+        preferredFontFamily: 'Mijn Huisstijl Sans',
+        preferredDocumentHeadingFontFamily: 'Mijn Huisstijl Kop',
         documentBandTextColor: '#F8FAFC',
         documentBandBackgroundColor: '#172033',
         footerText: 'Vertrouwelijk',
@@ -148,6 +156,7 @@ void main() {
 
       final out = await file.importStyleProfileBytes(built.bytes);
       expect(out.failure, isNull);
+      expect(envelopeOf(built.bytes)['version'], 1);
       expect(out.profile!.toJson(), profile.toJson());
     },
   );

@@ -4,14 +4,14 @@ part of '../settings_dialog.dart';
 
 List<ThemeProfile> _availableStyleProfiles(List<ThemeProfile> stored) {
   final seen = <String>{};
-  return [
+  return AppLocalizations.sortByDisplayName([
     for (final profile in stored)
       if (seen.add(profile.name)) profile,
     // Toon nieuwe presets ook aan bestaande installaties, zonder de provider
     // te muteren voordat de gebruiker Opslaan kiest.
     for (final profile in ThemeProfile.builtIns)
       if (seen.add(profile.name)) profile,
-  ];
+  ], (profile) => profile.name);
 }
 
 double _settingsDialogWidth({
@@ -345,6 +345,14 @@ class _DocumentStyleBuilder {
           _sectionTitle(l10n.d('Lettertype')),
           const SizedBox(height: 8),
           _fontSection(),
+          _localStyleFontField(
+            l10n,
+            _themeProfile,
+            (profile) => _rebuild(() {
+              _themeProfile = profile;
+              _profileTouched = true;
+            }),
+          ),
           // De letter die de huisstijl écht vraagt (#2119): een export noemt
           // hem als eerste; op het scherm blijft de keuze hierboven staan.
           _PreferredFontField(
@@ -650,6 +658,14 @@ class _DocumentStyleBuilder {
   }
 }
 
+List<DropdownMenuItem<String>> _styleLogoPositions(AppLocalizations l10n) => [
+  DropdownMenuItem(value: 'top-left', child: Text(l10n.d('Linksboven'))),
+  DropdownMenuItem(value: 'top-center', child: Text(l10n.d('Middenboven'))),
+  DropdownMenuItem(value: 'top-right', child: Text(l10n.d('Rechtsboven'))),
+  DropdownMenuItem(value: 'bottom-left', child: Text(l10n.d('Linksonder'))),
+  DropdownMenuItem(value: 'bottom-right', child: Text(l10n.d('Rechtsonder'))),
+];
+
 /// Het afwijkende documentlogo: gedeeld-schakelaar plus, bij een eigen
 /// keuze, kiezer/plakker/verwijderaar en een eigen positie en maat.
 /// Top-level: houdt _DocumentStyleBuilder binnen zijn klasseplafond.
@@ -757,21 +773,7 @@ List<Widget> _documentLogoSettings(
         labelText: l10n.d('Logo positie'),
         isDense: true,
       ),
-      items: [
-        DropdownMenuItem(value: 'top-left', child: Text(l10n.d('Linksboven'))),
-        DropdownMenuItem(
-          value: 'top-right',
-          child: Text(l10n.d('Rechtsboven')),
-        ),
-        DropdownMenuItem(
-          value: 'bottom-left',
-          child: Text(l10n.d('Linksonder')),
-        ),
-        DropdownMenuItem(
-          value: 'bottom-right',
-          child: Text(l10n.d('Rechtsonder')),
-        ),
-      ],
+      items: _styleLogoPositions(l10n),
       onChanged: (value) {
         if (value == null) return;
         builder._rebuild(() {

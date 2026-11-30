@@ -620,10 +620,11 @@ Two consequences worth knowing about:
 
 ### 3.2 The Style Profile
 
-**No file ever contains the style profile.** Styling is deliberately kept out of
-the `.md`: the file holds content, and the app applies the active style profile
-when it opens the deck. Styling travels as `themes/<theme>.css` and the app's
-own profile; a standalone profile can be exchanged as `.ocideckstyle` (§9).
+Style profile JSON lives outside the `.md`. A saved project supplies
+`themes/<theme>.css` for Marp. A portable package can carry its profile in
+`ocideck-style.json` (§7), and a standalone profile can be exchanged as
+`.ocideckstyle` (§3.3). OciDeck uses the active profile for a deck without its
+own style.
 
 Until 0.1.0 there was one exception: the transient markdown streamed to the
 audience (beamer) window carried the profile as `ocideck_style_profile`,
@@ -666,13 +667,16 @@ these fields (with defaults):
 | `logoPath` | `null` | Path to the logo (relative path in `logos/`). |
 | `logoDarkPath` | `null` | Dark variant of the logo, shown on dark slide backgrounds (#1931). `null` for bundled brand logos (they switch automatically). |
 | `slideBackgroundImages` | `{}` | **Presentations.** Image paths keyed by `content` and optional `title`. The content image is the default; the title image overrides it for a title slide. Paths are resolved and carried with the style like its logo. |
-| `logoPosition` | `bottom-right` | `top-left`/`top-right`/`bottom-left`/`bottom-right`. |
+| `logoPosition` | `bottom-right` | **Presentations.** `top-left`, `top-center`, `top-right`, `bottom-left`, or `bottom-right`. `top-center` places the logo flush with the top edge and aligns `slideLogoAnchorX` with the slide centre. |
 | `logoSize` | `96` | Logo size in px. |
+| `slideLogoAnchorX` | `0.5` | **Presentations.** With `top-center`, this fraction of the logo image width meets the slide centre. `0` is the image's left edge and `1` is its right edge. Finite values are clamped to `0`–`1`. Missing or invalid values use the midpoint. The default is omitted on save. |
+| `slideLogoCoverAndClosingOnly` | `false` | **Presentations.** When true, show the logo only on the first and last slides of the presentation or export. An explicit `no-logo` still hides it. A one-slide deck has a single eligible slide. |
+| `slideRoundedPanel` | `false` | **Presentations.** Draw an outline in the profile's accent colour with a rounded upper-right corner. The generated Marp class is `ocideck-rounded-panel` (§4). |
 | `brandStripPath` | `null` | **Presentations.** Optional full-width brand-strip image, copied beside the logo in `logos/`. The strip is anchored to the same top or bottom edge as `logoPosition` and replaces the separate logo drawing on slides. |
 | `brandStripHeight` | `0` | **Presentations.** Strip height as a fraction of the 16:9 slide height, clamped to `0`–`0.25`. `0` keeps the classic title and logo layout. |
 | `titleSubtitleInBrandStrip` | `false` | **Presentations.** Places a title slide's subtitle/byline in the brand strip. The title and any additional information remain in the area above it. |
 | `documentLogoPath` | `null` | Document logo override. `null` shares `logoPath`; `""` deliberately disables the logo for documents. |
-| `documentLogoPosition` | `top-right` | Position of the effective document logo in its header/footer band. |
+| `documentLogoPosition` | `top-right` | **Documents.** Accepts the same positions as `logoPosition`. The prefix selects the header or footer band. At `top-center`, the shared logo uses `slideLogoAnchorX` on the centre line of the header band. A separate `documentLogoPath` uses the centre of its own image. |
 | `documentLogoSize` | `null` | Document-logo width in px (`32`–`480`). `null` follows `logoSize`. |
 | `documentBodyFontSize` | `11` | Base body-text size of a document, in typographic points (`9`–`28`) — the same unit as the PDF. Headings, footnotes and timeline cards are proportions of it. The visual editor, the reader, the page-break calculation and the HTML export convert that point size to CSS pixels at 96/72 (so 11 pt on screen is the same physical size as 11 pt in the PDF). A slide is unaffected: it scales its text to the 16:9 frame. |
 | `documentHeaderText` | `""` | Repeating, multi-line document header with inline Markdown. |
@@ -683,10 +687,10 @@ these fields (with defaults):
 | `documentBandTextColor` | `null` | Header/footer text colour. `null` follows `textColor`. |
 | `documentBandBackgroundColor` | `null` | Header/footer background colour. `null` follows `slideBackgroundColor`. |
 | `documentShowPageNumbers` | `false` | Show the page number at the bottom right of document pages. |
-| `documentHeadingFontFamily` | `null` | **Documents.** Font family of a document's headings, from the same offered set as `fontFamily`. `null` keeps the headings in `fontFamily`, as they always were. A slide never reads it: a separate heading face is a document fact (Word's *major* font), not a slide fact. *(Added 2026-09-19, #2119.)* |
-| `preferredFontFamily` | `null` | The font the house style *actually* asks for — the `Aptos` of an imported Word document, say — when OciDeck cannot show it itself. `fontFamily` is then the stand-in on screen; an export names this one first (the HTML font stack, `w:rFonts` in Word, `style:font-name` in LibreOffice; the PDF and LaTeX only take its serif/sans class), so a program that has the font shows the real face. `null`: no preference, screen and export set the same face. Free text, sanitised on read: letters, digits, space, `.` and `-`, at most 64 characters, starting with a letter or digit — anything that could break out of a CSS or XML declaration is dropped to `null`. *(Added 2026-09-19, #2119.)* |
+| `documentHeadingFontFamily` | `null` | **Documents.** Font family for headings. Choose an offered family or enter a local family name. Missing or invalid names inherit `fontFamily`. |
+| `preferredFontFamily` | `null` | Preferred export family for body text. Marp and HTML name it first in the CSS font stack. Word records it in `w:rFonts` and LibreOffice in `style:font-name`. A missing or invalid name leaves `fontFamily` as the export family. |
 | `preferredDocumentHeadingFontFamily` | `null` | **Documents.** As `preferredFontFamily`, for the headings. On export a heading uses this, else `documentHeadingFontFamily`, else the body's export font (`preferredFontFamily` ?? `fontFamily`). *(Added 2026-09-19, #2119.)* |
-| `fontFamily` | `Arial` | Font family for documents and presentations alike. |
+| `fontFamily` | `Arial` | Font family for documents and presentations. Choose an offered family or enter the name of an installed local family. Invalid names read as `Arial`. If the family is unavailable, the renderer uses its platform fallback. |
 | `footerText` | `""` | Free footer text; tokens: `{page}`, `{total}`, `{date}`, `{title}`. |
 | `footerShowPageNumbers` | `false` | Show "page / total" at the bottom right. |
 | `footerPosition` | `right` | `left`/`center`/`right`. |
@@ -700,7 +704,14 @@ these fields (with defaults):
 | `severityLowColor` | `#15803D` | Finding/CVSS colour for the Low band. |
 | `severityNoneColor` | `#475569` | Finding/CVSS colour for the Informational band. |
 
-Unknown or missing fields fall back to defaults, so older files migrate cleanly.
+Unknown fields are ignored. Missing fields use their defaults. The two slide
+flags are written when true. A missing or non-boolean value reads as false.
+Both flags and the centred logo positions are available to any profile (§3.3).
+An unsupported logo position uses the default for its field.
+
+The body, heading and preferred font fields accept names of up to 64 characters.
+A name starts with a Unicode letter or number and can also contain spaces,
+periods and hyphens. `codeFontFamily` uses the fixed list of code fonts.
 
 *(Added 2026-08-19: the three `checklist…` fields and the six document
 table-style fields were in the profile — and therefore in a `.ocideckstyle`
@@ -741,7 +752,7 @@ The file is plain UTF-8 JSON — an envelope around the same profile JSON as
 | --- | --- |
 | `ocideck` | Format marker; must be `style-profile`. Import refuses anything else, so an arbitrary `.json` cannot be mistaken for a profile. |
 | `version` | Envelope version. Ordinary profiles remain version `1`; an exported profile with an embedded brand strip uses version `2`. A higher number is refused rather than half-read. |
-| `profile` | The profile, exactly the §3.2 field set. Unknown/missing fields fall back to defaults. |
+| `profile` | The profile, using the §3.2 field set in both envelope versions. Missing fields use their defaults and unknown fields are ignored. |
 | `logo` | **Optional.** An embedded custom logo. `mime` is informational — the importer re-derives the type from the bytes themselves. |
 | `documentLogo` | **Optional.** The separately configured custom document logo, with the same validation and limits as `logo`. |
 | `brandStrip` | **Optional, version 2.** The full-width brand-strip image. It follows the same validation, embedding and path-restoration rules as `logo`. |
@@ -749,6 +760,11 @@ The file is plain UTF-8 JSON — an envelope around the same profile JSON as
 
 Import accepts the `.ocideckstyle` and `.json` extensions. Caps: 16 MiB per
 file, 8 MiB per embedded image.
+
+**Font names.** Profile font fields store family names as text. A style file
+and an OciDeck package carry these names without font binaries. A family
+available on the receiving system can be resolved locally. Marp and HTML use
+the profile's fallback family when the preferred family is unavailable.
 
 **How the logo travels.** `logoPath` is a local path and means nothing to the
 receiver, so it is handled by kind:
@@ -767,8 +783,8 @@ like the presentation logo travels in `logo`.
 `brandStripPath` follows the same portability rule: a custom strip is embedded
 in `brandStrip`, and the sender's local path is omitted. On import the restored
 path, `brandStripHeight` and `titleSubtitleInBrandStrip` reconstitute the title
-layout. A version-1 file has no strip and therefore keeps the classic title-slide
-and corner-logo behaviour.
+layout. A version-1 file has no embedded strip and can carry any of the
+profile fields above, including the slide flags and centre positions.
 
 On import the embedded bytes are written back to real files and their profile
 paths point at them: a `data:` URI is never left in a style-image path, because
@@ -781,9 +797,9 @@ none of the consumers (slide preview, rasterizer, presenter) resolve one.
 > intact and only the logo falls back to a placeholder.
 
 **Security.** An imported profile is untrusted input and goes through the same
-hardened `ThemeProfile.fromJson` gate as a profile from a deck: colours are
-validated to strict `#RRGGBB` and font families are whitelisted, because these
-values are interpolated into a `<style>` block on export. A profile without an
+hardened `ThemeProfile.fromJson` gate as a profile from a deck. Colours are
+validated to strict `#RRGGBB`, body and heading font names are sanitised, and
+the code font uses a fixed list. These values can appear in exported CSS. A profile without an
 embedded image but *with* a bare `logoPath` has that path dropped — it points at
 the sender's disk and would not resolve anyway.
 
@@ -794,7 +810,7 @@ the sender's disk and would not resolve anyway.
 Immediately after a separator, a slide can contain a class comment:
 
 ```markdown
-<!-- _class: <typeclass> [logo-safe] [no-logo] [no-footer] [custom-classes] -->
+<!-- _class: <typeclass> [logo-safe] [ocideck-rounded-panel] [no-logo] [no-footer] [custom-classes] -->
 ```
 
 The first class determines (together with the content) the **slide type**:
@@ -902,11 +918,14 @@ The first class determines (together with the content) the **slide type**:
 
 Additional behavior classes:
 
-- `logo-safe` — reserve space so the logo does not overlap content. Added
-  automatically when a logo exists **and** the slide shows it. Text slides keep
-  a reduced strip at the logo edge; table, chart and gantt slides reserve the
-  whole logo box so filled content cannot draw through the mark.
-- `no-logo` — hide the logo on this slide (`showLogo = false`).
+- `logo-safe` — reserve space when the active profile and the slide both
+  allow the logo. A top-centred logo gets space above the content. Table, chart
+  and gantt slides reserve the whole logo box regardless of position.
+- `ocideck-rounded-panel` — draw the outline in the generated Marp stylesheet.
+  OciDeck derives the token from `slideRoundedPanel` when writing the slide.
+- `no-logo` — the slide's explicit logo opt-out (`showLogo = false`). A logo
+  hidden by the profile's first/last rule does not write this token, so moving
+  that slide to an eligible position can show the logo again.
 - `no-footer` — hide the footer on this slide (`showFooter = false`). If this
   token is absent (older files), the footer remains visible.
 - `table-editable` — allow this table to be edited live during a presentation
@@ -3298,7 +3317,8 @@ yet.
 ├── media/...                 # used video/audio
 ├── logos/...                 # presentation logo, dark variant, document logo, brand strip
 ├── themes/<theme>.css        # generated theme CSS (usable by Marp/CLI)
-└── ocideck-style.json        # this deck's style, beside the markdown (§7)
+├── ocideck-style.json        # this deck's style, beside the markdown (§7)
+└── ocideck-styles.json       # additional slide styles keyed by name, if present
 ```
 
 A package may also carry a **document** instead of a deck: when the main
@@ -3324,7 +3344,10 @@ CSS and the `logos/` members stay in the package for Marp CLI. On the web build
 the logo bytes become session `mem:` paths after the same image check (type and
 at most 8 MiB); they do not survive a reload. Saving an unpacked package
 refreshes the sidecar when it is already there. An ordinary project save does
-not create one: a bare `.md` still carries no style.
+not create one. Additional named slide styles use the same profile fields in
+`ocideck-styles.json`. When opening a standalone Markdown file from WebDAV,
+OciDeck reads the selected Markdown file. Use a portable `.ocideck` package
+to open its accompanying styles and assets together.
 
 Two different images that share a file name get different names in `logos/`
 (`logo.png`, then `logo_2.png`). Identical bytes share one file. The same rule
@@ -3590,7 +3613,7 @@ not model is not reported.
 | **Comment** | warning | A bare Marp directive (`paginate:`, `footer:`, `backgroundPosition:`, …). OciDeck does not model it, so the whole slide stays free Markdown and gets no slide type (§8, §9). *(Added 2026-08-27, #1815 — this fallback used to happen without a word.)* |
 | **Code blocks** | error | Odd number of ` ``` ` lines (not closed). |
 | **`_class`** | error | Malformed `<!-- _class: ... -->`. |
-| **`_class`** | warning | Unknown token in `_class`. Known: the type tokens `title`, `section`, `two-bullets`, `split`, `quote`, `video`, `table`, `code`, `chart`, `cockpit`, `question`, `timeline`, `scorecard`, `actions` (read-only, migrates to `table`), `menu`, `assets`, `discoveries`, `finding`, `findings-summary`, `checklist`, `scope-matrix`, `sign-off`, `matrix`, `canvas`, `tree`, `flow`, `phase-gate`, `control-status`, `gantt`, `objective`, `module`, `feedback`, `assessment-summary`, `kennischeck` (read-only, reads as `question`), `gallery`; the option tokens `gallery-stack`, `menu-grid`, `menu-list`, `menu-circle`, `timeline-horizontal`, `timeline-vertical`, `timeline-steps`, `timeline-static`, `table-editable`, `table-overdue`, `image-title-above`; and the rendering tokens `logo-safe`, `no-logo`, `no-footer`. *(Corrected 2026-08-18: the list here named 28 tokens and omitted twelve the checker really knows — `cockpit`, `question`, `timeline`, `menu`, `control-status`, `gantt`, the four `timeline-…` options, `table-overdue` and `image-title-above`. The last two were added to the vocabulary the same day; see below. Extended 2026-09-06 with the four eLearning tokens and the retired `kennischeck`, all of which the checker accepts.)* |
+| **`_class`** | warning | Unknown token in `_class`. Known: the type tokens `title`, `section`, `two-bullets`, `split`, `quote`, `video`, `table`, `code`, `chart`, `cockpit`, `question`, `timeline`, `scorecard`, `actions` (read-only, migrates to `table`), `menu`, `assets`, `discoveries`, `finding`, `findings-summary`, `checklist`, `scope-matrix`, `sign-off`, `matrix`, `canvas`, `tree`, `flow`, `phase-gate`, `control-status`, `gantt`, `objective`, `module`, `feedback`, `assessment-summary`, `kennischeck` (read-only, reads as `question`), `gallery`; the option tokens `gallery-stack`, `menu-grid`, `menu-list`, `menu-circle`, `timeline-horizontal`, `timeline-vertical`, `timeline-steps`, `timeline-static`, `table-editable`, `table-overdue`, `image-title-above`; and the rendering tokens `logo-safe`, `ocideck-rounded-panel`, `no-logo`, `no-footer`. *(Corrected 2026-08-18: the list here named 28 tokens and omitted twelve the checker really knows — `cockpit`, `question`, `timeline`, `menu`, `control-status`, `gantt`, the four `timeline-…` options, `table-overdue` and `image-title-above`. The last two were added to the vocabulary the same day; see below. Extended 2026-09-06 with the four eLearning tokens and the retired `kennischeck`, all of which the checker accepts.)* |
 | **Slide metadata** | error | Unknown `<!-- tlp: ... -->`, non-numeric `<!-- advance: ... -->`, or invalid `<!-- ocideck_list_style: ... -->` (`bullets`, `numbered`, `checklist`, `richText`). |
 | **Two columns** | error | Invalid base64/JSON in a legacy `ocideck_two_bullets_*` comment (retired; §5). |
 | **Images** | error | `![...](...` without closing `)`. |

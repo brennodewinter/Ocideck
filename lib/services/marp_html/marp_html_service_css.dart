@@ -315,6 +315,15 @@ String _themedDocumentCss(
   final bandText = t.effectiveDocumentBandTextColor;
   final bandBackground = t.effectiveDocumentBandBackgroundColor;
   final logoHeight = (logoSize * 0.5).round().clamp(32, 240);
+  final logoAnchor = t.effectiveDocumentLogoAnchorX;
+  // Verschuif het kader ten opzichte van het midden. Het beeld staat op
+  // dezelfde fractie binnen het kader, ook als de hoogte de breedte begrenst.
+  final logoAnchorCss = logoAnchor == 0.5
+      ? ''
+      : '.document-logo.center img{'
+            'max-width:${(documentLogoWidthShare(logoAnchor, maxShare: 0.7) * 100).toStringAsFixed(4)}%;'
+            'object-position:${(logoAnchor * 100).toStringAsFixed(4)}% center;'
+            'transform:translateX(${((0.5 - logoAnchor) * 100).toStringAsFixed(4)}%)}';
   // De basislettergrootte van de documentstijl, in CSS-pixels van de
   // puntmaat. De koppen, noten en tijdlijnkaartjes van `.document` staan in
   // `em`, dus ze schalen vanzelf mee — net als in de app. Zonder de omzetting
@@ -375,8 +384,11 @@ String _themedDocumentCss(
       '.document-page-number{white-space:nowrap;font-variant-numeric:tabular-nums}'
       '.document-page-number::after{content:"1"}'
       '.document-logo{display:inline-flex;align-items:center;flex:0 0 auto}'
+      '.document-centered-logo{flex-wrap:wrap;row-gap:0}'
+      '.document-logo.center{flex-basis:100%;justify-content:center}'
       '.document-logo img{display:block;width:${logoSize}px;max-width:70%;'
-      'max-height:${logoHeight}px;height:auto;object-fit:contain}';
+      'max-height:${logoHeight}px;height:auto;object-fit:contain}'
+      '$logoAnchorCss';
 }
 
 String _documentBandSizeCss(ThemeProfile theme, bool header) {

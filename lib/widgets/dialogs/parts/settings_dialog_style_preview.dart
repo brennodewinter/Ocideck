@@ -212,7 +212,7 @@ $sample
           // Een vaste koptekst in het voorbeeld, zodat de instelling
           // 'Lettergrootte koptekst' er meteen zichtbaar op is (#3164).
           deckMarpStyle: MarpStyle(header: l10n.d('Koptekst')),
-          slideNumber: 2,
+          slideNumber: profile.slideLogoCoverAndClosingOnly ? 1 : 2,
           slideCount: 8,
         ),
       ),
