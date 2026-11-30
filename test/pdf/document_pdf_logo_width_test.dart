@@ -129,4 +129,19 @@ void main() {
       closeTo(24, 0.01),
     );
   });
+
+  test('het PDF-logo staat gecentreerd bij een ingevulde koptekst', () async {
+    const theme = ThemeProfile(
+      documentLogoPath: 'merk.png',
+      documentLogoPosition: 'top-center',
+      documentHeaderText: 'Een kopregel',
+    );
+    final pdf = await pdfWithLogo(theme, wideLogo);
+    final (width, _, x, _) = pdfLocalDrawnImageRects(pdf).single;
+    final (pageWidthMm, _) = PageSizeSpec.a4.dimensions;
+    const margins = PageMargins();
+    final bandWidthMm = pageWidthMm - margins.leftMm - margins.rightMm;
+    expect(x + width / 2, closeTo(bandWidthMm * kPointsPerMm / 2, 0.2));
+    expect(pdfVisibleText(pdf), contains('Een kopregel'));
+  });
 }

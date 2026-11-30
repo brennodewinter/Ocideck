@@ -223,6 +223,51 @@ void main() {
     expect(headerXml.split('<w:p>').length - 1, lines.length);
   });
 
+  test(
+    'Rijkshuisstijl behoudt lettertypen, lintblauwe koppen en paginanummers in Office',
+    () async {
+      final bundle = await buildBundle(
+        '# Rapport\n\nEen alinea.\n',
+        style: ThemeProfile.rijkshuisstijl,
+      );
+
+      final docx = await buildDocumentExportDocx(bundle);
+      final wordStyles = zipText(docx, 'word/styles.xml');
+      expect(wordStyles, contains('w:ascii="RijksoverheidSansText"'));
+      expect(wordStyles, contains('w:ascii="RijksoverheidSansHeading"'));
+      expect(wordStyles, contains('<w:color w:val="154273"/>'));
+      expect(
+        zipText(docx, 'word/document.xml'),
+        contains('<w:footerReference'),
+      );
+      final footer = zipText(docx, 'word/footer1.xml');
+      expect(footer, contains('<w:jc w:val="right"/>'));
+      expect(footer, contains('<w:fldSimple w:instr=" PAGE ">'));
+      expect(footer, contains('<w:color w:val="154273"/>'));
+
+      final odt = zipText(await buildDocumentExportOdt(bundle), 'content.xml');
+      final bodyStyle = RegExp(
+        r'style:name="Standard" style:family="paragraph".*?</style:style>',
+        dotAll: true,
+      ).firstMatch(odt)?.group(0);
+      expect(bodyStyle, contains('style:font-name="RijksoverheidSansText"'));
+      expect(odt, contains('style:font-name="RijksoverheidSansHeading"'));
+      expect(odt, contains('fo:color="#154273"'));
+      expect(odt, contains('<style:footer-style>'));
+      final numberStyle = RegExp(
+        r'style:name="FooterPageNumber".*?</style:style>',
+        dotAll: true,
+      ).firstMatch(odt)?.group(0);
+      expect(numberStyle, contains('fo:color="#154273"'));
+      expect(
+        odt,
+        contains(
+          '<text:page-number text:select-page="current">1</text:page-number>',
+        ),
+      );
+    },
+  );
+
   test('blanco tabel behoudt haar vormgeving via de exportbundel', () async {
     const table = '| Naam | Functie |\n| --- | --- |\n| Ada | Voorzitter |';
     final bundle = await buildBundle(

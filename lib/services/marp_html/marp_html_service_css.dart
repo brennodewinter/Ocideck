@@ -375,6 +375,8 @@ String _themedDocumentCss(
       '.document-page-number{white-space:nowrap;font-variant-numeric:tabular-nums}'
       '.document-page-number::after{content:"1"}'
       '.document-logo{display:inline-flex;align-items:center;flex:0 0 auto}'
+      '.document-centered-logo{flex-wrap:wrap;row-gap:0}'
+      '.document-logo.center{flex-basis:100%;justify-content:center}'
       '.document-logo img{display:block;width:${logoSize}px;max-width:70%;'
       'max-height:${logoHeight}px;height:auto;object-fit:contain}';
 }

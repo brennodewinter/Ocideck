@@ -40,6 +40,7 @@
 - [Video meetings (Jitsi)](#video-meetings-jitsi)
 - [What the browser version cannot do](#what-the-browser-version-cannot-do)
 - [Theming and language](#theming-and-language)
+  - [Rijkshuisstijl](#rijkshuisstijl)
 
 *(Added 2026-07-22: this document is around 6,000 lines and had no way in other than scrolling. In the app the documentation reader has full search; on the repository page it did not. Figure corrected 2026-07-24, 2026-07-30, 2026-08-30, 2026-09-06 and 2026-09-21; it said 2,992, then 3,350, then 3,800, then 5,300, then 5,500, each true when written.)*
 
@@ -6501,3 +6502,27 @@ find it.
   German, French, Spanish, Italian, Portuguese, Polish, Ukrainian, Turkish,
   Greek, the Nordic and Baltic languages, Frisian and Papiamento. *Settings →
   General → Language* has the full list.
+
+### Rijkshuisstijl
+
+Choose **Rijkshuisstijl** in the presentation or document style picker. If it
+is missing from the picker, open **Settings → Styles**, select the
+**Rijkshuisstijl** card and save. The profile uses ribbon blue (`#154273`),
+white and single-rounded-corner panels on slides. You can add your authorised
+organisation logo to the profile. OciDeck places it at the top centre of the
+first and last slides and in the document header in the reader, HTML and PDF.
+For a logo with a wordmark, use a transparent canvas with the ribbon at
+its horizontal centre. [Presentation guidelines](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=10746)
+
+The preview uses Verdana by default. Marp, HTML, Word and LibreOffice exports
+prefer `RijksoverheidSansText` for body text. HTML, Word and LibreOffice prefer
+`RijksoverheidSansHeading` for document headings. With authorised fonts
+installed, select these fonts or `RijksoverheidSerif` in the desktop style
+editor. Update the preferred family there if the export should use a
+different font. OciDeck’s document PDF export uses its embedded serif or
+sans-serif fonts.
+
+The `RijksoverheidSansText` and `RijksoverheidSansHeading` files belong to the
+earlier font set. The current guidance recommends the variable Rijksoverheid
+Sans for general design work. The profile ships with colour and layout settings.
+Supply your own authorised government fonts and logo. [Typography guidelines](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=10512) · [Usage rights](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=6756)

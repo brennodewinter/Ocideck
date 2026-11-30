@@ -250,11 +250,16 @@ Future<({String markdown, List<String> dataUris})> _withDocumentChrome(
   }
   final logoAtTop =
       logo.isNotEmpty && theme.documentLogoPosition.startsWith('top');
+  final logoAtCenter = theme.documentLogoPosition.endsWith('center');
   final logoAtRight = theme.documentLogoPosition.endsWith('right');
+  final logoAlignment = logoAtCenter
+      ? 'center'
+      : (logoAtRight ? 'right' : 'left');
   String band(String kind, String text, {required bool showPage}) {
     final inBand = kind == 'header' ? logoAtTop : logo.isNotEmpty && !logoAtTop;
+    final centered = inBand && logoAtCenter;
     final logoHtml = inBand
-        ? '<span class="document-logo ${logoAtRight ? 'right' : 'left'}">$logo</span>'
+        ? '<span class="document-logo $logoAlignment">$logo</span>'
         : '';
     final page = showPage
         ? '<span class="document-page-number" aria-label="Pagina"></span>'
@@ -262,7 +267,7 @@ Future<({String markdown, List<String> dataUris})> _withDocumentChrome(
     final marking = tlp == TlpLevel.none
         ? ''
         : '<span class="document-tlp" style="color:#${(tlp.foreground & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}">${MarpHtmlService._htmlText(tlp.label)}</span>';
-    return '<div class="document-$kind">'
+    return '<div class="document-$kind${centered ? ' document-centered-logo' : ''}">'
         '${inBand && !logoAtRight ? logoHtml : ''}'
         '<span class="document-$kind-text">${_documentChromeMarkdownHtml(text)}</span>'
         '$page$marking${inBand && logoAtRight ? logoHtml : ''}</div>';

@@ -176,9 +176,22 @@ final _fillColor = RegExp(
 /// dus de afmeting die het beeld op papier krijgt. Daarmee meet een test wat
 /// de lezer straks ziet, niet wat de code van plan was (#2462).
 List<(double, double)> pdfDrawnImageBoxes(Uint8List bytes) => [
+  for (final (width, height, _, _) in pdfLocalDrawnImageRects(bytes))
+    (width, height),
+];
+
+/// Inclusief de lokale oorsprong, vóór de plaatsing van de bovenliggende band.
+List<(double, double, double, double)> pdfLocalDrawnImageRects(
+  Uint8List bytes,
+) => [
   for (final stream in _inflatedStreams(bytes))
     for (final match in _drawnImage.allMatches(stream))
-      (double.parse(match.group(1)!), double.parse(match.group(2)!)),
+      (
+        double.parse(match.group(1)!),
+        double.parse(match.group(2)!),
+        double.parse(match.group(3)!),
+        double.parse(match.group(4)!),
+      ),
 ];
 
 final _drawnImage = RegExp(

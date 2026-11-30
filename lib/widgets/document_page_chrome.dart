@@ -76,8 +76,6 @@ class DocumentChromeBand extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final rightLogo =
-        logoInBand && profile.documentLogoPosition.endsWith('right');
     final color = AppTheme.parseHexColor(
       profile.effectiveDocumentBandTextColor,
     );
@@ -88,7 +86,7 @@ class DocumentChromeBand extends StatelessWidget {
       builder: (context, constraints) => _band(
         context,
         constraints,
-        rightLogo,
+        logoInBand ? path : null,
         color,
         background,
         text,
@@ -101,7 +99,7 @@ class DocumentChromeBand extends StatelessWidget {
   Widget _band(
     BuildContext context,
     BoxConstraints constraints,
-    bool rightLogo,
+    String? logoPath,
     Color color,
     Color background,
     String text,
@@ -112,10 +110,9 @@ class DocumentChromeBand extends StatelessWidget {
         (profile.documentChromeFontSize(header) ??
             kDocumentChromeScreenDefaultPt) *
         (compact ? 1 : kCssPxPerPoint);
-    final logoInBand =
-        (profile.effectiveDocumentLogoPath?.trim() ?? '').isNotEmpty &&
-        profile.documentLogoPosition.startsWith(header ? 'top' : 'bottom');
-    final path = profile.effectiveDocumentLogoPath?.trim() ?? '';
+    final centeredLogo =
+        logoPath != null && profile.documentLogoPosition.endsWith('center');
+    final rightLogo = profile.documentLogoPosition.endsWith('right');
     // Hoeveel pixels één punt op deze band beslaat: in de compacte
     // voorvertoning is de band een verkleind vel, in de volle band staat
     // elke punt voor `kCssPxPerPoint` pixels — dezelfde fysieke maat als de
@@ -144,8 +141,8 @@ class DocumentChromeBand extends StatelessWidget {
         : (logoWidth * 0.5).clamp(32.0, 240.0);
     final row = Row(
       children: [
-        if (logoInBand && !rightLogo) ...[
-          _logo(path, logoWidth, logoHeight, Alignment.centerLeft),
+        if (logoPath != null && !centeredLogo && !rightLogo) ...[
+          _logo(logoPath, logoWidth, logoHeight, Alignment.centerLeft),
           SizedBox(width: compact ? 10 : 16),
         ],
         Expanded(
@@ -180,9 +177,9 @@ class DocumentChromeBand extends StatelessWidget {
           SizedBox(width: compact ? 8 : 12),
           _tlpMarking(header),
         ],
-        if (logoInBand && rightLogo) ...[
+        if (logoPath != null && rightLogo) ...[
           SizedBox(width: compact ? 10 : 16),
-          _logo(path, logoWidth, logoHeight, Alignment.centerRight),
+          _logo(logoPath, logoWidth, logoHeight, Alignment.centerRight),
         ],
       ],
     );
@@ -201,7 +198,15 @@ class DocumentChromeBand extends StatelessWidget {
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: header ? [row, divider] : [divider, row],
+          children: [
+            if (!header) divider,
+            if (centeredLogo)
+              Center(
+                child: _logo(logoPath, logoWidth, logoHeight, Alignment.center),
+              ),
+            if (!centeredLogo || text.isNotEmpty || showPage || showTlp) row,
+            if (header) divider,
+          ],
         ),
       ),
     );

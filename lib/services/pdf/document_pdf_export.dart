@@ -264,6 +264,7 @@ Future<DocumentPdfResult> buildDocumentExportPdf(
         logo: logo,
         logoAtTop: theme.documentLogoPosition.startsWith('top'),
         logoAtRight: theme.documentLogoPosition.endsWith('right'),
+        logoAtCenter: theme.documentLogoPosition.endsWith('center'),
         logoWidth: logoWidth,
       ),
       pageSize: pageSize,
