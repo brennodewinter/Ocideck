@@ -6,3 +6,5 @@ export 'meetings/meeting_participant.dart';
 export 'meetings/meeting_provider.dart';
 export 'meetings/meeting_provider_profile.dart';
 export 'meetings/providers/jitsi/jitsi_meeting_provider.dart';
+export 'meetings/providers/jitsi/jitsi_meeting_session.dart'
+    show JitsiRemoteAudioSelection;

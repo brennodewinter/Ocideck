@@ -48,7 +48,13 @@ part 'jitsi_local_media.dart';
 /// Één actieve Jitsi-vergadering. Gemaakt via [JitsiMeetingSession.start];
 /// die werpt [MeetingJoinException] bij elke mislukte stap vóór `connected` —
 /// een geretourneerde sessie heeft dus altijd een mediapad.
-class JitsiMeetingSession implements MeetingSession {
+abstract interface class JitsiRemoteAudioSelection {
+  /// Null closes playback. The selected endpoint must be the only source
+  /// confirmed by the current bridge signalling before playback is opened.
+  void selectRemoteAudioEndpoint(String? endpoint);
+}
+
+class JitsiMeetingSession implements MeetingSession, JitsiRemoteAudioSelection {
   JitsiMeetingSession._(
     this._channel,
     this._mediaCore,
@@ -59,6 +65,7 @@ class JitsiMeetingSession implements MeetingSession {
     required this.displayName,
     required this.startMuted,
     required this.deferMicrophone,
+    required this.restrictRemoteAudio,
     required this.startCameraOff,
     String Function()? nickFactory,
     this.conferenceTimeout = const Duration(seconds: 15),
@@ -77,6 +84,7 @@ class JitsiMeetingSession implements MeetingSession {
     required String displayName,
     required bool startMuted,
     bool deferMicrophone = false,
+    bool restrictRemoteAudio = false,
     required bool startCameraOff,
     required Future<void> Function() closeSession,
     String Function()? nickFactory,
@@ -95,6 +103,7 @@ class JitsiMeetingSession implements MeetingSession {
       displayName: displayName,
       startMuted: startMuted,
       deferMicrophone: deferMicrophone,
+      restrictRemoteAudio: restrictRemoteAudio,
       startCameraOff: startCameraOff,
       nickFactory: nickFactory,
       conferenceTimeout: conferenceTimeout,
@@ -126,6 +135,8 @@ class JitsiMeetingSession implements MeetingSession {
   final String displayName;
   final bool startMuted;
   final bool deferMicrophone;
+  final bool restrictRemoteAudio;
+  String? _remoteAudioEndpoint;
   final bool startCameraOff;
   final String Function() _nickFactory;
   final Future<void> Function() _closeSession;
@@ -475,7 +486,13 @@ class JitsiMeetingSession implements MeetingSession {
 
   Future<void> _negotiateMedia(JingleSessionInitiate initiate) async {
     try {
-      _media = await _mediaCore.openConnection();
+      final connection = _media = await _mediaCore.openConnection();
+      if (restrictRemoteAudio) {
+        if (connection is! MeetingRemoteAudioGate) {
+          throw StateError('The media binding cannot restrict remote audio');
+        }
+        (connection as MeetingRemoteAudioGate).setRemoteAudioEnabled(false);
+      }
     } catch (e) {
       throw MeetingJoinException(
         MeetingFailureReason.providerUnavailable,
@@ -762,7 +779,28 @@ class JitsiMeetingSession implements MeetingSession {
   /// als eigenaar aanwijst — welke track bij wie hoort beheert
   /// [JitsiRemoteMedia]; hier zetten we dat om in participant-updates.
   /// Nooit een tegel verzinnen — zonder feit geen track.
+  @override
+  void selectRemoteAudioEndpoint(String? endpoint) {
+    _remoteAudioEndpoint = endpoint;
+    _updateRemoteAudio();
+  }
+
+  void _updateRemoteAudio() {
+    final connection = _media;
+    if (!restrictRemoteAudio || connection is! MeetingRemoteAudioGate) return;
+    final endpoint = _remoteAudioEndpoint;
+    (connection as MeetingRemoteAudioGate).setRemoteAudioEnabled(
+      !_left &&
+          _state == MeetingConnectionState.connected &&
+          endpoint != null &&
+          endpoint != _nick &&
+          _participants.containsKey(endpoint) &&
+          _remoteMedia.onlyAudioFrom(endpoint),
+    );
+  }
+
   void _remapRemoteTiles() {
+    _updateRemoteAudio();
     for (final entry in _participants.entries.toList()) {
       final p = entry.value;
       if (p.isLocal) continue;
@@ -845,6 +883,7 @@ class JitsiMeetingSession implements MeetingSession {
   Future<void> _teardown({bool silent = false}) async {
     if (_left) return;
     _left = true;
+    _updateRemoteAudio();
     _initiateTimer?.cancel();
     _initiateCompleter = null;
     if (!silent && _initiate != null) {
@@ -907,6 +946,7 @@ class JitsiMeetingSession implements MeetingSession {
   void _setConnection(MeetingConnectionState next) {
     if (_state == next || _events.isClosed) return;
     _state = next;
+    _updateRemoteAudio();
     _emit(ConnectionStateChanged(next));
   }
 

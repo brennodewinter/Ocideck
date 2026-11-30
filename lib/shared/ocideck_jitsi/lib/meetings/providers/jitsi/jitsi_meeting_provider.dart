@@ -116,6 +116,7 @@ class JitsiMeetingProvider implements MeetingProvider {
     JitsiTokenTransportOpener? tokenTransportOpener,
     this._roomToken,
     String Function()? nickFactory,
+    this.restrictRemoteAudio = false,
   }) : _configFetcher = configFetcher ?? fetchJitsiConfig,
        _signallingProbe = signallingProbe ?? _liveSignallingProbe,
        _mediaCoreFactory = mediaCoreFactory ?? WebrtcMediaCore.new,
@@ -129,6 +130,7 @@ class JitsiMeetingProvider implements MeetingProvider {
   final JitsiTransportOpener _transportOpener;
   final JitsiTokenTransportOpener _tokenTransportOpener;
   final JitsiRoomToken? _roomToken;
+  final bool restrictRemoteAudio;
   final String Function() _nickFactory;
 
   @override
@@ -378,6 +380,7 @@ class JitsiMeetingProvider implements MeetingProvider {
         displayName: request.displayName,
         startMuted: request.startMuted,
         deferMicrophone: request.deferMicrophone,
+        restrictRemoteAudio: restrictRemoteAudio,
         startCameraOff: request.startCameraOff,
         closeSession: session.close,
         nickFactory: _nickFactory,
