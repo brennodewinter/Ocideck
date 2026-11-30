@@ -18,6 +18,8 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/form_issue_localization.dart';
 import '../../services/form/form_image_service.dart'
     show FormImageBatch, FormImageRefusal;
+import '../../services/form/form_submission_export.dart'
+    show FormSubmissionBuilt;
 import '../../models/settings.dart' show ThemeProfile;
 import '../markdown_editor/markdown_editor_theme.dart' show DocumentStyleScope;
 import '../reader/document_markdown_view.dart';
@@ -35,6 +37,7 @@ class FormFillView extends StatefulWidget {
     this.onShowSource,
     this.images,
     this.export,
+    this.onSubmitted,
   });
 
   /// De tekst van het document (zonder front matter).
@@ -53,6 +56,10 @@ class FormFillView extends StatefulWidget {
 
   /// Wat nodig is om de inzending als pakket op te slaan; `null` laat de knop weg.
   final FormExportSupport? export;
+
+  /// Als dit is ingesteld, toont de pagina alleen de inzendactie en geeft ze
+  /// het verzonden pakket na bevestiging door aan de zelfstandige invulpagina.
+  final ValueChanged<FormSubmissionBuilt>? onSubmitted;
 
   @override
   State<FormFillView> createState() => _FormFillViewState();
@@ -320,6 +327,7 @@ class _FormFillViewState extends State<FormFillView> {
                     fill: fill,
                     support: support,
                     onBlocked: _showOpen,
+                    onSubmitted: widget.onSubmitted,
                   ),
               ],
             ),

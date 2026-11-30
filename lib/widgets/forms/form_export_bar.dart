@@ -26,6 +26,7 @@ class FormExportBar extends StatefulWidget {
     required this.fill,
     required this.support,
     required this.onBlocked,
+    this.onSubmitted,
     this.now,
   });
 
@@ -34,6 +35,8 @@ class FormExportBar extends StatefulWidget {
 
   /// Er staat nog iets open: de pagina laat zien wat.
   final VoidCallback onBlocked;
+
+  final ValueChanged<FormSubmissionBuilt>? onSubmitted;
 
   /// De klok, voor het manifest; in een test een vaste waarde.
   final DateTime Function()? now;
@@ -250,15 +253,19 @@ class _FormExportBarState extends State<FormExportBar> {
         _reportBuildFailure(built);
         return;
       }
+      final onSubmitted = widget.onSubmitted;
+      var submitted = false;
       final updated = await showFormIntakeSendDialog(
         context,
         intakeContext: intakeContext,
         package: built.bytes,
         verifiedGrant: widget.support.intake?.verifiedGrant?.call(),
+        onSubmitted: onSubmitted == null ? null : (_) => submitted = true,
       );
       if (updated != null) {
         await widget.support.intake?.save(fill.spec, updated);
       }
+      if (mounted && submitted) onSubmitted?.call(built);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -275,6 +282,13 @@ class _FormExportBarState extends State<FormExportBar> {
       builder: (context, snapshot) {
         final intakeContext = snapshot.data;
         if (intakeContext == null) return const SizedBox.shrink();
+        if (widget.onSubmitted != null) {
+          return FilledButton.icon(
+            onPressed: _busy ? null : () => _send(intakeContext),
+            icon: const Icon(Icons.send_outlined),
+            label: Text(l10n.d('Inzending versturen…')),
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -349,6 +363,15 @@ class _FormExportBarState extends State<FormExportBar> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    if (widget.onSubmitted != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _sendSection(l10n, theme),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 32, bottom: 8),
       child: Column(
