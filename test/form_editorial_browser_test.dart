@@ -29,6 +29,13 @@ const _markdown = '''<!-- form id=recept version=1 lang=nl -->
 <!-- /field id=foto -->
 ''';
 
+final _creditMarkdown = '''${_markdown.replaceFirst('version=1', 'version=2')}
+<!-- field id=auteur type=text required max-chars=80 -->
+**Gewenste naamvermelding in het boek**
+<!-- answer -->
+<!-- /field id=auteur -->
+''';
+
 final _filled = _markdown
     .replaceFirst('<!-- answer -->', '<!-- answer -->\nNasi goreng')
     .replaceFirst(
@@ -52,10 +59,15 @@ IntakeFormSnapshot _snapshot({String markdown = _markdown}) =>
     );
 
 class _EditorialTransport implements OciServeHttpTransport {
-  _EditorialTransport({this.withoutFormHash = false, this.shortGrant = false});
+  _EditorialTransport({
+    this.withoutFormHash = false,
+    this.shortGrant = false,
+    this.publishedMarkdown,
+  });
 
   final bool withoutFormHash;
   final bool shortGrant;
+  final String? publishedMarkdown;
   final routes = <String>[];
   String? _purpose;
 
@@ -81,7 +93,9 @@ class _EditorialTransport implements OciServeHttpTransport {
             'accepting': true,
             'operational_status': 'open',
             'snapshot': _snapshot(
-              markdown: _markdown.replaceFirst('version=1', 'version=2'),
+              markdown:
+                  publishedMarkdown ??
+                  _markdown.replaceFirst('version=1', 'version=2'),
             ).toJson(),
           },
           headers: {
@@ -219,6 +233,7 @@ Future<void> _verifyMailbox(WidgetTester tester) async {
     find.widgetWithText(TextField, 'Je e-mailadres'),
     'auteur@example.nl',
   );
+  await tester.ensureVisible(find.text('Code aanvragen'));
   await tester.tap(find.text('Code aanvragen'));
   await pumpUntil(
     tester,
@@ -229,6 +244,7 @@ Future<void> _verifyMailbox(WidgetTester tester) async {
     find.widgetWithText(TextField, 'Code uit de e-mail'),
     '258469',
   );
+  await tester.ensureVisible(find.text('Code controleren'));
   await tester.tap(find.text('Code controleren'));
 }
 
@@ -236,6 +252,7 @@ void main() {
   for (final link in [
     'forms/ref',
     'forms/new',
+    'forms/new-with-credit',
     'submissions/existing',
     'forms/unversioned',
     'forms/sign-out',
@@ -243,7 +260,8 @@ void main() {
   ]) {
     final isReturnLink = link.startsWith('submissions/');
     final withoutFormHash = link == 'forms/unversioned';
-    final startsNew = link == 'forms/new';
+    final withCredit = link == 'forms/new-with-credit';
+    final startsNew = link == 'forms/new' || withCredit;
     final signsOut = link == 'forms/sign-out';
     final expires = link == 'forms/expire';
     testWidgets('browserintake behoudt de formulierversie via $link', (
@@ -252,6 +270,7 @@ void main() {
       final transport = _EditorialTransport(
         withoutFormHash: withoutFormHash,
         shortGrant: expires,
+        publishedMarkdown: withCredit ? _creditMarkdown : null,
       );
       FormIntakeSession? editing;
       String? openedText;
@@ -310,9 +329,42 @@ void main() {
         expect(editing, isNull);
         expect(find.text('Formulier invullen'), findsNothing);
         expect(transport.routes, ['GET /api/v1/intake/forms/ref']);
+        final credit = find.widgetWithText(
+          TextField,
+          'Gewenste naamvermelding in het boek',
+        );
+        expect(credit, withCredit ? findsOneWidget : findsNothing);
+        if (withCredit) {
+          await tester.enterText(
+            find.widgetWithText(TextField, 'Je e-mailadres'),
+            'auteur@example.nl',
+          );
+          await tester.ensureVisible(find.text('Code aanvragen'));
+          await tester.tap(find.text('Code aanvragen'));
+          await tester.pump();
+          expect(
+            find.text(
+              'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.',
+            ),
+            findsOneWidget,
+          );
+          expect(transport.routes, ['GET /api/v1/intake/forms/ref']);
+          expect(find.text('Code controleren'), findsNothing);
+          expect(editing, isNull);
+          await tester.ensureVisible(credit);
+          await tester.enterText(credit, '  R. de Jesús  ');
+        }
         await _verifyMailbox(tester);
         await pumpUntil(tester, () => editing != null);
         expect(openedText, contains('version=2'));
+        if (withCredit) {
+          expect(editing!.publishedMarkdown, _creditMarkdown);
+          expect(templateTextIssues(_creditMarkdown, openedText!), isEmpty);
+          final opened = FormFill.open(openedText!) as FormFillReady;
+          expect(opened.fill.answerOf('auteur').value.text, 'R. de Jesús');
+          expect(opened.fill.problemsOf('auteur'), isEmpty);
+          expect(opened.fill.answerOf('gerecht').isEmpty, isTrue);
+        }
         expect(editing!.context.locator, 'new-draft');
         expect(editing!.context.lastState, IntakeSubmissionState.draft);
         expect(editing!.context.formSha256, 'b' * 64);
