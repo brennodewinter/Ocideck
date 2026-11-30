@@ -52,10 +52,11 @@ import 'package:ocideck/l10n/language_registry.dart';
 
 /// The task-oriented guide maintained in every supported interface language.
 const String userHandbook = 'docs/USER_HANDBOOK.md';
+const String featureReference = 'docs/USER_GUIDE.md';
 
 /// The detailed, user-facing documents managed by the translation tool.
 const List<String> translatableDocs = [
-  'docs/USER_GUIDE.md',
+  featureReference,
   'docs/TRANSCRIPTION_SETUP.md',
   'docs/SHORTCUTS.md',
   'docs/FILE_FORMAT.md',
@@ -74,7 +75,9 @@ const Set<String> excludedDocs = {'docs/PRIVACY.md', 'docs/SECURITY_DESIGN.md'};
 /// Variants maintained directly in the repository. The generator leaves
 /// their prose alone, and [docVariantProblems] still checks their structure.
 const Set<String> maintainedVariants = {
-  'docs/USER_GUIDE.md:nl',
+  '$featureReference:de',
+  '$featureReference:fy',
+  '$featureReference:nl',
   'docs/README.md:nl',
   'docs/SHORTCUTS.md:nl',
   'docs/TRANSCRIPTION_SETUP.md:nl',
@@ -90,9 +93,15 @@ const String bannerSourceLine =
 /// The translated languages for the detailed docs. English is the implicit base.
 const List<String> shippedDocLanguages = ['nl'];
 
-Iterable<String> _languagesFor(String doc) => doc == userHandbook
-    ? kLanguageNames.keys.where((code) => code != kDocsBaseLanguage)
-    : shippedDocLanguages;
+const List<String> shippedReferenceLanguages = ['de', 'fy', 'nl'];
+
+Iterable<String> _languagesFor(String doc) => switch (doc) {
+  userHandbook => kLanguageNames.keys.where(
+    (code) => code != kDocsBaseLanguage,
+  ),
+  featureReference => shippedReferenceLanguages,
+  _ => shippedDocLanguages,
+};
 
 /// `docs/USER_GUIDE.md` + `de` → `docs/USER_GUIDE.de.md`. Mirrors
 /// `DocumentationService._variantKey` so the app resolves exactly what this writes.
@@ -289,18 +298,19 @@ int missingHeadingCount(
 
 /// Consistency problems with the shipped documentation variants (empty = OK).
 ///
-/// The handbook must cover every interface language. Each detailed document
-/// follows [shippedDocLanguages]. For both, every promised variant must exist,
-/// be bundled and carry the source document's section structure.
+/// The handbook covers all interface languages, the feature reference covers
+/// [shippedReferenceLanguages], and other detailed documents use
+/// [shippedDocLanguages]. Each variant must be bundled with the source structure.
 List<String> docVariantProblems() {
   final problems = <String>[];
   const checkedDocs = [userHandbook, ...translatableDocs];
-  final unknown = shippedDocLanguages
-      .where((c) => !kLanguageNames.containsKey(c))
-      .toList();
+  final unknown = {
+    ...shippedDocLanguages,
+    ...shippedReferenceLanguages,
+  }.where((c) => !kLanguageNames.containsKey(c)).toList();
   if (unknown.isNotEmpty) {
     problems.add(
-      'shippedDocLanguages contains unknown language code(s): '
+      'Unrecognised documentation language code(s): '
       '${unknown.join(', ')}',
     );
   }

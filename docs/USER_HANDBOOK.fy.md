@@ -56,4 +56,4 @@ Kies in 64-bit x86-pakket by de [OciDeck-útjeften](https://pawprint.vigilis.onl
 - [Tagonklikens en beheiningen](ACCESSIBILITY.md)
 - [Faak foarkommende problemen oplosse](TROUBLESHOOTING_GUIDE.md)
 - [Opnimmen en transkribearjen ynstelle](TRANSCRIPTION_SETUP.md)
-- [Wiidweidich neislachwurk yn it Ingelsk en Nederlânsk](USER_GUIDE.md)
+- [Wiidweidich neislachwurk](USER_GUIDE.md)

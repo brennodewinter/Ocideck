@@ -320,8 +320,9 @@ strings and untranslated source text. The translations were produced during
 AI-assisted development. Corrections in individual languages are welcome.
 
 **The user guide comes in every interface language.** The app opens it in your
-selected language. The detailed feature reference is available in English and
-Dutch. [Find the user guide in your language](docs/README.md#user-guide-languages).
+selected language. The [feature reference](docs/README.md#for-users) is available
+in English, Dutch, Frisian and German.
+[Find the user guide in your language](docs/README.md#user-guide-languages).
 
 ## License
 

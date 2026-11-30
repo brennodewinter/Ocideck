@@ -56,4 +56,4 @@ Choose a 64-bit x86 package from the [OciDeck releases](https://pawprint.vigilis
 - [Accessibility features and limits](ACCESSIBILITY.md)
 - [Troubleshooting common problems](TROUBLESHOOTING_GUIDE.md)
 - [Set up recording and transcription](TRANSCRIPTION_SETUP.md)
-- [Detailed feature reference in English and Dutch](USER_GUIDE.md)
+- [Detailed feature reference](USER_GUIDE.md)

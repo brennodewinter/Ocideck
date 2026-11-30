@@ -56,4 +56,4 @@ Wählen Sie ein x86-64-Paket von den [OciDeck-Veröffentlichungen](https://pawpr
 - [Barrierefreiheit und ihre Grenzen](ACCESSIBILITY.md)
 - [Häufige Probleme lösen](TROUBLESHOOTING_GUIDE.md)
 - [Aufnahme und Transkription einrichten](TRANSCRIPTION_SETUP.md)
-- [Ausführliche Referenz auf Englisch und Niederländisch](USER_GUIDE.md)
+- [Ausführliche Funktionsübersicht](USER_GUIDE.md)

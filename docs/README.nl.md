@@ -26,7 +26,7 @@ Begin hier en spring naar wat je nodig hebt.
 | Document | Waar het over gaat |
 |---|---|
 | [Gebruikershandleiding](USER_HANDBOOK.nl.md) | Installeren, werken met bestanden, presenteren en delen. [Kies een taal](#talen-van-de-gebruikershandleiding). |
-| [Naslagwerk](USER_GUIDE.nl.md) | Uitgebreide toelichting per functie. |
+| Naslagwerk | Uitgebreide toelichting per functie. [Nederlands](USER_GUIDE.nl.md) · [Frysk](USER_GUIDE.fy.md) · [Deutsch](USER_GUIDE.de.md) · [English](USER_GUIDE.md). |
 | [SHORTCUTS.md](SHORTCUTS.md) | Sneltoetsen. |
 | [FAQ.md](FAQ.md) | Veelgestelde vragen over functies, beveiliging en privacy. |
 | [PRIVACY.md](PRIVACY.md) | Welke data lokaal blijft, wat alleen op jouw actie vertrekt, en hoe. |

@@ -23,7 +23,7 @@ what you need.
 | Document | What it covers |
 |---|---|
 | [User guide](USER_HANDBOOK.md) | Install OciDeck, work with files, present and share. [Choose a language](#user-guide-languages). |
-| [Feature reference](USER_GUIDE.md) | Detailed instructions for individual features. |
+| Feature reference | Detailed instructions for individual features. [English](USER_GUIDE.md) · [Nederlands](USER_GUIDE.nl.md) · [Frysk](USER_GUIDE.fy.md) · [Deutsch](USER_GUIDE.de.md). |
 | [SHORTCUTS.md](SHORTCUTS.md) | Keyboard shortcuts. |
 | [FAQ.md](FAQ.md) | Common questions about features, security, and privacy. |
 | [PRIVACY.md](PRIVACY.md) | What data stays local, what leaves only on your action, and how. |

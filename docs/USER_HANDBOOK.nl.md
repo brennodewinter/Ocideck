@@ -56,4 +56,4 @@ Kies een pakket voor 64-bits x86 bij de [OciDeck-releases](https://pawprint.vigi
 - [Toegankelijkheidsfuncties en beperkingen](ACCESSIBILITY.md)
 - [Veelvoorkomende problemen oplossen](TROUBLESHOOTING_GUIDE.md)
 - [Opnemen en transcriberen instellen](TRANSCRIPTION_SETUP.md)
-- [Uitgebreid naslagwerk in het Engels en Nederlands](USER_GUIDE.md)
+- [Uitgebreid naslagwerk](USER_GUIDE.md)

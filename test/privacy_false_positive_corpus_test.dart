@@ -166,13 +166,14 @@ void main() {
     );
 
     for (final doc in docs) {
+      final markdown = doc.readAsStringSync();
       final result = docsScanner.scan(
         Deck(
           title: 'Docs',
           slides: [
             Slide.create(
               SlideType.freeMarkdown,
-            ).copyWith(customMarkdown: doc.readAsStringSync()),
+            ).copyWith(customMarkdown: markdown),
           ],
         ),
       );
@@ -209,6 +210,18 @@ void main() {
           doc.path.endsWith('OCIWACHT.md') ||
           doc.path.endsWith('USER_GUIDE.md') ||
           doc.path.endsWith('USER_GUIDE.nl.md');
+      final translatedReference =
+          doc.path.endsWith('USER_GUIDE.de.md') ||
+          doc.path.endsWith('USER_GUIDE.fy.md');
+      // De vertalingen gebruiken dezelfde onuitgeefbare voorbeeldwaarden.
+      // Voor die bestanden laten we alleen de exacte voorbeeldfragmenten toe.
+      const translatedPhoneExamples = {'06-00000000', '0400000000'};
+      bool isTranslatedExample(PrivacyFinding finding) =>
+          translatedReference &&
+          finding.field == 'customMarkdown' &&
+          translatedPhoneExamples.contains(
+            markdown.substring(finding.start, finding.end),
+          );
       const publisherRules = {'contact.phone', 'contact.address'};
       final hits = [
         ...result.certain.where(
@@ -217,7 +230,9 @@ void main() {
               !(identifiesThePublisher && publisherRules.contains(f.ruleId)),
         ),
         if (!explainsThePhoneRule && !identifiesThePublisher)
-          ...result.findings.where((f) => f.ruleId == 'contact.phone'),
+          ...result.findings.where(
+            (f) => f.ruleId == 'contact.phone' && !isTranslatedExample(f),
+          ),
       ];
       expect(
         hits,

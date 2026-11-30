@@ -1456,8 +1456,9 @@ failure path. The run should fail on the labelled negative-control warning.
 
 ### `make translate-docs-check`
 - **Runs:** `dart run tool/translate_docs.dart --check`
-- **Covers** the user guide in every registered interface language and the
-  detailed documentation in English and Dutch. The gate checks that each
+- **Covers** the user guide in every registered interface language, the feature
+  reference in English, Dutch, Frisian and German, and other translated documents
+  in English and Dutch. The gate checks that each
   expected file exists, is registered as an asset and carries the source
   headings and numbered sections. It also checks the user guide’s platform
   order and link targets. It rejects unsupported or dangling variants and

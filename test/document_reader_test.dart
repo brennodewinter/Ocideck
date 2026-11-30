@@ -548,10 +548,9 @@ void main() {
       'falls back to the base doc when no locale variant is bundled',
       () async {
         // `en` is the base language, so it returns the base document directly.
-        // The detailed reference currently ships in English and Dutch.
         final base = await service.load('docs/USER_GUIDE.md', 'en');
-        final german = await service.load('docs/USER_GUIDE.md', 'de');
-        expect(german, equals(base));
+        final spanish = await service.load('docs/USER_GUIDE.md', 'es');
+        expect(spanish, equals(base));
         expect(base, isNotEmpty);
 
         // Dutch now HAS bundled translations for the user docs (#1181), so the
@@ -598,6 +597,32 @@ void main() {
           language == DocumentationService.baseLanguage,
         );
       });
+    }
+
+    for (final (language, title, chapter) in const [
+      ('de', 'Funktionsübersicht', 'Präsentieren'),
+      ('fy', 'Neislachwurk', 'Presintearje'),
+    ]) {
+      test(
+        'loads the feature reference and preserves links for $language',
+        () async {
+          final reference = await service.loadDetailed(
+            'docs/USER_GUIDE.md',
+            language,
+          );
+          expect(reference.isBaseVersion, isFalse);
+          expect(reference.text, startsWith('# OciDeck — $title'));
+          final position = DocumentMarkdownView.headingBlockIndex(
+            reference.text,
+            'presenting',
+          );
+          expect(position, greaterThanOrEqualTo(0));
+          expect(
+            DocumentMarkdownView.blockTexts(reference.text)[position],
+            chapter,
+          );
+        },
+      );
     }
 
     test('bundledDocAssets lists the shipped Markdown docs', () async {
