@@ -40,6 +40,7 @@
 - [Video meetings (Jitsi)](#video-meetings-jitsi)
 - [What the browser version cannot do](#what-the-browser-version-cannot-do)
 - [Theming and language](#theming-and-language)
+  - [Rijkshuisstijl](#rijkshuisstijl)
 
 *(Added 2026-07-22: this document is around 6,000 lines and had no way in other than scrolling. In the app the documentation reader has full search; on the repository page it did not. Figure corrected 2026-07-24, 2026-07-30, 2026-08-30, 2026-09-06 and 2026-09-21; it said 2,992, then 3,350, then 3,800, then 5,300, then 5,500, each true when written.)*
 
@@ -6461,6 +6462,14 @@ find it.
   **accent** colour, which a dark band can swallow even when that accent reads
   perfectly on the paper.
 
+  **Local fonts and logo placement.** In any style profile, you can enter an
+  installed local font family for the body and for document headings. A preferred
+  font name can separately tell an export which family to try first. Shared style
+  files carry family names as text. In the document and presentation settings,
+  choose a logo position independently, including **Top center**. The presentation
+  settings also let you limit the logo to the first and last slides and draw a
+  frame with one rounded corner.
+
   Every field lives on exactly one surface, so the setting you are looking at
   always tells you where it lands. The line under the switch repeats it in
   words, and the preview beside the editor shows that surface and no other — the
@@ -6501,3 +6510,28 @@ find it.
   German, French, Spanish, Italian, Portuguese, Polish, Ukrainian, Turkish,
   Greek, the Nordic and Baltic languages, Frisian and Papiamento. *Settings →
   General → Language* has the full list.
+
+### Rijkshuisstijl
+
+Choose **Rijkshuisstijl** in the presentation or document style picker. If it
+is missing, open **Settings → Styles**, select the **Rijkshuisstijl** card and
+save. Slides have a frame with one rounded corner. The profile starts with
+ribbon blue (`#154273`) as its accent and white as its background. You can
+choose other colours in the profile.
+Add your authorised organisation logo to place it at the top centre of the
+first and last slides and in the document header in the reader, HTML and PDF.
+For a logo with a wordmark, use a transparent canvas with the ribbon at
+its horizontal centre. [Presentation guidelines](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=10746)
+
+The preview uses Verdana by default. Marp, HTML, Word and LibreOffice exports
+prefer `RijksoverheidSansText` for body text. HTML, Word and LibreOffice prefer
+`RijksoverheidSansHeading` for document headings. With authorised fonts
+installed, enter these family names or `RijksoverheidSerif` in the local font
+fields in the desktop style editor. Update the preferred family if the export
+should use a different font. OciDeck’s document PDF export uses its embedded serif or
+sans-serif fonts.
+
+The `RijksoverheidSansText` and `RijksoverheidSansHeading` files belong to the
+earlier font set. The current guidance recommends the variable Rijksoverheid
+Sans for general design work. The profile ships with colour and layout settings.
+Supply your own authorised government fonts and logo. [Typography guidelines](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=10512) · [Usage rights](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=6756)

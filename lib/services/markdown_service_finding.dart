@@ -124,6 +124,7 @@ extension _MarkdownFindingParse on MarkdownService {
               c.isNotEmpty &&
               c != 'finding' &&
               c != 'logo-safe' &&
+              c != 'ocideck-rounded-panel' &&
               c != 'no-logo' &&
               c != 'no-footer',
         )

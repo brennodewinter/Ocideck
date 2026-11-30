@@ -612,6 +612,14 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Eigen kopletter (OciDeck)': 'Tipo di letra propio pa título (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Tipo di letra propio (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Yena e nòmber di un tipo di letra instalá riba bo aparato.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo solamente riba e promé i último diapositiva',
+  'Kader met afgeronde hoek': 'Marco ku un skina rondó',
+  'Middenboven': 'Ariba den sentro',
   'Mijn inzendingen': 'Mi kontribushonnan',
   'Je hebt nog geen inzendingen.': 'Ainda bo no a manda ningun kontribushon.',
   'Goedgekeurd': 'Aprobá',

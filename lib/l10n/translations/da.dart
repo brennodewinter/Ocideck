@@ -1541,6 +1541,13 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Egen skrifttype til overskrifter (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Egen skrifttype (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Indtast navnet på en skrifttype, der er installeret på din enhed.',
+  'Logo alleen op eerste en laatste dia': 'Logo kun på første og sidste dias',
+  'Kader met afgeronde hoek': 'Ramme med et afrundet hjørne',
+  'Middenboven': 'Øverst i midten',
   'Mijn inzendingen': 'Mine indsendelser',
   'Je hebt nog geen inzendingen.': 'Du har endnu ikke indsendt noget.',
   'Goedgekeurd': 'Godkendt',

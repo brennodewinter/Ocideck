@@ -1542,6 +1542,13 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Egyéni címsorbetűtípus (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Egyéni betűtípus (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Adja meg az eszközére telepített betűtípus nevét.',
+  'Logo alleen op eerste en laatste dia': 'Logó csak az első és az utolsó dián',
+  'Kader met afgeronde hoek': 'Keret lekerekített sarokkal',
+  'Middenboven': 'Felül középen',
   'Mijn inzendingen': 'Beküldéseim',
   'Je hebt nog geen inzendingen.': 'Még nincs beküldésed.',
   'Goedgekeurd': 'Jóváhagyva',

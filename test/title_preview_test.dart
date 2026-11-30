@@ -5,14 +5,19 @@ import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/services/rich_text_layout.dart';
 import 'package:ocideck/widgets/slides/slide_preview.dart';
 
-Widget _host(Slide slide, ThemeProfile profile) {
+Widget _host(Slide slide, ThemeProfile profile, {int? number, int? count}) {
   return MaterialApp(
     home: Scaffold(
       body: Center(
         child: SizedBox(
           width: 800,
           height: 450,
-          child: SlidePreviewWidget(slide: slide, themeProfile: profile),
+          child: SlidePreviewWidget(
+            slide: slide,
+            themeProfile: profile,
+            slideNumber: number,
+            slideCount: count,
+          ),
         ),
       ),
     ),
@@ -67,6 +72,31 @@ void main() {
         slideRect.bottom - logoSafeReserve(slideRect.width, profile),
       ),
     );
+  });
+
+  testWidgets('centered logo sits flush on the first and last slide', (
+    tester,
+  ) async {
+    const profile = ThemeProfile(
+      logoPath: 'asset:assets/images/vigilis-logo.png',
+      logoPosition: 'top-center',
+      slideLogoCoverAndClosingOnly: true,
+    );
+    final slide = Slide.create(SlideType.title).copyWith(title: 'Huisstijl');
+
+    for (final number in [1, 3]) {
+      await tester.pumpWidget(_host(slide, profile, number: number, count: 3));
+      final logo = tester.getRect(find.byType(Image));
+      final canvas = tester.getRect(find.byType(SlidePreviewWidget));
+      expect(logo.center.dx, canvas.center.dx);
+      expect(logo.top, canvas.top);
+    }
+    await tester.pumpWidget(_host(slide, profile, number: 2, count: 3));
+    expect(find.byType(Image), findsNothing);
+    await tester.pumpWidget(
+      _host(slide.copyWith(showLogo: false), profile, number: 3, count: 3),
+    );
+    expect(find.byType(Image), findsNothing);
   });
 
   testWidgets('title slide can hide the image scrim', (tester) async {

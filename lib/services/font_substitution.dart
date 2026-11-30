@@ -49,6 +49,7 @@ const _serifFamilies = [
   'dejavu serif',
   'noto serif',
   'source serif',
+  'rijksoverheidserif',
   'pt serif',
   'roboto serif',
   'roboto slab',

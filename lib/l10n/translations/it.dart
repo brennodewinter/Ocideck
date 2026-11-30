@@ -611,6 +611,15 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Eigen kopletter (OciDeck)':
+      'Carattere personalizzato per i titoli (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Carattere personalizzato (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Inserisci il nome di un carattere installato sul tuo dispositivo.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo solo nella prima e nell’ultima diapositiva',
+  'Kader met afgeronde hoek': 'Cornice con un angolo arrotondato',
+  'Middenboven': 'In alto al centro',
   'Mijn inzendingen': 'I miei contributi',
   'Je hebt nog geen inzendingen.': 'Non hai ancora inviato contributi.',
   'Goedgekeurd': 'Approvato',

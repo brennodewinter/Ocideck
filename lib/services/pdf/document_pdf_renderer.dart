@@ -45,6 +45,7 @@ class DocumentPdfChrome {
     this.logo,
     this.logoAtTop = false,
     this.logoAtRight = true,
+    this.logoAtCenter = false,
     this.logoWidth = 24,
   });
 
@@ -60,6 +61,7 @@ class DocumentPdfChrome {
   final Uint8List? logo;
   final bool logoAtTop;
   final bool logoAtRight;
+  final bool logoAtCenter;
 
   /// Hoe breed het logo op het blad staat, in punten. De hoogte volgt uit de
   /// beeldverhouding (zie [_logo]); een breed logo wordt dus niet op zijn
@@ -409,7 +411,7 @@ pw.Widget _band(
         .floor(),
   );
   final children = <pw.Widget>[
-    if (showLogo && !chrome.logoAtRight)
+    if (showLogo && !chrome.logoAtCenter && !chrome.logoAtRight)
       _logo(logo, logoWidth, logoHeight)
     else
       pw.SizedBox(),
@@ -427,12 +429,16 @@ pw.Widget _band(
         padding: const pw.EdgeInsets.only(left: 8),
         child: _tlpBadge(chrome, style, fonts),
       ),
-    if (showLogo && chrome.logoAtRight)
+    if (showLogo && !chrome.logoAtCenter && chrome.logoAtRight)
       pw.Padding(
         padding: const pw.EdgeInsets.only(left: 8),
         child: _logo(logo, logoWidth, logoHeight),
       ),
   ];
+  final row = pw.Row(
+    crossAxisAlignment: pw.CrossAxisAlignment.center,
+    children: children,
+  );
   return pw.Container(
     margin: pw.EdgeInsets.only(
       bottom: top ? style.bodyFontSize * 0.8 : 0,
@@ -450,10 +456,15 @@ pw.Widget _band(
             : pw.BorderSide.none,
       ),
     ),
-    child: pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.center,
-      children: children,
-    ),
+    child: showLogo && chrome.logoAtCenter
+        ? pw.Column(
+            mainAxisSize: pw.MainAxisSize.min,
+            children: [
+              pw.Center(child: _logo(logo, logoWidth, logoHeight)),
+              if (spans.isNotEmpty || !top) row,
+            ],
+          )
+        : row,
   );
 }
 

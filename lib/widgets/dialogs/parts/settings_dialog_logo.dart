@@ -189,48 +189,62 @@ extension _SettingsLogo on _SettingsDialogState {
     const SizedBox(height: 14),
   ];
 
-  /// De positie van het logo op de dia — het enige stuk logo dat alléén een
-  /// dia heeft: een document kent zijn eigen `documentLogoPosition`. Daarom
-  /// staat dit veld op het presentatievlak, terwijl het logo zelf op het
-  /// algemene vlak staat (#3003).
-  List<Widget> _slideLogoPositionChildren() {
+  List<Widget> _slideLogoPositionChildren() => [
+    _SlideAppearanceFields(
+      profile: _themeProfile,
+      onChanged: (profile) => _rebuild(() {
+        _themeProfile = profile;
+        _profileTouched = true;
+      }),
+    ),
+  ];
+}
+
+/// Plaatsing van het presentatielogo en de diaomranding.
+class _SlideAppearanceFields extends StatelessWidget {
+  const _SlideAppearanceFields({
+    required this.profile,
+    required this.onChanged,
+  });
+
+  final ThemeProfile profile;
+  final ValueChanged<ThemeProfile> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return [
-      DropdownButtonFormField<String>(
-        key: const Key('style-logo-position'),
-        isExpanded: true,
-        initialValue: _themeProfile.logoPosition,
-        decoration: InputDecoration(
-          labelText: l10n.d('Logo positie'),
-          isDense: true,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<String>(
+          key: const Key('style-logo-position'),
+          isExpanded: true,
+          initialValue: profile.logoPosition,
+          decoration: InputDecoration(
+            labelText: l10n.d('Logo positie'),
+            isDense: true,
+          ),
+          items: _styleLogoPositions(l10n),
+          onChanged: (value) =>
+              onChanged(profile.copyWith(logoPosition: value)),
         ),
-        items: [
-          DropdownMenuItem(
-            value: 'top-left',
-            child: Text(l10n.d('Linksboven')),
-          ),
-          DropdownMenuItem(
-            value: 'top-right',
-            child: Text(l10n.d('Rechtsboven')),
-          ),
-          DropdownMenuItem(
-            value: 'bottom-left',
-            child: Text(l10n.d('Linksonder')),
-          ),
-          DropdownMenuItem(
-            value: 'bottom-right',
-            child: Text(l10n.d('Rechtsonder')),
-          ),
-        ],
-        onChanged: (v) {
-          if (v != null) {
-            _rebuild(() {
-              _themeProfile = _themeProfile.copyWith(logoPosition: v);
-              _profileTouched = true;
-            });
-          }
-        },
-      ),
-    ];
+        CheckboxListTile(
+          key: const Key('style-logo-cover-closing-only'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.d('Logo alleen op eerste en laatste dia')),
+          value: profile.slideLogoCoverAndClosingOnly,
+          onChanged: (value) =>
+              onChanged(profile.copyWith(slideLogoCoverAndClosingOnly: value)),
+        ),
+        CheckboxListTile(
+          key: const Key('style-rounded-slide-panel'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.d('Kader met afgeronde hoek')),
+          value: profile.slideRoundedPanel,
+          onChanged: (value) =>
+              onChanged(profile.copyWith(slideRoundedPanel: value)),
+        ),
+      ],
+    );
   }
 }

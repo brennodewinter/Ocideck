@@ -1564,6 +1564,15 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Eigen kopletter (OciDeck)':
+      'Προσαρμοσμένη γραμματοσειρά επικεφαλίδων (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Προσαρμοσμένη γραμματοσειρά (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Πληκτρολογήστε το όνομα μιας γραμματοσειράς που είναι εγκατεστημένη στη συσκευή σας.',
+  'Logo alleen op eerste en laatste dia':
+      'Λογότυπο μόνο στην πρώτη και την τελευταία διαφάνεια',
+  'Kader met afgeronde hoek': 'Πλαίσιο με στρογγυλεμένη γωνία',
+  'Middenboven': 'Επάνω στο κέντρο',
   'Mijn inzendingen': 'Οι υποβολές μου',
   'Je hebt nog geen inzendingen.': 'Δεν έχεις κάνει ακόμη καμία υποβολή.',
   'Goedgekeurd': 'Εγκρίθηκε',

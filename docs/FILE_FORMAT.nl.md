@@ -594,13 +594,14 @@ Twee gevolgen die het weten waard zijn:
 
 ### 3.2 Het stijlprofiel
 
-**Geen enkel bestand bevat ooit het stijlprofiel.** Vormgeving wordt bewust buiten
-de `.md` gehouden: het bestand bevat inhoud, en de app past het actieve stijlprofiel
-toe wanneer het het deck opent. Vormgeving reist als `themes/<theme>.css` en de app's
-eigen profiel; een losstaand profiel kan worden uitgewisseld als `.ocideckstyle` (§9).
+Een `.md`-bestand bevat de inhoud en kan profielnamen en afgeleide `_class`-tokens
+vermelden. OciDeck bewaart de volledige profieldefinitie in de instellingen, in
+een los `.ocideckstyle`-bestand (§3.3) of in de JSON-stijlbestanden van een
+`.ocideck`-pakket (§7). De gegenereerde `themes/<theme>.css` bevat de opmaak voor
+Marp.
 
-Tot 0.1.0 was er één uitzondering: de tijdelijke markdown die naar het
-publieksvenster (beamer) werd gestreamd, droeg het profiel als `ocideck_style_profile`,
+Tot 0.1.0 droeg de tijdelijke Markdown voor het publieksvenster (beamer) het
+profiel als `ocideck_style_profile`,
 base64url-gecodeerd, omdat dat venster geen andere manier heeft om de vormgeving te leren kennen.
 Het reist nu **naast** die markdown, als platte JSON in het `styleProfile`-
 veld van het openingsbericht van het venster. Dat was het laatste in OciDeck dat
@@ -640,13 +641,15 @@ deze velden (met standaardwaarden):
 | `logoPath` | `null` | Pad naar het logo (relatief pad in `logos/`). |
 | `logoDarkPath` | `null` | Donkere variant van het logo, getoond op donkere dia-achtergronden (#1931). `null` voor gebundelde merk-logo's (die schakelen automatisch). |
 | `slideBackgroundImages` | `{}` | **Presentaties.** Afbeeldingspaden onder `content` en optioneel `title`. De inhoudsafbeelding is standaard; de titelafbeelding vervangt deze op een titeldia. De paden worden net als het logo met de stijl opgelost en meegenomen. |
-| `logoPosition` | `bottom-right` | `top-left`/`top-right`/`bottom-left`/`bottom-right`. |
+| `logoPosition` | `bottom-right` | `top-left`, `top-center`, `top-right`, `bottom-left` of `bottom-right`. |
 | `logoSize` | `96` | Logogrootte in px. |
+| `slideLogoCoverAndClosingOnly` | `false` | **Presentaties.** Beperkt het logo tot de eerste en laatste dia in de uitvoervolgorde. De keuze om het logo op een individuele dia te verbergen blijft gelden. |
+| `slideRoundedPanel` | `false` | **Presentaties.** Tekent binnen de dia een kader in de accentkleur met een afgeronde rechterbovenhoek. |
 | `brandStripPath` | `null` | **Presentaties.** Optionele merkstrook over de volle breedte, gekopieerd naast het logo in `logos/`. De strook volgt dezelfde boven- of onderrand als `logoPosition` en vervangt het afzonderlijke logo op dia's. |
 | `brandStripHeight` | `0` | **Presentaties.** Strookhoogte als fractie van de hoogte van een 16:9-dia, begrensd op `0`–`0.25`. `0` behoudt de klassieke titel- en logo-indeling. |
 | `titleSubtitleInBrandStrip` | `false` | **Presentaties.** Plaatst de ondertitel of auteursregel van een titeldia in de merkstrook. De titel en aanvullende informatie blijven erboven. |
 | `documentLogoPath` | `null` | Afwijkend documentlogo. `null` deelt `logoPath`; `""` schakelt het logo voor documenten bewust uit. |
-| `documentLogoPosition` | `top-right` | Positie van het effectieve documentlogo in de kop- of voettekst. |
+| `documentLogoPosition` | `top-right` | Positie van het effectieve documentlogo in de kop- of voettekst. `top-left`, `top-center`, `top-right`, `bottom-left` of `bottom-right`. |
 | `documentLogoSize` | `null` | Breedte van het documentlogo in px (`32`–`480`). `null` volgt `logoSize`. |
 | `documentBodyFontSize` | `11` | Basisgrootte van de broodtekst van een document, in typografische punten (`9`–`28`) — dezelfde eenheid als de PDF. Koppen, voetnoten en tijdlijnkaarten zijn verhoudingen daarvan. De visuele editor, de lezer, de pagina-eindeberekening en de HTML-export zetten die puntmaat om naar CSS-pixels met 96/72 (dus 11 pt op het scherm is dezelfde fysieke maat als 11 pt in de PDF). Een dia blijft onaangetast: die schaalt haar tekst naar het 16:9-kader. |
 | `documentHeaderText` | `""` | Herhalende meerregelige documentkop met inline Markdown. |
@@ -657,10 +660,10 @@ deze velden (met standaardwaarden):
 | `documentBandTextColor` | `null` | Tekstkleur van kop en footer. `null` volgt `textColor`. |
 | `documentBandBackgroundColor` | `null` | Achtergrondkleur van kop en footer. `null` volgt `slideBackgroundColor`. |
 | `documentShowPageNumbers` | `false` | Toon het paginanummer rechtsonder op documentpagina's. |
-| `documentHeadingFontFamily` | `null` | **Documenten.** Lettertype van de koppen van een document, uit dezelfde aangeboden lijst als `fontFamily`. `null` houdt de koppen in `fontFamily`, zoals altijd. Een dia leest het nooit: een aparte kopletter is een documentgegeven (Words *major*-letter), geen diagegeven. *(Toegevoegd 2026-09-19, #2119.)* |
-| `preferredFontFamily` | `null` | De letter die de huisstijl *werkelijk* vraagt — het `Aptos` van een geïmporteerd Word-document, bijvoorbeeld — wanneer OciDeck hem zelf niet kan tonen. `fontFamily` is dan de plaatsvervanger op het scherm; een export noemt deze als eerste (de HTML-letterstapel, `w:rFonts` in Word, `style:font-name` in LibreOffice; de PDF en LaTeX nemen alleen de klasse schreef/schreefloos over), zodat een programma dat de letter heeft het echte gezicht toont. `null`: geen voorkeur, scherm en export zetten dezelfde letter. Vrije tekst, gesaneerd bij het lezen: letters, cijfers, spatie, `.` en `-`, hooguit 64 tekens, beginnend met een letter of cijfer — alles wat uit een CSS- of XML-declaratie kan breken valt terug op `null`. *(Toegevoegd 2026-09-19, #2119.)* |
+| `documentHeadingFontFamily` | `null` | **Documenten.** Lettertypefamilie voor documentkoppen. Een lokaal geïnstalleerde familie kan worden opgegeven. Bij `null` of een ongeldige familienaam volgen de koppen `fontFamily`. |
+| `preferredFontFamily` | `null` | Voorkeursfamilie voor export, bijvoorbeeld `Aptos` uit een geïmporteerd Word-document. Bij `null` of een ongeldige familienaam gebruikt de export `fontFamily`. |
 | `preferredDocumentHeadingFontFamily` | `null` | **Documenten.** Als `preferredFontFamily`, voor de koppen. Bij export gebruikt een kop deze, anders `documentHeadingFontFamily`, anders de exportletter van de tekst (`preferredFontFamily` ?? `fontFamily`). *(Toegevoegd 2026-09-19, #2119.)* |
-| `fontFamily` | `Arial` | Lettertypefamilie van de presentatie. |
+| `fontFamily` | `Arial` | Lettertypefamilie voor lopende documenttekst en dia's. Een lokaal geïnstalleerde familie kan worden opgegeven. Bij een ongeldige familienaam valt OciDeck terug op `Arial`. |
 | `footerText` | `""` | Vrije voettekst; tokens: `{page}`, `{total}`, `{date}`, `{title}`. |
 | `footerShowPageNumbers` | `false` | Toon "pagina / totaal" rechtsonder. |
 | `footerPosition` | `right` | `left`/`center`/`right`. |
@@ -675,6 +678,20 @@ deze velden (met standaardwaarden):
 | `severityNoneColor` | `#475569` | Bevindings-/CVSS-kleur voor de band Informatief. |
 
 Onbekende of ontbrekende velden vallen terug op standaardwaarden, zodat oudere bestanden schoon migreren.
+OciDeck schrijft `slideLogoCoverAndClosingOnly` en `slideRoundedPanel` alleen
+als ze `true` zijn. Een ontbrekende sleutel of de waarde `false` behoudt het
+gebruikelijke logogedrag en de dia-opmaak zonder kader.
+
+De namen in `fontFamily`, `documentHeadingFontFamily` en beide voorkeursvelden
+mogen Unicode-letters en -cijfers, spaties, punten en koppeltekens bevatten. Een
+naam begint met een letter of cijfer en is maximaal 64 tekens lang.
+`codeFontFamily` blijft beperkt tot de aangeboden lijst met codelettertypen.
+
+Fontbestanden worden lokaal geïnstalleerd en zitten nooit in een stijlprofiel of
+`.ocideck`-pakket. HTML en Marp proberen de voorkeursfamilie, vervolgens het
+ingestelde lettertype en daarna de generieke familie. Word en LibreOffice
+krijgen de voorkeursnaam en regelen zelf de terugval. De document-PDF gebruikt
+een ingebouwd lettertype uit de bijbehorende schreefklasse.
 
 In een los `.ocideckstyle`-bestand bevat de optionele envelopsleutel
 `slideBackgroundImages` de achtergronden onder `content` en `title`, elk met
@@ -720,10 +737,11 @@ Het bestand is platte UTF-8-JSON — een envelop rond dezelfde profiel-JSON als
 | Sleutel | Betekenis |
 | --- | --- |
 | `ocideck` | Formaatmarkering; moet `style-profile` zijn. De import weigert al het andere, zodat een willekeurige `.json` niet voor een profiel kan worden aangezien. |
-| `version` | Envelopversie (momenteel `1`). Een hoger getal wordt geweigerd in plaats van half gelezen. |
+| `version` | Envelopversie. Gewone profielen gebruiken versie `1`. Een ingebedde merkstrook gebruikt versie `2`. Nieuwe optionele profielvelden veranderen de envelopversie niet. De import weigert versies boven `2`. |
 | `profile` | Het profiel, precies de veldenset uit §3.2. Onbekende/ontbrekende velden vallen terug op standaardwaarden. |
 | `logo` | **Optioneel.** Een ingebed eigen logo. `mime` is informatief — de importeur leidt het type opnieuw af uit de bytes zelf. |
 | `documentLogo` | **Optioneel.** Het afzonderlijk ingestelde eigen documentlogo, met dezelfde validatie en grenzen als `logo`. |
+| `brandStrip` | **Optioneel, versie 2.** De merkstrook over de volle breedte, met dezelfde validatie, grenzen en behandeling van het afbeeldingspad als `logo`. |
 
 De import aanvaardt de extensies `.ocideckstyle` en `.json`. Grenzen: 16 MiB per
 bestand, 8 MiB per ingebed logo.
@@ -753,11 +771,10 @@ gebruikers (slidevoorbeeld, rasteraar, presentator) er een oplost.
 > intact en alleen het logo valt terug op een tijdelijke aanduiding.
 
 **Beveiliging.** Een geïmporteerd profiel is onvertrouwde invoer en gaat door dezelfde
-geharde `ThemeProfile.fromJson`-poort als een profiel uit een deck: kleuren worden
-gevalideerd op strikt `#RRGGBB` en lettertypefamilies staan op een witte lijst, omdat deze
-waarden bij de export in een `<style>`-blok worden geïnterpoleerd. Een profiel zonder een
-ingebedde afbeelding maar *met* een kaal `logoPath` krijgt dat pad geschrapt — het wijst naar
-de schijf van de afzender en zou toch niet oplossen.
+geharde `ThemeProfile.fromJson`-poort als een profiel uit een deck. Kleuren en
+familienamen worden gevalideerd volgens §3.2 voor ze in CSS of XML worden
+gebruikt. Een ingebed logo of gebundelde `asset:`-verwijzing kan bij import
+worden hersteld. Een los pad op de schijf van de afzender vervalt.
 
 ---
 
@@ -766,7 +783,7 @@ de schijf van de afzender en zou toch niet oplossen.
 Direct na een scheiding kan een slide een klassecommentaar bevatten:
 
 ```markdown
-<!-- _class: <typeclass> [logo-safe] [no-logo] [no-footer] [custom-classes] -->
+<!-- _class: <typeclass> [logo-safe] [ocideck-rounded-panel] [no-logo] [no-footer] [custom-classes] -->
 ```
 
 De eerste klasse bepaalt (samen met de inhoud) het **slidetype**:
@@ -874,12 +891,17 @@ De eerste klasse bepaalt (samen met de inhoud) het **slidetype**:
 
 Aanvullende gedragsklassen:
 
-- `logo-safe` — reserveer ruimte zodat het logo de inhoud niet overlapt. Automatisch
-  toegevoegd wanneer er een logo bestaat **en** de slide het toont. Tekstdia's
-  houden een gereduceerde strook aan de logorand; tabel-, grafiek- en
-  ganttdia's reserveren het hele logo-vak zodat gevulde inhoud niet door het
-  merkteken heen loopt.
-- `no-logo` — verberg het logo op deze slide (`showLogo = false`).
+- `logo-safe` — reserveert ruimte wanneer het effectieve profiel een logo heeft,
+  de profielregel het op deze dia toelaat en de dia het toont. Tekstdia's houden
+  een gereduceerde strook aan de logorand. Tabel-, grafiek- en ganttdia's houden
+  het hele logovak vrij. OciDeck leidt het token af bij het schrijven.
+- `ocideck-rounded-panel` — tekent het afgeronde kader in de gegenereerde
+  Marp-CSS. OciDeck leidt het token af uit `slideRoundedPanel` van het effectieve
+  profiel. Bij het inlezen wordt het token als afgeleide opmaak behandeld.
+- `no-logo` — legt de expliciete keuze vast om het logo op deze dia te verbergen
+  (`showLogo = false`). Het token blijft bewaard bij een profiel zonder logo of
+  op een dia die door de profielregel al geen logo krijgt. Ontbreekt alleen
+  `logo-safe`, dan volgt de dia de logoregel van haar profiel.
 - `no-footer` — verberg de voettekst op deze slide (`showFooter = false`). Als dit
   token ontbreekt (oudere bestanden), blijft de voettekst zichtbaar.
 - `table-editable` — sta toe dat deze tabel live wordt bewerkt tijdens een presentatie
@@ -3190,8 +3212,9 @@ nog niet is opgeslagen.
 ├── media/...                 # used video/audio
 ├── logos/...                 # beelden uit het stijlprofiel (logo, donkere
 │                             #   variant, documentlogo, merkstrook)
-├── theme.json                # het stijlprofiel waarmee het deck is geëxporteerd
-└── themes/<theme>.css        # generated theme CSS (usable by Marp/CLI)
+├── ocideck-style.json        # hoofdstijl als profiel-JSON (§3.2)
+├── ocideck-styles.json       # gebruikte stijlprofielen voor stijlwissels, indien aanwezig (§3.1d)
+└── themes/<theme>.css        # gegenereerde thema-CSS voor Marp
 ```
 
 Een pakket kan ook een **document** dragen in plaats van een deck: mist de
@@ -3205,23 +3228,16 @@ Het pakket draagt dezelfde `.marprc.yml` aan zijn root mee als een opgeslagen
 projectmap (§1.1), dus uitpakken en `marp <title>.md` draaien vanuit de
 uitgepakte map laadt het thema op dezelfde manier. *(Toegevoegd 2026-08-27, #1804.)*
 
-`theme.json` draagt het **stijlprofiel** mee waarmee de presentatie is
-geëxporteerd, zodat de stijl met het deck verhuist in plaats van dat het profiel
-van de ontvanger er stilletjes overheen gaat. Het lid bevat één object met een
-`definition`-sleutel met daarin dezelfde profiel-JSON als §3.2/§3.3. Beelden
-waar het profiel naar verwijst (dialo-go, diens donkere variant, een afwijkend
-documentlogo, de merkstrook) reizen als gewone assets onder `logos/` mee, en de
-bijbehorende `…Path`-velden in `definition` wijzen naar die pakketrelatieve
-leden; verwijzingen die niet meegepakt kunnen worden (gebundelde `asset:`-namen
-behouden hun vorm) blijven staan zoals ze waren.
+`ocideck-style.json` bevat de volledige profiel-JSON uit §3.2 voor het deck.
+`ocideck-styles.json` bevat een profiel per gebruikte stijlwissel, met de
+profielnaam als sleutel. Afbeeldingspaden verwijzen naar leden onder `logos/`
+of naar een gebundelde `asset:`. De profielbestanden dragen de lettertypenamen
+mee. De ontvanger gebruikt lokaal beschikbare lettertypen.
 
-Bij het openen past OciDeck het meegepakte profiel op het deck toe — de
-ontvanger ziet de presentatie zoals de verzender die stijlde. Een pakket zonder
-`theme.json`, of met een die niet tot een bruikbaar profiel ontleedt, opent met
-het actieve profiel van de ontvanger, precies zoals voorheen; het lid wordt dan
-genegeerd in plaats van half toegepast. OciServe-lespakketten (§7.2) zijn
-strenger: hun profiel mag alleen naar gebundelde `asset:`-beelden verwijzen,
-nooit naar pakketlokale bestanden. *(Toegevoegd 2026-02-19, #2644.)*
+Bij het openen past OciDeck de meegestuurde profielen toe op het geopende deck.
+Het actieve profiel van de ontvanger is de terugval voor een pakket zonder
+bruikbaar `ocideck-style.json`. Een `.ocideck`-pakket behoudt op WebDAV dezelfde
+JSON-leden. Bij het openen van een losse `.md` haalt OciDeck alleen dat bestand op.
 
 Bij het importeren:
 
@@ -3305,6 +3321,10 @@ pakket met gemengde leden. Het willekeurige ASCII-wachtwoord komt alleen terug i
 het antwoord dat de sessie opent, wordt gebruikt om het gecontroleerde pakket in
 het geheugen te ontcijferen en wordt daarna vergeten. Voor de bestaande
 uitwisselbaarheid van auteurs blijft de draagbare export AE-1 gebruiken.
+
+Een lespakket kan een `theme.json` met een `definition`-object bevatten. Dat
+object gebruikt de profielvelden uit §3.2. Bij deze route ondersteunt OciDeck
+alleen gebundelde `asset:`-verwijzingen voor de profielafbeeldingen.
 
 ---
 
@@ -3499,7 +3519,7 @@ Marp-syntaxis die OciDeck niet modelleert, wordt niet gemeld.
 | **Commentaar** | waarschuwing | Een kale Marp-richtlijn (`paginate:`, `footer:`, `backgroundPosition:`, …). OciDeck modelleert die niet, dus de hele slide blijft vrije Markdown en krijgt geen slidetype (§8, §9). *(Toegevoegd 2026-08-27, #1815 — deze terugval gebeurde eerder zonder één woord uitleg.)* |
 | **Codeblokken** | fout | Oneven aantal ` ``` `-regels (niet gesloten). |
 | **`_class`** | fout | Misvormde `<!-- _class: ... -->`. |
-| **`_class`** | waarschuwing | Onbekend token in `_class`. Bekend zijn de typetokens `title`, `section`, `two-bullets`, `split`, `quote`, `video`, `table`, `code`, `chart`, `cockpit`, `question`, `timeline`, `scorecard`, `actions` (alleen-lezen, migreert naar `table`), `menu`, `assets`, `discoveries`, `finding`, `findings-summary`, `checklist`, `scope-matrix`, `sign-off`, `matrix`, `canvas`, `tree`, `flow`, `phase-gate`, `control-status`, `gantt`, `objective`, `module`, `feedback`, `assessment-summary`, `kennischeck` (alleen-lezen, leest als `question`), `gallery`; de optietokens `gallery-stack`, `menu-grid`, `menu-list`, `menu-circle`, `timeline-horizontal`, `timeline-vertical`, `timeline-steps`, `timeline-static`, `table-editable`, `table-overdue`, `image-title-above`; en de rendertokens `logo-safe`, `no-logo`, `no-footer`. *(Gecorrigeerd 2026-08-18: deze lijst noemde 28 tokens en liet er twaalf weg die de controle wél kent — `cockpit`, `question`, `timeline`, `menu`, `control-status`, `gantt`, de vier `timeline-…`-opties, `table-overdue` en `image-title-above`. Die laatste twee zijn diezelfde dag aan de woordenlijst toegevoegd; zie hieronder. Uitgebreid 2026-09-06 met de vier eLearning-tokens en het opgeheven `kennischeck`, die de controle allemaal aanvaardt.)* |
+| **`_class`** | waarschuwing | Onbekend token in `_class`. Bekend zijn de typetokens `title`, `section`, `two-bullets`, `split`, `quote`, `video`, `table`, `code`, `chart`, `cockpit`, `question`, `timeline`, `scorecard`, `actions` (alleen-lezen, migreert naar `table`), `menu`, `assets`, `discoveries`, `finding`, `findings-summary`, `checklist`, `scope-matrix`, `sign-off`, `matrix`, `canvas`, `tree`, `flow`, `phase-gate`, `control-status`, `gantt`, `objective`, `module`, `feedback`, `assessment-summary`, `kennischeck` (alleen-lezen, leest als `question`), `gallery`; de optietokens `gallery-stack`, `menu-grid`, `menu-list`, `menu-circle`, `timeline-horizontal`, `timeline-vertical`, `timeline-steps`, `timeline-static`, `table-editable`, `table-overdue`, `image-title-above`; en de rendertokens `logo-safe`, `ocideck-rounded-panel`, `no-logo`, `no-footer`. *(Gecorrigeerd 2026-08-18: deze lijst noemde 28 tokens en liet er twaalf weg die de controle wél kent — `cockpit`, `question`, `timeline`, `menu`, `control-status`, `gantt`, de vier `timeline-…`-opties, `table-overdue` en `image-title-above`. Die laatste twee zijn diezelfde dag aan de woordenlijst toegevoegd; zie hieronder. Uitgebreid 2026-09-06 met de vier eLearning-tokens en het opgeheven `kennischeck`, die de controle allemaal aanvaardt.)* |
 | **Slide-metadata** | fout | Onbekende `<!-- tlp: ... -->`, niet-numerieke `<!-- advance: ... -->`, of ongeldige `<!-- ocideck_list_style: ... -->` (`bullets`, `numbered`, `checklist`, `richText`). |
 | **Twee kolommen** | fout | Ongeldige base64/JSON in een verouderd `ocideck_two_bullets_*`-commentaar (vervallen; §5). |
 | **Beelden** | fout | `![...](...` zonder afsluitende `)`. |

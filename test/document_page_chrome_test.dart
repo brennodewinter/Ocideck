@@ -77,4 +77,21 @@ void main() {
     await pumpBand(tester, profile: profile);
     expect(logoWidth(tester), closeTo(452 * kDocumentBandLogoWidthShare, 0.5));
   });
+
+  testWidgets('een gecentreerd logo staat boven de koptekst', (tester) async {
+    const profile = ThemeProfile(
+      documentLogoPath: 'merk.png',
+      documentLogoPosition: 'top-center',
+      documentHeaderText: 'Koptekst',
+    );
+    await pumpBand(tester, profile: profile);
+
+    final logo = tester.getRect(find.byType(ThemeProfileLogo));
+    final band = tester.getRect(find.byType(DocumentChromeBand));
+    final header = tester.getRect(
+      find.byKey(const Key('document-header-text')),
+    );
+    expect(logo.center.dx, closeTo(band.center.dx, 0.5));
+    expect(logo.bottom, lessThanOrEqualTo(header.top));
+  });
 }

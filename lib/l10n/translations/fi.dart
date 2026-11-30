@@ -1541,6 +1541,14 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Mukautettu otsikkofontti (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Mukautettu fontti (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Syötä laitteeseesi asennetun fontin nimi.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo vain ensimmäisellä ja viimeisellä dialla',
+  'Kader met afgeronde hoek': 'Kehys, jossa on pyöristetty kulma',
+  'Middenboven': 'Ylhäällä keskellä',
   'Mijn inzendingen': 'Omat lähetykset',
   'Je hebt nog geen inzendingen.': 'Et ole vielä lähettänyt mitään.',
   'Goedgekeurd': 'Hyväksytty',

@@ -1555,6 +1555,14 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Font personalizat pentru titluri (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Font personalizat (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Introduceți numele unui font instalat pe dispozitiv.',
+  'Logo alleen op eerste en laatste dia':
+      'Sigla doar pe primul și pe ultimul diapozitiv',
+  'Kader met afgeronde hoek': 'Chenar cu un colț rotunjit',
+  'Middenboven': 'Sus, la centru',
   'Mijn inzendingen': 'Contribuțiile mele',
   'Je hebt nog geen inzendingen.': 'Încă nu ai trimis nicio contribuție.',
   'Goedgekeurd': 'Aprobat',

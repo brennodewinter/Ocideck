@@ -1560,6 +1560,14 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Собствен шрифт за заглавия (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Собствен шрифт (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Въведете името на шрифт, инсталиран на вашето устройство.',
+  'Logo alleen op eerste en laatste dia':
+      'Лого само на първия и последния слайд',
+  'Kader met afgeronde hoek': 'Рамка със заоблен ъгъл',
+  'Middenboven': 'Горе в центъра',
   'Mijn inzendingen': 'Моите материали',
   'Je hebt nog geen inzendingen.': 'Все още нямаш изпратени материали.',
   'Goedgekeurd': 'Одобрено',

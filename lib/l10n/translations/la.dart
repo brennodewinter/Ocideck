@@ -1552,6 +1552,14 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Litterae propriae titulorum (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Litterae propriae (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Nomen formae litterarum in tuo instrumento institutae inscribe.',
+  'Logo alleen op eerste en laatste dia':
+      'Insigne tantum in prima et ultima imagine',
+  'Kader met afgeronde hoek': 'Margo cum angulo rotundato',
+  'Middenboven': 'Supra medio',
   'Mijn inzendingen': 'Scripta mea',
   'Je hebt nog geen inzendingen.': 'Nihil adhuc misisti.',
   'Goedgekeurd': 'Probatum',

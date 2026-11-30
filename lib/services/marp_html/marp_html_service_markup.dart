@@ -372,19 +372,45 @@ typedef _SlideStyleRange = ({String name, ThemeProfile profile});
 /// op specificiteit van de kale `.slide`-regels van de deckstijl. De
 /// `body{…}`-regel hoort bij het omringende document en wordt niet
 /// meegescoped — een dia is nooit een voorouder van `body`.
-Future<String> _slideStylesCss(
-  MarpHtmlService service,
-  ({List<String> classes, List<_SlideStyleRange> ranges}) styleRanges,
-) async => [
-  for (final range in styleRanges.ranges)
-    scopeThemeCss(
-      (await service._themedCss(
-        range.profile,
-      )).replaceAll(RegExp('body\\{[^}]*\\}'), ''),
-      root: '.slide',
-      token: slideStyleClassToken(range.name),
-    ),
-].join('\n');
+extension _HtmlSlideStyling on MarpHtmlService {
+  Future<({List<String> classes, String scopeCss, String logoAndPanelCss})>
+  _slideStyling(
+    Deck? deck,
+    ThemeProfile? theme,
+    Map<String, ThemeProfile> slideStyles,
+    HtmlImageResolver? embedImage,
+  ) async {
+    final ranges = _slideStyleRanges(deck?.slides ?? const [], slideStyles);
+    final slideAspect = slideAspectRatio(deck?.slideSize);
+    return (
+      classes: ranges.classes,
+      logoAndPanelCss: theme == null
+          ? ''
+          : await _presentationThemeCss(
+              theme,
+              embedImage,
+              loadBytes,
+              slideAspect: slideAspect,
+            ),
+      scopeCss: [
+        for (final range in ranges.ranges)
+          scopeThemeCss(
+            (await _themedCss(
+                  range.profile,
+                )).replaceAll(RegExp(r'body\{[^}]*\}'), '') +
+                await _presentationThemeCss(
+                  range.profile,
+                  embedImage,
+                  loadBytes,
+                  slideAspect: slideAspect,
+                ),
+            root: '.slide',
+            token: slideStyleClassToken(range.name),
+          ),
+      ].join('\n'),
+    );
+  }
+}
 
 /// Rendert [markdown] naar de `<section>`(s) met inerte markdown-payload.
 ///
@@ -408,6 +434,7 @@ String _renderSections(
   /// parallel aan [slides]. Een dia buiten een bereik draagt geen token en
   /// rendert op de deckstijl.
   List<String> slideStyleClasses = const [],
+  Map<String, ThemeProfile> slideStyles = const {},
 
   /// #2748: het deckniveau voor de per-dia TLP-badge en het watermerk —
   /// `effectiveTlp` lost de slide-override op zoals de app die toont.
@@ -444,14 +471,16 @@ String _renderSections(
   sections
     ..write(_marpChromeSource('header', deckMarpStyle.header))
     ..write(_marpChromeSource('footer', deckMarpStyle.footer));
-  final hasLogo = theme?.logoPath?.trim().isNotEmpty == true;
+  final markdownSlides = MarpHtmlService.marpSlides(markdown);
   var slideIndex = 0;
-  for (final slideMd in MarpHtmlService.marpSlides(markdown)) {
+  for (final slideMd in markdownSlides) {
     final localStyle = slideIndex < slideMarpStyles.length
         ? slideMarpStyles[slideIndex]
         : const MarpStyle();
     final marpStyle = localStyle.inherit(deckMarpStyle);
     final slideObj = slideIndex < slides.length ? slides[slideIndex] : null;
+    final slideTheme =
+        slideStyles[slideStyleNameAt(slides, slideIndex)] ?? theme;
     slideIndex++;
     final renderedBlocks = _renderBodyBlocks(
       slideMd,
@@ -462,7 +491,14 @@ String _renderSections(
       slide: slideObj,
     );
     final markerClass = _bulletMarkerSectionClass(slideMd);
+    final hasLogo =
+        slideTheme != null &&
+        slideTheme.logoPath?.trim().isNotEmpty == true &&
+        slideTheme.allowsSlideLogo(slideIndex, markdownSlides.length);
     final logoClass = _logoSectionClass(slideMd, hasLogo);
+    final panelClass = slideTheme?.slideRoundedPanel == true
+        ? ' ocideck-rounded-panel'
+        : '';
     final occupyClass = _logoOccupySectionClass(slideObj, logoClass);
     final splitClass = _splitSectionClass(slideMd);
     final twoEqClass = _twoImagesLayoutSectionClass(slideMd);
@@ -473,7 +509,7 @@ String _renderSections(
     final marpSection = _marpSectionStyle(slideMd, marpStyle);
     sections
       ..write(
-        '<section class="slide$markerClass$logoClass$occupyClass$splitClass$twoEqClass$styleClass${marpSection.classes}"'
+        '<section class="slide$markerClass$logoClass$occupyClass$splitClass$twoEqClass$styleClass$panelClass${marpSection.classes}"'
         '$anchorId${marpSection.attributes}>',
       )
       ..write('<script type="text/markdown">')

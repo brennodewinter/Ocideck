@@ -1537,6 +1537,14 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Pielāgots virsrakstu fonts (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Pielāgots fonts (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Ievadiet ierīcē instalēta fonta nosaukumu.',
+  'Logo alleen op eerste en laatste dia':
+      'Logotips tikai pirmajā un pēdējā slaidā',
+  'Kader met afgeronde hoek': 'Rāmis ar noapaļotu stūri',
+  'Middenboven': 'Augšā centrā',
   'Mijn inzendingen': 'Mani iesniegumi',
   'Je hebt nog geen inzendingen.': 'Tev vēl nav neviena iesnieguma.',
   'Goedgekeurd': 'Apstiprināts',

@@ -1541,6 +1541,14 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Eigen kopletter (OciDeck)': 'Eigeti Titelschrift (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Eigeti Schrift (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Gib de Name vo ere Schrift i, wo uf dim Grät installiert isch.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo nume uf de erschte und letschte Folie',
+  'Kader met afgeronde hoek': 'Rahme mit abgrundeter Egge',
+  'Middenboven': 'Obe i de Mitti',
   'Mijn inzendingen': 'Mini Iireichige',
   'Je hebt nog geen inzendingen.': 'Du hesch no kei Iireichige.',
   'Goedgekeurd': 'Genehmigt',

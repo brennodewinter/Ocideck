@@ -660,6 +660,8 @@ extension _PresenterOverlays on _FullscreenPresenterState {
                       child: SlidePreviewWidget(
                         slideAspect: widget.slideAspect,
                         slide: widget.slides[i],
+                        slideNumber: i + 1,
+                        slideCount: widget.slides.length,
                         projectPath: widget.projectPath,
                         themeProfile: _profileAt(i),
                         deckMarpStyle: widget.marpStyle,
