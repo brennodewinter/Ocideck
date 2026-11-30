@@ -12,6 +12,7 @@ import 'package:pasteboard/pasteboard.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../signature_draw_dialog.dart';
+import '../slides/image_zoom_dialog.dart' show showImageProviderZoomDialog;
 import 'form_image_support.dart';
 import 'form_text_helpers.dart';
 
@@ -123,116 +124,13 @@ class _FormImageAnswerState extends State<FormImageAnswer> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final images = widget.value.images;
-    final wantsAlt = widget.field.flag('alt');
-    final wantsCredit = widget.field.flag('credit');
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       label: widget.label,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < images.length; i++)
-            Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                border: Border.all(color: scheme.outlineVariant),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _thumbnail(images[i].path),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          images[i].path,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: l10n
-                            .d('Foto {n} verwijderen')
-                            .replaceAll('{n}', '${i + 1}'),
-                        icon: const Icon(Icons.close, size: 18),
-                        onPressed: () => _emit([...images]..removeAt(i)),
-                      ),
-                    ],
-                  ),
-                  if (widget.scrubbed.contains(images[i].path))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.location_off_outlined,
-                            size: 14,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              l10n.d(
-                                'Locatiegegevens zijn uit deze foto verwijderd.',
-                              ),
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: scheme.onSurfaceVariant),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (wantsAlt)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: TextField(
-                        controller: _alts[i],
-                        maxLines: 1,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: const OutlineInputBorder(),
-                          labelText: l10n.d('Wat is er te zien op de foto?'),
-                        ),
-                        onChanged: (text) => _emit([
-                          for (var n = 0; n < images.length; n++)
-                            n == i
-                                ? FormImageRef(
-                                    images[n].path,
-                                    text,
-                                    images[n].credit,
-                                  )
-                                : images[n],
-                        ]),
-                      ),
-                    ),
-                  if (wantsCredit)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: TextField(
-                        controller: _credits[i],
-                        maxLines: 1,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: const OutlineInputBorder(),
-                          labelText: l10n.d('Van wie is de foto?'),
-                        ),
-                        onChanged: (text) => _emit([
-                          for (var n = 0; n < images.length; n++)
-                            n == i
-                                ? FormImageRef(
-                                    images[n].path,
-                                    images[n].alt,
-                                    text,
-                                  )
-                                : images[n],
-                        ]),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          for (var i = 0; i < images.length; i++) _photoCard(context, i),
           if (widget.onAddImages != null)
             _adders(l10n)
           else
@@ -245,6 +143,119 @@ class _FormImageAnswerState extends State<FormImageAnswer> {
         ],
       ),
     );
+  }
+
+  Widget _photoCard(BuildContext context, int index) {
+    final theme = Theme.of(context);
+    final images = widget.value.images;
+    final image = images[index];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _thumbnail(
+              image,
+              index,
+              (constraints.maxWidth * 0.28).clamp(48.0, 112.0),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: _photoDetails(context, index)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _photoDetails(BuildContext context, int index) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final images = widget.value.images;
+    final path = images[index].path;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(path, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (widget.scrubbed.contains(path))
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.location_off_outlined,
+                  size: 14,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.d('Locatiegegevens zijn uit deze foto verwijderd.'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (widget.field.flag('alt'))
+          _metadataField(
+            controller: _alts[index],
+            label: l10n.d('Wat is er te zien op de foto?'),
+            onChanged: (text) => _updateMetadata(index, alt: text),
+          ),
+        if (widget.field.flag('credit'))
+          _metadataField(
+            controller: _credits[index],
+            label: l10n.d('Van wie is de foto?'),
+            onChanged: (text) => _updateMetadata(index, credit: text),
+          ),
+        TextButton.icon(
+          icon: const Icon(Icons.delete_outline, size: 18),
+          label: Text(
+            l10n.d('Foto {n} verwijderen').replaceAll('{n}', '${index + 1}'),
+          ),
+          style: TextButton.styleFrom(foregroundColor: scheme.error),
+          onPressed: () => _emit([...images]..removeAt(index)),
+        ),
+      ],
+    );
+  }
+
+  Widget _metadataField({
+    required TextEditingController controller,
+    required String label,
+    required ValueChanged<String> onChanged,
+  }) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: TextField(
+      controller: controller,
+      maxLines: 1,
+      decoration: InputDecoration(
+        isDense: true,
+        border: const OutlineInputBorder(),
+        labelText: label,
+      ),
+      onChanged: onChanged,
+    ),
+  );
+
+  void _updateMetadata(int index, {String? alt, String? credit}) {
+    final images = [...widget.value.images];
+    final photo = images[index];
+    images[index] = FormImageRef(
+      photo.path,
+      alt ?? photo.alt,
+      credit ?? photo.credit,
+    );
+    _emit(images);
   }
 
   /// De bronknoppen onder de lijst: kiezen, plakken, tekenen, stijlpresets.
@@ -287,18 +298,64 @@ class _FormImageAnswerState extends State<FormImageAnswer> {
     );
   }
 
-  /// Een klein voorbeeld van de foto, of een pictogram als er geen is te tekenen.
-  Widget _thumbnail(String path) {
-    final provider = widget.preview?.call(path);
-    if (provider == null) return const Icon(Icons.image_outlined, size: 18);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      child: Image(
-        image: ResizeImage(provider, width: 144),
-        width: 48,
-        height: 48,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
+  Widget _thumbnail(FormImageRef photo, int index, double size) {
+    final provider = widget.preview?.call(photo.path);
+    final label = context.l10n
+        .d('Foto {n} vergroten')
+        .replaceAll('{n}', '${index + 1}');
+    return SizedBox.square(
+      dimension: size,
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(6),
+        clipBehavior: Clip.antiAlias,
+        child: provider == null
+            ? const Icon(Icons.image_outlined)
+            : Semantics(
+                button: true,
+                child: Tooltip(
+                  message: label,
+                  child: InkWell(
+                    onTap: () => showImageProviderZoomDialog(
+                      context,
+                      image: provider,
+                      caption: photo.alt.trim().isEmpty
+                          ? photo.path
+                          : photo.alt,
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image(
+                          image: ResizeImage(provider, width: 256),
+                          fit: BoxFit.cover,
+                          excludeFromSemantics: true,
+                          errorBuilder: (_, _, _) =>
+                              const Icon(Icons.broken_image_outlined),
+                        ),
+                        const Positioned(
+                          right: 4,
+                          bottom: 4,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.black54,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.all(3),
+                              child: Icon(
+                                Icons.zoom_in,
+                                color: Colors.white,
+                                size: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
   }

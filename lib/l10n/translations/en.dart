@@ -3074,6 +3074,7 @@ const _dutchSourceAddEn = {
   'Punt {n} verwijderen': 'Remove item {n}',
   'Rij {n} verwijderen': 'Remove row {n}',
   'Foto {n} verwijderen': 'Remove photo {n}',
+  'Foto {n} vergroten': 'Enlarge photo {n}',
   'Wat is er te zien op de foto?': 'What can be seen in the photo?',
   'Van wie is de foto?': 'Who is the photo by?',
   'Foto toevoegen': 'Add photo',
