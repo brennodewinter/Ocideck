@@ -13,31 +13,47 @@ on:
         default: false
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-    paths:
+    paths: &relevant-paths
       - 'lib/**'
-      - 'linux/**'
-      - 'native/**'
+      - 'packages/**'
       - 'third_party/**'
-      - 'packaging/**'
       - 'assets/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.tool-versions'
+      - 'linux/**'
+      - 'native/**'
+      - 'packaging/linux/**'
+      - 'Makefile'
       - '.forgejo/ci-image/**'
       - '.forgejo/workflows/linux-start-smoke.yml'
-      - 'scripts/**'
+      - 'scripts/prepare_linux_probe.sh'
+      - 'scripts/run_linux_window_probe.sh'
+      - 'scripts/linux_window_probe.py'
+      - 'scripts/linux_start_probe.sh'
+      - 'scripts/linux_startup_log.py'
+      - 'scripts/run_release_linux_build.sh'
+      - 'scripts/wayland_probe_pointer.c'
+      - 'tool/check_toolchain.dart'
+      - 'tool/check_upstream_workarounds.dart'
       - 'test/linux_session_workflow_test.dart'
       - 'test/release_linux_sessions_test.py'
+      # Markdown-sjablonen zijn app-invoer.
+      - '!**/*.md'
+      - 'assets/templates/**'
+      - 'assets/document_templates/**'
+      - 'assets/improvement/**'
+  pull_request:
+    branches: [main]
+    paths: *relevant-paths
 
 permissions:
   contents: read
 
 concurrency:
-  # Iedere push naar main behoudt zijn eigen proef. Voor PR’s volstaat de laatste revisie.
+  # Een nieuwe automatische proef vervangt de vorige op dezelfde ref.
   group: linux-desktop-start-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
   linux-start:

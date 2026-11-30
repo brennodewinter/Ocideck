@@ -52,6 +52,7 @@ on:
       - 'scripts/linux_source_bundle.py'
       - 'scripts/apt_source_download.py'
       - 'packaging/linux/**'
+      - '!**/*.md'
 
 jobs:
   build-linux:
