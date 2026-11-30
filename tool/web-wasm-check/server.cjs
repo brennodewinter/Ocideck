@@ -3,7 +3,7 @@ const http = require('node:http');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-module.exports = function createServer(root, mode) {
+module.exports = function createServer(root, mode, intakeAliases = new Map()) {
   const config = fs.readFileSync(path.join(root, '.htaccess'), 'utf8');
   const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
     '.wasm':'application/wasm', '.json':'application/json', '.ttf':'font/ttf',
@@ -14,8 +14,9 @@ module.exports = function createServer(root, mode) {
     try {
       // A subdirectory deployment catches absolute asset/bootstrap paths as well.
       const url = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-      if (!url.startsWith('/ocideck/')) { res.writeHead(404).end(); return; }
-      const relative = url.slice('/ocideck/'.length) || 'index.html';
+      const alias = intakeAliases.get(url);
+      if (alias === undefined && !url.startsWith('/ocideck/')) { res.writeHead(404).end(); return; }
+      const relative = alias === undefined ? url.slice('/ocideck/'.length) || 'index.html' : 'index.html';
       const fixture = fixtures.get(relative);
       if (fixture) {
         res.writeHead(200, {'Content-Type':fixture.type}).end(fixture.bytes);
@@ -25,8 +26,9 @@ module.exports = function createServer(root, mode) {
       if (!file.startsWith(root + path.sep) || !fs.statSync(file).isFile()) {
         res.writeHead(404).end(); return;
       }
-      if (!cache.has(file)) {
-        let bytes = fs.readFileSync(file);
+      const cacheKey = alias === undefined ? file : url;
+      if (!cache.has(cacheKey)) {
+        let bytes = alias ?? fs.readFileSync(file);
         if (mode === 'fallback' && relative === 'flutter_bootstrap.js') {
           const original = bytes.toString();
           const altered = original.replace(/wasmAllowList:\s*\{[^}]*\}/,
@@ -34,7 +36,7 @@ module.exports = function createServer(root, mode) {
           if (original === altered) throw new Error('No wasmAllowList to override');
           bytes = Buffer.from(altered);
         }
-        cache.set(file, zlib.gzipSync(bytes));
+        cache.set(cacheKey, zlib.gzipSync(bytes));
       }
       const headers = {'Content-Type':types[path.extname(file)] || 'application/octet-stream',
         'Content-Encoding':'gzip', 'Cache-Control':'no-cache'};
@@ -43,7 +45,7 @@ module.exports = function createServer(root, mode) {
         if (mode === 'single-thread' && name.startsWith('Cross-Origin-')) continue;
         headers[name] = value;
       }
-      res.writeHead(200, headers).end(cache.get(file));
+      res.writeHead(200, headers).end(cache.get(cacheKey));
     } catch (error) { res.writeHead(404).end(String(error)); }
   });
 };
