@@ -579,24 +579,26 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
         ),
       ],
       _Step.working => [const SizedBox.shrink()],
-      _Step.done => [
-        if (_receipt != null) ...[
-          Text(
-            l10n
-                .d('Verstuurd als revisie {n}.')
-                .replaceAll('{n}', '${_receipt!.revision}'),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.d(
-              'Je krijgt een terugkeerlink per mail. Die link opent je inzending alleen samen met een nieuwe code — de link alleen is geen sleutel.',
-            ),
-            style: theme.textTheme.bodyMedium,
-          ),
-        ] else ...[
-          Text(l10n.d('Je inzending is ingetrokken.')),
-        ],
-      ],
+      _Step.done => _doneBody(l10n, theme),
     };
   }
+
+  List<Widget> _doneBody(AppLocalizations l10n, ThemeData theme) => [
+    if (_receipt != null) ...[
+      Text(
+        l10n
+            .d('Verstuurd als revisie {n}.')
+            .replaceAll('{n}', '${_receipt!.revision}'),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        l10n.d(
+          'Je krijgt een terugkeerlink per mail. Die link opent je inzending alleen samen met een nieuwe code — de link alleen is geen sleutel.',
+        ),
+        style: theme.textTheme.bodyMedium,
+      ),
+    ] else ...[
+      Text(l10n.d('Je inzending is ingetrokken.')),
+    ],
+  ];
 }

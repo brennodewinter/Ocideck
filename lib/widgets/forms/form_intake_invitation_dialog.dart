@@ -773,6 +773,41 @@ class _FormIntakeInvitationDialogState
     ],
   };
 
+  List<Widget> _formInformation(
+    IntakePublicForm form,
+    IntakeFormTranslation? translation,
+    AppLocalizations l10n,
+    ThemeData theme,
+  ) {
+    final snapshot = form.snapshot;
+    final purposes = translation?.purposes ?? snapshot.purposes;
+    final privacyText = translation?.privacyText ?? snapshot.privacyText;
+    return [
+      if (!widget.standalone)
+        Text(
+          translation?.title ?? snapshot.title,
+          style: theme.textTheme.titleSmall,
+        ),
+      if (purposes.isNotEmpty)
+        Text(
+          l10n.d('Doel: {doelen}').replaceAll('{doelen}', purposes.join(' · ')),
+        ),
+      if (privacyText.isNotEmpty)
+        Text(privacyText, style: theme.textTheme.bodySmall),
+      Text(
+        l10n
+            .d('Bewaren: {dagen} dagen na indienen.')
+            .replaceAll('{dagen}', '${snapshot.retentionSubmittedDays}'),
+        style: theme.textTheme.bodySmall,
+      ),
+      if (!form.accepting)
+        Text(
+          l10n.d('Dit formulier neemt nu geen nieuwe inzendingen aan.'),
+          style: TextStyle(color: theme.colorScheme.error),
+        ),
+    ];
+  }
+
   List<Widget> _landing(AppLocalizations l10n, ThemeData theme) {
     final form = _form;
     final submission = _submission;
@@ -785,10 +820,6 @@ class _FormIntakeInvitationDialogState
     final translation = form == null
         ? null
         : IntakeFormTranslation.of(form.snapshot, l10n.languageCode);
-    final purposes =
-        translation?.purposes ?? form?.snapshot.purposes ?? const <String>[];
-    final privacyText =
-        translation?.privacyText ?? form?.snapshot.privacyText ?? '';
     final editorialReturn =
         kIsWeb &&
         form?.editorial == true &&
@@ -802,32 +833,9 @@ class _FormIntakeInvitationDialogState
         style: theme.textTheme.bodyMedium,
       ),
       const SizedBox(height: 8),
-      if (form != null) ...[
-        if (!widget.standalone)
-          Text(
-            translation?.title ?? form.snapshot.title,
-            style: theme.textTheme.titleSmall,
-          ),
-        if (purposes.isNotEmpty)
-          Text(
-            l10n
-                .d('Doel: {doelen}')
-                .replaceAll('{doelen}', purposes.join(' · ')),
-          ),
-        if (privacyText.isNotEmpty)
-          Text(privacyText, style: theme.textTheme.bodySmall),
-        Text(
-          l10n
-              .d('Bewaren: {dagen} dagen na indienen.')
-              .replaceAll('{dagen}', '${form.snapshot.retentionSubmittedDays}'),
-          style: theme.textTheme.bodySmall,
-        ),
-        if (!form.accepting)
-          Text(
-            l10n.d('Dit formulier neemt nu geen nieuwe inzendingen aan.'),
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
-      ] else if (submission != null)
+      if (form != null)
+        ..._formInformation(form, translation, l10n, theme)
+      else if (submission != null)
         // Het contract laat `form_ref` in een grant optioneel: zonder hem is
         // er niets om in te vullen — intrekken kan dan nog wel.
         Text(
