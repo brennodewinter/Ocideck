@@ -59,6 +59,7 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
 
   IntakeChallenge? _challenge;
   bool _busy = false;
+  bool _emailRequired = false;
   String? _error;
 
   /// Tot wanneer "opnieuw sturen" wacht, zoals de server voorschrijft.
@@ -101,9 +102,17 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
 
   Future<void> _request() async {
     final email = _email.text.trim();
-    if (_busy || !_checkCreditName() || email.isEmpty) return;
+    if (_busy || !_checkCreditName()) return;
+    if (email.isEmpty) {
+      setState(() {
+        _error = null;
+        _emailRequired = true;
+      });
+      return;
+    }
     setState(() {
       _busy = true;
+      _emailRequired = false;
       _error = null;
     });
     try {
@@ -215,9 +224,19 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
           enabled: !_busy,
           keyboardType: TextInputType.emailAddress,
           autocorrect: false,
+          onChanged: (value) {
+            if (_emailRequired && value.trim().isNotEmpty) {
+              setState(() => _emailRequired = false);
+            }
+          },
           onSubmitted: (_) => _request(),
           decoration: InputDecoration(
             labelText: l10n.d('Je e-mailadres'),
+            errorText: _emailRequired
+                ? l10n.d(
+                    'Dit veld is verplicht. Vul het in om te kunnen versturen.',
+                  )
+                : null,
             border: const OutlineInputBorder(),
           ),
         ),
