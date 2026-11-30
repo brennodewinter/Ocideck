@@ -2468,6 +2468,10 @@ const _dutchSourceAddEn = {
       'A code is on its way to that address (even if the address does not exist — you will not hear that here).',
   'Code uit de e-mail': 'Code from the e-mail',
   'Code controleren': 'Check code',
+  'Gewenste naamvermelding in het boek': 'Name to credit in the book',
+  'Naam, initialen of pseudoniem': 'Name, initials or pen name',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Enter a name, initials or a pen name for the book credit.',
   'Deze inzending kan nu niet worden verstuurd — hij is gesloten, ingetrokken of er loopt geen correctieronde. Je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.':
       'This submission cannot be sent now — it is closed, withdrawn, or no correction round is open. Your work is safe in this file; save it as a zip to send it along.',
   'Het pakket wordt verstuurd…': 'Sending the package…',

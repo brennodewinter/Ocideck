@@ -3246,6 +3246,11 @@ const _dutchSourceAddId = <String, String>{
       'Kode sedang dikirim ke alamat itu (bahkan jika alamatnya tidak ada — kamu tidak akan mendengarnya di sini).',
   'Code uit de e-mail': 'Kode dari e-mail',
   'Code controleren': 'Periksa kode',
+  'Gewenste naamvermelding in het boek':
+      'Nama yang ingin dicantumkan dalam buku',
+  'Naam, initialen of pseudoniem': 'Nama, inisial, atau nama pena',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Masukkan nama, inisial, atau nama pena yang ingin dicantumkan dalam buku.',
   'Deze inzending kan nu niet worden verstuurd — hij is gesloten, ingetrokken of er loopt geen correctieronde. Je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.':
       'Kiriman ini tidak dapat dikirim sekarang — sudah ditutup, ditarik, atau tidak ada putaran koreksi terbuka. Pekerjaanmu aman di berkas ini; simpan sebagai zip untuk mengirimkannya.',
   'Het pakket wordt verstuurd…': 'Paket sedang dikirim…',
