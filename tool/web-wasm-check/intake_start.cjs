@@ -81,7 +81,11 @@ async function assertPublicStart(page, publicForm) {
   assert.equal(await page.getByRole('button', {name: 'Agree', exact: true}).count(), 0);
   assert.equal(await page.getByRole('checkbox').count(), 0);
   assert.equal(await page.getByRole('button', {name: 'Fill in form', exact: true}).count(), 0);
+  assert.equal(await page.getByText('My submissions', {exact: true}).count(), 0);
   assert.equal(await page.getByText('Recipe name', {exact: true}).count(), 0);
+  await page.getByText('See what you can submit', {exact: true}).click();
+  await page.getByText('Recipe name', {exact: true}).waitFor();
+  assert.equal(await page.getByRole('textbox').count(), 1, 'the preview is read-only');
 }
 
 function assertPublicRead(read, url) {
@@ -134,6 +138,7 @@ async function verifyAliases(browser, appUrl) {
       assert.equal(response.status(), 200);
       await enableSemantics(page);
       await assertPublicStart(page, form);
+      await page.getByRole('button', {name: 'Have you submitted before?', exact: true}).waitFor();
       assert.equal(page.url(), canonical, 'the alias stays in the address bar');
       assert.deepEqual(documents.slice(navigationCount), [pathname], 'the alias serves the document directly');
       assert.equal(reads.length, count + 1);

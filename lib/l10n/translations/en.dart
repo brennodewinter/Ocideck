@@ -776,6 +776,10 @@ const _dutchSourceAddEn = {
   'Kader met afgeronde hoek': 'Frame with a rounded corner',
   'Middenboven': 'Top center',
   'Mijn inzendingen': 'My submissions',
+  'Eerder iets ingestuurd?': 'Have you submitted before?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Confirm your email address to view your earlier submissions.',
+  'Bekijk wat je kunt insturen': 'See what you can submit',
   'Je hebt nog geen inzendingen.': 'You have no submissions yet.',
   'Goedgekeurd': 'Approved',
   'Gepubliceerd': 'Published',

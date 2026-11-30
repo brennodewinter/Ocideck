@@ -1551,6 +1551,10 @@ const _dutchSourceAddId = <String, String>{
   'Kader met afgeronde hoek': 'Bingkai dengan satu sudut membulat',
   'Middenboven': 'Tengah atas',
   'Mijn inzendingen': 'Kiriman saya',
+  'Eerder iets ingestuurd?': 'Pernah mengirim sebelumnya?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Konfirmasi alamat e-mailmu untuk melihat kiriman sebelumnya.',
+  'Bekijk wat je kunt insturen': 'Lihat apa yang bisa kamu kirim',
   'Je hebt nog geen inzendingen.': 'Kamu belum memiliki kiriman.',
   'Goedgekeurd': 'Disetujui',
   'Gepubliceerd': 'Diterbitkan',

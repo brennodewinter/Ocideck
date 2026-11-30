@@ -36,6 +36,14 @@ final _creditMarkdown = '''${_markdown.replaceFirst('version=1', 'version=2')}
 <!-- /field id=auteur -->
 ''';
 
+const _sampleAnswer = 'Een antwoord uit het sjabloon';
+final _previewMarkdown = _markdown
+    .replaceFirst('version=1', 'version=2')
+    .replaceFirst('<!-- answer -->\n', '<!-- answer -->\n$_sampleAnswer\n');
+const _historyEntry = 'Eerder iets ingestuurd?';
+const _historyPrompt =
+    'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.';
+
 final _filled = _markdown
     .replaceFirst('<!-- answer -->', '<!-- answer -->\nNasi goreng')
     .replaceFirst(
@@ -240,6 +248,7 @@ Future<void> _verifyMailbox(WidgetTester tester) async {
     () => find.text('Code controleren').evaluate().isNotEmpty,
   );
   expect(find.text('Recept dat opnieuw kan'), findsNothing);
+  expect(find.text('Mijn inzendingen'), findsNothing);
   await tester.enterText(
     find.widgetWithText(TextField, 'Code uit de e-mail'),
     '258469',
@@ -253,6 +262,7 @@ void main() {
     'forms/ref',
     'forms/new',
     'forms/new-with-credit',
+    'forms/preview',
     'submissions/existing',
     'forms/unversioned',
     'forms/sign-out',
@@ -261,6 +271,7 @@ void main() {
     final isReturnLink = link.startsWith('submissions/');
     final withoutFormHash = link == 'forms/unversioned';
     final withCredit = link == 'forms/new-with-credit';
+    final previews = link == 'forms/preview';
     final startsNew = link == 'forms/new' || withCredit;
     final signsOut = link == 'forms/sign-out';
     final expires = link == 'forms/expire';
@@ -270,11 +281,15 @@ void main() {
       final transport = _EditorialTransport(
         withoutFormHash: withoutFormHash,
         shortGrant: expires,
-        publishedMarkdown: withCredit ? _creditMarkdown : null,
+        publishedMarkdown: previews
+            ? _previewMarkdown
+            : (withCredit ? _creditMarkdown : null),
       );
       FormIntakeSession? editing;
       String? openedText;
-      await tester.binding.setSurfaceSize(const Size(1050, 850));
+      await tester.binding.setSurfaceSize(
+        previews ? const Size(430, 850) : const Size(1050, 850),
+      );
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
@@ -286,6 +301,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: FormIntakeInvitationDialog(
+              standalone: previews,
               clientFor: (origin) =>
                   IntakeRespondentClient(baseUrl: origin, transport: transport),
               onOpenPath: (_) async {},
@@ -308,8 +324,9 @@ void main() {
       }
       await pumpUntil(
         tester,
-        () => find.text('Mijn inzendingen').evaluate().isNotEmpty,
+        () => find.text(_historyEntry).evaluate().isNotEmpty,
       );
+      expect(find.text('Mijn inzendingen'), findsNothing);
       if (isReturnLink) {
         expect(find.text('Formulier invullen'), findsNothing);
         expect(find.text('Inzending intrekken…'), findsOneWidget);
@@ -323,6 +340,38 @@ void main() {
           ),
           findsOneWidget,
         );
+        return;
+      }
+      if (previews) {
+        final preview = find.text('Bekijk wat je kunt insturen');
+        final request = find.text('Code aanvragen');
+        expect(find.text('Een jaar bewaren.'), findsOneWidget);
+        expect(
+          tester.getTopLeft(request).dy,
+          lessThan(tester.getTopLeft(preview).dy),
+        );
+        expect(find.text('Gerecht'), findsNothing);
+        await tester.ensureVisible(preview);
+        await tester.tap(preview);
+        await tester.pumpAndSettle();
+        expect(find.text('Gerecht'), findsOneWidget);
+        expect(find.text('Foto'), findsOneWidget);
+        expect(find.text(_sampleAnswer), findsNothing);
+        expect(find.byType(TextField), findsOneWidget);
+
+        final selectHistory = find.text(_historyEntry);
+        await tester.ensureVisible(selectHistory);
+        await tester.tap(selectHistory);
+        await tester.pumpAndSettle();
+        expect(find.text(_historyPrompt), findsOneWidget);
+        expect(find.text('Mijn inzendingen'), findsNothing);
+        await tester.ensureVisible(find.text('Terug'));
+        await tester.tap(find.text('Terug'));
+        await tester.pumpAndSettle();
+        expect(selectHistory, findsOneWidget);
+        expect(find.text('Een jaar bewaren.'), findsOneWidget);
+        expect(transport.routes, ['GET /api/v1/intake/forms/ref']);
+        expect(editing, isNull);
         return;
       }
       if (startsNew) {
@@ -377,14 +426,16 @@ void main() {
         return;
       }
       expect(find.text('Recept dat opnieuw kan'), findsNothing);
-      await tester.ensureVisible(find.text('Mijn inzendingen'));
-      await tester.tap(find.text('Mijn inzendingen'));
+      await tester.ensureVisible(find.text(_historyEntry));
+      await tester.tap(find.text(_historyEntry));
       await tester.pump();
+      expect(find.text(_historyPrompt), findsOneWidget);
       await _verifyMailbox(tester);
       await pumpUntil(
         tester,
         () => find.text('Gepubliceerd').evaluate().isNotEmpty,
       );
+      expect(find.text('Mijn inzendingen'), findsOneWidget);
       expect(find.text('Kookboek'), findsOneWidget);
       expect(find.text('Bestemming: https://serve.example.nl'), findsOneWidget);
       expect(find.textContaining('Ontvangen '), findsNWidgets(4));
@@ -432,7 +483,8 @@ void main() {
         await tester.pump();
         expect(find.bySemanticsLabel('Foto van de nasi'), findsNothing);
         expect(find.text('Recept dat opnieuw kan'), findsNothing);
-        expect(find.text('Mijn inzendingen'), findsOneWidget);
+        expect(find.text('Mijn inzendingen'), findsNothing);
+        expect(find.text(_historyEntry), findsOneWidget);
         expect(editing, isNull);
         return;
       }
