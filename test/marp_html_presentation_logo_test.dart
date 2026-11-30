@@ -141,6 +141,17 @@ void main() {
     expect(html, isNot(contains('class="slide logo-safe"')));
   });
 
+  test('HTML lijnt het gekozen punt van een middenlogo uit', () async {
+    final profile = bottomRight.copyWith(
+      logoPosition: 'top-center',
+      slideLogoAnchorX: 0.25,
+    );
+    final html = await _service().build(_md, theme: profile);
+
+    expect(html, contains('top:0px;left:50%;transform:translateX(-25.0000%)'));
+    expect(html, contains('25.0000% top/contain no-repeat'));
+  });
+
   test(
     'een logo dat niet ingesloten kan worden, laat geen haak achter',
     () async {

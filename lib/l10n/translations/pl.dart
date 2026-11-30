@@ -1551,6 +1551,7 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Punkt wyrównania logo od lewej (%)',
   'Eigen kopletter (OciDeck)': 'Własna czcionka nagłówków (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Własna czcionka (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

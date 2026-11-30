@@ -612,6 +612,8 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Uitlijnpunt logo vanaf links (%)':
+      'Ausrichtungspunkt des Logos von links (%)',
   'Eigen kopletter (OciDeck)': 'Eigene Überschriftenschrift (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Eigene Schriftart (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

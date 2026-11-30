@@ -611,6 +611,8 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punto di allineamento del logo da sinistra (%)',
   'Eigen kopletter (OciDeck)':
       'Carattere personalizzato per i titoli (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Carattere personalizzato (OciDeck)',

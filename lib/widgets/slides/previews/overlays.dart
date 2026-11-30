@@ -8,6 +8,7 @@ class _LogoOverlay extends StatelessWidget {
   final String position;
   final double size;
   final double slideWidth;
+  final double anchorX;
   final String? brandStripPath;
   final double brandStripHeight;
   final String titleSubtitle;
@@ -20,6 +21,7 @@ class _LogoOverlay extends StatelessWidget {
     required this.position,
     required this.size,
     required this.slideWidth,
+    required this.anchorX,
     this.brandStripPath,
     this.brandStripHeight = 0,
     this.titleSubtitle = '',
@@ -80,7 +82,7 @@ class _LogoOverlay extends StatelessWidget {
       top: centered ? 0 : (position.startsWith('top') ? topInset : null),
       bottom: position.startsWith('bottom') ? bottomInset : null,
       left: centered
-          ? (slideWidth - size) / 2
+          ? slideWidth / 2 - size * anchorX
           : (position.endsWith('left') ? horizontalInset : null),
       right: position.endsWith('right') ? horizontalInset : null,
       child: SizedBox(
@@ -91,7 +93,9 @@ class _LogoOverlay extends StatelessWidget {
           logoPath,
           projectPath,
           fit: BoxFit.contain,
-          alignment: centered ? Alignment.topCenter : Alignment.center,
+          alignment: centered
+              ? Alignment(2 * anchorX - 1, -1)
+              : Alignment.center,
           // The logo is the user's trusted style profile, applied to every
           // deck regardless of where it lives on disk.
           trustedAsset: true,

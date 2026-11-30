@@ -1552,6 +1552,8 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punctum ad insigne dirigendum a sinistra (%)',
   'Eigen kopletter (OciDeck)': 'Litterae propriae titulorum (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Litterae propriae (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

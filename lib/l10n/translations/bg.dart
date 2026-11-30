@@ -1560,6 +1560,8 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Точка за подравняване на логото отляво (%)',
   'Eigen kopletter (OciDeck)': 'Собствен шрифт за заглавия (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Собствен шрифт (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

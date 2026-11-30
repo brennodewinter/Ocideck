@@ -805,6 +805,7 @@ class SlidePreviewWidget extends StatelessWidget {
     position: themeProfile.logoPosition,
     size: w * (themeProfile.logoSize / 1280),
     slideWidth: w,
+    anchorX: themeProfile.slideLogoAnchorX,
     brandStripPath: themeProfile.brandStripPath,
     brandStripHeight: themeProfile.brandStripHeight,
     titleSubtitle:

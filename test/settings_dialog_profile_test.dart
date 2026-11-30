@@ -195,6 +195,10 @@ void main() {
 
     await openSurface(tester, 'presentation');
     await centerLogo('style-logo-position');
+    final anchor = find.byKey(const Key('style-logo-anchor-Eigen huisstijl'));
+    await tester.ensureVisible(anchor);
+    await tester.enterText(anchor, '25,636');
+    await tester.pumpAndSettle();
     for (final key in [
       'style-logo-cover-closing-only',
       'style-rounded-slide-panel',
@@ -214,6 +218,7 @@ void main() {
     expect(profile.name, custom.name);
     expect(profile.accentColor, custom.accentColor);
     expect(profile.logoPosition, 'top-center');
+    expect(profile.slideLogoAnchorX, closeTo(0.25636, 0.000001));
     expect(profile.documentLogoPosition, 'top-center');
     expect(profile.slideLogoCoverAndClosingOnly, isTrue);
     expect(profile.slideRoundedPanel, isTrue);

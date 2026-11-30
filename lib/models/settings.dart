@@ -202,6 +202,10 @@ class ThemeProfile {
   final String logoPosition;
   final int logoSize;
 
+  /// Horizontale fractie van het afzonderlijke logo die bij `top-center`
+  /// op de middenlijn van de dia staat. Nul is de linkerrand van de afbeelding.
+  final double slideLogoAnchorX;
+
   /// Limit the presentation logo to the first and last slide.
   final bool slideLogoCoverAndClosingOnly;
 
@@ -339,6 +343,7 @@ class ThemeProfile {
     this.logoPath,
     this.logoPosition = 'bottom-right',
     this.logoSize = 96,
+    this.slideLogoAnchorX = 0.5,
     this.slideLogoCoverAndClosingOnly = false,
     this.slideRoundedPanel = false,
     this.brandStripPath,
@@ -436,6 +441,7 @@ class ThemeProfile {
     String? logoPath,
     String? logoPosition,
     int? logoSize,
+    double? slideLogoAnchorX,
     bool? slideLogoCoverAndClosingOnly,
     bool? slideRoundedPanel,
     String? brandStripPath,
@@ -518,6 +524,7 @@ class ThemeProfile {
     logoPath: clearLogo ? null : (logoPath ?? this.logoPath),
     logoPosition: logoPosition ?? this.logoPosition,
     logoSize: logoSize ?? this.logoSize,
+    slideLogoAnchorX: slideLogoAnchorX ?? this.slideLogoAnchorX,
     slideLogoCoverAndClosingOnly:
         slideLogoCoverAndClosingOnly ?? this.slideLogoCoverAndClosingOnly,
     slideRoundedPanel: slideRoundedPanel ?? this.slideRoundedPanel,
@@ -605,6 +612,7 @@ class ThemeProfile {
       'logoPath': logoPath,
       'logoPosition': logoPosition,
       'logoSize': logoSize,
+      if (slideLogoAnchorX != 0.5) 'slideLogoAnchorX': slideLogoAnchorX,
       if (slideLogoCoverAndClosingOnly) 'slideLogoCoverAndClosingOnly': true,
       if (slideRoundedPanel) 'slideRoundedPanel': true,
       'brandStripPath': brandStripPath,
@@ -653,6 +661,9 @@ class ThemeProfile {
 
   static String _logoPosition(Object? value, String fallback) =>
       value is String && logoPositions.contains(value) ? value : fallback;
+
+  static double _slideLogoAnchor(num? value) =>
+      value != null && value.isFinite ? value.clamp(0, 1).toDouble() : 0.5;
 
   /// Saneert een lettertypenaam. De naam is vrije tekst uit een
   /// brondocument of uit een tekstveld en belandt in `font-family:'…'` en in
@@ -728,6 +739,7 @@ class ThemeProfile {
       logoPath: stringValue('logoPath'),
       logoPosition: _logoPosition(json['logoPosition'], 'bottom-right'),
       logoSize: numValue('logoSize')?.round() ?? 96,
+      slideLogoAnchorX: _slideLogoAnchor(numValue('slideLogoAnchorX')),
       slideLogoCoverAndClosingOnly: boolValue(
         'slideLogoCoverAndClosingOnly',
         false,

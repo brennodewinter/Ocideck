@@ -612,6 +612,8 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punto di aliniashon di logo for di robes (%)',
   'Eigen kopletter (OciDeck)': 'Tipo di letra propio pa título (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Tipo di letra propio (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

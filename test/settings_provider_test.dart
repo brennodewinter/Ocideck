@@ -195,6 +195,22 @@ void main() {
     expect(back.titleTextColor, '#FFFFFF');
   });
 
+  test('ThemeProfile bounds the restored horizontal slide logo anchor', () {
+    expect(const ThemeProfile().toJson(), isNot(contains('slideLogoAnchorX')));
+    for (final (stored, expected) in [
+      (null, 0.5),
+      ('0.25', 0.5),
+      (double.nan, 0.5),
+      (double.infinity, 0.5),
+      (-2, 0.0),
+      (2, 1.0),
+      (0.25, 0.25),
+    ]) {
+      final theme = ThemeProfile.fromJson({'slideLogoAnchorX': stored});
+      expect(theme.slideLogoAnchorX, expected, reason: 'stored: $stored');
+    }
+  });
+
   test('ThemeProfile.fromJson sanitises EVERY style field (fuzz)', () {
     // Guards the *class* of bug behind S2: a theme colour/font interpolated
     // raw into the export <style> block (and audience-window inline styles)

@@ -1544,6 +1544,7 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Bod zarovnania loga zľava (%)',
   'Eigen kopletter (OciDeck)': 'Vlastné písmo nadpisov (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Vlastné písmo (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

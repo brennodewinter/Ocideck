@@ -1569,6 +1569,8 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Pointe ailínithe an lógó ón taobh clé (%)',
   'Eigen kopletter (OciDeck)': 'Cló saincheaptha ceannteidil (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Cló saincheaptha (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

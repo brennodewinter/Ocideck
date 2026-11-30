@@ -1540,6 +1540,8 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Logotypens justeringspunkt från vänster (%)',
   'Eigen kopletter (OciDeck)': 'Eget rubriktypsnitt (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Eget typsnitt (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

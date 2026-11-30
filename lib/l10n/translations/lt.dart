@@ -1547,6 +1547,8 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Logotipo lygiavimo taškas nuo kairės (%)',
   'Eigen kopletter (OciDeck)': 'Pasirinktinis antraščių šriftas (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Pasirinktinis šriftas (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

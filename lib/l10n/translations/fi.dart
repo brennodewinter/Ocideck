@@ -1541,6 +1541,7 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Logon kohdistuspiste vasemmalta (%)',
   'Eigen kopletter (OciDeck)': 'Mukautettu otsikkofontti (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Mukautettu fontti (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

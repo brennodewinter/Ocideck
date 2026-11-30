@@ -613,6 +613,8 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Uitlijnpunt logo vanaf links (%)':
+      'Utliningspunt fan it logo fan lofts ôf (%)',
   'Eigen kopletter (OciDeck)': 'Eigen koplettertype (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Pleatslik lettertype (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

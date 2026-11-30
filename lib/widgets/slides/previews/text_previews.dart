@@ -176,6 +176,9 @@ class _TitlePreview extends StatelessWidget {
     final layout = slide.titleColumnLayout;
     final frac = slide.titleColumnWidth.clamp(10, 40) / 100.0;
     final bg = AppTheme.parseHexColor(profile.titleBackgroundColor);
+    final logoTop = slide.showLogo && profile.logoPosition == 'top-center'
+        ? logoSafeReserve(w, profile, slideAspect: SlideAspectScope.of(context))
+        : 0.0;
 
     Widget columnImage(String path, double fx, double fy) {
       if (path.isEmpty) return ColoredBox(color: bg);
@@ -203,13 +206,16 @@ class _TitlePreview extends StatelessWidget {
     }
     children.add(
       Expanded(
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.center,
-            child: SizedBox(
-              width: w * (1 - 2 * frac) - w * 0.04,
-              child: _lockupColumn(context),
+        child: Padding(
+          padding: EdgeInsets.only(top: logoTop),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: w * (1 - 2 * frac) - w * 0.04,
+                child: _lockupColumn(context),
+              ),
             ),
           ),
         ),

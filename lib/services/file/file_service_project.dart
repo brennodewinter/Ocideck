@@ -686,7 +686,7 @@ section::before {
   background-repeat: no-repeat;
   background-position: center;
   opacity: 0.9;
-  ${_logoPositionCss(profile.logoPosition)}
+  ${_logoPositionCss(profile)}
 }
 
 section.no-logo::before {
@@ -751,11 +751,14 @@ $logoCss
 ''';
   }
 
-  String _logoPositionCss(String position) {
-    switch (position) {
+  String _logoPositionCss(ThemeProfile profile) {
+    switch (profile.logoPosition) {
       case 'top-center':
-        return 'top: 0;\n  left: 50%;\n  transform: translateX(-50%);'
-            '\n  background-position: top center;\n  opacity: 1;';
+        final anchor = slideLogoAnchorCss(profile.slideLogoAnchorX);
+        return 'top: 0;\n  left: 50%;\n'
+            '  transform: translateX(${anchor.translateX});\n'
+            '  background-position: ${anchor.backgroundPosition};\n'
+            '  opacity: 1;';
       case 'top-left':
         return 'top: 40px;\n  left: 28px;';
       case 'top-right':

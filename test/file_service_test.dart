@@ -68,6 +68,40 @@ void main() {
     expect(await File(p.join(temp.path, 'logos', 'client.png')).exists(), true);
   });
 
+  test('Marp lijnt het gekozen punt van een middenlogo uit', () async {
+    final temp = await Directory.systemTemp.createTemp('ocideck_logo_test_');
+    addTearDown(() => temp.delete(recursive: true));
+    final logo = await File(
+      p.join(temp.path, 'client.png'),
+    ).writeAsBytes([1, 2, 3]);
+    final profile = ThemeProfile(
+      logoPath: logo.path,
+      logoPosition: 'top-center',
+      slideLogoAnchorX: 0.25,
+    );
+    final service = FileService(
+      MarkdownService(),
+      ImageService(),
+      () => profile,
+    );
+    final deck = Deck(
+      title: 'Logo test',
+      themeProfile: profile,
+      slides: [Slide.create(SlideType.title)],
+    );
+
+    await service.saveDeck(deck, p.join(temp.path, 'deck.md'));
+
+    final css = await File(
+      p.join(temp.path, 'themes', 'ocideck.css'),
+    ).readAsString();
+    expect(css, contains('background-position: 25.0000% top;'));
+    expect(
+      css,
+      contains('top: 0;\n  left: 50%;\n  transform: translateX(-25.0000%);'),
+    );
+  });
+
   test(
     'current theme resolves a relative logo from the home directory',
     () async {

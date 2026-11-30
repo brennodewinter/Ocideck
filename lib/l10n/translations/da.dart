@@ -1541,6 +1541,7 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Logoets justeringspunkt fra venstre (%)',
   'Eigen kopletter (OciDeck)': 'Egen skrifttype til overskrifter (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Egen skrifttype (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

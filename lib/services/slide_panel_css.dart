@@ -5,6 +5,18 @@ import '../models/slide_format.dart';
 import '../models/slide_style.dart';
 import 'rich_text_layout.dart';
 
+/// Places the chosen point on the image at the centre of the slide. The same
+/// percentage offsets the box and positions the contained image within it.
+({String translateX, String backgroundPosition}) slideLogoAnchorCss(
+  double anchor,
+) {
+  if (anchor == 0.5) {
+    return (translateX: '-50%', backgroundPosition: 'top center');
+  }
+  final position = '${(anchor * 100).toStringAsFixed(4)}%';
+  return (translateX: '-$position', backgroundPosition: '$position top');
+}
+
 /// The outline shared by native slide preview, standalone HTML and Marp.
 String roundedSlidePanelCss(
   String selector,

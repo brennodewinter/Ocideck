@@ -1545,6 +1545,7 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Točka poravnanja logotipa slijeva (%)',
   'Eigen kopletter (OciDeck)': 'Prilagođeni font naslova (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Prilagođeni font (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

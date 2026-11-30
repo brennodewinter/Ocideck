@@ -1542,6 +1542,7 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'A logó igazítási pontja balról (%)',
   'Eigen kopletter (OciDeck)': 'Egyéni címsorbetűtípus (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Egyéni betűtípus (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

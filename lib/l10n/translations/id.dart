@@ -1541,6 +1541,7 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Titik perataan logo dari kiri (%)',
   'Eigen kopletter (OciDeck)': 'Font judul khusus (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Font khusus (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
