@@ -10,6 +10,7 @@ import 'package:ocideck/services/form/form_intake_context.dart';
 import 'package:ocideck/services/form/form_intake_snapshot.dart';
 import 'package:ocideck/services/ociserve/ociserve_http.dart';
 import 'package:ocideck/services/ociserve/ociserve_intake_respondent.dart';
+import 'package:ocideck/widgets/forms/form_intake_challenge.dart';
 import 'package:ocideck/widgets/forms/form_intake_invitation_dialog.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
@@ -61,6 +62,23 @@ class _FakeClient extends IntakeRespondentClient {
 
   IntakePublicForm? form;
   Object? error;
+  final challengeEmails = <String>[];
+
+  @override
+  Future<IntakeChallenge> requestChallenge({
+    required IntakePurpose purpose,
+    required String email,
+    String? formRef,
+    String? locator,
+    String? languageCode,
+  }) async {
+    challengeEmails.add(email);
+    return const IntakeChallenge(
+      challengeId: 'test-challenge',
+      expiresIn: Duration(minutes: 5),
+      resendAfter: Duration.zero,
+    );
+  }
 
   @override
   Future<IntakePublicForm> publicForm(String formRef) async {
@@ -168,6 +186,74 @@ Widget _app({
 );
 
 void main() {
+  testWidgets(
+    'na correctie van de naam wijst de melding naar het lege e-mailveld',
+    (tester) async {
+      final client = _FakeClient();
+      final credit = TextEditingController();
+      addTearDown(credit.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('nl'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: IntakeChallengeFlow(
+              client: client,
+              purpose: IntakePurpose.start,
+              formRef: 'ref-1',
+              creditName: (
+                controller: credit,
+                maxChars: 80,
+                valid: (value) => value.trim().isNotEmpty,
+              ),
+              onGrant: (_) {},
+            ),
+          ),
+        ),
+      );
+      final request = find.text('Code aanvragen');
+      final name = find.widgetWithText(
+        TextField,
+        'Gewenste naamvermelding in het boek',
+      );
+      final email = find.widgetWithText(TextField, 'Je e-mailadres');
+      final missingName = find.text(
+        'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.',
+      );
+      const missingEmail =
+          'Dit veld is verplicht. Vul het in om te kunnen versturen.';
+
+      await tester.tap(request);
+      await tester.pumpAndSettle();
+      expect(missingName, findsOneWidget);
+
+      await tester.enterText(name, 'Pseudoniem');
+      await tester.tap(request);
+      await tester.pumpAndSettle();
+      expect(missingName, findsNothing);
+      expect(
+        tester.widget<TextField>(email).decoration?.errorText,
+        missingEmail,
+      );
+      expect(client.challengeEmails, isEmpty);
+
+      await tester.enterText(email, 'inzender@example.test');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(email).decoration?.errorText, isNull);
+      await tester.tap(request);
+      await tester.pumpAndSettle();
+      expect(client.challengeEmails, ['inzender@example.test']);
+      expect(
+        find.widgetWithText(TextField, 'Code uit de e-mail'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('een link die geen uitnodiging is krijgt een uitleg', (
     tester,
   ) async {

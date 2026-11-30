@@ -170,6 +170,11 @@ void main() {
     );
     final email = find.widgetWithText(TextField, 'Je e-mailadres');
     await pumpUntil(tester, () => email.evaluate().isNotEmpty);
+    final tabTitle = find.descendant(
+      of: find.byType(PublicIntakeFormPage),
+      matching: find.byType(Title),
+    );
+    expect(tester.widget<Title>(tabTitle).title, 'Het kookboek');
     expect(find.text('Een jaar bewaren.'), findsOneWidget);
     expect(find.byType(FormFillView), findsNothing);
     await tester.enterText(email, _mailbox);
@@ -184,6 +189,7 @@ void main() {
       matching: find.byType(TextField),
     );
     await pumpUntil(tester, () => name.evaluate().length == 1);
+    expect(tester.widget<Title>(tabTitle).title, 'Het kookboek');
     expect(email, findsNothing);
     await tester.enterText(name, _dish);
     await tester.pump();
@@ -196,6 +202,7 @@ void main() {
 
     final receipt = find.text('Inzending verstuurd');
     await pumpUntil(tester, () => receipt.evaluate().isNotEmpty);
+    expect(tester.widget<Title>(tabTitle).title, 'Het kookboek');
     expect(find.text('Verstuurd als revisie 1.'), findsOneWidget);
     expect(name, findsNothing);
     expect(downloads, isEmpty);
