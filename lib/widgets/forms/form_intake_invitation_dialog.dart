@@ -25,6 +25,7 @@ import '../../services/ociserve/ociserve_intake_respondent.dart';
 import '../../utils/atomic_file.dart';
 import 'form_intake_challenge.dart';
 import 'form_intake_error.dart';
+import 'form_text_helpers.dart' show formFieldTitle;
 
 enum _Step {
   link,
@@ -174,6 +175,7 @@ class _FormIntakeInvitationDialogState
   }
 
   Future<void> _loadHistory(IntakeGrant grant, {String? cursor}) async {
+    if (!_lookingUpHistory) return;
     setState(() {
       _step = _Step.working;
       _error = null;
@@ -271,7 +273,7 @@ class _FormIntakeInvitationDialogState
   }
 
   List<Widget> _history(AppLocalizations l10n) => [
-    Text(l10n.d('Mijn inzendingen')),
+    Semantics(header: true, child: Text(l10n.d('Mijn inzendingen'))),
     if (_ownItems.isEmpty) Text(l10n.d('Je hebt nog geen inzendingen.')),
     for (final item in _ownItems)
       Card(
@@ -487,7 +489,7 @@ class _FormIntakeInvitationDialogState
     widget.onOpenText(text, session);
   }
 
-  ({String markdown, FormFieldSpec? creditField})? _fillableForm(
+  ({String markdown, FormSpec spec, FormFieldSpec? creditField})? _fillableForm(
     IntakePublicForm form, {
     required bool requiresHash,
   }) {
@@ -499,6 +501,7 @@ class _FormIntakeInvitationDialogState
     final credit = parsed.spec.fieldById('auteur');
     return (
       markdown: markdown,
+      spec: parsed.spec,
       creditField:
           form.editorial && credit?.type == 'text' && credit?.required == true
           ? credit
@@ -615,7 +618,16 @@ class _FormIntakeInvitationDialogState
     ],
     _Step.loading || _Step.working => [const LinearProgressIndicator()],
     _Step.challenge => [
-      if (_parsed?.locator != null)
+      if (_lookingUpHistory)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            l10n.d(
+              'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.',
+            ),
+          ),
+        )
+      else if (_parsed?.locator != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Text(
@@ -637,6 +649,15 @@ class _FormIntakeInvitationDialogState
         locator: _lookingUpHistory ? null : _parsed!.locator,
         onGrant: _lookingUpHistory ? _loadHistory : _onGrant,
       ),
+      if (_lookingUpHistory)
+        TextButton(
+          onPressed: () => setState(() {
+            _lookingUpHistory = false;
+            _error = null;
+            _step = _Step.landing;
+          }),
+          child: Text(l10n.d('Terug')),
+        ),
     ],
     _Step.landing => _landing(l10n, theme),
     _Step.history => _history(l10n),
@@ -669,8 +690,8 @@ class _FormIntakeInvitationDialogState
     final verifyBeforeFilling =
         (widget.standalone || (kIsWeb && form?.editorial == true)) &&
         _parsed?.locator == null;
-    final start = verifyBeforeFilling && form?.accepting == true
-        ? _fillableForm(form!, requiresHash: true)
+    final template = verifyBeforeFilling && form != null
+        ? _fillableForm(form, requiresHash: true)
         : null;
     return [
       Text(
@@ -735,17 +756,17 @@ class _FormIntakeInvitationDialogState
       ],
       const SizedBox(height: 16),
       if (verifyBeforeFilling && form != null && form.accepting) ...[
-        if (start != null)
+        if (template != null)
           IntakeChallengeFlow(
             client: _client!,
             purpose: IntakePurpose.start,
             formRef: form.formRef,
-            creditName: switch (start.creditField) {
+            creditName: switch (template.creditField) {
               final field? => (
                 controller: _creditName,
                 maxChars: field.intRule('max-chars'),
                 valid: (value) =>
-                    _withCreditName(start.markdown, field, value) != null,
+                    _withCreditName(template.markdown, field, value) != null,
               ),
               null => null,
             },
@@ -755,6 +776,27 @@ class _FormIntakeInvitationDialogState
           CopyableIntakeError(message: _invalidForm(l10n)),
         const SizedBox(height: 12),
       ],
+      if (widget.standalone &&
+          template != null &&
+          template.spec.fields.isNotEmpty)
+        ExpansionTile(
+          title: Text(l10n.d('Bekijk wat je kunt insturen')),
+          children: [
+            for (final field in template.spec.fields)
+              ListTile(
+                dense: true,
+                title: Text(
+                  formFieldTitle(
+                    template.markdown.substring(
+                      field.label.start,
+                      field.label.end,
+                    ),
+                    field.id,
+                  ),
+                ),
+              ),
+          ],
+        ),
       Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -773,9 +815,10 @@ class _FormIntakeInvitationDialogState
             OutlinedButton(
               onPressed: () => setState(() {
                 _lookingUpHistory = true;
+                _error = null;
                 _step = _Step.challenge;
               }),
-              child: Text(l10n.d('Mijn inzendingen')),
+              child: Text(l10n.d('Eerder iets ingestuurd?')),
             ),
           if (submission != null &&
               submission.allowedActions.contains(IntakeAllowedAction.withdraw))

@@ -1550,6 +1550,10 @@ const _dutchSourceAddId = <String, String>{
   'Je hebt nog geen inzendingen.': 'Anda belum memiliki kiriman.',
   'Meer laden': 'Muat lebih banyak',
   'Mijn inzendingen': 'Kiriman saya',
+  'Eerder iets ingestuurd?': 'Pernah mengirim sebelumnya?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Konfirmasi alamat e-mailmu untuk melihat kiriman sebelumnya.',
+  'Bekijk wat je kunt insturen': 'Lihat apa yang bisa kamu kirim',
   'Nieuwe inzending': 'Kiriman baru',
   'Wijziging indienen': 'Kirim revisi',
   'Goedgekeurd': 'Disetujui',

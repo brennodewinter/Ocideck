@@ -775,6 +775,10 @@ const _dutchSourceAddEn = {
   'Je hebt nog geen inzendingen.': 'You have no submissions yet.',
   'Meer laden': 'Load more',
   'Mijn inzendingen': 'My submissions',
+  'Eerder iets ingestuurd?': 'Have you submitted before?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Confirm your email address to view your earlier submissions.',
+  'Bekijk wat je kunt insturen': 'See what you can submit',
   'Nieuwe inzending': 'New submission',
   'Wijziging indienen': 'Submit a revision',
   'Goedgekeurd': 'Approved',
