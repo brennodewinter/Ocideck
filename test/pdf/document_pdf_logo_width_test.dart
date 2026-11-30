@@ -42,6 +42,10 @@ void main() {
     img.encodePng(img.Image(width: 4, height: 4)),
   );
 
+  final tallLogo = Uint8List.fromList(
+    img.encodePng(img.Image(width: 2, height: 16)),
+  );
+
   Future<Uint8List> pdfWithLogo(ThemeProfile theme, Uint8List logo) async {
     final bundle = await buildDocumentExportBundle(
       '# Offerte\n\nEen alinea tekst.\n',
@@ -135,6 +139,7 @@ void main() {
       documentLogoPath: 'merk.png',
       documentLogoPosition: 'top-center',
       documentHeaderText: 'Een kopregel',
+      slideLogoAnchorX: 0.25,
     );
     final pdf = await pdfWithLogo(theme, wideLogo);
     final (width, _, x, _) = pdfLocalDrawnImageRects(pdf).single;
@@ -143,5 +148,39 @@ void main() {
     final bandWidthMm = pageWidthMm - margins.leftMm - margins.rightMm;
     expect(x + width / 2, closeTo(bandWidthMm * kPointsPerMm / 2, 0.2));
     expect(pdfVisibleText(pdf), contains('Een kopregel'));
+  });
+
+  test('een gedeeld PDF-logo lijnt zijn uitlijnpunt uit in de kop', () async {
+    const theme = ThemeProfile(
+      logoPath: 'merk.png',
+      documentLogoPosition: 'top-center',
+      slideLogoAnchorX: 0.25,
+    );
+    final (pageWidthMm, _) = PageSizeSpec.a4.dimensions;
+    const margins = PageMargins();
+    final bandWidth =
+        (pageWidthMm - margins.leftMm - margins.rightMm) * kPointsPerMm;
+    for (final logo in [wideLogo, tallLogo]) {
+      final pdf = await pdfWithLogo(theme, logo);
+      final (width, _, x, _) = pdfLocalDrawnImageRects(pdf).single;
+      expect(x + width * theme.slideLogoAnchorX, closeTo(bandWidth / 2, 0.2));
+    }
+  });
+
+  test('een groot uitgelijnd PDF-logo blijft binnen de tekstspiegel', () async {
+    const theme = ThemeProfile(
+      logoPath: 'merk.png',
+      documentLogoPosition: 'top-center',
+      documentLogoSize: 480,
+      slideLogoAnchorX: 0,
+    );
+    final pdf = await pdfWithLogo(theme, wideLogo);
+    final (width, _, x, _) = pdfLocalDrawnImageRects(pdf).single;
+    final (pageWidthMm, _) = PageSizeSpec.a4.dimensions;
+    const margins = PageMargins();
+    final bandWidth =
+        (pageWidthMm - margins.leftMm - margins.rightMm) * kPointsPerMm;
+    expect(x, closeTo(bandWidth / 2, 0.2));
+    expect(x + width, closeTo(bandWidth, 0.2));
   });
 }

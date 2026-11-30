@@ -676,7 +676,7 @@ these fields (with defaults):
 | `brandStripHeight` | `0` | **Presentations.** Strip height as a fraction of the 16:9 slide height, clamped to `0`–`0.25`. `0` keeps the classic title and logo layout. |
 | `titleSubtitleInBrandStrip` | `false` | **Presentations.** Places a title slide's subtitle/byline in the brand strip. The title and any additional information remain in the area above it. |
 | `documentLogoPath` | `null` | Document logo override. `null` shares `logoPath`; `""` deliberately disables the logo for documents. |
-| `documentLogoPosition` | `top-right` | **Documents.** Accepts the same positions as `logoPosition`. The prefix selects the header or footer band. `top-center` centres the logo in the header band. |
+| `documentLogoPosition` | `top-right` | **Documents.** Accepts the same positions as `logoPosition`. The prefix selects the header or footer band. At `top-center`, the shared logo uses `slideLogoAnchorX` on the centre line of the header band. A separate `documentLogoPath` uses the centre of its own image. |
 | `documentLogoSize` | `null` | Document-logo width in px (`32`–`480`). `null` follows `logoSize`. |
 | `documentBodyFontSize` | `11` | Base body-text size of a document, in typographic points (`9`–`28`) — the same unit as the PDF. Headings, footnotes and timeline cards are proportions of it. The visual editor, the reader, the page-break calculation and the HTML export convert that point size to CSS pixels at 96/72 (so 11 pt on screen is the same physical size as 11 pt in the PDF). A slide is unaffected: it scales its text to the 16:9 frame. |
 | `documentHeaderText` | `""` | Repeating, multi-line document header with inline Markdown. |

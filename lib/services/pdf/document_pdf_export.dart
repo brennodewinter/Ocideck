@@ -209,9 +209,14 @@ Future<DocumentPdfResult> buildDocumentExportPdf(
   final margins = pageMargins ?? const PageMargins();
   final (trimWidthMm, _) = size.dimensions;
   final contentWidthPt = mmToPt(trimWidthMm - margins.leftMm - margins.rightMm);
+  final logoAtCenter = theme.documentLogoPosition.endsWith('center');
+  final logoAnchorX = theme.effectiveDocumentLogoAnchorX;
   final logoWidth = math.min(
     theme.documentLogoWidthPt,
-    contentWidthPt * kDocumentBandLogoWidthShare,
+    contentWidthPt *
+        (logoAtCenter
+            ? documentLogoWidthShare(logoAnchorX)
+            : kDocumentBandLogoWidthShare),
   );
   final logoBoxHeight = math.min(
     logoWidth,
@@ -264,7 +269,8 @@ Future<DocumentPdfResult> buildDocumentExportPdf(
         logo: logo,
         logoAtTop: theme.documentLogoPosition.startsWith('top'),
         logoAtRight: theme.documentLogoPosition.endsWith('right'),
-        logoAtCenter: theme.documentLogoPosition.endsWith('center'),
+        logoAtCenter: logoAtCenter,
+        logoAnchorX: logoAnchorX,
         logoWidth: logoWidth,
       ),
       pageSize: pageSize,

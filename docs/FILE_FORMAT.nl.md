@@ -650,7 +650,7 @@ deze velden (met standaardwaarden):
 | `brandStripHeight` | `0` | **Presentaties.** Strookhoogte als fractie van de hoogte van een 16:9-dia, begrensd op `0`–`0.25`. `0` behoudt de klassieke titel- en logo-indeling. |
 | `titleSubtitleInBrandStrip` | `false` | **Presentaties.** Plaatst de ondertitel of auteursregel van een titeldia in de merkstrook. De titel en aanvullende informatie blijven erboven. |
 | `documentLogoPath` | `null` | Afwijkend documentlogo. `null` deelt `logoPath`; `""` schakelt het logo voor documenten bewust uit. |
-| `documentLogoPosition` | `top-right` | Positie van het effectieve documentlogo in de kop- of voettekst. `top-left`, `top-center`, `top-right`, `bottom-left` of `bottom-right`. |
+| `documentLogoPosition` | `top-right` | Positie van het effectieve documentlogo in de kop- of voettekst. `top-left`, `top-center`, `top-right`, `bottom-left` of `bottom-right`. Bij `top-center` ligt `slideLogoAnchorX` van het gedeelde logo op de middenlijn van de kopband. Een afzonderlijke `documentLogoPath` gebruikt het midden van zijn eigen afbeelding. |
 | `documentLogoSize` | `null` | Breedte van het documentlogo in px (`32`–`480`). `null` volgt `logoSize`. |
 | `documentBodyFontSize` | `11` | Basisgrootte van de broodtekst van een document, in typografische punten (`9`–`28`) — dezelfde eenheid als de PDF. Koppen, voetnoten en tijdlijnkaarten zijn verhoudingen daarvan. De visuele editor, de lezer, de pagina-eindeberekening en de HTML-export zetten die puntmaat om naar CSS-pixels met 96/72 (dus 11 pt op het scherm is dezelfde fysieke maat als 11 pt in de PDF). Een dia blijft onaangetast: die schaalt haar tekst naar het 16:9-kader. |
 | `documentHeaderText` | `""` | Herhalende meerregelige documentkop met inline Markdown. |
