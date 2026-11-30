@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck/app.dart';
@@ -134,6 +135,8 @@ void main() {
       tester,
     ) async {
       await _pumpWelcome(tester, latestSeen: '99.0.0', devBuild: true);
+      expect(find.text('dev'), findsOneWidget);
+      expect(find.text('v$kOciDeckVersion'), findsNothing);
 
       // Blauw terminal-icoon in infoAccent; de amber updateclaim mag een
       // debug-build niet overnemen — dit is nooit een release.
@@ -155,5 +158,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Nieuwe versies'), findsOneWidget);
     });
+
+    testWidgets(
+      'lokale macOS-build toont dezelfde bronrevisie op het openscherm en bij Over',
+      (tester) async {
+        const channel = MethodChannel('ocideck/build');
+        const revision = 'a5722958cd';
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          expect(call.method, 'sourceRevision');
+          return revision;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        await _pumpWelcome(tester, devBuild: true);
+
+        expect(find.text('dev $revision'), findsOneWidget);
+        expect(find.text('v$kOciDeckVersion'), findsNothing);
+        await tester.tap(_badge(Icons.terminal));
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pumpAndSettle();
+
+        expect(find.text(revision), findsOneWidget);
+        expect(find.text(kOciDeckVersion), findsNothing);
+      },
+      variant: const TargetPlatformVariant({TargetPlatform.macOS}),
+    );
   });
 }

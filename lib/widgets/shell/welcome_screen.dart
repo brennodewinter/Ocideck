@@ -814,8 +814,7 @@ class _WelcomeScreen extends ConsumerWidget {
   }
 }
 
-/// Het draaiende versienummer, in de hoek van het openscherm. Dezelfde
-/// `kOciDeckVersion` als op het About-tabblad (zie settings_dialog_about.dart).
+/// Dezelfde versie of bronrevisie als op het About-tabblad.
 /// Het nummer zelf is geen knop — daarvoor staat 'Instellingen' ernaast — maar
 /// het lampje ernaast wél: amber als een nieuwere release bekend is (tik →
 /// releasepagina), groen als de laatste geslaagde check "geen nieuwere versie"
@@ -837,7 +836,9 @@ class _VersionTag extends ConsumerWidget {
     );
     // Een debug-build is nooit een release — het blauwe lampje zegt dat
     // direct, vóórdat de updatecheck-badges iets anders zouden claimen.
-    final badge = ref.watch(ociDeckDevBuildProvider)
+    final devBuild = ref.watch(ociDeckDevBuildProvider);
+    final identifier = ref.watch(ociDeckBuildIdentifierProvider);
+    final badge = devBuild
         ? _VersionBadge(
             icon: Icons.terminal,
             color: AppTheme.infoAccent,
@@ -889,7 +890,7 @@ class _VersionTag extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'v$kOciDeckVersion',
+            devBuild ? [l10n.d('dev'), ?identifier].join(' ') : 'v$identifier',
             style: TextStyle(fontSize: 10.5, color: palette.mutedText),
           ),
           if (badge != null) ...[const SizedBox(width: 3), badge],

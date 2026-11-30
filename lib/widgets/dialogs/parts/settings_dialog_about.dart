@@ -551,42 +551,47 @@ extension _SettingsAbout on _SettingsDialogState {
     );
   }
 
-  /// De toepassingsversie, uit dezelfde `const` als de exportmetadata
-  /// ([kOciDeckVersion]) — geen los getal dat hier zijn eigen leven leidt.
-  ///
-  /// `SECURITY.md` vraagt een melder deze versie te noemen; zonder dit paneel
-  /// was er nergens in de app een plek waar iemand hem kon aflezen.
-  Widget _aboutVersion(AppLocalizations l10n) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _aboutHeading(Icons.info_outline, l10n.d('Versie')),
-      _aboutCard(
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              kOciDeckVersion,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                fontFamily: 'monospace',
-              ),
-            ),
-            if (ref.watch(ociDeckDevBuildProvider)) _devBuildLabel(l10n),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                l10n.d(
-                  'Vermeld dit versienummer wanneer u een beveiligingsprobleem meldt.',
+  Widget _aboutVersion(AppLocalizations l10n) {
+    final devBuild = ref.watch(ociDeckDevBuildProvider);
+    final identifier = ref.watch(ociDeckBuildIdentifierProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _aboutHeading(Icons.info_outline, l10n.d('Versie')),
+        _aboutCard(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (identifier != null)
+                Text(
+                  identifier,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'monospace',
+                  ),
                 ),
-                style: _aboutBodyStyle,
+              if (devBuild) ...[
+                if (identifier != null) const SizedBox(width: 6),
+                _devBuildLabel(l10n),
+              ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  devBuild
+                      ? l10n.d('Ontwikkelversie (debug-build) — geen release.')
+                      : l10n.d(
+                          'Vermeld dit versienummer wanneer u een beveiligingsprobleem meldt.',
+                        ),
+                  style: _aboutBodyStyle,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
   /// Where the project came from. The pilot is a proper noun and its domain a
   /// bare URL, so both stay out of the translated line.
