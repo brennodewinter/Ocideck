@@ -93,7 +93,7 @@ void main() {
   }
 
   testWidgets(
-    'de formulieruitnodiging opent na het accepteren van de licentie',
+    'de formulieruitnodiging opent na de licentie zonder de OciDeck-schil',
     (tester) async {
       const invitation = 'onvolledige-uitnodigingslink';
       SharedPreferences.setMockInitialValues({});
@@ -107,18 +107,20 @@ void main() {
       final dialog = find.byType(FormIntakeInvitationDialog);
       expect(find.byType(AppShell), findsNothing);
       expect(dialog, findsNothing);
+      expect(
+        find.textContaining('Presentaties die gewone Markdown-bestanden'),
+        findsNothing,
+      );
 
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ElevatedButton, 'Akkoord gaan'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AppShell), findsOneWidget);
+      expect(find.byType(AppShell), findsNothing);
       expect(dialog, findsOneWidget);
-      final field = tester.widget<TextField>(
-        find.descendant(of: dialog, matching: find.byType(TextField)),
-      );
-      expect(field.controller!.text, invitation);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Opnieuw proberen'), findsOneWidget);
       expect(
         find.descendant(
           of: dialog,
