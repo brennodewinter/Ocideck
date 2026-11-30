@@ -2181,6 +2181,9 @@ const _dutchSourceAddGsw = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Füeg e Link zu ere Besprächig ii. OciDeck prüeft zerscht lokaal, um welle Dienscht es goot; e Verbindig zum Server wird erst gmacht, wenn Si en Preflight aaforderet.',
   'Vergaderlink': 'Meeting-Link',
+  'ongeldige kamer voor Jitsi-toegang': 'ungültige Ruum für de Jitsi-Zuegang',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'ungültige Signalisierigs-Endpunkt für de Jitsi-Zuegang',
   'Preflight uitvoeren': 'Preflight uusfüere',
   'Controleer': 'Prüefe',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

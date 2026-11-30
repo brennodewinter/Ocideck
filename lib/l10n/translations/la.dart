@@ -2189,6 +2189,9 @@ const _dutchSourceAddLa = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Glutina nexum ad coetum. OciDeck primum localiter probat quod ministerium sit; iunctio ad servitorem solum fit cum volationem praeuolans petis.',
   'Vergaderlink': 'Nexus coetūs',
+  'ongeldige kamer voor Jitsi-toegang': 'conclave ad accessum Jitsi invalidum',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'terminus significationis ad accessum Jitsi invalidus',
   'Preflight uitvoeren': 'Volatum praeuolans exerce',
   'Controleer': 'Proba',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

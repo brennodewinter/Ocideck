@@ -2178,6 +2178,9 @@ const _dutchSourceAddId = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Tempel tautan ke sebuah rapat. OciDeck lebih dulu memeriksa secara lokal layanan apa ini; koneksi ke server hanya dibuat saat Anda meminta prapemeriksaan.',
   'Vergaderlink': 'Tautan rapat',
+  'ongeldige kamer voor Jitsi-toegang': 'ruang tidak valid untuk akses Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'titik akhir pensinyalan tidak valid untuk akses Jitsi',
   'Preflight uitvoeren': 'Jalankan prapemeriksaan',
   'Controleer': 'Periksa',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

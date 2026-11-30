@@ -2213,6 +2213,10 @@ const _dutchSourceAddGa = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Greamaigh nasc chuig cruinniú. Seiceálann OciDeck ar dtús go háitiúil cén seirbhís é; ní dhéantar nasc leis an bhfreastalaí ach amháin nuair a iarraidh tú réamhsheiceáil.',
   'Vergaderlink': 'Nasc an chruinnithe',
+  'ongeldige kamer voor Jitsi-toegang':
+      'seomra neamhbhailí le haghaidh rochtain ar Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'críochphointe comharthaíochta neamhbhailí le haghaidh rochtain ar Jitsi',
   'Preflight uitvoeren': 'Rith an réamhsheiceáil',
   'Controleer': 'Seiceáil',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

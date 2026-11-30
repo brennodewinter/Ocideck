@@ -1255,6 +1255,9 @@ const _dutchSourceAddFy = {
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Plak in keppeling nei in gearkomste. OciDeck kontrolearret earst lokaal hokker tsjinst dit is; allinne as jo om in preflight freegje wurdt ferbining makke mei de server.',
   'Vergaderlink': 'Gearkommelink',
+  'ongeldige kamer voor Jitsi-toegang': 'ûnjildige keamer foar Jitsi-tagong',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'ûnjildich sinjalearringseinpunt foar Jitsi-tagong',
   'Preflight uitvoeren': 'Preflight útfiere',
   'Controleer': 'Kontrolearje',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

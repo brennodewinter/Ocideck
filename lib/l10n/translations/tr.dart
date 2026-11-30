@@ -3025,6 +3025,9 @@ const _dutchSourceAddTr = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Bir toplantı bağlantısı yapıştırın. OciDeck önce yerel olarak hangi hizmet olduğunu denetler; sunucuya yalnızca siz ön denetim istediğinizde bağlanılır.',
   'Vergaderlink': 'Toplantı bağlantısı',
+  'ongeldige kamer voor Jitsi-toegang': 'Jitsi erişimi için geçersiz oda',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'Jitsi erişimi için geçersiz sinyalleşme uç noktası',
   'Preflight uitvoeren': 'Ön denetimi çalıştır',
   'Controleer': 'Denetle',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

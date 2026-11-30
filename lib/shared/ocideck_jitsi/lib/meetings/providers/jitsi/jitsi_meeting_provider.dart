@@ -35,6 +35,7 @@
 //     deployments) — allowed, but DISCLOSED in [MeetingPreflight.egressOrigins]
 //     rather than hidden.
 
+import '../../../jitsi_localization.dart';
 import '../../../models/xmpp_settings.dart';
 import '../../../xmpp/xmpp_disco.dart';
 import '../../../xmpp/xmpp_frame_transport.dart';
@@ -162,7 +163,9 @@ class JitsiMeetingProvider implements MeetingProvider {
     final profile = link.viaProfile;
     final token = _roomToken;
     if (token != null && !_allowsTokenRoom(link, token)) {
-      return _unsupported('ongeldige kamer voor Jitsi-toegang');
+      return _unsupported(
+        JitsiLocalization.d('ongeldige kamer voor Jitsi-toegang'),
+      );
     }
 
     // Stap 1: de deploymentvertaling ophalen. `resolve('config.js')` vervangt
@@ -200,7 +203,9 @@ class JitsiMeetingProvider implements MeetingProvider {
     // opleveren — meld direct en eerlijk `accountRequired`.
     final connectionDomain = token != null ? domain : config.anonymousDomain;
     if (token != null && !_allowsTokenSocket(invitation, websocket)) {
-      return _unsupported('verkeerd signaleringseindpunt voor Jitsi-toegang');
+      return _unsupported(
+        JitsiLocalization.d('verkeerd signaleringseindpunt voor Jitsi-toegang'),
+      );
     }
     if (connectionDomain == null || connectionDomain.isEmpty) {
       return MeetingPreflight(

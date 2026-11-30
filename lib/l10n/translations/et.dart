@@ -2168,6 +2168,9 @@ const _dutchSourceAddEt = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Kleebi link koosolekule. OciDeck kontrollib esmalt kohalikult, millise teenusega on tegu; serveriga luuakse ühendus alles siis, kui küsite eelkontrolli.',
   'Vergaderlink': 'Koosoleku link',
+  'ongeldige kamer voor Jitsi-toegang': 'kehtetu ruum Jitsile juurdepääsuks',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'kehtetu signaliseerimise otspunkt Jitsile juurdepääsuks',
   'Preflight uitvoeren': 'Käivita eelkontroll',
   'Controleer': 'Kontrolli',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

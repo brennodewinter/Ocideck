@@ -2191,6 +2191,9 @@ const _dutchSourceAddPl = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Wklej link do spotkania. OciDeck najpierw lokalnie sprawdza, jaka to usługa; połączenie z serwerem następuje dopiero, gdy poprosisz o kontrolę wstępną.',
   'Vergaderlink': 'Link do spotkania',
+  'ongeldige kamer voor Jitsi-toegang': 'nieprawidłowy pokój dostępu do Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'nieprawidłowy punkt końcowy sygnalizacji dostępu do Jitsi',
   'Preflight uitvoeren': 'Wykonaj kontrolę wstępną',
   'Controleer': 'Sprawdź',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

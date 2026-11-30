@@ -1258,6 +1258,9 @@ const _dutchSourceAddEs = {
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Pegue un enlace a una reunión. OciDeck comprueba primero en local qué servicio es; solo cuando pida una comprobación previa se conectará al servidor.',
   'Vergaderlink': 'Enlace de reunión',
+  'ongeldige kamer voor Jitsi-toegang': 'sala no válida para el acceso a Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'punto de conexión de señalización no válido para el acceso a Jitsi',
   'Preflight uitvoeren': 'Ejecutar comprobación previa',
   'Controleer': 'Comprobar',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

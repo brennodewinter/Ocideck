@@ -2180,6 +2180,10 @@ const _dutchSourceAddFi = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Liitä linkki kokoukseen. OciDeck tarkistaa ensin paikallisesti, mikä palvelu on kyseessä; palvelimeen muodostetaan yhteys vain, kun pyydät esitarkistusta.',
   'Vergaderlink': 'Kokouslinkki',
+  'ongeldige kamer voor Jitsi-toegang':
+      'virheellinen huone Jitsi-yhteyttä varten',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'virheellinen signaloinnin päätepiste Jitsi-yhteyttä varten',
   'Preflight uitvoeren': 'Suorita esitarkistus',
   'Controleer': 'Tarkista',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':
