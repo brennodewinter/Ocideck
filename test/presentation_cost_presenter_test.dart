@@ -2,11 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/exchange_rate.dart';
 import 'package:ocideck/models/presentation_cost.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/services/presentation_cost_session.dart';
+import 'package:ocideck/services/rich_text_layout.dart';
 import 'package:ocideck/widgets/presentation/cost_overlay.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
 import 'package:ocideck/widgets/slides/slide_preview.dart';
@@ -17,6 +19,7 @@ Widget _host({
   required PresentationCostConfig cost,
   CostSessionSeed? seed,
   bool showRehearsalSummary = true,
+  TlpLevel tlp = TlpLevel.none,
 }) {
   final slides = [
     Slide.create(SlideType.bullets).copyWith(title: 'Eerste'),
@@ -35,6 +38,7 @@ Widget _host({
       costConfig: cost,
       costSeed: seed,
       showRehearsalSummary: showRehearsalSummary,
+      tlp: tlp,
     ),
   );
 }
@@ -143,6 +147,75 @@ void main() {
       expect(find.byType(CostOverlay), findsOneWidget);
       expect(find.textContaining('≈'), findsNothing);
       expect(find.textContaining('€'), findsNothing);
+    });
+
+    // #3356: beide claimden rechtsonder — de teller wijkt uit voor de
+    // TLP-badge zoals footer en paginanummer dat ook doen.
+    testWidgets('de teller wijkt uit voor de TLP-badge rechtsonder', (
+      tester,
+    ) async {
+      await _pump(tester, _host(cost: _explicit, tlp: TlpLevel.red));
+      expect(find.text('TLP:RED'), findsOneWidget);
+      expect(find.byType(CostOverlay), findsOneWidget);
+      final badge = tester.getRect(find.text('TLP:RED'));
+      final counter = tester.getRect(find.byType(CostOverlay));
+      expect(counter.overlaps(badge), isFalse);
+      expect(counter.bottom, lessThanOrEqualTo(badge.top));
+    });
+  });
+
+  // #3356: de hoekreserve waar de teller boven uitwijkt — dezelfde regel als
+  // footer en paginacontroles toepassen op de TLP-badge.
+  group('uitwijkreserve rechtsonder', () {
+    const w = 1280.0;
+    final slide = Slide.create(SlideType.bullets);
+    const logoBr = ThemeProfile(logoPath: 'logo.png');
+
+    test('vrije hoek reserveert niets', () {
+      expect(
+        bottomRightCornerReserve(slide, const ThemeProfile(), TlpLevel.none, w),
+        0,
+      );
+    });
+
+    test('de TLP-badge reserveert zijn eigen hoogte', () {
+      final reserve = bottomRightCornerReserve(
+        slide,
+        const ThemeProfile(),
+        TlpLevel.red,
+        w,
+      );
+      expect(reserve, greaterThan(0));
+      // Geen exacte pixelafspraak — wel groter dan de badge is hoog.
+      expect(reserve, greaterThanOrEqualTo(w * 0.03));
+    });
+
+    test('een logo rechtsonder reserveert de logohoogte', () {
+      // De badge wijkt dan naar links; de teller moet boven het logo uit.
+      expect(
+        bottomRightCornerReserve(slide, logoBr, TlpLevel.red, w),
+        w * (96 / 1280) * (1 + kLogoBottomInsetFraction),
+      );
+    });
+
+    test('een merkstrook rechtsonder is een ondergrond, geen bewoner', () {
+      const profile = ThemeProfile(
+        logoPath: 'logo.png',
+        brandStripPath: 'strip.png',
+        brandStripHeight: 0.08,
+      );
+      expect(bottomRightCornerReserve(slide, profile, TlpLevel.red, w), 0);
+    });
+
+    test('een logo elders laat de TLP-reserve staan', () {
+      const profile = ThemeProfile(
+        logoPath: 'logo.png',
+        logoPosition: 'top-left',
+      );
+      expect(
+        bottomRightCornerReserve(slide, profile, TlpLevel.red, w),
+        bottomRightCornerReserve(slide, const ThemeProfile(), TlpLevel.red, w),
+      );
     });
   });
 

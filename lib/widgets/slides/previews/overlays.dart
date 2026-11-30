@@ -168,6 +168,31 @@ double _tlpBadgeWidth(double w, TlpLevel tlp) =>
 double _tlpVerticalReserve(double w) =>
     w * _kTlpFont + 2 * (w * _kTlpVPad) + _tlpBottomInset(w);
 
+/// De hoogte die de hoek rechtsonder op de dia al bezet is — de TLP-badge, of
+/// het logo als dát er staat (de badge wijkt dan naar links, zie
+/// [_TlpOverlay]). Sessie-chrome zoals de kostenteller (#2437) legt zijn
+/// onderrand bóven deze reserve in plaats van er overheen te vallen — dezelfde
+/// uitwijkregel als footer en paginacontroles. `0` wanneer de hoek vrij is.
+double bottomRightCornerReserve(
+  Slide slide,
+  ThemeProfile profile,
+  TlpLevel tlp,
+  double w,
+) {
+  final hasLogo = profile.logoPath?.isNotEmpty == true && slide.showLogo;
+  if (hasLogo && profile.logoPosition == 'bottom-right') {
+    // Een merkstrook beslaat de hele onderrand; de teller mag er net als de
+    // TLP-badge gewoon op staan en hoeft niet uit te wijken.
+    final strip =
+        profile.brandStripPath?.trim().isNotEmpty == true &&
+        profile.brandStripHeight > 0;
+    return strip
+        ? 0
+        : w * (profile.logoSize / 1280) * (1 + kLogoBottomInsetFraction);
+  }
+  return tlp == TlpLevel.none ? 0 : _tlpVerticalReserve(w);
+}
+
 TextStyle _tlpMarkingTextStyle(double w, TlpLevel tlp) => TextStyle(
   color: Color(tlp.foreground),
   fontSize: w * _kTlpFont,
