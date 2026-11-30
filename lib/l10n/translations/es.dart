@@ -610,6 +610,8 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punto de alineación del logotipo desde la izquierda (%)',
   'Eigen kopletter (OciDeck)': 'Fuente de encabezados personalizada (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Fuente personalizada (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

@@ -1541,6 +1541,7 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Točka poravnave logotipa z leve (%)',
   'Eigen kopletter (OciDeck)': 'Pisava po meri za naslove (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Pisava po meri (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

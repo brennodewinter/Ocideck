@@ -1533,6 +1533,7 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Logo joonduspunkt vasakult (%)',
   'Eigen kopletter (OciDeck)': 'Kohandatud pealkirjafont (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Kohandatud font (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

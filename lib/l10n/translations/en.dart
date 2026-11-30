@@ -766,6 +766,7 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Uitlijnpunt logo vanaf links (%)': 'Logo alignment point from the left (%)',
   'Eigen kopletter (OciDeck)': 'Custom heading font (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Custom font (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

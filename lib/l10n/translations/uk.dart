@@ -1555,6 +1555,7 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Точка вирівнювання логотипу зліва (%)',
   'Eigen kopletter (OciDeck)': 'Власний шрифт заголовків (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Власний шрифт (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

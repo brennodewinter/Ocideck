@@ -641,8 +641,9 @@ deze velden (met standaardwaarden):
 | `logoPath` | `null` | Pad naar het logo (relatief pad in `logos/`). |
 | `logoDarkPath` | `null` | Donkere variant van het logo, getoond op donkere dia-achtergronden (#1931). `null` voor gebundelde merk-logo's (die schakelen automatisch). |
 | `slideBackgroundImages` | `{}` | **Presentaties.** Afbeeldingspaden onder `content` en optioneel `title`. De inhoudsafbeelding is standaard; de titelafbeelding vervangt deze op een titeldia. De paden worden net als het logo met de stijl opgelost en meegenomen. |
-| `logoPosition` | `bottom-right` | `top-left`, `top-center`, `top-right`, `bottom-left` of `bottom-right`. |
+| `logoPosition` | `bottom-right` | **Presentaties.** `top-left`, `top-center`, `top-right`, `bottom-left` of `bottom-right`. `top-center` zet het logo tegen de bovenrand met `slideLogoAnchorX` op de middenlijn van de dia. |
 | `logoSize` | `96` | Logogrootte in px. |
+| `slideLogoAnchorX` | `0.5` | **Presentaties.** Bij `top-center` staat deze fractie van de breedte van de logoafbeelding op de middenlijn van de dia. `0` is de linkerrand van de afbeelding en `1` de rechterrand. Eindige waarden worden begrensd op `0`–`1`. Bij een ontbrekende of ongeldige waarde geldt het midden. De standaardwaarde wordt bij het opslaan weggelaten. |
 | `slideLogoCoverAndClosingOnly` | `false` | **Presentaties.** Beperkt het logo tot de eerste en laatste dia in de uitvoervolgorde. De keuze om het logo op een individuele dia te verbergen blijft gelden. |
 | `slideRoundedPanel` | `false` | **Presentaties.** Tekent binnen de dia een kader in de accentkleur met een afgeronde rechterbovenhoek. |
 | `brandStripPath` | `null` | **Presentaties.** Optionele merkstrook over de volle breedte, gekopieerd naast het logo in `logos/`. De strook volgt dezelfde boven- of onderrand als `logoPosition` en vervangt het afzonderlijke logo op dia's. |

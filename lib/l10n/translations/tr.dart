@@ -2397,6 +2397,7 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Soldan logo hizalama noktası (%)',
   'Eigen kopletter (OciDeck)': 'Özel başlık yazı tipi (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Özel yazı tipi (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

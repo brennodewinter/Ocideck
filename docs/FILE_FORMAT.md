@@ -667,8 +667,9 @@ these fields (with defaults):
 | `logoPath` | `null` | Path to the logo (relative path in `logos/`). |
 | `logoDarkPath` | `null` | Dark variant of the logo, shown on dark slide backgrounds (#1931). `null` for bundled brand logos (they switch automatically). |
 | `slideBackgroundImages` | `{}` | **Presentations.** Image paths keyed by `content` and optional `title`. The content image is the default; the title image overrides it for a title slide. Paths are resolved and carried with the style like its logo. |
-| `logoPosition` | `bottom-right` | **Presentations.** `top-left`, `top-center`, `top-right`, `bottom-left`, or `bottom-right`. `top-center` centres the logo image flush with the top edge. |
+| `logoPosition` | `bottom-right` | **Presentations.** `top-left`, `top-center`, `top-right`, `bottom-left`, or `bottom-right`. `top-center` places the logo flush with the top edge and aligns `slideLogoAnchorX` with the slide centre. |
 | `logoSize` | `96` | Logo size in px. |
+| `slideLogoAnchorX` | `0.5` | **Presentations.** With `top-center`, this fraction of the logo image width meets the slide centre. `0` is the image's left edge and `1` is its right edge. Finite values are clamped to `0`–`1`. Missing or invalid values use the midpoint. The default is omitted on save. |
 | `slideLogoCoverAndClosingOnly` | `false` | **Presentations.** When true, show the logo only on the first and last slides of the presentation or export. An explicit `no-logo` still hides it. A one-slide deck has a single eligible slide. |
 | `slideRoundedPanel` | `false` | **Presentations.** Draw an outline in the profile's accent colour with a rounded upper-right corner. The generated Marp class is `ocideck-rounded-panel` (§4). |
 | `brandStripPath` | `null` | **Presentations.** Optional full-width brand-strip image, copied beside the logo in `logos/`. The strip is anchored to the same top or bottom edge as `logoPosition` and replaces the separate logo drawing on slides. |

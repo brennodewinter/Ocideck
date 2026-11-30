@@ -1541,6 +1541,7 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Usrichtigspunkt vom Logo vo links (%)',
   'Eigen kopletter (OciDeck)': 'Eigeti Titelschrift (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Eigeti Schrift (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

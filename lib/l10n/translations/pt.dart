@@ -1566,6 +1566,8 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Ponto de alinhamento do logótipo a partir da esquerda (%)',
   'Eigen kopletter (OciDeck)':
       'Tipo de letra personalizado para títulos (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Tipo de letra personalizado (OciDeck)',

@@ -1557,6 +1557,8 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punt ta’ allinjament tal-logo mix-xellug (%)',
   'Eigen kopletter (OciDeck)':
       'Tip ta’ ittri personalizzat għall-intestaturi (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Tip ta’ ittri personalizzat (OciDeck)',

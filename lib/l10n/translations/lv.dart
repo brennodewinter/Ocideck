@@ -1537,6 +1537,8 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Logotipa līdzināšanas punkts no kreisās malas (%)',
   'Eigen kopletter (OciDeck)': 'Pielāgots virsrakstu fonts (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Pielāgots fonts (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

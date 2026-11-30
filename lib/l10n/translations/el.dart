@@ -1564,6 +1564,8 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Σημείο στοίχισης του λογότυπου από αριστερά (%)',
   'Eigen kopletter (OciDeck)':
       'Προσαρμοσμένη γραμματοσειρά επικεφαλίδων (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Προσαρμοσμένη γραμματοσειρά (OciDeck)',

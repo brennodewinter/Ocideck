@@ -1555,6 +1555,8 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punct de aliniere a siglei de la stânga (%)',
   'Eigen kopletter (OciDeck)': 'Font personalizat pentru titluri (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Font personalizat (OciDeck)',
   'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':

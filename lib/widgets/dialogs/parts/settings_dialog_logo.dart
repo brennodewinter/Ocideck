@@ -228,6 +228,7 @@ class _SlideAppearanceFields extends StatelessWidget {
           onChanged: (value) =>
               onChanged(profile.copyWith(logoPosition: value)),
         ),
+        if (profile.logoPosition == 'top-center') _anchorField(l10n),
         CheckboxListTile(
           key: const Key('style-logo-cover-closing-only'),
           contentPadding: EdgeInsets.zero,
@@ -247,4 +248,24 @@ class _SlideAppearanceFields extends StatelessWidget {
       ],
     );
   }
+
+  Widget _anchorField(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: TextFormField(
+      key: ValueKey('style-logo-anchor-${profile.name}'),
+      initialValue: (profile.slideLogoAnchorX * 100).toStringAsFixed(3),
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(
+        labelText: l10n.d('Uitlijnpunt logo vanaf links (%)'),
+        isDense: true,
+      ),
+      onChanged: (text) {
+        final percent = double.tryParse(text.replaceAll(',', '.'));
+        if (percent == null || !percent.isFinite) return;
+        onChanged(
+          profile.copyWith(slideLogoAnchorX: (percent / 100).clamp(0, 1)),
+        );
+      },
+    ),
+  );
 }

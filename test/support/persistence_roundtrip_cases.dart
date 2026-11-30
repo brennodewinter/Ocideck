@@ -610,6 +610,10 @@ final themeRoundtripCases = <String, FieldCase<ThemeProfile>>{
     (s) => s.logoPosition,
   ),
   'logoSize': themeCase((s) => s.copyWith(logoSize: 120), (s) => s.logoSize),
+  'slideLogoAnchorX': themeCase(
+    (s) => s.copyWith(slideLogoAnchorX: 0.25),
+    (s) => s.slideLogoAnchorX,
+  ),
   'slideLogoCoverAndClosingOnly': themeCase(
     (s) => s.copyWith(slideLogoCoverAndClosingOnly: true),
     (s) => s.slideLogoCoverAndClosingOnly,

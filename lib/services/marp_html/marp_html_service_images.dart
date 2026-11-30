@@ -127,10 +127,11 @@ Future<String> _presentationLogoCss(
             .round();
   final horizontal = theme.logoPosition.endsWith('left') ? 'left' : 'right';
   final hInset = (size * kLogoHorizontalInsetFraction).round();
+  final anchor = slideLogoAnchorCss(theme.slideLogoAnchorX);
   final horizontalCss = centered
-      ? 'left:50%;transform:translateX(-50%);'
+      ? 'left:50%;transform:translateX(${anchor.translateX});'
       : '$horizontal:${hInset}px;';
-  final alignment = centered ? 'top center' : 'center';
+  final alignment = centered ? anchor.backgroundPosition : 'center';
   // De dia is 1280px breed; tekst en volle panelen houden het hele logo-vak vrij.
   final reserve = logoSafeReserve(_kSlidePxWidth, theme).round();
   final occupy = logoSafeReserve(
