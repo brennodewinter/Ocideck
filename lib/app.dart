@@ -8,6 +8,7 @@ import 'theme/app_theme.dart';
 import 'theme/appearance_scope.dart';
 import 'widgets/app_shell.dart';
 import 'widgets/dialogs/consent_dialog.dart';
+import 'widgets/forms/public_intake_form_page.dart';
 
 class OciDeckApp extends ConsumerWidget {
   const OciDeckApp({super.key, this.intakeInvitation});
@@ -97,9 +98,14 @@ class _ConsentGate extends ConsumerWidget {
       // supplies the theme and the AppLocalizations delegate, so context.l10n
       // resolves here. A nested MaterialApp would start a fresh Localizations
       // scope without our delegate and the consent text would render blank.
-      return const Scaffold(body: Center(child: ConsentDialog()));
+      return Scaffold(
+        body: Center(child: ConsentDialog(compact: intakeInvitation != null)),
+      );
     }
 
-    return AppShell(intakeInvitation: intakeInvitation);
+    final invitation = intakeInvitation;
+    return invitation == null
+        ? const AppShell()
+        : PublicIntakeFormPage(invitation: invitation);
   }
 }

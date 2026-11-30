@@ -69,6 +69,7 @@ class FormIntakeInvitationDialog extends StatefulWidget {
     required this.onOpenText,
     this.pickDestination,
     this.initialLink,
+    this.standalone = false,
     required this.clientFor,
   });
 
@@ -77,6 +78,7 @@ class FormIntakeInvitationDialog extends StatefulWidget {
   final Future<String?> Function(String title, String fileName)?
   pickDestination;
   final String? initialLink;
+  final bool standalone;
   final IntakeRespondentClient Function(String baseUrl) clientFor;
 
   @override
@@ -287,8 +289,7 @@ class _FormIntakeInvitationDialogState
         await session.images.restore(read.images);
         if (!mounted || !identical(_historyGrant, history)) return;
         _historyExpiry?.cancel();
-        Navigator.of(context).pop();
-        widget.onOpenText(read.submission, session);
+        _openText(read.submission, session);
       } else {
         final photos = await _readPhotos(read);
         if (!mounted || !identical(_historyGrant, history)) return;
@@ -345,7 +346,7 @@ class _FormIntakeInvitationDialogState
 
   List<Widget> _history(AppLocalizations l10n) => [
     Text(l10n.d('Mijn inzendingen')),
-    if (_form case final form?) Text(form.snapshot.title),
+    if (!widget.standalone && _form != null) Text(_form!.snapshot.title),
     if (_parsed case final parsed?)
       Text(
         l10n.d('Bestemming: {server}').replaceAll('{server}', parsed.baseUrl),
@@ -493,7 +494,10 @@ class _FormIntakeInvitationDialogState
     // A return link supplies status, not the snapshot bound to its revision.
     final isInvitation = _parsed!.locator == null;
     final formSha = isInvitation ? form.snapshotSha256 : null;
-    final template = _fillableForm(form, requiresHash: kIsWeb && isInvitation);
+    final template = _fillableForm(
+      form,
+      requiresHash: (kIsWeb || widget.standalone) && isInvitation,
+    );
     if (template == null) {
       setState(() => _error = _invalidForm(context.l10n));
       return;
@@ -514,7 +518,7 @@ class _FormIntakeInvitationDialogState
     // meteen naast. Het web kent geen paden: het sessiegeheugen draagt de
     // context tot de eerste bewuste opslag.
     final pick = widget.pickDestination;
-    if (!kIsWeb) {
+    if (!kIsWeb && !widget.standalone) {
       final destination =
           pick ??
           (title, fileName) => pickDocumentExportDestination(
@@ -543,8 +547,7 @@ class _FormIntakeInvitationDialogState
       }
       answer = named;
     }
-    Navigator.of(context).pop();
-    widget.onOpenText(
+    _openText(
       answer,
       FormIntakeSession(
         context: intake,
@@ -552,6 +555,11 @@ class _FormIntakeInvitationDialogState
         verifiedGrant: startGrant,
       ),
     );
+  }
+
+  void _openText(String text, FormIntakeSession session) {
+    if (!widget.standalone) Navigator.of(context).pop();
+    widget.onOpenText(text, session);
   }
 
   ({String markdown, FormFieldSpec? creditField})? _fillableForm(
@@ -593,48 +601,70 @@ class _FormIntakeInvitationDialogState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final title = widget.standalone
+        ? _form?.snapshot.title ?? l10n.d('Formulier')
+        : l10n.d('Formulieruitnodiging');
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: widget.standalone
+                ? theme.textTheme.headlineSmall
+                : theme.textTheme.titleLarge,
+          ),
+        ),
+        const SizedBox(height: 16),
+        ..._body(l10n, theme),
+        if (_error case final error?) ...[
+          const SizedBox(height: 12),
+          CopyableIntakeError(message: error),
+        ],
+        if (!widget.standalone) ...[
+          const SizedBox(height: 20),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.d('Sluiten')),
+            ),
+          ),
+        ],
+      ],
+    );
+    if (widget.standalone) {
+      return Align(
+        alignment: Alignment.topCenter,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: content,
+          ),
+        ),
+      );
+    }
     return Dialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.d('Formulieruitnodiging'),
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ..._body(l10n, theme),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  CopyableIntakeError(message: _error!),
-                ],
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.d('Sluiten')),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          child: SingleChildScrollView(child: content),
         ),
       ),
     );
   }
 
   List<Widget> _body(AppLocalizations l10n, ThemeData theme) => switch (_step) {
+    _Step.link when widget.standalone => [
+      FilledButton(
+        onPressed: _openLink,
+        child: Text(l10n.d('Opnieuw proberen')),
+      ),
+    ],
     _Step.link => [
       Text(
         l10n.d(
@@ -730,7 +760,8 @@ class _FormIntakeInvitationDialogState
       ),
       const SizedBox(height: 8),
       if (form != null) ...[
-        Text(form.snapshot.title, style: theme.textTheme.titleSmall),
+        if (!widget.standalone)
+          Text(form.snapshot.title, style: theme.textTheme.titleSmall),
         if (form.snapshot.purposes.isNotEmpty)
           Text(
             l10n

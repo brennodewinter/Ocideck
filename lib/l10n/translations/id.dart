@@ -3251,6 +3251,15 @@ const _dutchSourceAddId = <String, String>{
   'Naam, initialen of pseudoniem': 'Nama, inisial, atau nama pena',
   'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
       'Masukkan nama, inisial, atau nama pena yang ingin dicantumkan dalam buku.',
+  'Inzending versturen…': 'Kirim formulir…',
+  'Inzending verstuurd': 'Formulir terkirim',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Berkas ZIP berisi formulir yang kamu isi beserta foto yang disertakan.',
+  'Download mijn inzending (.zip)': 'Unduh kiriman saya (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Kiriman ini belum dapat dikirim.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Kiriman terlalu besar. Perkecil atau hapus satu foto, lalu coba lagi.',
   'Deze inzending kan nu niet worden verstuurd — hij is gesloten, ingetrokken of er loopt geen correctieronde. Je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.':
       'Kiriman ini tidak dapat dikirim sekarang — sudah ditutup, ditarik, atau tidak ada putaran koreksi terbuka. Pekerjaanmu aman di berkas ini; simpan sebagai zip untuk mengirimkannya.',
   'Het pakket wordt verstuurd…': 'Paket sedang dikirim…',
