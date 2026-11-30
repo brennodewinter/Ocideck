@@ -2204,6 +2204,9 @@ const _dutchSourceAddBg = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Поставете връзка към среща. OciDeck първо локално проверява за коя услуга става въпрос; връзка със сървъра се установява едва когато поискате предварителна проверка.',
   'Vergaderlink': 'Връзка за среща',
+  'ongeldige kamer voor Jitsi-toegang': 'невалидна стая за достъп до Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'невалидна крайна точка за сигнализация при достъп до Jitsi',
   'Preflight uitvoeren': 'Изпълни предварителна проверка',
   'Controleer': 'Провери',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

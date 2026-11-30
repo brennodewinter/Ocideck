@@ -2182,6 +2182,10 @@ const _dutchSourceAddHu = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Illessze be az értekezlet hivatkozását. Az OciDeck először helyben ellenőrzi, melyik szolgáltatásról van szó; a kiszolgálóhoz csak akkor kapcsolódik, ha előzetes ellenőrzést kér.',
   'Vergaderlink': 'Értekezlet-hivatkozás',
+  'ongeldige kamer voor Jitsi-toegang':
+      'érvénytelen szoba a Jitsi-hozzáféréshez',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'érvénytelen jelzési végpont a Jitsi-hozzáféréshez',
   'Preflight uitvoeren': 'Előzetes ellenőrzés futtatása',
   'Controleer': 'Ellenőrzés',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

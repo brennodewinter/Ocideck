@@ -2182,6 +2182,9 @@ const _dutchSourceAddHr = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Zalijepite poveznicu na sastanak. OciDeck prvo lokalno provjerava o kojoj se usluzi radi; veza s poslužiteljem uspostavlja se tek kada zatražite prethodnu provjeru.',
   'Vergaderlink': 'Poveznica sastanka',
+  'ongeldige kamer voor Jitsi-toegang': 'nevaljana soba za pristup Jitsiju',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'nevaljana krajnja točka signalizacije za pristup Jitsiju',
   'Preflight uitvoeren': 'Izvedi prethodnu provjeru',
   'Controleer': 'Provjeri',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

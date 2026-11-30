@@ -2179,6 +2179,9 @@ const _dutchSourceAddDa = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Indsæt et link til et møde. OciDeck tjekker først lokalt, hvilken tjeneste det er; kun når du beder om en preflight oprettes der forbindelse til serveren.',
   'Vergaderlink': 'Mødelink',
+  'ongeldige kamer voor Jitsi-toegang': 'ugyldigt rum til Jitsi-adgang',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'ugyldigt signaleringsendepunkt til Jitsi-adgang',
   'Preflight uitvoeren': 'Kør preflight',
   'Controleer': 'Kontrollér',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

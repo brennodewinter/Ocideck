@@ -2203,6 +2203,10 @@ const _dutchSourceAddMt = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Waħħal link għal laqgħa. OciDeck jiċċekkja l-ewwel lokalment liema servizz hu dan; konnessjoni mas-server issir biss meta titlob kontroll minn qabel.',
   'Vergaderlink': 'Link tal-laqgħa',
+  'ongeldige kamer voor Jitsi-toegang':
+      'kamra mhux valida għall-aċċess għal Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'punt tat-tmiem tas-sinjalar mhux validu għall-aċċess għal Jitsi',
   'Preflight uitvoeren': 'Mexxi l-kontroll minn qabel',
   'Controleer': 'Iċċekkja',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

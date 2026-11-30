@@ -1106,6 +1106,8 @@ broncontroles en testdekking.
 - `lib/services/transcription/zendkat_handoff_stub.dart` — beschikbaarheidsmelding voor platforms zonder lokale overdracht.
 - `lib/services/transcription/zendkat_handoff_types.dart` — overdracht-ID, fragmentgegevens en ontvangststatus.
 - `lib/services/transcription/zendkat_transcript.dart` — tijdcodes, bronvermelding en radio-informatie in het transcript.
+- `lib/services/transcription/zendkat_transcript_silence_io.dart` — controleert digitale stilte buiten het overlappende bronfragment in een lokale WAV-opname.
+- `lib/services/transcription/zendkat_transcript_silence_stub.dart` — levert op web geen geverifieerde stiltegevallen.
 - `lib/widgets/shell/zendkat_handoff_action.dart` — opent een overdracht via de bestaande transcriptiedialoog.
 
 ## `lib/xmpp/` — native calls: the from-scratch XMPP client (design: `docs/design/NATIVE_CALLS.md` §5)

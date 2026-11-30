@@ -2183,6 +2183,10 @@ const _dutchSourceAddLt = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Įklijuokite nuorodą į susitikimą. OciDeck pirmiausia vietoje patikrina, kokia tai paslauga; su serveriu jungiamasi tik tada, kai paprašote išankstinio patikrinimo.',
   'Vergaderlink': 'Susitikimo nuoroda',
+  'ongeldige kamer voor Jitsi-toegang':
+      'netinkamas prieigos prie Jitsi kambarys',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'netinkamas signalizavimo galinis taškas prieigai prie Jitsi',
   'Preflight uitvoeren': 'Vykdyti išankstinį patikrinimą',
   'Controleer': 'Tikrinti',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':
