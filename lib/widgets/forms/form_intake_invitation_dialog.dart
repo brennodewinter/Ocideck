@@ -643,7 +643,7 @@ class _FormIntakeInvitationDialogState
         if (!widget.standalone) ...[
           const SizedBox(height: 20),
           Align(
-            alignment: AlignmentDirectional.centerEnd,
+            alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.d('Sluiten')),

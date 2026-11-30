@@ -367,7 +367,7 @@ class _FormExportBarState extends State<FormExportBar> {
       return Padding(
         padding: const EdgeInsets.only(top: 24),
         child: Align(
-          alignment: AlignmentDirectional.centerStart,
+          alignment: Alignment.centerLeft,
           child: _sendSection(l10n, theme),
         ),
       );
