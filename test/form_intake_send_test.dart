@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
@@ -47,11 +49,13 @@ class _FakeClient extends IntakeRespondentClient {
     this.failSubmit = false,
     this.loseFirstReceipt = false,
     this.expiredStartGrant = false,
+    this.beforeReceipt,
   }) : super(baseUrl: 'https://s.example.org');
 
   final bool failSubmit;
   final bool loseFirstReceipt;
   final bool expiredStartGrant;
+  final Future<void>? beforeReceipt;
   final submissionKeys = <String>[];
   IntakePurpose? challengedPurpose;
   String? challengedLocator;
@@ -147,10 +151,11 @@ class _FakeClient extends IntakeRespondentClient {
     if (loseFirstReceipt && submissionKeys.length == 1) {
       throw const OciServeException('timeout');
     }
+    await beforeReceipt;
     return IntakeSubmitReceipt(
       revision: 1,
       submittedAt: DateTime.utc(2026, 10, 5),
-      sha256: 'x' * 64,
+      sha256: expectedSha256,
       size: expectedSize,
     );
   }
@@ -160,6 +165,7 @@ Widget _app({
   required _FakeClient client,
   required void Function(FormIntakeContext?) onDone,
   IntakeGrant? verifiedGrant,
+  ValueChanged<IntakeSubmitReceipt>? onSubmitted,
 }) => MaterialApp(
   locale: const Locale('nl'),
   localizationsDelegates: const [
@@ -181,6 +187,7 @@ Widget _app({
                   ),
             package: const [1, 2, 3],
             verifiedGrant: verifiedGrant,
+            onSubmitted: onSubmitted,
             clientFor: (_) => client,
           ),
         ),
@@ -334,6 +341,83 @@ void main() {
       expect(client.draftWrites, 1);
       expect(client.submissionKeys, hasLength(2));
       expect(client.submissionKeys.toSet(), hasLength(1));
+    },
+  );
+
+  testWidgets('het openbare formulier ontvangt alleen een bevestigd bewijs', (
+    tester,
+  ) async {
+    final pending = Completer<void>();
+    final client = _FakeClient(
+      loseFirstReceipt: true,
+      beforeReceipt: pending.future,
+    );
+    final receipts = <IntakeSubmitReceipt>[];
+    FormIntakeContext? result;
+    await tester.pumpWidget(
+      _app(
+        client: client,
+        onSubmitted: receipts.add,
+        onDone: (value) => result = value,
+      ),
+    );
+
+    await _driveToConfirm(tester);
+    expect(find.text('Bevestigen'), findsOneWidget);
+    expect(find.textContaining('Dit wordt revisie'), findsNothing);
+    expect(receipts, isEmpty);
+
+    await tester.tap(find.text('Definitief insturen'));
+    await pumpUntil(
+      tester,
+      () => find.textContaining('Netwerkfout').evaluate().isNotEmpty,
+    );
+    expect(client.submitted, isTrue);
+    expect(receipts, isEmpty);
+    expect(result, isNull);
+
+    await tester.tap(find.text('Definitief insturen'));
+    await pumpUntil(tester, () => client.submissionKeys.length == 2);
+    await tester.pump();
+    await tester.tapAt(const Offset(20, 20));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Bevestigen'), findsOneWidget);
+    expect(result, isNull);
+    expect(receipts, isEmpty);
+
+    pending.complete();
+    await pumpUntil(tester, () => result != null);
+    await tester.pumpAndSettle();
+    expect(find.text('Bevestigen'), findsNothing);
+    expect(receipts.single.revision, 1);
+    expect(receipts.single.size, client.drafted!.length);
+    expect(result!.locator, 'loc-1');
+    expect(result!.revision, receipts.single.revision);
+    expect(result!.lastState, IntakeSubmissionState.submitted);
+    expect(client.draftWrites, 1);
+  });
+
+  testWidgets(
+    'het openbare formulier krijgt geen bewijs na afwijzen of sluiten',
+    (tester) async {
+      final client = _FakeClient(failSubmit: true);
+      final receipts = <IntakeSubmitReceipt>[];
+      await tester.pumpWidget(
+        _app(client: client, onSubmitted: receipts.add, onDone: (_) {}),
+      );
+
+      await _driveToConfirm(tester);
+      await tester.tap(find.text('Definitief insturen'));
+      await pumpUntil(
+        tester,
+        () => find.textContaining('Dat lukte niet.').evaluate().isNotEmpty,
+      );
+      expect(find.textContaining('zip'), findsNothing);
+      expect(receipts, isEmpty);
+      await tester.tap(find.text('Sluiten'));
+      await tester.pumpAndSettle();
+      expect(receipts, isEmpty);
     },
   );
 
