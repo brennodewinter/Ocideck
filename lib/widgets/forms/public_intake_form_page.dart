@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/markdown_document.dart';
+import '../../models/ociserve_intake.dart';
 import '../../services/download_delivery.dart';
 import '../../services/form/form_intake_context.dart';
+import '../../services/form/form_intake_snapshot.dart';
 import '../../services/form/form_submission_export.dart';
 import '../../services/ociserve/ociserve_intake_respondent.dart';
 import 'form_export_picker.dart';
@@ -27,6 +29,7 @@ class PublicIntakeFormPage extends StatefulWidget {
 }
 
 class _PublicIntakeFormPageState extends State<PublicIntakeFormPage> {
+  IntakeFormSnapshot? _snapshot;
   ({String body, String frontMatter, FormIntakeSession session})? _draft;
   FormSubmissionBuilt? _submission;
   int? _revision;
@@ -64,8 +67,16 @@ class _PublicIntakeFormPageState extends State<PublicIntakeFormPage> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Scaffold(body: SafeArea(child: _content(context)));
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Title(
+      title:
+          IntakeFormTranslation.displayTitle(_snapshot, l10n.languageCode) ??
+          l10n.d('Formulier'),
+      color: Theme.of(context).colorScheme.primary,
+      child: Scaffold(body: SafeArea(child: _content(context))),
+    );
+  }
 
   Widget _content(BuildContext context) {
     if (_submission case final submission?) {
@@ -79,6 +90,7 @@ class _PublicIntakeFormPageState extends State<PublicIntakeFormPage> {
         initialLink: widget.invitation,
         onOpenPath: (_) async {},
         onOpenText: _openForm,
+        onSnapshotChanged: (snapshot) => setState(() => _snapshot = snapshot),
         clientFor:
             widget.clientFor ??
             (origin) => IntakeRespondentClient(baseUrl: origin),

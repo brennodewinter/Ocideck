@@ -7,6 +7,7 @@ const playwright = require('playwright');
 const createServer = require('./server.cjs');
 
 const title = 'Public cookbook intake';
+const frenchTitle = 'Envoyer une recette au livre de cuisine';
 const publicOrigin = 'https://intake.example.test';
 const formUrl = `${publicOrigin}/api/v1/intake/forms/cookbook`;
 const form = {
@@ -21,6 +22,7 @@ const form = {
       markdown: ['<!-- form id=cookbook version=1 lang=en -->', '# Cookbook',
         '<!-- field id=dish type=text required -->', '**Recipe name**',
         '<!-- answer -->', '<!-- /field id=dish -->', ''].join('\n'),
+      translations: {fr: {title: frenchTitle}},
     },
   },
 };
@@ -75,6 +77,8 @@ async function enableSemantics(page) {
 async function assertPublicStart(page, publicForm) {
   const {title, privacy_text: privacyText} = publicForm.snapshot;
   await page.getByText(title, {exact: true}).waitFor();
+  await page.waitForFunction(title => document.title === title, title);
+  assert.equal(await page.locator('#splash').count(), 0, 'completed loading is absent from the accessibility tree');
   await page.getByRole('textbox', {name: /e-?mail/i}).waitFor();
   await page.getByRole('button', {name: 'Request code', exact: true}).waitFor();
   await page.getByText(privacyText, {exact: true}).waitFor();
@@ -156,7 +160,24 @@ async function verifyAliases(browser, appUrl) {
     await enableSemantics(page);
     const agree = page.getByRole('button', {name: 'Agree', exact: true});
     await agree.waitFor();
+    assert.equal(await page.title(), 'OciDeck', 'the editor keeps its original title');
+    assert.equal(await page.locator('#splash').count(), 0);
     assert.equal(await agree.isEnabled(), false, 'opening public forms does not accept the app licence');
+  } finally {
+    await context.close();
+  }
+}
+
+async function verifyTranslatedTitle(browser, appUrl) {
+  const context = await browser.newContext({locale: 'fr-FR'});
+  try {
+    const page = await context.newPage();
+    await observeForms(page, appUrl, [[formUrl, form]]);
+    await page.goto(new URL('/indoit-koken/', appUrl));
+    await enableSemantics(page);
+    await page.getByRole('heading', {name: frenchTitle, exact: true}).waitFor();
+    await page.waitForFunction(title => document.title === title, frenchTitle);
+    assert.equal(await page.locator('#splash').count(), 0);
   } finally {
     await context.close();
   }
@@ -194,6 +215,8 @@ async function main() {
         console.log(`${name} ${browser.version()}: published invitation opens directly at email verification in fresh and returning profiles at both widths`);
         await verifyAliases(browser, url);
         console.log(`${name} ${browser.version()}: direct aliases retain their paths through reload and reject a conflicting fragment`);
+        await verifyTranslatedTitle(browser, url);
+        console.log(`${name} ${browser.version()}: public tab titles follow the published locale, and the startup splash is removed`);
       } finally {
         await browser.close();
       }

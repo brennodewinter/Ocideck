@@ -65,6 +65,13 @@ class IntakeFormTranslation {
     return entry is Map ? IntakeFormTranslation._(entry) : null;
   }
 
+  static String? displayTitle(
+    IntakeFormSnapshot? snapshot,
+    String languageCode,
+  ) => snapshot == null
+      ? null
+      : of(snapshot, languageCode)?.title ?? snapshot.title;
+
   String? _text(Object? value) =>
       value is String && value.trim().isNotEmpty ? value : null;
 

@@ -71,6 +71,7 @@ class FormIntakeInvitationDialog extends StatefulWidget {
     this.pickDestination,
     this.initialLink,
     this.standalone = false,
+    this.onSnapshotChanged,
     required this.clientFor,
   });
 
@@ -80,6 +81,7 @@ class FormIntakeInvitationDialog extends StatefulWidget {
   pickDestination;
   final String? initialLink;
   final bool standalone;
+  final ValueChanged<IntakeFormSnapshot?>? onSnapshotChanged;
   final IntakeRespondentClient Function(String baseUrl) clientFor;
 
   @override
@@ -197,6 +199,7 @@ class _FormIntakeInvitationDialogState
           _form = form;
           _step = _Step.landing;
         });
+        widget.onSnapshotChanged?.call(form.snapshot);
       } else {
         // Terugkeerlink: eerst een verse code, dan pas de toestand.
         setState(() => _step = _Step.challenge);
@@ -464,6 +467,7 @@ class _FormIntakeInvitationDialogState
         );
         _step = _Step.landing;
       });
+      widget.onSnapshotChanged?.call(form?.snapshot);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -615,11 +619,9 @@ class _FormIntakeInvitationDialogState
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final snapshot = _form?.snapshot;
-    final translation = snapshot == null
-        ? null
-        : IntakeFormTranslation.of(snapshot, l10n.languageCode);
     final title = widget.standalone
-        ? translation?.title ?? snapshot?.title ?? l10n.d('Formulier')
+        ? IntakeFormTranslation.displayTitle(snapshot, l10n.languageCode) ??
+              l10n.d('Formulier')
         : l10n.d('Formulieruitnodiging');
     final content = Column(
       mainAxisSize: MainAxisSize.min,

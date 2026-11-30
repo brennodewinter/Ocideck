@@ -9,6 +9,9 @@ window.addEventListener('flutter-first-frame', function () {
   performance.mark('ocideck:first-frame');
   performance.measure('ocideck:startup', 'ocideck:bootstrap', 'ocideck:first-frame');
   performance.measure('ocideck:app-init', 'ocideck:engine', 'ocideck:first-frame');
+  // The app now covers the splash visually. Remove its loading status too.
+  const splash = document.getElementById('splash');
+  if (splash) splash.remove();
 }, { once: true });
 _flutter.loader.load({
   config: {
