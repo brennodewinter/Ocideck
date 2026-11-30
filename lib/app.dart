@@ -17,6 +17,7 @@ class OciDeckApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final invitation = intakeInvitation;
     final languageCode = ref.watch(
       settingsProvider.select((s) => s.languageCode),
     );
@@ -60,16 +61,16 @@ class OciDeckApp extends ConsumerWidget {
       ],
       home: AppearanceScope(
         appearance: appearance,
-        child: _ConsentGate(intakeInvitation: intakeInvitation),
+        child: invitation == null
+            ? const _ConsentGate()
+            : PublicIntakeFormPage(invitation: invitation),
       ),
     );
   }
 }
 
 class _ConsentGate extends ConsumerWidget {
-  const _ConsentGate({required this.intakeInvitation});
-
-  final String? intakeInvitation;
+  const _ConsentGate();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -98,14 +99,9 @@ class _ConsentGate extends ConsumerWidget {
       // supplies the theme and the AppLocalizations delegate, so context.l10n
       // resolves here. A nested MaterialApp would start a fresh Localizations
       // scope without our delegate and the consent text would render blank.
-      return Scaffold(
-        body: Center(child: ConsentDialog(compact: intakeInvitation != null)),
-      );
+      return const Scaffold(body: Center(child: ConsentDialog()));
     }
 
-    final invitation = intakeInvitation;
-    return invitation == null
-        ? const AppShell()
-        : PublicIntakeFormPage(invitation: invitation);
+    return const AppShell();
   }
 }

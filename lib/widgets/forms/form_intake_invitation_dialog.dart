@@ -499,7 +499,8 @@ class _FormIntakeInvitationDialogState
     final credit = parsed.spec.fieldById('auteur');
     return (
       markdown: markdown,
-      creditField: credit?.type == 'text' && credit?.required == true
+      creditField:
+          form.editorial && credit?.type == 'text' && credit?.required == true
           ? credit
           : null,
     );
@@ -666,7 +667,8 @@ class _FormIntakeInvitationDialogState
     final form = _form;
     final submission = _submission;
     final verifyBeforeFilling =
-        kIsWeb && form?.editorial == true && _parsed?.locator == null;
+        (widget.standalone || (kIsWeb && form?.editorial == true)) &&
+        _parsed?.locator == null;
     final start = verifyBeforeFilling && form?.accepting == true
         ? _fillableForm(form!, requiresHash: true)
         : null;

@@ -12,9 +12,7 @@ import '../privacy_statement_content.dart';
 import '../searchable_language_picker.dart';
 
 class ConsentDialog extends ConsumerStatefulWidget {
-  const ConsentDialog({super.key, this.compact = false});
-
-  final bool compact;
+  const ConsentDialog({super.key});
 
   @override
   ConsumerState<ConsentDialog> createState() => _ConsentDialogState();
@@ -36,10 +34,7 @@ class _ConsentDialogState extends ConsumerState<ConsentDialog> {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: widget.compact ? 640 : 1040,
-          maxHeight: 720,
-        ),
+        constraints: const BoxConstraints(maxWidth: 1040, maxHeight: 720),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
