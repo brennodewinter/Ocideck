@@ -6462,6 +6462,14 @@ find it.
   **accent** colour, which a dark band can swallow even when that accent reads
   perfectly on the paper.
 
+  **Local fonts and logo placement.** In any style profile, you can enter an
+  installed local font family for the body and for document headings. A preferred
+  font name can separately tell an export which family to try first. Shared style
+  files carry family names as text. In the document and presentation settings,
+  choose a logo position independently, including **Top center**. The presentation
+  settings also let you limit the logo to the first and last slides and draw a
+  frame with one rounded corner.
+
   Every field lives on exactly one surface, so the setting you are looking at
   always tells you where it lands. The line under the switch repeats it in
   words, and the preview beside the editor shows that surface and no other — the
@@ -6517,9 +6525,9 @@ its horizontal centre. [Presentation guidelines](https://www.rijkshuisstijl.nl/p
 The preview uses Verdana by default. Marp, HTML, Word and LibreOffice exports
 prefer `RijksoverheidSansText` for body text. HTML, Word and LibreOffice prefer
 `RijksoverheidSansHeading` for document headings. With authorised fonts
-installed, select these fonts or `RijksoverheidSerif` in the desktop style
-editor. Update the preferred family there if the export should use a
-different font. OciDeck’s document PDF export uses its embedded serif or
+installed, enter these family names or `RijksoverheidSerif` in the local font
+fields in the desktop style editor. Update the preferred family if the export
+should use a different font. OciDeck’s document PDF export uses its embedded serif or
 sans-serif fonts.
 
 The `RijksoverheidSansText` and `RijksoverheidSansHeading` files belong to the
