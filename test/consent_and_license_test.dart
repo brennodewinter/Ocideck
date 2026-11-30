@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/services/export_metadata.dart' show kOciDeckVersion;
 import 'package:ocideck/state/consent_provider.dart';
+import 'package:ocideck/state/update_check_provider.dart';
 import 'package:ocideck/widgets/dialogs/consent_dialog.dart';
 import 'package:ocideck/widgets/language_flag.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
@@ -59,10 +60,15 @@ void main() {
   group('ConsentDialog', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    Future<ProviderContainer> pumpDialog(WidgetTester tester) async {
+    Future<ProviderContainer> pumpDialog(
+      WidgetTester tester, {
+      bool devBuild = false,
+    }) async {
       await tester.binding.setSurfaceSize(const Size(900, 1200));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [ociDeckDevBuildProvider.overrideWithValue(devBuild)],
+      );
       addTearDown(container.dispose);
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -184,6 +190,15 @@ void main() {
         findsOneWidget,
         reason: 'het versienummer hoort zichtbaar te zijn vóór toestemming',
       );
+    });
+
+    testWidgets('de toestemmingskop herkent een debugbuild als dev', (
+      tester,
+    ) async {
+      await pumpDialog(tester, devBuild: true);
+
+      expect(find.text('dev'), findsOneWidget);
+      expect(find.text('v$kOciDeckVersion'), findsNothing);
     });
   });
 

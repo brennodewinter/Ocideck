@@ -75,7 +75,6 @@ import '../services/document_dossier_store.dart';
 import '../services/dossier_ai_suggestions.dart';
 import '../services/dossier_pdf_export.dart';
 import '../services/download_delivery.dart';
-import '../services/export_metadata.dart' show kOciDeckVersion;
 import '../services/update_check_service.dart';
 import '../services/export_readiness.dart';
 import '../services/open_file_channel.dart';

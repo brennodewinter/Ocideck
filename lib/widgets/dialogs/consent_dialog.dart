@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/native_window.dart';
-import '../../services/export_metadata.dart' show kOciDeckVersion;
 import '../../platform/platform_features.dart';
 import '../../state/consent_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../state/update_check_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/brand_logo.dart';
 import '../privacy_statement_content.dart';
@@ -125,7 +125,7 @@ class _ConsentDialogState extends ConsumerState<ConsentDialog> {
   }
 }
 
-class _ConsentHeader extends StatelessWidget {
+class _ConsentHeader extends ConsumerWidget {
   final String languageCode;
   final ValueChanged<String> onLanguageChanged;
 
@@ -135,8 +135,10 @@ class _ConsentHeader extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final devBuild = ref.watch(ociDeckDevBuildProvider);
+    final identifier = ref.watch(ociDeckBuildIdentifierProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Row(
@@ -160,14 +162,18 @@ class _ConsentHeader extends StatelessWidget {
           // Het versienummer hoort op het eerste scherm zichtbaar te zijn,
           // niet pas achter Instellingen → Over: een melder die nog geen
           // toestemming heeft gegeven moet het kunnen aflezen (SECURITY.md).
-          Text(
-            'v$kOciDeckVersion',
-            style: TextStyle(
-              fontSize: 12,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+          Expanded(
+            child: Text(
+              devBuild
+                  ? [l10n.d('dev'), ?identifier].join(' ')
+                  : 'v$identifier',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-          const Spacer(),
           SearchableLanguagePicker(
             languageCode: languageCode,
             onLanguageChanged: onLanguageChanged,

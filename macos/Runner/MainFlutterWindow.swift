@@ -31,6 +31,22 @@ class MainFlutterWindow: NSWindow {
     }
     ClipboardHtmlHandler.shared.register(
       messenger: flutterViewController.engine.binaryMessenger)
+    let buildChannel = FlutterMethodChannel(
+      name: "ocideck/build", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    buildChannel.setMethodCallHandler { call, result in
+      guard call.method == "sourceRevision" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      guard let url = Bundle.main.url(forResource: "ocideck-source-revision", withExtension: "txt"),
+        let stamp = try? String(contentsOf: url, encoding: .utf8)
+      else {
+        result(nil)
+        return
+      }
+      let revision = stamp.trimmingCharacters(in: .whitespacesAndNewlines)
+      result(revision.isEmpty ? nil : revision)
+    }
     shortcutChannel = FlutterMethodChannel(
       name: "ocideck/shortcuts",
       binaryMessenger: flutterViewController.engine.binaryMessenger)

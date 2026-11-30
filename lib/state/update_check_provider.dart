@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,28 @@ import 'settings_provider.dart';
 /// een geïnstalleerde release. Losse provider zodat tests het verschil beide
 /// kanten op kunnen afdwingen — `flutter test` draait zelf in debug.
 final ociDeckDevBuildProvider = Provider<bool>((_) => kDebugMode);
+
+/// Versie voor een release, bronrevisie voor een lokale build als die bekend is.
+final ociDeckBuildIdentifierProvider = Provider<String?>((ref) {
+  if (!ref.watch(ociDeckDevBuildProvider)) return kOciDeckVersion;
+  return ref.watch(_macDebugSourceRevisionProvider).value;
+});
+
+final _macDebugSourceRevisionProvider = FutureProvider<String?>((_) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) return null;
+  try {
+    final revision = await const MethodChannel(
+      'ocideck/build',
+    ).invokeMethod<String>('sourceRevision');
+    return revision != null && RegExp(r'^[0-9a-f]{10,64}$').hasMatch(revision)
+        ? revision
+        : null;
+  } on MissingPluginException {
+    return null;
+  } on PlatformException {
+    return null;
+  }
+});
 
 /// Wat de UI over de versiecheck weet. `latestVersion` is de laatst bekende
 /// nieuwste release — óók de waarde die een eerdere sessie bewaarde, zodat de
