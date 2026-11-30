@@ -14,6 +14,7 @@ import 'dart:io';
 import '../../models/ociserve_intake.dart';
 import '../../utils/atomic_file.dart';
 import 'form_image_service.dart';
+import 'form_intake_snapshot.dart';
 
 /// Waar een ingevuld formulier op de server om bekend is.
 class FormIntakeContext {
@@ -130,11 +131,13 @@ class FormIntakeSession {
     required this.context,
     required this.publishedMarkdown,
     this.verifiedGrant,
+    this.translation,
   });
 
   FormIntakeContext context;
   final String publishedMarkdown;
   IntakeGrant? verifiedGrant;
+  final IntakeFormTranslation? translation;
   final images = FormSessionImages();
 }
 
@@ -160,19 +163,12 @@ String? intakeInvitationFromWebUrl(Uri page) {
     return null;
   }
   final path = uri.pathSegments;
-  if (path case [
-    'api',
-    'v1',
-    'intake',
-    'forms' || 'submissions',
-    final ref,
-  ] when _intakeWebReference.hasMatch(ref)) {
+  if (path case ['api', 'v1', 'intake', 'forms' || 'submissions', final ref]
+      when _intakeWebReference.hasMatch(ref)) {
     return link;
   }
-  if (path case [
-    'intake',
-    final locator,
-  ] when _intakeWebReference.hasMatch(locator)) {
+  if (path case ['intake', final locator]
+      when _intakeWebReference.hasMatch(locator)) {
     return link;
   }
   return null;

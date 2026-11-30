@@ -49,6 +49,50 @@ String? intakeFormMarkdown(IntakeFormSnapshot snapshot) {
   return markdown;
 }
 
+/// Optional display text. The immutable Markdown remains the source of the
+/// field rules, submission package and consent recorded by the server.
+class IntakeFormTranslation {
+  IntakeFormTranslation._(this._data);
+
+  final Map<Object?, Object?> _data;
+
+  static IntakeFormTranslation? of(
+    IntakeFormSnapshot snapshot,
+    String languageCode,
+  ) {
+    final translations = snapshot.definition['translations'];
+    final entry = translations is Map ? translations[languageCode] : null;
+    return entry is Map ? IntakeFormTranslation._(entry) : null;
+  }
+
+  String? _text(Object? value) =>
+      value is String && value.trim().isNotEmpty ? value : null;
+
+  List<String>? _list(Object? value) {
+    if (value is! List ||
+        value.isEmpty ||
+        value.any((entry) => _text(entry) == null)) {
+      return null;
+    }
+    return value.cast<String>();
+  }
+
+  String? get title => _text(_data['title']);
+  String? get formTitle => _text(_data['form_title']);
+  String? get privacyText => _text(_data['privacy_text']);
+  List<String>? get purposes => _list(_data['purposes']);
+
+  String? fieldLabel(String fieldId) {
+    final fields = _data['fields'];
+    return fields is Map ? _text(fields[fieldId]) : null;
+  }
+
+  List<String>? tableColumns(String fieldId) {
+    final tables = _data['columns'];
+    return tables is Map ? _list(tables[fieldId]) : null;
+  }
+}
+
 /// Start an empty consent answer unchecked in the respondent copy.
 String intakeAnswerCopy(String markdown) {
   final opened = FormFill.open(markdown);

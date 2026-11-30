@@ -85,6 +85,7 @@ class _FakeClient extends IntakeRespondentClient {
     required String email,
     String? formRef,
     String? locator,
+    String? languageCode,
   }) async {
     challengedPurpose = purpose;
     challengedLocator = locator;

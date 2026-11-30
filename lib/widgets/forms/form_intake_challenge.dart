@@ -112,6 +112,7 @@ class IntakeChallengeFlowState extends State<IntakeChallengeFlow> {
         email: email,
         formRef: widget.formRef,
         locator: widget.locator,
+        languageCode: context.l10n.languageCode,
       );
       if (!mounted) return;
       setState(() {

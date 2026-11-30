@@ -248,6 +248,7 @@ class _FormIntakeInvitationDialogState
   }
 
   Future<void> _openOwn(IntakeOwnItem item, {required bool change}) async {
+    final languageCode = context.l10n.languageCode;
     final history = _historyGrant;
     if (history == null) return;
     setState(() {
@@ -286,6 +287,10 @@ class _FormIntakeInvitationDialogState
             lastState: grant.state,
           ),
           publishedMarkdown: source,
+          translation: IntakeFormTranslation.of(
+            previous.snapshot,
+            languageCode,
+          ),
           verifiedGrant: grant,
         );
         await session.images.restore(read.images);
@@ -554,6 +559,10 @@ class _FormIntakeInvitationDialogState
       FormIntakeSession(
         context: intake,
         publishedMarkdown: markdown,
+        translation: IntakeFormTranslation.of(
+          form.snapshot,
+          context.l10n.languageCode,
+        ),
         verifiedGrant: startGrant,
       ),
     );
@@ -605,8 +614,12 @@ class _FormIntakeInvitationDialogState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final snapshot = _form?.snapshot;
+    final translation = snapshot == null
+        ? null
+        : IntakeFormTranslation.of(snapshot, l10n.languageCode);
     final title = widget.standalone
-        ? _form?.snapshot.title ?? l10n.d('Formulier')
+        ? translation?.title ?? snapshot?.title ?? l10n.d('Formulier')
         : l10n.d('Formulieruitnodiging');
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -769,6 +782,13 @@ class _FormIntakeInvitationDialogState
     final template = verifyBeforeFilling && form != null
         ? _fillableForm(form, requiresHash: true)
         : null;
+    final translation = form == null
+        ? null
+        : IntakeFormTranslation.of(form.snapshot, l10n.languageCode);
+    final purposes =
+        translation?.purposes ?? form?.snapshot.purposes ?? const <String>[];
+    final privacyText =
+        translation?.privacyText ?? form?.snapshot.privacyText ?? '';
     final editorialReturn =
         kIsWeb &&
         form?.editorial == true &&
@@ -784,15 +804,18 @@ class _FormIntakeInvitationDialogState
       const SizedBox(height: 8),
       if (form != null) ...[
         if (!widget.standalone)
-          Text(form.snapshot.title, style: theme.textTheme.titleSmall),
-        if (form.snapshot.purposes.isNotEmpty)
+          Text(
+            translation?.title ?? form.snapshot.title,
+            style: theme.textTheme.titleSmall,
+          ),
+        if (purposes.isNotEmpty)
           Text(
             l10n
                 .d('Doel: {doelen}')
-                .replaceAll('{doelen}', form.snapshot.purposes.join(' · ')),
+                .replaceAll('{doelen}', purposes.join(' · ')),
           ),
-        if (form.snapshot.privacyText.isNotEmpty)
-          Text(form.snapshot.privacyText, style: theme.textTheme.bodySmall),
+        if (privacyText.isNotEmpty)
+          Text(privacyText, style: theme.textTheme.bodySmall),
         Text(
           l10n
               .d('Bewaren: {dagen} dagen na indienen.')
@@ -868,10 +891,11 @@ class _FormIntakeInvitationDialogState
                 dense: true,
                 title: Text(
                   formFieldTitle(
-                    template.markdown.substring(
-                      field.label.start,
-                      field.label.end,
-                    ),
+                    translation?.fieldLabel(field.id) ??
+                        template.markdown.substring(
+                          field.label.start,
+                          field.label.end,
+                        ),
                     field.id,
                   ),
                 ),

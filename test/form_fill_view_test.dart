@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/settings.dart';
+import 'package:ocideck/models/ociserve_intake.dart';
+import 'package:ocideck/services/form/form_intake_snapshot.dart';
+import 'package:ocideck_form_core/ocideck_form_core.dart';
 import 'package:ocideck/widgets/forms/form_field_card.dart';
 import 'package:ocideck/widgets/markdown_editor/markdown_editor_theme.dart';
 import 'package:ocideck/widgets/forms/form_fill_view.dart';
@@ -76,11 +79,18 @@ const String soorten = '''<!-- form id=soorten version=1 -->
 
 /// Speelt het document: houdt de tekst bij en geeft hem terug aan de pagina.
 class _Host extends StatefulWidget {
-  const _Host(this.initial, {super.key, required this.log, this.onShowSource});
+  const _Host(
+    this.initial, {
+    super.key,
+    required this.log,
+    this.onShowSource,
+    this.translation,
+  });
 
   final String initial;
   final List<String> log;
   final VoidCallback? onShowSource;
+  final IntakeFormTranslation? translation;
 
   @override
   State<_Host> createState() => FillHostState();
@@ -94,6 +104,7 @@ class FillHostState extends State<_Host> {
   @override
   Widget build(BuildContext context) => FormFillView(
     body: body,
+    translation: widget.translation,
     onChanged: (text, fieldId) {
       widget.log.add(fieldId);
       setState(() => body = text);
@@ -107,6 +118,7 @@ Future<GlobalKey<FillHostState>> pumpFill(
   String text, {
   List<String>? log,
   VoidCallback? onShowSource,
+  IntakeFormTranslation? translation,
 }) async {
   tester.view.physicalSize = const Size(900, 3000);
   tester.view.devicePixelRatio = 1;
@@ -121,7 +133,13 @@ Future<GlobalKey<FillHostState>> pumpFill(
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: _Host(text, key: key, log: log ?? [], onShowSource: onShowSource),
+        body: _Host(
+          text,
+          key: key,
+          log: log ?? [],
+          onShowSource: onShowSource,
+          translation: translation,
+        ),
       ),
     ),
   );
@@ -132,6 +150,64 @@ Future<GlobalKey<FillHostState>> pumpFill(
 String bodyOf(GlobalKey<FillHostState> key) => key.currentState!.body;
 
 void main() {
+  testWidgets('vertaalt de presentatie en behoudt het gepubliceerde sjabloon', (
+    tester,
+  ) async {
+    const snapshot = IntakeFormSnapshot(
+      title: 'Tabel',
+      purposes: ['Recepten verzamelen'],
+      privacyText: 'Kort bewaren.',
+      retentionDraftDays: 14,
+      retentionSubmittedDays: 180,
+      correctionAllowed: true,
+      definition: {
+        'format': kIntakeDefinitionFormat,
+        'markdown': soorten,
+        'translations': {
+          'en': {
+            'form_title': 'Submit a recipe',
+            'fields': {'tabel': '**Ingredient list**'},
+            'columns': {
+              'tabel': ['Ingredient', 'Amount'],
+            },
+          },
+          'de': 'invalid locale entry',
+        },
+      },
+    );
+    expect(IntakeFormTranslation.of(snapshot, 'de'), isNull);
+    expect(IntakeFormTranslation.of(snapshot, 'nl'), isNull);
+    final key = await pumpFill(
+      tester,
+      soorten,
+      translation: IntakeFormTranslation.of(snapshot, 'en'),
+    );
+    expect(find.text('Submit a recipe'), findsOneWidget);
+    expect(
+      find.textContaining('Ingredient list', findRichText: true),
+      findsWidgets,
+    );
+    expect(find.text('Ingredient'), findsOneWidget);
+    expect(find.text('Amount'), findsOneWidget);
+
+    final table = find.byWidgetPredicate(
+      (widget) => widget is FormFieldCard && widget.fieldId == 'tabel',
+    );
+    final button = find.descendant(
+      of: table,
+      matching: find.text('Rij toevoegen'),
+    );
+    await tester.tap(button);
+    await tester.pump();
+    await tester.enterText(
+      find.descendant(of: table, matching: find.byType(TextField)).first,
+      'Tomato',
+    );
+    await tester.pump();
+    expect(bodyOf(key), contains('Tomato'));
+    expect(templateTextIssues(soorten, bodyOf(key)), isEmpty);
+  });
+
   group('de pagina', () {
     testWidgets(
       'toont titel, inleiding, notice, koppen en labels — geen marker',

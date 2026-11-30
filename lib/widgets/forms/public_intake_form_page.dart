@@ -81,6 +81,7 @@ class _PublicIntakeFormPageState extends State<PublicIntakeFormPage> {
     final l10n = context.l10n;
     return FormFillView(
       body: draft.body,
+      translation: draft.session.translation,
       onChanged: (body, _) => setState(() {
         _draft = (
           body: body,
