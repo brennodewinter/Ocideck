@@ -213,8 +213,6 @@ Jo kinne presintaasjes yn in S3-bucket hâlde: AWS S3, of elke S3-kompatibele ts
 
 Ien ferskil mei de oare soarten is it wurdich te witten. S3 is objektopslach, gjin bestânsysteem, en de beskerming tsjin twa minsken dy't elkoars wurk oerskriuwe hinget ôf fan it einpunt dat *betingste skriuwen* stipet. AWS hat dat sûnt 2024 dien; oare ymplemintaasjes fariearje. Wêr't in einpunt dat net docht, OciDeck seit it ynstee fan stil oerskriuwe - simultane bewurking is dêr minder goed beskerme as op WebDAV.
 
-<a id="git-repository"></a>
-
 ## Git-repository
 
 Jo kinne presintaasjes iepenje fanút in git-repository - jo eigen Forgejo, foarearst. Elke bewarre ferzje bliuwt werom te heljen, wat in gewoane map jo net jaan kin.
@@ -270,8 +268,6 @@ De resinsjedialooch is in wachtrige, gjin modale blokker. Foar elk krekt sinjaal
 It útskeakeljen fan de útwreiding ferberget de menuaksje en stoppet de beoardieling fan nij tafoege ôfbyldings. Besteande beoardielingen en besluten fan behearders bliuwe yn 'e repository; it útskeakeljen fan in brûkersynterface-útwreiding wisket nea auditgegevens. De records steane op `.ocideck/asset-assessments/<sha256>.json`, apart fan in presintaasje, om't ien gearfoege ôfbylding troch ferskate presintaasjes brûkt wurde kin.
 
 Foar ûnderhâld of CI, fier út `dart run tool/scan_asset_rights.dart [repository]`. Foegje `--json` (of `--format=json`) ta foar masine-lêsbere útfier. Iepen befiningen meitsje it kommando net mislearjen: se fereaskje minsklik oardiel. Útgongsstatus 2 betsjut dat ien of mear ôfbyldingsbestannen net lêzen wurde koene, sadat de ronde ûnfolslein wie.
-
-<a id="webdav"></a>
 
 ## WebDAV
 
@@ -457,8 +453,6 @@ De beskikbere typen:
 - **Min/maks** (opsjoneel) — oanbean foar de kartesyske typen (balke, line, gebiet, fersprieding, kombinaasje, wetterfal) en radar. Op de kartesyske diagrammen tekenje se horizontale **referinsjelinen**; op in spider/radar-diagram befestigje se de **skaal** (sintrum nei bûtenste ring). Se wurde net werjûn foar taart, donut, horizontale balke, horizontale stapelde balke of waarmtekaart. Lit se leech om automatysk te skalearjen.
 - **Wearden lêze** - as jo oer in leginde-yngong sweve, markearret it de searje (of taartstik), en as jo oer de grafyk sweve, docht it krekt oarsom: de oerienkommende leginde-yngong ljochtet op, wylst de rest werom ferdwynt. Op in linegrafyk heart de tooltip by de stip ûnder de kursor en toant elke oerlappende stip tagelyk; op in spider-/radargrafyk toant it sweven fan in punt ek de wearde yn in tooltip. Foar skermlêzers hat elke grafyk ek in tekstalternatyf mei it type, de titel en de wearden per searje.
 - Diagrammen wurde werjûn yn 'e foarbyld, presintator, PDF en PPTX, en as inline SVG yn 'e HTML-eksport.
-
-<a id="cockpit-dashboards"></a>
 
 ### Cockpit-dashboards
 
