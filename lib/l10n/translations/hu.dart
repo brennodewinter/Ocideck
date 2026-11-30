@@ -6592,8 +6592,6 @@ const _dutchSourceAddHu = <String, String>{
       'a besorolási szabályzat őrzi, mi mehet ki.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'a jelölés vele utazik, de nincs semmilyen küszöb: kapcsold be a besorolási szabályzatot a Beállítások → Általános alatt.',
-  'Dit document bestaat alleen in het Engels.':
-      'Ez a dokumentum csak angolul érhető el.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Ez a fájl már nincs ezen a helyen.',
   'Dit bestand is te groot om te openen.': 'Ez a fájl túl nagy a megnyitáshoz.',

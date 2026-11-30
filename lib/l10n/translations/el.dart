@@ -6679,8 +6679,6 @@ const _dutchSourceAddEl = <String, String>{
       'η πολιτική διαβάθμισης ελέγχει τι επιτρέπεται να βγει.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'η σήμανση ταξιδεύει μαζί, αλλά δεν υπάρχει κανένα φράγμα: ενεργοποιήστε την πολιτική διαβάθμισης στις Ρυθμίσεις → Γενικά.',
-  'Dit document bestaat alleen in het Engels.':
-      'Αυτό το έγγραφο υπάρχει μόνο στα αγγλικά.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Αυτό το αρχείο δεν βρίσκεται πλέον σε αυτή τη θέση.',
   'Dit bestand is te groot om te openen.':

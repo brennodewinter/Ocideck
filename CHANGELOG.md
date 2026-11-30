@@ -8,6 +8,12 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- Open de taakgerichte gebruikershandleiding in de gekozen interfacetaal.
+  De gids behandelt installeren, werken met bestanden, presenteren, exporteren
+  en toegankelijkheid. Het uitgebreide naslagwerk is bijgewerkt (#3345).
+
 ## [0.7.15] — 2026-11-20
 
 ### Changed

@@ -123,7 +123,7 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
   /// keystroke in the find bar, every text-size nudge — does not re-read the
   /// asset and flash the spinner.
   late Future<({String text, bool isBaseVersion})> _docFuture;
-  String? _loadedLanguage;
+  late String _loadedLanguage;
 
   /// The current document text, captured when [_docFuture] resolves, so the
   /// find-bar handlers can recompute matches without awaiting a Future.
@@ -137,6 +137,10 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
   @override
   void initState() {
     super.initState();
+    _loadDocument(ref.read(settingsProvider).languageCode);
+    ref.listenManual(settingsProvider.select((s) => s.languageCode), (_, code) {
+      setState(() => _loadDocument(code));
+    });
     // Warm the bundled-doc set so a link tap classifies without waiting on I/O.
     // A missing manifest (some minimal test bundles) is harmless: links then
     // simply fall through to the browser instead of navigating in-app.
@@ -145,18 +149,15 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
     }, onError: (Object _, StackTrace _) {});
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final language = Localizations.localeOf(context).languageCode;
-    if (language == _loadedLanguage) return;
+  // Some interface languages borrow a Flutter Material locale. Help follows
+  // the chosen app language so those readers still receive their own guide.
+  void _loadDocument(String language) {
     _loadedLanguage = language;
     _resetFind();
-    _docFuture = widget.service.loadDetailed(widget.assetBase, language);
+    _anchorBlockIndex = -1;
+    _didInitialAnchorScroll = false;
     _docText = '';
-    _docFuture.then((loaded) {
-      if (mounted) _docText = loaded.text;
-    });
+    _docFuture = widget.service.loadDetailed(widget.assetBase, language);
   }
 
   @override
@@ -170,7 +171,6 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final languageCode = Localizations.localeOf(context).languageCode;
     final scale = ref.watch(
       settingsProvider.select((s) => s.docReaderTextScale),
     );
@@ -209,7 +209,7 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
               ),
             );
           }
-          final text = loaded.text;
+          final text = _docText = loaded.text;
           // One-shot landing on the anchor an internal link carried in, run
           // after this frame so the target heading's key is attached. Guarded so
           // a find-bar keystroke or text-size nudge does not re-jump.
@@ -225,15 +225,9 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
               _ensureAnchorVisible();
             }
           }
-          // De titel van dit document staat in 31 talen, de inhoud vaak in één.
-          // Dat verschil hoort de lezer te horen vóór hij begint te lezen, niet
-          // halverwege te ontdekken (#626). De basis is Engels, dus de melding
-          // hoort bij iederéén die géén Engels leest en op de basis terugvalt —
-          // vóór #1181 stond hier `!= 'nl'`, wat juist de Nederlandse lezer
-          // (die óók de Engelse basis kreeg) de melding onthield.
-          final showNotice =
-              loaded.isBaseVersion &&
-              languageCode != DocumentationService.baseLanguage;
+          final contentLanguage = loaded.isBaseVersion
+              ? DocumentationService.baseLanguage
+              : _loadedLanguage;
           // Which blocks contain the query, and which of those is the active
           // hit. Computed here (text in hand) so both the find bar's counter and
           // the document's highlight see the same result.
@@ -243,9 +237,14 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
               : matches[_activeMatch.clamp(0, matches.length - 1)];
           return Column(
             children: [
-              if (showNotice) _languageNotice(context, l10n),
+              if (contentLanguage != _loadedLanguage) _languageNotice(l10n),
               if (_findVisible) _findBar(context, l10n, matches.length),
-              Expanded(child: _body(context, text, scale, activeBlock)),
+              Expanded(
+                child: Semantics(
+                  localeForSubtree: Locale(contentLanguage),
+                  child: _body(context, text, scale, activeBlock),
+                ),
+              ),
             ],
           );
         },
@@ -407,8 +406,7 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
   /// heading — always right for the document that is actually shown, with the
   /// file name as a bare fallback.
   Future<void> _openDocument(InAppDocLink target) async {
-    final language = Localizations.localeOf(context).languageCode;
-    final text = await widget.service.load(target.assetBase, language);
+    final text = await widget.service.load(target.assetBase, _loadedLanguage);
     if (!mounted) return;
     final title =
         firstHeadingText(text) ??
@@ -498,13 +496,11 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
     ];
   }
 
-  /// Eén regel boven een document dat alleen in de basisversie bestaat.
-  ///
-  /// Bewust een melding en geen waarschuwing: er is niets misgegaan, er is
-  /// alleen iets er nog niet. De kleinste eerlijke oplossing voor #626 — 19.382
-  /// regels vertalen is dat niet, maar zwijgen ook niet, want de app wekt de
-  /// verwachting zélf met een vertaalde titel.
-  Widget _languageNotice(BuildContext context, AppLocalizations l10n) {
+  /// Toont de taal van de inhoud als die afwijkt van de gekozen app-taal.
+  Widget _languageNotice(AppLocalizations l10n) {
+    final language =
+        AppLocalizations.languageNames[DocumentationService.baseLanguage];
+    final label = l10n.t('language');
     return Container(
       width: double.infinity,
       color: AppTheme.infoBg,
@@ -515,7 +511,7 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              l10n.d('Dit document bestaat alleen in het Engels.'),
+              '$label · $language',
               style: TextStyle(fontSize: 12, color: AppTheme.slate700),
             ),
           ),

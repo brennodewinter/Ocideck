@@ -6572,8 +6572,6 @@ const _dutchSourceAddHr = <String, String>{
       'pravila klasifikacije nadziru što smije izaći.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'oznaka putuje s datotekom, ali nema nikakve zapreke: uključi pravila klasifikacije u Postavke → Općenito.',
-  'Dit document bestaat alleen in het Engels.':
-      'Ovaj dokument postoji samo na engleskom.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Ova datoteka više se ne nalazi na ovoj lokaciji.',
   'Dit bestand is te groot om te openen.':

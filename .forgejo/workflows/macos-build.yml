@@ -42,6 +42,7 @@ on:
       - '.tool-versions'
       - '.forgejo/workflows/macos-build.yml'
       - 'scripts/macos_window_probe.swift'
+      - '!**/*.md'
 
 jobs:
   build-macos:

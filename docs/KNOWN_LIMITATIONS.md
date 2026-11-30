@@ -272,7 +272,7 @@ source key is missing from any language it has to cover.)*
 
 ## The web build does less than the desktop build
 
-No local video, no local CVE database, no WebDAV browsing, and a URL import that
+The browser cannot work with local project folders or browse WebDAV. A URL import that
 the browser blocks on CORS grounds is retried through a proxy on the host that
 served the app — so that host sees the address you typed. The first visit
 downloads a large bundle. → [HOSTING.md](HOSTING.md), section *Web build

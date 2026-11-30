@@ -28,6 +28,7 @@ extension _SettingsDocs on _SettingsDialogState {
   Widget _documentationTab() {
     final l10n = context.l10n;
     return DocumentationSearchTab(
+      languageCode: ref.watch(settingsProvider.select((s) => s.languageCode)),
       sections: [
         _userDocs(l10n),
         _technicalDocs(l10n),
@@ -52,6 +53,11 @@ DocSection _userDocs(AppLocalizations l10n) => DocSection(
     DocEntry(
       icon: Icons.menu_book_outlined,
       title: l10n.d('Gebruikershandleiding'),
+      assetBase: 'docs/USER_HANDBOOK.md',
+    ),
+    DocEntry(
+      icon: Icons.description_outlined,
+      title: l10n.d('Referentie'),
       assetBase: 'docs/USER_GUIDE.md',
     ),
     DocEntry(

@@ -6625,8 +6625,6 @@ const _dutchSourceAddBg = <String, String>{
       'политиката за класификация следи какво може да излезе.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'маркировката пътува заедно с файла, но няма никаква преграда: включете политиката за класификация в Настройки → Общи.',
-  'Dit document bestaat alleen in het Engels.':
-      'Този документ съществува само на английски.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Този файл вече не е на това място.',
   'Dit bestand is te groot om te openen.':

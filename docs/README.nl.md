@@ -2,9 +2,9 @@
 >
 > _Machine translation — the English source document is authoritative. _
 
-# OciDeck — Documentation
+# OciDeck — Documentatie
 
-> **Status:** index van deze map, actueel · **Status laatst nagekeken:** 2026-11-08 · **Uitgegeven door:** Stichting LibreKAT
+> **Status:** index van deze map, actueel · **Status laatst nagekeken:** 2026-11-30 · **Uitgegeven door:** Stichting LibreKAT
 
 OciDeck is een privacy-eerst Marp-presentatiebouwer voor desktop en web, zonder
 verplichte bewerkingsbackend. Optionele integraties benaderen gekozen diensten. Deze map bevat de projectdocumentatie.
@@ -25,7 +25,8 @@ Begin hier en spring naar wat je nodig hebt.
 
 | Document | Waar het over gaat |
 |---|---|
-| [USER_GUIDE.md](USER_GUIDE.md) | Volledige gebruikershandleiding — elke functie, workflow en slidetype. |
+| [Gebruikershandleiding](USER_HANDBOOK.nl.md) | Installeren, werken met bestanden, presenteren en delen. [Kies een taal](#talen-van-de-gebruikershandleiding). |
+| [Naslagwerk](USER_GUIDE.nl.md) | Uitgebreide toelichting per functie. |
 | [SHORTCUTS.md](SHORTCUTS.md) | Sneltoetsen. |
 | [FAQ.md](FAQ.md) | Veelgestelde vragen over functies, beveiliging en privacy. |
 | [PRIVACY.md](PRIVACY.md) | Welke data lokaal blijft, wat alleen op jouw actie vertrekt, en hoe. |
@@ -34,6 +35,42 @@ Begin hier en spring naar wat je nodig hebt.
 | [TRANSCRIPTION_SETUP.md](TRANSCRIPTION_SETUP.md) | Opname en transcriptie per platform: rechten, modellen, serverroutes en het bewijs achter elke claim. |
 | [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | Wat er nog niet is, in één lijst, zodat je het niet één verrassing per keer tegenkomt. |
 | [FILE_FORMAT.md](FILE_FORMAT.md) | Het Markdown/Marp-formaat op schijf — het stabiele contract. |
+
+## Talen van de gebruikershandleiding
+
+In OciDeck volgt de handleiding de taal die je kiest bij **Instellingen → Algemeen**. Kies op Pawprint hieronder je taal.
+
+- [Bahasa Indonesia](USER_HANDBOOK.id.md)
+- [Dansk](USER_HANDBOOK.da.md)
+- [Deutsch](USER_HANDBOOK.de.md)
+- [Eesti](USER_HANDBOOK.et.md)
+- [English](USER_HANDBOOK.md)
+- [Español](USER_HANDBOOK.es.md)
+- [Français](USER_HANDBOOK.fr.md)
+- [Frysk](USER_HANDBOOK.fy.md)
+- [Gaeilge](USER_HANDBOOK.ga.md)
+- [Hrvatski](USER_HANDBOOK.hr.md)
+- [Italiano](USER_HANDBOOK.it.md)
+- [Latina](USER_HANDBOOK.la.md)
+- [Latviešu](USER_HANDBOOK.lv.md)
+- [Lietuvių](USER_HANDBOOK.lt.md)
+- [Magyar](USER_HANDBOOK.hu.md)
+- [Malti](USER_HANDBOOK.mt.md)
+- [Nederlands](USER_HANDBOOK.nl.md)
+- [Papiamento](USER_HANDBOOK.pap.md)
+- [Polski](USER_HANDBOOK.pl.md)
+- [Português](USER_HANDBOOK.pt.md)
+- [Română](USER_HANDBOOK.ro.md)
+- [Schwiizerdütsch](USER_HANDBOOK.gsw.md)
+- [Slovenčina](USER_HANDBOOK.sk.md)
+- [Slovenščina](USER_HANDBOOK.sl.md)
+- [Suomi](USER_HANDBOOK.fi.md)
+- [Svenska](USER_HANDBOOK.sv.md)
+- [Türkçe](USER_HANDBOOK.tr.md)
+- [Čeština](USER_HANDBOOK.cs.md)
+- [Ελληνικά](USER_HANDBOOK.el.md)
+- [Български](USER_HANDBOOK.bg.md)
+- [Українська](USER_HANDBOOK.uk.md)
 
 ## Voor bijdragers en ontwikkelaars
 

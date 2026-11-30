@@ -32,6 +32,8 @@ vergroten van tekst. Het diacanvas is bewust uitgesloten: een dia is een vast
 16:9-ontwerpvlak, dus wat je ziet blijft wat je presenteert en exporteert.
 De documentatielezer heeft daarbovenop zijn eigen **A− / A+**-knop, omdat het
 lezen van een gids en het bedienen van een editor om verschillende maten vragen.
+Koppen in de handleiding geven hun niveau door aan hulpsoftware. De lezer geeft
+de taal van de getoonde tekst door, ook als een naslagdocument in het Engels opent.
 
 **Schermlezerlabels waar de interface geen tekst is.** Diaminiaturen dragen een
 samengesteld label (`Dia 3/12: <titel>`, plus de overgeslagen-staat, of de dia

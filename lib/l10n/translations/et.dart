@@ -6554,8 +6554,6 @@ const _dutchSourceAddEt = <String, String>{
       'klassifitseerimispoliitika valvab, mida tohib välja lasta.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'märgistus liigub kaasa, kuid künnist ei ole: lülita klassifitseerimispoliitika sisse jaotises Seaded → Üldine.',
-  'Dit document bestaat alleen in het Engels.':
-      'See dokument on olemas ainult inglise keeles.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Seda faili pole selles asukohas enam.',
   'Dit bestand is te groot om te openen.': 'See fail on avamiseks liiga suur.',
