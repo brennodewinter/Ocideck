@@ -74,11 +74,17 @@ async function enableSemantics(page) {
   await semantics.dispatchEvent('click');
 }
 
+async function assertSplashRemoved(page) {
+  // Flutter can expose the title and semantics before the first raster event.
+  await page.locator('#splash').waitFor({state: 'detached', timeout: 12000});
+  assert.equal(await page.evaluate(() => performance.getEntriesByName('ocideck:first-frame').length), 1);
+}
+
 async function assertPublicStart(page, publicForm) {
   const {title, privacy_text: privacyText} = publicForm.snapshot;
   await page.getByText(title, {exact: true}).waitFor();
   await page.waitForFunction(title => document.title === title, title);
-  assert.equal(await page.locator('#splash').count(), 0, 'completed loading is absent from the accessibility tree');
+  await assertSplashRemoved(page);
   await page.getByRole('textbox', {name: /e-?mail/i}).waitFor();
   await page.getByRole('button', {name: 'Request code', exact: true}).waitFor();
   await page.getByText(privacyText, {exact: true}).waitFor();
@@ -161,7 +167,7 @@ async function verifyAliases(browser, appUrl) {
     const agree = page.getByRole('button', {name: 'Agree', exact: true});
     await agree.waitFor();
     assert.equal(await page.title(), 'OciDeck', 'the editor keeps its original title');
-    assert.equal(await page.locator('#splash').count(), 0);
+    await assertSplashRemoved(page);
     assert.equal(await agree.isEnabled(), false, 'opening public forms does not accept the app licence');
   } finally {
     await context.close();
@@ -173,11 +179,11 @@ async function verifyTranslatedTitle(browser, appUrl) {
   try {
     const page = await context.newPage();
     await observeForms(page, appUrl, [[formUrl, form]]);
-    await page.goto(new URL('/indoit-koken/', appUrl));
+    await page.goto(new URL('/indoit-koken/', appUrl).href);
     await enableSemantics(page);
     await page.getByRole('heading', {name: frenchTitle, exact: true}).waitFor();
     await page.waitForFunction(title => document.title === title, frenchTitle);
-    assert.equal(await page.locator('#splash').count(), 0);
+    await assertSplashRemoved(page);
   } finally {
     await context.close();
   }
