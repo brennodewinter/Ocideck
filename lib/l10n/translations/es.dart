@@ -5693,8 +5693,6 @@ const _dutchSourceAddEs = {
       'la política de clasificación vigila lo que puede salir.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'la marca viaja con el archivo, pero no hay ninguna barrera: activa la política de clasificación en Configuración → General.',
-  'Dit document bestaat alleen in het Engels.':
-      'Este documento solo existe en inglés.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Este archivo ya no está en esta ubicación.',
   'Dit bestand is te groot om te openen.':

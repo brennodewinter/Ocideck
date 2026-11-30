@@ -6568,8 +6568,6 @@ const _dutchSourceAddLt = <String, String>{
       'klasifikavimo politika prižiūri, ką galima išleisti.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'žymė keliauja kartu, bet jokios užtvaros nėra: įjunkite klasifikavimo politiką skiltyje Nustatymai → Bendra.',
-  'Dit document bestaat alleen in het Engels.':
-      'Šis dokumentas yra tik anglų kalba.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Šio failo šioje vietoje nebėra.',
   'Dit bestand is te groot om te openen.':

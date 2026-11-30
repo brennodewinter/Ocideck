@@ -5707,8 +5707,6 @@ const _dutchSourceAddIt = {
       'il criterio di classificazione controlla ciò che può uscire.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'la marcatura viaggia con il file, ma non c\'è alcuna barriera: attiva il criterio di classificazione in Impostazioni → Generale.',
-  'Dit document bestaat alleen in het Engels.':
-      'Questo documento esiste solo in inglese.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Questo file non si trova più in questa posizione.',
   'Dit bestand is te groot om te openen.':

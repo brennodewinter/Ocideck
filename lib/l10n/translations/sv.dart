@@ -6555,8 +6555,6 @@ const _dutchSourceAddSv = <String, String>{
       'klassificeringspolicyn bevakar vad som får lämna.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'markeringen följer med, men det finns ingen spärr: slå på klassificeringspolicyn under Inställningar → Allmänt.',
-  'Dit document bestaat alleen in het Engels.':
-      'Det här dokumentet finns bara på engelska.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Den här filen finns inte längre på den här platsen.',
   'Dit bestand is te groot om te openen.':

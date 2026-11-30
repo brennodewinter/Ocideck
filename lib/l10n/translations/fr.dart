@@ -5725,8 +5725,6 @@ const _dutchSourceAddFr = {
       'la politique de classification contrôle ce qui peut sortir.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'le marquage suit le document, mais il n\'y a aucun garde-fou : activez la politique de classification dans Paramètres → Général.',
-  'Dit document bestaat alleen in het Engels.':
-      'Ce document n\'existe qu\'en anglais.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Ce fichier ne se trouve plus à cet emplacement.',
   'Dit bestand is te groot om te openen.':

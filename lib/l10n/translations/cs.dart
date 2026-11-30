@@ -6534,8 +6534,6 @@ const _dutchSourceAddCs = <String, String>{
       'zásady klasifikace hlídají, co smí ven.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'značka putuje se souborem, ale není tu žádná zábrana: zapni zásady klasifikace v Nastavení → Obecné.',
-  'Dit document bestaat alleen in het Engels.':
-      'Tento dokument existuje pouze v angličtině.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Tento soubor už na tomto místě není.',
   'Dit bestand is te groot om te openen.':

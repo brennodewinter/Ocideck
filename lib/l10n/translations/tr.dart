@@ -7371,8 +7371,6 @@ const _dutchSourceAddTr = <String, String>{
       'sınıflandırma ilkesi neyin dışarı çıkabileceğini denetler.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'işaret dosyayla birlikte gider, ama hiçbir engel yoktur: sınıflandırma ilkesini Ayarlar → Genel altında açın.',
-  'Dit document bestaat alleen in het Engels.':
-      'Bu belge yalnızca İngilizce olarak mevcut.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Bu dosya artık bu konumda değil.',
   'Dit bestand is te groot om te openen.': 'Bu dosya açılamayacak kadar büyük.',

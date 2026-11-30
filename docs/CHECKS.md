@@ -1456,45 +1456,16 @@ failure path. The run should fail on the labelled negative-control warning.
 
 ### `make translate-docs-check`
 - **Runs:** `dart run tool/translate_docs.dart --check`
-- **Covers:** the bundled user docs are shipped only in the languages listed in
-  `shippedDocLanguages` (the English base plus Dutch today), not machine-translated
-  into every interface language. The gate does *not* demand the other languages
-  exist; it enforces that what is shipped stays coherent — every
-  `shippedDocLanguages` variant exists and is registered in `pubspec.yaml`, no
-  variant file sits on disk for an unlisted language, no `pubspec.yaml`
-  registration dangles after its file is gone, and no excluded document
-  (`PRIVACY.md`, `SECURITY_DESIGN.md`) was translated. Since 2026-08-19 it also
-  checks that a shipped variant is *current*: it must carry the same number of
-  headings per level as its English source, and every numbered section
-  (`14.11`, `6.3.1`) must be present under the same number. There is no
-  baseline and no allowance: the Dutch variants were brought level with their
-  sources in the same change that added this rule, so any drift the gate reports
-  is drift introduced today.
-- **Why it exists:** the docs are *content*, and OciDeck ships content in Dutch +
-  English while translating only the interface into every language. The generator
-  (`tool/translate_docs.dart`) can machine-translate the manuals into any interface
-  language (#1181), but that is opt-in — a maintainer adds a language by generating
-  its variants (`make translate-docs`) and listing its code in `shippedDocLanguages`.
-  Until then the gate keeps the shipped set honest without forcing hundreds of
-  unreviewed machine translations, and it still fails on the real regressions: an
-  unbundled variant the app cannot load, a dangling registration, or a translated
-  privacy/security promise. The check also used to exit 0 silently — `main`
-  returned an `int` the Dart VM discards — until #1341 propagated it through
-  `exitCode` so the gate can actually fail. The structure half was added after
-  the same hole showed twice in two days: §14.9 of FILE_FORMAT existed only in
-  English for a day (#1568), and §14.11 landed with its feature in English only
-  (#1571, repaired in #1573). Both times every gate was green, because
-  "the variant exists" was the whole question the gate asked. Dutch is what the
-  in-app reader shows, so a variant that exists but is a section behind is a
-  reader who is told less than the English reader.
-- **Failure means:** for a missing or unregistered shipped variant, run
-  `make translate-docs` and commit the result; for a variant on disk in an unlisted
-  language, either add that language to `shippedDocLanguages` or delete the file;
-  for a dangling registration, drop the `pubspec.yaml` line; for a translated
-  excluded document, remove the translation. For structure drift — a variant
-  missing a heading, or a section number the variant does not carry — translate
-  the new section into the variant *in the same change*; that is the whole point
-  of the rule, and there is deliberately no number to raise to get past it.
+- **Covers** the user guide in every registered interface language and the
+  detailed documentation in English and Dutch. The gate checks that each
+  expected file exists, is registered as an asset and carries the source
+  headings and numbered sections. It also checks the user guide’s platform
+  order and link targets. It rejects unsupported or dangling variants and
+  translations of excluded documents such as `PRIVACY.md`.
+- **When a check fails**, update the affected translation and its asset entry
+  in the same change. Maintain the user guide alongside its variants.
+  `make translate-docs` generates Dutch variants of detailed documents where
+  a hand-maintained version has not been registered.
 
 ### `make test`
 - **Runs:** `flutter test --test-randomize-ordering-seed random --exclude-tags 'golden || benchmark || codec-matrix'`

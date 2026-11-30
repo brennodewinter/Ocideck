@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
-import '../l10n/language_registry.dart' show kDocsBaseLanguage;
+import '../l10n/language_registry.dart' show kDocsBaseLanguage, kLanguageNames;
 
 /// Loads bundled Markdown documentation for the in-app reader.
 ///
@@ -8,7 +8,7 @@ import '../l10n/language_registry.dart' show kDocsBaseLanguage;
 /// Loading is **locale-aware and forward-looking**: for language `xx` it prefers
 /// a translated variant `docs/NAME.xx.md` when one is bundled, and otherwise
 /// falls back to the source document `docs/NAME.md`. So translated docs can be
-/// added later — drop `docs/USER_GUIDE.de.md` in and declare it in
+/// added later — drop `docs/USER_HANDBOOK.de.md` in and declare it in
 /// `pubspec.yaml` — without touching any calling code.
 ///
 /// A leading HTML/SPDX comment header (as `LICENSE.md` carries) is stripped so
@@ -30,13 +30,8 @@ class DocumentationService {
   Future<String> load(String baseAsset, String languageCode) async =>
       (await loadDetailed(baseAsset, languageCode)).text;
 
-  /// Hetzelfde, plus of dit de basisversie is in plaats van een vertaling.
-  ///
-  /// De lezer heeft dat nodig om het te kúnnen zeggen. Alle 24 gebundelde
-  /// documenten bestaan alleen in het Engels, terwijl hun titels in 31 talen
-  /// staan — dus wie de app op Pools zet, ziet een Poolse titel en krijgt
-  /// Engels. De machinerie voor een `.pl.md` ernaast is er al; wat ontbrak was
-  /// dat het scherm er iets over zei (#626).
+  /// Geeft ook aan of de lezer de Engelse brontekst krijgt. De lezer gebruikt
+  /// dit om terugval naar het Engels te melden als een vertaling ontbreekt.
   Future<({String text, bool isBaseVersion})> loadDetailed(
     String baseAsset,
     String languageCode,
@@ -62,8 +57,8 @@ class DocumentationService {
         .toSet();
   }
 
-  /// `docs/USER_GUIDE.de.md` → `docs/USER_GUIDE.md`; a base key is unchanged.
-  /// A two-letter segment before the final `.md` is treated as a language code.
+  /// `docs/USER_HANDBOOK.de.md` → `docs/USER_GUIDE.md`; a base key is unchanged.
+  /// Only a supported interface language before the final `.md` is folded.
   static String _baseOfVariant(String assetKey) {
     final slash = assetKey.lastIndexOf('/');
     final dir = slash < 0 ? '' : assetKey.substring(0, slash + 1);
@@ -71,7 +66,7 @@ class DocumentationService {
     final parts = name.split('.');
     if (parts.length >= 3 &&
         parts.last == 'md' &&
-        parts[parts.length - 2].length == 2) {
+        kLanguageNames.containsKey(parts[parts.length - 2])) {
       parts.removeAt(parts.length - 2);
       return '$dir${parts.join('.')}';
     }
@@ -89,7 +84,7 @@ class DocumentationService {
     return manifest.listAssets().contains(variant) ? variant : baseAsset;
   }
 
-  /// `docs/USER_GUIDE.md` + `de` → `docs/USER_GUIDE.de.md`.
+  /// `docs/USER_GUIDE.md` + `de` → `docs/USER_HANDBOOK.de.md`.
   static String _variantKey(String baseAsset, String languageCode) {
     final dot = baseAsset.lastIndexOf('.');
     if (dot <= 0) return baseAsset;

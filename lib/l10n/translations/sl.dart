@@ -6553,8 +6553,6 @@ const _dutchSourceAddSl = <String, String>{
       'pravilnik o klasifikaciji nadzoruje, kaj sme ven.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'oznaka potuje zraven, vendar ni nobene ovire: vklopi pravilnik o klasifikaciji v Nastavitve → Splošno.',
-  'Dit document bestaat alleen in het Engels.':
-      'Ta dokument obstaja samo v angleščini.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Te datoteke na tem mestu ni več.',
   'Dit bestand is te groot om te openen.':

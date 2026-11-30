@@ -6550,8 +6550,6 @@ const _dutchSourceAddSk = <String, String>{
       'pravidlá klasifikácie strážia, čo smie von.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'značka putuje spolu so súborom, ale nie je tu žiadna zábrana: zapni pravidlá klasifikácie v Nastavenia → Všeobecné.',
-  'Dit document bestaat alleen in het Engels.':
-      'Tento dokument existuje iba v angličtine.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Tento súbor sa už na tomto mieste nenachádza.',
   'Dit bestand is te groot om te openen.':

@@ -577,7 +577,7 @@ class _WelcomeScreen extends ConsumerWidget {
               onPressed: () => DocumentReaderScreen.open(
                 context,
                 title: l10n.d('Gebruikershandleiding'),
-                assetBase: 'docs/USER_GUIDE.md',
+                assetBase: 'docs/USER_HANDBOOK.md',
               ),
               icon: const Icon(Icons.menu_book_outlined, size: 18),
               label: Text(l10n.d('Gebruikershandleiding')),

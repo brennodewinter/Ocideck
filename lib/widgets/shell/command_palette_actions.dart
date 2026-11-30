@@ -185,7 +185,7 @@ extension _MainLayoutCommandPalette on _MainLayoutState {
       onInvoke: () => DocumentReaderScreen.open(
         context,
         title: l10n.d('Gebruikershandleiding'),
-        assetBase: 'docs/USER_GUIDE.md',
+        assetBase: 'docs/USER_HANDBOOK.md',
       ),
     ),
     PaletteCommand(

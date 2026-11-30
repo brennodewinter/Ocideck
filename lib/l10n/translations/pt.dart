@@ -6631,8 +6631,6 @@ const _dutchSourceAddPt = <String, String>{
       'a política de classificação vigia o que pode sair.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'a marcação viaja junto, mas não há qualquer barreira: ativa a política de classificação em Definições → Geral.',
-  'Dit document bestaat alleen in het Engels.':
-      'Este documento só existe em inglês.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Este ficheiro já não se encontra neste local.',
   'Dit bestand is te groot om te openen.':

@@ -6557,8 +6557,6 @@ const _dutchSourceAddDa = <String, String>{
       'klassifikationspolitikken holder øje med, hvad der må ud.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'markeringen følger med, men der er ingen spærre: slå klassifikationspolitikken til under Indstillinger → Generelt.',
-  'Dit document bestaat alleen in het Engels.':
-      'Dette dokument findes kun på engelsk.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Denne fil findes ikke længere på denne placering.',
   'Dit bestand is te groot om te openen.': 'Denne fil er for stor til at åbne.',

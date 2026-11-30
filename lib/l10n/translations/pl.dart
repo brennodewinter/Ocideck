@@ -6595,8 +6595,6 @@ const _dutchSourceAddPl = <String, String>{
       'zasady klasyfikacji pilnują, co może wyjść na zewnątrz.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'oznaczenie podróżuje razem z plikiem, ale nie ma żadnej blokady: włącz zasady klasyfikacji w Ustawienia → Ogólne.',
-  'Dit document bestaat alleen in het Engels.':
-      'Ten dokument istnieje tylko w języku angielskim.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Tego pliku już nie ma w tej lokalizacji.',
   'Dit bestand is te groot om te openen.':

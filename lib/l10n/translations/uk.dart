@@ -6571,8 +6571,6 @@ const _dutchSourceAddUk = <String, String>{
       'політика класифікації стежить за тим, що дозволено випускати.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'позначка мандрує разом із файлом, але жодного бар\'єра немає: увімкніть політику класифікації у Налаштування → Загальні.',
-  'Dit document bestaat alleen in het Engels.':
-      'Цей документ існує лише англійською.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Цього файлу вже немає за цим шляхом.',
   'Dit bestand is te groot om te openen.':

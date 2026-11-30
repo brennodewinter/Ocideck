@@ -1041,7 +1041,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     userGuide: () => DocumentReaderScreen.open(
       context,
       title: l10n.d('Gebruikershandleiding'),
-      assetBase: 'docs/USER_GUIDE.md',
+      assetBase: 'docs/USER_HANDBOOK.md',
     ),
     shortcuts: () => DocumentReaderScreen.open(
       context,

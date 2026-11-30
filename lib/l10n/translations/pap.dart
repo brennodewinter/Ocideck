@@ -5649,8 +5649,6 @@ const _dutchSourceAddPap = {
       'e polítika di klasifikashon ta vigilá kiko por sali.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'e marka ta biaha huntu, pero no tin ningun barera: aktivá e polítika di klasifikashon na Preferensianan → General.',
-  'Dit document bestaat alleen in het Engels.':
-      'E dokumento aki ta eksistí solamente na ingles.',
   'Dit bestand bestaat niet meer op deze plek.':
       'E archivo aki no ta na e lugá aki mas.',
   'Dit bestand is te groot om te openen.':

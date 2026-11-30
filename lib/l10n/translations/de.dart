@@ -5700,8 +5700,6 @@ const _dutchSourceAddDe = {
       'die Klassifizierungsrichtlinie wacht darüber, was hinaus darf.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'die Markierung reist mit, aber es gibt keine Schranke: Schalte die Klassifizierungsrichtlinie unter Einstellungen → Allgemein ein.',
-  'Dit document bestaat alleen in het Engels.':
-      'Dieses Dokument liegt nur auf Englisch vor.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Diese Datei liegt nicht mehr an diesem Ort.',
   'Dit bestand is te groot om te openen.':
