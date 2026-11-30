@@ -105,7 +105,8 @@ class WebrtcMediaCore implements MeetingMediaCore {
   Future<void> dispose() async {}
 }
 
-class _WebrtcConnection implements MeetingMediaConnection {
+class _WebrtcConnection
+    implements MeetingMediaConnection, MeetingRemoteAudioGate {
   _WebrtcConnection(this._pc, this._readPcmFrames) {
     _pc
       ..onTrack = _onTrack
@@ -127,6 +128,17 @@ class _WebrtcConnection implements MeetingMediaConnection {
   // Remote audiotracks voor de call-tap (#2527): de map is de snapshot bij
   // start; [_audioTapOut] meldt tracks die later bijkomen.
   final _remoteAudioTracks = <String, MediaStreamTrack>{};
+  bool _remoteAudioEnabled = true;
+
+  @override
+  void setRemoteAudioEnabled(bool enabled) {
+    if (_remoteAudioEnabled == enabled) return;
+    _remoteAudioEnabled = enabled;
+    for (final track in _remoteAudioTracks.values) {
+      track.enabled = enabled;
+    }
+  }
+
   final _audioTapOut = StreamController<MediaStreamTrack>.broadcast();
   final _renderers = <RTCVideoRenderer>[];
   final _dataChannels = <_WebrtcDataChannel>[];
@@ -161,6 +173,9 @@ class _WebrtcConnection implements MeetingMediaConnection {
     // UI niet tonen (attachVideo geeft dan null, fail-closed).
     if (event.streams.isNotEmpty && event.track.id != null) {
       _remoteStreams[event.track.id!] = event.streams.first;
+    }
+    if (event.track.kind == 'audio' && !_remoteAudioEnabled) {
+      event.track.enabled = false;
     }
     _remote.add(_remoteTrackOf(event.track, active: true));
     if (event.track.kind == 'audio' && event.track.id != null) {

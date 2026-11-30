@@ -279,6 +279,11 @@ abstract interface class MeetingMediaConnection {
   Future<void> close();
 }
 
+/// Optional playback control for a shared, dynamically selected audio track.
+abstract interface class MeetingRemoteAudioGate {
+  void setRemoteAudioEnabled(bool enabled);
+}
+
 /// The media plane a meeting adapter drives. The one real implementation is
 /// `WebrtcMediaCore` (`meeting_media_core_webrtc.dart`); tests use a fake.
 abstract interface class MeetingMediaCore {

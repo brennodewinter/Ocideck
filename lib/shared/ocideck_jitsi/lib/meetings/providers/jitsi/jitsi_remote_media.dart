@@ -56,6 +56,17 @@ class JitsiRemoteMedia {
       ? _audioTrack
       : null;
 
+  /// A shared JVB track can be played for one endpoint only when all of its
+  /// declared audio sources belong to that endpoint.
+  bool onlyAudioFrom(String endpoint) {
+    final audio = _ssrcOwners.values.where(
+      (source) => source.kind == MeetingTrackKind.audio,
+    );
+    return _audioTrack != null &&
+        audio.isNotEmpty &&
+        audio.every((source) => source.endpoint == endpoint);
+  }
+
   /// Een track-event van de media-laag: bewaar (of ruim bij `active=false`)
   /// de gedeelde stream van deze soort.
   void trackArrived(MeetingRemoteTrack remote) {

@@ -208,7 +208,13 @@ class FakeMediaCore implements MeetingMediaCore {
   Future<void> dispose() async {}
 }
 
-class FakeMediaConnection implements MeetingMediaConnection {
+class FakeMediaConnection
+    implements MeetingMediaConnection, MeetingRemoteAudioGate {
+  final remoteAudio = <bool>[];
+
+  @override
+  void setRemoteAudioEnabled(bool enabled) => remoteAudio.add(enabled);
+
   final _remoteTracks = StreamController<MeetingRemoteTrack>.broadcast();
   final _liveness = StreamController<MeetingMediaLiveness>.broadcast();
   final _lostTracks = StreamController<String>.broadcast();
@@ -440,6 +446,7 @@ void main() {
     bool startMuted = true,
     bool startCameraOff = true,
     bool deferMicrophone = false,
+    bool restrictRemoteAudio = false,
   }) => JitsiMeetingSession.start(
     channel: channel,
     mediaCore: mediaCore,
@@ -449,6 +456,7 @@ void main() {
     startMuted: startMuted,
     startCameraOff: startCameraOff,
     deferMicrophone: deferMicrophone,
+    restrictRemoteAudio: restrictRemoteAudio,
     closeSession: () async => sessionClosed = true,
     nickFactory: () => _nick,
     conferenceTimeout: const Duration(milliseconds: 400),
@@ -463,11 +471,13 @@ void main() {
     bool startMuted = true,
     bool startCameraOff = true,
     bool deferMicrophone = false,
+    bool restrictRemoteAudio = false,
   }) async {
     final future = start(
       startMuted: startMuted,
       startCameraOff: startCameraOff,
       deferMicrophone: deferMicrophone,
+      restrictRemoteAudio: restrictRemoteAudio,
     );
     await _until(
       channel,
@@ -748,6 +758,60 @@ void main() {
         expect(bob.audio?.id, 't1');
       },
     );
+
+    test('selecteert alleen de exclusieve bevestigde audiobron', () async {
+      final session = await joinLive(restrictRemoteAudio: true);
+      addTearDown(session.leave);
+      final playback = mediaCore.conn.remoteAudio;
+      expect(playback, isNotEmpty);
+      expect(playback, everyElement(isFalse));
+      void roster(String nick) => channel.inject(
+        Stanza.parse(
+          "<presence from='$_roomJid/$nick'>"
+          "<x xmlns='$_mucUserNs'><item affiliation='none' role='participant'/></x></presence>",
+        ),
+      );
+      void source(String name, int ssrc, {String action = 'source-add'}) {
+        channel.inject(
+          Stanza.parse(
+            "<iq type='set' from='$_roomJid/focus' to='x@y/1' id='x$ssrc'>"
+            "<jingle xmlns='$jingleNs' action='$action' sid='9h90l0o8t59ro'>"
+            "<json-message xmlns='http://jitsi.org/jitmeet'>"
+            '{"sources":{"$name":[[],[[]],[{"s":$ssrc,"n":"$name-a0","m":"ms mt"}]]}}'
+            "</json-message></jingle></iq>",
+          ),
+        );
+      }
+
+      roster('bob');
+      roster('carol');
+      session.selectRemoteAudioEndpoint('bob');
+      mediaCore.conn.emitTrack(
+        const MeetingRemoteTrack(
+          track: MeetingTrack(id: 'receiver', kind: MeetingTrackKind.audio),
+        ),
+      );
+      await pumpEventQueue();
+      expect(playback.last, isFalse);
+      source('bob', 1234);
+      await pumpEventQueue();
+      expect(playback.last, isTrue);
+      source('carol', 4321);
+      await pumpEventQueue();
+      expect(playback.last, isFalse);
+      source('carol', 4321, action: 'source-remove');
+      await pumpEventQueue();
+      expect(playback.last, isTrue);
+      session.selectRemoteAudioEndpoint(_nick);
+      expect(playback.last, isFalse);
+      session.selectRemoteAudioEndpoint('bob');
+      expect(playback.last, isTrue);
+      session.selectRemoteAudioEndpoint(null);
+      expect(playback.last, isFalse);
+      session.selectRemoteAudioEndpoint('bob');
+      await session.leave();
+      expect(playback.last, isFalse);
+    });
 
     test(
       'ForwardedSources + gedeelde videotrack → video-tegel aan de endpoint',
