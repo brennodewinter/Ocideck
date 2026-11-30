@@ -1,11 +1,11 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import '../../models/deck.dart';
 import '../../models/marp_style.dart';
 import '../../models/settings.dart';
 import '../../models/slide.dart';
 import '../../models/slide_format.dart';
-import '../../models/page_size.dart';
 import '../../services/file_service.dart';
 import '../../services/slide_dedup_service.dart';
 import '../../services/slide_image_refs.dart';
@@ -622,10 +622,7 @@ class _PresentationSection extends StatelessWidget {
                 for (final slide in slides)
                   _slideCardFor(
                     slide,
-                    deck.projectPath,
-                    deck.slideProfileAt(deck.slides.indexOf(slide)),
-                    deck.marpStyle,
-                    deck.slideSize,
+                    deck,
                     presentation.modified,
                     thumbnailWidth.clamp(0.0, constraints.maxWidth),
                   ),
@@ -639,22 +636,22 @@ class _PresentationSection extends StatelessWidget {
 
   Widget _slideCardFor(
     Slide slide,
-    String? projectPath,
-    ThemeProfile theme,
-    MarpStyle deckMarpStyle,
-    PageSizeSpec? slideSize,
+    Deck deck,
     DateTime? modified,
     double width,
   ) {
     final group = groupByPrimaryId[slide.id];
     final similar = similarByPrimaryId[slide.id] ?? const [];
+    final index = deck.slides.indexOf(slide);
     return _SlideCard(
       slide: slide,
+      slideNumber: index + 1,
+      slideCount: deck.slides.length,
       width: width,
-      projectPath: projectPath,
-      themeProfile: theme,
-      deckMarpStyle: deckMarpStyle,
-      slideAspect: slideAspectRatio(slideSize),
+      projectPath: deck.projectPath,
+      themeProfile: deck.slideProfileAt(index),
+      deckMarpStyle: deck.marpStyle,
+      slideAspect: slideAspectRatio(deck.slideSize),
       modified: modified,
       selected: selectedIds.contains(slide.id),
       occurrences: group?.occurrences ?? const [],
@@ -670,6 +667,8 @@ class _PresentationSection extends StatelessWidget {
 
 class _SlideCard extends StatelessWidget {
   final Slide slide;
+  final int slideNumber;
+  final int slideCount;
   final double width;
   final String? projectPath;
   final ThemeProfile themeProfile;
@@ -686,6 +685,8 @@ class _SlideCard extends StatelessWidget {
 
   const _SlideCard({
     required this.slide,
+    required this.slideNumber,
+    required this.slideCount,
     required this.width,
     required this.projectPath,
     required this.themeProfile,
@@ -726,6 +727,8 @@ class _SlideCard extends StatelessWidget {
                       child: SlidePreviewWidget(
                         slideAspect: slideAspect,
                         slide: slide,
+                        slideNumber: slideNumber,
+                        slideCount: slideCount,
                         projectPath: projectPath,
                         themeProfile: themeProfile,
                         deckMarpStyle: deckMarpStyle,

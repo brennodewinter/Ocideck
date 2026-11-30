@@ -62,6 +62,7 @@ import 'markdown_table_codec.dart';
 import 'document_timeline.dart';
 import 'menu_blocks.dart';
 import 'rich_text_layout.dart';
+import 'slide_panel_css.dart';
 import 'scene/scene.dart';
 import 'markdown_service.dart';
 import '../theme/brand_logo.dart';
@@ -226,11 +227,12 @@ class MarpHtmlService {
     final parsedDeck = MarkdownService().parseDeck(renderMarkdown);
     // De stijlwissel (#2996): per dia het class-token en per gebruikt profiel
     // een gescope CSS-variant, als het bereik in één stap.
-    final slideStyleRanges = _slideStyleRanges(
-      parsedDeck?.slides ?? const [],
+    final slideStyling = await _slideStyling(
+      parsedDeck,
+      continuous ? null : effectiveTheme,
       slideStyles,
+      embedImage,
     );
-    final slideStylesCss = await _slideStylesCss(this, slideStyleRanges);
     final sections = _renderSections(
       renderMarkdown,
       theme: effectiveTheme,
@@ -242,7 +244,8 @@ class MarpHtmlService {
           parsedDeck?.slides.map((slide) => slide.marpStyle).toList() ??
           const [],
       slides: parsedDeck?.slides ?? const [],
-      slideStyleClasses: slideStyleRanges.classes,
+      slideStyleClasses: slideStyling.classes,
+      slideStyles: slideStyles,
       deckTlp: docMeta.tlp,
       organization: docMeta.organization,
     );
@@ -257,42 +260,34 @@ class MarpHtmlService {
       return '<script nonce="$nonce">$head${_guardScript(code)}</script>';
     }
 
-    final meta = docMeta;
-    final title = _htmlAttr(meta.displayTitle(fallbackTitle));
+    final title = _htmlAttr(docMeta.displayTitle(fallbackTitle));
     // WCAG 1.3.1/2.4.1: een documenttitel boven de dia's, voor de schermlezer.
     // Visueel verborgen (ocideck-sr-only) zodat de export nog direct op de
     // eerste dia opent — de titel staat al in <title>, dit is het
     // documentstructuur-anker dat een schermlezer bij binnenkomst aankondigt.
     // _htmlText, niet _htmlAttr: dit is tekstinhoud van <h1>, geen attribuut.
-    final h1Title = _htmlText(meta.displayTitle(fallbackTitle));
-    final headMeta = _htmlHeadMeta(meta, fallbackTitle: fallbackTitle);
-    final classificationBanner = (!continuous && meta.htmlClassification != null
-        ? '<div class="tlp-export-banner">${_htmlAttr(meta.htmlClassification!)}</div>'
+    final h1Title = _htmlText(docMeta.displayTitle(fallbackTitle));
+    final headMeta = _htmlHeadMeta(docMeta, fallbackTitle: fallbackTitle);
+    final classificationBanner =
+        (!continuous && docMeta.htmlClassification != null
+        ? '<div class="tlp-export-banner">${_htmlAttr(docMeta.htmlClassification!)}</div>'
         : '');
     final banner =
         classificationBanner +
-        _aiBanner(meta, classificationBanner: classificationBanner.isNotEmpty);
+        _aiBanner(
+          docMeta,
+          classificationBanner: classificationBanner.isNotEmpty,
+        );
 
-    // Het presentatielogo op elke logo-dia, zoals de app, de beamer en de
-    // PDF/PPTX het tonen. Alleen in de dia-modus: de doorlopende documentmodus
-    // draagt hetzelfde logo al als kop/voetband (zie [_withDocumentChrome]).
-    final logoCss = effectiveTheme == null || continuous
-        ? ''
-        : await _presentationLogoCss(
-            effectiveTheme,
-            embedImage,
-            loadBytes,
-            slideAspect: slideAspectRatio(parsedDeck?.slideSize),
-          );
     return '<!doctype html>\n'
         '<html lang="${_htmlAttr(htmlLang)}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '${_cspMeta(nonce)}'
         '<title>$title</title>'
         '$headMeta'
-        '<style>${exportBaseCss()}\n$css\n$slideStylesCss\n$hljsCss\n$_printCss'
+        '<style>${exportBaseCss()}\n$css\n${slideStyling.scopeCss}\n$hljsCss\n$_printCss'
         '${chapterPageBreak ? _chapterPageBreakCss : ''}'
-        '${_pageAtRuleCss(pageSize, pageMargins)}$logoCss'
+        '${_pageAtRuleCss(pageSize, pageMargins)}${slideStyling.logoAndPanelCss}'
         '${continuous ? '' : _slideAspectCss(parsedDeck?.slideSize)}</style>'
         '<script nonce="$nonce">$_mathjaxConfig</script>'
         '${inline(marked, 'marked')}'

@@ -1564,6 +1564,17 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Σημείο στοίχισης του λογότυπου από αριστερά (%)',
+  'Eigen kopletter (OciDeck)':
+      'Προσαρμοσμένη γραμματοσειρά επικεφαλίδων (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Προσαρμοσμένη γραμματοσειρά (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Πληκτρολογήστε το όνομα μιας γραμματοσειράς που είναι εγκατεστημένη στη συσκευή σας.',
+  'Logo alleen op eerste en laatste dia':
+      'Λογότυπο μόνο στην πρώτη και την τελευταία διαφάνεια',
+  'Kader met afgeronde hoek': 'Πλαίσιο με στρογγυλεμένη γωνία',
+  'Middenboven': 'Επάνω στο κέντρο',
   'Mijn inzendingen': 'Οι υποβολές μου',
   'Je hebt nog geen inzendingen.': 'Δεν έχεις κάνει ακόμη καμία υποβολή.',
   'Goedgekeurd': 'Εγκρίθηκε',
@@ -2208,6 +2219,10 @@ const _dutchSourceAddEl = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Επικολλήστε έναν σύνδεσμο για μια σύσκεψη. Το OciDeck ελέγχει πρώτα τοπικά ποια υπηρεσία είναι· σύνδεση με τον διακομιστή γίνεται μόνο όταν ζητήσετε προέλεγχο.',
   'Vergaderlink': 'Σύνδεσμος σύσκεψης',
+  'ongeldige kamer voor Jitsi-toegang':
+      'μη έγκυρη αίθουσα για πρόσβαση στο Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'μη έγκυρο τελικό σημείο σηματοδοσίας για πρόσβαση στο Jitsi',
   'Preflight uitvoeren': 'Εκτέλεση προελέγχου',
   'Controleer': 'Έλεγχος',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

@@ -77,6 +77,43 @@ marp: true
     });
   });
 
+  test('afgeleide vorm en logoplaatsing overleven opnieuw ordenen', () {
+    const profile = ThemeProfile(
+      logoPath: 'logo.png',
+      logoPosition: 'top-center',
+      slideLogoCoverAndClosingOnly: true,
+      slideRoundedPanel: true,
+    );
+    final restored = ThemeProfile.fromJson(profile.toJson());
+    expect(restored.logoPosition, 'top-center');
+    expect(restored.slideLogoCoverAndClosingOnly, isTrue);
+    expect(restored.slideRoundedPanel, isTrue);
+    final deck = Deck(
+      title: 'Huisstijl',
+      themeProfile: restored,
+      slides: [
+        _bulletSlide(),
+        Slide.create(SlideType.code).copyWith(customMarkdown: 'print(1)'),
+        _bulletSlide().copyWith(showLogo: false),
+      ],
+    );
+    final output = svc.generateDeck(deck);
+    final parts = MarpHtmlService.marpSlides(output);
+    expect(parts, hasLength(3));
+    expect(parts[0], contains('logo-safe'));
+    expect(parts[1], isNot(contains('logo-safe')));
+    expect(parts[1], isNot(contains('no-logo')));
+    expect(parts[2], contains('no-logo'));
+    expect(parts, everyElement(contains('ocideck-rounded-panel')));
+
+    final slides = svc.parseDeck(output)!.slides;
+    expect(slides.map((slide) => slide.showLogo), [true, true, false]);
+    expect(slides.map((slide) => slide.cssClass), everyElement(isEmpty));
+    final reordered = deck.copyWith(slides: [slides[1], slides[0], slides[2]]);
+    final newParts = MarpHtmlService.marpSlides(svc.generateDeck(reordered));
+    expect(newParts.first, contains('logo-safe'));
+  });
+
   group('cascade', () {
     final slides = [
       _bulletSlide(),

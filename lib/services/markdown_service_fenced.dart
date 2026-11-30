@@ -116,6 +116,7 @@ _FencedScan _scanFencedBlock(String remaining) {
             c.isNotEmpty &&
             c != typeToken &&
             c != 'logo-safe' &&
+            c != 'ocideck-rounded-panel' &&
             c != 'no-logo' &&
             c != 'no-footer',
       )

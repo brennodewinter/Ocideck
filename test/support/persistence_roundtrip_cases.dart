@@ -606,10 +606,22 @@ final themeRoundtripCases = <String, FieldCase<ThemeProfile>>{
     (s) => s.logoPath,
   ),
   'logoPosition': themeCase(
-    (s) => s.copyWith(logoPosition: 'top-left'),
+    (s) => s.copyWith(logoPosition: 'top-center'),
     (s) => s.logoPosition,
   ),
   'logoSize': themeCase((s) => s.copyWith(logoSize: 120), (s) => s.logoSize),
+  'slideLogoAnchorX': themeCase(
+    (s) => s.copyWith(slideLogoAnchorX: 0.25),
+    (s) => s.slideLogoAnchorX,
+  ),
+  'slideLogoCoverAndClosingOnly': themeCase(
+    (s) => s.copyWith(slideLogoCoverAndClosingOnly: true),
+    (s) => s.slideLogoCoverAndClosingOnly,
+  ),
+  'slideRoundedPanel': themeCase(
+    (s) => s.copyWith(slideRoundedPanel: true),
+    (s) => s.slideRoundedPanel,
+  ),
   'brandStripPath': themeCase(
     (s) => s.copyWith(brandStripPath: 'asset:assets/images/librekat-logo.png'),
     (s) => s.brandStripPath,
@@ -641,7 +653,7 @@ final themeRoundtripCases = <String, FieldCase<ThemeProfile>>{
     (s) => s.documentLogoPath,
   ),
   'documentLogoPosition': themeCase(
-    (s) => s.copyWith(documentLogoPosition: 'bottom-left'),
+    (s) => s.copyWith(documentLogoPosition: 'top-center'),
     (s) => s.documentLogoPosition,
   ),
   'documentLogoSize': themeCase(
@@ -685,7 +697,7 @@ final themeRoundtripCases = <String, FieldCase<ThemeProfile>>{
     (s) => s.documentShowPageNumbers,
   ),
   'documentHeadingFontFamily': themeCase(
-    (s) => s.copyWith(documentHeadingFontFamily: 'Verdana'),
+    (s) => s.copyWith(documentHeadingFontFamily: 'Eigen Huisstijl Kop'),
     (s) => s.documentHeadingFontFamily,
   ),
   'preferredFontFamily': themeCase(
@@ -697,7 +709,7 @@ final themeRoundtripCases = <String, FieldCase<ThemeProfile>>{
     (s) => s.preferredDocumentHeadingFontFamily,
   ),
   'fontFamily': themeCase(
-    (s) => s.copyWith(fontFamily: 'Georgia'),
+    (s) => s.copyWith(fontFamily: 'Eigen Huisstijl Sans'),
     (s) => s.fontFamily,
   ),
   'footerText': themeCase(

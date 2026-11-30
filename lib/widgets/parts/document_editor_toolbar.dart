@@ -522,7 +522,10 @@ class _DocEditorToolbar extends StatelessWidget {
       itemBuilder: (context) => [
         _styleItem('', l10n.d('Geen (platte tekst)'), currentStyleName == null),
         const PopupMenuDivider(),
-        for (final name in styleNames)
+        for (final name in AppLocalizations.sortByDisplayName(
+          styleNames,
+          (name) => name,
+        ))
           _styleItem(name, name, currentStyleName == name),
         const PopupMenuDivider(),
         PopupMenuItem<String>(

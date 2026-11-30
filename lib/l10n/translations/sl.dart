@@ -1541,6 +1541,15 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Točka poravnave logotipa z leve (%)',
+  'Eigen kopletter (OciDeck)': 'Pisava po meri za naslove (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Pisava po meri (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Vnesite ime pisave, nameščene v vaši napravi.',
+  'Logo alleen op eerste en laatste dia':
+      'Logotip samo na prvi in zadnji prosojnici',
+  'Kader met afgeronde hoek': 'Okvir z zaobljenim vogalom',
+  'Middenboven': 'Zgoraj na sredini',
   'Mijn inzendingen': 'Moji prispevki',
   'Je hebt nog geen inzendingen.': 'Nimaš še oddanih prispevkov.',
   'Goedgekeurd': 'Odobreno',
@@ -2176,6 +2185,9 @@ const _dutchSourceAddSl = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Prilepite povezavo do sestanka. OciDeck najprej lokalno preveri, za katero storitev gre; povezava s strežnikom se vzpostavi šele, ko zahtevate predhodno preverjanje.',
   'Vergaderlink': 'Povezava sestanka',
+  'ongeldige kamer voor Jitsi-toegang': 'neveljavna soba za dostop do Jitsija',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'neveljavna končna točka signalizacije za dostop do Jitsija',
   'Preflight uitvoeren': 'Izvedi predhodno preverjanje',
   'Controleer': 'Preveri',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

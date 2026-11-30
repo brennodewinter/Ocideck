@@ -1541,6 +1541,15 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Titik perataan logo dari kiri (%)',
+  'Eigen kopletter (OciDeck)': 'Font judul khusus (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Font khusus (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Masukkan nama font yang terpasang di perangkat Anda.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo hanya pada slide pertama dan terakhir',
+  'Kader met afgeronde hoek': 'Bingkai dengan satu sudut membulat',
+  'Middenboven': 'Tengah atas',
   'Mijn inzendingen': 'Kiriman saya',
   'Je hebt nog geen inzendingen.': 'Kamu belum memiliki kiriman.',
   'Goedgekeurd': 'Disetujui',
@@ -2178,6 +2187,9 @@ const _dutchSourceAddId = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Tempel tautan ke sebuah rapat. OciDeck lebih dulu memeriksa secara lokal layanan apa ini; koneksi ke server hanya dibuat saat Anda meminta prapemeriksaan.',
   'Vergaderlink': 'Tautan rapat',
+  'ongeldige kamer voor Jitsi-toegang': 'ruang tidak valid untuk akses Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'titik akhir pensinyalan tidak valid untuk akses Jitsi',
   'Preflight uitvoeren': 'Jalankan prapemeriksaan',
   'Controleer': 'Periksa',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

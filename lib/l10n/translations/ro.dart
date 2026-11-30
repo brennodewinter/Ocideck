@@ -1555,6 +1555,16 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punct de aliniere a siglei de la stânga (%)',
+  'Eigen kopletter (OciDeck)': 'Font personalizat pentru titluri (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Font personalizat (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Introduceți numele unui font instalat pe dispozitiv.',
+  'Logo alleen op eerste en laatste dia':
+      'Sigla doar pe primul și pe ultimul diapozitiv',
+  'Kader met afgeronde hoek': 'Chenar cu un colț rotunjit',
+  'Middenboven': 'Sus, la centru',
   'Mijn inzendingen': 'Contribuțiile mele',
   'Je hebt nog geen inzendingen.': 'Încă nu ai trimis nicio contribuție.',
   'Goedgekeurd': 'Aprobat',
@@ -2194,6 +2204,10 @@ const _dutchSourceAddRo = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Lipiți un link către o întâlnire. OciDeck verifică mai întâi local despre ce serviciu este vorba; abia când cereți o verificare prealabilă se stabilește conexiunea cu serverul.',
   'Vergaderlink': 'Link de întâlnire',
+  'ongeldige kamer voor Jitsi-toegang':
+      'cameră nevalidă pentru accesul la Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'punct final de semnalizare nevalid pentru accesul la Jitsi',
   'Preflight uitvoeren': 'Rulează verificarea prealabilă',
   'Controleer': 'Verifică',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

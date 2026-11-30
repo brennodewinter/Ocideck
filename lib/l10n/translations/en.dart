@@ -766,6 +766,15 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Uitlijnpunt logo vanaf links (%)': 'Logo alignment point from the left (%)',
+  'Eigen kopletter (OciDeck)': 'Custom heading font (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Custom font (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Enter the name of a font installed on your device.',
+  'Logo alleen op eerste en laatste dia':
+      'Logo on the first and last slide only',
+  'Kader met afgeronde hoek': 'Frame with a rounded corner',
+  'Middenboven': 'Top center',
   'Mijn inzendingen': 'My submissions',
   'Je hebt nog geen inzendingen.': 'You have no submissions yet.',
   'Goedgekeurd': 'Approved',
@@ -1362,6 +1371,9 @@ const _dutchSourceAddEn = {
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Paste a link to a meeting. OciDeck first checks locally which service this is; only when you ask for a preflight is a connection made to the server.',
   'Vergaderlink': 'Meeting link',
+  'ongeldige kamer voor Jitsi-toegang': 'invalid room for Jitsi access',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'invalid signalling endpoint for Jitsi access',
   'Preflight uitvoeren': 'Run preflight',
   'Controleer': 'Check',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

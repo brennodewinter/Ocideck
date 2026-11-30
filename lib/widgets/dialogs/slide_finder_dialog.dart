@@ -589,6 +589,8 @@ class _SlideHitCard extends StatelessWidget {
                       child: SlidePreviewWidget(
                         slideAspect: slideAspectRatio(deck.slideSize),
                         slide: hit.slide,
+                        slideNumber: hit.slideIndex + 1,
+                        slideCount: deck.slides.length,
                         projectPath: deck.projectPath,
                         themeProfile: deck.slideProfileAt(hit.slideIndex),
                         deckMarpStyle: deck.marpStyle,

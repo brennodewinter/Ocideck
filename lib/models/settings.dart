@@ -28,6 +28,7 @@ export 'webdav_settings.dart';
 
 part 'parts/app_appearance_profile.dart';
 part 'parts/cockpit_color_scheme.dart';
+part 'parts/theme_profile_presets.dart';
 part 'parts/app_settings.dart';
 
 /// Glyph used for unordered (bullet) list markers. [dot] is the classic
@@ -201,6 +202,16 @@ class ThemeProfile {
   final String logoPosition;
   final int logoSize;
 
+  /// Horizontale fractie van het afzonderlijke logo die bij `top-center`
+  /// op de middenlijn van de dia staat. Nul is de linkerrand van de afbeelding.
+  final double slideLogoAnchorX;
+
+  /// Limit the presentation logo to the first and last slide.
+  final bool slideLogoCoverAndClosingOnly;
+
+  /// Draw a slide frame with one rounded corner.
+  final bool slideRoundedPanel;
+
   /// Optionele brede merkstrook aan dezelfde boven- of onderrand als het logo.
   /// Het beeld bevat de volledige bronstrook; wanneer die bestaat rendert de
   /// presentatielaag haar in plaats van het losse logo, zodat vorm en verankering
@@ -265,7 +276,7 @@ class ThemeProfile {
   /// die het wél heeft het echte gezicht laat zien. `null`: geen voorkeur, het
   /// scherm en de export zetten dezelfde letter.
   ///
-  /// Vrije tekst, dus gesaneerd bij het lezen ([_preferredFont]): de naam
+  /// Vrije tekst, dus gesaneerd bij het lezen ([_styleFont]): de naam
   /// belandt in een CSS-declaratie en in een XML-attribuut.
   final String? preferredFontFamily;
 
@@ -332,6 +343,9 @@ class ThemeProfile {
     this.logoPath,
     this.logoPosition = 'bottom-right',
     this.logoSize = 96,
+    this.slideLogoAnchorX = 0.5,
+    this.slideLogoCoverAndClosingOnly = false,
+    this.slideRoundedPanel = false,
     this.brandStripPath,
     this.slideBackgroundImages = const {},
     this.brandStripHeight = 0,
@@ -373,6 +387,7 @@ class ThemeProfile {
 
   static const logoPositions = [
     'top-left',
+    'top-center',
     'top-right',
     'bottom-left',
     'bottom-right',
@@ -380,106 +395,22 @@ class ThemeProfile {
 
   static const footerPositions = ['left', 'center', 'right'];
 
-  /// Ingebouwd LibreKAT-profiel: de huisstijl (EU-blauw op wit, EB Garamond,
-  /// gebundeld logo) die als standaard wordt uitgerold. Het logo is een
-  /// `asset:`-pad zodat het op elk platform — ook web — rendert en mee kan in
-  /// pakket-exports.
-  static const libreKat = ThemeProfile(
-    name: 'LibreKAT',
-    slideBackgroundColor: '#FFFFFF',
-    textColor: '#003399',
-    accentColor: '#003399',
-    checklistCheckedColor: '#003399',
-    checklistUncheckedColor: '#DC2626',
-    checklistStrikeThrough: true,
-    bulletMarker: BulletMarker.dot,
-    tableTextColor: '#003399',
-    tableHeaderTextColor: '#FFCC00',
-    tableHeaderBackgroundColor: '#003399',
-    titleBackgroundColor: '#FFFFFF',
-    titleTextColor: '#003399',
-    sectionBackgroundColor: '#FFFFFF',
-    codeBackgroundColor: '#111827',
-    codeTextColor: '#2E7D64',
-    codeHighlightSyntax: true,
-    codeFontFamily: 'monospace',
-    logoPath: 'asset:assets/images/librekat-logo.png',
-    logoPosition: 'bottom-left',
-    logoSize: 96,
-    fontFamily: 'EB Garamond',
-  );
-
-  /// Ingebouwd beveiligingsprofiel voor pentest-/MIAUW-rapporten (PENTEST_MIAUW
-  /// §11): een strakke, zakelijke look — leesbare lichte pagina's met een
-  /// donkere slate-titelbalk en een rood accent dat de beveiligingscontext
-  /// signaleert. De severity-tokens blijven op de FIRST-standaardpalet, zodat
-  /// bevindingskaarten meteen de vertrouwde bandkleuren tonen.
-  static const security = ThemeProfile(
-    name: 'Security',
-    slideBackgroundColor: '#FFFFFF',
-    textColor: '#1E293B',
-    accentColor: '#B91C1C',
-    checklistCheckedColor: '#15803D',
-    checklistUncheckedColor: '#64748B',
-    checklistStrikeThrough: true,
-    bulletMarker: BulletMarker.dot,
-    tableTextColor: '#1E293B',
-    tableHeaderTextColor: '#FFFFFF',
-    tableHeaderBackgroundColor: '#0F172A',
-    titleBackgroundColor: '#0F172A',
-    titleTextColor: '#FFFFFF',
-    sectionBackgroundColor: '#B91C1C',
-    codeBackgroundColor: '#0F172A',
-    codeTextColor: '#E2E8F0',
-    codeHighlightSyntax: true,
-    codeFontFamily: 'monospace',
-    fontFamily: 'Arial',
-  );
-
-  /// Ingebouwd Vigilis-profiel: sober zwart op wit, met het gele merkaccent.
-  /// De bestaande semantische kleurvelden dragen de documentstijl én de
-  /// presentatie-opmaak; er is bewust geen tweede, documentspecifiek formaat.
-  static const vigilis = ThemeProfile(
-    name: 'Vigilis',
-    slideBackgroundColor: '#FFFFFF',
-    textColor: '#111318',
-    accentColor: '#FFB800',
-    checklistCheckedColor: '#15803D',
-    checklistUncheckedColor: '#64748B',
-    checklistStrikeThrough: true,
-    bulletMarker: BulletMarker.dot,
-    tableTextColor: '#111318',
-    tableHeaderTextColor: '#FFFFFF',
-    tableHeaderBackgroundColor: '#111318',
-    titleBackgroundColor: '#111318',
-    titleTextColor: '#FFFFFF',
-    // De sectiedia tekent `titleTextColor` op deze achtergrond, en dat wit
-    // haalde op het merkgeel 1,73 — onleesbaar (#1818). Het geel kan hier niet
-    // blijven zolang de sectie zijn tekstkleur deelt met de titeldia, en die
-    // moet wit blijven voor de bijna-zwarte titelachtergrond hierboven. Het
-    // merkaccent zelf blijft ongemoeid: `accentColor` is nog steeds #FFB800.
-    sectionBackgroundColor: '#111318',
-    codeBackgroundColor: '#111318',
-    codeTextColor: '#F8FAFC',
-    codeHighlightSyntax: true,
-    codeFontFamily: 'monospace',
-    logoPath: 'asset:assets/images/vigilis-logo.png',
-    logoPosition: 'top-right',
-    logoSize: 112,
-    fontFamily: 'Arial',
-    footerText: 'Vigilis',
-    footerShowPageNumbers: true,
-    documentLogoPosition: 'top-right',
-    documentHeaderText: 'Bestuurlijk rapport',
-    documentFooterText: 'Vigilis · Vertrouwelijk',
-    documentShowPageNumbers: true,
-  );
+  static const libreKat = _libreKat;
+  static const security = _security;
+  static const vigilis = _vigilis;
+  static const middenlogoAfgerondeHoek = _middenlogoAfgerondeHoekProfile;
 
   /// Ingebouwde stijlprofielen voor een verse installatie: LibreKAT voorop
   /// (en dus de standaardselectie), met het neutrale 'Standaard' en het
   /// beveiligingsprofiel ernaast. Bestaande installaties behouden hun eigen
   /// opgeslagen profielenlijst.
-  static const builtIns = [libreKat, ThemeProfile(), security, vigilis];
+  static const builtIns = [
+    libreKat,
+    ThemeProfile(),
+    security,
+    vigilis,
+    middenlogoAfgerondeHoek,
+  ];
 
   ThemeProfile copyWith({
     String? name,
@@ -510,6 +441,9 @@ class ThemeProfile {
     String? logoPath,
     String? logoPosition,
     int? logoSize,
+    double? slideLogoAnchorX,
+    bool? slideLogoCoverAndClosingOnly,
+    bool? slideRoundedPanel,
     String? brandStripPath,
     Map<String, String>? slideBackgroundImages,
     double? brandStripHeight,
@@ -554,103 +488,99 @@ class ThemeProfile {
     bool clearPreferredFontFamily = false,
     bool clearPreferredDocumentHeadingFontFamily = false,
     bool clearCustomBulletSvg = false,
-  }) {
-    return ThemeProfile(
-      name: name ?? this.name,
-      slideBackgroundColor: slideBackgroundColor ?? this.slideBackgroundColor,
-      textColor: textColor ?? this.textColor,
-      accentColor: accentColor ?? this.accentColor,
-      checklistCheckedColor:
-          checklistCheckedColor ?? this.checklistCheckedColor,
-      checklistUncheckedColor:
-          checklistUncheckedColor ?? this.checklistUncheckedColor,
-      checklistStrikeThrough:
-          checklistStrikeThrough ?? this.checklistStrikeThrough,
-      bulletMarker: bulletMarker ?? this.bulletMarker,
-      customBulletSvg: clearCustomBulletSvg
-          ? null
-          : (customBulletSvg ?? this.customBulletSvg),
-      tableTextColor: tableTextColor ?? this.tableTextColor,
-      tableHeaderTextColor: tableHeaderTextColor ?? this.tableHeaderTextColor,
-      tableHeaderBackgroundColor:
-          tableHeaderBackgroundColor ?? this.tableHeaderBackgroundColor,
-      tableZebraStriped: tableZebraStriped ?? this.tableZebraStriped,
-      tableZebraColor: tableZebraColor ?? this.tableZebraColor,
-      tableBorderStyle: tableBorderStyle ?? this.tableBorderStyle,
-      tableBorderColor: tableBorderColor ?? this.tableBorderColor,
-      tableCellPaddingPx: tableCellPaddingPx ?? this.tableCellPaddingPx,
-      tableAccentHeaderBorder:
-          tableAccentHeaderBorder ?? this.tableAccentHeaderBorder,
-      titleBackgroundColor: titleBackgroundColor ?? this.titleBackgroundColor,
-      titleTextColor: titleTextColor ?? this.titleTextColor,
-      sectionBackgroundColor:
-          sectionBackgroundColor ?? this.sectionBackgroundColor,
-      codeBackgroundColor: codeBackgroundColor ?? this.codeBackgroundColor,
-      codeTextColor: codeTextColor ?? this.codeTextColor,
-      codeHighlightSyntax: codeHighlightSyntax ?? this.codeHighlightSyntax,
-      codeFontFamily: codeFontFamily ?? this.codeFontFamily,
-      logoPath: clearLogo ? null : (logoPath ?? this.logoPath),
-      logoPosition: logoPosition ?? this.logoPosition,
-      logoSize: logoSize ?? this.logoSize,
-      slideBackgroundImages:
-          slideBackgroundImages ?? this.slideBackgroundImages,
-      brandStripPath: clearBrandStrip
-          ? null
-          : (brandStripPath ?? this.brandStripPath),
-      brandStripHeight: brandStripHeight ?? this.brandStripHeight,
-      titleSubtitleInBrandStrip:
-          titleSubtitleInBrandStrip ?? this.titleSubtitleInBrandStrip,
-      logoDarkPath: clearLogoDark ? null : (logoDarkPath ?? this.logoDarkPath),
-      documentLogoPath: clearDocumentLogoOverride
-          ? null
-          : (documentLogoPath ?? this.documentLogoPath),
-      documentLogoPosition: documentLogoPosition ?? this.documentLogoPosition,
-      documentLogoSize: documentLogoSize ?? this.documentLogoSize,
-      documentBodyFontSize: documentBodyFontSize ?? this.documentBodyFontSize,
-      documentHeaderText: documentHeaderText ?? this.documentHeaderText,
-      documentFooterText: documentFooterText ?? this.documentFooterText,
-      documentHeaderFontSize: clearDocumentHeaderFontSize
-          ? null
-          : documentHeaderFontSize ?? this.documentHeaderFontSize,
-      documentFooterFontSize: clearDocumentFooterFontSize
-          ? null
-          : documentFooterFontSize ?? this.documentFooterFontSize,
-      documentHeadingColor: documentHeadingColor ?? this.documentHeadingColor,
-      documentBandTextColor:
-          documentBandTextColor ?? this.documentBandTextColor,
-      documentBandBackgroundColor:
-          documentBandBackgroundColor ?? this.documentBandBackgroundColor,
-      documentShowPageNumbers:
-          documentShowPageNumbers ?? this.documentShowPageNumbers,
-      documentHeadingFontFamily: clearDocumentHeadingFontFamily
-          ? null
-          : (documentHeadingFontFamily ?? this.documentHeadingFontFamily),
-      preferredFontFamily: clearPreferredFontFamily
-          ? null
-          : (preferredFontFamily ?? this.preferredFontFamily),
-      preferredDocumentHeadingFontFamily:
-          clearPreferredDocumentHeadingFontFamily
-          ? null
-          : (preferredDocumentHeadingFontFamily ??
-                this.preferredDocumentHeadingFontFamily),
-      fontFamily: fontFamily ?? this.fontFamily,
-      footerText: footerText ?? this.footerText,
-      footerShowPageNumbers:
-          footerShowPageNumbers ?? this.footerShowPageNumbers,
-      footerPosition: footerPosition ?? this.footerPosition,
-      headerFontSize: headerFontSize ?? this.headerFontSize,
-      footerFontSize: footerFontSize ?? this.footerFontSize,
-      closingSlideEnabled: closingSlideEnabled ?? this.closingSlideEnabled,
-      closingSlideMarkdown: closingSlideMarkdown ?? this.closingSlideMarkdown,
-      animationDurationMs: animationDurationMs ?? this.animationDurationMs,
-      severityCriticalColor:
-          severityCriticalColor ?? this.severityCriticalColor,
-      severityHighColor: severityHighColor ?? this.severityHighColor,
-      severityMediumColor: severityMediumColor ?? this.severityMediumColor,
-      severityLowColor: severityLowColor ?? this.severityLowColor,
-      severityNoneColor: severityNoneColor ?? this.severityNoneColor,
-    );
-  }
+  }) => ThemeProfile(
+    name: name ?? this.name,
+    slideBackgroundColor: slideBackgroundColor ?? this.slideBackgroundColor,
+    textColor: textColor ?? this.textColor,
+    accentColor: accentColor ?? this.accentColor,
+    checklistCheckedColor: checklistCheckedColor ?? this.checklistCheckedColor,
+    checklistUncheckedColor:
+        checklistUncheckedColor ?? this.checklistUncheckedColor,
+    checklistStrikeThrough:
+        checklistStrikeThrough ?? this.checklistStrikeThrough,
+    bulletMarker: bulletMarker ?? this.bulletMarker,
+    customBulletSvg: clearCustomBulletSvg
+        ? null
+        : (customBulletSvg ?? this.customBulletSvg),
+    tableTextColor: tableTextColor ?? this.tableTextColor,
+    tableHeaderTextColor: tableHeaderTextColor ?? this.tableHeaderTextColor,
+    tableHeaderBackgroundColor:
+        tableHeaderBackgroundColor ?? this.tableHeaderBackgroundColor,
+    tableZebraStriped: tableZebraStriped ?? this.tableZebraStriped,
+    tableZebraColor: tableZebraColor ?? this.tableZebraColor,
+    tableBorderStyle: tableBorderStyle ?? this.tableBorderStyle,
+    tableBorderColor: tableBorderColor ?? this.tableBorderColor,
+    tableCellPaddingPx: tableCellPaddingPx ?? this.tableCellPaddingPx,
+    tableAccentHeaderBorder:
+        tableAccentHeaderBorder ?? this.tableAccentHeaderBorder,
+    titleBackgroundColor: titleBackgroundColor ?? this.titleBackgroundColor,
+    titleTextColor: titleTextColor ?? this.titleTextColor,
+    sectionBackgroundColor:
+        sectionBackgroundColor ?? this.sectionBackgroundColor,
+    codeBackgroundColor: codeBackgroundColor ?? this.codeBackgroundColor,
+    codeTextColor: codeTextColor ?? this.codeTextColor,
+    codeHighlightSyntax: codeHighlightSyntax ?? this.codeHighlightSyntax,
+    codeFontFamily: codeFontFamily ?? this.codeFontFamily,
+    logoPath: clearLogo ? null : (logoPath ?? this.logoPath),
+    logoPosition: logoPosition ?? this.logoPosition,
+    logoSize: logoSize ?? this.logoSize,
+    slideLogoAnchorX: slideLogoAnchorX ?? this.slideLogoAnchorX,
+    slideLogoCoverAndClosingOnly:
+        slideLogoCoverAndClosingOnly ?? this.slideLogoCoverAndClosingOnly,
+    slideRoundedPanel: slideRoundedPanel ?? this.slideRoundedPanel,
+    slideBackgroundImages: slideBackgroundImages ?? this.slideBackgroundImages,
+    brandStripPath: clearBrandStrip
+        ? null
+        : (brandStripPath ?? this.brandStripPath),
+    brandStripHeight: brandStripHeight ?? this.brandStripHeight,
+    titleSubtitleInBrandStrip:
+        titleSubtitleInBrandStrip ?? this.titleSubtitleInBrandStrip,
+    logoDarkPath: clearLogoDark ? null : (logoDarkPath ?? this.logoDarkPath),
+    documentLogoPath: clearDocumentLogoOverride
+        ? null
+        : (documentLogoPath ?? this.documentLogoPath),
+    documentLogoPosition: documentLogoPosition ?? this.documentLogoPosition,
+    documentLogoSize: documentLogoSize ?? this.documentLogoSize,
+    documentBodyFontSize: documentBodyFontSize ?? this.documentBodyFontSize,
+    documentHeaderText: documentHeaderText ?? this.documentHeaderText,
+    documentFooterText: documentFooterText ?? this.documentFooterText,
+    documentHeaderFontSize: clearDocumentHeaderFontSize
+        ? null
+        : documentHeaderFontSize ?? this.documentHeaderFontSize,
+    documentFooterFontSize: clearDocumentFooterFontSize
+        ? null
+        : documentFooterFontSize ?? this.documentFooterFontSize,
+    documentHeadingColor: documentHeadingColor ?? this.documentHeadingColor,
+    documentBandTextColor: documentBandTextColor ?? this.documentBandTextColor,
+    documentBandBackgroundColor:
+        documentBandBackgroundColor ?? this.documentBandBackgroundColor,
+    documentShowPageNumbers:
+        documentShowPageNumbers ?? this.documentShowPageNumbers,
+    documentHeadingFontFamily: clearDocumentHeadingFontFamily
+        ? null
+        : (documentHeadingFontFamily ?? this.documentHeadingFontFamily),
+    preferredFontFamily: clearPreferredFontFamily
+        ? null
+        : (preferredFontFamily ?? this.preferredFontFamily),
+    preferredDocumentHeadingFontFamily: clearPreferredDocumentHeadingFontFamily
+        ? null
+        : (preferredDocumentHeadingFontFamily ??
+              this.preferredDocumentHeadingFontFamily),
+    fontFamily: fontFamily ?? this.fontFamily,
+    footerText: footerText ?? this.footerText,
+    footerShowPageNumbers: footerShowPageNumbers ?? this.footerShowPageNumbers,
+    footerPosition: footerPosition ?? this.footerPosition,
+    headerFontSize: headerFontSize ?? this.headerFontSize,
+    footerFontSize: footerFontSize ?? this.footerFontSize,
+    closingSlideEnabled: closingSlideEnabled ?? this.closingSlideEnabled,
+    closingSlideMarkdown: closingSlideMarkdown ?? this.closingSlideMarkdown,
+    animationDurationMs: animationDurationMs ?? this.animationDurationMs,
+    severityCriticalColor: severityCriticalColor ?? this.severityCriticalColor,
+    severityHighColor: severityHighColor ?? this.severityHighColor,
+    severityMediumColor: severityMediumColor ?? this.severityMediumColor,
+    severityLowColor: severityLowColor ?? this.severityLowColor,
+    severityNoneColor: severityNoneColor ?? this.severityNoneColor,
+  );
 
   Map<String, Object?> toJson() {
     return {
@@ -682,6 +612,9 @@ class ThemeProfile {
       'logoPath': logoPath,
       'logoPosition': logoPosition,
       'logoSize': logoSize,
+      if (slideLogoAnchorX != 0.5) 'slideLogoAnchorX': slideLogoAnchorX,
+      if (slideLogoCoverAndClosingOnly) 'slideLogoCoverAndClosingOnly': true,
+      if (slideRoundedPanel) 'slideRoundedPanel': true,
       'brandStripPath': brandStripPath,
       if (slideBackgroundImages.isNotEmpty)
         'slideBackgroundImages': slideBackgroundImages,
@@ -726,22 +659,18 @@ class ThemeProfile {
   static String _color(Object? value, String fallback) =>
       normalizeChartColor(value is String ? value : null) ?? fallback;
 
-  /// Whitelists a font family against the offered set; an unknown value can
-  /// break out of the `font-family:'…'` declaration, so reject it.
-  static String _font(Object? value, List<String> allowed, String fallback) =>
-      value is String && allowed.contains(value) ? value : fallback;
+  static String _logoPosition(Object? value, String fallback) =>
+      value is String && logoPositions.contains(value) ? value : fallback;
 
-  /// Als [_font], maar voor een veld dat leeg mag zijn: een onbekende naam
-  /// wordt `null` (volg de bodyletter), niet een willekeurige terugval.
-  static String? _optionalFont(Object? value, List<String> allowed) =>
-      value is String && allowed.contains(value) ? value : null;
+  static double _slideLogoAnchor(num? value) =>
+      value != null && value.isFinite ? value.clamp(0, 1).toDouble() : 0.5;
 
-  /// Saneert een gewenst lettertype. De naam is vrije tekst uit een
+  /// Saneert een lettertypenaam. De naam is vrije tekst uit een
   /// brondocument of uit een tekstveld en belandt in `font-family:'…'` en in
   /// `w:rFonts w:ascii="…"`; alles wat uit een aanhalingsteken of een attribuut
   /// kan breken valt af. Letters, cijfers, spatie, punt en koppelteken volstaan
   /// voor elke lettertypenaam die een kantoorpakket schrijft.
-  static String? _preferredFont(Object? value) {
+  static String? _styleFont(Object? value) {
     if (value is! String) return null;
     final name = value.trim();
     return kPreferredFontFamilyPattern.hasMatch(name) ? name : null;
@@ -804,14 +733,18 @@ class ThemeProfile {
       codeBackgroundColor: _color(json['codeBackgroundColor'], '#282C34'),
       codeTextColor: _color(json['codeTextColor'], '#ABB2BF'),
       codeHighlightSyntax: boolValue('codeHighlightSyntax', true),
-      codeFontFamily: _font(
-        json['codeFontFamily'],
-        AppSettings.codeFonts,
-        'monospace',
-      ),
+      codeFontFamily: AppSettings.codeFonts.contains(json['codeFontFamily'])
+          ? json['codeFontFamily'] as String
+          : 'monospace',
       logoPath: stringValue('logoPath'),
-      logoPosition: stringValue('logoPosition') ?? 'bottom-right',
+      logoPosition: _logoPosition(json['logoPosition'], 'bottom-right'),
       logoSize: numValue('logoSize')?.round() ?? 96,
+      slideLogoAnchorX: _slideLogoAnchor(numValue('slideLogoAnchorX')),
+      slideLogoCoverAndClosingOnly: boolValue(
+        'slideLogoCoverAndClosingOnly',
+        false,
+      ),
+      slideRoundedPanel: boolValue('slideRoundedPanel', false),
       brandStripPath: stringValue('brandStripPath'),
       slideBackgroundImages: _readSlideBackgroundImages(
         json['slideBackgroundImages'],
@@ -823,7 +756,10 @@ class ThemeProfile {
       titleSubtitleInBrandStrip: boolValue('titleSubtitleInBrandStrip', false),
       logoDarkPath: stringValue('logoDarkPath'),
       documentLogoPath: stringValue('documentLogoPath'),
-      documentLogoPosition: stringValue('documentLogoPosition') ?? 'top-right',
+      documentLogoPosition: _logoPosition(
+        json['documentLogoPosition'],
+        'top-right',
+      ),
       documentLogoSize: numValue('documentLogoSize')?.round().clamp(32, 480),
       documentBodyFontSize: clampDocumentBodyFontSize(
         numValue('documentBodyFontSize')?.toDouble() ??
@@ -847,19 +783,12 @@ class ThemeProfile {
           ? null
           : _color(json['documentBandBackgroundColor'], '#FFFFFF'),
       documentShowPageNumbers: boolValue('documentShowPageNumbers', false),
-      documentHeadingFontFamily: _optionalFont(
-        json['documentHeadingFontFamily'],
-        AppSettings.availableFonts,
-      ),
-      preferredFontFamily: _preferredFont(json['preferredFontFamily']),
-      preferredDocumentHeadingFontFamily: _preferredFont(
+      documentHeadingFontFamily: _styleFont(json['documentHeadingFontFamily']),
+      preferredFontFamily: _styleFont(json['preferredFontFamily']),
+      preferredDocumentHeadingFontFamily: _styleFont(
         json['preferredDocumentHeadingFontFamily'],
       ),
-      fontFamily: _font(
-        json['fontFamily'],
-        AppSettings.availableFonts,
-        'Arial',
-      ),
+      fontFamily: _styleFont(json['fontFamily']) ?? 'Arial',
       footerText: stringValue('footerText') ?? '',
       footerShowPageNumbers: boolValue('footerShowPageNumbers', false),
       footerPosition: stringValue('footerPosition') ?? 'right',
@@ -884,7 +813,19 @@ class ThemeProfile {
     );
   }
 
+  /// [number] is one-based; a standalone preview is treated as an opening slide.
+  bool allowsSlideLogo(int? number, int? count) =>
+      !slideLogoCoverAndClosingOnly ||
+      number == null ||
+      number == 1 ||
+      number == count;
+
   String? get effectiveDocumentLogoPath => documentLogoPath ?? logoPath;
+
+  /// Het uitlijnpunt hoort bij het gekozen afbeeldingsbestand.
+  double get effectiveDocumentLogoAnchorX =>
+      documentLogoPath == null ? slideLogoAnchorX : 0.5;
+
   int get effectiveDocumentLogoSize =>
       (documentLogoSize ?? logoSize).clamp(32, 480);
 
@@ -982,7 +923,7 @@ ThemeProfile themeWithFooterSafeLogo(ThemeProfile profile, String footerText) {
   );
 }
 
-/// Wat een gewenst lettertype ([ThemeProfile.preferredFontFamily]) mag zijn:
+/// Wat een lettertypenaam in een stijlprofiel mag zijn:
 /// letters, cijfers, spatie, punt en koppelteken, beginnend met een letter of
 /// cijfer, hooguit 64 tekens. Geen aanhalingstekens, puntkomma's, accolades of
 /// haken — de naam wordt in CSS en XML geïnterpoleerd. Publiek zodat het

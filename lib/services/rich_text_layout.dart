@@ -452,9 +452,11 @@ double logoSafeReserve(
       profile.brandStripHeight > 0) {
     return w / slideAspect * profile.brandStripHeight;
   }
-  if (!occupancy && corner) return 0;
+  if (!occupancy && corner && profile.logoPosition != 'top-center') return 0;
   final size = w * (profile.logoSize / 1280);
-  final edgeInset = profile.logoPosition.startsWith('top')
+  final edgeInset = profile.logoPosition == 'top-center'
+      ? 0.0
+      : profile.logoPosition.startsWith('top')
       ? kLogoTopInsetFraction
       : kLogoBottomInsetFraction;
   final gap = w * 0.014;

@@ -1555,6 +1555,15 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Точка вирівнювання логотипу зліва (%)',
+  'Eigen kopletter (OciDeck)': 'Власний шрифт заголовків (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Власний шрифт (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Введіть назву шрифту, установленого на вашому пристрої.',
+  'Logo alleen op eerste en laatste dia':
+      'Логотип лише на першому й останньому слайдах',
+  'Kader met afgeronde hoek': 'Рамка із заокругленим кутом',
+  'Middenboven': 'Угорі по центру',
   'Mijn inzendingen': 'Мої матеріали',
   'Je hebt nog geen inzendingen.': 'У тебе ще немає надісланих матеріалів.',
   'Goedgekeurd': 'Схвалено',
@@ -2192,6 +2201,10 @@ const _dutchSourceAddUk = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Вставте посилання на нараду. OciDeck спершу локально перевіряє, про який сервіс йдеться; з\'єднання із сервером встановлюється лише тоді, коли ви просите попередню перевірку.',
   'Vergaderlink': 'Посилання на нараду',
+  'ongeldige kamer voor Jitsi-toegang':
+      'неприпустима кімната для доступу до Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'неприпустима кінцева точка сигналізації для доступу до Jitsi',
   'Preflight uitvoeren': 'Виконати попередню перевірку',
   'Controleer': 'Перевірити',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':
