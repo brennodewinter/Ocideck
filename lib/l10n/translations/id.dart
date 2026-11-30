@@ -3859,6 +3859,7 @@ const _dutchSourceAddId = <String, String>{
   'Punt {n} verwijderen': 'Hapus butir {n}',
   'Rij {n} verwijderen': 'Hapus baris {n}',
   'Foto {n} verwijderen': 'Hapus foto {n}',
+  'Foto {n} vergroten': 'Perbesar foto {n}',
   'Wat is er te zien op de foto?': 'Apa yang terlihat di foto?',
   'Van wie is de foto?': 'Foto ini milik siapa?',
   'Foto toevoegen': 'Tambahkan foto',
