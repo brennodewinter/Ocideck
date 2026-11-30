@@ -1541,6 +1541,14 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)': 'Logoets justeringspunkt fra venstre (%)',
+  'Eigen kopletter (OciDeck)': 'Egen skrifttype til overskrifter (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Egen skrifttype (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Indtast navnet på en skrifttype, der er installeret på din enhed.',
+  'Logo alleen op eerste en laatste dia': 'Logo kun på første og sidste dias',
+  'Kader met afgeronde hoek': 'Ramme med et afrundet hjørne',
+  'Middenboven': 'Øverst i midten',
   'Mijn inzendingen': 'Mine indsendelser',
   'Je hebt nog geen inzendingen.': 'Du har endnu ikke indsendt noget.',
   'Goedgekeurd': 'Godkendt',
@@ -2179,6 +2187,9 @@ const _dutchSourceAddDa = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Indsæt et link til et møde. OciDeck tjekker først lokalt, hvilken tjeneste det er; kun når du beder om en preflight oprettes der forbindelse til serveren.',
   'Vergaderlink': 'Mødelink',
+  'ongeldige kamer voor Jitsi-toegang': 'ugyldigt rum til Jitsi-adgang',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'ugyldigt signaleringsendepunkt til Jitsi-adgang',
   'Preflight uitvoeren': 'Kør preflight',
   'Controleer': 'Kontrollér',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

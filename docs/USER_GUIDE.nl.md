@@ -51,6 +51,7 @@ functie op te zoeken. In de app kun je zoeken met de zoekknop bovenaan.
 - [Videovergaderingen (Jitsi)](#videovergaderingen-jitsi)
 - [Wat de browserversie niet kan](#wat-de-browserversie-niet-kan)
 - [Thema's en taal](#themas-en-taal)
+  - [Rijkshuisstijl](#rijkshuisstijl)
 
 OciDeck bouwt [Marp](https://marp.app/)-presentaties via een gestructureerde,
 slide-voor-slide-editor. Je stelt getypeerde slides samen, bekijkt ze live,
@@ -6509,6 +6510,15 @@ vinden.
   analyzer en contrastdrempel), amber voor een waarschuwing en rood voor een harde error,
   met de exacte contrastverhouding inline getoond en de volledige details bij hover. Het
   gebundelde Marp-thema is `assets/themes/ocideck.css`.
+
+  **Lokale lettertypen en logopositie.** In elk stijlprofiel kun je een lokaal
+  geïnstalleerde lettertypefamilie invullen voor de lopende tekst en voor
+  documentkoppen. Met het gewenste lettertype geef je apart aan welke familie
+  de export als eerste probeert. Gedeelde stijlbestanden bewaren de familienamen
+  als tekst. Kies de logopositie apart voor documenten en presentaties,
+  bijvoorbeeld **Middenboven**. Bij presentaties kun je het logo beperken tot de
+  eerste en laatste dia en een kader met een afgeronde hoek instellen.
+
 - **Een stijlprofiel delen.** Naast de profielnaam zitten een **export**- en een
   **import**-knop. Export schrijft het profiel dat je bewerkt naar een
   `.ocideckstyle`-bestand (op de webbuild downloadt het) — zodat een huisstijl kan worden
@@ -6539,3 +6549,28 @@ vinden.
   sequentie.
 - Kies de interfacetaal bij **Instellingen → Algemeen → Taal**. De
   [gebruikershandleiding](USER_HANDBOOK.md) is in elke interfacetaal beschikbaar.
+
+### Rijkshuisstijl
+
+Kies **Rijkshuisstijl** in de stijlkiezer van je presentatie of document. Als
+de stijl daar ontbreekt, open dan **Instellingen → Stijlen**, selecteer de kaart
+**Rijkshuisstijl** en sla op. De dia's hebben een kader met een afgeronde
+rechterbovenhoek. Het profiel begint met
+lintblauw (`#154273`) als accent en wit als achtergrond. Je kunt andere kleuren
+kiezen in het profiel. Voeg het logo van je organisatie toe als je het mag
+gebruiken. OciDeck plaatst het middenboven op de eerste en laatste dia en in
+de documentkop in de lezer, HTML en PDF. Bij een logo met woordmerk zet je het
+lint horizontaal in het midden van een transparant canvas. [Presentatierichtlijnen](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=10746)
+
+De voorvertoning gebruikt standaard Verdana. Marp, HTML, Word en LibreOffice
+geven voor lopende tekst de voorkeur aan `RijksoverheidSansText`. HTML, Word en
+LibreOffice gebruiken voor documentkoppen bij voorkeur `RijksoverheidSansHeading`.
+Na installatie van de lettertypen kun je deze familienamen of `RijksoverheidSerif`
+in de lokale lettertypevelden van de desktopapp invullen.
+Pas de gewenste familie aan als de export een andere letter moet proberen.
+Voor PDF-documenten gebruikt OciDeck zijn ingebouwde letters met of zonder schreef.
+
+`RijksoverheidSansText` en `RijksoverheidSansHeading` horen bij de oudere set.
+De huidige richtlijnen adviseren de variabele Rijksoverheid Sans voor algemeen
+ontwerpwerk. De stijl levert de kleuren en indeling. Je voegt zelf de
+Rijksoverheid-lettertypen en het logo toe waarvoor je toestemming hebt. [Typografierichtlijnen](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=10512) · [Gebruiksrechten](https://www.rijkshuisstijl.nl/publiek/modules/product/DigitalStyleGuide/default/index.aspx?ItemId=6756)

@@ -268,7 +268,10 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
                       labelText: l10n.t('styleProfile'),
                     ),
                     items: [
-                      for (final profile in profiles)
+                      for (final profile in AppLocalizations.sortByDisplayName(
+                        profiles,
+                        (profile) => profile.name,
+                      ))
                         DropdownMenuItem(
                           value: profile.name,
                           child: Row(

@@ -10,6 +10,8 @@ import 'package:ocideck/services/transcription/zendkat_handoff.dart';
 import 'package:ocideck/services/transcription/zendkat_handoff_stub.dart'
     as without_desktop_files;
 import 'package:ocideck/services/transcription/zendkat_transcript.dart';
+import 'package:ocideck/services/transcription/zendkat_transcript_silence_stub.dart'
+    as without_local_silence;
 
 void main() {
   const id = '39e10265-f389-46ea-ae6f-b4cf489e87a5';
@@ -207,6 +209,14 @@ void main() {
       fragments,
     );
     expect(verified, {padded, beyondEof});
+    expect(
+      await without_local_silence.verifyZendkatTranscriptSilence(
+        wav.path,
+        segments,
+        fragments,
+      ),
+      isEmpty,
+    );
     final markdown = formatZendkatTranscript(
       segments,
       fragments,

@@ -1557,6 +1557,16 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Punt ta’ allinjament tal-logo mix-xellug (%)',
+  'Eigen kopletter (OciDeck)':
+      'Tip ta’ ittri personalizzat għall-intestaturi (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Tip ta’ ittri personalizzat (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Daħħal l-isem ta’ tip ta’ ittri installat fuq it-tagħmir tiegħek.',
+  'Logo alleen op eerste en laatste dia': 'Logo fl-ewwel u fl-aħħar slajd biss',
+  'Kader met afgeronde hoek': 'Qafas b’rokna tonda',
+  'Middenboven': 'Fuq fin-nofs',
   'Mijn inzendingen': 'Il-kontribuzzjonijiet tiegħi',
   'Je hebt nog geen inzendingen.': 'Għad m’għandek l-ebda kontribuzzjoni.',
   'Goedgekeurd': 'Approvat',
@@ -2203,6 +2213,10 @@ const _dutchSourceAddMt = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Waħħal link għal laqgħa. OciDeck jiċċekkja l-ewwel lokalment liema servizz hu dan; konnessjoni mas-server issir biss meta titlob kontroll minn qabel.',
   'Vergaderlink': 'Link tal-laqgħa',
+  'ongeldige kamer voor Jitsi-toegang':
+      'kamra mhux valida għall-aċċess għal Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'punt tat-tmiem tas-sinjalar mhux validu għall-aċċess għal Jitsi',
   'Preflight uitvoeren': 'Mexxi l-kontroll minn qabel',
   'Controleer': 'Iċċekkja',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

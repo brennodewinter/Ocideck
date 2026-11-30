@@ -25,6 +25,7 @@ import '../models/marp_style.dart';
 import '../models/page_size.dart';
 import '../models/slide_format.dart';
 import '../models/slide_style.dart';
+import 'slide_panel_css.dart';
 import 'theme_css_scope.dart';
 import '../platform/platform_features.dart';
 import '../utils/archive_limits.dart';

@@ -1,6 +1,13 @@
 import 'settings.dart';
 import 'slide.dart';
 
+/// Rounded slide frame dimensions at the 1280 px design width.
+const kSlidePanelInset = 24;
+const kSlidePanelBottomInset = 40;
+const kSlidePanelRadius = 64;
+const kSlidePanelBorderWidth = 2;
+const kSlidePanelOpacity = .55;
+
 /// De stijlwissel (#2996): welk [ThemeProfile] op welke dia geldt.
 ///
 /// Het deck heeft één deckstijl; een dia kan een markering dragen

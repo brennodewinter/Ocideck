@@ -141,6 +141,17 @@ void main() {
     expect(html, isNot(contains('class="slide logo-safe"')));
   });
 
+  test('HTML lijnt het gekozen punt van een middenlogo uit', () async {
+    final profile = bottomRight.copyWith(
+      logoPosition: 'top-center',
+      slideLogoAnchorX: 0.25,
+    );
+    final html = await _service().build(_md, theme: profile);
+
+    expect(html, contains('top:0px;left:50%;transform:translateX(-25.0000%)'));
+    expect(html, contains('25.0000% top/contain no-repeat'));
+  });
+
   test(
     'een logo dat niet ingesloten kan worden, laat geen haak achter',
     () async {
@@ -154,6 +165,54 @@ void main() {
       final html = await _service().build(_md, theme: missing);
 
       expect(html, isNot(contains('.slide.logo-safe::before')));
+    },
+  );
+
+  test(
+    'middenlogo op de buitenste dia’s en afgerond kader op elke dia',
+    () async {
+      const profile = ThemeProfile(
+        name: 'Eigen profiel',
+        logoPath: 'asset:assets/images/vigilis-logo.png',
+        logoPosition: 'top-center',
+        slideLogoCoverAndClosingOnly: true,
+        slideRoundedPanel: true,
+      );
+      const deck = '''
+---
+marp: true
+---
+
+<!-- ocideck_style: Eigen profiel -->
+
+# Voorblad
+
+---
+
+# Inhoud
+
+---
+
+# Slot
+''';
+      final html = await _service().build(
+        deck,
+        theme: bottomRight,
+        slideStyles: {profile.name: profile},
+      );
+      final sections = RegExp(
+        '<section class="([^"]+)"',
+      ).allMatches(html).map((match) => match.group(1)!.split(' '));
+      expect(sections, hasLength(3));
+      expect(sections, everyElement(contains('ocideck-rounded-panel')));
+      expect(
+        sections.where((classes) => classes.contains('logo-safe')),
+        hasLength(2),
+      );
+      expect(sections.elementAt(1), isNot(contains('logo-safe')));
+      expect(html, contains('.slide.stijl-eigen-profiel.logo-safe::before'));
+      expect(html, contains('top:0px;left:50%;transform:translateX(-50%)'));
+      expect(html, contains('border-radius:0 64px 0 0'));
     },
   );
 

@@ -379,6 +379,9 @@ const Set<String> uncoveredBaseline = {
   // dart:js_interop; de VM-runner laadt deze helft niet. De gevel en de
   // io-helft staan onder test in html_clipboard_markdown_test.dart.
   'lib/platform/clipboard_html_web.dart',
+  // NO EXECUTABLE LINES: bundled ThemeProfile constants. Their values are
+  // exercised through ThemeProfile in test/librekat_theme_test.dart.
+  'lib/models/parts/theme_profile_presets.dart',
   // NO EXECUTABLE LINES: const data table (345 lines, zero statements).
   'lib/services/cvss/cvss4_lookup.dart',
   // NO EXECUTABLE LINES: const data tables — the finding templates, one file

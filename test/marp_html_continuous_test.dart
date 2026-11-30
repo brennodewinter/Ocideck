@@ -437,6 +437,60 @@ void main() {
       expect(print, greaterThan(thema));
     });
 
+    test(
+      'een gecentreerd documentlogo krijgt een eigen regel boven de kop',
+      () async {
+        final service = MarpHtmlService(loadAsset: _diskLoader);
+        final html = await service.build(
+          _md,
+          continuous: true,
+          theme: const ThemeProfile(
+            documentLogoPath: 'logo.png',
+            documentLogoPosition: 'top-center',
+            documentHeaderText: 'Koptekst',
+          ),
+          embedImage: (path) async => 'data:image/png;base64,AQIDBA==',
+        );
+
+        expect(html, contains('document-header document-centered-logo'));
+        expect(html, contains('document-logo center'));
+        expect(
+          html,
+          contains(
+            '.document-logo.center{flex-basis:100%;justify-content:center}',
+          ),
+        );
+        expect(html, contains('Koptekst'));
+      },
+    );
+
+    test('het gedeelde documentlogo erft het uitlijnpunt van de dia', () async {
+      final service = MarpHtmlService(loadAsset: _diskLoader);
+      const profile = ThemeProfile(
+        logoPath: 'logo.png',
+        documentLogoPosition: 'top-center',
+        slideLogoAnchorX: 0.25,
+      );
+      for (final (theme, inheritsAnchor) in [
+        (profile, true),
+        (profile.copyWith(documentLogoPath: 'own-logo.png'), false),
+      ]) {
+        final html = await service.build(
+          _md,
+          continuous: true,
+          theme: theme,
+          embedImage: (path) async => 'data:image/png;base64,AQIDBA==',
+        );
+
+        expect(html, contains('document-header document-centered-logo'));
+        final rule = contains(
+          '.document-logo.center img{max-width:66.6667%;'
+          'object-position:25.0000% center;transform:translateX(25.0000%)}',
+        );
+        expect(html, inheritsAnchor ? rule : isNot(rule));
+      }
+    });
+
     test('het paginanummer liegt niet in de afdruk', () async {
       // `counter(page)` werkt alleen in een `@page`-margeblok; in gewone inhoud
       // drukte het op élke pagina "0" af. Op het scherm is er één pagina.

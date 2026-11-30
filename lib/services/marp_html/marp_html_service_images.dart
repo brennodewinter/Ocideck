@@ -76,6 +76,28 @@ const double _kSlidePxWidth = 1280;
 /// echt logo-element zou die reset niet overleven. Een pseudo-element wel. De
 /// data:-URI in `url(...)` valt binnen `img-src ... data:` van de CSP, net als
 /// de kattenpoot-opsommingstekens.
+Future<String> _presentationThemeCss(
+  ThemeProfile theme,
+  HtmlImageResolver? embedImage,
+  Future<Uint8List> Function(String asset) loadBytes, {
+  required double slideAspect,
+}) async {
+  final logo = await _presentationLogoCss(
+    theme,
+    embedImage,
+    loadBytes,
+    slideAspect: slideAspect,
+  );
+  final panel = theme.slideRoundedPanel
+      ? roundedSlidePanelCss(
+          '.slide.ocideck-rounded-panel',
+          theme,
+          slideAspect: slideAspect,
+        )
+      : '';
+  return '$logo$panel';
+}
+
 Future<String> _presentationLogoCss(
   ThemeProfile theme,
   HtmlImageResolver? embedImage,
@@ -98,11 +120,18 @@ Future<String> _presentationLogoCss(
   final size = theme.logoSize;
   final atTop = theme.logoPosition.startsWith('top');
   final vertical = atTop ? 'top' : 'bottom';
-  final vInset =
-      (size * (atTop ? kLogoTopInsetFraction : kLogoBottomInsetFraction))
-          .round();
+  final centered = theme.logoPosition == 'top-center';
+  final vInset = centered
+      ? 0
+      : (size * (atTop ? kLogoTopInsetFraction : kLogoBottomInsetFraction))
+            .round();
   final horizontal = theme.logoPosition.endsWith('left') ? 'left' : 'right';
   final hInset = (size * kLogoHorizontalInsetFraction).round();
+  final anchor = slideLogoAnchorCss(theme.slideLogoAnchorX);
+  final horizontalCss = centered
+      ? 'left:50%;transform:translateX(${anchor.translateX});'
+      : '$horizontal:${hInset}px;';
+  final alignment = centered ? anchor.backgroundPosition : 'center';
   // De dia is 1280px breed; tekst en volle panelen houden het hele logo-vak vrij.
   final reserve = logoSafeReserve(_kSlidePxWidth, theme).round();
   final occupy = logoSafeReserve(
@@ -113,9 +142,10 @@ Future<String> _presentationLogoCss(
   final safePad = atTop ? 'padding-top' : 'padding-bottom';
 
   return '.slide.logo-safe::before{content:"";position:absolute;'
+      'inset:auto;transform:none;'
       'width:${size}px;height:${size}px;'
-      'background:url("$uri") center/contain no-repeat;'
-      '$vertical:${vInset}px;$horizontal:${hInset}px;'
+      'background:url("$uri") $alignment/contain no-repeat;'
+      '$vertical:${vInset}px;$horizontalCss'
       'pointer-events:none;z-index:1}'
       '.slide.logo-safe{$safePad:${reserve}px}'
       '.slide.logo-safe.logo-occupy{$safePad:${occupy}px}';
@@ -137,7 +167,8 @@ String _presentationBrandStripCss(
             '${(height * .30).round()}px;z-index:2;color:'
             '${theme.accentColor};font-size:18px}'
       : '';
-  return '.slide.logo-safe::before{content:"";position:absolute;left:0;'
+  return '.slide.logo-safe::before{content:"";position:absolute;'
+      'inset:auto;left:0;transform:none;'
       '$edge:0;width:100%;height:${height}px;'
       'background:url("$uri") center/100% 100% no-repeat;'
       'pointer-events:none;z-index:1}'
@@ -220,11 +251,16 @@ Future<({String markdown, List<String> dataUris})> _withDocumentChrome(
   }
   final logoAtTop =
       logo.isNotEmpty && theme.documentLogoPosition.startsWith('top');
+  final logoAtCenter = theme.documentLogoPosition.endsWith('center');
   final logoAtRight = theme.documentLogoPosition.endsWith('right');
+  final logoAlignment = logoAtCenter
+      ? 'center'
+      : (logoAtRight ? 'right' : 'left');
   String band(String kind, String text, {required bool showPage}) {
     final inBand = kind == 'header' ? logoAtTop : logo.isNotEmpty && !logoAtTop;
+    final centered = inBand && logoAtCenter;
     final logoHtml = inBand
-        ? '<span class="document-logo ${logoAtRight ? 'right' : 'left'}">$logo</span>'
+        ? '<span class="document-logo $logoAlignment">$logo</span>'
         : '';
     final page = showPage
         ? '<span class="document-page-number" aria-label="Pagina"></span>'
@@ -232,7 +268,7 @@ Future<({String markdown, List<String> dataUris})> _withDocumentChrome(
     final marking = tlp == TlpLevel.none
         ? ''
         : '<span class="document-tlp" style="color:#${(tlp.foreground & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}">${MarpHtmlService._htmlText(tlp.label)}</span>';
-    return '<div class="document-$kind">'
+    return '<div class="document-$kind${centered ? ' document-centered-logo' : ''}">'
         '${inBand && !logoAtRight ? logoHtml : ''}'
         '<span class="document-$kind-text">${_documentChromeMarkdownHtml(text)}</span>'
         '$page$marking${inBand && logoAtRight ? logoHtml : ''}</div>';

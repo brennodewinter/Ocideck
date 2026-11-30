@@ -1566,6 +1566,17 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Uitlijnpunt logo vanaf links (%)':
+      'Ponto de alinhamento do logótipo a partir da esquerda (%)',
+  'Eigen kopletter (OciDeck)':
+      'Tipo de letra personalizado para títulos (OciDeck)',
+  'Eigen lettertype (OciDeck)': 'Tipo de letra personalizado (OciDeck)',
+  'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.':
+      'Introduza o nome de um tipo de letra instalado no seu dispositivo.',
+  'Logo alleen op eerste en laatste dia':
+      'Logótipo apenas no primeiro e no último diapositivo',
+  'Kader met afgeronde hoek': 'Moldura com um canto arredondado',
+  'Middenboven': 'Em cima ao centro',
   'Mijn inzendingen': 'As minhas contribuições',
   'Je hebt nog geen inzendingen.': 'Ainda não enviaste nenhuma contribuição.',
   'Goedgekeurd': 'Aprovado',
@@ -2209,6 +2220,9 @@ const _dutchSourceAddPt = <String, String>{
   'Plak een link naar een vergadering. OciDeck controleert eerst lokaal welke dienst dit is; alleen als u om een preflight vraagt wordt er verbinding gemaakt met de server.':
       'Cole uma ligação para uma reunião. O OciDeck verifica primeiro localmente de que serviço se trata; só quando pedir uma verificação prévia é feita uma ligação ao servidor.',
   'Vergaderlink': 'Ligação da reunião',
+  'ongeldige kamer voor Jitsi-toegang': 'sala inválida para acesso ao Jitsi',
+  'verkeerd signaleringseindpunt voor Jitsi-toegang':
+      'ponto de extremidade de sinalização inválido para acesso ao Jitsi',
   'Preflight uitvoeren': 'Executar verificação prévia',
   'Controleer': 'Verificar',
   'De link droeg een inlogtoken; die is verwijderd en wordt niet bewaard.':

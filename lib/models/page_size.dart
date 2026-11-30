@@ -337,6 +337,12 @@ const double kPointsPerMm = 72 / 25.4;
 /// Eén getal voor PDF, band en voorvertoning (#2462).
 const double kDocumentBandLogoWidthShare = 0.6;
 
+/// Begrens het logo zodat het vanaf zijn uitlijnpunt in de band past.
+double documentLogoWidthShare(
+  double anchor, {
+  double maxShare = kDocumentBandLogoWidthShare,
+}) => (0.5 / (anchor < 0.5 ? 1 - anchor : anchor)).clamp(0.0, maxShare);
+
 /// Hoe hoog een bandlogo binnen een bladmarge van [marginPt] punten mag
 /// worden, bij een basishoogte van [bodyFontSizePt]. De band woont ín de
 /// marge: haar tussenruimte (`0.8 ×` de basishoogte) en eigen opvulling

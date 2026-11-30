@@ -373,6 +373,8 @@ extension _PresenterViews on _FullscreenPresenterState {
                 child: SlidePreviewWidget(
                   slideAspect: widget.slideAspect,
                   slide: nextSlide,
+                  slideNumber: _index + 2,
+                  slideCount: widget.slides.length,
                   projectPath: widget.projectPath,
                   themeProfile: _profileAt(_index + 1),
                   deckMarpStyle: widget.marpStyle,

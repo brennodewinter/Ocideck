@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:ocideck/widgets/reader/document_markdown_view.dart';
+import 'package:ocideck/widgets/slides/slide_preview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// De letterinstellingen van #2119 in het instellingenvenster: de kopletter op
@@ -103,6 +104,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(edited(tester).preferredDocumentHeadingFontFamily, isNull);
     expect(find.textContaining('Alleen letters'), findsNothing);
+  });
+
+  testWidgets('eigen lettertypen sturen de voorvertoningen per stijl', (
+    tester,
+  ) async {
+    final container = await open(tester);
+    addTearDown(container.dispose);
+
+    final body = find.byKey(const Key('custom-font-family'));
+    await tester.ensureVisible(body);
+    await tester.enterText(body, 'Arial');
+    await tester.pumpAndSettle();
+    final editor = find.descendant(of: body, matching: find.byType(TextField));
+    expect(tester.widget<TextField>(editor).controller?.text, 'Arial');
+    await tester.enterText(body, 'Atlas Public');
+    await tester.pumpAndSettle();
+
+    await openSurface(tester, 'presentation');
+    final slidePreview = tester.widget<SlidePreviewWidget>(
+      find.byType(SlidePreviewWidget).first,
+    );
+    expect(slidePreview.fontFamily, 'Atlas Public');
+
+    await openSurface(tester, 'document');
+    expect(edited(tester).fontFamily, 'Atlas Public');
+    expect(edited(tester).preferredFontFamily, isNull);
+    final heading = find.byKey(
+      const Key('custom-document-heading-font-family'),
+    );
+    await tester.ensureVisible(heading);
+    await tester.enterText(heading, 'Écritoire');
+    await tester.pumpAndSettle();
+    expect(edited(tester).effectiveDocumentHeadingFontFamily, 'Écritoire');
+
+    await tester.enterText(heading, "Écritoire'; }");
+    await tester.pumpAndSettle();
+    expect(edited(tester).documentHeadingFontFamily, 'Écritoire');
+    expect(find.textContaining('Alleen letters'), findsOneWidget);
+
+    await tester.enterText(heading, '');
+    await tester.pumpAndSettle();
+    expect(edited(tester).effectiveDocumentHeadingFontFamily, 'Atlas Public');
   });
 
   testWidgets('het gewenste lettertype staat bij het lettertype zelf', (
