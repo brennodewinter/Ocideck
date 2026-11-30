@@ -100,8 +100,13 @@ Future<void> _openWith(
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byKey(Key('style-surface-$surface')));
+  final selector = find.byKey(Key('style-surface-$surface'));
+  await tester.ensureVisible(selector);
   await tester.pumpAndSettle();
+  expect(selector.hitTestable(), findsOneWidget);
+  await tester.tap(selector);
+  await tester.pumpAndSettle();
+  expect(find.byKey(Key('$surface-style-editor')), findsOneWidget);
 }
 
 /// Unmount the tree so the ProviderScope disposes its container and cancels the
