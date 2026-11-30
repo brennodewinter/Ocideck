@@ -57,7 +57,7 @@ class DocumentationService {
         .toSet();
   }
 
-  /// `docs/USER_HANDBOOK.de.md` → `docs/USER_GUIDE.md`; a base key is unchanged.
+  /// `docs/USER_HANDBOOK.de.md` → `docs/USER_HANDBOOK.md`; a base key is unchanged.
   /// Only a supported interface language before the final `.md` is folded.
   static String _baseOfVariant(String assetKey) {
     final slash = assetKey.lastIndexOf('/');
@@ -84,7 +84,7 @@ class DocumentationService {
     return manifest.listAssets().contains(variant) ? variant : baseAsset;
   }
 
-  /// `docs/USER_GUIDE.md` + `de` → `docs/USER_HANDBOOK.de.md`.
+  /// `docs/USER_HANDBOOK.md` + `de` → `docs/USER_HANDBOOK.de.md`.
   static String _variantKey(String baseAsset, String languageCode) {
     final dot = baseAsset.lastIndexOf('.');
     if (dot <= 0) return baseAsset;
