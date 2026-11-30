@@ -1,6 +1,7 @@
 // Foto's op de invulpagina: toevoegen (zuiveren en melden), de feiten die de
 // validator nodig heeft, en wat er staat als er niets te kiezen valt.
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -68,8 +69,9 @@ Future<GlobalKey<HostState>> pump(
   WidgetTester tester,
   String text, {
   FormImageSupport? images,
+  Size viewport = const Size(900, 2400),
 }) async {
-  tester.view.physicalSize = const Size(900, 2400);
+  tester.view.physicalSize = viewport;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final key = GlobalKey<HostState>();
@@ -348,11 +350,91 @@ void main() {
     );
   });
 
+  for (final viewport in [const Size(900, 1000), const Size(430, 920)]) {
+    testWidgets('foto staat links en is te vergroten bij ${viewport.width}px', (
+      tester,
+    ) async {
+      final image = MemoryImage(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMw90sBAAGpAOr5IuiuAAAAAElFTkSuQmCC',
+        ),
+      );
+      final bothPhotos = metFoto.replaceFirst(
+        '![](images/foto-1.jpg)',
+        '![Rijst op een bord](images/foto-1.jpg "Sari")\n'
+            '![Pan met sambal](images/foto-2.jpg "Rina")',
+      );
+      final host = await pump(
+        tester,
+        bothPhotos,
+        viewport: viewport,
+        images: FormImageSupport(
+          add: (_, _) async => null,
+          probe: (_) async => {},
+          preview: (_) => image,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final photo = find.descendant(
+        of: find.byTooltip('Foto 1 vergroten'),
+        matching: find.byType(Image),
+      );
+      final description = find.widgetWithText(
+        TextField,
+        'Wat is er te zien op de foto?',
+      );
+      final author = find.widgetWithText(TextField, 'Van wie is de foto?');
+      expect(photo, findsOneWidget);
+      expect(description, findsNWidgets(2));
+      expect(author, findsNWidgets(2));
+      final photoRect = tester.getRect(photo);
+      final descriptionRect = tester.getRect(description.first);
+      expect(photoRect.right, lessThan(descriptionRect.left));
+      expect(photoRect.right, lessThan(tester.getRect(author.first).left));
+      expect(photoRect.bottom, greaterThan(descriptionRect.top));
+
+      await tester.ensureVisible(photo);
+      await tester.tap(photo);
+      await tester.pumpAndSettle();
+      final detail = find.byType(InteractiveViewer);
+      expect(detail, findsOneWidget);
+      expect(
+        find.descendant(of: detail, matching: find.byType(Image)),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              (widget.data?.contains('Rijst op een bord') ?? false),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Sluiten'));
+      await tester.pumpAndSettle();
+      expect(detail, findsNothing);
+      expect(host.currentState!.body, bothPhotos);
+
+      final remove = find.text('Foto 1 verwijderen');
+      expect(remove, findsOneWidget);
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      expect(host.currentState!.body, isNot(contains('images/foto-1.jpg')));
+      expect(
+        host.currentState!.body,
+        contains('![Pan met sambal](images/foto-2.jpg "Rina")'),
+      );
+      expect(find.byType(Image), findsOneWidget);
+    });
+  }
+
   testWidgets('een foto weghalen haalt hem uit het antwoord, niet van schijf', (
     tester,
   ) async {
     final host = await pump(tester, metFoto);
-    await tester.tap(find.byTooltip('Foto 1 verwijderen'));
+    await tester.tap(find.text('Foto 1 verwijderen'));
     await tester.pump();
     expect(host.currentState!.body, isNot(contains('images/foto-1.jpg')));
   });
