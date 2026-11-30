@@ -612,6 +612,10 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Logo alleen op eerste en laatste dia':
+      'Logo solamente riba e promé i último diapositiva',
+  'Kader met afgeronde hoek': 'Marco ku un skina rondó',
+  'Middenboven': 'Ariba den sentro',
   'Mijn inzendingen': 'Mi kontribushonnan',
   'Je hebt nog geen inzendingen.': 'Ainda bo no a manda ningun kontribushon.',
   'Goedgekeurd': 'Aprobá',

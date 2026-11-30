@@ -95,6 +95,36 @@ void main() {
     expect(find.text('Standaard'), findsWidgets);
   });
 
+  testWidgets('bestaande installatie kan de Rijkshuisstijl activeren', (
+    tester,
+  ) async {
+    final container = await openAppearanceTab(
+      tester,
+      prefs: {
+        'themeProfiles': jsonEncode([
+          const ThemeProfile(name: 'Eigen huisstijl').toJson(),
+        ]),
+        'selectedThemeProfileName': 'Eigen huisstijl',
+      },
+    );
+    addTearDown(container.dispose);
+
+    await tester.tap(find.byKey(const Key('style-profile-Rijkshuisstijl')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Opslaan'));
+    await tester.pumpAndSettle();
+
+    final settings = container.read(settingsProvider);
+    expect(settings.themeProfile.name, 'Rijkshuisstijl');
+    expect(settings.themeProfiles.map((profile) => profile.name), [
+      'Eigen huisstijl',
+      'Rijkshuisstijl',
+    ]);
+    expect(settings.themeProfile.logoPosition, 'top-center');
+    expect(settings.themeProfile.documentLogoPosition, 'top-center');
+    expect(settings.themeProfile.slideRoundedPanel, isTrue);
+  });
+
   testWidgets('het tekstveld bijt de profielnaam bij', (tester) async {
     final container = await openAppearanceTab(tester);
     addTearDown(container.dispose);

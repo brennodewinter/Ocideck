@@ -610,6 +610,10 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Logo alleen op eerste en laatste dia':
+      'Logotipo solo en la primera y última diapositiva',
+  'Kader met afgeronde hoek': 'Marco con una esquina redondeada',
+  'Middenboven': 'Arriba en el centro',
   'Mijn inzendingen': 'Mis contribuciones',
   'Je hebt nog geen inzendingen.': 'Aún no has enviado ninguna contribución.',
   'Goedgekeurd': 'Aprobado',

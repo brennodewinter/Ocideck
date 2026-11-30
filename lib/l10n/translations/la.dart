@@ -1552,6 +1552,10 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Insigne tantum in prima et ultima imagine',
+  'Kader met afgeronde hoek': 'Margo cum angulo rotundato',
+  'Middenboven': 'Supra medio',
   'Mijn inzendingen': 'Scripta mea',
   'Je hebt nog geen inzendingen.': 'Nihil adhuc misisti.',
   'Goedgekeurd': 'Probatum',

@@ -1533,6 +1533,10 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logo ainult esimesel ja viimasel slaidil',
+  'Kader met afgeronde hoek': 'Ümardatud nurgaga raam',
+  'Middenboven': 'Ülal keskel',
   'Mijn inzendingen': 'Minu kaastööd',
   'Je hebt nog geen inzendingen.': 'Sa pole veel ühtegi kaastööd esitanud.',
   'Goedgekeurd': 'Heaks kiidetud',

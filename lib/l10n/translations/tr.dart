@@ -2397,6 +2397,9 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Logo alleen op eerste en laatste dia': 'Logo yalnızca ilk ve son slaytta',
+  'Kader met afgeronde hoek': 'Köşesi yuvarlatılmış çerçeve',
+  'Middenboven': 'Üst orta',
   'Mijn inzendingen': 'Gönderilerim',
   'Je hebt nog geen inzendingen.': 'Henüz hiç gönderin yok.',
   'Goedgekeurd': 'Onaylandı',

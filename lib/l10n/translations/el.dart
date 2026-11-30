@@ -1564,6 +1564,10 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Λογότυπο μόνο στην πρώτη και την τελευταία διαφάνεια',
+  'Kader met afgeronde hoek': 'Πλαίσιο με στρογγυλεμένη γωνία',
+  'Middenboven': 'Επάνω στο κέντρο',
   'Mijn inzendingen': 'Οι υποβολές μου',
   'Je hebt nog geen inzendingen.': 'Δεν έχεις κάνει ακόμη καμία υποβολή.',
   'Goedgekeurd': 'Εγκρίθηκε',

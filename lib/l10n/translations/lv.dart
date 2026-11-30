@@ -1537,6 +1537,10 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logotips tikai pirmajā un pēdējā slaidā',
+  'Kader met afgeronde hoek': 'Rāmis ar noapaļotu stūri',
+  'Middenboven': 'Augšā centrā',
   'Mijn inzendingen': 'Mani iesniegumi',
   'Je hebt nog geen inzendingen.': 'Tev vēl nav neviena iesnieguma.',
   'Goedgekeurd': 'Apstiprināts',

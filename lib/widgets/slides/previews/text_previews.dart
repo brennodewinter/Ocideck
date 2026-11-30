@@ -147,11 +147,17 @@ class _TitlePreview extends StatelessWidget {
   /// the content is too tall.
   Widget _lockup(BuildContext context) {
     final pad = w * 0.08;
-    final bottomPad = slide.showLogo && profile.logoPosition == 'bottom-left'
-        ? math.max(pad, logoSafeReserve(w, profile))
+    final (logoTop, logoBottom) = slide.showLogo
+        ? logoSafeReserveEdges(w, profile)
+        : (0.0, 0.0);
+    final topPad = profile.logoPosition == 'top-center'
+        ? math.max(pad, logoTop)
+        : pad;
+    final bottomPad = profile.logoPosition == 'bottom-left'
+        ? math.max(pad, logoBottom)
         : pad;
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, pad, pad, bottomPad),
+      padding: EdgeInsets.fromLTRB(pad, topPad, pad, bottomPad),
       child: Align(
         alignment: Alignment.bottomLeft,
         child: FittedBox(

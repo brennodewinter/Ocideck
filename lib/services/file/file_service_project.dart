@@ -385,10 +385,16 @@ $titleSubtitle''';
 
 /// Een letterfamilienaam in een stylesheet. Alleen het tekenarsenaal dat de
 /// profielkiezer ook toelaat, zodat een naam de CSS niet kan sluiten.
-String _cssFontFamily(String family) {
+String _cssFontFamily(String family, {String? preferred}) {
   final cleaned = family.replaceAll(RegExp(r'[^A-Za-z0-9 .,_-]'), '').trim();
   final name = cleaned.isEmpty ? 'Arial' : cleaned;
-  return '"$name", sans-serif';
+  final prefix =
+      preferred != null &&
+          preferred != name &&
+          kPreferredFontFamilyPattern.hasMatch(preferred)
+      ? '"$preferred", '
+      : '';
+  return '$prefix"$name", sans-serif';
 }
 
 /// Tabelstijl van het profiel in de Marp-CSS. De standaard (omrand, geen
@@ -684,6 +690,7 @@ section::before {
 section.no-logo::before {
   display: none;
 }
+${profile.slideLogoCoverAndClosingOnly ? 'section:not(.logo-safe)::before{display:none}' : ''}
 ''';
 
     String backgroundCss({required bool title}) {
@@ -700,7 +707,7 @@ section {
   background: ${profile.slideBackgroundColor};
   ${backgroundCss(title: false)}
   color: ${profile.textColor};
-  font-family: ${_cssFontFamily(profile.fontFamily)};
+  font-family: ${_cssFontFamily(profile.fontFamily, preferred: profile.preferredFontFamily)};
   position: relative;
 }
 
@@ -737,12 +744,16 @@ section.section h1 {
 }
 
 ${_marpTableCss(profile)}
+${profile.slideRoundedPanel ? roundedSlidePanelCss('section.ocideck-rounded-panel', profile, slideAspect: slideAspectRatio(slideSize), keepMarpPagination: true) : ''}
 $logoCss
 ''';
   }
 
   String _logoPositionCss(String position) {
     switch (position) {
+      case 'top-center':
+        return 'top: 0;\n  left: 50%;\n  transform: translateX(-50%);'
+            '\n  background-position: top center;\n  opacity: 1;';
       case 'top-left':
         return 'top: 40px;\n  left: 28px;';
       case 'top-right':
@@ -757,6 +768,8 @@ $logoCss
 
   String _logoSafePaddingCss(ThemeProfile profile) {
     switch (profile.logoPosition) {
+      case 'top-center':
+        return 'padding-top: ${profile.logoSize + 24}px;';
       case 'top-left':
       case 'top-right':
         final reserved = profile.logoSize + 52;

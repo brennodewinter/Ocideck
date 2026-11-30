@@ -766,6 +766,10 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Logo alleen op eerste en laatste dia':
+      'Logo on the first and last slide only',
+  'Kader met afgeronde hoek': 'Frame with a rounded corner',
+  'Middenboven': 'Top center',
   'Mijn inzendingen': 'My submissions',
   'Je hebt nog geen inzendingen.': 'You have no submissions yet.',
   'Goedgekeurd': 'Approved',

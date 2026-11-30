@@ -1541,6 +1541,10 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logo hanya pada slide pertama dan terakhir',
+  'Kader met afgeronde hoek': 'Bingkai dengan satu sudut membulat',
+  'Middenboven': 'Tengah atas',
   'Mijn inzendingen': 'Kiriman saya',
   'Je hebt nog geen inzendingen.': 'Kamu belum memiliki kiriman.',
   'Goedgekeurd': 'Disetujui',

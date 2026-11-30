@@ -1541,6 +1541,10 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logo nume uf de erschte und letschte Folie',
+  'Kader met afgeronde hoek': 'Rahme mit abgrundeter Egge',
+  'Middenboven': 'Obe i de Mitti',
   'Mijn inzendingen': 'Mini Iireichige',
   'Je hebt nog geen inzendingen.': 'Du hesch no kei Iireichige.',
   'Goedgekeurd': 'Genehmigt',

@@ -1541,6 +1541,9 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Logo alleen op eerste en laatste dia': 'Logo kun på første og sidste dias',
+  'Kader met afgeronde hoek': 'Ramme med et afrundet hjørne',
+  'Middenboven': 'Øverst i midten',
   'Mijn inzendingen': 'Mine indsendelser',
   'Je hebt nog geen inzendingen.': 'Du har endnu ikke indsendt noget.',
   'Goedgekeurd': 'Godkendt',

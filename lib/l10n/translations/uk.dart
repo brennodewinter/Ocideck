@@ -1555,6 +1555,10 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Логотип лише на першому й останньому слайдах',
+  'Kader met afgeronde hoek': 'Рамка із заокругленим кутом',
+  'Middenboven': 'Угорі по центру',
   'Mijn inzendingen': 'Мої матеріали',
   'Je hebt nog geen inzendingen.': 'У тебе ще немає надісланих матеріалів.',
   'Goedgekeurd': 'Схвалено',

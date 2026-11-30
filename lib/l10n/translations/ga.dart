@@ -1569,6 +1569,10 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Lógó ar an gcéad sleamhnán agus ar an sleamhnán deireanach amháin',
+  'Kader met afgeronde hoek': 'Fráma le cúinne cruinn',
+  'Middenboven': 'Barr sa lár',
   'Mijn inzendingen': 'Mo chuid aighneachtaí',
   'Je hebt nog geen inzendingen.': 'Níl aon aighneacht déanta agat fós.',
   'Goedgekeurd': 'Ceadaithe',

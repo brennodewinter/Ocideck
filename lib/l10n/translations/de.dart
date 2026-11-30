@@ -612,6 +612,10 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Logo alleen op eerste en laatste dia':
+      'Logo nur auf der ersten und letzten Folie',
+  'Kader met afgeronde hoek': 'Rahmen mit abgerundeter Ecke',
+  'Middenboven': 'Oben mittig',
   'Mijn inzendingen': 'Meine Einreichungen',
   'Je hebt nog geen inzendingen.': 'Du hast noch keine Beiträge eingereicht.',
   'Goedgekeurd': 'Genehmigt',

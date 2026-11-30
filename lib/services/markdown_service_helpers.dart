@@ -19,6 +19,7 @@ part of 'markdown_service.dart';
 /// tegen het type dat hij zojuist heeft afgeleid.
 bool isOcideckWrittenClassToken(String token) =>
     token == 'logo-safe' ||
+    token == 'ocideck-rounded-panel' ||
     token == 'no-logo' ||
     token == 'no-footer' ||
     token == 'image-title-above' ||
@@ -549,7 +550,11 @@ List<String> bulletRevealClassTokens(Slide slide) =>
     : const [];
 
 /// De opgeslagen class-tokens van een dia, los van het schrijven van de body.
-List<String> slideClassTokens(Slide slide, ThemeProfile? themeProfile) {
+List<String> slideClassTokens(
+  Slide slide,
+  ThemeProfile? themeProfile, {
+  bool allowSlideLogo = true,
+}) {
   // Het typetoken vóór de eigen classes van de auteur: schreef enkel cssClass,
   // dan verving een eigen class het typetoken en verloor de dia bij de volgende
   // inlezing zijn type (#3109). `_declaredSlideType` pakt het eerste
@@ -562,7 +567,8 @@ List<String> slideClassTokens(Slide slide, ThemeProfile? themeProfile) {
   return [
     if (cssClass.isNotEmpty) cssClass,
     // Reserve logo space only when the logo is actually shown on this slide.
-    if (hasLogo && slide.showLogo) 'logo-safe',
+    if (hasLogo && slide.showLogo && allowSlideLogo) 'logo-safe',
+    if (themeProfile?.slideRoundedPanel == true) 'ocideck-rounded-panel',
     // Preserve the author’s opt-out even when the current profile has no logo.
     if (!slide.showLogo) 'no-logo',
     // Mark slides that opt out of the footer. Older presentations lack this

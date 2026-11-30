@@ -1566,6 +1566,10 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logótipo apenas no primeiro e no último diapositivo',
+  'Kader met afgeronde hoek': 'Moldura com um canto arredondado',
+  'Middenboven': 'Em cima ao centro',
   'Mijn inzendingen': 'As minhas contribuições',
   'Je hebt nog geen inzendingen.': 'Ainda não enviaste nenhuma contribuição.',
   'Goedgekeurd': 'Aprovado',

@@ -1551,6 +1551,10 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logo tylko na pierwszym i ostatnim slajdzie',
+  'Kader met afgeronde hoek': 'Ramka z zaokrąglonym rogiem',
+  'Middenboven': 'U góry pośrodku',
   'Mijn inzendingen': 'Moje zgłoszenia',
   'Je hebt nog geen inzendingen.': 'Nie masz jeszcze żadnych zgłoszeń.',
   'Goedgekeurd': 'Zatwierdzone',

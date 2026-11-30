@@ -1541,6 +1541,10 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logo vain ensimmäisellä ja viimeisellä dialla',
+  'Kader met afgeronde hoek': 'Kehys, jossa on pyöristetty kulma',
+  'Middenboven': 'Ylhäällä keskellä',
   'Mijn inzendingen': 'Omat lähetykset',
   'Je hebt nog geen inzendingen.': 'Et ole vielä lähettänyt mitään.',
   'Goedgekeurd': 'Hyväksytty',

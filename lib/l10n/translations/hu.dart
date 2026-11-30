@@ -1542,6 +1542,9 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Logo alleen op eerste en laatste dia': 'Logó csak az első és az utolsó dián',
+  'Kader met afgeronde hoek': 'Keret lekerekített sarokkal',
+  'Middenboven': 'Felül középen',
   'Mijn inzendingen': 'Beküldéseim',
   'Je hebt nog geen inzendingen.': 'Még nincs beküldésed.',
   'Goedgekeurd': 'Jóváhagyva',

@@ -1560,6 +1560,10 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Лого само на първия и последния слайд',
+  'Kader met afgeronde hoek': 'Рамка със заоблен ъгъл',
+  'Middenboven': 'Горе в центъра',
   'Mijn inzendingen': 'Моите материали',
   'Je hebt nog geen inzendingen.': 'Все още нямаш изпратени материали.',
   'Goedgekeurd': 'Одобрено',

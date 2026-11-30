@@ -66,6 +66,7 @@ const kKnownClassTokens = {
   'timeline-steps',
   'timeline-static',
   'logo-safe',
+  'ocideck-rounded-panel',
   'no-logo',
   'no-footer',
   'table-editable',

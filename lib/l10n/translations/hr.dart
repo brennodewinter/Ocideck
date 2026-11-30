@@ -1545,6 +1545,10 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logotip samo na prvom i posljednjem slajdu',
+  'Kader met afgeronde hoek': 'Okvir sa zaobljenim kutom',
+  'Middenboven': 'Gore u sredini',
   'Mijn inzendingen': 'Moji prilozi',
   'Je hebt nog geen inzendingen.': 'Još nemaš predanih priloga.',
   'Goedgekeurd': 'Odobreno',

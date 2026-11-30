@@ -1547,6 +1547,10 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logotipas tik pirmoje ir paskutinėje skaidrėje',
+  'Kader met afgeronde hoek': 'Rėmelis su užapvalintu kampu',
+  'Middenboven': 'Viršuje per vidurį',
   'Mijn inzendingen': 'Mano pateikti darbai',
   'Je hebt nog geen inzendingen.': 'Dar nepateikei nė vieno darbo.',
   'Goedgekeurd': 'Patvirtinta',

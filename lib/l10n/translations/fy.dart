@@ -613,6 +613,10 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Logo alleen op eerste en laatste dia':
+      'Logo allinnich op de earste en lêste dia',
+  'Kader met afgeronde hoek': 'Ramt mei in ôfrûne hoeke',
+  'Middenboven': 'Midden boppe',
   'Mijn inzendingen': 'Myn ynstjoeringen',
   'Je hebt nog geen inzendingen.': 'Do hast noch gjin ynstjoeringen.',
   'Goedgekeurd': 'Goedkard',

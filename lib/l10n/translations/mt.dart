@@ -1557,6 +1557,9 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Logo alleen op eerste en laatste dia': 'Logo fl-ewwel u fl-aħħar slajd biss',
+  'Kader met afgeronde hoek': 'Qafas b’rokna tonda',
+  'Middenboven': 'Fuq fin-nofs',
   'Mijn inzendingen': 'Il-kontribuzzjonijiet tiegħi',
   'Je hebt nog geen inzendingen.': 'Għad m’għandek l-ebda kontribuzzjoni.',
   'Goedgekeurd': 'Approvat',

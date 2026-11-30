@@ -1541,6 +1541,10 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Logo alleen op eerste en laatste dia':
+      'Logo jen na prvním a posledním snímku',
+  'Kader met afgeronde hoek': 'Rámeček se zaobleným rohem',
+  'Middenboven': 'Nahoře uprostřed',
   'Mijn inzendingen': 'Mé příspěvky',
   'Je hebt nog geen inzendingen.': 'Zatím jsi neodeslal žádný příspěvek.',
   'Goedgekeurd': 'Schváleno',

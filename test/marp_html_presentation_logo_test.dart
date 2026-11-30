@@ -157,6 +157,54 @@ void main() {
     },
   );
 
+  test(
+    'middenlogo op de buitenste dia’s en afgerond kader op elke dia',
+    () async {
+      const profile = ThemeProfile(
+        name: 'Rijkshuisstijl',
+        logoPath: 'asset:assets/images/vigilis-logo.png',
+        logoPosition: 'top-center',
+        slideLogoCoverAndClosingOnly: true,
+        slideRoundedPanel: true,
+      );
+      const deck = '''
+---
+marp: true
+---
+
+<!-- ocideck_style: Rijkshuisstijl -->
+
+# Voorblad
+
+---
+
+# Inhoud
+
+---
+
+# Slot
+''';
+      final html = await _service().build(
+        deck,
+        theme: bottomRight,
+        slideStyles: {profile.name: profile},
+      );
+      final sections = RegExp(
+        '<section class="([^"]+)"',
+      ).allMatches(html).map((match) => match.group(1)!.split(' '));
+      expect(sections, hasLength(3));
+      expect(sections, everyElement(contains('ocideck-rounded-panel')));
+      expect(
+        sections.where((classes) => classes.contains('logo-safe')),
+        hasLength(2),
+      );
+      expect(sections.elementAt(1), isNot(contains('logo-safe')));
+      expect(html, contains('.slide.stijl-rijkshuisstijl.logo-safe::before'));
+      expect(html, contains('top:0px;left:50%;transform:translateX(-50%)'));
+      expect(html, contains('border-radius:0 64px 0 0'));
+    },
+  );
+
   test('de doorlopende documentmodus houdt zijn eigen logo-band', () async {
     // Documentmodus heeft het documentlogo al (band boven/onder); de dia-haak
     // hoort daar niet ook nog eens te verschijnen.

@@ -613,6 +613,10 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Logo alleen op eerste en laatste dia':
+      'Logo uniquement sur la première et la dernière diapositive',
+  'Kader met afgeronde hoek': 'Cadre avec un angle arrondi',
+  'Middenboven': 'En haut au centre',
   'Mijn inzendingen': 'Mes contributions',
   'Je hebt nog geen inzendingen.': 'Tu n’as encore envoyé aucune contribution.',
   'Goedgekeurd': 'Approuvé',
