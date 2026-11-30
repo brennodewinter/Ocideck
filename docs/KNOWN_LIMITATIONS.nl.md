@@ -291,7 +291,7 @@ bronsleutel ontbreekt in een taal die hij moet dekken.)*
 
 ## De webbuild kan minder dan de desktopbuild
 
-Geen lokale video, geen lokale CVE-database, geen WebDAV-verkenning, en een
+De browser kan geen lokale projectmappen of WebDAV-bronnen doorzoeken. Een
 URL-import die de browser op CORS-gronden blokkeert wordt opnieuw geprobeerd via
 een proxy op de host die de app serveerde — dus die host ziet het adres dat je
 typte. Het eerste bezoek downloadt een grote bundel. → [HOSTING.md](HOSTING.md),

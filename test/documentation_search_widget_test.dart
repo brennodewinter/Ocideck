@@ -55,12 +55,16 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
-            child: DocumentationSearchTab(sections: sections, service: service),
+            child: DocumentationSearchTab(
+              sections: sections,
+              languageCode: 'nl',
+              service: service,
+            ),
           ),
         ),
       ),
     );
-    // Let didChangeDependencies load the canned bodies.
+    // Let the search load the canned bodies.
     await tester.pumpAndSettle();
   }
 
@@ -120,6 +124,7 @@ void main() {
         home: Scaffold(
           body: SingleChildScrollView(
             child: DocumentationSearchTab(
+              languageCode: 'nl',
               sections: sections,
               service: service,
               repositoryDocsUrl: url,

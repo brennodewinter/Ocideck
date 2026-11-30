@@ -548,8 +548,7 @@ void main() {
       'falls back to the base doc when no locale variant is bundled',
       () async {
         // `en` is the base language, so it returns the base document directly.
-        // German ships no bundled translation of any doc, so it falls back to
-        // the base.
+        // The detailed reference currently ships in English and Dutch.
         final base = await service.load('docs/USER_GUIDE.md', 'en');
         final german = await service.load('docs/USER_GUIDE.md', 'de');
         expect(german, equals(base));
@@ -587,10 +586,26 @@ void main() {
       },
     );
 
+    for (final language in AppLocalizations.languageNames.keys) {
+      test('loads the bundled user guide for $language', () async {
+        final guide = await service.loadDetailed(
+          'docs/USER_HANDBOOK.md',
+          language,
+        );
+        expect(guide.text, startsWith('# OciDeck — '));
+        expect(
+          guide.isBaseVersion,
+          language == DocumentationService.baseLanguage,
+        );
+      });
+    }
+
     test('bundledDocAssets lists the shipped Markdown docs', () async {
       final assets = await service.bundledDocAssets();
       // The curated set the reader can open in-app: docs plus the root licence.
       expect(assets, contains('docs/USER_GUIDE.md'));
+      expect(assets, contains('docs/USER_HANDBOOK.md'));
+      expect(assets, isNot(contains('docs/USER_HANDBOOK.pap.md')));
       expect(assets, contains('docs/FILE_FORMAT.md'));
       expect(assets, contains('LICENSE.md'));
       // A repo-only doc must not appear — it opens on the repository instead.
@@ -603,17 +618,57 @@ void main() {
   group('DocumentReaderScreen', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    Widget wrap(Widget home, {String locale = 'nl'}) => ProviderScope(
-      child: MaterialApp(
-        locale: Locale(locale),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: home,
-      ),
-    );
+    Widget wrap(Widget home, {String locale = 'nl'}) {
+      SharedPreferences.setMockInitialValues({'languageCode': locale});
+      return ProviderScope(
+        child: MaterialApp(
+          locale: AppLocalizations.materialLocaleFor(locale),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: home,
+        ),
+      );
+    }
+
+    testWidgets('loads a guide in the app language behind a Material fallback', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const DocumentReaderScreen(
+            title: 'Guia di uzuario',
+            assetBase: 'test-guide.md',
+            service: _FakeDocs(
+              '# OciDeck — User guide',
+              localized: {
+                'pap': '# Guia di uzuario\n\n## Habri òf instalá OciDeck',
+                'fy':
+                    '# Brûkershantlieding\n\n## OciDeck iepenje of ynstallearje',
+              },
+            ),
+          ),
+          locale: 'pap',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final guide = find.byType(DocumentMarkdownView);
+      expect(Localizations.localeOf(tester.element(guide)).languageCode, 'en');
+      expect(find.byIcon(Icons.translate), findsNothing);
+
+      final section = find.bySemanticsLabel('Habri òf instalá OciDeck');
+      final sectionSemantics = tester.getSemantics(section).getSemanticsData();
+      expect(sectionSemantics.headingLevel, 2);
+      expect(sectionSemantics.locale, const Locale('pap'));
+
+      final container = ProviderScope.containerOf(tester.element(guide));
+      await container.read(settingsProvider.notifier).setLanguageCode('fy');
+      await tester.pumpAndSettle();
+      expect(find.text('OciDeck iepenje of ynstallearje'), findsOneWidget);
+    });
 
     testWidgets('shows the title and the document body', (tester) async {
       await tester.pumpWidget(
@@ -754,10 +809,7 @@ void main() {
       },
     );
 
-    // #626: de gebundelde documenten bestaan alleen in het Engels, terwijl hun
-    // titels in 31 talen staan. Wie de app op Pools zet, ziet een Poolse titel
-    // en krijgt Engels — en de app wekte die verwachting zelf.
-    group('de melding dat een document alleen in het Engels bestaat', () {
+    group('de melding bij terugval op de Engelse tekst', () {
       Future<void> open(
         WidgetTester tester, {
         required bool isBaseVersion,
@@ -923,18 +975,19 @@ class _FakeDocs implements DocumentationService {
     this.markdown, {
     this.isBaseVersion = true,
     this.extraDocs = const {},
+    this.localized = const {},
     this.bundled = const {},
   });
   final String markdown;
 
-  /// Of dit "de Engelse basisversie" is. Standaard waar, want dat is wat elk
-  /// gebundeld document vandaag is (#626).
+  /// Of de standaardinhoud in deze test de Engelse basisversie voorstelt.
   final bool isBaseVersion;
 
   /// Inhoud per asset-sleutel voor documenten waar een link naartoe navigeert;
   /// een sleutel die hier niet in staat krijgt [markdown]. Zo kan één fake een
   /// doc-naar-doc-sprong bedienen.
   final Map<String, String> extraDocs;
+  final Map<String, String> localized;
 
   /// De asset-sleutels die als "gebundeld" tellen, waarmee de resolver een
   /// interne link in-app opent in plaats van naar de repo te sturen.
@@ -944,13 +997,16 @@ class _FakeDocs implements DocumentationService {
 
   @override
   Future<String> load(String baseAsset, String languageCode) async =>
-      _contentFor(baseAsset);
+      localized[languageCode] ?? _contentFor(baseAsset);
 
   @override
   Future<({String text, bool isBaseVersion})> loadDetailed(
     String baseAsset,
     String languageCode,
-  ) async => (text: _contentFor(baseAsset), isBaseVersion: isBaseVersion);
+  ) async => (
+    text: await load(baseAsset, languageCode),
+    isBaseVersion: isBaseVersion && !localized.containsKey(languageCode),
+  );
 
   @override
   Future<Set<String>> bundledDocAssets() async => bundled;

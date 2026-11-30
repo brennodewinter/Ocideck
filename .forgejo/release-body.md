@@ -2,13 +2,13 @@ OciDeck @VERSIE@ — a presentation tool where the content, not the canvas, is
 the document. Decks are Marp Markdown: plain text you can read, diff and keep.
 
 **Try it without installing:** <https://ocideck.librekat.nl/> runs this same
-version in your browser. Your deck stays in the tab; nothing is uploaded.
+version in your browser. Editing runs in your tab. Download your work before closing it.
 
 ## Downloads
 
 | Platform | File |
 | --- | --- |
-| macOS (Apple Silicon, arm64) | `ocideck-macos-@VERSIE@.zip` |
+| macOS 12+ (Apple Silicon and Intel) | `ocideck-macos-@VERSIE@.zip` |
 | Windows — installer | `ocideck-windows-x64-setup-@VERSIE@.exe` |
 | Windows — portable zip | `ocideck-windows-x64-@VERSIE@.zip` |
 | Linux — AppImage (most distributions) | `ocideck-linux-x86_64-@VERSIE@.AppImage` |
@@ -50,8 +50,8 @@ OciDeck.app`: it reports `source=Notarized Developer ID`.)
   `ocideck-<version>/` folder: remove that old app folder manually after moving
   any presentations you saved there. The zip does not remove old app folders.
 
-Neither checks for updates or contacts a server; a new version reaches you the
-way every other change does — from the repository.
+For optional desktop update checks, open **Settings → About OciDeck →
+New versions**. Download and install the update using the same method as before.
 
 Both are unsigned, so SmartScreen shows "Windows protected your PC": choose
 **More info**, then **Run anyway**. The installer additionally asks for
@@ -137,9 +137,8 @@ check-toolchain` pins the exact Flutter release used.
 
 See [CHANGELOG.md](https://pawprint.vigilis.online/LibreKAT/Ocideck/src/tag/@TAG@/CHANGELOG.md)
 for the full list, and
-[docs/USER_GUIDE.md](https://pawprint.vigilis.online/LibreKAT/Ocideck/src/tag/@TAG@/docs/USER_GUIDE.md)
-to get started. Both links point at this tag, not at `main`, so they keep
-describing the version you just downloaded.
+the [user guide in your language](https://pawprint.vigilis.online/LibreKAT/Ocideck/src/tag/@TAG@/docs/README.md#user-guide-languages)
+to get started. Both links describe the version you just downloaded.
 
 Our own code is licensed under EUPL-1.2. The Linux combination with GPL libmpv
 is distributed under GPL-3.0-or-later through EUPL article 5; third-party

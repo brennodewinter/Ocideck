@@ -5658,8 +5658,6 @@ const _dutchSourceAddFy = {
       'it klassifikaasjebelied bewekket wat der út mei.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'de markearring reizget mei, mar der is gjin drompel: set it klassifikaasjebelied oan by Ynstellingen → Algemien.',
-  'Dit document bestaat alleen in het Engels.':
-      'Dit dokumint bestiet allinnich yn it Ingelsk.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Dit bestân stiet net mear op dit plak.',
   'Dit bestand is te groot om te openen.':

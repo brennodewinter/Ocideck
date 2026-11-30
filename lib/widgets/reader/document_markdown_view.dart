@@ -704,16 +704,21 @@ class DocumentMarkdownView extends StatelessWidget {
         top: level <= 2 ? kDocumentHeadingGapTop : kDocumentSubheadingGapTop,
         bottom: kDocumentHeadingGapBottom,
       ),
-      child: _inline(
-        text,
-        t.body.copyWith(
-          fontFamily: t.headingFontFamily,
-          fontSize: size,
-          fontWeight: level <= 2 ? FontWeight.w800 : FontWeight.w700,
-          height: 1.25,
-          color: level == 1 ? t.heading : t.subheading,
+      child: Semantics(
+        container: true,
+        header: true,
+        headingLevel: level,
+        child: _inline(
+          text,
+          t.body.copyWith(
+            fontFamily: t.headingFontFamily,
+            fontSize: size,
+            fontWeight: level <= 2 ? FontWeight.w800 : FontWeight.w700,
+            height: 1.25,
+            color: level == 1 ? t.heading : t.subheading,
+          ),
+          t,
         ),
-        t,
       ),
     );
   }

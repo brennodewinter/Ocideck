@@ -1,18 +1,23 @@
-> 🤖 Machinevertaling — het Engelse bronbestand is leidend.
->
-> _Machine translation — the English source document is authoritative. _
+# OciDeck — Naslagwerk
 
-# OciDeck — Gebruikershandleiding
+> **Status:** actueel naslagwerk · **Status laatst nagekeken:** 2026-11-30 · **Uitgegeven door:** Stichting LibreKAT
 
-> **Status:** actuele gebruikershandleiding · **Status laatst nagekeken:** 2026-11-08 · **Uitgegeven door:** Stichting LibreKAT
+Gebruik de [gebruikershandleiding](USER_HANDBOOK.md) om OciDeck te installeren
+of je eerste presentatie of document te maken. Gebruik dit naslagwerk om een
+functie op te zoeken. In de app kun je zoeken met de zoekknop bovenaan.
 
 ## Inhoud
 
-- [Installeren op Linux](#installeren-op-linux)
+- [OciDeck openen of installeren](#ocideck-openen-of-installeren)
+  - [Browser](#browser)
+  - [Windows](#windows)
+  - [macOS](#macos)
+  - [Installeren op Linux](#installeren-op-linux)
 - [Decks maken en openen](#decks-maken-en-openen)
 - [Opdrachtenpalet](#opdrachtenpalet)
 - [De menubalk (macOS)](#de-menubalk-macos)
 - [Opslag](#opslag)
+  - [OciServe-bestanden en deellinks](#ociserve-bestanden-en-deellinks)
 - [S3-bucket](#s3-bucket)
 - [Git-repository](#git-repository)
 - [Afbeeldingsrechtencontrole](#afbeeldingsrechtencontrole)
@@ -23,6 +28,8 @@
 - [Afbeeldingen en media reizen mee met de presentatie](#afbeeldingen-en-media-reizen-mee-met-de-presentatie)
 - [Afbeeldingsbibliotheek](#afbeeldingsbibliotheek)
 - [Opties per slide](#opties-per-slide)
+- [OpenKAT-rapporten importeren](#openkat-rapporten-importeren-desktop)
+- [Presentaties importeren](#presentaties-importeren-powerpoint-keynote-impress)
 - [Traffic Light Protocol (TLP)](#traffic-light-protocol-tlp)
 - [Privacycontrole](#privacycontrole)
 - [Wat te doen met een bevinding](#wat-te-doen-met-een-bevinding)
@@ -45,8 +52,6 @@
 - [Wat de browserversie niet kan](#wat-de-browserversie-niet-kan)
 - [Thema's en taal](#themas-en-taal)
   - [Rijkshuisstijl](#rijkshuisstijl)
-
-*(Toegevoegd 2026-07-22: dit document telt zo'n 6.000 regels en had geen andere ingang dan scrollen. In de app heeft de documentatielezer volledige zoekfunctie; op de repositorypagina niet. Getal gecorrigeerd 2026-07-24, 2026-07-30, 2026-08-30, 2026-09-06 en 2026-09-21; er stond 2.992, daarna 3.350, daarna 3.800, daarna 5.300, daarna 5.500, elk kloppend op het moment van schrijven.)*
 
 OciDeck bouwt [Marp](https://marp.app/)-presentaties via een gestructureerde,
 slide-voor-slide-editor. Je stelt getypeerde slides samen, bekijkt ze live,
@@ -79,7 +84,45 @@ flowchart LR
     Export --> Reuse[Heropenen in OciDeck of een andere Marp-tool]
 ```
 
-## Installeren op Linux
+## OciDeck openen of installeren
+
+De [gebruikershandleiding](USER_HANDBOOK.md) geeft de stappen voor de browser,
+Windows, macOS en Linux, in die volgorde. Begin in de browser als je meteen aan
+de slag wilt. Gebruik de desktopapp voor lokale projectmappen of een apart
+publieksvenster op macOS, Windows of Linux met X11.
+
+Op desktop kun je via **Instellingen → Over OciDeck → Nieuwe versies** controleren
+of er een update is. Naar keuze vraagt OciDeck het maximaal eenmaal per dag aan
+Pawprint. Installeer de update via dezelfde route als de oorspronkelijke app.
+
+### Browser
+
+[Open OciDeck in je browser](https://ocideck.librekat.nl/). Download je werk
+voor je het tabblad sluit. Zie [Opslag](#opslag) als je
+presentaties in deze browser wilt bewaren.
+
+### Windows
+
+Kies op de [releasepagina](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest)
+het x64-installatieprogramma. Sluit de app als je een nieuwe versie installeert.
+Werk je met de draagbare zip, pak de nieuwe zip uit in dezelfde bovenliggende
+map en vervang de appbestanden. Verplaats werk uit een oudere versiegebonden
+appmap voordat je die map opruimt.
+
+### macOS
+
+Pak de ondertekende zip van de [releasepagina](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest)
+uit en zet `OciDeck.app` in je map Apps. De zip werkt op Apple Silicon en Intel.
+Op Apple Silicon kun je ook de Homebrew-tap gebruiken:
+
+```sh
+brew tap librekat/ocideck https://pawprint.vigilis.online/LibreKAT/homebrew-ocideck.git
+brew install --cask librekat/ocideck/ocideck
+```
+
+Werk een installatie via Homebrew bij met `brew upgrade --cask ocideck`.
+
+### Installeren op Linux
 
 De releasepagina biedt voor Linux op x86-64 een rechtstreekse Flatpak-download.
 Installeer Flatpak via je distributie en voeg een remote toe die de GNOME 50-runtime
@@ -379,6 +422,21 @@ en je git-repository worden verbindingen in die volgorde, zodat de verbindingen 
 de standaard waren de standaard blijven.
 
 De netwerksoorten worden hieronder volledig beschreven.
+
+### OciServe-bestanden en deellinks
+
+Kies **OciServe-bestanden** op het welkomstscherm of gebruik **Bestand → OciServe**.
+Meld je aan via de systeembrowser, kies je organisatie en open een Markdown-bestand
+of `.ocideck`-pakket. Aanmelden met een passkey kan als je server dat aanbiedt.
+OciDeck opent een lokale kopie. Opslaan in de editor schrijft niet terug naar je
+organisatie. Aanmelden met een organisatieaccount op het web vraagt om
+OciServe-ondersteuning op die OciDeck-website.
+
+Met de juiste rechten kun je bij een gepubliceerd bestand of een gepubliceerde map
+**Delen** kiezen. De link verwijst naar de versie die op dat moment op de server
+staat. Kies een eindtijd en voeg desgewenst een wachtwoord toe. Heb je een link
+ontvangen? Open die via **Openen via URL…** en vul indien gevraagd het wachtwoord
+in. Maak een nieuwe link als de ontvanger een nieuwere versie nodig heeft.
 
 ## S3-bucket
 
@@ -857,12 +915,10 @@ op de kaart zelf voorleest. De dialoog werkt volledig met het toetsenbord
 de linkerkant en een live voorbeeld aan de rechterkant. Je kunt het type van een bestaande slide
 op elk moment wijzigen via de **TYPE**-knop in de editorkop: die opent dezelfde
 kiezer, zodat het toevoegen en het omtypen van een slide altijd precies dezelfde reeks
-types bieden. (Beide kiezers zijn op categorie gefilterd: de zeven Informatieveiligheid-types
-— assetoverzicht, ontdekkingen, bevinding, bevindingensamenvatting, checklist, scopematrix
-en aftekening — verschijnen pas zodra de beveiligingsmodule is ingeschakeld; zie het
-onderdeel over pentestrapportage hieronder. Datzelfde geldt voor de types van
-Procesverbetering, Managementsysteem en eLearning, elk achter zijn eigen
-module-schakelaar.)
+types bieden. De types voor **Procesverbetering**, **Managementsysteem** en
+**eLearning** verschijnen als je de betreffende uitbreiding inschakelt.
+[Bestaande Informatieveiligheid-dia’s](#informatiebeveiligingsmodule-pentestrapporten)
+kun je nog openen en bewerken.
 
 Weet je niet zeker waar een slidetype voor dient? De kiezer vertelt het je al voordat je kiest
 (hierboven), en achteraf herhaalt de kleine **"Wat kan ik hier?"**-
@@ -1664,9 +1720,7 @@ schrijven. Zie [FILE_FORMAT.md](FILE_FORMAT.md) §5 voor de kolommen.
 
 ### Assetoverzicht-slides
 
-Een assetoverzicht-slide hoort bij de [informatiebeveiligings-
-module](#informatiebeveiligingsmodule-pentestrapporten) en wordt alleen aangeboden terwijl
-die module aanstaat; een bestaand deck dat er een gebruikt rendert hem altijd, ongeacht.
+Dit bestaande diatype blijft leesbaar in oudere presentaties.
 
 Een assetoverzicht-slide toont je **aanvalsoppervlak** — de objecten die van
 buitenaf bereikbaar zijn — opgedeeld in maximaal acht **soorten**: webapplicaties, mailservers,
@@ -1702,9 +1756,7 @@ direct kan schrijven — zie [FILE_FORMAT.md](FILE_FORMAT.md) §5.
 
 ### Ontdekking-slides
 
-Een ontdekkingen-slide hoort bij de [informatiebeveiligings-
-module](#informatiebeveiligingsmodule-pentestrapporten) en wordt alleen aangeboden terwijl
-die module aanstaat; een bestaand deck dat er een gebruikt rendert hem altijd, ongeacht.
+Dit bestaande diatype blijft leesbaar in oudere presentaties.
 
 Waar het assetoverzicht *telt* wat nieuw is, **benoemt** een ontdekkingen-slide het:
 de handvol objecten die de scan opleverde die vooraf in geen enkele inventaris
@@ -1965,6 +2017,480 @@ te lezen is. Met de hand uitklappen of inklappen blijft hangen zolang je op die 
 op die pagina van een meerpagina-rijke-tekst-slide); naar een andere slide gaan stelt de
 vraag opnieuw voor die slide.
 - Een optionele **audio**-bijlage.
+
+### Stijl vanaf een dia (#2996)
+
+Kies boven de dia-editor onder **Vanaf deze dia** een stijlprofiel. Iedere
+keuze geldt **vanaf de actieve dia tot het einde** en vervangt stijlwissels
+verderop. Wil je daarna weer wisselen, kies dan een stijl op die latere dia.
+Met *Deckstijl* gebruik je vanaf de actieve dia de standaardstijl van de
+presentatie.
+De keuze toont de geldende stijl. Als die op een eerdere dia is ingesteld,
+vermeldt de tooltip het dianummer. De dia waar de wissel begint draagt een badge.
+Miniaturen, overzicht, presentator, zaalscherm en elke export tonen en
+bewaren de wissel; in de Markdown reist hij als
+`<!-- ocideck_style: <profielnaam> -->`, een commentaar dat andere Marp-tools
+rustig negeren. Noemt de markering een profiel dat hier niet bestaat, dan
+rendert de dia in de deckstijl — nooit een fout, nooit verlies van tekst.
+
+De deckstijlkeuze in *Presentatie-eigenschappen* wijzigt alleen de
+*standaard*stijl: dia's onder een wissel behouden de hunne, en het dialoog
+toont hoeveel dat er zijn. Wil je het hele deck toch gelijk trekken, vink dan
+*Toepassen op alle dia's* aan — één ongedaan te maken stap die het gekozen
+profiel zet en de wissels van dit deck verwijdert (#3143).
+
+## OpenKAT-rapporten importeren (desktop)
+
+*(Gewijzigd 2026-08-03, #1158: OpenKAT is nu een eigen integratie met een eigen
+schakelaar op het tabblad Integraties. Tot dan deelde het de enkele schakelaar van
+de Importeren-module.)*
+
+OpenKAT is een integratie: **Instellingen → Integraties**, standaard uit. Op het
+tabblad Integraties heeft elke verbinding een eigen aan/uit-schakelaar (plus een
+*Alles inschakelen* / *Alles uitschakelen*-knop voor allemaal tegelijk). Zet
+OpenKAT aan en verschijnen onder de schakelaar twee blokken: **Vanuit een map**
+(map-import) en **Vanuit een OpenKAT-server** (live koppeling met één of meer
+Rocky-installaties). De map-import leest alleen de map die u kiest — er wordt
+niets in gewijzigd of ergens naartoe verstuurd.
+
+Het tabblad Integraties toont elke integratie die op uw platform zichtbaar mag
+zijn. In de webversie blijft de OpenKAT-kaart zichtbaar maar uitgeschakeld — de
+mapkiezer en de sleutelhanger van het besturingssysteem bestaan alleen op
+desktop — met een regel dat de koppeling alleen in de desktopversie werkt.
+
+OpenKAT later uitzetten haalt het startpunt niet weg zolang er een rapportmap is
+ingesteld **of minstens één server is aangesloten**: een bestaand OpenKAT-deck
+kan nog worden bijgewerkt of veilig opnieuw worden aangemaakt als een nieuw
+rapport. Wat wegvalt is het menu-item voor iemand die nooit iets importeert.
+
+#### Vanuit een map
+
+Er zijn drie manieren om dezelfde desktoproute te starten: **Rapportages
+controleren…** op het tabblad Integraties, **OpenKAT-rapport maken…** op het
+openingsscherm, en het menu-item. Kies eerst (of hergebruik) de rapportmap. OciDeck
+controleert hem alleen-lezen — er wordt niets in de map gewijzigd of verstuurd — en
+opent daarna een korte assistent. Het openingsscherm is waar je belandt als er geen
+presentatie open is, wat vaak is waar je begint met de export van gisteren.
+
+De assistent stelt eerst één vraag en leidt daaruit de rapportindeling af:
+
+| Vraag | Wat je daarna kiest |
+| --- | --- |
+| **Welke organisaties vragen aandacht?** | De eerdere meting (de nieuwste is de huidige); optioneel de organisaties, taal en titel. |
+| **Wat veranderde er bij één organisatie?** | De organisatie en haar eerdere meting (de nieuwste is de huidige); optioneel taal en titel. |
+| **Welke systemen zijn kwetsbaar voor een CVE?** | Een CVE die in de rapporten is gevonden; optioneel taal en titel. |
+| **Zijn de metingen compleet en actueel?** | Geen verplichte extra invoer; taal en titel blijven optioneel. |
+
+De naast-elkaar-voorbeeldweergave en de controlestap tonen het gekozen scenario en
+de feiten die OciDeck daadwerkelijk vond. Controlewaarschuwingen benoemen de
+betrokken organisatie; een verouderde meting toont ook zijn leeftijd en de
+ingestelde versheidsgrens. Een vraag is onbeschikbaar in plaats van geraden als
+zijn bewijs ontbreekt: een vergelijking heeft twee metingen nodig, en de CVE-vraag
+heeft betrouwbare CVE-verwijzingen nodig die de bron expliciet verklaart. De
+concrete OpenKAT-adapters verklaren die CVE-betrouwbaarheid op dit moment **niet**.
+Bijgevolg kan de CVE-kaart terecht onbeschikbaar blijven, zelfs als een export
+waarden bevat die op CVE-ID's lijken.
+
+Met een OpenKAT-rapport open vraagt de assistent eerst of je **dit rapport wilt
+bijwerken** of **een nieuw rapport wilt maken**. Bijwerken vernieuwt alleen
+gegenereerde OpenKAT-weergaven en behoudt dia's die je met de hand hebt toegevoegd;
+een nieuw rapport maken opent een nieuw tabblad. OciDeck verifieert de
+ongewijzigde gegenereerde originelen voordat het ze vervangt. Als een verouderd
+deck of een dia die in een ander Markdown-hulpmiddel is gekopieerd en bewerkt niet
+langer bewijst welk blok het gegenereerde origineel is, stopt de bijwerking en
+biedt **Als nieuw rapport maken**; het bestaande deck blijft ongewijzigd. Als het
+bouwen mislukt, blijven de keuzes staan en biedt de assistent **Opnieuw proberen**,
+**Keuzes wijzigen…** en het importrapport in plaats van je terug te sturen naar
+het begin. Het resulterende rapport is een gewoon deck, dat dezelfde
+weergavegrenzen hieronder gebruikt zodat grote bronnen leesbaar blijven. De meeste
+overzichtsdia's behouden elke rij die in het deck werd ingebouwd en tonen alleen
+een selectie. Levenscyclus-, CVE- en monitoringtabellen zijn met opzet anders: het
+deck bevat hoogstens het ingestelde aantal rijen plus een zichtbare melding dat
+resultaten zijn weggelaten. De OpenKAT-bronmap blijft compleet en ongewijzigd;
+Markdown en exports bevatten alleen de rapportgegevens die daadwerkelijk voor hun
+publiek zijn gebouwd.
+
+Voor de managementvraag toont een portefeuille met meer dan één organisatie eerst
+waar aandacht nodig is, dan wat er veranderde en het detail. De tabel **Deze
+organisaties vragen aandacht** is transparant gerangschikt op kritieke
+bevindingen, hoge bevindingen en de systemen die kwetsbaar zijn voor die
+bevindingen. Organisaties zonder een van beide worden weggelaten; als er geen in
+aanmerking komen, zegt de dia dat rechtstreeks. In een Nederlands rapport zijn ook
+de termen voor zwaarte, bevinding en controle Nederlands:
+
+| Dia | Wat hij zegt |
+| --- | --- |
+| Deze organisaties vragen aandacht | Organisaties gerangschikt op kritieke bevindingen, hoge bevindingen en kwetsbare systemen. Afwezig bij één organisatie. |
+| Wat dit rapport zegt | De conclusie in woorden ("42 meer middelzware bevindingen"), en beter/slechter/gemengd. Verschijnt alleen als de metingen aantoonbaar vergelijkbaar zijn; een eerste rapport heeft geen verandering te melden. |
+| Kerncijfers | Een scorekaart: elke zwaarteklasse en het aantal kwetsbare systemen, naast wat het was, met de verandering gekleurd. |
+| Verloop over de tijd | Een lijn per zwaarteklasse over elke meetdatum. Bij één meting blijft het een staafdiagram van de huidige verdeling. Als de meetdekking niet vergelijkbaar is, zegt deze dia zelf dat je de reeks niet als trend moet lezen; er wordt geen aparte waarschuwingsdia toegevoegd. |
+| Wat er in beeld is | De inventaris — systemen, hostnamen, IPv4/IPv6, bevindingstypen. Los gehouden van de cijfers die kleuren, want meer systemen in beeld is geen slecht nieuws. |
+| Ernst per organisatie | Een heatmap, één rij per organisatie, die de volledige zwaarteverdeling achter de aandachtsrangschikking toont. |
+| Meest voorkomende bevindingen | De bevindingstypen, ergste eerst, met hoeveel er nieuw zijn sinds de vorige meting. |
+| Wat OpenKAT aanraadt | De aanbeveling die OpenKAT zelf geeft voor de zwaarste kwesties, elk onder een eigen kop. |
+| Langst openstaande bevindingen | Oudste eerst, met zwaarte en aantal dagen open — geteld tegen de rapportdatum, niet de klok van vandaag, zodat het deck over zes maanden nog dezelfde getallen toont. |
+| Beveiligingscontroles | Per controle: het conforme aantal, het beoordeelde totaal en het resulterende aandeel. De dia is afwezig als de bron geen bruikbare noemer heeft. |
+
+Daarna, per organisatie: een sectiedia, een eigen scorekaart, een eigen trendlijn
+(vanaf de tweede meting), de systemen met de meeste bevindingen, en de systemen
+die verbeterden.
+
+Een dia zonder iets te zeggen wordt weggelaten in plaats van leeg getoond: geen
+heatmap voor één organisatie, geen aanbevelingsdia als de bron geen aanbevelingen
+draagt, geen trendlijn door één punt. En er wordt niets verzonnen bovenop de
+meting — geen verzonnen overkoepelende risicoscore, en geen streefwaardebanden
+onder de controlegrafiek, want welk percentage als goed genoeg geldt is niet iets
+wat OpenKAT heeft gemeten. De import is eerlijk over wat hij deed — de melding telt
+wat er is geladen en wat er is overgeslagen (dubbelen, onherkende of ongeldige
+bestanden, en bestanden boven de groottelimiet; de map komt van buiten, dus hij
+wordt binnen grenzen gelezen). Alleen desktop: de import leest een map van schijf.
+
+#### Vanuit een OpenKAT-server
+
+*(Toegevoegd 2026-08-05: live Rocky-koppeling, meerdere installaties.)*
+
+Op desktop kunt u één of meer OpenKAT-omgevingen aansluiten (bijvoorbeeld
+productie en acceptatie). **Server toevoegen…** opent een korte wizard:
+weergavenaam, Rocky-basis-URL, optioneel de schakelaar *Eigen netwerk (LAN)* wanneer
+OpenKAT op uw privénetwerk draait (HTTP en privé-adressen zijn alleen met die
+schakelaar aan toegestaan; anders is HTTPS verplicht), en een API-token van uw
+OpenKAT-beheerder. Het token wordt op dit apparaat in de sleutelhanger bewaard —
+niet in het deck of in app-voorkeuren. U test de verbinding vóór opslaan; elke
+opgeslagen server verschijnt als kaart met **Testen**, **Bewerken** en
+**Verwijderen**.
+
+**Rapportage van server…** (Integraties, menu of commandopalet) leidt u langs het
+kiezen van een server, organisatie en aggregaat-organisatierapport — dezelfde
+rapportvorm die de map-import verwacht. De publieke Rocky REST-API toont
+organisaties en rapporten, maar levert niet altijd de volledige JSON-envelope.
+OciDeck haalt de rapport**inhoud** daarom op dezelfde manier binnen als bij een
+handmatige export: exporteer het gekozen rapport als JSON in OpenKAT en wijs
+daarna dat JSON-bestand of een map met exports aan in het dialoog. Als uw
+Rocky-versie al `GET /api/v1/report/{id}/json/` biedt, probeert OciDeck dat eerst
+en slaat de handmatige stap over wanneer het lukt. Er is geen recipe-planning,
+geen directe Octopoes- of Bytes-toegang, en geen verborgen sessie-login. Elke
+run gebruikt precies één server; niets wisselt stil de "actieve" installatie.
+
+Twee exportvormen worden herkend, die OpenKAT allebei vandaag schrijft: het
+**organisatierapport** (één platte samenvatting van de hele organisatie) en de
+export met **per-asset-rapporten** (gesleuteld op rapporttype en dan op object). In
+de per-asset-vorm leven de bevindingen in de subrapporten — `findings-report` is
+normaal leeg — en dáár worden ze uit gelezen. Bestanden die geen OpenKAT-rapporten
+zijn worden overgeslagen en benoemd in het importlogboek in plaats van half
+geïmporteerd.
+
+De momentopnamedatum komt uit de export zelf waar die er een draagt (`created_at`),
+anders uit de bestandsnaamstempel die OpenKAT gebruikt
+(`<organisatie>_20260319200604.json`), en anders uit de wijzigingsdatum van het
+bestand. Nooit uit "nu": dezelfde map opnieuw importeren moet hetzelfde deck
+opleveren, anders wordt de trendlijn een grafiek van hoe vaak je op Importeren
+drukte.
+
+#### Headless rapportage-API en assistent
+
+Dezelfde canonieke OpenKAT-feiten kunnen aan een **headless** rapportage-API worden
+gegeven door een andere Dart-aanroeper. Die neemt een stabiel scenario-ID, een
+portefeuille- of organisatiebereik, peildata, een optioneel CVE-ID, Nederlands of
+Engels, een titel en een begrensd beleid. Hij levert een normaal OciDeck-deck terug
+samen met de daadwerkelijke metingen, bronsporen en getypeerde waarschuwingen of
+fouten; hij maakt geen rapportbestandsformaat. De desktopassistent is een aparte
+frontend: hij bereidt een lokale map voor, biedt vier begrijpelijke startvragen, en
+vraagt dan **Welk rapport beantwoordt uw vraag?** De engine zelf heeft geen kiezer-,
+provider- of widgetafhankelijkheid.
+
+De vier assistentfamilies en hun recepten zijn:
+
+| Startvraag | Scenario-ID's |
+| --- | --- |
+| **Welke organisaties vragen aandacht?** | `management-overview`, `organization-comparison`, `portfolio-trend`, `finding-type-prevalence`, `critical-high-concentration`, `control-coverage`, `recommendations-overview` |
+| **Wat veranderde er bij één organisatie?** | `organization-overview`, `weekly-comparison`, `finding-lifecycle`, `finding-age`, `system-hotspots`, `system-changes`, `control-changes`, `asset-inventory`, `monitoring-coverage`, `monitoring-changes` |
+| **Wie is geraakt door een CVE?** | `cve-exposure`, `cve-landscape`, `cve-changes` |
+| **Zijn de metingen compleet en actueel?** | `data-quality`, `measurement-accountability` |
+
+De eerste paar recepten in elke familie zijn aanbevolen; de rest zit achter **Meer
+rapportvragen**. Een kaart is ofwel beschikbaar ofwel geeft zijn concrete, op
+bewijs gebaseerde reden. Hij wordt niet ingeschakeld enkel omdat een veld toevallig
+nuttig lijkt.
+
+Elk recept is een declaratieve, geordende selectie van herbruikbare rapportblokken,
+zoals organisatievergelijking, portefeuilletrend, bevindingprevalentie,
+levenscyclus, leeftijd, systeemhotspots, CVE-landschap, controles, aanbevelingen,
+asset-inventaris, monitoring en meetverantwoording. Het blokregister, niet de
+assistent, bezit het bereik, de vereiste capaciteit, de vereiste vorige-datum/CVE,
+het weglaatgedrag en de grenzen van elk blok. Daarom vergt een nieuw recept geen
+nieuwe keten van UI-voorwaarden en kan een geïnjecteerd recept geen veiligheidspoort
+verzwakken.
+
+De desktopassistent behoudt die route en zijn keuzes, terwijl zijn dialoog, kaarten
+en voorbeeldweergave het geselecteerde profiel voor het uiterlijk van de applicatie
+volgen: zijn oppervlakken en kleurrollen, de OciDeck-accenttaal, en dezelfde
+compacte, afgeronde hoeken.
+
+Een expliciete vergelijkingsdatum moet vóór de huidige datum liggen en moet
+oplossen naar een werkelijk oudere meting. De ingestelde tabellimiet is een echt
+constructiebudget voor levenscyclus-, CVE- en monitoringtabellen; als er meer rijen
+bestaan, zegt de laatste zichtbare rij dat resultaten zijn weggelaten. Een
+wekelijkse levenscyclustabel wordt weggelaten als de bron geen stabiele
+bevindingsidentiteiten kan bewijzen.
+
+De CVE-recepten raden geen CVE-ID's uit toevallige tekst: ze vereisen
+adapter-verklaarde `reliableCveReferences`. Monitoringdekking vereist
+adapter-verklaarde `reliableMonitoringStatus`; monitoringwijzigingen vereisen ook
+historie en stabiele asset-identiteit. CVE-wijzigingen vereisen daarnaast
+vergelijkbare dekking. Bevindingsleeftijd vereist betrouwbare `openedAt`;
+levenscyclus vereist stabiele bevindingsidentiteit; controlewijzigingen vereisen
+betrouwbare noemers en vergelijkbare dekking. De twee huidige
+mapimport-adapters verklaren noch betrouwbare CVE-verwijzingen noch betrouwbare
+monitoringstatus. Die vragen blijven daarom zichtbaar maar onbeschikbaar en leveren
+een getypeerd ontbrekende-capaciteit-resultaat op, in plaats van een antwoord te
+verzinnen. Een ontbrekende asset of een onbekende status wordt nooit toegevoegd,
+verwijderd of gemonitord genoemd.
+
+"Afwezig", "onbekend" en "niet meer waargenomen" zijn met opzet verschillend. Een
+ontbrekende geselecteerde meting wordt gemeld als ontbrekend; een null-status,
+-datum of onbewezen identiteit is onbekend; en een historische vergelijking mag
+alleen **niet meer waargenomen** zeggen voor bewezen vergelijkbare waarnemingen.
+Het betekent nooit opgelost. Evenzo bewijzen weinig bevindingen geen veiligheid,
+bewijst een asset in een export geen monitoring, en wordt een verhouding alleen
+getoond waar zowel teller als noemer betrouwbaar zijn.
+
+De selectie gebruikt de nieuwste bruikbare momentopname op of vóór elke gevraagde
+datum. Recepten die om een eerdere vergelijkingsdatum vragen, vereisen dat je die
+datum expliciet kiest; de engine verifieert vervolgens dat hij oplost naar een
+werkelijk oudere momentopname. Het rapport legt altijd de gevraagde en de
+daadwerkelijk gebruikte data, de leeftijd en de organisatie vast. Bronbestandsnaam,
+hash en schema worden meegevoerd voor diagnostiek en worden alleen getoond door het
+bronverantwoordingsblok. Rangschikkingen hebben deterministische gelijkspelbrekers:
+organisatievergelijking is kritiek, hoog, betrokken systemen, dan naam;
+bevindingstypen en CVE's beginnen met betrokken organisaties; CVE's worden
+ontdubbeld per CVE, organisatie, systeem en bevinding. De samensteller past een
+constructiebudget toe voordat rijen worden gebouwd en een niet-destructief
+weergavevenster op tabellen; hij toont een duidelijke weglaatmelding waar rijen niet
+zijn gebouwd.
+
+Gegenereerde dia's dragen een stabiele scenario/blok/weergave-markering. Bijwerken
+vervangt alleen bewezen, ongewijzigde gegenereerde originelen; het verwijdert
+verouderde gegenereerde weergaven als het recept verandert, maar behoudt handmatige
+dia's en kopieën. Een gewijzigde of dubbelzinnige gegenereerde herkomst stopt de
+bijwerking fail-closed en laat het bestaande deck ongewijzigd.
+
+## Presentaties importeren (PowerPoint, Keynote, Impress)
+
+*(Toegevoegd 2026-07-24.)*
+
+**… → Presentaties importeren…** maakt van een PowerPoint-bestand (`.pptx` of
+een `.potx`-sjabloon met voorbeelddia's), LibreOffice Impress-bestand (`.odp`)
+of Apple Keynote-bestand (`.key`) een echt OciDeck-deck:
+getypeerde dia's die je kunt bewerken, in gewone Marp-Markdown, geen stapel foto's
+van andermans dia's. Het zit achter de **Importeren**-module (**Instellingen →
+Uitbreidingen → Importeren**, standaard uit), dus het menu-item verschijnt zodra
+die module is aangezet. *(Gewijzigd 2026-08-03, #1158: de Importeren-module dekt nu
+alleen deze presentatie-import; OpenKAT is verhuisd naar zijn eigen integratie,
+hierboven beschreven.)* Anders dan de OpenKAT-import leest hij de bytes van het
+bestand dat je koos in plaats van een map op schijf, dus deze bestaat ook in de
+browserversie.
+
+**Een PowerPoint-sjabloon zonder dia's wordt een herbruikbare stijl.** Kies het
+`.potx` via dezelfde importactie. OciDeck toont eerst een voorbeeld van de
+titel-, inhouds- en sectiekleuren en vermeldt wat het wel en niet kon overnemen.
+Geef de stijl een vrije, nog niet gebruikte naam en bewaar hem; de actieve stijl
+van bestaande presentaties verandert niet. Beschikbaar zijn de kleuren en het
+lettertype uit de eerste diamaster, en waar aanwezig de achtergrond, voettekst
+en dianummers. Een vast hoeklogo of een merkstrook kun je na het bekijken zelf
+aanvinken. Vrij geplaatste objecten, PowerPoint-layouts, animaties, overgangen,
+extra diamasters en andere vaste afbeeldingen worden geen onderdeel van de
+stijl. Als er geen bruikbare stijlkenmerken zijn, meldt OciDeck dat zonder een
+leeg profiel op te slaan. Een `.potm` wordt niet ondersteund. Een `.potx` met
+voorbeelddia's volgt de gewone presentatie-import; controleer de dia's en hun
+opmaak na conversie. Een leeg `.potx` in een importwachtrij wordt niet als leeg
+deck opgeslagen: importeer dat bestand afzonderlijk om de stijl te beoordelen.
+
+**Als je in plaats daarvan naar "Openen…" grijpt, wijst OciDeck je de goede kant
+op.** *(Toegevoegd 2026-08-03, #1175.)* "Openen…" is voor Markdown- en
+`.ocideck`-bestanden, dus daar een `.pptx`/`.potx`/`.odp`/`.key` kiezen liep
+vroeger dood
+op "dit bestand is geen leesbare tekst — OciDeck opent Markdown", zonder enige hint
+dat een import überhaupt bestaat. Nu herkent die melding de presentatie en biedt
+een uitweg: met de **Importeren**-module aan draagt de melding een
+**Importeren**-knop die de conversie op het net gekozen bestand start — geen noodzaak
+het menu-item te vinden of het bestand opnieuw te kiezen. Met de module nog uit
+benoemt hij wat je koos en stuurt je naar **Instellingen** om de module aan te
+zetten, in plaats van hem stilletjes in te schakelen.
+
+**Je kunt presentaties ook rechtstreeks op het venster slepen.** *(Toegevoegd
+2026-08-03, #1175.)* Een of meer `.pptx`/`.potx`/`.odp`/`.key`-bestanden op OciDeck laten
+vallen stuurt ze naar dezelfde import — één bestand opent direct, meerdere gaan naar
+het wachtrijdialoog (volgorde en bestemming), precies als het menu-item. Een
+gemengde sleep is prima: Markdown, afbeeldingen en presentaties nemen elk hun eigen
+route. Met de **Importeren**-module uit toont een neergelaten presentatie dezelfde
+wijzer naar **Instellingen** in plaats van stilletjes te importeren. Werkt op
+desktop en in de browser.
+
+Het formaat wordt bepaald door *in* het bestand te kijken, niet aan de extensie:
+een `.pptx` wordt herkend aan het presentatiedeel dat het altijd draagt, een `.odp`
+aan zijn verklaarde mediatype, een `.key` aan zijn `Index/`-archieven. Een bestand
+dat geen leesbaar archief is, wordt geweigerd met de werkelijke reden ("dit bestand
+is geen geldig zip-archief", "beschadigd zip-archief") in plaats van het veel
+verwarrender "geen dia's gevonden". De decktitel komt uit de eigen
+documenteigenschappen van de bron, met de bestandsnaam als terugval.
+
+**Het venster blijft reageren, en je kunt stoppen.** Een presentatie lezen —
+uitpakken, ontleden, decomprimeren, reconstrueren, classificeren — is echt werk, en
+een groot of vijandig bestand bevroor vroeger het venster seconden lang zonder
+manier om een lange import van een vastgelopen te onderscheiden. Dat werk draait nu
+op een achtergrondwerker, zodat de interface blijft tekenen en invoer aanneemt
+terwijl het loopt. Een import van één bestand toont een klein voortgangsvenster met
+een *Stoppen*-knop; stoppen beëindigt het lezen binnen een moment en levert niets op
+— geen half gebouwd deck, niets naar schijf geschreven. De browserversie heeft geen
+tweede thread, dus daar draait hetzelfde werk in de pagina, nog steeds met het
+voortgangsvenster en de *Stoppen*-knop en nog steeds begrensd door de eigen
+grootte- en tijdslimieten van de import.
+
+**Een herhaalde afbeelding boven- of onderaan kan het decklogo worden.** OciDeck
+vergelijkt de werkelijke beeldinhoud, dus de bestandsnaam hoeft niet gelijk te
+zijn, en twee vindplaatsen zijn genoeg — het logo hoeft niet op iedere dia te
+staan. PowerPoint-sjablonen zetten een klein logo soms in een paginabrede witte
+strook van het diamodel. OciDeck biedt dan het compacte hoeklogo ter herkenning
+aan, maar bewaart de hele strook als onderdeel van de geïmporteerde huisstijl.
+De bronrand, hoogte en logogrootte blijven behouden. Op een titeldia blijven
+titel en aanvullende informatie boven de strook staan; de ondertitel of
+naamregel kan net als in de bron in de strook komen. Is de afbeelding al het
+logo van een van uw stijlprofielen, dan toont OciDeck die overeenkomst als extra
+bewijs en kan het het duurzame logobestand hergebruiken; de andere stijlwaarden
+komen nog steeds uit de bronpresentatie. U
+kiest altijd wat ermee gebeurt: als gewone dia-afbeelding behouden, helemaal uit
+de import weglaten, of als logo gebruiken. Bij gebruik als logo haalt OciDeck
+het beeld uit de dia-indelingen en zet het in de deckstijl; daarna kiest u of die
+stijl alleen voor deze presentatie geldt of onder een door u gekozen naam aan
+OciDeck wordt toegevoegd. In de webversie blijft het logo bij deze presentatie:
+de browser kan het niet blijvend bij een stijl opslaan. De wachtrij onderbreekt
+een stapel niet voor deze vraag en houdt onbekende kandidaten daarom als gewone
+afbeeldingen.
+
+**Een titeldia kan meer bevatten dan een titel en ondertitel.** Het veld
+*Aanvullende informatie* in de titeldia-editor is gewone Markdown voor
+bijvoorbeeld datum, locatie of versie. In het bestand zijn dat simpelweg
+alinea's na de `#`-titel en optionele `##`-ondertitel. Ze blijven daardoor ook
+buiten OciDeck leesbaar en overleven opslaan en opnieuw openen. Bestaande
+titeldia's hoeven niet te worden omgezet: met een leeg veld en een stijl zonder
+merkstrook blijft de klassieke titelindeling ongewijzigd.
+
+**Het is geen één-op-één-kopie, en het zegt dat voordat het begint.** Het
+diamodel van OciDeck is met opzet eenvoudiger dan dat van PowerPoint — vaste
+indelingen, één grafiek of één tabel per dia, geen vrije plaatsing — dus een
+conversie verliest altijd iets. Een dialoog zegt dat vooraf, samen met het advies
+om geïmporteerde presentaties in een eigen map te houden, en biedt *Niet meer
+tonen* zodra je het hebt gelezen. Iemand achteraf vertellen wat verloren ging is
+niet dezelfde belofte als het hem vooraf vertellen.
+
+**Wat niet past wordt een dia die je kunt lezen.** Na elke brondia die iets
+verloor, voegt de import een vrije-Markdown-notitiedia in — *Niet overgenomen van
+slide 7* — die elke weggelaten functie benoemt en, waar een deel ervan gered is,
+waar dat deel heen ging. Verliezen die aan het document als geheel toebehoren in
+plaats van aan één dia krijgen zo'n notitie aan het eind van het deck. Er verdwijnt
+niets stilletjes: je leest de notitie, beslist wat te doen, en verwijdert hem. De
+melding na de import telt hoeveel dia's echt verlies droegen, zodat je weet of er
+überhaupt iets te bekijken valt.
+
+**Je beslist per dia wat een halve conversie moet worden.** Eén bestand importeren
+stopt één keer, na het lezen van het bestand en vóór het bouwen van het deck, en
+vraagt — maar alleen als er dia's zijn die werkelijk iets verliezen. Een dia die
+schoon converteert is nooit onderdeel van de vraag en wordt nooit door het antwoord
+geraakt, hoe je ook antwoordt: één keuze mag geen heel deck legen. Elke
+probleemdia wordt vermeld met zijn bronnummer en titel met de redenen eronder, want
+zonder te weten *wat* er misging is de keuze een gok, en elk biedt:
+
+- **Zo volledig mogelijk** — de dia wordt zo compleet mogelijk overgenomen, met de
+  "niet overgenomen"-notitie ernaast. Dit is het gedrag dat hierboven is
+  beschreven, en het blijft de terugval overal waar de vraag niet wordt gesteld: in
+  de wachtrij, na *Niet meer vragen*, en voor elke dia die het antwoord niet
+  noemt.
+- **Alleen de afbeelding** — de foto's die de dia al bevatte (één, of twee) worden
+  een afbeeldingsdia en de tekst valt weg. **Dit rendert de brondia niet.** OciDeck
+  start geen extern programma en neemt geen externe afhankelijkheid om een dia in
+  een bitmap te veranderen; wat je behoudt is wat als foto in het bestand zat, meer
+  niet. Alleen aangeboden voor een dia die een afbeelding heeft — en als je het voor
+  alles tegelijk instelt, wordt een dia zonder afbeelding in plaats daarvan
+  overgeslagen, want een afbeeldingsdia zonder afbeelding is niets.
+- **Overslaan** — de dia zelf wordt helemaal niet aangemaakt; wat blijft is de
+  notitie die zegt welke dia dit was en waarom hij weg is. Voor een dia waarvan de
+  indeling de betekenis droeg, kan een halve conversie erger zijn dan geen.
+
+De kop van de notitiedia volgt de keuze, zodat het deck zelf zegt wat er gebeurde:
+*Niet overgenomen van slide 7*, *Dia 7 overgeslagen*, of *Dia 7: alleen de
+afbeelding overgenomen*. Elke dia begint op het eigen voorstel van de import —
+*Alleen de afbeelding* waar de dia een foto heeft, *Zo volledig mogelijk* waar hij
+er geen heeft — en één rij knoppen stelt elke dia tegelijk in, wat het enige
+werkbare antwoord is bij twintig probleemdia's. *Niet meer vragen* slaat de vraag
+vanaf dan over en neemt elke keer *Zo volledig mogelijk*; het wordt alleen onthouden
+als je doorgaat met importeren, niet als je annuleert.
+
+**Annuleren annuleert de import.** *Import afbreken*, of het dialoog sluiten, levert
+helemaal geen deck op — geen stilletjes best-mogelijke. Een vraag die je met "nee"
+kunt beantwoorden en dan alsnog het ding krijgt, is geen vraag.
+
+**De wachtrij vraagt niet.** Meer dan één bestand tegelijk importeren neemt altijd
+alles zo compleet mogelijk over. Tien bestanden maal een vraag per dia is geen
+route, dus het bulkpad behoudt het oude, verliesloos-per-notitie-gedrag zonder
+onderbreking.
+
+| Komt mee | Blijft achter |
+| --- | --- |
+| Titels en ondertitels; sectiedia's. | Animaties en dia-overgangen — OciDeck heeft geen van beide. |
+| Opsommingslijsten, inclusief hun nestingsniveau. | Vrije plaatsing. Onafhankelijk geplaatste tekstvakken worden samengevoegd in leesvolgorde, en de notitiedia zegt hoeveel het er waren. |
+| Twee tekstkolommen, herkend aan hoe de tekstvakken naast elkaar staan. | Samengevoegde tabelcellen. GFM-tabellen hebben geen spans, dus de cellen worden afgevlakt en de samenvoeging wordt gemeld. |
+| Een of twee afbeeldingen per dia, met hun bijschriften, zoals de auteur ze plaatste: een plaatje dat in PowerPoint, Impress of Keynote is gedraaid, gespiegeld of bijgesneden komt zo binnen, omdat de bijsnede en de spiegeling in de pixels zijn gebakken in plaats van te vervallen. Identieke afbeeldingen worden één keer opgeslagen. | Audio. Er is geen audiodiatype om het op te zetten, dus de bestandsnaam belandt in de notitie. |
+| Tabellen, eerste rij als de kop. | Een tabel *én* een grafiek op dezelfde dia: één van de twee per dia, en de notitie zegt welke werd weggelaten. |
+| Grafieken — type, categorieën en numerieke reeksen. | De kleuren en lettertypen van de bron wanneer geen herhaald logo wordt bevestigd. Een bevestigd logo neemt de beschikbare bronkleuren en het lettertype mee in de geïmporteerde deckstijl. |
+| Video (PowerPoint en Keynote), citaten, en tijdlijnen waar de opsommingen lezen als `marker :: gebeurtenis`. | |
+| Sprekersnotities, en hyperlinks — toegevoegd als eigen items in plaats van teruggeweven in de zin waaruit ze kwamen. Een link met een uitvoerbaar schema (`javascript:`, `data:`, `vbscript:`, `file:`) wordt onschadelijk gemaakt in plaats van overgenomen. | |
+| Verborgen dia's, die verborgen blijven: ze komen aan als overgeslagen dia's in plaats van weggelaten of stilletjes getoond te worden. | |
+
+**Lange lijsten en grote tabellen worden begrensd, niet afgekapt.** Een brontabel
+van vijfhonderd rijen zou een onleesbare dia maken, maar rijen weggooien om dat op
+te lossen is precies wat OciDeck niet doet. Boven acht opsommingen of twaalf
+tabelrijen krijgt de geïmporteerde dia een [weergavegrens](#een-deel-van-de-gegevens-tonen-zonder-er-iets-van-te-verliezen-weergavegrenzen):
+elk item blijft in het deck en alleen de *weergave* wordt begrensd, met de "N van
+totaal"-regel die het publiek vertelt dat het naar een selectie kijkt. De grens
+volgt de bronvolgorde in plaats van een top-N te kiezen — een importeur heeft geen
+grond om te beslissen welke rijen het belangrijkst zijn — en je zet hem uit in de
+dia-instellingen als je alles getoond wilt hebben.
+
+**Keynote is een bijzonder geval.** Een `.key` bevat helemaal geen XML; zijn inhoud
+is gecomprimeerde protocol-buffer-data waarvan de betekenis in Apples eigen
+applicatie leeft. OciDeck reconstrueert wat het kan herkennen, wat in de praktijk
+de diatekst, de diavolgorde, notities en — waar de structuren herkenbaar zijn —
+tabellen, grafieken en media is. Waar de objectgraaf helemaal niet kan worden
+gereconstrueerd, valt de import terug op de voorbeeldafbeelding die in het bestand
+is opgeslagen plus een *Geredde tekst*-dia van de tekst die het kon herstellen, wat
+rommelig is en als zodanig gelabeld. Hoe dan ook zegt een documentbrede notitiedia
+welke route werd genomen, zodat een dunne Keynote-import er nooit als een complete
+uitziet.
+
+**Eén bestand, of meerdere.** Eén bestand kiezen opent het resultaat als een nieuw
+tabblad, niet opgeslagen: waar een import op schijf thuishoort is jouw keuze, niet
+die van de app. Meer dan één kiezen opent in plaats daarvan een wachtrij, want tien
+tabbladen is geen resultaat. In de wachtrij stel je de volgorde in (omhoog, omlaag,
+of een bestand er weer uit halen), wijs je één doelmap aan, en kijk je hoe de rij
+bestand voor bestand loopt. Elk deck wordt daar opgeslagen als zijn eigen `.md` met
+zijn eigen `images/`-map ernaast, onder een naam die nooit iets overschrijft — een
+tweede deck met dezelfde titel wordt `-2`. Een bestand dat mislukt stopt de rij
+niet; het wordt gemarkeerd, benoemd, en de volgende begint. *Stoppen* treedt
+onmiddellijk in werking — het breekt zowel het bestand dat wordt gelezen als de nog
+niet gestarte af — en laat nooit een half geschreven deck achter: het bestand dat
+het onderbreekt telt als niet-bereikt, niet als mislukt. Achteraf telt het dialoog
+wat slaagde, wat mislukte, hoeveel dia's aandacht nodig hebben en hoeveel er nooit
+ter sprake kwamen, en — het belangrijkste — benoemt de map, want deze decks openen
+niet in tabbladen en zonder dat pad weet niemand waar zijn werk heen ging. **De
+wachtrij is alleen desktop**: hij schrijft elk deck als een bestand in een map die
+je aanwijst, en een browser heeft geen map om aan te wijzen. Het dialoog zegt dat
+in plaats van een knop te bieden die niet kan werken.
+
+**Waarom een aparte map.** Het advies verschijnt twee keer, in de waarschuwing en
+opnieuw boven de mapkiezer, en het is geen opvulling. De conversiekwaliteit
+verschilt per bronbestand en per formaat, dus geïmporteerd materiaal moet worden
+gecontroleerd op een manier die je eigen werk niet hoeft. Het apart houden betekent
+dat je altijd weet wat wat is.
 
 ## Traffic Light Protocol (TLP)
 
@@ -2460,480 +2986,6 @@ Dezelfde vier waarden bestaan deckbreed (`privacy:` in de front matter). Een dia
 Een deck op *accepteren* (de hele briefing is bekend) met één dia op *weglaten*
 (dit ene detail is voor niemand) moet gewoon werken, en de auteur van die dia weet
 het het beste.
-
-### Stijl vanaf een dia (#2996)
-
-Kies boven de dia-editor onder **Vanaf deze dia** een stijlprofiel. Iedere
-keuze geldt **vanaf de actieve dia tot het einde** en vervangt stijlwissels
-verderop. Wil je daarna weer wisselen, kies dan een stijl op die latere dia.
-Met *Deckstijl* gebruik je vanaf de actieve dia de standaardstijl van de
-presentatie.
-De keuze toont de geldende stijl. Als die op een eerdere dia is ingesteld,
-vermeldt de tooltip het dianummer. De dia waar de wissel begint draagt een badge.
-Miniaturen, overzicht, presentator, zaalscherm en elke export tonen en
-bewaren de wissel; in de Markdown reist hij als
-`<!-- ocideck_style: <profielnaam> -->`, een commentaar dat andere Marp-tools
-rustig negeren. Noemt de markering een profiel dat hier niet bestaat, dan
-rendert de dia in de deckstijl — nooit een fout, nooit verlies van tekst.
-
-De deckstijlkeuze in *Presentatie-eigenschappen* wijzigt alleen de
-*standaard*stijl: dia's onder een wissel behouden de hunne, en het dialoog
-toont hoeveel dat er zijn. Wil je het hele deck toch gelijk trekken, vink dan
-*Toepassen op alle dia's* aan — één ongedaan te maken stap die het gekozen
-profiel zet en de wissels van dit deck verwijdert (#3143).
-
-### OpenKAT-rapporten importeren (desktop)
-
-*(Gewijzigd 2026-08-03, #1158: OpenKAT is nu een eigen integratie met een eigen
-schakelaar op het tabblad Integraties. Tot dan deelde het de enkele schakelaar van
-de Importeren-module.)*
-
-OpenKAT is een integratie: **Instellingen → Integraties**, standaard uit. Op het
-tabblad Integraties heeft elke verbinding een eigen aan/uit-schakelaar (plus een
-*Alles inschakelen* / *Alles uitschakelen*-knop voor allemaal tegelijk). Zet
-OpenKAT aan en verschijnen onder de schakelaar twee blokken: **Vanuit een map**
-(map-import) en **Vanuit een OpenKAT-server** (live koppeling met één of meer
-Rocky-installaties). De map-import leest alleen de map die u kiest — er wordt
-niets in gewijzigd of ergens naartoe verstuurd.
-
-Het tabblad Integraties toont elke integratie die op uw platform zichtbaar mag
-zijn. In de webversie blijft de OpenKAT-kaart zichtbaar maar uitgeschakeld — de
-mapkiezer en de sleutelhanger van het besturingssysteem bestaan alleen op
-desktop — met een regel dat de koppeling alleen in de desktopversie werkt.
-
-OpenKAT later uitzetten haalt het startpunt niet weg zolang er een rapportmap is
-ingesteld **of minstens één server is aangesloten**: een bestaand OpenKAT-deck
-kan nog worden bijgewerkt of veilig opnieuw worden aangemaakt als een nieuw
-rapport. Wat wegvalt is het menu-item voor iemand die nooit iets importeert.
-
-#### Vanuit een map
-
-Er zijn drie manieren om dezelfde desktoproute te starten: **Rapportages
-controleren…** op het tabblad Integraties, **OpenKAT-rapport maken…** op het
-openingsscherm, en het menu-item. Kies eerst (of hergebruik) de rapportmap. OciDeck
-controleert hem alleen-lezen — er wordt niets in de map gewijzigd of verstuurd — en
-opent daarna een korte assistent. Het openingsscherm is waar je belandt als er geen
-presentatie open is, wat vaak is waar je begint met de export van gisteren.
-
-De assistent stelt eerst één vraag en leidt daaruit de rapportindeling af:
-
-| Vraag | Wat je daarna kiest |
-| --- | --- |
-| **Welke organisaties vragen aandacht?** | De eerdere meting (de nieuwste is de huidige); optioneel de organisaties, taal en titel. |
-| **Wat veranderde er bij één organisatie?** | De organisatie en haar eerdere meting (de nieuwste is de huidige); optioneel taal en titel. |
-| **Welke systemen zijn kwetsbaar voor een CVE?** | Een CVE die in de rapporten is gevonden; optioneel taal en titel. |
-| **Zijn de metingen compleet en actueel?** | Geen verplichte extra invoer; taal en titel blijven optioneel. |
-
-De naast-elkaar-voorbeeldweergave en de controlestap tonen het gekozen scenario en
-de feiten die OciDeck daadwerkelijk vond. Controlewaarschuwingen benoemen de
-betrokken organisatie; een verouderde meting toont ook zijn leeftijd en de
-ingestelde versheidsgrens. Een vraag is onbeschikbaar in plaats van geraden als
-zijn bewijs ontbreekt: een vergelijking heeft twee metingen nodig, en de CVE-vraag
-heeft betrouwbare CVE-verwijzingen nodig die de bron expliciet verklaart. De
-concrete OpenKAT-adapters verklaren die CVE-betrouwbaarheid op dit moment **niet**.
-Bijgevolg kan de CVE-kaart terecht onbeschikbaar blijven, zelfs als een export
-waarden bevat die op CVE-ID's lijken.
-
-Met een OpenKAT-rapport open vraagt de assistent eerst of je **dit rapport wilt
-bijwerken** of **een nieuw rapport wilt maken**. Bijwerken vernieuwt alleen
-gegenereerde OpenKAT-weergaven en behoudt dia's die je met de hand hebt toegevoegd;
-een nieuw rapport maken opent een nieuw tabblad. OciDeck verifieert de
-ongewijzigde gegenereerde originelen voordat het ze vervangt. Als een verouderd
-deck of een dia die in een ander Markdown-hulpmiddel is gekopieerd en bewerkt niet
-langer bewijst welk blok het gegenereerde origineel is, stopt de bijwerking en
-biedt **Als nieuw rapport maken**; het bestaande deck blijft ongewijzigd. Als het
-bouwen mislukt, blijven de keuzes staan en biedt de assistent **Opnieuw proberen**,
-**Keuzes wijzigen…** en het importrapport in plaats van je terug te sturen naar
-het begin. Het resulterende rapport is een gewoon deck, dat dezelfde
-weergavegrenzen hieronder gebruikt zodat grote bronnen leesbaar blijven. De meeste
-overzichtsdia's behouden elke rij die in het deck werd ingebouwd en tonen alleen
-een selectie. Levenscyclus-, CVE- en monitoringtabellen zijn met opzet anders: het
-deck bevat hoogstens het ingestelde aantal rijen plus een zichtbare melding dat
-resultaten zijn weggelaten. De OpenKAT-bronmap blijft compleet en ongewijzigd;
-Markdown en exports bevatten alleen de rapportgegevens die daadwerkelijk voor hun
-publiek zijn gebouwd.
-
-Voor de managementvraag toont een portefeuille met meer dan één organisatie eerst
-waar aandacht nodig is, dan wat er veranderde en het detail. De tabel **Deze
-organisaties vragen aandacht** is transparant gerangschikt op kritieke
-bevindingen, hoge bevindingen en de systemen die kwetsbaar zijn voor die
-bevindingen. Organisaties zonder een van beide worden weggelaten; als er geen in
-aanmerking komen, zegt de dia dat rechtstreeks. In een Nederlands rapport zijn ook
-de termen voor zwaarte, bevinding en controle Nederlands:
-
-| Dia | Wat hij zegt |
-| --- | --- |
-| Deze organisaties vragen aandacht | Organisaties gerangschikt op kritieke bevindingen, hoge bevindingen en kwetsbare systemen. Afwezig bij één organisatie. |
-| Wat dit rapport zegt | De conclusie in woorden ("42 meer middelzware bevindingen"), en beter/slechter/gemengd. Verschijnt alleen als de metingen aantoonbaar vergelijkbaar zijn; een eerste rapport heeft geen verandering te melden. |
-| Kerncijfers | Een scorekaart: elke zwaarteklasse en het aantal kwetsbare systemen, naast wat het was, met de verandering gekleurd. |
-| Verloop over de tijd | Een lijn per zwaarteklasse over elke meetdatum. Bij één meting blijft het een staafdiagram van de huidige verdeling. Als de meetdekking niet vergelijkbaar is, zegt deze dia zelf dat je de reeks niet als trend moet lezen; er wordt geen aparte waarschuwingsdia toegevoegd. |
-| Wat er in beeld is | De inventaris — systemen, hostnamen, IPv4/IPv6, bevindingstypen. Los gehouden van de cijfers die kleuren, want meer systemen in beeld is geen slecht nieuws. |
-| Ernst per organisatie | Een heatmap, één rij per organisatie, die de volledige zwaarteverdeling achter de aandachtsrangschikking toont. |
-| Meest voorkomende bevindingen | De bevindingstypen, ergste eerst, met hoeveel er nieuw zijn sinds de vorige meting. |
-| Wat OpenKAT aanraadt | De aanbeveling die OpenKAT zelf geeft voor de zwaarste kwesties, elk onder een eigen kop. |
-| Langst openstaande bevindingen | Oudste eerst, met zwaarte en aantal dagen open — geteld tegen de rapportdatum, niet de klok van vandaag, zodat het deck over zes maanden nog dezelfde getallen toont. |
-| Beveiligingscontroles | Per controle: het conforme aantal, het beoordeelde totaal en het resulterende aandeel. De dia is afwezig als de bron geen bruikbare noemer heeft. |
-
-Daarna, per organisatie: een sectiedia, een eigen scorekaart, een eigen trendlijn
-(vanaf de tweede meting), de systemen met de meeste bevindingen, en de systemen
-die verbeterden.
-
-Een dia zonder iets te zeggen wordt weggelaten in plaats van leeg getoond: geen
-heatmap voor één organisatie, geen aanbevelingsdia als de bron geen aanbevelingen
-draagt, geen trendlijn door één punt. En er wordt niets verzonnen bovenop de
-meting — geen verzonnen overkoepelende risicoscore, en geen streefwaardebanden
-onder de controlegrafiek, want welk percentage als goed genoeg geldt is niet iets
-wat OpenKAT heeft gemeten. De import is eerlijk over wat hij deed — de melding telt
-wat er is geladen en wat er is overgeslagen (dubbelen, onherkende of ongeldige
-bestanden, en bestanden boven de groottelimiet; de map komt van buiten, dus hij
-wordt binnen grenzen gelezen). Alleen desktop: de import leest een map van schijf.
-
-#### Vanuit een OpenKAT-server
-
-*(Toegevoegd 2026-08-05: live Rocky-koppeling, meerdere installaties.)*
-
-Op desktop kunt u één of meer OpenKAT-omgevingen aansluiten (bijvoorbeeld
-productie en acceptatie). **Server toevoegen…** opent een korte wizard:
-weergavenaam, Rocky-basis-URL, optioneel de schakelaar *Eigen netwerk (LAN)* wanneer
-OpenKAT op uw privénetwerk draait (HTTP en privé-adressen zijn alleen met die
-schakelaar aan toegestaan; anders is HTTPS verplicht), en een API-token van uw
-OpenKAT-beheerder. Het token wordt op dit apparaat in de sleutelhanger bewaard —
-niet in het deck of in app-voorkeuren. U test de verbinding vóór opslaan; elke
-opgeslagen server verschijnt als kaart met **Testen**, **Bewerken** en
-**Verwijderen**.
-
-**Rapportage van server…** (Integraties, menu of commandopalet) leidt u langs het
-kiezen van een server, organisatie en aggregaat-organisatierapport — dezelfde
-rapportvorm die de map-import verwacht. De publieke Rocky REST-API toont
-organisaties en rapporten, maar levert niet altijd de volledige JSON-envelope.
-OciDeck haalt de rapport**inhoud** daarom op dezelfde manier binnen als bij een
-handmatige export: exporteer het gekozen rapport als JSON in OpenKAT en wijs
-daarna dat JSON-bestand of een map met exports aan in het dialoog. Als uw
-Rocky-versie al `GET /api/v1/report/{id}/json/` biedt, probeert OciDeck dat eerst
-en slaat de handmatige stap over wanneer het lukt. Er is geen recipe-planning,
-geen directe Octopoes- of Bytes-toegang, en geen verborgen sessie-login. Elke
-run gebruikt precies één server; niets wisselt stil de "actieve" installatie.
-
-Twee exportvormen worden herkend, die OpenKAT allebei vandaag schrijft: het
-**organisatierapport** (één platte samenvatting van de hele organisatie) en de
-export met **per-asset-rapporten** (gesleuteld op rapporttype en dan op object). In
-de per-asset-vorm leven de bevindingen in de subrapporten — `findings-report` is
-normaal leeg — en dáár worden ze uit gelezen. Bestanden die geen OpenKAT-rapporten
-zijn worden overgeslagen en benoemd in het importlogboek in plaats van half
-geïmporteerd.
-
-De momentopnamedatum komt uit de export zelf waar die er een draagt (`created_at`),
-anders uit de bestandsnaamstempel die OpenKAT gebruikt
-(`<organisatie>_20260319200604.json`), en anders uit de wijzigingsdatum van het
-bestand. Nooit uit "nu": dezelfde map opnieuw importeren moet hetzelfde deck
-opleveren, anders wordt de trendlijn een grafiek van hoe vaak je op Importeren
-drukte.
-
-#### Headless rapportage-API en assistent
-
-Dezelfde canonieke OpenKAT-feiten kunnen aan een **headless** rapportage-API worden
-gegeven door een andere Dart-aanroeper. Die neemt een stabiel scenario-ID, een
-portefeuille- of organisatiebereik, peildata, een optioneel CVE-ID, Nederlands of
-Engels, een titel en een begrensd beleid. Hij levert een normaal OciDeck-deck terug
-samen met de daadwerkelijke metingen, bronsporen en getypeerde waarschuwingen of
-fouten; hij maakt geen rapportbestandsformaat. De desktopassistent is een aparte
-frontend: hij bereidt een lokale map voor, biedt vier begrijpelijke startvragen, en
-vraagt dan **Welk rapport beantwoordt uw vraag?** De engine zelf heeft geen kiezer-,
-provider- of widgetafhankelijkheid.
-
-De vier assistentfamilies en hun recepten zijn:
-
-| Startvraag | Scenario-ID's |
-| --- | --- |
-| **Welke organisaties vragen aandacht?** | `management-overview`, `organization-comparison`, `portfolio-trend`, `finding-type-prevalence`, `critical-high-concentration`, `control-coverage`, `recommendations-overview` |
-| **Wat veranderde er bij één organisatie?** | `organization-overview`, `weekly-comparison`, `finding-lifecycle`, `finding-age`, `system-hotspots`, `system-changes`, `control-changes`, `asset-inventory`, `monitoring-coverage`, `monitoring-changes` |
-| **Wie is geraakt door een CVE?** | `cve-exposure`, `cve-landscape`, `cve-changes` |
-| **Zijn de metingen compleet en actueel?** | `data-quality`, `measurement-accountability` |
-
-De eerste paar recepten in elke familie zijn aanbevolen; de rest zit achter **Meer
-rapportvragen**. Een kaart is ofwel beschikbaar ofwel geeft zijn concrete, op
-bewijs gebaseerde reden. Hij wordt niet ingeschakeld enkel omdat een veld toevallig
-nuttig lijkt.
-
-Elk recept is een declaratieve, geordende selectie van herbruikbare rapportblokken,
-zoals organisatievergelijking, portefeuilletrend, bevindingprevalentie,
-levenscyclus, leeftijd, systeemhotspots, CVE-landschap, controles, aanbevelingen,
-asset-inventaris, monitoring en meetverantwoording. Het blokregister, niet de
-assistent, bezit het bereik, de vereiste capaciteit, de vereiste vorige-datum/CVE,
-het weglaatgedrag en de grenzen van elk blok. Daarom vergt een nieuw recept geen
-nieuwe keten van UI-voorwaarden en kan een geïnjecteerd recept geen veiligheidspoort
-verzwakken.
-
-De desktopassistent behoudt die route en zijn keuzes, terwijl zijn dialoog, kaarten
-en voorbeeldweergave het geselecteerde profiel voor het uiterlijk van de applicatie
-volgen: zijn oppervlakken en kleurrollen, de OciDeck-accenttaal, en dezelfde
-compacte, afgeronde hoeken.
-
-Een expliciete vergelijkingsdatum moet vóór de huidige datum liggen en moet
-oplossen naar een werkelijk oudere meting. De ingestelde tabellimiet is een echt
-constructiebudget voor levenscyclus-, CVE- en monitoringtabellen; als er meer rijen
-bestaan, zegt de laatste zichtbare rij dat resultaten zijn weggelaten. Een
-wekelijkse levenscyclustabel wordt weggelaten als de bron geen stabiele
-bevindingsidentiteiten kan bewijzen.
-
-De CVE-recepten raden geen CVE-ID's uit toevallige tekst: ze vereisen
-adapter-verklaarde `reliableCveReferences`. Monitoringdekking vereist
-adapter-verklaarde `reliableMonitoringStatus`; monitoringwijzigingen vereisen ook
-historie en stabiele asset-identiteit. CVE-wijzigingen vereisen daarnaast
-vergelijkbare dekking. Bevindingsleeftijd vereist betrouwbare `openedAt`;
-levenscyclus vereist stabiele bevindingsidentiteit; controlewijzigingen vereisen
-betrouwbare noemers en vergelijkbare dekking. De twee huidige
-mapimport-adapters verklaren noch betrouwbare CVE-verwijzingen noch betrouwbare
-monitoringstatus. Die vragen blijven daarom zichtbaar maar onbeschikbaar en leveren
-een getypeerd ontbrekende-capaciteit-resultaat op, in plaats van een antwoord te
-verzinnen. Een ontbrekende asset of een onbekende status wordt nooit toegevoegd,
-verwijderd of gemonitord genoemd.
-
-"Afwezig", "onbekend" en "niet meer waargenomen" zijn met opzet verschillend. Een
-ontbrekende geselecteerde meting wordt gemeld als ontbrekend; een null-status,
--datum of onbewezen identiteit is onbekend; en een historische vergelijking mag
-alleen **niet meer waargenomen** zeggen voor bewezen vergelijkbare waarnemingen.
-Het betekent nooit opgelost. Evenzo bewijzen weinig bevindingen geen veiligheid,
-bewijst een asset in een export geen monitoring, en wordt een verhouding alleen
-getoond waar zowel teller als noemer betrouwbaar zijn.
-
-De selectie gebruikt de nieuwste bruikbare momentopname op of vóór elke gevraagde
-datum. Recepten die om een eerdere vergelijkingsdatum vragen, vereisen dat je die
-datum expliciet kiest; de engine verifieert vervolgens dat hij oplost naar een
-werkelijk oudere momentopname. Het rapport legt altijd de gevraagde en de
-daadwerkelijk gebruikte data, de leeftijd en de organisatie vast. Bronbestandsnaam,
-hash en schema worden meegevoerd voor diagnostiek en worden alleen getoond door het
-bronverantwoordingsblok. Rangschikkingen hebben deterministische gelijkspelbrekers:
-organisatievergelijking is kritiek, hoog, betrokken systemen, dan naam;
-bevindingstypen en CVE's beginnen met betrokken organisaties; CVE's worden
-ontdubbeld per CVE, organisatie, systeem en bevinding. De samensteller past een
-constructiebudget toe voordat rijen worden gebouwd en een niet-destructief
-weergavevenster op tabellen; hij toont een duidelijke weglaatmelding waar rijen niet
-zijn gebouwd.
-
-Gegenereerde dia's dragen een stabiele scenario/blok/weergave-markering. Bijwerken
-vervangt alleen bewezen, ongewijzigde gegenereerde originelen; het verwijdert
-verouderde gegenereerde weergaven als het recept verandert, maar behoudt handmatige
-dia's en kopieën. Een gewijzigde of dubbelzinnige gegenereerde herkomst stopt de
-bijwerking fail-closed en laat het bestaande deck ongewijzigd.
-
-### Presentaties importeren (PowerPoint, Keynote, Impress)
-
-*(Toegevoegd 2026-07-24.)*
-
-**… → Presentaties importeren…** maakt van een PowerPoint-bestand (`.pptx` of
-een `.potx`-sjabloon met voorbeelddia's), LibreOffice Impress-bestand (`.odp`)
-of Apple Keynote-bestand (`.key`) een echt OciDeck-deck:
-getypeerde dia's die je kunt bewerken, in gewone Marp-Markdown, geen stapel foto's
-van andermans dia's. Het zit achter de **Importeren**-module (**Instellingen →
-Uitbreidingen → Importeren**, standaard uit), dus het menu-item verschijnt zodra
-die module is aangezet. *(Gewijzigd 2026-08-03, #1158: de Importeren-module dekt nu
-alleen deze presentatie-import; OpenKAT is verhuisd naar zijn eigen integratie,
-hierboven beschreven.)* Anders dan de OpenKAT-import leest hij de bytes van het
-bestand dat je koos in plaats van een map op schijf, dus deze bestaat ook in de
-browserversie.
-
-**Een PowerPoint-sjabloon zonder dia's wordt een herbruikbare stijl.** Kies het
-`.potx` via dezelfde importactie. OciDeck toont eerst een voorbeeld van de
-titel-, inhouds- en sectiekleuren en vermeldt wat het wel en niet kon overnemen.
-Geef de stijl een vrije, nog niet gebruikte naam en bewaar hem; de actieve stijl
-van bestaande presentaties verandert niet. Beschikbaar zijn de kleuren en het
-lettertype uit de eerste diamaster, en waar aanwezig de achtergrond, voettekst
-en dianummers. Een vast hoeklogo of een merkstrook kun je na het bekijken zelf
-aanvinken. Vrij geplaatste objecten, PowerPoint-layouts, animaties, overgangen,
-extra diamasters en andere vaste afbeeldingen worden geen onderdeel van de
-stijl. Als er geen bruikbare stijlkenmerken zijn, meldt OciDeck dat zonder een
-leeg profiel op te slaan. Een `.potm` wordt niet ondersteund. Een `.potx` met
-voorbeelddia's volgt de gewone presentatie-import; controleer de dia's en hun
-opmaak na conversie. Een leeg `.potx` in een importwachtrij wordt niet als leeg
-deck opgeslagen: importeer dat bestand afzonderlijk om de stijl te beoordelen.
-
-**Als je in plaats daarvan naar "Openen…" grijpt, wijst OciDeck je de goede kant
-op.** *(Toegevoegd 2026-08-03, #1175.)* "Openen…" is voor Markdown- en
-`.ocideck`-bestanden, dus daar een `.pptx`/`.potx`/`.odp`/`.key` kiezen liep
-vroeger dood
-op "dit bestand is geen leesbare tekst — OciDeck opent Markdown", zonder enige hint
-dat een import überhaupt bestaat. Nu herkent die melding de presentatie en biedt
-een uitweg: met de **Importeren**-module aan draagt de melding een
-**Importeren**-knop die de conversie op het net gekozen bestand start — geen noodzaak
-het menu-item te vinden of het bestand opnieuw te kiezen. Met de module nog uit
-benoemt hij wat je koos en stuurt je naar **Instellingen** om de module aan te
-zetten, in plaats van hem stilletjes in te schakelen.
-
-**Je kunt presentaties ook rechtstreeks op het venster slepen.** *(Toegevoegd
-2026-08-03, #1175.)* Een of meer `.pptx`/`.potx`/`.odp`/`.key`-bestanden op OciDeck laten
-vallen stuurt ze naar dezelfde import — één bestand opent direct, meerdere gaan naar
-het wachtrijdialoog (volgorde en bestemming), precies als het menu-item. Een
-gemengde sleep is prima: Markdown, afbeeldingen en presentaties nemen elk hun eigen
-route. Met de **Importeren**-module uit toont een neergelaten presentatie dezelfde
-wijzer naar **Instellingen** in plaats van stilletjes te importeren. Werkt op
-desktop en in de browser.
-
-Het formaat wordt bepaald door *in* het bestand te kijken, niet aan de extensie:
-een `.pptx` wordt herkend aan het presentatiedeel dat het altijd draagt, een `.odp`
-aan zijn verklaarde mediatype, een `.key` aan zijn `Index/`-archieven. Een bestand
-dat geen leesbaar archief is, wordt geweigerd met de werkelijke reden ("dit bestand
-is geen geldig zip-archief", "beschadigd zip-archief") in plaats van het veel
-verwarrender "geen dia's gevonden". De decktitel komt uit de eigen
-documenteigenschappen van de bron, met de bestandsnaam als terugval.
-
-**Het venster blijft reageren, en je kunt stoppen.** Een presentatie lezen —
-uitpakken, ontleden, decomprimeren, reconstrueren, classificeren — is echt werk, en
-een groot of vijandig bestand bevroor vroeger het venster seconden lang zonder
-manier om een lange import van een vastgelopen te onderscheiden. Dat werk draait nu
-op een achtergrondwerker, zodat de interface blijft tekenen en invoer aanneemt
-terwijl het loopt. Een import van één bestand toont een klein voortgangsvenster met
-een *Stoppen*-knop; stoppen beëindigt het lezen binnen een moment en levert niets op
-— geen half gebouwd deck, niets naar schijf geschreven. De browserversie heeft geen
-tweede thread, dus daar draait hetzelfde werk in de pagina, nog steeds met het
-voortgangsvenster en de *Stoppen*-knop en nog steeds begrensd door de eigen
-grootte- en tijdslimieten van de import.
-
-**Een herhaalde afbeelding boven- of onderaan kan het decklogo worden.** OciDeck
-vergelijkt de werkelijke beeldinhoud, dus de bestandsnaam hoeft niet gelijk te
-zijn, en twee vindplaatsen zijn genoeg — het logo hoeft niet op iedere dia te
-staan. PowerPoint-sjablonen zetten een klein logo soms in een paginabrede witte
-strook van het diamodel. OciDeck biedt dan het compacte hoeklogo ter herkenning
-aan, maar bewaart de hele strook als onderdeel van de geïmporteerde huisstijl.
-De bronrand, hoogte en logogrootte blijven behouden. Op een titeldia blijven
-titel en aanvullende informatie boven de strook staan; de ondertitel of
-naamregel kan net als in de bron in de strook komen. Is de afbeelding al het
-logo van een van uw stijlprofielen, dan toont OciDeck die overeenkomst als extra
-bewijs en kan het het duurzame logobestand hergebruiken; de andere stijlwaarden
-komen nog steeds uit de bronpresentatie. U
-kiest altijd wat ermee gebeurt: als gewone dia-afbeelding behouden, helemaal uit
-de import weglaten, of als logo gebruiken. Bij gebruik als logo haalt OciDeck
-het beeld uit de dia-indelingen en zet het in de deckstijl; daarna kiest u of die
-stijl alleen voor deze presentatie geldt of onder een door u gekozen naam aan
-OciDeck wordt toegevoegd. In de webversie blijft het logo bij deze presentatie:
-de browser kan het niet blijvend bij een stijl opslaan. De wachtrij onderbreekt
-een stapel niet voor deze vraag en houdt onbekende kandidaten daarom als gewone
-afbeeldingen.
-
-**Een titeldia kan meer bevatten dan een titel en ondertitel.** Het veld
-*Aanvullende informatie* in de titeldia-editor is gewone Markdown voor
-bijvoorbeeld datum, locatie of versie. In het bestand zijn dat simpelweg
-alinea's na de `#`-titel en optionele `##`-ondertitel. Ze blijven daardoor ook
-buiten OciDeck leesbaar en overleven opslaan en opnieuw openen. Bestaande
-titeldia's hoeven niet te worden omgezet: met een leeg veld en een stijl zonder
-merkstrook blijft de klassieke titelindeling ongewijzigd.
-
-**Het is geen één-op-één-kopie, en het zegt dat voordat het begint.** Het
-diamodel van OciDeck is met opzet eenvoudiger dan dat van PowerPoint — vaste
-indelingen, één grafiek of één tabel per dia, geen vrije plaatsing — dus een
-conversie verliest altijd iets. Een dialoog zegt dat vooraf, samen met het advies
-om geïmporteerde presentaties in een eigen map te houden, en biedt *Niet meer
-tonen* zodra je het hebt gelezen. Iemand achteraf vertellen wat verloren ging is
-niet dezelfde belofte als het hem vooraf vertellen.
-
-**Wat niet past wordt een dia die je kunt lezen.** Na elke brondia die iets
-verloor, voegt de import een vrije-Markdown-notitiedia in — *Niet overgenomen van
-slide 7* — die elke weggelaten functie benoemt en, waar een deel ervan gered is,
-waar dat deel heen ging. Verliezen die aan het document als geheel toebehoren in
-plaats van aan één dia krijgen zo'n notitie aan het eind van het deck. Er verdwijnt
-niets stilletjes: je leest de notitie, beslist wat te doen, en verwijdert hem. De
-melding na de import telt hoeveel dia's echt verlies droegen, zodat je weet of er
-überhaupt iets te bekijken valt.
-
-**Je beslist per dia wat een halve conversie moet worden.** Eén bestand importeren
-stopt één keer, na het lezen van het bestand en vóór het bouwen van het deck, en
-vraagt — maar alleen als er dia's zijn die werkelijk iets verliezen. Een dia die
-schoon converteert is nooit onderdeel van de vraag en wordt nooit door het antwoord
-geraakt, hoe je ook antwoordt: één keuze mag geen heel deck legen. Elke
-probleemdia wordt vermeld met zijn bronnummer en titel met de redenen eronder, want
-zonder te weten *wat* er misging is de keuze een gok, en elk biedt:
-
-- **Zo volledig mogelijk** — de dia wordt zo compleet mogelijk overgenomen, met de
-  "niet overgenomen"-notitie ernaast. Dit is het gedrag dat hierboven is
-  beschreven, en het blijft de terugval overal waar de vraag niet wordt gesteld: in
-  de wachtrij, na *Niet meer vragen*, en voor elke dia die het antwoord niet
-  noemt.
-- **Alleen de afbeelding** — de foto's die de dia al bevatte (één, of twee) worden
-  een afbeeldingsdia en de tekst valt weg. **Dit rendert de brondia niet.** OciDeck
-  start geen extern programma en neemt geen externe afhankelijkheid om een dia in
-  een bitmap te veranderen; wat je behoudt is wat als foto in het bestand zat, meer
-  niet. Alleen aangeboden voor een dia die een afbeelding heeft — en als je het voor
-  alles tegelijk instelt, wordt een dia zonder afbeelding in plaats daarvan
-  overgeslagen, want een afbeeldingsdia zonder afbeelding is niets.
-- **Overslaan** — de dia zelf wordt helemaal niet aangemaakt; wat blijft is de
-  notitie die zegt welke dia dit was en waarom hij weg is. Voor een dia waarvan de
-  indeling de betekenis droeg, kan een halve conversie erger zijn dan geen.
-
-De kop van de notitiedia volgt de keuze, zodat het deck zelf zegt wat er gebeurde:
-*Niet overgenomen van slide 7*, *Dia 7 overgeslagen*, of *Dia 7: alleen de
-afbeelding overgenomen*. Elke dia begint op het eigen voorstel van de import —
-*Alleen de afbeelding* waar de dia een foto heeft, *Zo volledig mogelijk* waar hij
-er geen heeft — en één rij knoppen stelt elke dia tegelijk in, wat het enige
-werkbare antwoord is bij twintig probleemdia's. *Niet meer vragen* slaat de vraag
-vanaf dan over en neemt elke keer *Zo volledig mogelijk*; het wordt alleen onthouden
-als je doorgaat met importeren, niet als je annuleert.
-
-**Annuleren annuleert de import.** *Import afbreken*, of het dialoog sluiten, levert
-helemaal geen deck op — geen stilletjes best-mogelijke. Een vraag die je met "nee"
-kunt beantwoorden en dan alsnog het ding krijgt, is geen vraag.
-
-**De wachtrij vraagt niet.** Meer dan één bestand tegelijk importeren neemt altijd
-alles zo compleet mogelijk over. Tien bestanden maal een vraag per dia is geen
-route, dus het bulkpad behoudt het oude, verliesloos-per-notitie-gedrag zonder
-onderbreking.
-
-| Komt mee | Blijft achter |
-| --- | --- |
-| Titels en ondertitels; sectiedia's. | Animaties en dia-overgangen — OciDeck heeft geen van beide. |
-| Opsommingslijsten, inclusief hun nestingsniveau. | Vrije plaatsing. Onafhankelijk geplaatste tekstvakken worden samengevoegd in leesvolgorde, en de notitiedia zegt hoeveel het er waren. |
-| Twee tekstkolommen, herkend aan hoe de tekstvakken naast elkaar staan. | Samengevoegde tabelcellen. GFM-tabellen hebben geen spans, dus de cellen worden afgevlakt en de samenvoeging wordt gemeld. |
-| Een of twee afbeeldingen per dia, met hun bijschriften, zoals de auteur ze plaatste: een plaatje dat in PowerPoint, Impress of Keynote is gedraaid, gespiegeld of bijgesneden komt zo binnen, omdat de bijsnede en de spiegeling in de pixels zijn gebakken in plaats van te vervallen. Identieke afbeeldingen worden één keer opgeslagen. | Audio. Er is geen audiodiatype om het op te zetten, dus de bestandsnaam belandt in de notitie. |
-| Tabellen, eerste rij als de kop. | Een tabel *én* een grafiek op dezelfde dia: één van de twee per dia, en de notitie zegt welke werd weggelaten. |
-| Grafieken — type, categorieën en numerieke reeksen. | De kleuren en lettertypen van de bron wanneer geen herhaald logo wordt bevestigd. Een bevestigd logo neemt de beschikbare bronkleuren en het lettertype mee in de geïmporteerde deckstijl. |
-| Video (PowerPoint en Keynote), citaten, en tijdlijnen waar de opsommingen lezen als `marker :: gebeurtenis`. | |
-| Sprekersnotities, en hyperlinks — toegevoegd als eigen items in plaats van teruggeweven in de zin waaruit ze kwamen. Een link met een uitvoerbaar schema (`javascript:`, `data:`, `vbscript:`, `file:`) wordt onschadelijk gemaakt in plaats van overgenomen. | |
-| Verborgen dia's, die verborgen blijven: ze komen aan als overgeslagen dia's in plaats van weggelaten of stilletjes getoond te worden. | |
-
-**Lange lijsten en grote tabellen worden begrensd, niet afgekapt.** Een brontabel
-van vijfhonderd rijen zou een onleesbare dia maken, maar rijen weggooien om dat op
-te lossen is precies wat OciDeck niet doet. Boven acht opsommingen of twaalf
-tabelrijen krijgt de geïmporteerde dia een [weergavegrens](#een-deel-van-de-gegevens-tonen-zonder-er-iets-van-te-verliezen-weergavegrenzen):
-elk item blijft in het deck en alleen de *weergave* wordt begrensd, met de "N van
-totaal"-regel die het publiek vertelt dat het naar een selectie kijkt. De grens
-volgt de bronvolgorde in plaats van een top-N te kiezen — een importeur heeft geen
-grond om te beslissen welke rijen het belangrijkst zijn — en je zet hem uit in de
-dia-instellingen als je alles getoond wilt hebben.
-
-**Keynote is een bijzonder geval.** Een `.key` bevat helemaal geen XML; zijn inhoud
-is gecomprimeerde protocol-buffer-data waarvan de betekenis in Apples eigen
-applicatie leeft. OciDeck reconstrueert wat het kan herkennen, wat in de praktijk
-de diatekst, de diavolgorde, notities en — waar de structuren herkenbaar zijn —
-tabellen, grafieken en media is. Waar de objectgraaf helemaal niet kan worden
-gereconstrueerd, valt de import terug op de voorbeeldafbeelding die in het bestand
-is opgeslagen plus een *Geredde tekst*-dia van de tekst die het kon herstellen, wat
-rommelig is en als zodanig gelabeld. Hoe dan ook zegt een documentbrede notitiedia
-welke route werd genomen, zodat een dunne Keynote-import er nooit als een complete
-uitziet.
-
-**Eén bestand, of meerdere.** Eén bestand kiezen opent het resultaat als een nieuw
-tabblad, niet opgeslagen: waar een import op schijf thuishoort is jouw keuze, niet
-die van de app. Meer dan één kiezen opent in plaats daarvan een wachtrij, want tien
-tabbladen is geen resultaat. In de wachtrij stel je de volgorde in (omhoog, omlaag,
-of een bestand er weer uit halen), wijs je één doelmap aan, en kijk je hoe de rij
-bestand voor bestand loopt. Elk deck wordt daar opgeslagen als zijn eigen `.md` met
-zijn eigen `images/`-map ernaast, onder een naam die nooit iets overschrijft — een
-tweede deck met dezelfde titel wordt `-2`. Een bestand dat mislukt stopt de rij
-niet; het wordt gemarkeerd, benoemd, en de volgende begint. *Stoppen* treedt
-onmiddellijk in werking — het breekt zowel het bestand dat wordt gelezen als de nog
-niet gestarte af — en laat nooit een half geschreven deck achter: het bestand dat
-het onderbreekt telt als niet-bereikt, niet als mislukt. Achteraf telt het dialoog
-wat slaagde, wat mislukte, hoeveel dia's aandacht nodig hebben en hoeveel er nooit
-ter sprake kwamen, en — het belangrijkste — benoemt de map, want deze decks openen
-niet in tabbladen en zonder dat pad weet niemand waar zijn werk heen ging. **De
-wachtrij is alleen desktop**: hij schrijft elk deck als een bestand in een map die
-je aanwijst, en een browser heeft geen map om aan te wijzen. Het dialoog zegt dat
-in plaats van een knop te bieden die niet kan werken.
-
-**Waarom een aparte map.** Het advies verschijnt twee keer, in de waarschuwing en
-opnieuw boven de mapkiezer, en het is geen opvulling. De conversiekwaliteit
-verschilt per bronbestand en per formaat, dus geïmporteerd materiaal moet worden
-gecontroleerd op een manier die je eigen werk niet hoeft. Het apart houden betekent
-dat je altijd weet wat wat is.
 
 ### Een deel van de gegevens tonen zonder er iets van te verliezen (weergavegrenzen)
 
@@ -3557,23 +3609,17 @@ toont. De papierinstelling van een *document* is een aparte instelling en blijft
 
 ### Twee schermen (beamer + laptop)
 
-Wanneer een tweede scherm is aangesloten op **macOS, Windows of Linux**, toont OciDeck
-automatisch de **dia op de beamer** en het **presentatoraanzicht op je
-laptop** (huidige dia, volgende dia, notities, klok). Gebruik een *uitgebreid* (niet
-gespiegeld) scherm. Opmerkingen:
+Gebruik op **Windows, macOS of Linux met X11** een uitgebreid bureaublad.
+Kies bij het starten het scherm voor het publiek. Daar verschijnt de dia.
+Op je eigen scherm staan je huidige en volgende dia, notities en klok.
+Bij het afsluiten worden beide vensters hersteld. De pijltjestoetsen en
+`Esc` werken vanuit beide vensters.
 
-- Beide vensters gaan volledig scherm: de beamer vult het externe scherm en het
-  presentatoraanzicht vult je laptopscherm. Verlaten herstelt ze allebei.
-- Sneltoetsen werken vanuit beide vensters: welke ook de toetsenbordfocus heeft, de
-  toetsen belanden in de presentatie. Klik op het beamerbeeld en `Esc`, de
-  pijltjes en de rest blijven werken.
-- Op de beamer klikken zet ook door.
-- Zweven boven een grafiek wordt tussen de twee schermen gespiegeld. Wijs een
-  balk, een lijnpunt of een taartpartje aan — of een legenda-item — en de beamer
-  licht hetzelfde element op en toont zijn tooltip; zweven op de beamer doet
-  hetzelfde op je laptop. Het werkt vanaf welk scherm je ook aanraakt, en naar een
-  andere dia gaan wist het.
-- Op macOS is het "externe" scherm het scherm zonder de menubalk.
+**Linux met Wayland.** Kies **Doorgaan** om in het huidige venster te
+presenteren. Kies **HTML-bestand (werkt offline)** als die optie beschikbaar is
+en je een apart publieksscherm wilt gebruiken. Sla de export op, open die in
+een browser op dat scherm en blader daar door de dia's. Bij een document
+opent het exportvenster met HTML geselecteerd.
 
 ### Tekstalternatief voor een diagram
 
@@ -5872,6 +5918,11 @@ eerdere versies blijven op de server staan. **Inzending intrekken…** haalt hem
 Gaat er iets mis — server weg, code verlopen — dan staat er dat er niets is vastgelegd en je werk veilig
 in je document staat; opslaan als zip en zelf meesturen kan altijd.
 
+**Eerdere inzendingen in de browser.** Open de terugkeerlink en bevestig je
+e-mailadres met een nieuwe code. Je kunt eerdere inzendingen opvragen en de
+versie van het formulier bekijken die toen gold. Vraag vanuit de inzending
+opnieuw een ontvangstbewijs op als je het eerdere exemplaar kwijt bent.
+
 ### Inzendingen ontvangen (organisator)
 
 De andere kant van een formulier is ontvangen wat terugkomt. Dat is een optionele uitbreiding: zet
@@ -6292,6 +6343,12 @@ Setup per platform, rechten, modelgroottes, serverinrichting en het bewijs
 achter elke claim staan in
 [TRANSCRIPTION_SETUP.nl.md](TRANSCRIPTION_SETUP.nl.md).
 
+**Opnamen uit Zendkat openen.** Open op desktop het bestand
+`.zendkat-handoff.json` dat Zendkat heeft gemaakt. Kies je
+transcriptie-instellingen in het venster dat opent. Als er al een transcript
+bij die overdracht hoort, opent OciDeck het bestaande document. Bronlabels,
+zoals microfoon en radio, blijven bij het transcript beschikbaar.
+
 ## Videovergaderingen (Jitsi)
 
 De module staat uit tot je **Videovergaderingen** aanzet onder
@@ -6394,12 +6451,12 @@ voordat je het deck van een klant erop opent. Dezelfde bundle zelf hosten is
 |---|---|
 | Lokale projectmappen en sidecar-bestanden | Afwezig. Een deck begint in tabgeheugen; Opslaan biedt een download of een bewuste browserkopie van het pakket. |
 | WebDAV / Nextcloud als deckbron | Afwezig. |
+| OciServe | Publieke deellinks en formulieruitnodigingen werken. Voor organisatiebestanden met een account moet de OciDeck-website OciServe ondersteunen. |
 | Een S3-bucket als deckbron | Afwezig. |
 | Een git-repository als deckbron | **Werkt**, via de REST-interface van de forge — zie *Git repository* hierboven; openen, opslaan, review, mergen en versies zijn er allemaal. Wat afwezig is, is de lokale kloon, die het echte `git`-programma nodig heeft: geen duurzame offline commitgeschiedenis, en geen `git grep` om cross-deck-zoeken te versnellen. *(Gecorrigeerd 21-07-2026; deze rij zei "afwezig", wat de git-sectie van diezelfde gids tegensprak.)* |
 | De presentatorweergave op het tweede scherm | Afwezig — het heeft een echt tweede venster nodig. |
 | **Herstel na een crash** | Afwezig voor onopgeslagen wijzigingen: er zijn geen herstelbestanden of automatische browserkopieën. Een bewust bewaarde browserkopie kun je heropenen via Instellingen → Opslag. Het afsluitbericht van de browser blijft gelden voor onopgeslagen werk. |
 | **De beeldhelft van de privacycontrole** | Afwezig. Zie hieronder. |
-| De offline CVE-database | Afwezig — en dat is ook de online opzoeking, die alleen desktop is (SSRF-veilig subproces). De knop **Zoek CVE…** meldt "niet beschikbaar in de webversie". |
 | Beeldbijschrift-sidecars | Afwezig — het zijn bestanden naast de afbeelding. |
 | De waarschuwing "missende media" | Afwezig — het kijkt op schijf. |
 | Cloud-AI | Bewust geblokkeerd, niet door de browser. |
@@ -6407,6 +6464,7 @@ voordat je het deck van een klant erop opent. Dezelfde bundle zelf hosten is
 | OpenKAT-rapporten importeren | Zichtbaar op Integraties maar **uitgeschakeld** — map-import en servertokens hebben desktop nodig (sleutelhanger en lokale mappen). |
 | Opnemen vanaf de microfoon | **Werkt** voor de microfoon in de kamer, en voor het geluid van een tabblad waar Chromium dat kan delen. Het bestand blijft in het tabblad (`mem:`) tot je het bewaart; herladen is het kwijt. Firefox en Safari delen geen tabgeluid. |
 | Deelnemen aan een Jitsi-vergadering | **Werkt — bewezen** in een echte tweepersoonscall op de uitgebrachte bundel (preflight, join, tweeweg audio en video, dempen, camera, schermdelen, verlaten en opnieuw deelnemen). De pagina staat een beveiligde WebSocket toe naar de vergadering die je koos — platte tekst alleen naar een letterlijk loopback-adres — en, nadat de browser vraagt, camera, microfoon en schermdelen alleen voor deze site. De browser kan het servercertificaat niet pinnen zoals de desktop-app; vertrouwen in de server rust dus op `https`/`wss` en je eigen serverkeuze. |
+| Een bestand naar het venster slepen | **Werkt** voor presentaties, pakketten, afbeeldingen en bestanden die OciDeck kan importeren. |
 | **Één** PowerPoint-, Keynote- of Impress-bestand importeren | **Werkt**. De conversie draait op de bytes die je koos en het resultaat opent in een tabblad. |
 | **Meerdere** presentaties tegelijk importeren | Afwezig. De wachtrij schrijft elk geconverteerd deck als een bestand naar een map die je kiest, en de browser heeft geen map om te kiezen. Het dialoog zegt dat in plaats van een knop aan te bieden die niet kan werken. |
 | Exporteren, verzegelen, versleutelde packages | **Werkt**, geleverd als downloads. Een export die uit meer dan één bestand bestaat (een geredigeerd rapport met zijn manifest, een sessie met een bestand per dia) komt aan als één ZIP, omdat een browser de tweede automatische download op rij tegenhoudt. En de bewoording is met opzet anders: de webversie zegt *aangeboden als download* in plaats van *geëxporteerd naar*, omdat een pagina niet kan zien of het bestand werkelijk in je downloadmap terechtkwam. |
@@ -6422,8 +6480,9 @@ controle weg in plaats van hem als geslaagd te tonen, want "we vonden niets" en
 merken. Als je slides foto's van mensen bevatten, controleer ze dan op een desktop-
 build.
 
-Al het andere — alle slidetypes, de bewerker, TLP, redactie, exports, thema's
-— werkt in beide hetzelfde.
+De editor, TLP-markeringen en de gangbare exportformaten zijn beschikbaar in
+beide versies. Controleer bij opname, import en presenteren de opties op jouw
+platform.
 
 ## Thema's en taal
 
@@ -6488,10 +6547,8 @@ vinden.
   app-instellingen, geen velden opgeslagen in het `.md`-bestand. Zie
   [Cockpit dashboards](#cockpit-dashboards) voor de instrumenten en power-on-
   sequentie.
-- De interface is beschikbaar in 31 talen — daaronder Nederlands, Engels,
-  Duits, Frans, Spaans, Italiaans, Portugees, Pools, Oekraïens, Turks,
-  Grieks, de Noordse en Baltische talen, Fries en Papiaments. *Settings →
-  General → Language* heeft de volledige lijst.
+- Kies uit 31 interfacetalen bij **Instellingen → Algemeen → Taal**. De
+  [gebruikershandleiding](USER_HANDBOOK.nl.md) is in elke interfacetaal beschikbaar.
 
 ### Rijkshuisstijl
 

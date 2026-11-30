@@ -1,13 +1,9 @@
 // Generates machine-translated `.<lang>.md` variants of the bundled, user-facing
 // documentation for the languages OciDeck ships docs in (#1181).
 //
-// OciDeck's rule is "content is Dutch + English, the interface is every
-// language": the docs are authored in English and shipped in Dutch, and a reader
-// in any other interface language gets the English base with a "you are reading
-// the source" notice. So this tool targets a short, explicit set
-// ([shippedDocLanguages]), not all 30 languages. The app resolves
-// `docs/NAME.<lang>.md` when it is bundled and falls back to the English base
-// otherwise (see [DocumentationService]).
+// The generator targets the detailed reference documents in Dutch. The
+// separately maintained user handbook ships in every interface language and
+// participates in the consistency check, but this generator never overwrites it.
 //
 // It does NOT ship a translation engine of its own — OciDeck is local-first and
 // network-free at runtime, so translation is a build-time step with a *pluggable*
@@ -54,9 +50,10 @@ import 'dart:io';
 // `dart:ui`, which the standalone Dart VM this tool runs on cannot compile.
 import 'package:ocideck/l10n/language_registry.dart';
 
-/// The bundled, user-facing documents that get machine-translated. These are the
-/// "Gebruiker" section of the in-app reader minus the legally sensitive ones
-/// (see [excludedDocs]); the technical/developer docs stay English.
+/// The task-oriented guide maintained in every supported interface language.
+const String userHandbook = 'docs/USER_HANDBOOK.md';
+
+/// The detailed, user-facing documents managed by the translation tool.
 const List<String> translatableDocs = [
   'docs/USER_GUIDE.md',
   'docs/TRANSCRIPTION_SETUP.md',
@@ -74,11 +71,11 @@ const List<String> translatableDocs = [
 /// stay English-only until a human translates them (#1181).
 const Set<String> excludedDocs = {'docs/PRIVACY.md', 'docs/SECURITY_DESIGN.md'};
 
-/// `(doc, lang)` pairs that have been human-reviewed and must not be overwritten
-/// by the machine translator. The consistency checker ([docVariantProblems])
-/// still validates them, so a reviewed variant that falls behind its source is
-/// caught — only the banner and the machine rendering are skipped (#1965).
-const Set<String> humanReviewedVariants = {
+/// Variants maintained directly in the repository. The generator leaves
+/// their prose alone, and [docVariantProblems] still checks their structure.
+const Set<String> maintainedVariants = {
+  'docs/USER_GUIDE.md:nl',
+  'docs/README.md:nl',
   'docs/SHORTCUTS.md:nl',
   'docs/TRANSCRIPTION_SETUP.md:nl',
 };
@@ -90,18 +87,12 @@ const Set<String> humanReviewedVariants = {
 const String bannerSourceLine =
     'Machine translation — the English source document is authoritative.';
 
-/// The languages OciDeck ships translated documentation for, besides the English
-/// base (`docs/NAME.md`).
-///
-/// OciDeck's rule is "content is Dutch + English, the interface is every
-/// language": the bundled docs are authored in English and shipped in Dutch, and
-/// a reader in any of the other interface languages gets the English base with a
-/// "you are reading the source" notice (see `DocumentationService`). So this is a
-/// short, explicit list — not every interface language. To ship one more, add its
-/// code here and generate the variants with `make translate-docs`; every code
-/// must be a real interface language, which [_runCheck] verifies against
-/// [kLanguageNames]. The English base is implicit and never appears here.
+/// The translated languages for the detailed docs. English is the implicit base.
 const List<String> shippedDocLanguages = ['nl'];
+
+Iterable<String> _languagesFor(String doc) => doc == userHandbook
+    ? kLanguageNames.keys.where((code) => code != kDocsBaseLanguage)
+    : shippedDocLanguages;
 
 /// `docs/USER_GUIDE.md` + `de` → `docs/USER_GUIDE.de.md`. Mirrors
 /// `DocumentationService._variantKey` so the app resolves exactly what this writes.
@@ -184,7 +175,7 @@ Future<int> _run(List<String> args) async {
     }
     final body = base.readAsStringSync();
     for (final lang in languages) {
-      if (humanReviewedVariants.contains('$doc:$lang')) continue;
+      if (maintainedVariants.contains('$doc:$lang')) continue;
       final banner = await translate(bannerSourceLine, lang);
       final translated = await translate(body, lang);
       File(
@@ -298,18 +289,15 @@ int missingHeadingCount(
 
 /// Consistency problems with the shipped documentation variants (empty = OK).
 ///
-/// The gate no longer demands a variant in every interface language — OciDeck
-/// ships docs in English + Dutch (see [shippedDocLanguages]). It instead enforces
-/// that what is shipped is coherent: (1) every [shippedDocLanguages] variant
-/// exists and is registered; (2) no variant file sits on disk for a language we
-/// do not ship; (3) no `pubspec.yaml` registration is dangling (file gone);
-/// (4) no excluded document was translated. Public so a test can assert the repo
-/// stays consistent.
+/// The handbook must cover every interface language. Each detailed document
+/// follows [shippedDocLanguages]. For both, every promised variant must exist,
+/// be bundled and carry the source document's section structure.
 List<String> docVariantProblems() {
   final problems = <String>[];
-  final shipped = shippedDocLanguages;
-
-  final unknown = shipped.where((c) => !kLanguageNames.containsKey(c)).toList();
+  const checkedDocs = [userHandbook, ...translatableDocs];
+  final unknown = shippedDocLanguages
+      .where((c) => !kLanguageNames.containsKey(c))
+      .toList();
   if (unknown.isNotEmpty) {
     problems.add(
       'shippedDocLanguages contains unknown language code(s): '
@@ -321,14 +309,16 @@ List<String> docVariantProblems() {
   bool registered(String path) =>
       pubspecLines.any((l) => l.trim() == '- $path');
 
-  for (final doc in translatableDocs) {
+  for (final doc in checkedDocs) {
+    final shipped = _languagesFor(doc);
+    if (!File(doc).existsSync() || !registered(doc)) {
+      problems.add('missing or unregistered base document $doc');
+    }
     // (1) every shipped variant must exist and be registered.
     for (final lang in shipped) {
       final variant = variantPath(doc, lang);
       if (!File(variant).existsSync()) {
-        problems.add(
-          'missing shipped variant $variant (run `make translate-docs`)',
-        );
+        problems.add('missing shipped variant $variant');
       } else if (!registered(variant)) {
         problems.add(
           'shipped variant not registered in pubspec.yaml: $variant',
@@ -338,10 +328,7 @@ List<String> docVariantProblems() {
     // (2) a variant on disk for a language we do not ship is drift.
     for (final lang in _variantLangsOnDisk(doc)) {
       if (lang == kDocsBaseLanguage || shipped.contains(lang)) continue;
-      problems.add(
-        'untracked variant ${variantPath(doc, lang)}: add "$lang" to '
-        'shippedDocLanguages or remove the file',
-      );
+      problems.add('unsupported variant ${variantPath(doc, lang)}');
     }
   }
 
@@ -351,7 +338,7 @@ List<String> docVariantProblems() {
     if (regLine.firstMatch(line) case final m?) {
       final base = '${m.group(1)}.md';
       final path = '${m.group(1)}.${m.group(2)}.md';
-      if (translatableDocs.contains(base) && !File(path).existsSync()) {
+      if (checkedDocs.contains(base) && !File(path).existsSync()) {
         problems.add('registered in pubspec.yaml but missing on disk: $path');
       }
     }
@@ -372,16 +359,19 @@ List<String> docVariantProblems() {
   // file for a day with every gate green (#1568). Headings are compared per
   // level and section numbers by identity, because both survive translation
   // while the words do not.
-  for (final doc in translatableDocs) {
+  for (final doc in checkedDocs) {
     final source = File(doc);
     if (!source.existsSync()) continue;
     final sourceText = source.readAsStringSync();
     final sourceHeadings = markdownHeadings(sourceText);
     final sourceNumbers = markdownSectionNumbers(sourceText);
-    for (final lang in shipped) {
+    for (final lang in _languagesFor(doc)) {
       final variant = File(variantPath(doc, lang));
       if (!variant.existsSync()) continue; // already reported by rule (1).
       final variantText = variant.readAsStringSync();
+      if (doc == userHandbook) {
+        _checkHandbookVariant(problems, variant.path, sourceText, variantText);
+      }
       final missing = missingHeadingCount(
         sourceHeadings,
         markdownHeadings(variantText),
@@ -409,14 +399,44 @@ List<String> docVariantProblems() {
   return problems;
 }
 
+// Keep the platform order and destination of the handbook's links consistent.
+final _handbookLinks = RegExp(r'\]\(([^)]+)\)');
+final _handbookPlatforms = RegExp(
+  r'^### (Windows|macOS|Linux)$',
+  multiLine: true,
+);
+
+void _checkHandbookVariant(
+  List<String> problems,
+  String path,
+  String source,
+  String variant,
+) {
+  String linkTargets(String markdown) =>
+      _handbookLinks.allMatches(markdown).map((m) => m.group(1)).join(' ');
+  String platforms(String markdown) =>
+      _handbookPlatforms.allMatches(markdown).map((m) => m.group(1)).join(' ');
+  if (variant == source ||
+      markdownHeadings(variant).firstOrNull?.text ==
+          markdownHeadings(source).firstOrNull?.text) {
+    problems.add('$path must have a translated handbook title and body');
+  }
+  if (linkTargets(variant) != linkTargets(source)) {
+    problems.add('$path must carry the source handbook links in order');
+  }
+  if (platforms(variant) != platforms(source)) {
+    problems.add('$path must carry the platform headings in source order');
+  }
+}
+
 /// Runs [docVariantProblems] and reports; non-zero (listing the problems) on any
 /// gap so the gate actually fails — `main` propagates this exit code.
 int _runCheck() {
   final problems = docVariantProblems();
   if (problems.isEmpty) {
     stdout.writeln(
-      'translate_docs --check: shipped doc variants '
-      '(${shippedDocLanguages.join(', ')}) are consistent and registered.',
+      'translate_docs --check: handbook and reference variants are '
+      'consistent and registered.',
     );
     return 0;
   }

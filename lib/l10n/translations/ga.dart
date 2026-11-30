@@ -6675,8 +6675,6 @@ const _dutchSourceAddGa = <String, String>{
       'coinníonn an polasaí aicmithe súil ar a bhfuil cead imeacht.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'taistealaíonn an marc leis, ach níl aon bhac ann: cuir an polasaí aicmithe ar siúl faoi Socruithe → Ginearálta.',
-  'Dit document bestaat alleen in het Engels.':
-      'Níl an cháipéis seo ar fáil ach i mBéarla.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Níl an comhad seo san áit seo a thuilleadh.',
   'Dit bestand is te groot om te openen.':

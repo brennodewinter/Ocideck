@@ -24,11 +24,11 @@ presentation
 > **Try it in your browser:** <https://ocideck.librekat.nl/> — the web build,
 > editing in your own tab. Optional integrations send data only through their
 > configured actions; review their activation warnings and [privacy guide](docs/PRIVACY.md). It is
-> the smaller half of the two: no local video, no local CVE database, no WebDAV
+> the smaller half of the two: no local project folders and no WebDAV
 > browsing, and a URL import that a browser blocks on CORS grounds is retried
 > through a proxy on that host — which then sees the address you typed
 > ([the full list](docs/KNOWN_LIMITATIONS.md#the-web-build-does-less-than-the-desktop-build)).
-> For everything, build the desktop app — [BUILD.md](docs/BUILD.md).
+> For desktop installation, see the [user guide](docs/USER_HANDBOOK.md).
 
 ![The OciDeck editor: the slide strip on the left, a per-type editor in the
 middle, and a thumbnail preview — here a penetration-test report deck with a
@@ -77,8 +77,8 @@ Built with Flutter for macOS, Windows, Linux, and **web**.
 - **Storage** — local project folders, a portable `.ocideck` package, Nextcloud/WebDAV, S3, or a git repository with history and releases.
 - **Theming, 31 languages and accessibility** — style profiles that travel as a file, a dark interface, and interface text scaling to 200%.
 
-The full account of each — every slide type, every option, and the limits — is
-in the [User Guide](docs/USER_GUIDE.md).
+See the [user guide](docs/USER_HANDBOOK.md) to get started and the
+[feature reference](docs/USER_GUIDE.md) for detailed instructions.
 
 A few of those, seen rather than described:
 
@@ -104,16 +104,13 @@ A few of those, seen rather than described:
 |---|---|
 | ![A slide marked TLP:AMBER: a corner label and an organization watermark over the content, both rendered by the app rather than pasted on.](docs/images/tlp-watermark.png) | ![The editor in the dark interface profile, showing the same chart editor and slide strip.](docs/images/dark-interface.png) |
 
-*(These are the desktop build. The web build in your browser runs the same
-renderer; a few things are desktop-only — video, the CVE lookup, the local CVE
-database.)*
+These screenshots show the desktop app. See [browser limitations](docs/USER_GUIDE.md#what-the-browser-version-cannot-do) for platform differences.
 
 ### Specialist modules (off by default)
 
 Hidden in the interface until you switch them on under *Settings → Extensions*,
 so they cost the ordinary user nothing.
 
-- **Information-security reporting (MIAUW)** — reports structured to the MIAUW methodology: finding, checklist, scope-matrix and sign-off slides, a CVSS 4.0 builder, an offline CWE picker, sealing and an encrypted audit dossier. All reference data ships with the app; nothing goes out. See [the User Guide](docs/USER_GUIDE.md#information-security-module-pentest-reports).
 - **AI assistance** — an optional local model or consented endpoint that drafts finding text and image alt-text. AI-drafted content is marked and blocks sealing until a human reviews it. See [AI_ASSIST.md](docs/design/AI_ASSIST.md).
 - **Image-rights check** — locally flags repository images that may need a
   copyright or licence review, then stores the administrator's decision beside
@@ -130,41 +127,10 @@ so they cost the ordinary user nothing.
 
 ## Getting started
 
-**Download OciDeck** for macOS, Windows, Linux or the web from the
-[releases page](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases). Every
-release carries the app for all four platforms, both SBOM formats and a
-`SHA256SUMS` to verify what you downloaded. On **Linux** take your pick of an
-AppImage, a `.deb` (Debian/Ubuntu/Mint), an `.rpm` (Fedora/openSUSE) or the
-portable tarball — all the same build. The macOS build is signed and notarised
-and opens normally; the Windows and Linux binaries are unsigned, so they warn on
-first launch — the release notes explain how to open them on each platform.
-
-On **Windows**, use `ocideck-windows-x64-setup-<version>.exe` for installation
-and upgrades. Close OciDeck and run the new installer to replace the existing
-installation while keeping settings and presentations. The optional portable zip
-uses a fixed `OciDeck/` folder: extract into the same parent folder and confirm
-file replacement. Older versioned portable folders must be removed manually;
-move any presentations saved inside them first.
-
-On macOS you can also install with [Homebrew](https://brew.sh/), tapping our own
-forge — the canonical source for the cask as well as the app:
-
-```sh
-brew tap librekat/ocideck https://pawprint.vigilis.online/LibreKAT/homebrew-ocideck.git
-brew install --cask librekat/ocideck/ocideck
-```
-
-If the forge is unreachable, the GitHub mirror is the backup. It needs no tap
-step, because Homebrew's shorthand resolves to GitHub by definition:
-
-```sh
-brew install --cask brennodewinter/ocideck/ocideck
-```
-
-Either way Homebrew downloads the release from our forge and verifies its
-checksum; update later with `brew upgrade --cask ocideck`. The cask is only a
-pointer to the same signed, notarised release — see
-[BUILD.md](docs/BUILD.md#homebrew-cask-macos).
+[Open OciDeck in your browser](https://ocideck.librekat.nl/) or follow the
+[user guide](docs/USER_HANDBOOK.md) to install and update OciDeck on Windows,
+macOS or Linux. The [documentation index](docs/README.md#user-guide-languages)
+links to the guide in every interface language.
 
 Or build and run from source:
 
@@ -248,7 +214,7 @@ package format — is documented in
 
 Presentation saving in the browser offers a download or an explicit browser copy.
 Browser copies need informed consent, include packaged media, and are less safe
-than a file on your local disk. See the [user guide](docs/USER_GUIDE.md) for
+than a file on your local disk. See the [feature reference](docs/USER_GUIDE.md) for
 saving, DLP profiles and the extension consent log. *(Added 2026-11-08.)*
 
 ## Documentation
@@ -296,7 +262,8 @@ and it also indexes the design documents. The current-state documents:
 | [Third-party notices](THIRD_PARTY_NOTICES.md) | Bundled components and their licences, and the owners of the trademarks OciDeck names |
 | [Troubleshooting](docs/TROUBLESHOOTING_GUIDE.md) | Fixes for common problems |
 | [Accessibility](docs/ACCESSIBILITY.md) | What is accessible, and — the longer half — what is not |
-| [User Guide](docs/USER_GUIDE.md) | Using the app: slide types, charts, presenting, exporting, theming, the privacy check and redaction, and the information-security (pentest) module |
+| [User guide](docs/USER_HANDBOOK.md) | Install OciDeck and learn the main tasks in your language |
+| [Feature reference](docs/USER_GUIDE.md) | Detailed instructions for slide types, documents, privacy checks, exports, storage and integrations |
 
 ### Design documents
 
@@ -348,26 +315,13 @@ reflected in `docs/FILE_FORMAT.md`. For security issues, see
 French, Italian, Spanish, Portuguese, Polish, Czech, Slovak, Slovenian,
 Croatian, Bulgarian, Romanian, Hungarian, Greek, Danish, Swedish, Finnish,
 Estonian, Latvian, Lithuanian, Maltese, Irish, Ukrainian, Turkish, Indonesian,
-Frisian, Swiss German, Latin, and Papiamento. That is roughly 69,000
-translations, and they were produced during AI-assisted development — 289 of the
-314 commits touching `lib/l10n/translations/` carry an AI co-author trailer.
-**No native speaker has reviewed them word by word.** Two tests fail the build:
-one if a string is missing in any language, and one — since #677 — if a
-"translation" is still the English sentence. Together they catch absence and the
-most visible form of neglect, not quality. Corrections for a single language are
-among the most useful contributions this project can receive.
+Frisian, Swiss German, Latin, and Papiamento. Automated checks catch missing
+strings and untranslated source text. The translations were produced during
+AI-assisted development. Corrections in individual languages are welcome.
 
-**The 31 languages are the interface. The documentation is English.** Every
-bundled document — user guide, privacy, security and the rest of the curated
-in-app set — exists only in English, and the reader says so above any document
-you open in another language. The machinery for a translation is already there:
-drop `docs/USER_GUIDE.de.md` beside the original and the app picks it up.
-*(Written down 2026-07-22, #626: a translated title on an untranslated document
-raises an expectation the project does not meet, and that asymmetry is sharper
-than plainly having no documentation in your language.)* *(Corrected 2026-07-31:
-this said "All 24 bundled documents … the lot"; the in-app reader now ships a
-curated subset of `docs/` — the developer and design docs live in the repository
-— so a fixed count and "the lot" no longer fit.)*
+**The user guide comes in every interface language.** The app opens it in your
+selected language. The detailed feature reference is available in English and
+Dutch. [Find the user guide in your language](docs/README.md#user-guide-languages).
 
 ## License
 

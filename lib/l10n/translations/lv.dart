@@ -6561,8 +6561,6 @@ const _dutchSourceAddLv = <String, String>{
       'klasifikācijas politika uzrauga, ko drīkst izvadīt.',
   'de markering reist mee, maar er is geen drempel: zet het classificatiebeleid aan onder Instellingen → Algemeen.':
       'marķējums ceļo līdzi, taču nav nekāda sliekšņa: ieslēdziet klasifikācijas politiku sadaļā Iestatījumi → Vispārīgi.',
-  'Dit document bestaat alleen in het Engels.':
-      'Šis dokuments ir pieejams tikai angļu valodā.',
   'Dit bestand bestaat niet meer op deze plek.':
       'Šī faila šajā vietā vairs nav.',
   'Dit bestand is te groot om te openen.':

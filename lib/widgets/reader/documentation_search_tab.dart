@@ -152,11 +152,13 @@ class DocumentationSearchTab extends StatefulWidget {
   const DocumentationSearchTab({
     super.key,
     required this.sections,
+    required this.languageCode,
     this.service = const DocumentationService(),
     this.repositoryDocsUrl,
   });
 
   final List<DocSection> sections;
+  final String languageCode;
   final DocumentationService service;
 
   /// When set, a footer card links out to the repository for the documentation
@@ -172,7 +174,6 @@ class DocumentationSearchTab extends StatefulWidget {
 class _DocumentationSearchTabState extends State<DocumentationSearchTab> {
   final TextEditingController _controller = TextEditingController();
   final Map<String, String> _content = {};
-  String? _loadedLanguage;
   bool _loading = false;
   String _query = '';
 
@@ -180,13 +181,15 @@ class _DocumentationSearchTabState extends State<DocumentationSearchTab> {
   void initState() {
     super.initState();
     _controller.addListener(_onQueryChanged);
+    _loadContent(widget.languageCode);
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final language = Localizations.localeOf(context).languageCode;
-    if (language != _loadedLanguage) _loadContent(language);
+  void didUpdateWidget(covariant DocumentationSearchTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.languageCode != oldWidget.languageCode) {
+      _loadContent(widget.languageCode);
+    }
   }
 
   @override
@@ -201,8 +204,7 @@ class _DocumentationSearchTabState extends State<DocumentationSearchTab> {
   }
 
   Future<void> _loadContent(String language) async {
-    _loadedLanguage = language;
-    setState(() => _loading = true);
+    _loading = true;
     final loaded = <String, String>{};
     for (final section in widget.sections) {
       for (final entry in section.entries) {
@@ -217,7 +219,7 @@ class _DocumentationSearchTabState extends State<DocumentationSearchTab> {
       }
     }
     // A newer language load (or a disposed widget) supersedes this one.
-    if (!mounted || _loadedLanguage != language) return;
+    if (!mounted || widget.languageCode != language) return;
     setState(() {
       _content
         ..clear()
