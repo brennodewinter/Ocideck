@@ -8,7 +8,7 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
-## [0.7.21] — 2026-11-30
+## [0.7.21] — 2026-12-01
 
 ### Added
 
@@ -35,6 +35,8 @@ All notable changes to OciDeck are documented in this file.
 
 ### Fixed
 
+- Toon de naam van het openbare formulier in het browsertabblad en meld een
+  leeg e-mailadres bij het aanvragen van een inzendcode (#3380).
 - Behoud alinea’s in klassevrije Marp-opsommingsdia’s bij openen en opslaan
   (#3321).
 - Bouw de Whisper-helper voor macOS 12 en borg de microfoon- en camerarechten
