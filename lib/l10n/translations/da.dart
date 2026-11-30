@@ -1541,6 +1541,26 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Din bekræftelse er udløbet. Bed om en ny kode for at sende den udfyldte formular.',
+  'Gewenste naamvermelding in het boek': 'Navn, der skal stå i bogen',
+  'Naam, initialen of pseudoniem': 'Navn, initialer eller pseudonym',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Angiv det navn, de initialer eller det pseudonym, der skal stå i bogen.',
+  'Foto {n} vergroten': 'Forstør foto {n}',
+  'Inzending versturen…': 'Indsend formularen…',
+  'Inzending verstuurd': 'Indsendelsen er sendt',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP-filen indeholder din udfyldte formular og eventuelle billeder.',
+  'Download mijn inzending (.zip)': 'Hent min indsendelse (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Denne indsendelse kan ikke sendes lige nu.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Indsendelsen er for stor. Gør et billede mindre eller fjern det, og prøv igen.',
+  'Eerder iets ingestuurd?': 'Har du indsendt noget før?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Bekræft din e-mailadresse for at se dine tidligere indsendelser.',
+  'Bekijk wat je kunt insturen': 'Se, hvad du kan indsende',
   'Uitlijnpunt logo vanaf links (%)': 'Logoets justeringspunkt fra venstre (%)',
   'Eigen kopletter (OciDeck)': 'Egen skrifttype til overskrifter (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Egen skrifttype (OciDeck)',

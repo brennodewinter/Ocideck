@@ -1560,6 +1560,26 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Срокът на потвърждението изтече. Поискайте нов код, за да изпратите попълнения формуляр.',
+  'Gewenste naamvermelding in het boek': 'Име за изписване в книгата',
+  'Naam, initialen of pseudoniem': 'Име, инициали или псевдоним',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Въведете име, инициали или псевдоним, които да бъдат изписани в книгата.',
+  'Foto {n} vergroten': 'Увеличаване на снимка {n}',
+  'Inzending versturen…': 'Изпращане на материала…',
+  'Inzending verstuurd': 'Материалът е изпратен',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP файлът съдържа попълнения формуляр и приложените снимки, ако има такива.',
+  'Download mijn inzending (.zip)': 'Изтегляне на моя материал (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Този материал не може да бъде изпратен в момента.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Материалът е твърде голям. Намалете размера на някоя снимка или я премахнете и опитайте отново.',
+  'Eerder iets ingestuurd?': 'Изпращали ли сте материал преди?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Потвърдете имейл адреса си, за да видите изпратените преди материали.',
+  'Bekijk wat je kunt insturen': 'Вижте какво можете да изпратите',
   'Uitlijnpunt logo vanaf links (%)':
       'Точка за подравняване на логото отляво (%)',
   'Eigen kopletter (OciDeck)': 'Собствен шрифт за заглавия (OciDeck)',

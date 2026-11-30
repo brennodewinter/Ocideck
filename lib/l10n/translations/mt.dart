@@ -1557,6 +1557,26 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Il-verifika tiegħek skadiet. Itlob kodiċi ġdid biex tibgħat il-formola mimlija.',
+  'Gewenste naamvermelding in het boek': 'Isem li għandu jidher fil-ktieb',
+  'Naam, initialen of pseudoniem': 'Isem, inizjali jew psewdonimu',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Daħħal l-isem, l-inizjali jew il-psewdonimu li għandu jidher fil-ktieb.',
+  'Foto {n} vergroten': 'Kabbar ir-ritratt {n}',
+  'Inzending versturen…': 'Ibgħat is-sottomissjoni…',
+  'Inzending verstuurd': 'Is-sottomissjoni ntbagħtet',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Il-fajl ZIP fih il-formola mimlija u kwalunkwe ritratt mehmuż.',
+  'Download mijn inzending (.zip)': 'Niżżel is-sottomissjoni tiegħi (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Din is-sottomissjoni ma tistax tintbagħat bħalissa.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Is-sottomissjoni hija kbira wisq. Ċekken jew neħħi ritratt u erġa’ pprova.',
+  'Eerder iets ingestuurd?': 'Diġà bgħatt xi ħaġa qabel?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Ikkonferma l-indirizz tal-email tiegħek biex tara s-sottomissjonijiet preċedenti.',
+  'Bekijk wat je kunt insturen': 'Ara x’tista’ tibgħat',
   'Uitlijnpunt logo vanaf links (%)':
       'Punt ta’ allinjament tal-logo mix-xellug (%)',
   'Eigen kopletter (OciDeck)':

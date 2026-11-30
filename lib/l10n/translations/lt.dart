@@ -1547,6 +1547,26 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Patvirtinimo galiojimas baigėsi. Paprašykite naujo kodo, kad galėtumėte išsiųsti užpildytą formą.',
+  'Gewenste naamvermelding in het boek': 'Vardas, kurį norite nurodyti knygoje',
+  'Naam, initialen of pseudoniem': 'Vardas, inicialai arba slapyvardis',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Įrašykite vardą, inicialus arba slapyvardį, kurį norite nurodyti knygoje.',
+  'Foto {n} vergroten': 'Padidinti nuotrauką {n}',
+  'Inzending versturen…': 'Siųsti pateikimą…',
+  'Inzending verstuurd': 'Pateikimas išsiųstas',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP faile yra užpildyta forma ir visos pridėtos nuotraukos.',
+  'Download mijn inzending (.zip)': 'Atsisiųsti mano pateikimą (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Šio pateikimo dabar išsiųsti negalima.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Pateikimas per didelis. Sumažinkite kurią nors nuotrauką arba ją pašalinkite ir bandykite dar kartą.',
+  'Eerder iets ingestuurd?': 'Ar jau esate ką nors atsiuntę?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Patvirtinkite savo el. pašto adresą, kad galėtumėte peržiūrėti ankstesnius pateikimus.',
+  'Bekijk wat je kunt insturen': 'Peržiūrėkite, ką galite pateikti',
   'Uitlijnpunt logo vanaf links (%)':
       'Logotipo lygiavimo taškas nuo kairės (%)',
   'Eigen kopletter (OciDeck)': 'Pasirinktinis antraščių šriftas (OciDeck)',

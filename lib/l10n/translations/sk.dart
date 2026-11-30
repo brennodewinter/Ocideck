@@ -1544,6 +1544,26 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Platnosť overenia vypršala. Požiadajte o nový kód na odoslanie vyplneného formulára.',
+  'Gewenste naamvermelding in het boek': 'Meno, ktoré má byť uvedené v knihe',
+  'Naam, initialen of pseudoniem': 'Meno, iniciály alebo pseudonym',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Zadajte meno, iniciály alebo pseudonym, ktoré majú byť uvedené v knihe.',
+  'Foto {n} vergroten': 'Zväčšiť fotografiu {n}',
+  'Inzending versturen…': 'Odoslať príspevok…',
+  'Inzending verstuurd': 'Príspevok bol odoslaný',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Súbor ZIP obsahuje vyplnený formulár a prípadné priložené fotografie.',
+  'Download mijn inzending (.zip)': 'Stiahnuť môj príspevok (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Tento príspevok teraz nie je možné odoslať.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Príspevok je príliš veľký. Zmenšite alebo odstráňte jednu fotografiu a skúste to znova.',
+  'Eerder iets ingestuurd?': 'Už ste niečo odoslali?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Potvrďte svoju e-mailovú adresu, aby ste si mohli pozrieť predchádzajúce príspevky.',
+  'Bekijk wat je kunt insturen': 'Pozrite si, čo môžete odoslať',
   'Uitlijnpunt logo vanaf links (%)': 'Bod zarovnania loga zľava (%)',
   'Eigen kopletter (OciDeck)': 'Vlastné písmo nadpisov (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Vlastné písmo (OciDeck)',

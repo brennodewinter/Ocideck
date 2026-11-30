@@ -612,6 +612,26 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Bo verifikashon a kaduká. Pidi un kódigo nobo pa manda e formulario ku bo a yena.',
+  'Gewenste naamvermelding in het boek': 'Nòmber ku bo ke publiká den e buki',
+  'Naam, initialen of pseudoniem': 'Nòmber, inisialnan òf seudónimo',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Yena e nòmber, inisialnan òf seudónimo ku bo ke publiká den e buki.',
+  'Foto {n} vergroten': 'Hasi potrèt {n} mas grandi',
+  'Inzending versturen…': 'Manda e kontribushon…',
+  'Inzending verstuurd': 'Kontribushon mandá',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'E archivo ZIP ta kontené bo formulario yená i e potrétnan ku bo a agregá, si tin.',
+  'Download mijn inzending (.zip)': 'Baha mi kontribushon (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'No por manda e kontribushon aki awor.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'E kontribushon ta muchu grandi. Hasi un potrèt mas chikí òf kita un i purba atrobe.',
+  'Eerder iets ingestuurd?': 'Bo a manda algu promé?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Konfirmá bo adrès di e-mail pa mira e kontribushonnan ku bo a manda promé.',
+  'Bekijk wat je kunt insturen': 'Mira kiko bo por manda',
   'Uitlijnpunt logo vanaf links (%)':
       'Punto di aliniashon di logo for di robes (%)',
   'Eigen kopletter (OciDeck)': 'Tipo di letra propio pa título (OciDeck)',

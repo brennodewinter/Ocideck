@@ -1569,6 +1569,26 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Tá do dheimhniú imithe in éag. Iarr cód nua chun d\'fhoirm chomhlánaithe a sheoladh.',
+  'Gewenste naamvermelding in het boek': 'Ainm atá le lua sa leabhar',
+  'Naam, initialen of pseudoniem': 'Ainm, túslitreacha nó ainm cleite',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Cuir isteach an t-ainm, na túslitreacha nó an t-ainm cleite atá le lua sa leabhar.',
+  'Foto {n} vergroten': 'Méadaigh grianghraf {n}',
+  'Inzending versturen…': 'Seol an aighneacht…',
+  'Inzending verstuurd': 'Seoladh an aighneacht',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Tá d\'fhoirm chomhlánaithe agus aon ghrianghraif sa chomhad ZIP.',
+  'Download mijn inzending (.zip)': 'Íoslódáil m\'aighneacht (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Ní féidir an aighneacht seo a sheoladh faoi láthair.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Tá an aighneacht ró-mhór. Laghdaigh méid grianghraif nó bain amach é agus bain triail eile as.',
+  'Eerder iets ingestuurd?': 'Ar sheol tú rud éigin isteach cheana?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Deimhnigh do sheoladh ríomhphoist chun d\'aighneachtaí roimhe seo a fheiceáil.',
+  'Bekijk wat je kunt insturen': 'Féach cad is féidir leat a chur isteach',
   'Uitlijnpunt logo vanaf links (%)':
       'Pointe ailínithe an lógó ón taobh clé (%)',
   'Eigen kopletter (OciDeck)': 'Cló saincheaptha ceannteidil (OciDeck)',

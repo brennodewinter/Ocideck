@@ -1564,6 +1564,26 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Η επαλήθευσή σας έχει λήξει. Ζητήστε νέο κωδικό για να στείλετε τη συμπληρωμένη φόρμα.',
+  'Gewenste naamvermelding in het boek': 'Όνομα που θα αναγραφεί στο βιβλίο',
+  'Naam, initialen of pseudoniem': 'Όνομα, αρχικά ή ψευδώνυμο',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Εισαγάγετε το όνομα, τα αρχικά ή το ψευδώνυμο που θα αναγραφούν στο βιβλίο.',
+  'Foto {n} vergroten': 'Μεγέθυνση φωτογραφίας {n}',
+  'Inzending versturen…': 'Αποστολή υποβολής…',
+  'Inzending verstuurd': 'Η υποβολή εστάλη',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Το αρχείο ZIP περιέχει τη συμπληρωμένη φόρμα σας και τυχόν φωτογραφίες.',
+  'Download mijn inzending (.zip)': 'Λήψη της υποβολής μου (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Αυτή η υποβολή δεν μπορεί να σταλεί αυτήν τη στιγμή.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Η υποβολή είναι πολύ μεγάλη. Μειώστε το μέγεθος μιας φωτογραφίας ή αφαιρέστε την και δοκιμάστε ξανά.',
+  'Eerder iets ingestuurd?': 'Έχετε υποβάλει κάτι στο παρελθόν;',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Επιβεβαιώστε τη διεύθυνση e-mail σας για να δείτε τις προηγούμενες υποβολές σας.',
+  'Bekijk wat je kunt insturen': 'Δείτε τι μπορείτε να υποβάλετε',
   'Uitlijnpunt logo vanaf links (%)':
       'Σημείο στοίχισης του λογότυπου από αριστερά (%)',
   'Eigen kopletter (OciDeck)':

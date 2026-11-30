@@ -1555,6 +1555,26 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Verificarea a expirat. Solicită un cod nou pentru a trimite formularul completat.',
+  'Gewenste naamvermelding in het boek': 'Numele care va fi menționat în carte',
+  'Naam, initialen of pseudoniem': 'Nume, inițiale sau pseudonim',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Introdu numele, inițialele sau pseudonimul care va fi menționat în carte.',
+  'Foto {n} vergroten': 'Mărește fotografia {n}',
+  'Inzending versturen…': 'Trimite contribuția…',
+  'Inzending verstuurd': 'Contribuție trimisă',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Fișierul ZIP conține formularul completat și eventualele fotografii atașate.',
+  'Download mijn inzending (.zip)': 'Descarcă contribuția mea (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Această contribuție nu poate fi trimisă momentan.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Contribuția este prea mare. Micșorează sau elimină o fotografie și încearcă din nou.',
+  'Eerder iets ingestuurd?': 'Ai mai trimis ceva?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Confirmă adresa de e-mail pentru a vedea contribuțiile trimise anterior.',
+  'Bekijk wat je kunt insturen': 'Vezi ce poți trimite',
   'Uitlijnpunt logo vanaf links (%)':
       'Punct de aliniere a siglei de la stânga (%)',
   'Eigen kopletter (OciDeck)': 'Font personalizat pentru titluri (OciDeck)',

@@ -612,6 +612,27 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Deine Verifizierung ist abgelaufen. Fordere einen neuen Code an, um das ausgefüllte Formular einzureichen.',
+  'Gewenste naamvermelding in het boek':
+      'Name, der im Buch genannt werden soll',
+  'Naam, initialen of pseudoniem': 'Name, Initialen oder Pseudonym',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Gib den Namen, die Initialen oder das Pseudonym ein, die im Buch genannt werden sollen.',
+  'Foto {n} vergroten': 'Foto {n} vergrößern',
+  'Inzending versturen…': 'Beitrag einreichen…',
+  'Inzending verstuurd': 'Beitrag eingereicht',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Die ZIP-Datei enthält dein ausgefülltes Formular und gegebenenfalls Fotos.',
+  'Download mijn inzending (.zip)': 'Meinen Beitrag herunterladen (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Dieser Beitrag kann gerade nicht eingereicht werden.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Der Beitrag ist zu groß. Verkleinere oder entferne ein Foto und versuche es erneut.',
+  'Eerder iets ingestuurd?': 'Hast du schon etwas eingereicht?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Bestätige deine E-Mail-Adresse, um deine bisherigen Beiträge anzusehen.',
+  'Bekijk wat je kunt insturen': 'Sieh dir an, was du einreichen kannst',
   'Uitlijnpunt logo vanaf links (%)':
       'Ausrichtungspunkt des Logos von links (%)',
   'Eigen kopletter (OciDeck)': 'Eigene Überschriftenschrift (OciDeck)',

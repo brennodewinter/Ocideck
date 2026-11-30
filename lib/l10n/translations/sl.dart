@@ -1541,6 +1541,26 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Potrditev je potekla. Zahtevajte novo kodo za oddajo izpolnjenega obrazca.',
+  'Gewenste naamvermelding in het boek': 'Ime za navedbo v knjigi',
+  'Naam, initialen of pseudoniem': 'Ime, začetnice ali psevdonim',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Vnesite ime, začetnice ali psevdonim, ki naj bo naveden v knjigi.',
+  'Foto {n} vergroten': 'Povečaj fotografijo {n}',
+  'Inzending versturen…': 'Oddaj prispevek…',
+  'Inzending verstuurd': 'Prispevek je oddan',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'Datoteka ZIP vsebuje izpolnjeni obrazec in morebitne priložene fotografije.',
+  'Download mijn inzending (.zip)': 'Prenesi moj prispevek (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Tega prispevka trenutno ni mogoče oddati.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Prispevek je prevelik. Zmanjšajte ali odstranite eno fotografijo in poskusite znova.',
+  'Eerder iets ingestuurd?': 'Ste že kaj oddali?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Potrdite svoj e-poštni naslov za ogled prejšnjih prispevkov.',
+  'Bekijk wat je kunt insturen': 'Poglejte, kaj lahko oddate',
   'Uitlijnpunt logo vanaf links (%)': 'Točka poravnave logotipa z leve (%)',
   'Eigen kopletter (OciDeck)': 'Pisava po meri za naslove (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Pisava po meri (OciDeck)',

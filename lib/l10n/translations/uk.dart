@@ -1555,6 +1555,26 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Термін дії підтвердження минув. Запросіть новий код, щоб надіслати заповнену форму.',
+  'Gewenste naamvermelding in het boek': 'Ім’я, яке буде зазначено в книжці',
+  'Naam, initialen of pseudoniem': 'Ім’я, ініціали або псевдонім',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Вкажіть ім’я, ініціали або псевдонім, які слід зазначити в книжці.',
+  'Foto {n} vergroten': 'Збільшити фото {n}',
+  'Inzending versturen…': 'Надіслати матеріал…',
+  'Inzending verstuurd': 'Матеріал надіслано',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'ZIP-файл містить заповнену форму та всі додані фотографії.',
+  'Download mijn inzending (.zip)': 'Завантажити мій матеріал (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Зараз цей матеріал не можна надіслати.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'Матеріал завеликий. Зменште або видаліть одне фото й спробуйте ще раз.',
+  'Eerder iets ingestuurd?': 'Уже надсилали щось раніше?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Підтвердьте свою електронну адресу, щоб переглянути раніше надіслані матеріали.',
+  'Bekijk wat je kunt insturen': 'Перегляньте, що можна надіслати',
   'Uitlijnpunt logo vanaf links (%)': 'Точка вирівнювання логотипу зліва (%)',
   'Eigen kopletter (OciDeck)': 'Власний шрифт заголовків (OciDeck)',
   'Eigen lettertype (OciDeck)': 'Власний шрифт (OciDeck)',

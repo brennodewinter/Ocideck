@@ -613,6 +613,26 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
+      'Dyn ferifikaasje is ferrûn. Freegje in nije koade oan om dyn ynfolle formulier te ferstjoeren.',
+  'Gewenste naamvermelding in het boek': 'Namme foar fermelding yn it boek',
+  'Naam, initialen of pseudoniem': 'Namme, inisjalen of skûlnamme',
+  'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
+      'Folje de namme, inisjalen of skûlnamme yn dy\'t yn it boek komme moat.',
+  'Foto {n} vergroten': 'Foto {n} fergrutsje',
+  'Inzending versturen…': 'Ynstjoering ferstjoere…',
+  'Inzending verstuurd': 'Ynstjoering ferstjoerd',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'It ZIP-bestân befettet dyn ynfolle formulier en eventuele foto’s.',
+  'Download mijn inzending (.zip)': 'Myn ynstjoering ynlade (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'Dizze ynstjoering kin no net ferstjoerd wurde.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'De ynstjoering is te grut. Meitsje in foto lytser of helje him fuort en besykje it opnij.',
+  'Eerder iets ingestuurd?': 'Hast earder wat ynstjoerd?',
+  'Bevestig je e-mailadres om je eerdere inzendingen te bekijken.':
+      'Befêstigje dyn e-mailadres om dyn eardere ynstjoeringen te besjen.',
+  'Bekijk wat je kunt insturen': 'Besjoch watst ynstjoere kinst',
   'Uitlijnpunt logo vanaf links (%)':
       'Utliningspunt fan it logo fan lofts ôf (%)',
   'Eigen kopletter (OciDeck)': 'Eigen koplettertype (OciDeck)',
