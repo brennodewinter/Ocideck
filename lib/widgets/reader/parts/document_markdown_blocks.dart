@@ -35,6 +35,7 @@ class _Block {
     this.text = '',
     this.source = '',
     this.level = 0,
+    this.headingAlias,
     this.items = const [],
     this.rows = const [],
     this.aligns = const [],
@@ -63,6 +64,9 @@ class _Block {
 
   /// Heading level 1–6 (0 otherwise).
   final int level;
+
+  /// Stable source anchor supplied immediately before a translated heading.
+  final String? headingAlias;
 
   /// List item lines (for [_Kind.list]).
   final List<_ListLine> items;
@@ -593,6 +597,17 @@ class _EditableEmbedState extends State<_EditableEmbed> {
 }
 
 // ── Line classification helpers ───────────────────────────────────────────
+
+String? _headingAliasAt(List<String> lines, int index) {
+  final alias = explicitHeadingAnchorPattern.firstMatch(lines[index].trim());
+  if (alias == null ||
+      index + 2 >= lines.length ||
+      lines[index + 1].trim().isNotEmpty ||
+      _headingLevel(lines[index + 2].trim()) == 0) {
+    return null;
+  }
+  return alias.group(1);
+}
 
 int _headingLevel(String trimmed) {
   var n = 0;

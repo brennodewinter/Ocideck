@@ -27,6 +27,10 @@ String _legacyTocSlug(String title) => title
     .replaceAll(RegExp(r'-+'), '-')
     .replaceAll(RegExp(r'^-|-$'), '');
 
+/// An explicit HTML anchor used to keep a documentation link stable when its
+/// heading is translated. Only an empty anchor on its own line is recognised.
+final explicitHeadingAnchorPattern = RegExp(r'^<a id="([a-z0-9_-]+)"></a>$');
+
 class HeadingAnchor {
   HeadingAnchor(this.title, this.id, this._aliases, this.legacyId);
   final String title;

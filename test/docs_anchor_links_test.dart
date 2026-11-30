@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ocideck/utils/heading_anchors.dart';
 import 'package:path/path.dart' as p;
 
 /// Bewaakt dat een verwijzing tussen twee Markdown-documenten ergens uitkomt.
@@ -73,6 +74,10 @@ void main() {
           multiLine: true,
         ).allMatches(f.readAsStringSync()))
           ankerVan(m.group(1)!),
+        for (final line in f.readAsLinesSync())
+          if (explicitHeadingAnchorPattern.firstMatch(line.trim())
+              case final match?)
+            match.group(1)!,
       },
   };
 

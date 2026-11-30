@@ -253,6 +253,11 @@ class DocumentMarkdownView extends StatelessWidget {
       for (var i = 0; i < blocks.length; i++)
         if (blocks[i].kind == _Kind.heading) i,
     ];
+    if (occurrence == 0) {
+      for (final index in indices) {
+        if (blocks[index].headingAlias == slug) return index;
+      }
+    }
     final anchors = HeadingAnchorIndex(indices.map((i) => blocks[i].text));
     final heading = anchors.resolve(slug, occurrence: occurrence);
     return heading < 0 ? -1 : indices[heading];
@@ -618,17 +623,20 @@ class DocumentMarkdownView extends StatelessWidget {
         continue;
       }
 
-      // ATX heading: # … ######.
-      final heading = _headingLevel(trimmed);
+      // ATX heading with an optional stable alias on the preceding HTML anchor.
+      final alias = _headingAliasAt(lines, i);
+      final headingLine = alias == null ? trimmed : lines[i + 2].trim();
+      final heading = _headingLevel(headingLine);
       if (heading > 0) {
         blocks.add(
           _Block(
             _Kind.heading,
             level: heading,
-            text: trimmed.substring(heading).trim(),
+            text: headingLine.substring(heading).trim(),
+            headingAlias: alias,
           ),
         );
-        i++;
+        i += alias == null ? 1 : 3;
         continue;
       }
 
