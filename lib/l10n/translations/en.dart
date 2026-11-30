@@ -2463,6 +2463,15 @@ const _dutchSourceAddEn = {
   'Naam, initialen of pseudoniem': 'Name, initials or pen name',
   'Vul een naam, initialen of een pseudoniem in voor de naamvermelding.':
       'Enter a name, initials or a pen name for the book credit.',
+  'Inzending versturen…': 'Send submission…',
+  'Inzending verstuurd': 'Submission sent',
+  'Het zipbestand bevat je ingevulde formulier en eventuele foto’s.':
+      'The ZIP file contains your completed form and any photos.',
+  'Download mijn inzending (.zip)': 'Download my submission (.zip)',
+  'Deze inzending kan nu niet worden verstuurd.':
+      'This submission cannot be sent right now.',
+  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.':
+      'The submission is too large. Resize or remove a photo and try again.',
   'Deze inzending kan nu niet worden verstuurd — hij is gesloten, ingetrokken of er loopt geen correctieronde. Je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.':
       'This submission cannot be sent now — it is closed, withdrawn, or no correction round is open. Your work is safe in this file; save it as a zip to send it along.',
   'Het pakket wordt verstuurd…': 'Sending the package…',

@@ -37,18 +37,23 @@ enum _Step {
 /// [clientFor] is de naad voor de test: hij maakt de transportclient bij de
 /// basis-URL uit de context — nooit bij de OciServe-instelling van dit
 /// apparaat.
+/// [onSubmitted] laat de openbare invulpagina na het sluiten van dit venster
+/// het gecontroleerde ontvangstbewijs tonen.
 Future<FormIntakeContext?> showFormIntakeSendDialog(
   BuildContext context, {
   required FormIntakeContext intakeContext,
   required List<int> package,
   IntakeGrant? verifiedGrant,
+  ValueChanged<IntakeSubmitReceipt>? onSubmitted,
   IntakeRespondentClient Function(String baseUrl)? clientFor,
 }) => showDialog<FormIntakeContext>(
   context: context,
+  barrierDismissible: onSubmitted == null,
   builder: (_) => FormIntakeSendDialog(
     intakeContext: intakeContext,
     package: package,
     verifiedGrant: verifiedGrant,
+    onSubmitted: onSubmitted,
     clientFor:
         clientFor ?? (baseUrl) => IntakeRespondentClient(baseUrl: baseUrl),
   ),
@@ -60,11 +65,13 @@ class FormIntakeSendDialog extends StatefulWidget {
     required this.intakeContext,
     required this.package,
     this.verifiedGrant,
+    this.onSubmitted,
     required this.clientFor,
   });
 
   final FormIntakeContext intakeContext;
   final IntakeGrant? verifiedGrant;
+  final ValueChanged<IntakeSubmitReceipt>? onSubmitted;
 
   /// Het gebouwde inzendpakket — dezelfde bytes als "opslaan als zip".
   final List<int> package;
@@ -92,6 +99,7 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
   );
 
   FormIntakeContext get _context => widget.intakeContext;
+  bool get _standalone => widget.onSubmitted != null;
 
   @override
   void initState() {
@@ -175,9 +183,11 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
           !submission.allowedActions.contains(IntakeAllowedAction.submit)) {
         setState(() {
           _submission = submission;
-          _error = context.l10n.d(
-            'Deze inzending kan nu niet worden verstuurd — hij is gesloten, ingetrokken of er loopt geen correctieronde. Je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.',
-          );
+          _error = _standalone
+              ? context.l10n.d('Deze inzending kan nu niet worden verstuurd.')
+              : context.l10n.d(
+                  'Deze inzending kan nu niet worden verstuurd — hij is gesloten, ingetrokken of er loopt geen correctieronde. Je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.',
+                );
           _step = _Step.intro;
         });
         return;
@@ -204,28 +214,27 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
     if (grant == null || _step == _Step.working) return;
     setState(() {
       _step = _Step.working;
-      _notice = context.l10n.d('Het pakket wordt verstuurd…');
+      _notice = _standalone
+          ? context.l10n.d('De inzending wordt vastgelegd…')
+          : context.l10n.d('Het pakket wordt verstuurd…');
       _error = null;
     });
+    final IntakeSubmitReceipt receipt;
     try {
       await _client.putDraft(grant: grant, bytes: widget.package);
       if (!mounted) return;
-      setState(
-        () => _notice = context.l10n.d('De inzending wordt vastgelegd…'),
-      );
-      final receipt = await _client.submit(
+      if (!_standalone) {
+        setState(
+          () => _notice = context.l10n.d('De inzending wordt vastgelegd…'),
+        );
+      }
+      receipt = await _client.submit(
         grant: grant,
         idempotencyKey: const Uuid().v4(),
         expectedSha256: sha256.convert(widget.package).toString(),
         expectedSize: widget.package.length,
         expectedFormSha256: _context.formSha256,
       );
-      if (!mounted) return;
-      setState(() {
-        _receipt = receipt;
-        _notice = null;
-        _step = _Step.done;
-      });
     } on Object catch (error) {
       if (!mounted) return;
       if (_needsDraftVerification(error, grant)) {
@@ -237,7 +246,21 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
         _error = _errorFor(error);
         _step = _Step.intro;
       });
+      return;
     }
+    if (!mounted) return;
+    final onSubmitted = widget.onSubmitted;
+    if (onSubmitted != null) {
+      _receipt = receipt;
+      _close();
+      onSubmitted(receipt);
+      return;
+    }
+    setState(() {
+      _receipt = receipt;
+      _notice = null;
+      _step = _Step.done;
+    });
   }
 
   Future<void> _withdraw() async {
@@ -268,34 +291,50 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
   /// De zin bij een mislukte netwerkstap — herstelbaar benoemd, nooit HTTP.
   String _errorFor(Object error) {
     final l10n = context.l10n;
+    final fallback = _standalone
+        ? l10n.d('Dat lukte niet. Er is niets verstuurd — probeer het opnieuw.')
+        : l10n.d(
+            'Versturen lukte niet. Er is niets vastgelegd — je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.',
+          );
     if (error is OciServeException) {
       return switch (error.code) {
-        'unauthorized' => l10n.d(
-          'De toegang is verlopen. Vraag via de terugkeerlink een nieuwe code aan; je werk staat veilig in dit bestand.',
-        ),
-        'package_too_large' => l10n.d(
-          'Het pakket is te groot om te versturen. Haal een foto weg en probeer het opnieuw — of sla het op als zip en stuur dat mee.',
-        ),
+        'unauthorized' =>
+          _standalone
+              ? l10n.d(
+                  'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.',
+                )
+              : l10n.d(
+                  'De toegang is verlopen. Vraag via de terugkeerlink een nieuwe code aan; je werk staat veilig in dit bestand.',
+                ),
+        'package_too_large' =>
+          _standalone
+              ? l10n.d(
+                  'De inzending is te groot. Verklein of verwijder een foto en probeer het opnieuw.',
+                )
+              : l10n.d(
+                  'Het pakket is te groot om te versturen. Haal een foto weg en probeer het opnieuw — of sla het op als zip en stuur dat mee.',
+                ),
         'intake_digest_mismatch' => l10n.d(
           'De server ontving niet precies wat er verstuurd is. Er is niets vastgelegd; probeer het opnieuw.',
         ),
         'invalid_response' => l10n.d(
           'De server antwoordde iets onverwachts. Er is niets vastgelegd; probeer het later opnieuw.',
         ),
-        'unavailable' || 'network_error' => l10n.d(
-          'De server is nu niet bereikbaar. Er is niets verstuurd — je werk staat veilig in dit bestand.',
-        ),
+        'unavailable' || 'network_error' =>
+          _standalone
+              ? l10n.d(
+                  'De server is nu niet bereikbaar. Probeer het later opnieuw; er is niets verstuurd.',
+                )
+              : l10n.d(
+                  'De server is nu niet bereikbaar. Er is niets verstuurd — je werk staat veilig in dit bestand.',
+                ),
         'rate_limited' => l10n.d(
           'Te veel pogingen achter elkaar. Wacht even en probeer het opnieuw.',
         ),
-        _ => l10n.d(
-          'Versturen lukte niet. Er is niets vastgelegd — je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.',
-        ),
+        _ => fallback,
       };
     }
-    return l10n.d(
-      'Versturen lukte niet. Er is niets vastgelegd — je werk staat veilig in dit bestand; sla het op als zip om het mee te sturen.',
-    );
+    return fallback;
   }
 
   /// De context zoals die na dit venster geldt: de uitstaande
@@ -323,7 +362,7 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return Dialog(
+    final dialog = Dialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
         child: Padding(
@@ -336,7 +375,9 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
                 Semantics(
                   header: true,
                   child: Text(
-                    l10n.d('Verzenden via OciServe'),
+                    _standalone
+                        ? l10n.d('Bevestigen')
+                        : l10n.d('Verzenden via OciServe'),
                     style: theme.textTheme.titleLarge,
                   ),
                 ),
@@ -368,6 +409,12 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
         ),
       ),
     );
+    return _standalone
+        ? PopScope<FormIntakeContext>(
+            canPop: _step != _Step.working,
+            child: dialog,
+          )
+        : dialog;
   }
 
   List<Widget> _body(AppLocalizations l10n, ThemeData theme) {
@@ -375,13 +422,15 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
     return switch (_step) {
       _Step.loading => [const LinearProgressIndicator()],
       _Step.intro => [
-        Text(
-          l10n
-              .d('Bestemming: {server}')
-              .replaceAll('{server}', _context.baseUrl),
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 8),
+        if (!_standalone) ...[
+          Text(
+            l10n
+                .d('Bestemming: {server}')
+                .replaceAll('{server}', _context.baseUrl),
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 8),
+        ],
         if (form != null) ...[
           Text(form.snapshot.title, style: theme.textTheme.titleSmall),
           if (form.snapshot.purposes.isNotEmpty)
@@ -405,19 +454,21 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
             ),
           const SizedBox(height: 8),
         ],
-        if (form == null && _error != null)
+        if (!_standalone && form == null && _error != null)
           Text(
             l10n.d(
               'Het formulier kon niet worden opgehaald. Je kunt je werk alsnog opslaan als zip.',
             ),
           ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.d(
-            'Er wordt pas iets verstuurd als je hieronder bevestigt. Opslaan als zipbestand blijft altijd mogelijk.',
+        if (!_standalone) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.d(
+              'Er wordt pas iets verstuurd als je hieronder bevestigt. Opslaan als zipbestand blijft altijd mogelijk.',
+            ),
+            style: theme.textTheme.bodyMedium,
           ),
-          style: theme.textTheme.bodyMedium,
-        ),
+        ],
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -469,18 +520,20 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
         ),
       ],
       _Step.confirm => [
-        Text(
-          (_form?.editorial == true
-                  ? l10n.d(
-                      'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.',
-                    )
-                  : l10n.d(
-                      'Dit wordt revisie {n} van je inzending op {server}. Na het insturen kun je hem niet meer aanpassen — een fout herstel je met een nieuwe correctieronde.',
-                    ))
-              .replaceAll('{n}', '${(_submission?.revision ?? 0) + 1}')
-              .replaceAll('{server}', _context.baseUrl),
-        ),
-        const SizedBox(height: 12),
+        if (!_standalone) ...[
+          Text(
+            (_form?.editorial == true
+                    ? l10n.d(
+                        'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.',
+                      )
+                    : l10n.d(
+                        'Dit wordt revisie {n} van je inzending op {server}. Na het insturen kun je hem niet meer aanpassen — een fout herstel je met een nieuwe correctieronde.',
+                      ))
+                .replaceAll('{n}', '${(_submission?.revision ?? 0) + 1}')
+                .replaceAll('{server}', _context.baseUrl),
+          ),
+          const SizedBox(height: 12),
+        ],
         FilledButton(
           onPressed: _submit,
           child: Text(l10n.d('Definitief insturen')),
