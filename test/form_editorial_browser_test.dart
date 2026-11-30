@@ -92,7 +92,7 @@ class _EditorialTransport implements OciServeHttpTransport {
       case '/api/v1/intake/challenges':
         final challenge = jsonDecode(utf8.decode(body!)) as Map;
         final purpose = challenge['purpose'] as String;
-        expect(purpose, anyOf('resume', 'history'));
+        expect(purpose, anyOf('start', 'resume', 'history'));
         _purpose = purpose;
         expect(challenge, {
           'purpose': purpose,
@@ -107,12 +107,16 @@ class _EditorialTransport implements OciServeHttpTransport {
       case '/api/v1/intake/challenges/challenge/verify':
         expect(jsonDecode(utf8.decode(body!)), {'code': '258469'});
         final resume = _purpose == 'resume';
+        final start = _purpose == 'start';
         return _json({
-          'grant': resume ? 'status-proof' : 'mailbox-proof',
+          'grant': start
+              ? 'start-proof'
+              : (resume ? 'status-proof' : 'mailbox-proof'),
           'expires_in': !resume && shortGrant ? 2 : 600,
           'purpose': _purpose,
-          'locator': resume ? 'existing' : '',
+          'locator': start ? 'new-draft' : (resume ? 'existing' : ''),
           'form_ref': 'ref',
+          if (start) 'state': 'draft',
         });
       case '/api/v1/intake/submissions/existing':
         expect(headers['authorization'], 'Bearer status-proof');
@@ -231,6 +235,7 @@ Future<void> _verifyMailbox(WidgetTester tester) async {
 void main() {
   for (final link in [
     'forms/ref',
+    'forms/new',
     'submissions/existing',
     'forms/unversioned',
     'forms/sign-out',
@@ -238,6 +243,7 @@ void main() {
   ]) {
     final isReturnLink = link.startsWith('submissions/');
     final withoutFormHash = link == 'forms/unversioned';
+    final startsNew = link == 'forms/new';
     final signsOut = link == 'forms/sign-out';
     final expires = link == 'forms/expire';
     testWidgets('browserintake behoudt de formulierversie via $link', (
@@ -290,9 +296,8 @@ void main() {
         expect(find.text('Inzending intrekken…'), findsOneWidget);
       }
       if (withoutFormHash) {
-        await tester.tap(find.text('Formulier invullen'));
-        await tester.pump();
         expect(editing, isNull);
+        expect(find.text('Code aanvragen'), findsNothing);
         expect(
           find.text(
             'Deze publicatie bevat geen formulier dat OciDeck kan invullen.',
@@ -301,7 +306,26 @@ void main() {
         );
         return;
       }
+      if (startsNew) {
+        expect(editing, isNull);
+        expect(find.text('Formulier invullen'), findsNothing);
+        expect(transport.routes, ['GET /api/v1/intake/forms/ref']);
+        await _verifyMailbox(tester);
+        await pumpUntil(tester, () => editing != null);
+        expect(openedText, contains('version=2'));
+        expect(editing!.context.locator, 'new-draft');
+        expect(editing!.context.lastState, IntakeSubmissionState.draft);
+        expect(editing!.context.formSha256, 'b' * 64);
+        expect(editing!.verifiedGrant?.token, 'start-proof');
+        expect(transport.routes, [
+          'GET /api/v1/intake/forms/ref',
+          'POST /api/v1/intake/challenges',
+          'POST /api/v1/intake/challenges/challenge/verify',
+        ]);
+        return;
+      }
       expect(find.text('Recept dat opnieuw kan'), findsNothing);
+      await tester.ensureVisible(find.text('Mijn inzendingen'));
       await tester.tap(find.text('Mijn inzendingen'));
       await tester.pump();
       await _verifyMailbox(tester);
@@ -372,7 +396,7 @@ void main() {
       expect(editing!.context.revision, 1);
       expect(editing!.context.formSha256, 'a' * 64);
       expect(editing!.context.locator, 'existing');
-      expect(editing!.revisionGrant?.token, 'revision-proof');
+      expect(editing!.verifiedGrant?.token, 'revision-proof');
       expect(transport.routes, [
         if (isReturnLink) ...[
           'POST /api/v1/intake/challenges',
