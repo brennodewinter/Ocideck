@@ -22,6 +22,8 @@ import 'package:ocideck/widgets/shell/document_save_actions.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/pump_until.dart';
+
 /// Nieuw document maken + 'Opslaan als…' (DOCUMENT_MODE.md §3): een nieuw leeg
 /// document opent in een eigen tabblad, en het eerste opslaan (nog geen pad)
 /// kiest een pad en schrijft het byte-getrouw weg — de maak→bewaar-cyclus rond.
@@ -303,19 +305,12 @@ void main() {
         .firstWhere((w) => w.bindings.containsKey(saveActivator));
     await tester.runAsync(() async {
       shortcuts.bindings[saveActivator]!();
-      // filePath staat pas ná de awaited atomic write + markSaved
-      // (document_editor_screen._save roept markSaved aan ná `await
-      // saveDocumentAs`), dus dit is het juiste wachtsignaal. Het budget moet
-      // ruim: op de Forgejo linux-gate draaien vier job-containers parallel op
-      // één dind, en onder die I/O-contentie haalde de write de oude 500ms niet
-      // → filePath bleef null (#1363). 5s vangt de last-piek af zonder een
-      // echte hang te verbergen (bounded) — zelfde budget als de zuster-test in
-      // document_editor_screen_test.dart.
-      for (var i = 0; i < 500 && n.currentState.filePath == null; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
     });
-    await tester.pump();
+    await pumpUntil(
+      tester,
+      () => n.currentState.filePath == target,
+      reason: 'Cmd+S bevestigde het opgeslagen documentpad niet',
+    );
 
     // Het gekozen pad is nu het pad van het document, byte-getrouw geschreven.
     expect(n.currentState.filePath, target);
