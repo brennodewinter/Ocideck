@@ -23,9 +23,8 @@ String _renderScriptLabels() {
 /// Een functie en geen constante, omdat de zichtbare woorden erin
 /// gelokaliseerd worden (zie [_renderScriptLabels]) en omdat de ingesloten
 /// afbeeldingen als [dataUris] meegaan — één keer, hoe vaak een dia er ook
-/// naar verwijst. [theme] levert de Mermaid-themeVariables zodat diagrammen
-/// de stijlkleuren van het deck volgen; `null` laat mermaid op zijn standaard-
-/// thema draaien.
+/// naar verwijst. In documentmodus worden de diagrammen op dezelfde manier
+/// als in de lezer en PDF-export opgemaakt.
 String _renderScript(
   List<String> dataUris, {
   ThemeProfile? theme,
@@ -34,8 +33,37 @@ String _renderScript(
     'var OCIDECK_L=${_renderScriptLabels()};\n'
     'var OCIDECK_IMG=${jsonEncode(dataUris)};\n'
     'var OCIDECK_HEADING_ANCHORS=${jsonEncode(documentMarkdown == null ? [] : HeadingAnchorIndex(markdownHeadings(documentMarkdown).map((h) => h.text), plainText: true).entries.map((e) => e.toJson()).toList())};\n'
-    'var OCIDECK_MERMAID_THEME=${jsonEncode(theme == null ? <String, Object>{} : {'themeVariables': mermaidThemeVariablesFor(theme)})};\n'
+    'var OCIDECK_MERMAID_THEME=${jsonEncode(theme == null || documentMarkdown != null ? <String, Object>{} : {'themeVariables': mermaidThemeVariablesFor(theme)})};\n'
+    'var OCIDECK_MERMAID_SOURCES=new Map(${jsonEncode(theme == null || documentMarkdown == null ? [] : _documentMermaidSources(documentMarkdown, theme))});\n'
     '$_renderScriptBody';
+
+/// Match op de inhoud van het codeblok. Zo blijft de Markdown in de export
+/// bruikbaar en kan een foutmelding de eigenlijke bron tonen.
+List<List<String>> _documentMermaidSources(
+  String markdown,
+  ThemeProfile theme,
+) {
+  if (!markdown.contains('mermaid')) return const [];
+  final sources = <String, String>{};
+  final nodes = md.Document(
+    encodeHtml: false,
+    extensionSet: md.ExtensionSet.gitHubFlavored,
+  ).parse(markdown);
+  void visit(md.Node node) {
+    if (node is! md.Element) return;
+    if (node.tag == 'code' && node.attributes['class'] == 'language-mermaid') {
+      final source = node.textContent.trim();
+      sources.putIfAbsent(source, () => mermaidWithThemeColors(source, theme));
+      return;
+    }
+    node.children?.forEach(visit);
+  }
+
+  nodes.forEach(visit);
+  return [
+    for (final entry in sources.entries) [entry.key, entry.value],
+  ];
+}
 
 const _renderScriptBody = r'''
 (function(){
@@ -230,10 +258,14 @@ document.querySelectorAll('section.slide').forEach(function(sec){
   renderMarpChrome(sec,'header');renderMarpChrome(sec,'footer');
   if(sec.classList.contains('marp-heading-fit'))fitMarpHeading(sec);
 });
+var originalMermaidSources=new WeakMap();
 document.querySelectorAll('code.language-mermaid').forEach(function(code){
   var pre=code.closest('pre');if(!pre)return;
   var holder=document.createElement('pre');holder.className='mermaid';
-  holder.textContent=code.textContent;pre.replaceWith(holder);
+  var source=code.textContent;
+  originalMermaidSources.set(holder,source);
+  holder.textContent=OCIDECK_MERMAID_SOURCES.get(source.trim())||source;
+  pre.replaceWith(holder);
 });
 if(window.hljs){document.querySelectorAll('pre code').forEach(function(el){try{hljs.highlightElement(el);}catch(e){}});}
 // Een diagram dat mermaid niet kan lezen wordt een leesbare melding IN het
@@ -258,7 +290,7 @@ function mermaidNotice(pre,err){
   label.className='mermaid-error-label';
   label.textContent=OCIDECK_L.mermaidSource;
   var src=document.createElement('pre');
-  src.className='mermaid-error-source';src.textContent=pre.textContent;
+  src.className='mermaid-error-source';src.textContent=originalMermaidSources.get(pre)||pre.textContent;
   box.appendChild(label);box.appendChild(src);
   pre.replaceWith(box);
 }
