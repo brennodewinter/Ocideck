@@ -76,13 +76,12 @@ async function styleMenu(page) {
   await page.getByRole('textbox',{name:'Name',exact:true}).waitFor();
 }
 async function exportedLogo(page) {
-  await click(page.getByRole('button',{name:/^More options$/i}));
-  const exporting = page.waitForEvent('download');
-  const button = page.getByRole('menuitem',{name:'Export profile',exact:true})
-    .or(page.getByRole('button',{name:'Export profile',exact:true})).first();
-  await scrollTo(page, button);
-  await click(button);
-  const download = await exporting;
+  const actions = page.getByRole('button',{name:'More Options',exact:true});
+  await scrollTo(page, actions);
+  await click(actions);
+  const button = page.getByRole('menuitem',{name:'Export profile',exact:true});
+  await button.waitFor({state:'visible'});
+  const [download] = await Promise.all([page.waitForEvent('download'), click(button)]);
   assert.equal(await download.failure(), null);
   const stream = await download.createReadStream();
   const chunks = [];
