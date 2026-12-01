@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -21,10 +24,30 @@ Akkoord met het gepubliceerde formulier.
 ''';
 
 void main() {
+  late String executable;
+
+  setUpAll(() async {
+    final workspace = await Directory.systemTemp.createTemp('form-validator-');
+    addTearDown(() => workspace.delete(recursive: true));
+    final name = Platform.isWindows ? 'form-validator.exe' : 'form-validator';
+    executable = '${workspace.path}${Platform.pathSeparator}$name';
+    final build = await Process.run(Platform.resolvedExecutable, [
+      'compile',
+      'exe',
+      '-o',
+      executable,
+      'bin/ocideck_form_validator.dart',
+    ]);
+    expect(build.exitCode, 0, reason: '${build.stdout}\n${build.stderr}');
+  });
+
+  Future<ProcessResult> run(Map<String, Object> request) =>
+      _runValidator(executable, request);
+
   test(
     'parses the published grammar and returns field IDs and types',
     () async {
-      final result = await _run(_parse(_fixture));
+      final result = await run(_parse(_fixture));
       final response = _response(result);
       expect(response['valid'], true);
       expect(response['declares_retention'], false);
@@ -38,7 +61,7 @@ void main() {
 
   test('reports a retention declaration without copying its text', () async {
     const canary = 'private-retention-clause';
-    final result = await _run(
+    final result = await run(
       _parse(
         _fixture.replaceFirst('lang=nl', 'lang=nl retain-unused="$canary"'),
       ),
@@ -51,12 +74,12 @@ void main() {
 
   test('rejects a newer rule version and unknown rules', () async {
     final future = _response(
-      await _run(_parse(_fixture.replaceFirst('rules=1', 'rules=2'))),
+      await run(_parse(_fixture.replaceFirst('rules=1', 'rules=2'))),
     );
     expect(future['valid'], false);
     expect(_codes(future), contains('rules-too-new'));
     final unknown = _response(
-      await _run(
+      await run(
         _parse(_fixture.replaceFirst('type=number', 'type=number mysterie=2')),
       ),
     );
@@ -68,7 +91,7 @@ void main() {
     'reports a prefilled answer by field and line without its value',
     () async {
       const canary = 'private-prefilled-answer';
-      final result = await _run(_parse(_answer(_fixture, 'aantal', canary)));
+      final result = await run(_parse(_answer(_fixture, 'aantal', canary)));
       final response = _response(result);
       expect(response['valid'], false);
       expect(response['fields'], isNull);
@@ -96,12 +119,12 @@ void main() {
         '- [x]',
       );
       final archive = _bundle(submission);
-      final response = _response(await _run(_review(_fixture, archive)));
+      final response = _response(await run(_review(_fixture, archive)));
       expect(response['valid'], true);
       expect(response['fields'], isNull);
       expect(response['declares_retention'], isNull);
       final changed = _response(
-        await _run(
+        await run(
           _review(
             _fixture.replaceFirst('Publicatietekst', 'Nieuwe versie'),
             archive,
@@ -120,7 +143,7 @@ void main() {
       final archive = _bundle(
         _answer(_answer(_fixture, 'aantal', canary), 'toestemming', '- [ ]'),
       );
-      final result = await _run(_review(_fixture, archive));
+      final result = await run(_review(_fixture, archive));
       final response = _response(result);
       expect(response['valid'], false);
       expect(
@@ -134,7 +157,7 @@ void main() {
 
   test('reports malformed ZIP as a validation result', () async {
     final response = _response(
-      await _run(_review(_fixture, Uint8List.fromList([0x50, 0x4b]))),
+      await run(_review(_fixture, Uint8List.fromList([0x50, 0x4b]))),
     );
     expect(response['valid'], false);
     expect(_codes(response), contains('bad-zip'));
@@ -147,7 +170,7 @@ void main() {
       _parse('é' * (32 * 1024 + 1)),
       {..._review(_fixture, Uint8List(0)), 'package_base64': 'PR=='},
     ]) {
-      final result = await _run(request);
+      final result = await run(request);
       expect(result.exitCode, 64);
       expect(result.stdout, isEmpty);
       expect(result.stderr, 'Invalid validator request.\n');
@@ -198,11 +221,11 @@ Map<String, dynamic> _response(ProcessResult result) {
   return response;
 }
 
-Future<ProcessResult> _run(Map<String, Object> request) async {
-  final process = await Process.start(Platform.resolvedExecutable, [
-    'run',
-    'bin/ocideck_form_validator.dart',
-  ]);
+Future<ProcessResult> _runValidator(
+  String executable,
+  Map<String, Object> request,
+) async {
+  final process = await Process.start(executable, []);
   final output = process.stdout.transform(utf8.decoder).join();
   final errors = process.stderr.transform(utf8.decoder).join();
   process.stdin.writeln(jsonEncode(request));
