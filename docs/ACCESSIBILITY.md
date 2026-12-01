@@ -444,10 +444,10 @@ The source inventory below counts Dart tokens in `lib/` and calls to
 
 | Dart source | Occurrences |
 | --- | ---: |
-| `EdgeInsetsDirectional` | 0 |
-| `AlignmentDirectional` | 0 |
+| `EdgeInsetsDirectional` | 1 |
+| `AlignmentDirectional` | 1 |
 | `BorderDirectional` | 0 |
-| `EdgeInsets.only(left: / right:)` | 79 |
+| `EdgeInsets.only(left: / right:)` | 78 |
 | `TextDirection` | 24 |
 | `TextDirection.ltr` | 19 |
 
