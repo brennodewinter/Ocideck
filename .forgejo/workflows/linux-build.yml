@@ -75,11 +75,13 @@ jobs:
 
       # Compiler, Node, GTK en de SDK zitten al in het CI-image. Alleen de
       # aanvullende desktop-/verpakkingslibs zijn dezelfde als in release.yml.
+      # Vraag de meegebundelde libsasl2-2 expliciet aan, zodat APT ook een
+      # voorgeïnstalleerde versie bijwerkt en Flatpak de bijbehorende bron vindt.
       - name: Ontbrekende Linux-buildlibs
         run: |
           set -eu
           apt-get update
-          apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev rpm file flatpak python3
+          apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev libsasl2-2 rpm file flatpak python3
 
       - name: Pub-pakketten uit de cache
         continue-on-error: true

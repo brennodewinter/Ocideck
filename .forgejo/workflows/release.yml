@@ -241,10 +241,12 @@ jobs:
       # appimagetool weigert zonder ("file command is missing but required") — dat
       # brak de eerste Linux-pakketrun (v0.3.3). Zonder deze regel valt de hele
       # `publiceren`-job weg (die needt `linux`) en verschijnt er geen release.
+      # Vraag de meegebundelde libsasl2-2 expliciet aan, zodat APT ook een
+      # voorgeïnstalleerde versie bijwerkt en Flatpak de bijbehorende bron vindt.
       - name: Ontbrekende Linux-buildlibs
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev rpm file flatpak python3
+          apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev libsasl2-2 rpm file flatpak python3
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
