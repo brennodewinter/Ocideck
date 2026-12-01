@@ -86,6 +86,7 @@ dependencies:
   ocideck_form_core:
     path: packages/ocideck_form_core
   markdown: ^7.3.1
+  yaml: ^3.1.2
   xml: ^7.0.1
   # Wachtwoord voor de WebDAV/Nextcloud-bron versleuteld in de OS-keychain
   # (macOS/iOS Keychain, elders de veilige backend). Alleen het wachtwoord gaat
@@ -208,10 +209,6 @@ dev_dependencies:
   # wrappers rechtstreeks aan — transitief via flutter_webrtc, maar de test
   # refereert de typen expliciet.
   dart_webrtc: ^1.8.2
-  # Parses pubspec.lock / pubspec.yaml in the SBOM generator (tool/sbom_build.dart)
-  # and its test. Already resolved transitively; declared here so the tooling can
-  # depend on it directly.
-  yaml: ^3.1.2
 
   webview_flutter_platform_interface: any
   vector_math: any
