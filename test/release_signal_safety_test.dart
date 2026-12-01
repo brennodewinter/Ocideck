@@ -1,22 +1,32 @@
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+const _processWatchdog = Duration(minutes: 2);
 
 /// De tijdslimiet geldt voor proces én pijpen: een kind kan stderr nog openhouden
 /// nadat bash zelf is geëindigd (#3064).
 Future<({int code, String stderr})> _boundedProcessOutput(
   Process process, {
-  Duration timeout = const Duration(seconds: 15),
+  Duration timeout = _processWatchdog,
+  void Function(String)? onStdoutLine,
 }) async {
   final stderr = StringBuffer();
   final stdoutClosed = Completer<void>();
   final stderrClosed = Completer<void>();
-  final stdoutSubscription = process.stdout.listen(
-    (_) {},
-    onDone: stdoutClosed.complete,
-    onError: stdoutClosed.completeError,
-  );
+  final stdoutSubscription = process.stdout
+      .transform(const SystemEncoding().decoder)
+      .transform(const LineSplitter())
+      .listen(
+        onStdoutLine,
+        onDone: stdoutClosed.complete,
+        onError: stdoutClosed.completeError,
+      );
   final stderrSubscription = process.stderr
       .transform(const SystemEncoding().decoder)
       .listen(
@@ -43,6 +53,32 @@ Future<({int code, String stderr})> _boundedProcessOutput(
     await stdoutSubscription.cancel();
     await stderrSubscription.cancel();
   }
+}
+
+Future<({int code, String stderr})> _interruptWhenReady(
+  Process process,
+  void Function(String) interrupt,
+) async {
+  const marker = 'test-ready:';
+  final ready = Completer<String>();
+  final output = _boundedProcessOutput(
+    process,
+    onStdoutLine: (line) {
+      if (line.startsWith(marker) && !ready.isCompleted) {
+        ready.complete(line.substring(marker.length));
+      }
+    },
+  );
+  final details = await Future.any<String>([
+    ready.future,
+    output.then(
+      (result) => throw StateError(
+        'Proces eindigde vóór het gereedheidssignaal (${result.code}): ${result.stderr}',
+      ),
+    ),
+  ]);
+  interrupt(details);
+  return output;
 }
 
 /// Regressie voor #2298: SIGINT/SIGTERM moeten dezelfde veilige afbreking
@@ -97,8 +133,8 @@ void main() {
   }
 
   /// Draait de release-functies in een échte git-repo: de branch is aangemaakt
-  /// (BRANCH_OWNED=1) en `wait` blokkeert — het builtin laat de trap direct
-  /// afgaan, zonder dat een child het signaal hoeft te krijgen.
+  /// (BRANCH_OWNED=1) en de shell meldt zich gereed. Een builtin wacht
+  /// vervolgens op stdin zodat de trap direct op het signaal reageert.
   Future<({int code, String stderr})> runInterruptedRelease({
     required ProcessSignal signal,
     required Directory repo,
@@ -106,7 +142,6 @@ void main() {
   }) async {
     final dir = Directory.systemTemp.createTempSync('ocideck-sig-');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final ready = File('${dir.path}/ready');
     final harness = File('${dir.path}/harness.sh')
       ..writeAsStringSync('''
 set -uo pipefail
@@ -131,18 +166,14 @@ cd "${repo.path}" || exit 99
 git checkout -b "\$BRANCH" --quiet || exit 98
 BRANCH_OWNED=1
 $extra
-printf ready >"${ready.path}"
-# De sleep erft de pijpen niet mee — anders blijft stderr open na het exiten.
-sleep 60 </dev/null >/dev/null 2>&1 & wait
+printf 'test-ready:\n'
+IFS= read -r _
 ''');
     final proc = await Process.start('bash', [harness.path]);
     addTearDown(() => proc.kill(ProcessSignal.sigkill));
-    for (var i = 0; i < 200 && !ready.existsSync(); i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 25));
-    }
-    expect(ready.existsSync(), isTrue, reason: 'het harnas werd niet gereed');
-    proc.kill(signal);
-    return _boundedProcessOutput(proc);
+    return _interruptWhenReady(proc, (_) {
+      expect(proc.kill(signal), isTrue);
+    });
   }
 
   test(
@@ -229,12 +260,16 @@ sleep 60 </dev/null >/dev/null 2>&1 & wait
       addTearDown(() => dir.deleteSync(recursive: true));
       final bin = Directory('${dir.path}/bin')..createSync();
       // Fake minisign: -Sm schrijft de handtekening en blijft dan hangen. Het
-      // pid gaat weg zodat de test het kind mee kan doden — een echte Ctrl-C
-      // raakt de hele procesgroep; bash wacht anders op de foreground-child.
+      // kind meldt zijn PID. Een echte Ctrl-C raakt de hele procesgroep.
+      // De test stuurt het signaal daarom naar de shell en het wachtende kind.
       File('${bin.path}/minisign').writeAsStringSync('''
 #!/usr/bin/env bash
 case "\$1" in
-  -Sm) printf 'sig\\n' >"\$2.minisig"; echo \$\$ >"${dir.path}/minisign.pid"; sleep 60 </dev/null >/dev/null 2>&1 & wait ;;
+  -Sm)
+    printf 'sig\\n' >"\$2.minisig"
+    printf 'test-ready:%s\\n' "\$\$"
+    IFS= read -r _
+    ;;
   -Vm) exit 0 ;;
   *) exit 1 ;;
 esac
@@ -253,27 +288,17 @@ esac
           'OCIDECK_RELEASE_PUBKEY': '${dir.path}/minisign.pub',
         },
       );
-      // Wacht tot de fake minisign de .minisig heeft geschreven.
       final sig = File('${sums.path}.minisig');
-      final pidFile = File('${dir.path}/minisign.pid');
-      for (var i = 0; i < 100 && !sig.existsSync(); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      }
-      expect(
-        sig.existsSync(),
-        isTrue,
-        reason: 'de .minisig was nog niet geschreven',
-      );
-      proc.kill(ProcessSignal.sigterm);
-      // Het signaal wacht op de foreground-child; een echte Ctrl-C raakt die
-      // mee — doe dat hier expliciet.
-      for (var i = 0; i < 40 && !pidFile.existsSync(); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 25));
-      }
-      if (pidFile.existsSync()) {
-        Process.runSync('kill', ['-TERM', pidFile.readAsStringSync().trim()]);
-      }
-      final result = await _boundedProcessOutput(proc);
+      addTearDown(() => proc.kill(ProcessSignal.sigkill));
+      final result = await _interruptWhenReady(proc, (pid) {
+        final childPid = int.parse(pid);
+        final signaturePresent = sig.existsSync();
+        final parentSignalled = proc.kill(ProcessSignal.sigterm);
+        final childSignalled = Process.killPid(childPid, ProcessSignal.sigterm);
+        expect(signaturePresent, isTrue);
+        expect(parentSignalled, isTrue);
+        expect(childSignalled, isTrue);
+      });
       final code = result.code;
       final stderr = result.stderr;
       expect(code, 143, reason: stderr);
@@ -293,16 +318,16 @@ esac
     () async {
       final dir = Directory.systemTemp.createTempSync('ocideck-sig-pipe-');
       final childPid = File('${dir.path}/child.pid');
+      final hold = '${dir.path}/hold';
+      final fifo = Process.runSync('mkfifo', [hold]);
+      expect(fifo.exitCode, 0, reason: fifo.stderr.toString());
       final proc = await Process.start('bash', [
         '-c',
-        'sleep 60 </dev/null >/dev/null & echo \$! >"${childPid.path}"; printf "shell klaar" >&2; exit 0',
+        'cat "$hold" >/dev/null & echo \$! >"${childPid.path}"; printf "shell klaar" >&2; exit 0',
       ]);
       try {
-        for (var i = 0; i < 200 && !childPid.existsSync(); i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 25));
-        }
+        expect(await proc.exitCode.timeout(_processWatchdog), 0);
         expect(childPid.existsSync(), isTrue);
-        expect(await proc.exitCode.timeout(const Duration(seconds: 5)), 0);
         await expectLater(
           _boundedProcessOutput(
             proc,
