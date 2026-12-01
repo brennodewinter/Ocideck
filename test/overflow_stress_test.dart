@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/app.dart';
 import 'package:ocideck/state/settings_provider.dart';
+import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/widgets/app_shell.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:ocideck/widgets/editors/expanded_markdown_dialog.dart';
 import 'package:ocideck/widgets/markdown_editor/markdown_editor.dart';
+import 'package:ocideck/widgets/markdown_editor/retro_document_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/pump_until.dart';
@@ -107,6 +109,11 @@ final _surfaces = <_Surface>[
     pump: _pumpSettingsDialog,
     sizes: _dialogViewportSizes,
   ),
+  (
+    name: 'Retro-onderwaterscherm',
+    pump: _pumpRetroDocument,
+    sizes: _fullViewportSizes,
+  ),
   // Het uitklap-tekstverwerker-dialoog voor een Markdown-veld. De kop draagt de
   // modus-schakelaar én de opmaakbalk; bij 200% tekst moeten die wikkelen in
   // plaats van overlopen. Rechtstreeks op [AppShell] geopend zodat het dialoog
@@ -155,6 +162,35 @@ final _surfaces = <_Surface>[
     sizes: _dialogViewportSizes,
   ),
 ];
+
+Future<void> _pumpRetroDocument(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({'app_consent_accepted': true});
+  await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
+  await tester.pumpAndSettle();
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(AppShell)),
+  );
+  container
+      .read(tabsProvider.notifier)
+      .newDocumentFromMarkdown(
+        '# Een kop\n\nEen alinea met **vet** en *cursief* en een '
+        'behoorlijk lange regel die de beschikbare breedte vult.',
+      );
+  await tester.pumpAndSettle();
+  final retro = find.text('Retro');
+  await tester.ensureVisible(retro);
+  await tester.pumpAndSettle();
+  await tester.tap(retro);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: find.byType(RetroDocumentToolbar),
+      matching: find.byType(OutlinedButton),
+    ),
+  );
+  await tester.pumpAndSettle();
+  expect(find.byType(RetroDocumentCodePanel), findsOneWidget);
+}
 
 /// Opent het openen-dialoog met twee aangewezen bestanden, zodat de voet zijn
 /// zwaarste stand draagt. Schrijft twee echte decks: de dialoog leest zijn

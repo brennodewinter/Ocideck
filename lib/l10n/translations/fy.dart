@@ -613,6 +613,18 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Wit op zwart': 'Wyt op swart',
+  'Groen CRT': 'Grien CRT-skerm',
+  'Wit op blauw': 'Wyt op blau',
+  'Schermkleuren': 'Skermkleuren',
+  'Onderwaterscherm': 'Opmaakkoades',
+  'Opmaak verwijderen': 'Opmaak fuortsmite',
+  'Kies een opmaakcode': 'Kies in opmaakkoade',
+  'Geselecteerde opmaak': 'Selektearre opmaak',
+  'Opmaak verwijderd': 'Opmaak fuortsmiten',
+  'Alineaeinde': 'Alinea-ein',
+  'Taaklijst': 'Takelist',
+  'Inspringing': 'Ynspringing',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Dit wurdt revyzje {n} fan dyn ynstjoering op {server}. Oant publikaasje kinst fia Myn ynstjoeringen in wiziging ynstjoere.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

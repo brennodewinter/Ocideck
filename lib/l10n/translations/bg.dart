@@ -1560,6 +1560,18 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Wit op zwart': 'Бяло върху черно',
+  'Groen CRT': 'Зелен кинескоп',
+  'Wit op blauw': 'Бяло върху синьо',
+  'Schermkleuren': 'Цветове на екрана',
+  'Onderwaterscherm': 'Кодове за форматиране',
+  'Opmaak verwijderen': 'Премахване на форматирането',
+  'Kies een opmaakcode': 'Изберете код за форматиране',
+  'Geselecteerde opmaak': 'Избрано форматиране',
+  'Opmaak verwijderd': 'Форматирането е премахнато',
+  'Alineaeinde': 'Край на абзаца',
+  'Taaklijst': 'Списък със задачи',
+  'Inspringing': 'Отстъп',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Това ще е версия {n} на вашия материал в {server}. До публикуването можете да подадете промяна през Моите материали.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

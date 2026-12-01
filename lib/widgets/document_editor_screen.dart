@@ -312,7 +312,7 @@ class _DocumentEditorScreenState extends ConsumerState<DocumentEditorScreen> {
     // terug op de platte broneditor (niet-rondreisbare Markdown), dan zijn
     // bewerkingen gewoon bronbewerkingen — niet door de Quill-baseline heen
     // sturen (#1649).
-    final isVisualEdit = _viewMode == _DocViewMode.visual;
+    final isVisualEdit = _viewMode.usesQuill;
     ref
         .read(documentProvider.notifier)
         .edit(
@@ -457,7 +457,7 @@ class _DocumentEditorScreenState extends ConsumerState<DocumentEditorScreen> {
                 projectPath: _documentProjectPath(ref),
                 child: LayoutBuilder(
                   builder: (context, constraints) => switch (_viewMode) {
-                    _DocViewMode.visual => _visualLayout(
+                    _DocViewMode.visual || _DocViewMode.retro => _visualLayout(
                       theme,
                       source,
                       constraints,
@@ -514,7 +514,7 @@ class _DocumentEditorScreenState extends ConsumerState<DocumentEditorScreen> {
     // Invoegen via de bron zette het blok daardoor onderaan het document in
     // plaats van waar je stond — wat leest als "er gebeurt niets". Daar vraagt
     // de editor het zelf, op zijn eigen cursor.
-    if (_viewMode == _DocViewMode.visual) {
+    if (_viewMode.usesQuill) {
       _requestVisualInsert(block: block, caret: at);
       return;
     }
@@ -1002,7 +1002,15 @@ TlpLevel _documentTlp(WidgetRef ref) => ref.watch(
 /// als de andere twee — alleen op vellen van de gekozen maat, met de marges en
 /// de pagina-einden erin. Een eigen tekenaar voor pagina's zou precies de
 /// afwijking opleveren die §2.1 verbiedt.
-enum _DocViewMode { visual, source, pages, fill }
+enum _DocViewMode {
+  visual,
+  retro,
+  source,
+  pages,
+  fill;
+
+  bool get usesQuill => this == visual || this == retro;
+}
 
 /// De zoom waarmee de huidige weergave het scherm in de breedte vult, of
 /// `null` als er niets te vergroten valt — "hele vensterbreedte" vult al,
@@ -1021,7 +1029,7 @@ double? _fitWidthZoom(
   final screenW = MediaQuery.of(context).size.width;
   // De Overzicht-rail (216 uitgeklapt / 40 ingeklapt + 1 px scheiding)
   // komt alleen bij 940 px of meer, en alleen in de visuele stand.
-  final rail = viewMode == _DocViewMode.visual && screenW >= 940
+  final rail = viewMode.usesQuill && screenW >= 940
       ? (outlineCollapsed ? 40 : 216) + 1
       : 0.0;
   final base = switch (viewMode) {
@@ -1032,7 +1040,8 @@ double? _fitWidthZoom(
             _pageSetupSource(ref),
           ).size!.dimensions.$1 *
           kPxPerMm,
-    _DocViewMode.visual => switch (settings.documentEditorWidth) {
+    _DocViewMode.visual ||
+    _DocViewMode.retro => switch (settings.documentEditorWidth) {
       DocumentEditorWidth.page => _documentPageTextWidthPx(ref),
       DocumentEditorWidth.column => settings.documentEditorMaxWidth,
       DocumentEditorWidth.full => null,

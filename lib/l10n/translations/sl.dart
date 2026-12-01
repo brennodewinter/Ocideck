@@ -1541,6 +1541,18 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Wit op zwart': 'Belo na črnem',
+  'Groen CRT': 'Zeleni zaslon CRT',
+  'Wit op blauw': 'Belo na modrem',
+  'Schermkleuren': 'Barve zaslona',
+  'Onderwaterscherm': 'Kode oblikovanja',
+  'Opmaak verwijderen': 'Odstrani oblikovanje',
+  'Kies een opmaakcode': 'Izberite kodo oblikovanja',
+  'Geselecteerde opmaak': 'Izbrano oblikovanje',
+  'Opmaak verwijderd': 'Oblikovanje odstranjeno',
+  'Alineaeinde': 'Konec odstavka',
+  'Taaklijst': 'Seznam opravil',
+  'Inspringing': 'Zamik',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'To bo različica {n} vašega prispevka na {server}. Do objave lahko spremembo oddate v razdelku Moji prispevki.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

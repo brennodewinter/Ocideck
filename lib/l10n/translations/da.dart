@@ -1541,6 +1541,18 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Wit op zwart': 'Hvid på sort',
+  'Groen CRT': 'Grøn CRT-skærm',
+  'Wit op blauw': 'Hvid på blå',
+  'Schermkleuren': 'Skærmfarver',
+  'Onderwaterscherm': 'Vis formateringskoder',
+  'Opmaak verwijderen': 'Fjern formatering',
+  'Kies een opmaakcode': 'Vælg en formateringskode',
+  'Geselecteerde opmaak': 'Valgt formatering',
+  'Opmaak verwijderd': 'Formatering fjernet',
+  'Alineaeinde': 'Afsnitsskift',
+  'Taaklijst': 'Opgaveliste',
+  'Inspringing': 'Indrykning',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Dette bliver revision {n} af din indsendelse på {server}. Indtil udgivelsen kan du indsende en ændring via Mine indsendelser.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

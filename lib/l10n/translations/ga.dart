@@ -1569,6 +1569,18 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Wit op zwart': 'Bán ar dhubh',
+  'Groen CRT': 'Scáileán glas CRT',
+  'Wit op blauw': 'Bán ar ghorm',
+  'Schermkleuren': 'Dathanna an scáileáin',
+  'Onderwaterscherm': 'Taispeáin cóid formáidithe',
+  'Opmaak verwijderen': 'Bain an fhormáidiú',
+  'Kies een opmaakcode': 'Roghnaigh cód formáidithe',
+  'Geselecteerde opmaak': 'Formáidiú roghnaithe',
+  'Opmaak verwijderd': 'Baineadh an fhormáidiú',
+  'Alineaeinde': 'Briseadh ailt',
+  'Taaklijst': 'Liosta tascanna',
+  'Inspringing': 'Eangú',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Is é seo leagan {n} de d’aighneacht ar {server}. Go dtí go bhfoilseofar í, is féidir leasú a chur isteach trí M’aighneachtaí.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

@@ -1533,6 +1533,18 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Wit op zwart': 'Valge mustal',
+  'Groen CRT': 'Roheline kineskoop',
+  'Wit op blauw': 'Valge sinisel',
+  'Schermkleuren': 'Ekraani värvid',
+  'Onderwaterscherm': 'Vorminduskoodid',
+  'Opmaak verwijderen': 'Eemalda vormindus',
+  'Kies een opmaakcode': 'Vali vorminduskood',
+  'Geselecteerde opmaak': 'Valitud vormindus',
+  'Opmaak verwijderd': 'Vormindus eemaldatud',
+  'Alineaeinde': 'Lõigu lõpp',
+  'Taaklijst': 'Ülesannete loend',
+  'Inspringing': 'Taane',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Sellest saab sinu kaastöö versioon {n} serveris {server}. Avaldamiseni saad muudatusi esitada jaotises Minu kaastööd.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

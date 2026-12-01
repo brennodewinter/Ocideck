@@ -612,6 +612,18 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Wit op zwart': 'Blanku riba pretu',
+  'Groen CRT': 'Pantaya CRT bèrdè',
+  'Wit op blauw': 'Blanku riba blou',
+  'Schermkleuren': 'Kolónan di pantaya',
+  'Onderwaterscherm': 'Kódigonan di formato',
+  'Opmaak verwijderen': 'Kita formato',
+  'Kies een opmaakcode': 'Skohe un kódigo di formato',
+  'Geselecteerde opmaak': 'Formato selekshoná',
+  'Opmaak verwijderd': 'Formato kitá',
+  'Alineaeinde': 'Fin di parágrafo',
+  'Taaklijst': 'Lista di tarea',
+  'Inspringing': 'Sangria',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Esaki ta bira revision {n} di bo entrega na {server}. Te publikashon bo por entregá un kambio via Mi entreganan.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

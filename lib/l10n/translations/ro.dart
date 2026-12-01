@@ -1555,6 +1555,18 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Wit op zwart': 'Alb pe negru',
+  'Groen CRT': 'Ecran CRT verde',
+  'Wit op blauw': 'Alb pe albastru',
+  'Schermkleuren': 'Culorile ecranului',
+  'Onderwaterscherm': 'Coduri de formatare',
+  'Opmaak verwijderen': 'Elimină formatarea',
+  'Kies een opmaakcode': 'Alege un cod de formatare',
+  'Geselecteerde opmaak': 'Formatare selectată',
+  'Opmaak verwijderd': 'Formatare eliminată',
+  'Alineaeinde': 'Sfârșit de paragraf',
+  'Taaklijst': 'Listă de sarcini',
+  'Inspringing': 'Indentare',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Aceasta va fi versiunea {n} a contribuției dvs. pe {server}. Până la publicare puteți trimite o modificare din Contribuțiile mele.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

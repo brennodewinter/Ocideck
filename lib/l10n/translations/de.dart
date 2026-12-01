@@ -612,6 +612,18 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Wit op zwart': 'Weiß auf Schwarz',
+  'Groen CRT': 'Grüner Röhrenmonitor',
+  'Wit op blauw': 'Weiß auf Blau',
+  'Schermkleuren': 'Bildschirmfarben',
+  'Onderwaterscherm': 'Formatierungscodes',
+  'Opmaak verwijderen': 'Formatierung entfernen',
+  'Kies een opmaakcode': 'Formatierungscode auswählen',
+  'Geselecteerde opmaak': 'Ausgewählte Formatierung',
+  'Opmaak verwijderd': 'Formatierung entfernt',
+  'Alineaeinde': 'Absatzende',
+  'Taaklijst': 'Aufgabenliste',
+  'Inspringing': 'Einzug',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Das wird Revision {n} deiner Einreichung auf {server}. Bis zur Veröffentlichung kannst du über Meine Einreichungen eine Änderung einreichen.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

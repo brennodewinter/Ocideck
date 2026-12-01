@@ -610,6 +610,18 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Wit op zwart': 'Blanco sobre negro',
+  'Groen CRT': 'CRT verde',
+  'Wit op blauw': 'Blanco sobre azul',
+  'Schermkleuren': 'Colores de pantalla',
+  'Onderwaterscherm': 'Códigos de formato',
+  'Opmaak verwijderen': 'Quitar formato',
+  'Kies een opmaakcode': 'Elige un código de formato',
+  'Geselecteerde opmaak': 'Formato seleccionado',
+  'Opmaak verwijderd': 'Formato eliminado',
+  'Alineaeinde': 'Salto de párrafo',
+  'Taaklijst': 'Lista de tareas',
+  'Inspringing': 'Sangría',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Esta será la revisión {n} de tu envío en {server}. Hasta que se publique, puedes enviar cambios desde Mis envíos.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

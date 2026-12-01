@@ -51,7 +51,7 @@ class _DocumentEditorChromeCoordinator {
   void _refresh() {
     if (!owner.mounted) return;
     final plain = _visualPlain;
-    if (owner._viewMode == _DocViewMode.visual &&
+    if (owner._viewMode.usesQuill &&
         owner._visualEditorKey.currentState != null &&
         plain != null) {
       owner._applyVisualCaretToChrome(plain, _visualOffset);

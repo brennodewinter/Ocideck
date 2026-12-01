@@ -1544,6 +1544,18 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Wit op zwart': 'Biela na čiernej',
+  'Groen CRT': 'Zelená obrazovka CRT',
+  'Wit op blauw': 'Biela na modrej',
+  'Schermkleuren': 'Farby obrazovky',
+  'Onderwaterscherm': 'Formátovacie kódy',
+  'Opmaak verwijderen': 'Odstrániť formátovanie',
+  'Kies een opmaakcode': 'Vyberte formátovací kód',
+  'Geselecteerde opmaak': 'Vybrané formátovanie',
+  'Opmaak verwijderd': 'Formátovanie odstránené',
+  'Alineaeinde': 'Koniec odseku',
+  'Taaklijst': 'Zoznam úloh',
+  'Inspringing': 'Odsadenie',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Toto bude revízia {n} vášho príspevku na {server}. Do zverejnenia môžete odoslať úpravu cez Moje príspevky.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

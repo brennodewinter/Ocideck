@@ -1540,6 +1540,18 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Wit op zwart': 'Vitt på svart',
+  'Groen CRT': 'Grön CRT-skärm',
+  'Wit op blauw': 'Vitt på blått',
+  'Schermkleuren': 'Skärmfärger',
+  'Onderwaterscherm': 'Formateringskoder',
+  'Opmaak verwijderen': 'Ta bort formatering',
+  'Kies een opmaakcode': 'Välj en formateringskod',
+  'Geselecteerde opmaak': 'Vald formatering',
+  'Opmaak verwijderd': 'Formatering borttagen',
+  'Alineaeinde': 'Styckebrytning',
+  'Taaklijst': 'Uppgiftslista',
+  'Inspringing': 'Indrag',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Det här blir version {n} av ditt bidrag på {server}. Fram till publiceringen kan du skicka in ändringar via Mina bidrag.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

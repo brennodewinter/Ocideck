@@ -99,7 +99,7 @@ extension _DocumentEditorLayouts on _DocumentEditorScreenState {
     TextSelection? visualCaret,
     TextSelection? sourceCaret,
   }) {
-    final quill = _viewMode == _DocViewMode.visual
+    final quill = _viewMode.usesQuill
         ? _visualEditorKey.currentState?.widget.controller
         : null;
     if (_pasteInlineAtVisualCaret(
@@ -254,6 +254,12 @@ extension _DocumentEditorLayouts on _DocumentEditorScreenState {
     showModeToggle: false,
     mode: NotesEditorMode.visual,
     surfaceStyle: NotesSurfaceStyle.document,
+    retroDocument: _viewMode == _DocViewMode.retro,
+    onRetroUndo:
+        _viewMode == _DocViewMode.retro &&
+            ref.watch(documentProvider.select((state) => state.canUndo))
+        ? _undo
+        : null,
     // Schrijfbreedte is een keuze; de einden volgen hem. Vroeger trokken ze
     // de breedte naar het vel, zodat "volledige breedte" niets deed.
     documentMaxWidth: _documentWriteWidth(ref),
@@ -327,7 +333,7 @@ Future<bool> _smartPasteDocument(
   final sourceController = s._controller;
   final sourceText = sourceController.text;
   final sourceCaret = sourceController.selection;
-  final quill = mode == _DocViewMode.visual
+  final quill = mode.usesQuill
       ? s._visualEditorKey.currentState?.widget.controller
       : null;
   final visualCaret = quill?.selection;
@@ -387,7 +393,7 @@ Future<bool> _smartPasteDocument(
       unawaited(visualWatch?.cancel() ?? Future<void>.value());
       s._insertBlock(
         '![](${outcome.path})',
-        at: mode == _DocViewMode.visual ? visualCaret : sourceCaret,
+        at: mode.usesQuill ? visualCaret : sourceCaret,
       );
       if (s.mounted) {
         ScaffoldMessenger.of(s.context).showSnackBar(
@@ -436,7 +442,7 @@ Future<bool> _smartPasteDocument(
   if (resolved.kind == ClipboardMarkdownKind.table) {
     s._insertBlock(
       resolved.text,
-      at: mode == _DocViewMode.visual ? visualCaret : sourceCaret,
+      at: mode.usesQuill ? visualCaret : sourceCaret,
     );
     if (s.mounted) {
       ScaffoldMessenger.of(s.context).showSnackBar(

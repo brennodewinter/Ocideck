@@ -766,6 +766,18 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Wit op zwart': 'White on black',
+  'Groen CRT': 'Green CRT',
+  'Wit op blauw': 'White on blue',
+  'Schermkleuren': 'Screen colors',
+  'Onderwaterscherm': 'Reveal Codes',
+  'Opmaak verwijderen': 'Remove formatting',
+  'Kies een opmaakcode': 'Select a formatting code',
+  'Geselecteerde opmaak': 'Selected formatting',
+  'Opmaak verwijderd': 'Formatting removed',
+  'Alineaeinde': 'Paragraph break',
+  'Taaklijst': 'Task list',
+  'Inspringing': 'Indent',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'This will be revision {n} of your submission on {server}. Until publication, you can submit changes through My submissions.',
   'Uitlijnpunt logo vanaf links (%)': 'Logo alignment point from the left (%)',

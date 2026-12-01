@@ -1555,6 +1555,18 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Wit op zwart': 'Біле на чорному',
+  'Groen CRT': 'Зелений ЕПТ-екран',
+  'Wit op blauw': 'Біле на синьому',
+  'Schermkleuren': 'Кольори екрана',
+  'Onderwaterscherm': 'Коди форматування',
+  'Opmaak verwijderen': 'Видалити форматування',
+  'Kies een opmaakcode': 'Виберіть код форматування',
+  'Geselecteerde opmaak': 'Вибране форматування',
+  'Opmaak verwijderd': 'Форматування видалено',
+  'Alineaeinde': 'Кінець абзацу',
+  'Taaklijst': 'Список завдань',
+  'Inspringing': 'Відступ',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Це буде версія {n} вашого матеріалу на {server}. До публікації ви можете подати зміни в розділі Мої матеріали.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
