@@ -29,38 +29,38 @@ double _settingsDialogWidth({
     )
     .toDouble();
 
-/// De sectiekoppen per vlak, in de taal waarin ze op het scherm staan.
-///
-/// Bestaat voor de sprong vanuit het zoekveld en vanuit het kwaliteitspaneel:
-/// die wijzen een sectie of een kleurveld aan, en dat anker hangt in de boom
-/// van één vlak. Landde de sprong op het verkeerde vlak, dan stond de
-/// instelling er niet en gebeurde er zichtbaar niets.
-///
-/// Top-level, net als de twee lijsten hieronder: het zijn afleidingen uit de
-/// taal en uit vaste veldnamen, niet uit de staat van het dialoog. Ze hoeven de
-/// klasse dus niet te belasten — die zit tegen haar plafond.
-Map<_StyleSurface, List<String>> _surfaceSections(AppLocalizations l10n) => {
-  _StyleSurface.general: [
-    l10n.d('Lettertype'),
-    l10n.d('Kleuren'),
-    l10n.d('Checklist'),
-    l10n.d('Tabel'),
-    l10n.d('Broncode'),
-    l10n.d('Severity (bevindingen)'),
-    l10n.d('Logo'),
-  ],
-  _StyleSurface.document: [
-    l10n.d('Tekst'),
-    l10n.d('Afwijkend logo'),
-    l10n.d('Koptekst'),
-  ],
-  _StyleSurface.presentation: [
-    l10n.d('Logo positie'),
-    l10n.d('Footer'),
-    l10n.d('Laatste slide'),
-    l10n.d('Animatie'),
-  ],
-};
+/// De volgorde van de instellingen en de doelen voor de snelnavigatie.
+List<String> _styleSections(AppLocalizations l10n, _StyleSurface surface) =>
+    switch (surface) {
+      _StyleSurface.general => [
+        l10n.d('Kleuren'),
+        l10n.d('Lettertype'),
+        l10n.d('Logo'),
+        l10n.d('Checklist'),
+        l10n.d('Tabel'),
+        l10n.d('Broncode'),
+        l10n.d('Severity (bevindingen)'),
+      ],
+      _StyleSurface.document => [
+        l10n.d('Tekst'),
+        l10n.d('Afwijkend logo'),
+        l10n.d('Kop- en voettekst'),
+      ],
+      _StyleSurface.presentation => [
+        l10n.d('Titeldia'),
+        l10n.d('Logo positie'),
+        l10n.d('Footer'),
+        l10n.d('Laatste slide'),
+        l10n.d('Animatie'),
+      ],
+    };
+
+_StyleSurface? _styleSurfaceForSection(AppLocalizations l10n, String section) {
+  for (final surface in _StyleSurface.values) {
+    if (_styleSections(l10n, surface).contains(section)) return surface;
+  }
+  return null;
+}
 
 /// De kleurvelden die alléén op een dia bestaan. Alle andere ankers zitten in
 /// het algemene vlak; een lijst van de uitzonderingen blijft klein en is dus de
@@ -81,6 +81,12 @@ const _documentOnlyThemeFields = {
   'documentBandBackgroundColor',
 };
 
+_StyleSurface _styleSurfaceForField(String field) {
+  if (_slideOnlyThemeFields.contains(field)) return _StyleSurface.presentation;
+  if (_documentOnlyThemeFields.contains(field)) return _StyleSurface.document;
+  return _StyleSurface.general;
+}
+
 /// Zelfstandige bouwer: houdt de omvang van de instellingen-State begrensd.
 class _DocumentStyleBuilder {
   const _DocumentStyleBuilder(this.owner);
@@ -88,28 +94,30 @@ class _DocumentStyleBuilder {
   final _SettingsDialogState owner;
 
   BuildContext get context => owner.context;
-  String get _originalName => owner._originalName;
   ThemeProfile get _themeProfile => owner._themeProfile;
   set _themeProfile(ThemeProfile value) => owner._themeProfile = value;
   bool get _stylePreviewShowsContent => owner._stylePreviewShowsContent;
   set _stylePreviewShowsContent(bool value) =>
       owner._stylePreviewShowsContent = value;
-  _StyleSurface get _styleSurface => owner._styleSurface;
-  set _styleSurface(_StyleSurface value) => owner._styleSurface = value;
-  String? get _highlightedThemeField => owner._highlightedThemeField;
   set _profileTouched(bool value) => owner._profileTouched = value;
-  String? get _highlightedSection => owner._highlightedSection;
   bool get mounted => owner.mounted;
 
   void _rebuild(VoidCallback fn) => owner._rebuild(fn);
-  void _selectProfile(String name) => owner._selectProfile(name);
-  void _createProfile() => owner._createProfile();
   Future<String?> _pickHexColor(String value) => owner._pickHexColor(value);
   Widget _sectionTitle(String title) => owner._sectionTitle(title);
   Widget _fontSection() => owner._fontSection();
   Widget _presentationStyleDivider(String title) =>
       owner._presentationStyleDivider(title);
-  List<Widget> _generalColorChildren() => owner._generalColorChildren();
+  List<Widget> _sharedColorFields(Map<String, SlideQualityIssue> contrast) =>
+      owner._sharedColorFields(contrast);
+  List<Widget> _specializedColorFields(
+    Map<String, SlideQualityIssue> contrast,
+  ) => [
+    ...owner._checklistColorSettings(contrast),
+    ...owner._tableColorSettings(contrast),
+    ...owner._codeColorSettings(contrast),
+    ...owner._severityColorSettings(),
+  ];
   List<Widget> _slideColorChildren() => owner._slideColorChildren();
   Widget _themeColorAnchor(String field, Widget child) =>
       owner._themeColorAnchor(field, child);
@@ -127,66 +135,27 @@ class _DocumentStyleBuilder {
   List<Widget> _footerSettings() => owner._footerSettings();
   List<Widget> _closingSlideSettings() => owner._closingSlideSettings();
 
-  /// Het vlak dat nu getekend wordt: de keuze van de gebruiker, tenzij een
-  /// sprong een anker aanwijst dat op een ander vlak hangt.
-  _StyleSurface _activeSurface(AppLocalizations l10n) {
-    final field = _highlightedThemeField;
-    if (field != null) {
-      if (_slideOnlyThemeFields.contains(field)) {
-        return _StyleSurface.presentation;
-      }
-      return _documentOnlyThemeFields.contains(field)
-          ? _StyleSurface.document
-          : _StyleSurface.general;
-    }
-    final section = _highlightedSection;
-    if (section != null && section.isNotEmpty) {
-      for (final entry in _surfaceSections(l10n).entries) {
-        if (entry.value.contains(section)) return entry.key;
-      }
-    }
-    return _styleSurface;
-  }
-
-  Widget _surfaceSelector(AppLocalizations l10n, _StyleSurface surface) =>
-      LayoutBuilder(
-        builder: (context, constraints) {
-          // Op smal web (telefoonbreedte) past de SegmentedButton met icoon +
-          // label net niet; de iconen vallen dan weg zodat de labels alleen
-          // passen (#1885).
-          final showIcons = constraints.maxWidth > 260;
-          return SegmentedButton<_StyleSurface>(
-            segments: [
-              for (final value in _StyleSurface.values)
-                ButtonSegment(
-                  value: value,
-                  label: Text(
-                    value.label(l10n),
-                    key: Key('style-surface-${value.name}'),
-                  ),
-                  icon: showIcons ? Icon(value.icon, size: 17) : null,
-                ),
-            ],
-            selected: {surface},
-            showSelectedIcon: false,
-            onSelectionChanged: (value) =>
-                _rebuild(() => _styleSurface = value.first),
-          );
-        },
-      );
-
-  Widget _surfaceHint(AppLocalizations l10n, _StyleSurface surface) => Row(
+  Widget _surfaceSelector(AppLocalizations l10n, _StyleSurface surface) => Wrap(
+    spacing: 6,
+    runSpacing: 4,
     children: [
-      Icon(Icons.info_outline, size: 15, color: AppTheme.slate500),
-      const SizedBox(width: 7),
-      Flexible(
-        child: Text(
-          surface.hint(l10n),
-          key: const Key('style-surface-hint'),
-          style: TextStyle(fontSize: 12, color: AppTheme.slate600),
+      for (final value in _StyleSurface.values)
+        ChoiceChip(
+          selected: surface == value,
+          showCheckmark: false,
+          label: Text(
+            value.label(l10n),
+            key: Key('style-surface-${value.name}'),
+          ),
+          onSelected: (_) => _rebuild(() => owner._styleSurface = value),
         ),
-      ),
     ],
+  );
+
+  Widget _surfaceHint(AppLocalizations l10n, _StyleSurface surface) => Text(
+    surface.hint(l10n),
+    key: const Key('style-surface-hint'),
+    style: Theme.of(context).textTheme.bodySmall,
   );
 
   Widget _surfaceEditor(AppLocalizations l10n, _StyleSurface surface) =>
@@ -202,183 +171,63 @@ class _DocumentStyleBuilder {
         _StyleSurface.document => _documentStylePreview(l10n),
         _StyleSurface.presentation => _presentationStylePreview(l10n),
       };
-  Widget _styleProfileCards(List<ThemeProfile> profiles) {
-    final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionTitle(l10n.t('styleProfile')),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final profile in profiles) _styleProfileCard(profile),
-            Tooltip(
-              message: l10n.d('Nieuw profiel'),
-              child: InkWell(
-                key: const Key('style-profile-create-card'),
-                onTap: _createProfile,
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  width: 216,
-                  height: 66,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppTheme.slate300),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.add, color: AppTheme.slate500, size: 19),
-                      const SizedBox(width: 7),
-                      Flexible(
-                        child: Text(
-                          l10n.d('Nieuw profiel'),
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: AppTheme.slate600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _styleProfileCard(ThemeProfile profile) {
-    final selected = profile.name == _originalName;
-    final accent = AppTheme.parseHexColor(profile.accentColor);
-    final shownProfile = selected ? owner._editedProfile() : profile;
-    final logoPath = shownProfile.logoPath?.trim() ?? '';
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        key: Key('style-profile-${profile.name}'),
-        onTap: () => _selectProfile(profile.name),
-        borderRadius: BorderRadius.circular(10),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          width: 216,
-          height: 66,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: selected ? accent.withValues(alpha: 0.08) : AppTheme.paper,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? accent : AppTheme.slate300,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              if (logoPath.isNotEmpty)
-                Container(
-                  width: 36,
-                  height: 36,
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: AppTheme.paper,
-                    borderRadius: BorderRadius.circular(7),
-                    border: Border.all(color: accent),
-                  ),
-                  child: ThemeProfileLogo(
-                    profile: shownProfile,
-                    width: 30,
-                    height: 30,
-                  ),
-                )
-              else
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.13),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: accent, width: 2),
-                  ),
-                  child: Icon(
-                    Icons.description_outlined,
-                    color: accent,
-                    size: 17,
-                  ),
-                ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  profile.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppTheme.slate800,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (selected) Icon(Icons.check_circle, color: accent, size: 17),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   /// Het algemene vlak: alles wat een document én een presentatie draagt.
-  Widget _generalStyleSettings(AppLocalizations l10n) => Material(
-    key: const Key('general-style-editor'),
-    color: AppTheme.paper,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(6),
-      side: BorderSide(color: AppTheme.slate300),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _sectionTitle(l10n.d('Lettertype')),
-          const SizedBox(height: 8),
-          _fontSection(),
-          _localStyleFontField(
-            l10n,
-            _themeProfile,
-            (profile) => _rebuild(() {
-              _themeProfile = profile;
-              _profileTouched = true;
-            }),
-          ),
-          // De letter die de huisstijl écht vraagt (#2119): een export noemt
-          // hem als eerste; op het scherm blijft de keuze hierboven staan.
-          _PreferredFontField(
-            key: const Key('preferred-font-family'),
-            value: _themeProfile.preferredFontFamily,
-            label: l10n.d('Gewenst lettertype (export)'),
-            helper: l10n.d(
-              'De letter die Word, LibreOffice of een browser gebruikt als die hem heeft; hierboven staat wat OciDeck zelf toont.',
-            ),
-            onChanged: (value) => _rebuild(() {
-              _themeProfile = value == null
-                  ? _themeProfile.copyWith(clearPreferredFontFamily: true)
-                  : _themeProfile.copyWith(preferredFontFamily: value);
-              _profileTouched = true;
-            }),
-          ),
-          _presentationStyleDivider(l10n.d('Kleuren')),
-          ..._generalColorChildren(),
-          // Het logo deelt het documentvlak mee — alleen een afwijkend
-          // documentlogo en de positie op de dia staan op de eigen vlakken.
-          _presentationStyleDivider(l10n.d('Logo')),
-          ..._sharedLogoChildren(),
-        ],
+  Widget _generalStyleSettings(AppLocalizations l10n) {
+    final contrast = _themeContrastByField();
+    return Material(
+      key: const Key('general-style-editor'),
+      color: AppTheme.paper,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: BorderSide(color: AppTheme.slate300),
       ),
-    ),
-  );
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _sectionTitle(l10n.d('Kleuren')),
+            const SizedBox(height: 8),
+            ..._sharedColorFields(contrast),
+            _presentationStyleDivider(l10n.d('Lettertype')),
+            const SizedBox(height: 8),
+            _fontSection(),
+            _localStyleFontField(
+              l10n,
+              _themeProfile,
+              (profile) => _rebuild(() {
+                _themeProfile = profile;
+                _profileTouched = true;
+              }),
+            ),
+            // De letter die de huisstijl écht vraagt (#2119): een export noemt
+            // hem als eerste; op het scherm blijft de keuze hierboven staan.
+            _PreferredFontField(
+              key: const Key('preferred-font-family'),
+              value: _themeProfile.preferredFontFamily,
+              label: l10n.d('Gewenst lettertype (export)'),
+              helper: l10n.d(
+                'De letter die Word, LibreOffice of een browser gebruikt als die hem heeft; hierboven staat wat OciDeck zelf toont.',
+              ),
+              onChanged: (value) => _rebuild(() {
+                _themeProfile = value == null
+                    ? _themeProfile.copyWith(clearPreferredFontFamily: true)
+                    : _themeProfile.copyWith(preferredFontFamily: value);
+                _profileTouched = true;
+              }),
+            ),
+            // Het logo deelt het documentvlak mee — alleen een afwijkend
+            // documentlogo en de positie op de dia staan op de eigen vlakken.
+            _presentationStyleDivider(l10n.d('Logo')),
+            ..._sharedLogoChildren(),
+            ..._specializedColorFields(contrast),
+          ],
+        ),
+      ),
+    );
+  }
 
   /// Het documentvlak: wat alleen op een blad bestaat — een eigen logo, een
   /// kop- en voetregel en de paginanummering.
@@ -434,7 +283,7 @@ class _DocumentStyleBuilder {
             ),
             _presentationStyleDivider(l10n.d('Afwijkend logo')),
             ..._documentLogoSettings(this, l10n),
-            _presentationStyleDivider(l10n.d('Koptekst')),
+            _presentationStyleDivider(l10n.d('Kop- en voettekst')),
             ..._documentChromeSettings(l10n, contrast),
           ],
         ),
@@ -593,7 +442,7 @@ class _DocumentStyleBuilder {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _sectionTitle(l10n.d('Kleuren')),
+          _sectionTitle(l10n.d('Titeldia')),
           const SizedBox(height: 8),
           ..._slideColorChildren(),
           _presentationStyleDivider(l10n.d('Logo positie')),

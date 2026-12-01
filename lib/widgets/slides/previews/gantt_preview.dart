@@ -64,6 +64,7 @@ class _GanttPreview extends StatelessWidget {
         ],
         MermaidDiagram(
           source: mermaidWithThemeColors(dsl, profile),
+          fallbackSource: dsl,
           width: w - pad * 2,
         ),
       ],

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/services/mermaid_theme.dart';
+import 'package:ocideck/utils/color_contrast.dart';
 
 /// De kleurmapping en directive-injectie die Mermaid-diagrammen de stijlkleuren
 /// van het gekozen [ThemeProfile] laten volgen. Puur Dart — geen WebView, geen
@@ -84,29 +85,55 @@ void main() {
         profile,
       );
       expect(result, startsWith('%%{init: '));
+      expect(result, contains('"theme":"base"'));
       expect(result, contains('"themeVariables"'));
       expect(result, contains('"primaryColor":"#2E7D64"'));
       expect(result, contains('gantt\n    dateFormat YYYY-MM-DD'));
     });
 
-    test('merge themeVariables in een bestaande init-directive', () {
+    test('laat een expliciet Mermaid-thema intact', () {
       const src = '%%{init: {"theme":"forest"}}%%\ngraph TD; A-->B;';
-      final result = mermaidWithThemeColors(src, profile);
-      expect(result, startsWith('%%{init: '));
-      expect(result, contains('"theme":"forest"'));
-      expect(result, contains('"themeVariables"'));
-      expect(result, contains('"primaryColor":"#2E7D64"'));
-      expect(result, contains('graph TD; A-->B;'));
+      expect(mermaidWithThemeColors(src, profile), src);
     });
 
-    test('behoudt bestaande themeVariables en voegt profielkleuren toe', () {
+    test('voegt profielkleuren toe onder de eigen init-variabelen', () {
       const src =
-          '%%{init: {"themeVariables": {"primaryColor": "#ff0"}}}%%\ngraph TD;';
+          '%%{init: {"themeVariables": {"primaryColor": "#FFAA00", '
+          '"fontFamily":"Georgia"}, "flowchart":{"rankSpacing":44}}}%%\n'
+          'graph TD;';
       final result = mermaidWithThemeColors(src, profile);
-      // De profielkleur overschrijft de bestaande primaryColor.
-      expect(result, contains('"primaryColor":"#2E7D64"'));
-      expect(result, contains('"taskBkgColor":"#2E7D64"'));
-      expect(result, contains('graph TD;'));
+      expect(result, contains('"theme":"base"'));
+      expect(result, contains('"primaryColor":"#FFAA00"'));
+      expect(result, contains('"lineColor":"#222222"'));
+      expect(result, contains('"fontFamily":"Georgia"'));
+      expect(result, contains('"rankSpacing":44'));
+      expect(result, endsWith('graph TD;'));
+    });
+
+    test('stemt geërfde tekst af op een eigen knoopkleur', () {
+      const src =
+          '%%{init: {"themeVariables":{"primaryColor":"#FFAA00"}}}%%\n'
+          'graph TD; A-->B;';
+      final result = mermaidWithThemeColors(src, profile);
+      final match = RegExp(
+        r'"primaryTextColor":"(#[0-9A-Fa-f]+)"',
+      ).firstMatch(result);
+      expect(meetsWcagAa(match![1]!, '#FFAA00'), isTrue);
+    });
+
+    test('laat ook een expliciet thema in Mermaid-frontmatter intact', () {
+      const src = '---\nconfig:\n  theme: forest\n---\ngraph TD; A-->B;';
+      expect(mermaidWithThemeColors(src, profile), src);
+    });
+
+    test('houdt YAML-variabelen bij theming van een diagram', () {
+      const src =
+          '---\nconfig:\n  themeVariables:\n'
+          '    primaryColor: "#FFAA00"\n---\ngraph TD; A-->B;';
+      final result = mermaidWithThemeColors(src, profile);
+      expect(result, contains('"theme":"base"'));
+      expect(result, contains('"primaryColor":"#FFAA00"'));
+      expect(result, contains('"lineColor":"#222222"'));
     });
 
     test('plaatst de directive na YAML-frontmatter', () {

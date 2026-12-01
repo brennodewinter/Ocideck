@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -97,6 +99,27 @@ void main() {}
     // sanitisatie eruit haalt: het diagram houdt dan lege vakjes over.
     expect(html, contains('htmlLabels:false'));
     expect(html, contains('flowchart:{htmlLabels:false}'));
+  });
+
+  test('document-HTML draagt profielkleuren per Mermaid-diagram', () async {
+    const source =
+        '%%{init: {"themeVariables":{"primaryColor":"#DC8800"}}}%%\n'
+        'flowchart LR\n  A["E-mail & files<br/>RWM"] --> B';
+    final html = await MarpHtmlService(loadAsset: _diskLoader).build(
+      '# Document\n\n```mermaid\n$source\n```\n',
+      continuous: true,
+      theme: const ThemeProfile(name: 'Test', accentColor: '#003399'),
+    );
+
+    final map = RegExp(
+      r'^var OCIDECK_MERMAID_SOURCES=new Map\((.+)\);$',
+      multiLine: true,
+    ).firstMatch(html)!;
+    final entry = (jsonDecode(map.group(1)!) as List).single as List;
+    expect(entry[0], source);
+    expect(entry[1], contains('"theme":"base"'));
+    expect(entry[1], contains('"primaryColor":"#DC8800"'));
+    expect(entry[1], contains('"primaryBorderColor":"#003399"'));
   });
 
   test(

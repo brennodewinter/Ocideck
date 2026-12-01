@@ -940,6 +940,7 @@ Widget _markdownCodeBlock(
   if (language.toLowerCase() == 'mermaid') {
     return MermaidDiagram(
       source: mermaidWithThemeColors(code, profile),
+      fallbackSource: code,
       width: w,
     );
   }

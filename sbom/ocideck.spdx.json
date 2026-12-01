@@ -5,7 +5,7 @@
   "name": "ocideck-0.7.15+57",
   "documentNamespace": "https://ocideck.app/spdx/ad7daf8e-6a8b-552e-8049-54fda96c60d8",
   "creationInfo": {
-    "created": "2026-11-29T21:36:40.056115Z",
+    "created": "2026-12-01T21:39:00.215083Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],

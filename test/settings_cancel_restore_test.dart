@@ -79,7 +79,8 @@ void main() {
       final before = instellingen().themeProfiles.length;
       final selectedBefore = instellingen().selectedThemeProfileName;
 
-      await tik(tester, find.byTooltip('Nieuw profiel').first);
+      await tik(tester, find.byKey(const Key('style-profile-create')));
+      await tik(tester, find.byKey(const Key('style-profile-create-standard')));
       await annuleer(tester);
 
       final settings = instellingen();
@@ -93,7 +94,8 @@ void main() {
       await openDialog(tester, section: SettingsSection.presentation);
       final before = instellingen().themeProfiles.length;
 
-      await tik(tester, find.byTooltip('Nieuw profiel').first);
+      await tik(tester, find.byKey(const Key('style-profile-create')));
+      await tik(tester, find.byKey(const Key('style-profile-create-standard')));
       await slaOp(tester);
 
       final settings = instellingen();
@@ -116,7 +118,8 @@ void main() {
         },
       );
 
-      await tik(tester, find.byTooltip('Profiel verwijderen'));
+      await tik(tester, find.byKey(const Key('style-profile-actions')));
+      await tik(tester, find.text('Profiel verwijderen'));
       await annuleer(tester);
 
       expect(
@@ -138,7 +141,8 @@ void main() {
         },
       );
 
-      await tik(tester, find.byTooltip('Profiel verwijderen'));
+      await tik(tester, find.byKey(const Key('style-profile-actions')));
+      await tik(tester, find.text('Profiel verwijderen'));
       await slaOp(tester);
 
       final settings = instellingen();

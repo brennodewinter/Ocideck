@@ -36,7 +36,6 @@ const _stringsDe = {
   'findReplace': 'Suchen und ersetzen',
   'fullDeckPreview': 'Ganzes Deck anzeigen',
   'settingsGeneral': 'Allgemein',
-  'settingsColors': 'Farben',
   'languageHelp':
       'Die Oberfläche wechselt sofort die Sprache. Präsentationsinhalte bleiben unverändert.',
   'exportFolderSetting': 'Exportordner',
@@ -7158,7 +7157,6 @@ const _dutchSourceAddDe = {
   'Stijgen/dalen': 'Steigen/Sinken',
   'Kunstmatige horizon': 'Horizont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Anderes Profil auswählen',
   'Cockpit': 'Cockpit-Dashboard',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Zielzeit für den Countdown im Presenter. Während der Präsentation mit der Taste K fein einstellbar.',
@@ -7344,7 +7342,6 @@ const _dutchSourceAddDe = {
   'Markdown kon niet worden verwerkt. Controleer de syntax.':
       'Markdown konnte nicht verarbeitet werden. Überprüfen Sie die Syntax.',
   'Markdown voor laatste slide': 'Markdown für die letzte Folie',
-  'Naam van het stijlprofiel': 'Name des Stilprofils',
   'Niet-opgeslagen werk herstellen?':
       'Nicht gespeicherte Arbeit wiederherstellen?',
   'Niet-opgeslagen wijzigingen': 'Nicht gespeicherte Änderungen',

@@ -36,7 +36,6 @@ const _stringsId = {
   'findReplace': 'Cari dan ganti',
   'fullDeckPreview': 'Lihat seluruh deck',
   'settingsGeneral': 'Umum',
-  'settingsColors': 'Warna',
   'languageHelp':
       'Antarmuka langsung berganti bahasa. Konten presentasi tidak berubah.',
   'exportFolderSetting': 'Folder ekspor',
@@ -541,7 +540,6 @@ const _dutchSourceId = {
   'Tekst op zijpanelen': 'Teks pada panel samping',
   'Voorbeeldtekst': 'Contoh teks',
   'Knop': 'Tombol',
-  'Naam van het stijlprofiel': 'Nama profil gaya',
   'Stijlprofiel': 'Profil gaya',
   'Nieuw profiel': 'Profil baru',
   'Standaardprofiel laden': 'Muat profil default',
@@ -996,7 +994,6 @@ const _dutchSourceId = {
   'Stijgen/dalen': 'Naik/turun',
   'Kunstmatige horizon': 'Horizon',
   'Koers': 'Heading',
-  'Ander profiel kiezen': 'Pilih profil lain',
   'Cockpit': 'Dasbor cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Waktu target untuk hitung mundur presenter. Sesuaikan secara halus saat mempresentasikan dengan tombol K.',

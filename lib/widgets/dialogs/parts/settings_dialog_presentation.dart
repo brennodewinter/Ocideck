@@ -17,13 +17,9 @@ part of '../settings_dialog.dart';
 /// [presentation] zijn wat alléén dáár bestaat. Een veld hoort in precies één
 /// van de drie — dat is de hele regel, en het is aan de indeling te zien.
 enum _StyleSurface {
-  general(Icons.tune),
-  document(Icons.description_outlined),
-  presentation(Icons.slideshow_outlined);
-
-  const _StyleSurface(this.icon);
-
-  final IconData icon;
+  general,
+  document,
+  presentation;
 
   String label(AppLocalizations l10n) => switch (this) {
     _StyleSurface.general => l10n.d('Algemeen'),
@@ -41,54 +37,148 @@ enum _StyleSurface {
   };
 }
 
+enum _StyleSlidePreview {
+  title,
+  section,
+  content,
+  closing;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    title => l10n.d('Titeldia'),
+    section => l10n.d('Sectie'),
+    content => l10n.d('Inhoud'),
+    closing => l10n.d('Laatste slide'),
+  };
+}
+
 extension _SettingsPresentationTab on _SettingsDialogState {
   Widget _presentationStyleTab(List<ThemeProfile> profiles) {
     final l10n = context.l10n;
-    final styleBuilder = _DocumentStyleBuilder(this);
-    final surface = styleBuilder._activeSurface(l10n);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        styleBuilder._styleProfileCards(profiles),
-        const SizedBox(height: 18),
-        _profileSelector(profiles),
-        const SizedBox(height: 18),
-        styleBuilder._surfaceSelector(l10n, surface),
-        const SizedBox(height: 8),
-        styleBuilder._surfaceHint(l10n, surface),
-        const SizedBox(height: 14),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final editor = styleBuilder._surfaceEditor(l10n, surface);
-            final preview = styleBuilder._surfacePreview(l10n, surface);
-            if (constraints.maxWidth < 820) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [editor, const SizedBox(height: 18), preview],
-              );
-            }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 350, child: editor),
-                const SizedBox(width: 20),
-                Expanded(child: preview),
-              ],
-            );
-          },
+    final builder = _DocumentStyleBuilder(this);
+    final editor = _tabBody(
+      padding: const EdgeInsets.only(left: 20, top: 16, right: 18, bottom: 18),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _profileSelector(profiles),
+          const SizedBox(height: 12),
+          builder._surfaceSelector(l10n, _styleSurface),
+          const SizedBox(height: 4),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              builder._surfaceHint(l10n, _styleSurface),
+              _styleSectionMenu(l10n),
+            ],
+          ),
+          const SizedBox(height: 8),
+          builder._surfaceEditor(l10n, _styleSurface),
+          if (_styleSurface == _StyleSurface.presentation) ...[
+            const SizedBox(height: 24),
+            AdvancedSection(
+              key: ValueKey(_styleCockpitSearch),
+              title: l10n.d('Cockpit'),
+              initiallyExpanded: _styleCockpitSearch > 0,
+              children: [_cockpitTab()],
+            ),
+          ],
+        ],
+      ),
+    );
+    final preview = SingleChildScrollView(
+      primary: false,
+      padding: const EdgeInsets.fromLTRB(14, 22, 20, 22),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 512),
+          child: builder._surfacePreview(l10n, _styleSurface),
         ),
-        const SizedBox(height: 24),
-        // Cockpit is een specialisme, geen algemeen slidetype — de kleuren
-        // horen bij de dia-stijl, maar staan ingeklapt zodat ze niet op het
-        // hoofdpad liggen (#1957).
-        AdvancedSection(
-          title: l10n.d('Cockpit'),
-          initiallyExpanded: false,
-          children: [_cockpitTab()],
-        ),
-      ],
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
+        if (constraints.maxWidth >= 668 * scale) {
+          return Row(
+            children: [
+              Expanded(flex: 6, child: editor),
+              const VerticalDivider(width: 1),
+              Expanded(flex: 5, child: preview),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: IndexedStack(
+                index: _stylePreviewOnly ? 1 : 0,
+                sizing: StackFit.expand,
+                children: [editor, preview],
+              ),
+            ),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const Key('style-preview-toggle'),
+                  icon: Icon(
+                    _stylePreviewOnly
+                        ? Icons.edit_outlined
+                        : Icons.visibility_outlined,
+                    size: 18,
+                  ),
+                  label: Text(
+                    _stylePreviewOnly
+                        ? l10n.d('Bewerken')
+                        : l10n.d('Voorvertoning'),
+                  ),
+                  onPressed: () {
+                    FocusScope.of(context).unfocus();
+                    _rebuild(() => _stylePreviewOnly = !_stylePreviewOnly);
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
+
+  Widget _styleSectionMenu(AppLocalizations l10n) => PopupMenuButton<String>(
+    key: const Key('style-section-menu'),
+    tooltip: l10n.d('Ga naar'),
+    onSelected: (section) {
+      final anchor = _sectionKeys[section]?.currentContext;
+      if (anchor != null) {
+        Scrollable.ensureVisible(
+          anchor,
+          alignment: 0.1,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+    },
+    itemBuilder: (context) => [
+      for (final section in _styleSections(l10n, _styleSurface))
+        PopupMenuItem(value: section, child: Text(section)),
+    ],
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.d('Ga naar')),
+          const SizedBox(width: 2),
+          const Icon(Icons.arrow_drop_down, size: 18),
+        ],
+      ),
+    ),
+  );
 
   Widget _presentationStyleDivider(String title) {
     return Column(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/services/file_service.dart';
 import 'package:ocideck/services/image_service.dart';
@@ -15,7 +16,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    AppLocalizations.setActiveLanguageCode('nl');
+    SharedPreferences.setMockInitialValues({});
+  });
 
   testWidgets('de profiel-selector biedt exporteren en importeren', (
     tester,
@@ -46,18 +50,21 @@ void main() {
     await tester.tap(find.byIcon(SettingsSection.presentation.icon));
     await tester.pumpAndSettle();
 
-    // Op icoon, niet op tooltip: die is vertaald en de test draait niet
-    // per se in het Nederlands.
-    for (final icon in const [
-      Icons.file_download_outlined,
-      Icons.file_upload_outlined,
-    ]) {
-      final button = tester.widget<IconButton>(
-        find.ancestor(of: find.byIcon(icon), matching: find.byType(IconButton)),
+    await tester.tap(find.byKey(const Key('style-profile-actions')));
+    await tester.pumpAndSettle();
+    for (final label in ['Profiel exporteren', 'Profiel importeren']) {
+      final item = tester.widget<PopupMenuItem<Object?>>(
+        find
+            .ancestor(
+              of: find.text(label),
+              matching: find.byWidgetPredicate(
+                (widget) => widget is PopupMenuItem<Object?>,
+              ),
+            )
+            .first,
       );
-      // Aanwezig én bedraad — een knop zonder handler doet niets.
-      expect(button.onPressed, isNotNull, reason: '$icon is niet bedraad');
-      expect(button.tooltip, isNotEmpty);
+      expect(item.enabled, isTrue, reason: '$label is niet bereikbaar');
+      expect(item.value, isNotNull);
     }
   });
 

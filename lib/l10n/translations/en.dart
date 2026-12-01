@@ -36,7 +36,6 @@ const _stringsEn = {
   'findReplace': 'Find and replace',
   'fullDeckPreview': 'View full deck',
   'settingsGeneral': 'General',
-  'settingsColors': 'Colors',
   'languageHelp':
       'The interface changes language immediately. Presentation content is unchanged.',
   'exportFolderSetting': 'Export folder',
@@ -539,7 +538,6 @@ const _dutchSourceEn = {
   'Tekst op zijpanelen': 'Text on side panels',
   'Voorbeeldtekst': 'Sample text',
   'Knop': 'Button',
-  'Naam van het stijlprofiel': 'Name of the style profile',
   'Stijlprofiel': 'Style profile',
   'Nieuw profiel': 'New profile',
   'Standaardprofiel laden': 'Load default profile',
@@ -7213,7 +7211,6 @@ const _dutchSourceAddEn = {
   'Stijgen/dalen': 'Climb/descent',
   'Kunstmatige horizon': 'Horizon',
   'Koers': 'Heading',
-  'Ander profiel kiezen': 'Choose another profile',
   'Cockpit': 'Cockpit dashboard',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Target time for the presenter countdown. Fine-tune it while presenting with the K key.',

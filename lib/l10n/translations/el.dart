@@ -36,7 +36,6 @@ const _stringsEl = {
   'findReplace': 'Εύρεση και αντικατάσταση',
   'fullDeckPreview': 'Προβολή πλήρους deck',
   'settingsGeneral': 'Γενικά',
-  'settingsColors': 'Χρώματα',
   'languageHelp':
       'Η διεπαφή αλλάζει γλώσσα άμεσα. Το περιεχόμενο της παρουσίασης παραμένει αμετάβλητο.',
   'exportFolderSetting': 'Φάκελος εξαγωγών',
@@ -549,7 +548,6 @@ const _dutchSourceEl = {
   'Tekst op zijpanelen': 'Κείμενο σε πλαϊνά πάνελ',
   'Voorbeeldtekst': 'Δείγμα κειμένου',
   'Knop': 'Κουμπί',
-  'Naam van het stijlprofiel': 'Όνομα του προφίλ στυλ',
   'Stijlprofiel': 'Προφίλ στυλ',
   'Nieuw profiel': 'Νέο προφίλ',
   'Standaardprofiel laden': 'Φόρτωση προεπιλεγμένου προφίλ',
@@ -1010,7 +1008,6 @@ const _dutchSourceEl = {
   'Stijgen/dalen': 'Άνοδος/κάθοδος',
   'Kunstmatige horizon': 'Ορίζοντας',
   'Koers': 'Πορεία',
-  'Ander profiel kiezen': 'Επιλογή άλλου προφίλ',
   'Cockpit': 'Πίνακας cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Χρόνος-στόχος για την αντίστροφη μέτρηση στον presenter. Ρυθμίστε τον με ακρίβεια κατά την παρουσίαση με το πλήκτρο K.',

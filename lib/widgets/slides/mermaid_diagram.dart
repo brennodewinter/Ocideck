@@ -258,6 +258,7 @@ Matrix4 mermaidViewMatrix(
 /// Renders a Mermaid diagram definition as inline SVG in slide previews.
 class MermaidDiagram extends StatefulWidget {
   final String source;
+  final String? fallbackSource;
   final double width;
 
   /// Zie [MermaidRenderer]. `null` betekent: de gedeelde renderdienst.
@@ -267,6 +268,7 @@ class MermaidDiagram extends StatefulWidget {
     super.key,
     required this.source,
     required this.width,
+    this.fallbackSource,
     this.renderer,
   });
 
@@ -455,7 +457,7 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
         border: Border.all(color: AppTheme.ghBorder),
       ),
       child: Text(
-        widget.source,
+        widget.fallbackSource ?? widget.source,
         style: TextStyle(
           fontFamily: 'monospace',
           fontSize: widget.width * 0.02,

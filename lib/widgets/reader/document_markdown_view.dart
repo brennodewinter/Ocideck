@@ -793,6 +793,7 @@ class DocumentMarkdownView extends StatelessWidget {
     source: code,
     fallback: _codeBlock(t, code),
     dark: t.dark,
+    themeProfile: themeProfile,
     scaleToFit: scaleMermaidToFit,
     renderer: mermaidRenderer,
   );

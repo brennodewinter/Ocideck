@@ -37,7 +37,6 @@ const _stringsPt = {
   'findReplace': 'Localizar e substituir',
   'fullDeckPreview': 'Ver deck completo',
   'settingsGeneral': 'Geral',
-  'settingsColors': 'Cores',
   'languageHelp':
       'A interface muda de idioma imediatamente. O conteúdo da apresentação não é alterado.',
   'exportFolderSetting': 'Pasta de exportação',
@@ -550,7 +549,6 @@ const _dutchSourcePt = {
   'Tekst op zijpanelen': 'Texto nos painéis laterais',
   'Voorbeeldtekst': 'Texto de exemplo',
   'Knop': 'Botão',
-  'Naam van het stijlprofiel': 'Nome do perfil de estilo',
   'Stijlprofiel': 'Perfil de estilo',
   'Nieuw profiel': 'Novo perfil',
   'Standaardprofiel laden': 'Carregar perfil predefinido',
@@ -1012,7 +1010,6 @@ const _dutchSourcePt = {
   'Stijgen/dalen': 'Subida/descida',
   'Kunstmatige horizon': 'Horizonte',
   'Koers': 'Rumo',
-  'Ander profiel kiezen': 'Escolher outro perfil',
   'Cockpit': 'Painel do cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tempo-alvo para a contagem decrescente no apresentador. Ajuste-o durante a apresentação com a tecla K.',

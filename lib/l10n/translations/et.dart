@@ -36,7 +36,6 @@ const _stringsEt = {
   'findReplace': 'Otsi ja asenda',
   'fullDeckPreview': 'Vaata kogu esitlust',
   'settingsGeneral': 'Üldine',
-  'settingsColors': 'Värvid',
   'languageHelp': 'Liides vahetab keele kohe. Esitluse sisu ei muutu.',
   'exportFolderSetting': 'Ekspordikaust',
   'nextToPresentationFile': 'Esitlusfaili kõrval',
@@ -541,7 +540,6 @@ const _dutchSourceEt = {
   'Tekst op zijpanelen': 'Külgpaneelide tekst',
   'Voorbeeldtekst': 'Näidistekst',
   'Knop': 'Nupp',
-  'Naam van het stijlprofiel': 'Stiiliprofiili nimi',
   'Stijlprofiel': 'Stiiliprofiil',
   'Nieuw profiel': 'Uus profiil',
   'Standaardprofiel laden': 'Laadi vaikeprofiil',
@@ -992,7 +990,6 @@ const _dutchSourceEt = {
   'Stijgen/dalen': 'Tõus/langus',
   'Kunstmatige horizon': 'Kunstlik horisont',
   'Koers': 'Kurss',
-  'Ander profiel kiezen': 'Vali muu profiil',
   'Cockpit': 'Kokpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Sihtaeg esitleja loenduse jaoks. Esitlemise ajal saab peenhäälestada klahviga K.',
