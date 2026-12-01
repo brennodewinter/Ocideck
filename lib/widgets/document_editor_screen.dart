@@ -614,11 +614,7 @@ class _DocumentEditorScreenState extends ConsumerState<DocumentEditorScreen> {
         ? settings.documentDefaultStyle
         : null,
     onStyleChanged: (name) => _setDocumentStyle(ref, name),
-    onManageStyles: () => SettingsDialog.show(
-      context,
-      initialSection: SettingsSection.presentation,
-      openDocumentStyles: true,
-    ),
+    onManageStyles: () => _openDocumentStyles(context, ref, _styleProfile),
     tlp: documentTlp,
     onTlpChanged: (level) => unawaited(applyDocumentTlp(context, ref, level)),
     showPageBreaks: _showPageBreaks,
@@ -989,6 +985,27 @@ void _setDocumentStyle(WidgetRef ref, String? name) {
   ref
       .read(documentProvider.notifier)
       .edit(doc.withStyleName(name).source, coalesceKey: null);
+}
+
+Future<void> _openDocumentStyles(
+  BuildContext context,
+  WidgetRef ref,
+  ThemeProfile? style,
+) {
+  final activeDocument = ref.read(documentProvider).document;
+  return SettingsDialog.show(
+    context,
+    initialSection: SettingsSection.presentation,
+    openDocumentStyles: true,
+    initialStyleProfile: style,
+    onInitialStyleRenamed: (name) {
+      if (context.mounted &&
+          activeDocument?.styleName == style?.name &&
+          identical(activeDocument, ref.read(documentProvider).document)) {
+        _setDocumentStyle(ref, name);
+      }
+    },
+  );
 }
 
 TlpLevel _documentTlp(WidgetRef ref) => ref.watch(

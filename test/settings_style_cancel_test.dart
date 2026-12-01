@@ -63,7 +63,8 @@ void main() {
         .map((profile) => profile.name)
         .toList();
 
-    await tik(tester, find.byTooltip('Nieuw profiel').hitTestable().first);
+    await tik(tester, find.byKey(const Key('style-profile-create')));
+    await tik(tester, find.byKey(const Key('style-profile-create-standard')));
     expect(find.text('Nieuw profiel'), findsWidgets);
     await tik(tester, find.widgetWithText(TextButton, 'Annuleren'));
 
@@ -92,7 +93,8 @@ void main() {
 
   testWidgets('Opslaan bewaart een nieuw stijlprofiel', (tester) async {
     await open(tester);
-    await tik(tester, find.byTooltip('Nieuw profiel').hitTestable().first);
+    await tik(tester, find.byKey(const Key('style-profile-create')));
+    await tik(tester, find.byKey(const Key('style-profile-create-standard')));
     await tik(tester, find.widgetWithText(ElevatedButton, 'Opslaan'));
 
     expect(

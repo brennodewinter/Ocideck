@@ -73,11 +73,13 @@ async function styleMenu(page) {
   const manage = page.getByRole('button',{name:'Manage style profiles…',exact:true});
   if (!await manage.isVisible()) await click(page.getByRole('button',{name:'Design',exact:true}));
   await click(manage);
-  await page.getByRole('textbox',{name:'Style profile',exact:true}).waitFor();
+  await page.getByRole('textbox',{name:'Name',exact:true}).waitFor();
 }
 async function exportedLogo(page) {
+  await click(page.getByRole('button',{name:/^More options$/i}));
   const exporting = page.waitForEvent('download');
-  const button = page.getByRole('button',{name:'Export profile',exact:true});
+  const button = page.getByRole('menuitem',{name:'Export profile',exact:true})
+    .or(page.getByRole('button',{name:'Export profile',exact:true})).first();
   await scrollTo(page, button);
   await click(button);
   const download = await exporting;
