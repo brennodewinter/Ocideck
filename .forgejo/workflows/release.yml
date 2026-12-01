@@ -253,7 +253,12 @@ jobs:
       # `publiceren`-job weg (die needt `linux`) en verschijnt er geen release.
       - name: Ontbrekende Linux-buildlibs
         run: |
-          apt-get update
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get -o APT::Update::Error-Mode=any update
+          # Flatpak bundelt ook indirecte libraries uit het CI-image en vraagt
+          # daarvan de exacte bronversies uit de ondertekende Ubuntu-indexen.
+          apt-get -o APT::Get::Always-Include-Phased-Updates=true upgrade -y --with-new-pkgs --no-install-recommends
           apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev rpm file flatpak python3
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
