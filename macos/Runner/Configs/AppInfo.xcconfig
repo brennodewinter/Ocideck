@@ -11,7 +11,8 @@
 // while the rest of the menu bar was properly cased (#646).
 PRODUCT_NAME = OciDeck
 
-// The application's bundle identifier.
+// The released application's bundle identifier. Debug and Profile override it
+// in the Runner target to keep their preferences separate from the release.
 //
 // Deliberately NOT renamed to the foundation's domain. A bundle identifier is
 // the app's identity to the operating system: change it and macOS treats this

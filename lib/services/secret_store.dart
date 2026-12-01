@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:secret_storage/secret_storage.dart' as foundation;
 
@@ -19,6 +20,40 @@ import '../utils/log.dart';
 /// kan maken, en `docs/PRIVACY.md` doet die belofte met zoveel woorden.
 bool get platformCanStoreSecrets => foundation.platformCanStoreSecrets;
 
+const _developmentKeychain = bool.fromEnvironment(
+  'OCIDECK_DEVELOPMENT_KEYCHAIN',
+);
+final _developmentSecrets = foundation.MemorySecretStore();
+
+foundation.SecretStore _defaultSecretBackend(
+  FlutterSecureStorage? storage,
+  bool? canStore,
+) {
+  final isMacOsDevelopment =
+      !kReleaseMode && !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+  // Elke ontwikkelbuild krijgt een nieuwe ad-hoc-handtekening. De login-
+  // sleutelbos kan daardoor bij elke nieuwe build opnieuw om toegang vragen.
+  if (isMacOsDevelopment &&
+      !_developmentKeychain &&
+      storage == null &&
+      canStore != false) {
+    return _developmentSecrets;
+  }
+  // De login-sleutelbos is versleuteld. De data-protection-sleutelbos vereist
+  // bij het bouwen een provisioning-entitlement, anders volgt fout -34018.
+  // Een bewuste ontwikkeltest gebruikt een eigen service, los van de release.
+  final macOptions = isMacOsDevelopment
+      ? const MacOsOptions(
+          accountName: 'com.dewinter.ocideck.development',
+          usesDataProtectionKeychain: false,
+        )
+      : const MacOsOptions(usesDataProtectionKeychain: false);
+  return foundation.FlutterSecretStore(
+    storage: storage ?? FlutterSecureStorage(mOptions: macOptions),
+    canStore: canStore,
+  );
+}
+
 /// Wordt geworpen wanneer er een geheim weggeschreven wordt op een platform
 /// zonder sleutelbos. Draagt geen geheim mee — alleen wélk geheim het betrof.
 class SecretStoreUnsupported implements Exception {
@@ -36,6 +71,7 @@ class SecretStoreUnsupported implements Exception {
 /// platforms de veilige backend van `flutter_secure_storage`). De rest van de
 /// app hoeft zo niets van de keychain te weten en er belandt nooit een geheim
 /// in het onversleutelde prefs-domein.
+/// Lokale macOS-ontwikkelbuilds bewaren geheimen standaard alleen in geheugen.
 ///
 /// De generieke opslagoperaties komen uit AppFoundation; deze facade houdt de
 /// OciDeck-sleutelcatalogus en de foutsemantiek per soort geheim bij elkaar.
@@ -57,19 +93,7 @@ class SecretStoreUnsupported implements Exception {
 /// deze laag is het vangnet, niet de melding.
 class SecretStore {
   SecretStore({FlutterSecureStorage? storage, bool? canStore})
-    : _backend = foundation.FlutterSecretStore(
-        storage:
-            storage ??
-            const FlutterSecureStorage(
-              // OciDeck is deliberately not sandboxed and release artefacts are
-              // signed only after Flutter builds them. The data-protection
-              // keychain requires a provisioning entitlement at build time and
-              // otherwise fails with errSecMissingEntitlement (-34018). The
-              // login keychain still encrypts and access-controls these items.
-              mOptions: MacOsOptions(usesDataProtectionKeychain: false),
-            ),
-        canStore: canStore,
-      );
+    : _backend = _defaultSecretBackend(storage, canStore);
 
   final foundation.SecretStore _backend;
 

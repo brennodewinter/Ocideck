@@ -72,6 +72,23 @@ Impeller fix (#192522) and framework semantics fix (#193372) are merged upstream
 but absent from the pinned `3.50.0` framework revision; their workarounds remain
 until a stable SDK includes the fixes and the recorded native checks pass.
 
+### Secrets in macOS development builds
+
+Debug and Profile builds use the macOS app identifier
+`com.dewinter.ocideck.development` and a separate preferences domain. By default,
+they keep secrets in the running process only. The secrets are cleared when
+that process exits.
+
+To test persistent storage with the separate development service in the macOS
+keychain, run:
+
+```sh
+flutter run -d macos --dart-define=OCIDECK_DEVELOPMENT_KEYCHAIN=true
+```
+
+macOS can ask for permission when a development build accesses the keychain.
+Release builds continue to use the existing production preferences and keychain.
+
 ### Physical-display audit (#3216)
 
 `captureDisplaySnapshot()` is the application entry point for display access.
