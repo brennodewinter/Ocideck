@@ -56,7 +56,7 @@ extension _SettingsPresentationTab on _SettingsDialogState {
     final l10n = context.l10n;
     final builder = _DocumentStyleBuilder(this);
     final editor = _tabBody(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 18, 18),
+      padding: const EdgeInsets.only(left: 20, top: 16, right: 18, bottom: 18),
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -122,7 +122,7 @@ extension _SettingsPresentationTab on _SettingsDialogState {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
               child: Align(
-                alignment: AlignmentDirectional.centerStart,
+                alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
                   key: const Key('style-preview-toggle'),
                   icon: Icon(
