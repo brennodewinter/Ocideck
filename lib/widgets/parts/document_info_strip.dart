@@ -72,55 +72,71 @@ Widget _documentInfoStrip(
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        child: Row(
-          children: [
-            Expanded(
-              child: Wrap(
-                spacing: 10,
-                runSpacing: 2,
-                crossAxisAlignment: WrapCrossAlignment.center,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final chips = Wrap(
+              spacing: 10,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _statChip(
+                  theme,
+                  Icons.text_fields,
+                  stats.words,
+                  l10n.d('woorden'),
+                ),
+                _statChip(
+                  theme,
+                  Icons.short_text,
+                  stats.characters,
+                  l10n.d('tekens'),
+                ),
+                _statChip(
+                  theme,
+                  Icons.menu_book_outlined,
+                  stats.chapters,
+                  l10n.d('hoofdstukken'),
+                ),
+                _statChip(
+                  theme,
+                  Icons.subject,
+                  stats.sections,
+                  l10n.d('paragrafen'),
+                ),
+                _statChip(
+                  theme,
+                  Icons.table_chart_outlined,
+                  stats.tables,
+                  l10n.d('tabellen'),
+                ),
+                _statChip(
+                  theme,
+                  Icons.image_outlined,
+                  stats.images,
+                  l10n.d('afbeeldingen'),
+                ),
+              ],
+            );
+            final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
+            if (trailing != null && constraints.maxWidth < 420 * textScale) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _statChip(
-                    theme,
-                    Icons.text_fields,
-                    stats.words,
-                    l10n.d('woorden'),
-                  ),
-                  _statChip(
-                    theme,
-                    Icons.short_text,
-                    stats.characters,
-                    l10n.d('tekens'),
-                  ),
-                  _statChip(
-                    theme,
-                    Icons.menu_book_outlined,
-                    stats.chapters,
-                    l10n.d('hoofdstukken'),
-                  ),
-                  _statChip(
-                    theme,
-                    Icons.subject,
-                    stats.sections,
-                    l10n.d('paragrafen'),
-                  ),
-                  _statChip(
-                    theme,
-                    Icons.table_chart_outlined,
-                    stats.tables,
-                    l10n.d('tabellen'),
-                  ),
-                  _statChip(
-                    theme,
-                    Icons.image_outlined,
-                    stats.images,
-                    l10n.d('afbeeldingen'),
+                  chips,
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: trailing,
                   ),
                 ],
-              ),
-            ),
-            ?trailing,
-          ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: chips),
+                ?trailing,
+              ],
+            );
+          },
         ),
       ),
     ),
@@ -133,11 +149,15 @@ Widget _statChip(ThemeData theme, IconData icon, int count, String label) =>
       children: [
         Icon(icon, size: 11, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 3),
-        Text(
-          '$count $label',
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontSize: 10,
+        Flexible(
+          child: Text(
+            '$count $label',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontSize: 10,
+            ),
           ),
         ),
       ],
