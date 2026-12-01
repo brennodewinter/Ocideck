@@ -99,8 +99,6 @@ class _DocumentStyleBuilder {
   bool get _stylePreviewShowsContent => owner._stylePreviewShowsContent;
   set _stylePreviewShowsContent(bool value) =>
       owner._stylePreviewShowsContent = value;
-  _StyleSurface get _styleSurface => owner._styleSurface;
-  set _styleSurface(_StyleSurface value) => owner._styleSurface = value;
   set _profileTouched(bool value) => owner._profileTouched = value;
   bool get mounted => owner.mounted;
 
@@ -149,7 +147,7 @@ class _DocumentStyleBuilder {
             value.label(l10n),
             key: Key('style-surface-${value.name}'),
           ),
-          onSelected: (_) => _rebuild(() => _styleSurface = value),
+          onSelected: (_) => _rebuild(() => owner._styleSurface = value),
         ),
     ],
   );
