@@ -1833,6 +1833,16 @@ and asks for evidence archiving and a capacity review; it never deletes them.
 
 ### Publieke vervolgstappen per kanaal
 
+Met `release_channel_controller.py publish --website` volgt de publieke
+website direct op succesvolle publicatie van de getekende bestanden voor
+het gekozen kanaal. De opdracht gebruikt dezelfde vaste identiteit en
+ondertekende bestanden als `publish`. Voor een desktopkanaal wacht ze op de
+exacte bronupdate en website-deployment, tot één uur. Voor het webkanaal
+plaatst en verifieert ze de webdemo. Andere kanaalbuilds kunnen intussen
+doorlopen. Na een onderbreking of wachttijd hervat `public --website` de
+websitecontrole met dezelfde kanaal- en operatiegegevens. Voor macOS blijft
+`public` ook de afzonderlijke Homebrew-publicatie verzorgen.
+
 Na `release_channel_controller.py publish` bevestigt alleen de forge de immutable
 releasebytes. Het afzonderlijke commando `public` gebruikt dezelfde identiteit,
 `--run-id`, `--dist` en `--evidence`, verifieert die publieke bytes opnieuw en

@@ -13,6 +13,7 @@ import stat
 import subprocess
 import tarfile
 import tempfile
+import time
 from types import SimpleNamespace
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, build_opener
@@ -24,6 +25,9 @@ import release_journal
 LANGUAGES = ('nl', 'en', 'de', 'es', 'fr', 'it', 'pl', 'pt', 'uk')
 WORKFLOW = 'website-downloads.yml'
 TERMINAL = {'success', 'failure', 'cancelled', 'skipped', 'error'}
+ACTIVE = {'waiting', 'queued', 'pending', 'running', 'in_progress'}
+WEBSITE_WAIT_SECONDS = 3600
+WEBSITE_POLL_SECONDS = 15
 
 
 def read_json(path):
@@ -223,8 +227,31 @@ def verify_pages(data, expected, get=fetch):
             raise ValueError('selected live primary downloads differ: ' + language)
 
 
+def wait_for_website_run(api, find, deadline, label, missing):
+    while True:
+        run = find()
+        if run:
+            state = run.get('status')
+            if state == 'success':
+                jobs = api.get('/actions/runs/' + str(run['id']) + '/jobs')
+                if isinstance(jobs, list) and jobs and all(job.get('status') == 'success' for job in jobs):
+                    return run
+            if state in TERMINAL:
+                raise ValueError(f'{label} is not terminal green')
+            if state not in ACTIVE:
+                raise ValueError(f'{label} has an unknown state')
+        if deadline is None:
+            raise ValueError(f'{label} is not terminal green' if run else missing)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ValueError(f'{label} still pending; resume the same website operation without redispatch')
+        time.sleep(min(WEBSITE_POLL_SECONDS, remaining))
+
+
 def website(args, api):
     intent, _ = phase_paths(args, 'website')
+    wait = getattr(args, 'website', False)
+    deadline = time.monotonic() + WEBSITE_WAIT_SECONDS if wait else None
     rollback_from = getattr(args, 'rollback_from', '') or ''
     nonce = (sha256((args.operation_id + rollback_from).encode()).hexdigest()[:32]
              if rollback_from else args.operation_id) + '-website'
@@ -252,31 +279,35 @@ def website(args, api):
             raise ValueError('website controller main moved; intent remains unknown, never redispatch')
         api.post('/actions/workflows/' + WORKFLOW + '/dispatches',
                  {'ref': 'main', 'inputs': {key: value for key, value in wanted.items() if key != 'controller'}})
-        raise ValueError('website dispatched; use public again to reconcile terminal deployment')
+        if not wait:
+            raise ValueError('website dispatched; use public again to reconcile terminal deployment')
     saved = read_json(intent)
     if any(saved.get(key) != value for key, value in wanted.items()):
         raise ValueError('website publication intent identity differs')
     controller = saved.get('controller', '')
     if not re.fullmatch('[0-9a-f]{40}', controller):
         raise ValueError('website controller identity missing')
-    found = matching_runs(api, nonce, args.tag, args.channel, controller, rollback_from)
-    if len(found) != 1:
-        raise ValueError('website dispatch unknown or ambiguous; never repeat POST')
-    run = found[0]
-    work = api.get('/actions/runs/' + str(run['id']) + '/jobs')
-    if run.get('status') != 'success' or not work or any(job.get('status') != 'success' for job in work):
-        raise ValueError('website source update is not terminal green')
+
+    def find_update():
+        found = matching_runs(api, nonce, args.tag, args.channel, controller, rollback_from)
+        if len(found) > 1:
+            raise ValueError('website dispatch ambiguous; never repeat POST')
+        return found[0] if found else None
+
+    run = wait_for_website_run(api, find_update, deadline, 'website source update',
+                               'website dispatch unknown; never repeat POST')
     proof = website_receipt(api, run['id'], nonce, args.tag, args.channel)
     from release_channel_controller import Forgejo
     site = Forgejo('https://pawprint.vigilis.online/api/v1/repos/LibreKAT/website')
-    deployments = site.get('/actions/runs?limit=100&page=1&head_sha=' + proof['commit'])['workflow_runs']
-    deployments = [r for r in deployments if r.get('commit_sha') == proof['commit'] and r.get('workflow_id') in ('deploy.yml', '.forgejo/workflows/deploy.yml')]
-    if not deployments:
-        raise ValueError('website deployment for exact source commit unavailable')
-    deploy = max(deployments, key=lambda value: value['id'])
-    work = site.get('/actions/runs/' + str(deploy['id']) + '/jobs')
-    if deploy.get('status') != 'success' or not work or any(job.get('status') != 'success' for job in work):
-        raise ValueError('website deployment is not terminal green')
+
+    def find_deployment():
+        deployments = site.get('/actions/runs?limit=100&page=1&head_sha=' + proof['commit'])['workflow_runs']
+        deployments = [run for run in deployments if run.get('commit_sha') == proof['commit']
+                       and run.get('workflow_id') in ('deploy.yml', '.forgejo/workflows/deploy.yml')]
+        return max(deployments, key=lambda run: run['id'], default=None)
+
+    deploy = wait_for_website_run(site, find_deployment, deadline, 'website deployment',
+                                  'website deployment for exact source commit unavailable')
     verify_pages(proof, selected_urls(args))
     return save(args, 'website', dict(proof, deploy_run_id=deploy['id']))
 
@@ -404,7 +435,7 @@ def public(args, api):
             check_rollback_pointer(args)
         if args.channel != 'web':
             result = {'website': website(args, api)}
-            if args.channel == 'macos':
+            if args.channel == 'macos' and not getattr(args, 'website', False):
                 result['homebrew'] = homebrew(args, root)
             return result
         archive = args.dist / ('ocideck-web-' + args.tag[1:] + '.tar.gz')
