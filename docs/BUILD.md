@@ -1548,6 +1548,11 @@ shared `macos` label. Signing uses this Mac's
 **file-based login keychain**; no private key or notary credential is exported
 into repository secrets.
 
+After validating the exact release ref, the full release workflow starts the
+web and Linux builds and the Windows artifact collection alongside the full
+macOS test gate. The macOS build and final candidate archive still require
+that gate and the archive also requires all package consumer probes.
+
 The full release gate and macOS candidate each copy the pinned SDK into their
 own temporary directory before resolving dependencies. They reuse the SDK
 isolation helper from the native app journey: known backport files are restored
