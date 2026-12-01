@@ -167,7 +167,13 @@ void main() {
     expect(exportedDiagram, isNotNull);
     final nodeFills = XmlDocument.parse(exportedDiagram!)
         .findAllElements('rect')
-        .map((rect) => rect.getAttribute('fill'))
+        .map((rect) {
+          final style = rect.getAttribute('style') ?? '';
+          return RegExp(
+                r'(?:^|;)\s*fill\s*:\s*([^;]+)',
+              ).firstMatch(style)?.group(1)?.trim() ??
+              rect.getAttribute('fill');
+        })
         .whereType<String>();
     expect(
       nodeFills,
