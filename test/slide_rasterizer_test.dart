@@ -800,8 +800,8 @@ void main() {
     // (monospace brontekst op een licht vlak) bevat die kleur nooit.
     const markerSvg =
         '<svg viewBox="0 0 100 60"><rect width="100" height="60" '
-        'fill="#2E7D32"/></svg>';
-    const marker = Color(0xFF2E7D32);
+        'fill="#FF00FF"/></svg>';
+    const marker = Color(0xFFFF00FF);
 
     Deck mermaidDeck() => Deck(
       title: 'Met diagram',
@@ -884,7 +884,7 @@ void main() {
         expect(result, hasLength(2));
         final img = await _decode(tester, result![1]);
         expect(
-          _hasColourNear(img, marker),
+          _hasColourNear(img, marker, tolerance: 2),
           isTrue,
           reason:
               'de raster van de mermaid-dia moet het diagram bevatten, niet de '
@@ -903,11 +903,16 @@ void main() {
       tester,
     ) async {
       addTearDown(resetRenderer);
-      MermaidRenderService.instance.debugRenderOverride = (_) async => null;
+      var renderCalls = 0;
+      MermaidRenderService.instance.debugRenderOverride = (_) async {
+        renderCalls++;
+        return null;
+      };
 
       final images = await _rasterize(tester, mermaidDeck());
 
       expect(images, hasLength(2));
+      expect(renderCalls, greaterThan(0));
       final img = await _decode(tester, images[1]);
       expect(
         _distinctColours(img.rgba),
@@ -917,7 +922,7 @@ void main() {
             'betekenen dat er helemaal niets werd vastgelegd',
       );
       expect(
-        _hasColourNear(img, marker),
+        _hasColourNear(img, marker, tolerance: 2),
         isFalse,
         reason: 'zonder SVG hoort de bronfallback in de export',
       );
