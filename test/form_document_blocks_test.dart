@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/services/form_document_blocks.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import 'support/fastest_of.dart';
+
 /// Een geldig formulier; de regelnummers (0-gebaseerd) staan in de commentaren.
 const String formulier = '''<!-- form id=f version=1 -->
 # Formulier
@@ -31,6 +33,16 @@ Sari
 
 Tot slot.
 ''';
+
+String _formulierMetVelden(int aantal) {
+  final bron = StringBuffer('<!-- form id=f -->\n');
+  for (var i = 0; i < aantal; i++) {
+    bron.write(
+      '<!-- field id=f$i type=text -->\nL$i\n<!-- answer -->\nx\n<!-- /field id=f$i -->\n',
+    );
+  }
+  return bron.toString();
+}
 
 void main() {
   group('scanFormBlocks', () {
@@ -151,26 +163,44 @@ x
       expect(crlf, lf);
     });
 
-    test('een groot formulier en een groot gewoon document zijn snel', () {
-      final b = StringBuffer('<!-- form id=f -->\n');
-      for (var i = 0; i < 2000; i++) {
-        b.write(
-          '<!-- field id=f$i type=text -->\nL$i\n<!-- answer -->\nx\n<!-- /field id=f$i -->\n',
-        );
-      }
-      final sw = Stopwatch()..start();
-      expect(scanFormBlocks(b.toString()).blocks.length, 2001);
-      expect(sw.elapsedMilliseconds, lessThan(3000));
+    test('houdt ook bij veel velden de volledige uitkomst', () {
+      expect(scanFormBlocks(_formulierMetVelden(2000)).blocks, hasLength(2001));
       final plain = List.generate(
         20000,
         (i) => 'regel $i met <!-- een opmerking -->',
       ).join('\n');
-      sw
-        ..reset()
-        ..start();
-      expect(scanFormBlocks(plain).isEmpty, isTrue);
-      expect(sw.elapsedMilliseconds, lessThan(500));
+      expect(scanFormBlocks(plain), same(FormBlockScan.none));
     });
+
+    test('formulierscan schaalt mee met het aantal velden', () {
+      const schaal = 4;
+      final klein = _formulierMetVelden(500);
+      final groot = _formulierMetVelden(500 * schaal);
+
+      void scanZonderMemo(String bron) {
+        scanFormBlocks('');
+        scanFormBlocks(bron);
+      }
+
+      scanZonderMemo(klein);
+      scanZonderMemo(groot);
+      var laagsteVerhouding = double.infinity;
+      for (var poging = 0; poging < 3; poging++) {
+        final kleineScans = fastestOf(3, () {
+          for (var i = 0; i < schaal; i++) {
+            scanZonderMemo(klein);
+          }
+        });
+        final groteScan = fastestOf(3, () => scanZonderMemo(groot));
+        final verhouding =
+            groteScan.inMicroseconds / kleineScans.inMicroseconds;
+        if (verhouding < laagsteVerhouding) laagsteVerhouding = verhouding;
+      }
+
+      // Gelijk werk op dezelfde machine. Lineaire groei zit rond 1, kwadratische
+      // groei rond 4. De aparte meetstap draait met één test tegelijk.
+      expect(laagsteVerhouding, lessThan(2.5));
+    }, tags: 'benchmark');
   });
 
   group('stripFormMarkers', () {
