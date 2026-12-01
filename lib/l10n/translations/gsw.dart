@@ -1541,6 +1541,18 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Wit op zwart': 'Wiiss uf Schwarz',
+  'Groen CRT': 'Grüene Röhremonitor',
+  'Wit op blauw': 'Wiiss uf Blau',
+  'Schermkleuren': 'Bildschirmfarbe',
+  'Onderwaterscherm': 'Formatiercodes',
+  'Opmaak verwijderen': 'Formatierig entferne',
+  'Kies een opmaakcode': 'Wähl en Formatiercode',
+  'Geselecteerde opmaak': 'Usgwählti Formatierig',
+  'Opmaak verwijderd': 'Formatierig entfernt',
+  'Alineaeinde': 'Absatzändi',
+  'Taaklijst': 'Ufgabelischte',
+  'Inspringing': 'Iizug',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Das wird Version {n} vo diner Iiriichig uf {server}. Bis zur Veröffentlichig chasch über Mini Iiriichige e Änderig iiriiche.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

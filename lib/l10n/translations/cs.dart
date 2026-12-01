@@ -1541,6 +1541,18 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Wit op zwart': 'Bílá na černé',
+  'Groen CRT': 'Zelená obrazovka CRT',
+  'Wit op blauw': 'Bílá na modré',
+  'Schermkleuren': 'Barvy obrazovky',
+  'Onderwaterscherm': 'Formátovací kódy',
+  'Opmaak verwijderen': 'Odstranit formátování',
+  'Kies een opmaakcode': 'Vyberte formátovací kód',
+  'Geselecteerde opmaak': 'Vybrané formátování',
+  'Opmaak verwijderd': 'Formátování odstraněno',
+  'Alineaeinde': 'Konec odstavce',
+  'Taaklijst': 'Seznam úkolů',
+  'Inspringing': 'Odsazení',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Toto bude revize {n} vašeho příspěvku na {server}. Do zveřejnění můžete odeslat úpravu přes Moje příspěvky.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

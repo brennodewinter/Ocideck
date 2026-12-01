@@ -38,8 +38,13 @@ class _DocPosition {
   void changeViewMode(_DocViewMode mode) {
     if (mode == _state._viewMode) return;
     _state.ref.read(documentProvider.notifier).flushPendingVisualEdit();
-    if (_state._viewMode == _DocViewMode.visual ||
-        _state._viewMode == _DocViewMode.source) {
+    if (mode.usesQuill && _state._viewMode.usesQuill) {
+      // Dezelfde Quill-editor behoudt selectie en scrollpositie.
+      _state._rebuild(() => _state._viewMode = mode);
+      _state._editorFocus.requestFocus();
+      return;
+    }
+    if (_state._viewMode.usesQuill || _state._viewMode == _DocViewMode.source) {
       final offset = _viewAnchor().clamp(0, _state._controller.text.length);
       // Alleen de cursor verzet, geen bewerking: de luisteraar mag hier niets
       // naar de notifier schrijven.
@@ -77,7 +82,7 @@ class _DocPosition {
   /// ook "alleen gescrold, cursor niet verzet" mee naar de andere stand —
   /// logisch, geen pixelafstand, dus soft-wrap en zoom verstoren het niet.
   int _viewAnchor() => switch (_state._viewMode) {
-    _DocViewMode.visual => _visualViewAnchor(),
+    _DocViewMode.visual || _DocViewMode.retro => _visualViewAnchor(),
     _DocViewMode.source => _sourceViewAnchor(),
     _ =>
       _state._controller.selection.isValid
@@ -201,7 +206,7 @@ class _DocPosition {
             ),
           ),
         );
-      case _DocViewMode.visual:
+      case _DocViewMode.visual || _DocViewMode.retro:
         final state = _state._visualEditorKey.currentState;
         final sc = state?.scrollController;
         if (state == null || sc == null || !sc.hasClients) return;

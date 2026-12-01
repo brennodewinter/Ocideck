@@ -1541,6 +1541,18 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Wit op zwart': 'Putih di atas hitam',
+  'Groen CRT': 'CRT hijau',
+  'Wit op blauw': 'Putih di atas biru',
+  'Schermkleuren': 'Warna layar',
+  'Onderwaterscherm': 'Tampilkan kode format',
+  'Opmaak verwijderen': 'Hapus pemformatan',
+  'Kies een opmaakcode': 'Pilih kode format',
+  'Geselecteerde opmaak': 'Pemformatan terpilih',
+  'Opmaak verwijderd': 'Pemformatan dihapus',
+  'Alineaeinde': 'Pemisah paragraf',
+  'Taaklijst': 'Daftar tugas',
+  'Inspringing': 'Indentasi',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Ini akan menjadi revisi {n} dari kiriman Anda di {server}. Hingga diterbitkan, Anda dapat mengirim revisi melalui Kiriman saya.',
   'Uitlijnpunt logo vanaf links (%)': 'Titik perataan logo dari kiri (%)',

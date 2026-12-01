@@ -39,8 +39,14 @@ void main() {
     ),
   );
 
+  Future<void> tapToolbar(WidgetTester tester, Finder control) async {
+    await tester.ensureVisible(control);
+    await tester.pump();
+    await tester.tap(control);
+  }
+
   Future<void> pickStyle(WidgetTester tester, String item) async {
-    await tester.tap(find.textContaining('Stijl:'));
+    await tapToolbar(tester, find.textContaining('Stijl:'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(item).last);
     await tester.pump();
@@ -105,7 +111,7 @@ void main() {
     await tester.pumpWidget(harness(n));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Stijl:'));
+    await tapToolbar(tester, find.textContaining('Stijl:'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Stijlprofielen beheren…'));
     await tester.pumpAndSettle();
@@ -143,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(paw, findsNWidgets(2));
 
-    await tester.tap(find.text("Pagina's"));
+    await tapToolbar(tester, find.text("Pagina's"));
     await tester.pumpAndSettle();
     expect(paw, findsAtLeastNWidgets(2));
     expect(n.currentState.document!.body, body);
@@ -182,7 +188,7 @@ void main() {
     await pickStyle(tester, 'LibreKAT');
 
     // Naar Bron: het tekstveld toont de body zónder frontmatter.
-    await tester.tap(find.text('Bron'));
+    await tapToolbar(tester, find.text('Bron'));
     await tester.pump();
     expect(find.widgetWithText(TextField, '# Kop\n\nTekst.'), findsOneWidget);
 

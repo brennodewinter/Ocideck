@@ -2397,6 +2397,18 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Wit op zwart': 'Siyah üzerine beyaz',
+  'Groen CRT': 'Yeşil CRT ekran',
+  'Wit op blauw': 'Mavi üzerine beyaz',
+  'Schermkleuren': 'Ekran renkleri',
+  'Onderwaterscherm': 'Biçimlendirme kodları',
+  'Opmaak verwijderen': 'Biçimlendirmeyi kaldır',
+  'Kies een opmaakcode': 'Bir biçimlendirme kodu seçin',
+  'Geselecteerde opmaak': 'Seçili biçimlendirme',
+  'Opmaak verwijderd': 'Biçimlendirme kaldırıldı',
+  'Alineaeinde': 'Paragraf sonu',
+  'Taaklijst': 'Görev listesi',
+  'Inspringing': 'Girinti',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Bu, {server} adresindeki gönderinizin {n}. sürümü olacak. Yayımlanana kadar Gönderilerim üzerinden düzeltme gönderebilirsiniz.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

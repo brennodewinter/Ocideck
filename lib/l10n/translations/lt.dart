@@ -1547,6 +1547,18 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Wit op zwart': 'Balta juodame fone',
+  'Groen CRT': 'Žalias CRT ekranas',
+  'Wit op blauw': 'Balta mėlyname fone',
+  'Schermkleuren': 'Ekrano spalvos',
+  'Onderwaterscherm': 'Formatavimo kodai',
+  'Opmaak verwijderen': 'Šalinti formatavimą',
+  'Kies een opmaakcode': 'Pasirinkite formatavimo kodą',
+  'Geselecteerde opmaak': 'Pasirinktas formatavimas',
+  'Opmaak verwijderd': 'Formatavimas pašalintas',
+  'Alineaeinde': 'Pastraipos pabaiga',
+  'Taaklijst': 'Užduočių sąrašas',
+  'Inspringing': 'Įtrauka',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Tai bus jūsų įrašo {n} versija serveryje {server}. Iki paskelbimo galite pateikti pataisymą skiltyje Mano pateikti įrašai.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

@@ -613,6 +613,18 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Wit op zwart': 'Blanc sur noir',
+  'Groen CRT': 'Écran cathodique vert',
+  'Wit op blauw': 'Blanc sur bleu',
+  'Schermkleuren': 'Couleurs d’écran',
+  'Onderwaterscherm': 'Codes de mise en forme',
+  'Opmaak verwijderen': 'Supprimer la mise en forme',
+  'Kies een opmaakcode': 'Choisir un code de mise en forme',
+  'Geselecteerde opmaak': 'Mise en forme sélectionnée',
+  'Opmaak verwijderd': 'Mise en forme supprimée',
+  'Alineaeinde': 'Saut de paragraphe',
+  'Taaklijst': 'Liste de tâches',
+  'Inspringing': 'Retrait',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Ce sera la version {n} de votre contribution sur {server}. Vous pouvez soumettre une modification depuis Mes contributions jusqu’à la publication.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

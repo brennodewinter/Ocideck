@@ -1552,6 +1552,18 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Wit op zwart': 'Album in nigro',
+  'Groen CRT': 'Monitor cathodicus viridis',
+  'Wit op blauw': 'Album in caeruleo',
+  'Schermkleuren': 'Colores scrinii',
+  'Onderwaterscherm': 'Codices formae',
+  'Opmaak verwijderen': 'Formam remove',
+  'Kies een opmaakcode': 'Codicem formae elige',
+  'Geselecteerde opmaak': 'Forma electa',
+  'Opmaak verwijderd': 'Forma remota',
+  'Alineaeinde': 'Finis paragraphi',
+  'Taaklijst': 'Index operum',
+  'Inspringing': 'Recessus',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Haec erit versio {n} operis tui apud {server}. Ante publicationem mutationem mittere potes per Quae misi.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

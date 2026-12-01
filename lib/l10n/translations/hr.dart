@@ -1545,6 +1545,18 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Wit op zwart': 'Bijelo na crnom',
+  'Groen CRT': 'Zeleni CRT zaslon',
+  'Wit op blauw': 'Bijelo na plavom',
+  'Schermkleuren': 'Boje zaslona',
+  'Onderwaterscherm': 'Kodovi oblikovanja',
+  'Opmaak verwijderen': 'Ukloni oblikovanje',
+  'Kies een opmaakcode': 'Odaberite kod oblikovanja',
+  'Geselecteerde opmaak': 'Odabrano oblikovanje',
+  'Opmaak verwijderd': 'Oblikovanje uklonjeno',
+  'Alineaeinde': 'Prijelom odlomka',
+  'Taaklijst': 'Popis zadataka',
+  'Inspringing': 'Uvlaka',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Ovo će biti revizija {n} vašeg priloga na {server}. Do objave možete poslati izmjenu u Mojim prilozima.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

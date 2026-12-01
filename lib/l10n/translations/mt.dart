@@ -1557,6 +1557,18 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Wit op zwart': 'Abjad fuq iswed',
+  'Groen CRT': 'Skrin CRT aħdar',
+  'Wit op blauw': 'Abjad fuq blu',
+  'Schermkleuren': 'Kuluri tal-iskrin',
+  'Onderwaterscherm': 'Kodiċijiet tal-ifformattjar',
+  'Opmaak verwijderen': 'Neħħi l-ifformattjar',
+  'Kies een opmaakcode': 'Agħżel kodiċi tal-ifformattjar',
+  'Geselecteerde opmaak': 'Ifformattjar magħżul',
+  'Opmaak verwijderd': 'L-ifformattjar tneħħa',
+  'Alineaeinde': 'Tmiem il-paragrafu',
+  'Taaklijst': 'Lista ta’ kompiti',
+  'Inspringing': 'Inċiż',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Din se tkun il-verżjoni {n} tas-sottomissjoni tiegħek fuq {server}. Sa ma tiġi ppubblikata tista’ tibgħat bidla minn Is-sottomissjonijiet tiegħi.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

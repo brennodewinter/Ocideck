@@ -1537,6 +1537,18 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Wit op zwart': 'Balts uz melna fona',
+  'Groen CRT': 'Zaļš CRT ekrāns',
+  'Wit op blauw': 'Balts uz zila fona',
+  'Schermkleuren': 'Ekrāna krāsas',
+  'Onderwaterscherm': 'Formatējuma kodi',
+  'Opmaak verwijderen': 'Noņemt formatējumu',
+  'Kies een opmaakcode': 'Izvēlieties formatējuma kodu',
+  'Geselecteerde opmaak': 'Atlasītais formatējums',
+  'Opmaak verwijderd': 'Formatējums noņemts',
+  'Alineaeinde': 'Rindkopas beigas',
+  'Taaklijst': 'Uzdevumu saraksts',
+  'Inspringing': 'Atkāpe',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Šī būs jūsu iesnieguma {n}. versija vietnē {server}. Līdz publicēšanai varat iesniegt labojumu sadaļā Mani iesniegumi.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

@@ -1566,6 +1566,18 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Wit op zwart': 'Branco sobre preto',
+  'Groen CRT': 'CRT verde',
+  'Wit op blauw': 'Branco sobre azul',
+  'Schermkleuren': 'Cores do ecrã',
+  'Onderwaterscherm': 'Códigos de formatação',
+  'Opmaak verwijderen': 'Remover formatação',
+  'Kies een opmaakcode': 'Escolha um código de formatação',
+  'Geselecteerde opmaak': 'Formatação selecionada',
+  'Opmaak verwijderd': 'Formatação removida',
+  'Alineaeinde': 'Quebra de parágrafo',
+  'Taaklijst': 'Lista de tarefas',
+  'Inspringing': 'Avanço',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Esta será a revisão {n} da tua contribuição em {server}. Até à publicação podes enviar alterações em As minhas contribuições.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

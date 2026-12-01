@@ -23,6 +23,8 @@ import 'notes_editor_mode.dart';
 import 'notes_mode_toggle.dart';
 import 'notes_document_page.dart';
 import 'resume_scroll_guard.dart';
+import 'retro_document_palette.dart';
+import 'retro_document_panel.dart';
 import 'wysiwyg_notes_field.dart';
 import 'wysiwyg_notes_toolbar.dart';
 
@@ -33,6 +35,7 @@ export 'notes_editor_mode.dart';
 export 'notes_mode_toggle.dart';
 
 part 'markdown_editor_search.dart';
+part 'notes_document_layout.dart';
 
 /// How the editor paints its chrome.
 ///
@@ -63,6 +66,8 @@ class MarkdownNotesEditor extends StatefulWidget {
   final bool showModeToggle;
   final NotesModeToggleStyle modeToggleStyle;
   final NotesSurfaceStyle surfaceStyle;
+  final bool retroDocument;
+  final VoidCallback? onRetroUndo;
 
   /// Documentmodus: maximale schrijfbreedte in px, of `null` voor volledige
   /// breedte. Alleen van toepassing bij [NotesSurfaceStyle.document].
@@ -155,6 +160,8 @@ class MarkdownNotesEditor extends StatefulWidget {
     this.showModeToggle = true,
     this.modeToggleStyle = NotesModeToggleStyle.standard,
     this.surfaceStyle = NotesSurfaceStyle.panel,
+    this.retroDocument = false,
+    this.onRetroUndo,
     this.documentMaxWidth,
     this.editorKey,
     this.onDiscreteVisualEdit,
@@ -243,6 +250,17 @@ class MarkdownNotesEditor extends StatefulWidget {
 class _MarkdownNotesEditorState extends State<MarkdownNotesEditor> {
   late NotesEditorMode _mode;
   QuillController? _quillController;
+  RetroDocumentPalette _retroPalette = RetroDocumentPalette.black;
+  bool _retroCodesVisible = false;
+
+  void _selectRetroPalette(RetroDocumentPalette palette) =>
+      setState(() => _retroPalette = palette);
+
+  void _toggleRetroCodes() {
+    setState(() => _retroCodesVisible = !_retroCodesVisible);
+    _focusNode.requestFocus();
+  }
+
   ScrollController? _scrollController;
   FocusNode? _ownedFocusNode;
   bool _syncingMarkdown = false;
@@ -865,7 +883,7 @@ class _MarkdownNotesEditorState extends State<MarkdownNotesEditor> {
     ),
   );
 
-  Widget? _buildToolbar({required bool bordered}) {
+  Widget? _buildToolbar({required bool bordered, MarkdownEditorTheme? theme}) {
     if (!widget.showToolbar) return null;
     final quill = _quillController;
     final Widget bar;
@@ -873,7 +891,7 @@ class _MarkdownNotesEditorState extends State<MarkdownNotesEditor> {
       bar = MarkdownEditorToolbar(
         controller: widget.controller,
         focusNode: _focusNode,
-        theme: widget.editorTheme,
+        theme: theme ?? widget.editorTheme,
         compact: widget.compactToolbar,
         bordered: bordered,
         onInsertImage: widget.onInsertImage,
@@ -882,8 +900,9 @@ class _MarkdownNotesEditorState extends State<MarkdownNotesEditor> {
       bar = WysiwygNotesToolbar(
         controller: quill,
         focusNode: _focusNode,
-        theme: widget.editorTheme,
+        theme: theme ?? widget.editorTheme,
         compact: widget.compactToolbar,
+        singleRow: widget.retroDocument,
         bordered: bordered,
       );
     } else {
@@ -907,47 +926,6 @@ class _MarkdownNotesEditorState extends State<MarkdownNotesEditor> {
         ],
         if (toolbar != null) ...[toolbar, const SizedBox(height: 6)],
         _buildEditorSurface(),
-      ],
-    );
-  }
-
-  /// Roomy word-processor surface: one clean header (switch + toolbar over a
-  /// hairline) and a centred page you write on. Used by the expand dialog.
-  Widget _buildDocumentLayout() {
-    final toolbar = _buildToolbar(bordered: false);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.only(bottom: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: widget.editorTheme.border),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.showModeToggle) ...[
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: _buildModeToggle(),
-                ),
-                if (toolbar != null) const SizedBox(height: 8),
-              ],
-              ?toolbar,
-            ],
-          ),
-        ),
-        Expanded(
-          child: NotesDocumentPage(
-            theme: widget.editorTheme,
-            maxWidth: widget.documentMaxWidth,
-            child: _requestedMode == NotesEditorMode.visual
-                ? _buildVisualField()
-                : _buildMarkdownField(),
-          ),
-        ),
       ],
     );
   }

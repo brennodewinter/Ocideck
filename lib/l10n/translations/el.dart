@@ -1564,6 +1564,18 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Wit op zwart': 'Λευκό σε μαύρο',
+  'Groen CRT': 'Πράσινη οθόνη CRT',
+  'Wit op blauw': 'Λευκό σε μπλε',
+  'Schermkleuren': 'Χρώματα οθόνης',
+  'Onderwaterscherm': 'Κωδικοί μορφοποίησης',
+  'Opmaak verwijderen': 'Αφαίρεση μορφοποίησης',
+  'Kies een opmaakcode': 'Επιλέξτε κωδικό μορφοποίησης',
+  'Geselecteerde opmaak': 'Επιλεγμένη μορφοποίηση',
+  'Opmaak verwijderd': 'Η μορφοποίηση αφαιρέθηκε',
+  'Alineaeinde': 'Τέλος παραγράφου',
+  'Taaklijst': 'Λίστα εργασιών',
+  'Inspringing': 'Εσοχή',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Αυτή θα είναι η έκδοση {n} της υποβολής σας στο {server}. Μέχρι τη δημοσίευση μπορείτε να υποβάλετε αλλαγή από τις υποβολές σας.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

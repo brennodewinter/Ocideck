@@ -1541,6 +1541,18 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Wit op zwart': 'Valkoinen mustalla',
+  'Groen CRT': 'Vihreä kuvaputki',
+  'Wit op blauw': 'Valkoinen sinisellä',
+  'Schermkleuren': 'Näytön värit',
+  'Onderwaterscherm': 'Muotoilukoodit',
+  'Opmaak verwijderen': 'Poista muotoilu',
+  'Kies een opmaakcode': 'Valitse muotoilukoodi',
+  'Geselecteerde opmaak': 'Valittu muotoilu',
+  'Opmaak verwijderd': 'Muotoilu poistettu',
+  'Alineaeinde': 'Kappaleenvaihto',
+  'Taaklijst': 'Tehtäväluettelo',
+  'Inspringing': 'Sisennys',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Tämä on lähetyksesi versio {n} palvelussa {server}. Voit lähettää muutoksen Omat lähetykset -sivulta julkaisuun asti.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

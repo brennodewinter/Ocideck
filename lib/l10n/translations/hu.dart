@@ -1542,6 +1542,18 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Wit op zwart': 'Fehér feketén',
+  'Groen CRT': 'Zöld CRT-kijelző',
+  'Wit op blauw': 'Fehér kéken',
+  'Schermkleuren': 'Képernyőszínek',
+  'Onderwaterscherm': 'Formázási kódok',
+  'Opmaak verwijderen': 'Formázás eltávolítása',
+  'Kies een opmaakcode': 'Válasszon formázási kódot',
+  'Geselecteerde opmaak': 'Kijelölt formázás',
+  'Opmaak verwijderd': 'Formázás eltávolítva',
+  'Alineaeinde': 'Bekezdés vége',
+  'Taaklijst': 'Feladatlista',
+  'Inspringing': 'Behúzás',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Ez lesz a beküldés {n}. változata a következő helyen: {server}. A közzétételig a Beküldéseim oldalon adhat be módosítást.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
