@@ -123,10 +123,7 @@ Widget _documentInfoStrip(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   chips,
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: trailing,
-                  ),
+                  Align(alignment: Alignment.centerRight, child: trailing),
                 ],
               );
             }

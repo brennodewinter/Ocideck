@@ -454,7 +454,7 @@ De inventaris hieronder telt Dart-tokens in `lib/` en aanroepen van
 | Dart-broncode | Aantal |
 | --- | ---: |
 | `EdgeInsetsDirectional` | 0 |
-| `AlignmentDirectional` | 1 |
+| `AlignmentDirectional` | 0 |
 | `BorderDirectional` | 0 |
 | `EdgeInsets.only(left: / right:)` | 79 |
 | `TextDirection` | 24 |
