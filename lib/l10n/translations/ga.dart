@@ -38,7 +38,6 @@ const _stringsGa = {
   'findReplace': 'Aimsigh agus athsholáthar',
   'fullDeckPreview': 'Féach ar an deic iomlán',
   'settingsGeneral': 'Ginearálta',
-  'settingsColors': 'Dathanna',
   'languageHelp':
       'Athraíonn teanga an chomhéadain láithreach. Fanann ábhar na láithreoireachta gan athrú.',
   'exportFolderSetting': 'Fillteán easpórtála',
@@ -552,7 +551,6 @@ const _dutchSourceGa = {
   'Tekst op zijpanelen': 'Téacs ar phainéil taoibh',
   'Voorbeeldtekst': 'Téacs samplach',
   'Knop': 'Cnaipe',
-  'Naam van het stijlprofiel': 'Ainm na próifíle stíle',
   'Stijlprofiel': 'Próifíl stíle',
   'Nieuw profiel': 'Próifíl nua',
   'Standaardprofiel laden': 'Luchtaigh an phróifíl réamhshocraithe',
@@ -1013,7 +1011,6 @@ const _dutchSourceGa = {
   'Stijgen/dalen': 'Dreapadh/tuirlingt',
   'Kunstmatige horizon': 'Léaslíne shaorga',
   'Koers': 'Cúrsa',
-  'Ander profiel kiezen': 'Roghnaigh próifíl eile',
   'Cockpit': 'Painéal comhraic',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Sprioc-am le haghaidh na comhairimh síos sa láithreoir. Le linn láithrithe is féidir é a mhionchoigeartú leis an eochair K.',

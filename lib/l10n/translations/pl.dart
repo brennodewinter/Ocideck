@@ -38,7 +38,6 @@ const _stringsPl = {
   'findReplace': 'Znajdź i zamień',
   'fullDeckPreview': 'Wyświetl całą prezentację',
   'settingsGeneral': 'Ogólne',
-  'settingsColors': 'Kolory',
   'languageHelp':
       'Interfejs zmienia język natychmiast. Zawartość prezentacji pozostaje bez zmian.',
   'exportFolderSetting': 'Folder eksportu',
@@ -546,7 +545,6 @@ const _dutchSourcePl = {
   'Tekst op zijpanelen': 'Tekst na panelach bocznych',
   'Voorbeeldtekst': 'Przykładowy tekst',
   'Knop': 'Przycisk',
-  'Naam van het stijlprofiel': 'Nazwa profilu stylu',
   'Stijlprofiel': 'Profil stylu',
   'Nieuw profiel': 'Nowy profil',
   'Standaardprofiel laden': 'Wczytaj profil domyślny',
@@ -1001,7 +999,6 @@ const _dutchSourcePl = {
   'Stijgen/dalen': 'Wznoszenie/opadanie',
   'Kunstmatige horizon': 'Sztuczny horyzont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Wybierz inny profil',
   'Cockpit': 'Pulpit kokpitu',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Czas docelowy odliczania w prezenterze. Podczas prezentacji można go precyzyjnie dostroić klawiszem K.',

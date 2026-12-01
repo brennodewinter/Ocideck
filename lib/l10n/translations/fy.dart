@@ -36,7 +36,6 @@ const _stringsFy = {
   'findReplace': 'Sykje en ferfange',
   'fullDeckPreview': 'Hiel deck besjen',
   'settingsGeneral': 'Algemien',
-  'settingsColors': 'Kleuren',
   'languageHelp':
       'De interface wikselet daliks fan taal. Presintaasje-ynhâld bliuwt itselde.',
   'exportFolderSetting': 'Eksportmap',
@@ -7088,7 +7087,6 @@ const _dutchSourceAddFy = {
   'Stijgen/dalen': 'Stiging/daling',
   'Kunstmatige horizon': 'Keunstmjittige hoarizon',
   'Koers': 'Koers',
-  'Ander profiel kiezen': 'In oar profyl kieze',
   'Cockpit': 'Cockpit-dashboard',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Doeltiid foar de ôftelling yn de presenter. By it presintearjen fyn ôf te stellen mei de toets K.',
@@ -7264,7 +7262,6 @@ const _dutchSourceAddFy = {
   'Markdown kon niet worden verwerkt. Controleer de syntax.':
       'Markdown koe net ferwurke wurde. Kontrolearje de syntaks.',
   'Markdown voor laatste slide': 'Markdown foar de lêste slide',
-  'Naam van het stijlprofiel': 'Namme fan it stylprofyl',
   'Niet-opgeslagen werk herstellen?': 'Net-opslein wurk werstelle?',
   'Niet-opgeslagen wijzigingen': 'Net-opsleine wizigingen',
   'Niets vervangen': 'Neat ferfongen',

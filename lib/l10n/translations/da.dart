@@ -36,7 +36,6 @@ const _stringsDa = {
   'findReplace': 'Søg og erstat',
   'fullDeckPreview': 'Vis hele decket',
   'settingsGeneral': 'Generelt',
-  'settingsColors': 'Farver',
   'languageHelp':
       'Grænsefladen skifter sprog med det samme. Præsentationens indhold ændres ikke.',
   'exportFolderSetting': 'Eksportmappe',
@@ -544,7 +543,6 @@ const _dutchSourceDa = {
   'Tekst op zijpanelen': 'Tekst på sidepaneler',
   'Voorbeeldtekst': 'Eksempeltekst',
   'Knop': 'Knap',
-  'Naam van het stijlprofiel': 'Navn på stilprofilen',
   'Stijlprofiel': 'Stilprofil',
   'Nieuw profiel': 'Ny profil',
   'Standaardprofiel laden': 'Indlæs standardprofil',
@@ -996,7 +994,6 @@ const _dutchSourceDa = {
   'Stijgen/dalen': 'Stig/synk',
   'Kunstmatige horizon': 'Kunstig horisont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Vælg en anden profil',
   'Cockpit': 'Cockpit-dashboard',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Måltid for nedtællingen i præsentatoren. Finjustér den under præsentationen med tasten K.',
