@@ -260,6 +260,9 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   late DocumentLayoutDraft _documentLayout;
 
   bool _stylePreviewShowsContent = true;
+  bool _stylePreviewOnly = false;
+  int _styleCockpitSearch = 0;
+  _StyleSlidePreview _styleSlidePreview = _StyleSlidePreview.content;
   _StyleSurface _styleSurface = _StyleSurface.general;
 
   String? _highlightedThemeField;
@@ -881,7 +884,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           ),
           SettingsSection.documentation => _documentationTab(),
           SettingsSection.about => _aboutTab(),
-        }),
+        }, scroll: section != SettingsSection.presentation),
     ];
 
     return PopScope(
@@ -960,16 +963,23 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
 
   void _scrollToThemeField(String field) {
     if (!mounted) return;
-    setState(() => _highlightedThemeField = field);
-    final ctx = _themeFieldKeys[field]?.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(
-        ctx,
-        alignment: 0.25,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
+    setState(() {
+      _highlightedThemeField = field;
+      _stylePreviewOnly = false;
+      _styleSurface = _styleSurfaceForField(field);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _highlightedThemeField != field) return;
+      final ctx = _themeFieldKeys[field]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.25,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
     Future<void>.delayed(const Duration(seconds: 3), () {
       if (mounted && _highlightedThemeField == field) {
         setState(() => _highlightedThemeField = null);

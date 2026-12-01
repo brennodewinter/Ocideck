@@ -19,8 +19,10 @@ extension _StylePreviews on _DocumentStyleBuilder {
     String markdown,
     Color paper,
     Color ink,
-    Color accent,
-  ) {
+    Color accent, {
+    ThemeProfile? profile,
+  }) {
+    final shown = profile ?? _themeProfile;
     final scheme =
         ColorScheme.fromSeed(
           seedColor: accent,
@@ -38,9 +40,9 @@ extension _StylePreviews on _DocumentStyleBuilder {
     return Theme(
       data: ThemeData(
         colorScheme: scheme,
-        fontFamily: _themeProfile.fontFamily,
+        fontFamily: shown.fontFamily,
         textTheme: ThemeData.light().textTheme.apply(
-          fontFamily: _themeProfile.fontFamily,
+          fontFamily: shown.fontFamily,
           bodyColor: ink,
           displayColor: ink,
         ),
@@ -48,8 +50,8 @@ extension _StylePreviews on _DocumentStyleBuilder {
       child: DocumentMarkdownView(
         markdown,
         maxTextWidth: null,
-        themeProfile: _themeProfile,
-        chartTheme: _themeProfile,
+        themeProfile: shown,
+        chartTheme: shown,
       ),
     );
   }
@@ -96,6 +98,11 @@ extension _StylePreviews on _DocumentStyleBuilder {
                   paper,
                   ink,
                   accent,
+                  profile: _themeProfile.copyWith(
+                    clearDocumentHeadingFontFamily: true,
+                    documentHeadingColor: _themeProfile.textColor,
+                    documentBodyFontSize: kDocumentDefaultBodyFontSize,
+                  ),
                 ),
               ),
             ),
@@ -112,7 +119,7 @@ extension _StylePreviews on _DocumentStyleBuilder {
     final sample = l10n.d('Voorbeeldtekst');
     final content = l10n.d('Inhoud');
     return '''
-# ${l10n.d('Voorvertoning')}
+# ${l10n.d('Inhoud')}
 
 ${l10n.d('De snelle bruine vos springt over de luie hond.')}
 
@@ -185,16 +192,45 @@ $sample
 
   Widget _presentationStylePreview(AppLocalizations l10n) {
     final profile = owner._editedProfile();
-    final slide = Slide.create(SlideType.bullets).copyWith(
-      title: l10n.d('Voorvertoning'),
-      bullets: [
-        l10n.d('De snelle bruine vos springt over de luie hond.'),
-        l10n.d('Besluit gevraagd'),
-        l10n.d('Voorbeeldtekst'),
-      ],
-    );
+    final variant = owner._styleSlidePreview;
+    final title = l10n.d('Voorvertoning');
+    final slide = switch (variant) {
+      _StyleSlidePreview.title => Slide.create(
+        SlideType.title,
+      ).copyWith(title: title, subtitle: l10n.d('Voorbeeldtekst')),
+      _StyleSlidePreview.section => Slide.create(
+        SlideType.section,
+      ).copyWith(title: l10n.d('Sectie')),
+      _StyleSlidePreview.content => Slide.create(SlideType.bullets).copyWith(
+        title: title,
+        bullets: [
+          l10n.d('De snelle bruine vos springt over de luie hond.'),
+          l10n.d('Besluit gevraagd'),
+          l10n.d('Voorbeeldtekst'),
+        ],
+      ),
+      _StyleSlidePreview.closing => Slide.create(
+        SlideType.freeMarkdown,
+      ).copyWith(customMarkdown: profile.closingSlideMarkdown),
+    };
     return _previewFrame(
       l10n,
+      trailing: DropdownButtonHideUnderline(
+        child: DropdownButton<_StyleSlidePreview>(
+          key: const Key('style-slide-preview-type'),
+          isDense: true,
+          value: variant,
+          items: [
+            for (final option in _StyleSlidePreview.values)
+              DropdownMenuItem(value: option, child: Text(option.label(l10n))),
+          ],
+          onChanged: (option) {
+            if (option != null) {
+              _rebuild(() => owner._styleSlidePreview = option);
+            }
+          },
+        ),
+      ),
       child: Container(
         key: const Key('presentation-style-preview'),
         decoration: const BoxDecoration(
@@ -209,10 +245,12 @@ $sample
         child: SlidePreviewWidget(
           slide: slide,
           themeProfile: profile,
-          // Een vaste koptekst in het voorbeeld, zodat de instelling
-          // 'Lettergrootte koptekst' er meteen zichtbaar op is (#3164).
           deckMarpStyle: MarpStyle(header: l10n.d('Koptekst')),
-          slideNumber: profile.slideLogoCoverAndClosingOnly ? 1 : 2,
+          slideNumber: switch (variant) {
+            _StyleSlidePreview.title => 1,
+            _StyleSlidePreview.section || _StyleSlidePreview.content => 2,
+            _StyleSlidePreview.closing => 8,
+          },
           slideCount: 8,
         ),
       ),
@@ -240,7 +278,7 @@ $sample
               ),
               const SizedBox(height: 10),
               Text(
-                _themeProfile.name,
+                profile.name,
                 style: TextStyle(
                   color: ink,
                   fontSize: 30,
@@ -278,7 +316,7 @@ $sample
   ) {
     final markdown =
         '''
-# ${l10n.d('Voorvertoning')}
+# ${l10n.d('Inhoud')}
 
 ${l10n.d('De snelle bruine vos springt over de luie hond.')}
 

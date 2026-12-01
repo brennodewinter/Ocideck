@@ -13,9 +13,8 @@ extension _SettingsColors on _SettingsDialogState {
   /// sectieachtergrond) staan bewust apart in [_slideColorChildren]: stonden ze
   /// in één lijst, dan is aan niets te zien welke kleur een document raakt en
   /// welke alleen een dia.
-  List<Widget> _generalColorChildren() {
+  List<Widget> _sharedColorFields(Map<String, SlideQualityIssue> contrast) {
     final l10n = context.l10n;
-    final contrast = _themeContrastByField();
     return [
       _themeColorAnchor(
         'slideBackgroundColor',
@@ -61,10 +60,6 @@ extension _SettingsColors on _SettingsDialogState {
           _profileTouched = true;
         }),
       ),
-      ..._checklistColorSettings(contrast),
-      ..._tableColorSettings(contrast),
-      ..._codeColorSettings(contrast),
-      ..._severityColorSettings(),
     ];
   }
 

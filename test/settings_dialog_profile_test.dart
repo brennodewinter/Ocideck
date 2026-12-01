@@ -2,18 +2,20 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/settings.dart';
+import 'package:ocideck/models/slide.dart' show SlideType;
 import 'package:ocideck/theme/app_theme.dart';
 import 'package:ocideck/state/settings_provider.dart';
 import 'package:ocideck/state/transcription_provider.dart';
 import 'package:ocideck/widgets/dialogs/settings/chrome_font_size_slider.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:ocideck/widgets/document_page_chrome.dart';
+import 'package:ocideck/widgets/reader/document_markdown_view.dart';
 import 'package:ocideck/widgets/slides/inline_markdown.dart';
+import 'package:ocideck/widgets/slides/slide_preview.dart';
 import 'package:ocideck/widgets/theme_profile_logo.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -36,8 +38,10 @@ void main() {
     bool openDocumentStyles = false,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
-    await tester.binding.setSurfaceSize(surfaceSize);
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = surfaceSize;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -83,59 +87,92 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-    'overzicht en keuzelijst sorteren eigen en ingebouwde profielen samen',
-    (tester) async {
-      const prefix = 'style-profile-';
-      const expected = [
-        'alfa',
-        'Bravo',
-        'LibreKAT',
-        'Rijkshuisstijl',
-        'Security',
-        'Standaard',
-        'Vigilis',
-        'Zulu',
-      ];
-      final container = await openAppearanceTab(
-        tester,
-        prefs: {
-          'themeProfiles': jsonEncode([
-            const ThemeProfile(name: 'Zulu').toJson(),
-            const ThemeProfile(name: 'alfa').toJson(),
-            const ThemeProfile(name: 'Bravo').toJson(),
-          ]),
-        },
-      );
-      addTearDown(container.dispose);
+  Future<void> pickProfile(WidgetTester tester, String name) async {
+    final picker = find.byKey(const Key('style-profile-picker'));
+    await tester.ensureVisible(picker);
+    await tester.tap(picker);
+    await tester.pumpAndSettle();
+    final option = find.byKey(Key('style-profile-$name')).last;
+    await tester.ensureVisible(option);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(name).hitTestable().last);
+    await tester.pumpAndSettle();
+  }
 
-      final cards = tester.widgetList<InkWell>(
-        find.byWidgetPredicate((widget) {
-          final key = widget.key;
-          return widget is InkWell &&
-              key is ValueKey<String> &&
-              key.value.startsWith(prefix);
-        }),
-      );
-      expect(cards.map((card) => card.key), [
-        for (final name in expected) Key('$prefix$name'),
-        const Key('${prefix}create-card'),
-      ]);
+  Future<void> newStyle(WidgetTester tester, {bool copy = false}) async {
+    final create = find.byKey(const Key('style-profile-create'));
+    await tester.ensureVisible(create);
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(
+        Key(
+          copy ? 'style-profile-create-copy' : 'style-profile-create-standard',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
 
-      final profileMenu = find.descendant(
-        of: find.byType(PopupMenuButton<String>),
-        matching: find.byIcon(Icons.arrow_drop_down),
-      );
-      await tester.ensureVisible(profileMenu);
-      await tester.tap(profileMenu);
-      await tester.pumpAndSettle();
+  Future<Finder> openStyleAction(WidgetTester tester, String label) async {
+    final actions = find.byKey(const Key('style-profile-actions'));
+    await tester.ensureVisible(actions);
+    await tester.tap(actions);
+    await tester.pumpAndSettle();
+    return find.text(label).last;
+  }
 
-      final items = tester.widgetList<PopupMenuItem<String>>(
-        find.byType(PopupMenuItem<String>),
-      );
-      expect(items.map((item) => item.value).whereType<String>(), expected);
-    },
-  );
+  Future<bool> deleteEnabled(WidgetTester tester) async {
+    final option = await openStyleAction(tester, 'Profiel verwijderen');
+    final entry = tester.widget<PopupMenuItem<Object?>>(
+      find
+          .ancestor(
+            of: option,
+            matching: find.byWidgetPredicate(
+              (widget) => widget is PopupMenuItem<Object?>,
+            ),
+          )
+          .first,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    return entry.enabled;
+  }
+
+  testWidgets('één keuzelijst sorteert eigen en ingebouwde profielen samen', (
+    tester,
+  ) async {
+    const prefix = 'style-profile-';
+    const expected = [
+      'alfa',
+      'Bravo',
+      'LibreKAT',
+      'Rijkshuisstijl',
+      'Security',
+      'Standaard',
+      'Vigilis',
+      'Zulu',
+    ];
+    final container = await openAppearanceTab(
+      tester,
+      prefs: {
+        'themeProfiles': jsonEncode([
+          const ThemeProfile(name: 'Zulu').toJson(),
+          const ThemeProfile(name: 'alfa').toJson(),
+          const ThemeProfile(name: 'Bravo').toJson(),
+        ]),
+      },
+    );
+    addTearDown(container.dispose);
+
+    final picker = find.byKey(const Key('style-profile-picker'));
+    expect(picker, findsOneWidget);
+    final menu = tester.widget<DropdownButton<String>>(picker);
+    expect(menu.items!.map((item) => item.key), [
+      for (final name in expected) Key('$prefix$name'),
+    ]);
+    expect(menu.items!.map((item) => item.value), expected);
+  });
 
   testWidgets(
     'bestaande installatie kan het profiel met middenlogo activeren',
@@ -151,7 +188,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await tester.tap(find.byKey(const Key('style-profile-Rijkshuisstijl')));
+      await pickProfile(tester, 'Rijkshuisstijl');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ElevatedButton, 'Opslaan'));
       await tester.pumpAndSettle();
@@ -264,7 +301,10 @@ void main() {
     addTearDown(container.dispose);
 
     // Typ een nieuwe naam in het tekstveld.
-    await tester.enterText(find.byType(TextField).first, 'Mijn profiel');
+    await tester.enterText(
+      find.byKey(const Key('style-profile-name')),
+      'Mijn profiel',
+    );
     await tester.pump();
 
     // De naam is nu in het veld zichtbaar.
@@ -275,8 +315,7 @@ void main() {
     final container = await openAppearanceTab(tester);
     addTearDown(container.dispose);
 
-    // Druk op het reset-icoon (restart_alt).
-    await tester.tap(find.byIcon(Icons.restart_alt).first);
+    await tester.tap(await openStyleAction(tester, 'Standaardprofiel laden'));
     await tester.pumpAndSettle();
 
     // Het profiel is teruggezet — geen crash, dialoog staat nog.
@@ -290,7 +329,7 @@ void main() {
     addTearDown(container.dispose);
 
     final before = container.read(settingsProvider).themeProfiles.length;
-    await tester.tap(find.byIcon(Icons.add).first);
+    await newStyle(tester);
     await tester.pumpAndSettle();
     // Aanmaken zit in de werkkopie. De lijst in de instellingen groeit pas
     // bij Opslaan, zodat Annuleren het nieuwe profiel weer laat vallen (#2648).
@@ -312,13 +351,10 @@ void main() {
     addTearDown(container.dispose);
 
     // Maak een tweede profiel aan zodat de verwijderknop actief is.
-    await tester.tap(find.byIcon(Icons.add).first);
+    await newStyle(tester);
     await tester.pumpAndSettle();
 
-    final btn = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.delete_outline).first,
-    );
-    expect(btn.onPressed, isNotNull);
+    expect(await deleteEnabled(tester), isTrue);
   });
 
   // #2662: met één eigen profiel was de knop klikbaar omdat hij op de
@@ -340,25 +376,13 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      IconButton delete() => tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byTooltip('Profiel verwijderen'),
-          matching: find.byType(IconButton),
-        ),
-      );
+      expect(await deleteEnabled(tester), isFalse);
 
-      // Eén opgeslagen profiel: de ingebouwde profielen tellen niet mee.
-      expect(delete().onPressed, isNull);
+      await newStyle(tester);
+      expect(await deleteEnabled(tester), isTrue);
 
-      // Tweede eigen profiel aanmaken en dan een ingebouwd kiezen: ook dat is
-      // niet te verwijderen, dus de knop gaat weer uit.
-      await tester.tap(find.byIcon(Icons.add).first);
-      await tester.pumpAndSettle();
-      expect(delete().onPressed, isNotNull);
-
-      await tester.tap(find.byKey(const Key('style-profile-Vigilis')));
-      await tester.pumpAndSettle();
-      expect(delete().onPressed, isNull);
+      await pickProfile(tester, 'Vigilis');
+      expect(await deleteEnabled(tester), isFalse);
     },
   );
 
@@ -368,7 +392,7 @@ void main() {
     final container = await openAppearanceTab(tester);
     addTearDown(container.dispose);
 
-    await tester.tap(find.byKey(const Key('style-profile-Vigilis')));
+    await pickProfile(tester, 'Vigilis');
     await openSurface(tester, 'document');
 
     final rule = tester.widget<Container>(
@@ -382,36 +406,52 @@ void main() {
     expect(find.byKey(const Key('document-style-preview')), findsOneWidget);
   });
 
-  testWidgets('profielkaart toont het logo en zonder logo een fallback', (
+  testWidgets('een nieuwe stijl heeft een expliciete basis en focust Naam', (
     tester,
   ) async {
     final container = await openAppearanceTab(tester);
     addTearDown(container.dispose);
+    final name = find.byKey(const Key('style-profile-name'));
+    final picker = find.byKey(const Key('style-profile-picker'));
+    await pickProfile(tester, 'Vigilis');
+    await newStyle(tester, copy: true);
+    final field = tester.widget<TextField>(name);
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(
+      field.controller!.selection.extentOffset,
+      field.controller!.text.length,
+    );
+    await openSurface(tester, 'document');
+    final content = find.descendant(
+      of: find.byKey(const Key('document-style-preview')),
+      matching: find.byType(DocumentMarkdownView),
+    );
+    expect(
+      tester.widget<DocumentMarkdownView>(content).themeProfile!.accentColor,
+      ThemeProfile.vigilis.accentColor,
+    );
+    await newStyle(tester);
+    expect(
+      tester.widget<DocumentMarkdownView>(content).themeProfile!.accentColor,
+      const ThemeProfile().accentColor,
+    );
+    expect(
+      tester.widget<DropdownButton<String>>(picker).value,
+      isNot('Vigilis'),
+    );
+  });
 
-    final vigilis = find.byKey(const Key('style-profile-Vigilis'));
-    expect(
-      find.descendant(of: vigilis, matching: find.byType(ThemeProfileLogo)),
-      findsOneWidget,
-    );
-    final standard = find.byKey(const Key('style-profile-Standaard'));
-    expect(
-      find.descendant(
-        of: standard,
-        matching: find.byIcon(Icons.description_outlined),
-      ),
-      findsOneWidget,
-    );
-    final selectedLabel = find.descendant(
-      of: find.byKey(const Key('style-profile-LibreKAT')),
-      matching: find.text('LibreKAT'),
-    );
-    final paragraph = tester.renderObject<RenderParagraph>(selectedLabel);
-    expect(
-      paragraph.getBoxesForSelection(
-        const TextSelection(baseOffset: 0, extentOffset: 8),
-      ),
-      hasLength(1),
-    );
+  testWidgets('hetzelfde profiel kiezen na hernoemen behoudt de invoer', (
+    tester,
+  ) async {
+    final container = await openAppearanceTab(tester);
+    addTearDown(container.dispose);
+    await pickProfile(tester, 'Vigilis');
+    final field = find.byKey(const Key('style-profile-name'));
+    await tester.enterText(field, 'Mijn Vigilis');
+    await pickProfile(tester, 'Vigilis');
+    expect(tester.takeException(), isNull);
+    expect(tester.widget<TextField>(field).controller!.text, 'Mijn Vigilis');
   });
 
   testWidgets('elk vlak heeft zijn eigen voorvertoning', (tester) async {
@@ -433,6 +473,32 @@ void main() {
     expect(find.byKey(const Key('presentation-style-preview')), findsOneWidget);
     expect(find.byKey(const Key('document-style-preview')), findsNothing);
     expect(find.text('Alleen voor presentaties'), findsOneWidget);
+  });
+
+  testWidgets('het presentatievoorbeeld toont titeldia, sectie en slotdia', (
+    tester,
+  ) async {
+    final container = await openAppearanceTab(tester);
+    addTearDown(container.dispose);
+    await openSurface(tester, 'presentation');
+    final selector = find.byKey(const Key('style-slide-preview-type'));
+    final preview = find.byKey(const Key('presentation-style-preview'));
+
+    for (final (label, type) in [
+      ('Titeldia', SlideType.title),
+      ('Sectie', SlideType.section),
+      ('Laatste slide', SlideType.freeMarkdown),
+    ]) {
+      await tester.tap(selector);
+      await tester.pumpAndSettle();
+      final option = find.text(label).hitTestable().last;
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+      final slide = tester.widget<SlidePreviewWidget>(
+        find.descendant(of: preview, matching: find.byType(SlidePreviewWidget)),
+      );
+      expect(slide.slide.type, type);
+    }
   });
 
   // De scheiding zelf: geen veld staat op twee vlakken, en geen vlak draagt een
@@ -555,7 +621,7 @@ void main() {
     final container = await openAppearanceTab(tester);
     addTearDown(container.dispose);
 
-    await tester.tap(find.byKey(const Key('style-profile-Vigilis')));
+    await pickProfile(tester, 'Vigilis');
 
     expect(find.byKey(const Key('style-logo-preview')), findsOneWidget);
   });
@@ -620,7 +686,7 @@ void main() {
     final container = await openAppearanceTab(tester);
     addTearDown(container.dispose);
 
-    await tester.tap(find.byKey(const Key('style-profile-Vigilis')));
+    await pickProfile(tester, 'Vigilis');
     await openSurface(tester, 'document');
 
     final shared = tester.widget<SwitchListTile>(
@@ -703,7 +769,7 @@ void main() {
     addTearDown(container.dispose);
 
     expect(find.text('Stijlen'), findsWidgets);
-    await tester.tap(find.byKey(const Key('style-profile-Vigilis')));
+    await pickProfile(tester, 'Vigilis');
     await tester.pumpAndSettle();
     final header = find.byKey(const Key('document-header-font-size'));
     final footer = find.byKey(const Key('document-footer-font-size'));
@@ -847,28 +913,58 @@ void main() {
     expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
   });
 
-  testWidgets('stijlbouwer splitst breed en stapelt smal', (tester) async {
+  testWidgets('op brede schermen blijft het voorbeeld bij scrollen staan', (
+    tester,
+  ) async {
     final container = await openAppearanceTab(tester);
     addTearDown(container.dispose);
+    final editor = find.byKey(const Key('general-style-editor'));
+    final preview = find.byKey(const Key('general-style-preview'));
+    final before = tester.getTopLeft(preview);
+    expect(before.dx, greaterThan(tester.getTopLeft(editor).dx));
 
-    final wideEditor = tester.getTopLeft(
-      find.byKey(const Key('general-style-editor')),
-    );
-    final widePreview = tester.getTopLeft(
-      find.byKey(const Key('general-style-preview')),
-    );
-    expect(widePreview.dx, greaterThan(wideEditor.dx));
-
-    await tester.binding.setSurfaceSize(const Size(700, 1000));
+    final menu = find.byKey(const Key('style-section-menu'));
+    await tester.ensureVisible(menu);
+    await tester.tap(menu);
     await tester.pumpAndSettle();
-    final narrowEditor = tester.getTopLeft(
-      find.byKey(const Key('general-style-editor')),
-    );
-    final narrowPreview = tester.getTopLeft(
-      find.byKey(const Key('general-style-preview')),
-    );
-    expect(narrowPreview.dy, greaterThan(narrowEditor.dy));
+    await tester.tap(find.text('Broncode').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Syntaxkleuring').hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(preview), before);
   });
+
+  testWidgets(
+    'op een smal scherm wisselen voorbeeld en formulier op dezelfde plek',
+    (tester) async {
+      final container = await openAppearanceTab(
+        tester,
+        surfaceSize: const Size(390, 780),
+      );
+      addTearDown(container.dispose);
+      final toggle = find.byKey(const Key('style-preview-toggle'));
+      expect(toggle.hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(const Key('style-profile-picker')).hitTestable(),
+        findsOneWidget,
+      );
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('general-style-preview')), findsOneWidget);
+      expect(
+        find.byKey(const Key('style-profile-picker')).hitTestable(),
+        findsNothing,
+      );
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('style-profile-picker')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _StyleLogoPaths extends PathProviderPlatform {
