@@ -356,6 +356,7 @@ Widget _tableOrBowtie(
       source: mmd,
       fallback: fallback,
       dark: t.dark,
+      themeProfile: view.themeProfile,
       scaleToFit: view.scaleMermaidToFit,
       renderer: view.mermaidRenderer,
     ),
