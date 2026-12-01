@@ -142,6 +142,7 @@ same answer `make licenses` and the SBOM give.
 | `flutter_quill` | The rich-text slide editor | MIT |
 | `markdown_quill` | Quill ⇄ Markdown conversion for that editor — vendored fork, see `third_party/markdown_quill/MODIFICATIONS.md` | MIT |
 | `markdown` | Markdown parsing outside the Marp path | BSD-3-Clause |
+| `yaml` | Reads Mermaid diagram configuration before applying the document style | MIT |
 | `xml` | PPTX (OOXML) writing and SVG handling | MIT |
 | `http` | WebDAV/Nextcloud and Git-over-HTTPS transport (through NetGuard) | BSD-3-Clause |
 | `openid_client` | OpenID Connect Authorization Code + PKCE protocol handling for the optional OciServe connector; all requests use OciDeck's pinned transport | BSD-3-Clause |
