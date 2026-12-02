@@ -71,7 +71,6 @@ async function visibleText(page, text) {
 }
 async function styleMenu(page) {
   const manage = page.getByRole('button',{name:'Manage style profiles…',exact:true});
-  if (!await manage.isVisible()) await click(page.getByRole('button',{name:'Design',exact:true}));
   await click(manage);
   await page.getByRole('textbox',{name:'Name',exact:true}).waitFor();
 }
@@ -143,6 +142,7 @@ exports.journey = async function journey(page, base, observed, screenshot) {
   await reloadedImage;
   exports.assertClean(observed, 'saved relative image reopened');
 
+  await click(page.getByRole('button',{name:'Design',exact:true}));
   await styleMenu(page);
   const choose = page.getByRole('button',{name:'Choose',exact:true}).first();
   await scrollTo(page, choose);
