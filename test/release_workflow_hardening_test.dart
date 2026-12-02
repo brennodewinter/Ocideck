@@ -73,7 +73,19 @@ void main() {
           ),
         );
         expect((jobs['macos'] as YamlMap)['needs'], 'gate');
-        expect((jobs['candidate'] as YamlMap)['needs'], contains('gate'));
+        expect(
+          (jobs['candidate'] as YamlMap)['needs'],
+          containsAll([
+            'gate',
+            'linux',
+            'linux-debian12',
+            'consumer-deb',
+            'consumer-debian12',
+            'consumer-rpm',
+            'consumer-appimage',
+            'consumer-flatpak',
+          ]),
+        );
       },
     );
   });

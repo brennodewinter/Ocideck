@@ -1559,6 +1559,12 @@ web and Linux builds and the Windows artifact collection alongside the full
 macOS test gate. The macOS build and final candidate archive still require
 that gate and the archive also requires all package consumer probes.
 
+The full release path builds each Linux package once on the frozen candidate
+commit. The package installation probes and publisher use those same bytes.
+The release operator runs the static, scan and Linux source gates before
+building the candidate. The separate `linux-build.yml` workflow remains
+available for native build verification on main and for manual diagnosis.
+
 The full release gate and macOS candidate each copy the pinned SDK into their
 own temporary directory before resolving dependencies. They reuse the SDK
 isolation helper from the native app journey: known backport files are restored
