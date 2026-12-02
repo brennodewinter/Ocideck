@@ -5,7 +5,7 @@
   "serialNumber": "urn:uuid:8f44637d-6feb-54d7-83d8-3aabfbbcd2ab",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-01T21:39:00.215083Z",
+    "timestamp": "2026-12-02T22:50:37.681621Z",
     "tools": {
       "components": [
         {
@@ -17,7 +17,7 @@
       ]
     },
     "component": {
-      "bom-ref": "ocideck@0.7.15+57",
+      "bom-ref": "ocideck@0.7.22+64",
       "type": "application",
       "supplier": {
         "name": "Stichting LibreKAT",
@@ -26,8 +26,8 @@
         ]
       },
       "name": "ocideck",
-      "version": "0.7.15+57",
-      "purl": "pkg:generic/ocideck@0.7.15+57",
+      "version": "0.7.22+64",
+      "purl": "pkg:generic/ocideck@0.7.22+64",
       "licenses": [
         {
           "license": {
@@ -11169,7 +11169,7 @@
   ],
   "dependencies": [
     {
-      "ref": "ocideck@0.7.15+57",
+      "ref": "ocideck@0.7.22+64",
       "dependsOn": [
         "export-asset:highlight.css",
         "first-party:ocideck_form_core@0.0.1",
