@@ -121,7 +121,7 @@ void main() {
     expect(jobs.keys, isNot(contains('deploy-web')));
     expect(
       (jobs['publiceren'] as YamlMap)['if'],
-      contains("github.event_name == 'push' || inputs.mode == 'publish'"),
+      r"${{ inputs.mode == 'publish' }}",
     );
     expect(jobs.keys, contains('candidate'));
 
