@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Regressietoets voor de v0.6.11-release die 75 minuten wachtte op
 /// statuscontexten die niet meer konden ontstaan.
 ///
-/// `static-gate`, `scans`, `linux-gate` en de Linux-consumentproef zijn via
+/// `static-gate`, `scans` en `linux-gate` zijn via
 /// `workflow_dispatch` startbaar. De releaseketen moet ze daarom zelf starten
 /// en hun Forgejo-taken volgen; de gecombineerde commitstatus blijft leeg.
 void main() {
@@ -75,12 +75,11 @@ ensure_gate_tasks abc123 2194
 
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
     final calls = trace.existsSync() ? trace.readAsStringSync() : '';
-    for (final workflow in [
-      'static-gate.yml',
-      'scans.yml',
-      'linux-gate.yml',
-      'linux-build.yml',
-    ]) {
+    expect(
+      calls,
+      isNot(contains('/actions/workflows/linux-build.yml/dispatches')),
+    );
+    for (final workflow in ['static-gate.yml', 'scans.yml', 'linux-gate.yml']) {
       expect(
         calls,
         contains('/actions/workflows/$workflow/dispatches'),
@@ -99,7 +98,7 @@ api() {
       {"id":2,"workflow_id":"scans.yml","title":"scans","status":"success","commit_sha":"abc123"},
       {"id":3,"workflow_id":"linux-gate.yml","title":"linux-gate","status":"success","commit_sha":"abc123"},
       {"id":4,"workflow_id":"linux-build.yml","title":"oude consumentproef","status":"success","commit_sha":"parent123"},
-      {"id":5,"workflow_id":"linux-build.yml","title":"consumentproef","status":"success","commit_sha":"abc123"}
+      {"id":5,"workflow_id":"linux-build.yml","title":"consumentproef","status":"failure","commit_sha":"abc123"}
     ]}'
     return 0
   fi
@@ -113,7 +112,7 @@ wait_gate abc123 2194
     expect(result.stderr, isNot(contains('poort werd niet groen')));
   }, skip: skipOnWindows);
 
-  test('een groene consumentproef op een oudere SHA telt niet', () {
+  test('een groene Linux-bronpoort op een oudere SHA telt niet', () {
     final result = runHarness(r'''
 GATE_TIMEOUT_SECONDS=1
 api() {
@@ -122,8 +121,8 @@ api() {
     printf '%s\n' '{"workflow_runs":[
       {"id":1,"workflow_id":"static-gate.yml","status":"success","commit_sha":"abc123"},
       {"id":2,"workflow_id":"scans.yml","status":"success","commit_sha":"abc123"},
-      {"id":3,"workflow_id":"linux-gate.yml","status":"success","commit_sha":"abc123"},
-      {"id":4,"workflow_id":"linux-build.yml","status":"success","commit_sha":"parent123"}
+      {"id":3,"workflow_id":"linux-gate.yml","status":"success","commit_sha":"parent123"},
+      {"id":4,"workflow_id":"linux-build.yml","status":"success","commit_sha":"abc123"}
     ]}'
     return 0
   fi
@@ -161,7 +160,8 @@ gate_task_snapshot abc123
 ''');
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
       expect(result.stdout, contains('scans.yml|failure||150'));
-      expect(result.stdout, contains('linux-build.yml|waiting||97'));
+      expect(result.stdout, contains('linux-gate.yml|running||98'));
+      expect(result.stdout, isNot(contains('linux-build.yml')));
       expect(result.stdout, isNot(contains('gestart')));
     },
     skip: skipOnWindows,

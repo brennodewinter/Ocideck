@@ -2480,14 +2480,11 @@ ensure_scans_image() {
   publish_scans_image "$image_tag"
 }
 
-# De vier releasepoorten zijn bewust alleen handmatig startbaar:
-# lokaal `make check-full` is de primaire poort, deze runs zijn de onafhankelijke
-# Linux-/scannercontrole vóór de tag. Een PR openen maakt daarom geen
-# statuscontexten meer. #2194 bleef toch de lege combined status pollen en kon
-# uitsluitend na 75 minuten stoppen. Start ontbrekende workflows hier zelf en
-# volg hun workflowRUNS op exact de PR-head: /actions/runs ziet ook een run die
-# nog in de runnerwachtrij staat, en de nieuwste run per workflow kan nooit met
-# een oudere poging versmelten (#2294).
+# Verifieer de bronpoorten op het exacte PR-head. De bouw en installatieproeven
+# lopen één keer in de kandidaatrun op de vastgelegde releasecommit. Die run
+# controleert de pakketten die uiteindelijk worden gepubliceerd.
+# /actions/runs toont ook werk in de wachtrij. Alleen de nieuwste poging per
+# workflow telt, zodat bewijs uit verschillende pogingen niet versmelt (#2294).
 gate_task_snapshot() { # gate_task_snapshot SHA → "workflow|status|titel|run-id" per poort
   local sha="$1" page=1 response selected='[]' matches count oldest previous=''
   # Filter op de exacte head, maar blijf pagineren bij veel herstarts. Een
@@ -2500,7 +2497,7 @@ gate_task_snapshot() { # gate_task_snapshot SHA → "workflow|status|titel|run-i
     matches="$(printf '%s' "$response" | jq -ce --arg sha "$sha" '
       [.workflow_runs[] | select(.commit_sha == $sha)
         | select(.workflow_id == "static-gate.yml" or .workflow_id == "scans.yml"
-          or .workflow_id == "linux-gate.yml" or .workflow_id == "linux-build.yml")]
+          or .workflow_id == "linux-gate.yml")]
       | if all(.[]; (.id | type) == "number" and (.status | type) == "string")
         then . else error("ongeldige poortrun") end')" || return 2
     selected="$(printf '%s\n%s\n' "$selected" "$matches" | jq -cs '
@@ -2509,9 +2506,9 @@ gate_task_snapshot() { # gate_task_snapshot SHA → "workflow|status|titel|run-i
     oldest="$(printf '%s' "$response" | jq -er '[.workflow_runs[].id] | min')" || return 2
     if [ -n "$previous" ] && [ "$oldest" -ge "$previous" ]; then return 2; fi
     previous="$oldest"
-    # Forgejo levert nieuwste IDs eerst. Na vier gevonden poorten kunnen
+    # Forgejo levert nieuwste IDs eerst. Na drie gevonden poorten kunnen
     # oudere pagina’s geen recentere poging meer toevoegen.
-    [ "$(printf '%s' "$selected" | jq length)" -eq 4 ] && break
+    [ "$(printf '%s' "$selected" | jq length)" -eq 3 ] && break
     page=$((page + 1))
   done
   printf '%s' "$selected" | jq -r '.[] |
@@ -2522,7 +2519,7 @@ ensure_gate_tasks() { # ensure_gate_tasks SHA PR_NUMBER
   local sha="$1" pr="$2" snap workflow resp run_id
   snap="$(gate_task_snapshot "$sha")" \
     || die "kon bestaande poortruns niet betrouwbaar lezen — dispatch geen duplicaten."
-  for workflow in static-gate.yml scans.yml linux-gate.yml linux-build.yml; do
+  for workflow in static-gate.yml scans.yml linux-gate.yml; do
     if printf '%s\n' "$snap" | grep -q "^${workflow}|"; then
       continue
     fi
@@ -2551,7 +2548,7 @@ wait_gate() { # wait_gate SHA PR_NUMBER
   [ "$poll_limit" -ge 1 ] || poll_limit=1
   local registration_deadline=$((SECONDS + 5 * 60))
   ensure_gate_tasks "$sha" "$pr"
-  log "Wachten op de handmatige poorten (static-gate, scans, linux-gate, linux-build) — max ${GATE_TIMEOUT_MIN} min."
+  log "Wachten op de handmatige poorten (static-gate, scans, linux-gate) — max ${GATE_TIMEOUT_MIN} min."
   log "linux-gate draait de volledige suite op de serial-runner; dat duurt het langst."
   local snap="" count=0 success=0 failed="" i=0 workflow line unreadable=0
   for i in $(seq 1 "$poll_limit"); do
@@ -2572,13 +2569,13 @@ wait_gate() { # wait_gate SHA PR_NUMBER
       printf '%s\n' "$failed" | awk -F'|' '{ printf "     %s: %s (%s)\n", $1, $2, $3 }' >&2
       die "minstens één handmatige poort faalde op $sha — zie PR #$pr. Niets getagd. Herstel en hervat met: scripts/release_auto.sh --resume $TAG"
     fi
-    [ "$count" -eq 4 ] && [ "$success" -eq 4 ] && break
-    if [ "$count" -lt 4 ] && [ "$unreadable" -eq 0 ] \
+    [ "$count" -eq 3 ] && [ "$success" -eq 3 ] && break
+    if [ "$count" -lt 3 ] && [ "$unreadable" -eq 0 ] \
         && [ "$SECONDS" -ge "$registration_deadline" ]; then
       die "niet alle handmatige poorten zijn binnen vijf minuten als run geregistreerd voor $sha — zie PR #$pr. Niets getagd. Hervat later met: scripts/release_auto.sh --resume $TAG"
     fi
     if [ $(( (i - 1) % 6 )) -eq 0 ]; then
-      for workflow in static-gate.yml scans.yml linux-gate.yml linux-build.yml; do
+      for workflow in static-gate.yml scans.yml linux-gate.yml; do
         line="$(printf '%s\n' "$snap" | grep "^${workflow}|" | head -1 || true)"
         if [ -z "$line" ]; then
           printf '     wacht op %s: taakregistratie\n' "$workflow"
@@ -2590,7 +2587,7 @@ wait_gate() { # wait_gate SHA PR_NUMBER
     fi
     sleep 30
   done
-  [ "$count" -eq 4 ] && [ "$success" -eq 4 ] \
+  [ "$count" -eq 3 ] && [ "$success" -eq 3 ] \
     || die "poort werd niet groen binnen ${GATE_TIMEOUT_MIN} min — zie PR #$pr. Hervat later met: scripts/release_auto.sh --resume $TAG"
   log "Poort groen."
 }
