@@ -335,6 +335,30 @@ void main() {
       }
     });
 
+    test('the release Flatpak probe checks out the exact candidate source', () {
+      final jobs = (loadYaml(releaseYaml) as YamlMap)['jobs'] as YamlMap;
+      final flatpak = jobs['consumer-flatpak'] as YamlMap;
+      final steps = (flatpak['steps'] as YamlList).cast<YamlMap>();
+      final checkout = steps.indexWhere(
+        (step) =>
+            (step['uses'] as String?)?.startsWith('actions/checkout@') ?? false,
+      );
+      final download = steps.indexWhere(
+        (step) =>
+            (step['uses'] as String?)?.startsWith(
+              'actions/download-artifact@',
+            ) ??
+            false,
+      );
+
+      expect(checkout, greaterThanOrEqualTo(0));
+      expect(checkout, lessThan(download));
+      expect(steps[checkout]['with'], {
+        'persist-credentials': false,
+        'ref': r'${{ inputs.commit_sha || github.sha }}',
+      });
+    });
+
     test('candidate needs all four consumer probes', () {
       final needs = RegExp(
         r'  candidate:\n    name: [^\n]+\n    needs: \[([^\]]+)\]',
