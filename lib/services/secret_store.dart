@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:secret_storage/secret_storage.dart' as foundation;
 
@@ -57,24 +58,46 @@ class SecretStoreUnsupported implements Exception {
 /// deze laag is het vangnet, niet de melding.
 class SecretStore {
   SecretStore({FlutterSecureStorage? storage, bool? canStore})
-    : _backend = foundation.FlutterSecretStore(
-        storage:
-            storage ??
-            const FlutterSecureStorage(
-              // OciDeck is deliberately not sandboxed and release artefacts are
-              // signed only after Flutter builds them. The data-protection
-              // keychain requires a provisioning entitlement at build time and
-              // otherwise fails with errSecMissingEntitlement (-34018). The
-              // login keychain still encrypts and access-controls these items.
-              mOptions: MacOsOptions(usesDataProtectionKeychain: false),
-            ),
-        canStore: canStore,
-      );
+    : _backend =
+          storage == null && canStore == null && _developmentStore != null
+          ? _developmentStore!
+          : foundation.FlutterSecretStore(
+              storage:
+                  storage ??
+                  const FlutterSecureStorage(
+                    // OciDeck is deliberately not sandboxed and release artefacts are
+                    // signed only after Flutter builds them. The data-protection
+                    // keychain requires a provisioning entitlement at build time and
+                    // otherwise fails with errSecMissingEntitlement (-34018). The
+                    // login keychain still encrypts and access-controls these items.
+                    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+                  ),
+              canStore: canStore,
+            );
+
+  static foundation.MemorySecretStore? _developmentStore;
+
+  /// Keep an unsigned macOS development session away from the login keychain.
+  /// Use the native keychain only when explicitly testing its integration.
+  static void configureDevelopmentStorage() {
+    const useNativeKeychain = bool.fromEnvironment(
+      'OCIDECK_USE_NATIVE_KEYCHAIN',
+    );
+    if (!kReleaseMode &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.macOS &&
+        !useNativeKeychain) {
+      _developmentStore ??= foundation.MemorySecretStore();
+    }
+  }
 
   final foundation.SecretStore _backend;
 
   /// Of geheimen op dit platform bewaard kunnen worden.
   bool get canStore => _backend.canStore;
+
+  /// Whether this backend discards its values when the process exits.
+  bool get isEphemeral => _backend is foundation.MemorySecretStore;
 
   /// De poort vóór elke schrijfactie.
   void _requireStorage(String label) {

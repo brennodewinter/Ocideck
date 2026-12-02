@@ -90,6 +90,7 @@ extension SettingsPrivacy on SettingsNotifier {
       _reportSecretFailure('setPrivacyOwnIdentity', 'keychain write failed');
       return;
     }
+    if (_secrets.isEphemeral) return;
     // De oude plek moet leeg zijn, anders staat de klaartekst er nog.
     await _persist(
       'setPrivacyOwnIdentity',
@@ -118,7 +119,8 @@ extension SettingsPrivacy on SettingsNotifier {
     final legacy = _pref<String>(prefs, legacyOwnIdentityKey);
     if (legacy != null) {
       // De staat draagt hem al: hij kwam rechtstreeks uit prefs.
-      if (await _secrets.writePrivacyOwnIdentity(legacy)) {
+      if (!_secrets.isEphemeral &&
+          await _secrets.writePrivacyOwnIdentity(legacy)) {
         await prefs.remove(legacyOwnIdentityKey);
       }
       return;

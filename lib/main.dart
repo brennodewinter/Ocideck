@@ -25,6 +25,7 @@ import 'services/asset_staging.dart';
 import 'services/diagnostics/diagnostics.dart';
 import 'services/disk_traces.dart';
 import 'services/form/form_intake_context.dart' show intakeInvitationFromWebUrl;
+import 'services/secret_store.dart';
 import 'services/single_instance.dart';
 import 'utils/json_depth_guard.dart';
 import 'utils/log.dart';
@@ -77,6 +78,7 @@ void main(List<String> args) {
       replaceAddressBar(webLocation!.removeFragment());
     }
     WidgetsFlutterBinding.ensureInitialized();
+    SecretStore.configureDevelopmentStorage();
     JitsiLocalization.translate = (message) =>
         AppLocalizations.active.d(message);
     WebrtcMediaCore.readPcmFrames = (track) => audioTrackFrames(track).map(
