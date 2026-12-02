@@ -190,6 +190,12 @@ class PublishTests(unittest.TestCase):
         self.assertIn('selected consumer proof missing', result.stderr)
         self.assertFalse(self.state['assets'])
         self.state['jobs'].append({'name': 'Debian 12-archief proef op een schone Debian 12', 'status': 'success'})
+        linux_gate = self.state['quality_runs'].pop('linux-gate.yml')
+        result = self.run_publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('quality gate is not successful: linux-gate.yml', result.stderr)
+        self.assertFalse(self.state['assets'])
+        self.state['quality_runs']['linux-gate.yml'] = linux_gate
         result = self.run_publish()
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -328,12 +334,18 @@ class PublishTests(unittest.TestCase):
         self.assertNotEqual(self.run_publish().returncode, 0)
         self.assertEqual(self.state['assets'], [])
 
+    def test_web_does_not_wait_for_the_linux_runtime_gate(self):
+        self.state['quality_runs']['linux-gate.yml'][0]['status'] = 'running'
+        result = self.run_publish()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertFalse(any('workflow_id=linux-gate.yml' in url for url in self.state['calls']))
+
     def test_source_quality_is_required_before_any_public_write(self):
         original = json.loads(json.dumps(self.state))
         for problem in ('missing', 'different_sha', 'different_workflow', 'invalid_id', 'newer_pending', 'skipped_job', 'failed_job'):
             with self.subTest(problem=problem):
                 self.state = json.loads(json.dumps(original))
-                values = self.state['quality_runs']['linux-gate.yml']
+                values = self.state['quality_runs']['static-gate.yml']
                 if problem == 'missing':
                     values.clear()
                 elif problem == 'different_sha':
@@ -352,12 +364,12 @@ class PublishTests(unittest.TestCase):
                 self.assertFalse(self.state.get('tag_posts'))
 
     def test_source_quality_inspects_later_pages_before_selecting_latest(self):
-        workflow = 'linux-gate.yml'
+        workflow = 'static-gate.yml'
         first = [dict(self.state['quality_runs'][workflow][0], id=index, status='failure')
                  for index in range(200, 300)]
         self.state['quality_pages'] = {workflow: [first, [dict(first[0], id=301, status='success')]]}
         self.assertEqual(0, self.run_publish().returncode)
-        self.assertTrue(any('page=2&' in url and 'workflow_id=linux-gate.yml' in url for url in self.state['calls']))
+        self.assertTrue(any('page=2&' in url and 'workflow_id=static-gate.yml' in url for url in self.state['calls']))
 
     def test_wrong_source_or_controller_rejected(self):
         self.state['tag_sha'] = '3' * 40
