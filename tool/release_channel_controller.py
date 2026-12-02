@@ -742,7 +742,12 @@ def publish(args, api):
         '--dist', str(args.dist), '--evidence', str(args.evidence)]
     if args.create_release:
         command.append('--create-release')
-    return subprocess.run(command, timeout=3600).returncode
+    result = subprocess.run(command, timeout=3600)
+    if result.returncode == 0:
+        import release_channel_surfaces
+        website = SimpleNamespace(**dict(vars(args), website=True))
+        print(json.dumps(release_channel_surfaces.public(website, api), sort_keys=True))
+    return result.returncode
 
 
 def main():
@@ -760,9 +765,13 @@ def main():
     parser.add_argument('--run-id')
     parser.add_argument('--release-id', default='auto')
     parser.add_argument('--create-release', action='store_true')
+    parser.add_argument('--website', action='store_true',
+                        help='Publish and verify this channel on the website without waiting for other channels')
     parser.add_argument('--dist', type=Path)
     parser.add_argument('--evidence', type=Path)
     args = parser.parse_args()
+    if args.website and args.command not in ('publish', 'public'):
+        parser.error('--website requires publish or public')
     if args.command == 'overview':
         if not args.expected_channels:
             parser.error('overview requires explicit --expected-channels')

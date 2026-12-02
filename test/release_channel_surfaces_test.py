@@ -9,7 +9,7 @@ import tarfile
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tool'))
 import release_channel_surfaces as surfaces
@@ -335,6 +335,66 @@ class PublicSurfacesTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'never repeat POST'):
                 surfaces.website(args, api)
             self.assertEqual(len(api.posts), 1)
+
+    def test_website_waits_for_selected_update_and_deployment_after_one_dispatch(self):
+        import base64
+        with tempfile.TemporaryDirectory() as directory:
+            args = self.rollback_args(directory, 'windows')
+            args.rollback_from = None
+            args.website = True
+            root = Path(__file__).resolve().parents[1]
+            definition = (root / '.forgejo/workflows/website-downloads.yml').read_bytes()
+            controller = 'd' * 40
+            deployment_commit = 'e' * 40
+            update = {'id': 42, 'status': 'success'}
+            deploy = {'id': 53, 'commit_sha': deployment_commit, 'workflow_id': 'deploy.yml'}
+            proof = {'commit': deployment_commit}
+            api = Mock()
+            api.get.side_effect = [
+                {'object': {'sha': controller}},
+                {'encoding': 'base64', 'content': base64.b64encode(definition).decode()},
+                {'object': {'sha': controller}},
+                [{'status': 'success'}],
+            ]
+            site = Mock()
+            site.get.side_effect = [
+                {'workflow_runs': [dict(deploy, commit_sha='f' * 40, status='success')]},
+                {'workflow_runs': [dict(deploy, status='waiting')]},
+                {'workflow_runs': [dict(deploy, status='success')]},
+                [{'status': 'success'}],
+            ]
+
+            def begin(_args, phase, value):
+                intent, _ = surfaces.phase_paths(args, phase)
+                intent.parent.mkdir(parents=True)
+                intent.write_text(json.dumps(value))
+
+            with patch.object(surfaces, 'begin', side_effect=begin), \
+                 patch.object(surfaces, 'matching_runs',
+                              side_effect=[[], [], [dict(update, status='running')], [update]]), \
+                 patch.object(surfaces, 'website_receipt', return_value=proof) as receipt, \
+                 patch('release_channel_controller.Forgejo', return_value=site), \
+                 patch.object(surfaces, 'selected_urls', return_value={'windows': 'signed URL'}), \
+                 patch.object(surfaces, 'verify_pages') as verify, \
+                 patch.object(surfaces, 'save', side_effect=lambda _, _phase, value: value), \
+                 patch.object(surfaces.time, 'sleep') as sleep:
+                self.assertEqual({'commit': deployment_commit, 'deploy_run_id': 53},
+                                 surfaces.website(args, api))
+            api.post.assert_called_once()
+            self.assertEqual('windows', api.post.call_args.args[1]['inputs']['channel'])
+            receipt.assert_called_once_with(api, 42, 'rollback-test-website', args.tag, 'windows')
+            verify.assert_called_once_with(proof, {'windows': 'signed URL'})
+            self.assertEqual(4, sleep.call_count)
+
+    def test_website_wait_stops_on_failure_and_preserves_pending_state_at_timeout(self):
+        api = Mock()
+        with patch.object(surfaces.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(ValueError, 'is not terminal green'):
+                surfaces.wait_for_website_run(api, lambda: {'status': 'failure'}, 0, 'site', 'missing')
+            with self.assertRaisesRegex(ValueError, 'resume the same website operation'):
+                surfaces.wait_for_website_run(api, lambda: {'status': 'running'}, 0, 'site', 'missing')
+            sleep.assert_not_called()
+        api.assert_not_called()
 
     def test_rollback_never_calls_asset_mutation(self):
         with tempfile.TemporaryDirectory() as directory:

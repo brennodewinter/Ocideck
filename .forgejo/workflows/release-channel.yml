@@ -1,7 +1,8 @@
 # Alleen handmatig; maakt kandidaatbestanden, nooit tags of publieke releases.
 name: Onafhankelijke releasekandidaat
 concurrency:
-  group: release-channel-${{ (inputs.channel == 'macos' || inputs.channel == 'windows') && inputs.channel || 'linux-web-server' }}
+  # Linux-pakketbouw blijft serieel. Web heeft een eigen baan met dezelfde workerlimieten.
+  group: release-channel-${{ startsWith(inputs.channel, 'linux-') && 'linux-packages' || inputs.channel }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
@@ -119,7 +120,12 @@ jobs:
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE/source"
           if [ "$CHANNEL" != web ]; then
-            apt-get update
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get -o APT::Update::Error-Mode=any update
+            if [ "$CHANNEL" = linux-flatpak ]; then
+              # Het Flatpak-bronarchief gebruikt de exacte versies van indirecte Ubuntu-bibliotheken.
+              apt-get -o APT::Get::Always-Include-Phased-Updates=true upgrade -y --with-new-pkgs --no-install-recommends
+            fi
             apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libmpv-dev file
             case "$CHANNEL" in
               linux-debian12) apt-get install -y --no-install-recommends docker.io iproute2 ;;

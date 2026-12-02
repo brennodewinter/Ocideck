@@ -25,7 +25,7 @@ void main() {
     test(
       'wordt vóór bouwen als exacte semver en tegen pubspec gevalideerd',
       () {
-        final gate = jobs['gate'] as YamlMap;
+        final gate = jobs['release-source'] as YamlMap;
         final gateSteps = (gate['steps'] as YamlList).cast<YamlMap>();
         final validation = gateSteps.firstWhere(
           (step) => step['name'] == 'Release-invoer valideren',
@@ -46,15 +46,34 @@ void main() {
         expect(run, contains(r'git rev-parse HEAD'));
         expect(run, contains(r'$RELEASE_SHA'));
         expect(
-          gateSteps.indexOf(validation),
-          lessThan(
-            gateSteps.indexWhere(
-              (step) =>
-                  (step['run'] as String?)?.contains('flutter pub get') ??
-                  false,
-            ),
+          gateSteps.map((step) => step['run']).whereType<String>().join('\n'),
+          isNot(contains('flutter pub get')),
+        );
+        for (final name in [
+          'gate',
+          'web',
+          'linux',
+          'linux-debian12',
+          'windows-ophalen',
+          'publiceren',
+        ]) {
+          expect((jobs[name] as YamlMap)['needs'], 'release-source');
+        }
+        final checks = jobs['gate'] as YamlMap;
+        expect(checks['if'], contains("inputs.mode == 'candidate'"));
+        expect(
+          (checks['steps'] as YamlList)
+              .cast<YamlMap>()
+              .map((step) => step['run'])
+              .whereType<String>()
+              .join('\n'),
+          allOf(
+            contains('make check-no-coverage'),
+            contains('make test-golden'),
           ),
         );
+        expect((jobs['macos'] as YamlMap)['needs'], 'gate');
+        expect((jobs['candidate'] as YamlMap)['needs'], contains('gate'));
       },
     );
   });
@@ -68,7 +87,7 @@ void main() {
       containsAll(['mode', 'version', 'commit_sha', 'candidate_run_id']),
     );
 
-    final gate = jobs['gate'] as YamlMap;
+    final gate = jobs['release-source'] as YamlMap;
     final validation =
         ((gate['steps'] as YamlList).cast<YamlMap>()).firstWhere(
               (step) => step['name'] == 'Release-invoer valideren',
@@ -102,7 +121,7 @@ void main() {
     expect(jobs.keys, isNot(contains('deploy-web')));
     expect(
       (jobs['publiceren'] as YamlMap)['if'],
-      contains("github.event_name == 'push' || inputs.mode == 'publish'"),
+      r"${{ inputs.mode == 'publish' }}",
     );
     expect(jobs.keys, contains('candidate'));
 
