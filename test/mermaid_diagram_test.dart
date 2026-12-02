@@ -26,6 +26,7 @@ void main() {
     MermaidRenderer renderer, {
     double width = 800,
     bool scrollable = true,
+    String? fallbackSource,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -35,6 +36,7 @@ void main() {
             child: MermaidDiagram(
               source: source,
               width: width,
+              fallbackSource: fallbackSource,
               renderer: renderer,
             ),
           ),
@@ -94,10 +96,18 @@ void main() {
   });
 
   testWidgets('een mislukte render toont de brontekst', (tester) async {
-    await pump(tester, 'sequenceDiagram\n  A->>B: hoi', returns(null));
+    const source = 'sequenceDiagram\n  A->>B: hoi';
+    const themed = '%%{init: {"theme":"base"}}%%\n$source';
+    final requests = <String>[];
+    await pump(tester, themed, (code) async {
+      requests.add(code);
+      return null;
+    }, fallbackSource: source);
 
+    expect(requests, [themed]);
     expect(find.byType(SvgPicture), findsNothing);
-    expect(find.text('sequenceDiagram\n  A->>B: hoi'), findsOneWidget);
+    expect(find.text(source), findsOneWidget);
+    expect(find.text(themed), findsNothing);
   });
 
   testWidgets('zolang de render loopt draait er een wachtindicator', (

@@ -37,7 +37,6 @@ const _stringsEs = {
   'findReplace': 'Buscar y reemplazar',
   'fullDeckPreview': 'Ver deck completo',
   'settingsGeneral': 'General',
-  'settingsColors': 'Colores',
   'languageHelp':
       'La interfaz cambia de idioma inmediatamente. El contenido de la presentación no cambia.',
   'exportFolderSetting': 'Carpeta de exportación',
@@ -610,6 +609,18 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Wit op zwart': 'Blanco sobre negro',
+  'Groen CRT': 'CRT verde',
+  'Wit op blauw': 'Blanco sobre azul',
+  'Schermkleuren': 'Colores de pantalla',
+  'Onderwaterscherm': 'Códigos de formato',
+  'Opmaak verwijderen': 'Quitar formato',
+  'Kies een opmaakcode': 'Elige un código de formato',
+  'Geselecteerde opmaak': 'Formato seleccionado',
+  'Opmaak verwijderd': 'Formato eliminado',
+  'Alineaeinde': 'Salto de párrafo',
+  'Taaklijst': 'Lista de tareas',
+  'Inspringing': 'Sangría',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Esta será la revisión {n} de tu envío en {server}. Hasta que se publique, puedes enviar cambios desde Mis envíos.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
@@ -7141,7 +7152,6 @@ const _dutchSourceAddEs = {
   'Stijgen/dalen': 'Ascenso/descenso',
   'Kunstmatige horizon': 'Horizonte',
   'Koers': 'Rumbo',
-  'Ander profiel kiezen': 'Elegir otro perfil',
   'Cockpit': 'Panel de cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tiempo objetivo para la cuenta atrás del presentador. Ajústalo durante la presentación con la tecla K.',
@@ -7327,7 +7337,6 @@ const _dutchSourceAddEs = {
   'Markdown kon niet worden verwerkt. Controleer de syntax.':
       'No se pudo procesar el Markdown. Comprueba la sintaxis.',
   'Markdown voor laatste slide': 'Markdown para la diapositiva final',
-  'Naam van het stijlprofiel': 'Nombre del perfil de estilo',
   'Niet-opgeslagen werk herstellen?': '¿Restaurar el trabajo sin guardar?',
   'Niet-opgeslagen wijzigingen': 'Cambios sin guardar',
   'Niets vervangen': 'No se reemplazó nada',

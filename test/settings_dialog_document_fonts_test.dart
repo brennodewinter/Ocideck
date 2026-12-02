@@ -16,8 +16,10 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<ProviderContainer> open(WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(1500, 1100));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1500, 1100);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(

@@ -36,7 +36,6 @@ const _stringsPap = {
   'findReplace': 'Busca i reemplasá',
   'fullDeckPreview': 'Mira henter e deck',
   'settingsGeneral': 'General',
-  'settingsColors': 'Kolónan',
   'languageHelp':
       'E interface ta cambia idioma mesora. Kontenido di presentashon ta keda igual.',
   'exportFolderSetting': 'Folder di eksport',
@@ -612,6 +611,18 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Wit op zwart': 'Blanku riba pretu',
+  'Groen CRT': 'Pantaya CRT bèrdè',
+  'Wit op blauw': 'Blanku riba blou',
+  'Schermkleuren': 'Kolónan di pantaya',
+  'Onderwaterscherm': 'Kódigonan di formato',
+  'Opmaak verwijderen': 'Kita formato',
+  'Kies een opmaakcode': 'Skohe un kódigo di formato',
+  'Geselecteerde opmaak': 'Formato selekshoná',
+  'Opmaak verwijderd': 'Formato kitá',
+  'Alineaeinde': 'Fin di parágrafo',
+  'Taaklijst': 'Lista di tarea',
+  'Inspringing': 'Sangria',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Esaki ta bira revision {n} di bo entrega na {server}. Te publikashon bo por entregá un kambio via Mi entreganan.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
@@ -7090,7 +7101,6 @@ const _dutchSourceAddPap = {
   'Stijgen/dalen': 'Subida/baha',
   'Kunstmatige horizon': 'Horizonte',
   'Koers': 'Rumbo',
-  'Ander profiel kiezen': 'Skohe un otro perfil',
   'Cockpit': 'Dashboard di cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tempo meta pa e kontamentu bèk den presenter. Ajustá durante presentashon ku e tekla K.',
@@ -7268,7 +7278,6 @@ const _dutchSourceAddPap = {
   'Markdown kon niet worden verwerkt. Controleer de syntax.':
       'No por a prosesá e markdown. Kontrolá e sintaksis.',
   'Markdown voor laatste slide': 'Markdown pa e último slide',
-  'Naam van het stijlprofiel': 'Nòmber di e profil di stil',
   'Niet-opgeslagen werk herstellen?': 'Restorá trabou no guardá?',
   'Niet-opgeslagen wijzigingen': 'Kambionan no guardá',
   'Niets vervangen': 'No a remplasá nada',

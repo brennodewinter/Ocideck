@@ -178,7 +178,8 @@ jobs:
     name: Linux start en venster (${{ matrix.backend }})
     needs: linux-start
     runs-on: docker
-    timeout-minutes: 30
+    # De pakketinstallatie kan op een drukke Docker-runner langer dan 30 min duren.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

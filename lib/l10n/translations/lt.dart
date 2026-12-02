@@ -36,7 +36,6 @@ const _stringsLt = {
   'findReplace': 'Rasti ir pakeisti',
   'fullDeckPreview': 'Peržiūrėti visą rinkinį',
   'settingsGeneral': 'Bendra',
-  'settingsColors': 'Spalvos',
   'languageHelp':
       'Sąsajos kalba pasikeičia iškart. Prezentacijos turinys nekinta.',
   'exportFolderSetting': 'Eksportų aplankas',
@@ -544,7 +543,6 @@ const _dutchSourceLt = {
   'Tekst op zijpanelen': 'Tekstas šoniniuose skydeliuose',
   'Voorbeeldtekst': 'Pavyzdinis tekstas',
   'Knop': 'Mygtukas',
-  'Naam van het stijlprofiel': 'Stiliaus profilio pavadinimas',
   'Stijlprofiel': 'Stiliaus profilis',
   'Nieuw profiel': 'Naujas profilis',
   'Standaardprofiel laden': 'Įkelti numatytąjį profilį',
@@ -999,7 +997,6 @@ const _dutchSourceLt = {
   'Stijgen/dalen': 'Kilimas/leidimasis',
   'Kunstmatige horizon': 'Horizontas',
   'Koers': 'Kursas',
-  'Ander profiel kiezen': 'Pasirinkti kitą profilį',
   'Cockpit': 'Kabinos skydelis',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tikslinis laikas atgaliniam skaičiavimui pranešėjo rodinyje. Prezentacijos metu tiksliai koreguojama klavišu K.',
@@ -1547,6 +1544,18 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Wit op zwart': 'Balta juodame fone',
+  'Groen CRT': 'Žalias CRT ekranas',
+  'Wit op blauw': 'Balta mėlyname fone',
+  'Schermkleuren': 'Ekrano spalvos',
+  'Onderwaterscherm': 'Formatavimo kodai',
+  'Opmaak verwijderen': 'Šalinti formatavimą',
+  'Kies een opmaakcode': 'Pasirinkite formatavimo kodą',
+  'Geselecteerde opmaak': 'Pasirinktas formatavimas',
+  'Opmaak verwijderd': 'Formatavimas pašalintas',
+  'Alineaeinde': 'Pastraipos pabaiga',
+  'Taaklijst': 'Užduočių sąrašas',
+  'Inspringing': 'Įtrauka',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Tai bus jūsų įrašo {n} versija serveryje {server}. Iki paskelbimo galite pateikti pataisymą skiltyje Mano pateikti įrašai.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

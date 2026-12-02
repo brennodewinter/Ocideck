@@ -25,138 +25,58 @@ String _importFailureText(
   _ => l10n.d('Dit is geen geldig stijlprofiel-bestand'),
 };
 
+enum _StyleProfileAction {
+  reset,
+  import,
+  export,
+  delete,
+  organization,
+  website,
+}
+
 extension _SettingsProfile on _SettingsDialogState {
-  Widget _profileSelector(List<ThemeProfile> profiles) {
-    final l10n = context.l10n;
-    Widget nameField({required bool websiteInMenu}) => TextField(
-      controller: _profileName,
-      textInputAction: TextInputAction.done,
-      decoration: InputDecoration(
-        labelText: l10n.d('Stijlprofiel'),
-        hintText: l10n.d('Naam van het stijlprofiel'),
-        isDense: true,
-        prefixIcon: const Icon(Icons.style_outlined, size: 18),
-        suffixIcon: PopupMenuButton<String>(
-          tooltip: l10n.d('Ander profiel kiezen'),
-          icon: const Icon(Icons.arrow_drop_down),
-          onSelected: _selectProfile,
-          itemBuilder: (context) => [
-            for (final profile in profiles)
-              PopupMenuItem(
-                value: profile.name,
-                child: Row(
-                  children: [
-                    if (profile.name == _originalName)
-                      const Padding(
-                        padding: EdgeInsets.only(right: 8),
-                        child: Icon(Icons.check, size: 16),
-                      ),
-                    Expanded(child: Text(profile.name)),
-                  ],
-                ),
-              ),
-            if (websiteInMenu && WebsiteStyleDialog.supported) ...[
-              const PopupMenuDivider(),
-              PopupMenuItem(
-                onTap: _importWebsiteStyle,
-                child: Text(l10n.d('Stijl overnemen van website')),
-              ),
-            ],
-          ],
-        ),
-      ),
-      onChanged: (value) {
-        final name = value.trim();
-        _themeProfile = _themeProfile.copyWith(
-          name: name.isEmpty ? _themeProfile.name : name,
-        );
-        _profileTouched = true;
-      },
-    );
-    final buttons = <Widget>[
-      IconButton(
-        tooltip: l10n.d('Nieuw profiel'),
-        onPressed: _createProfile,
-        icon: const Icon(Icons.add, size: 18),
-      ),
-      IconButton(
-        tooltip: l10n.d('Standaardprofiel laden'),
-        onPressed: _loadDefaultProfile,
-        icon: const Icon(Icons.restart_alt, size: 18),
-      ),
-      IconButton(
-        tooltip: l10n.d('Profiel exporteren'),
-        onPressed: _exportProfile,
-        icon: const Icon(Icons.file_download_outlined, size: 18),
-      ),
-      IconButton(
-        tooltip: l10n.d('Profiel importeren'),
-        onPressed: _importProfile,
-        icon: const Icon(Icons.file_upload_outlined, size: 18),
-      ),
-      IconButton(
-        tooltip: l10n.d('Profiel verwijderen'),
-        // Niet op `profiles` (opgeslagen + ingebouwde) letten maar op de
-        // werkkopie: met één eigen profiel naast de ingebouwde was de knop
-        // klikbaar terwijl _deleteProfile weigert — en een ingebouwd profiel
-        // kun je sowieso niet verwijderen (#2662).
-        onPressed:
-            _styleProfiles.length > 1 &&
-                _styleProfiles.any((p) => p.name == _originalName)
-            ? _deleteProfile
-            : null,
-        icon: const Icon(Icons.delete_outline, size: 18),
-      ),
-      // Organisatie-thema's (#2429): alleen voor wie bewust verbonden is.
-      if (ref.watch(ociServeProvider).authenticated)
-        IconButton(
-          tooltip: l10n.d('Thema’s van de organisatie'),
-          onPressed: () => OciServeOrgThemes.show(
-            context,
-            current: _editedProfile(),
-            onAdopt: _adoptProfile,
-          ),
-          icon: const Icon(Icons.groups_outlined, size: 18),
-        ),
-    ];
-    // Op een smal scherm gaan de acties onder het naamveld, zodat zowel
-    // de invoer als de knoppen genoeg ruimte houden (#1885).
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 400) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              nameField(websiteInMenu: true),
-              const SizedBox(height: 8),
-              Wrap(spacing: 4, runSpacing: 4, children: buttons),
-            ],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: nameField(websiteInMenu: constraints.maxWidth < 460),
-            ),
-            const SizedBox(width: 8),
-            ...buttons,
-            if (WebsiteStyleDialog.supported && constraints.maxWidth >= 460)
-              _websiteProfileAction(compact: constraints.maxWidth < 650),
-          ],
-        );
-      },
-    );
+  void _selectProfile(String name) {
+    if (name == _originalName) return;
+    final selected = _profiles.firstWhere((profile) => profile.name == name);
+    _commitEditedStyleProfile(this);
+    _adoptProfile(selected);
   }
 
-  Widget _websiteProfileAction({required bool compact}) =>
-      _websiteProfileActionFor(context, _importWebsiteStyle, compact: compact);
-
-  Future<void> _importWebsiteStyle() => _importWebsiteStyleFor(this);
-
-  void _loadDefaultProfile() {
-    _adoptProfile(ref.read(settingsProvider).themeProfile);
+  void _saveStyleProfiles(SettingsNotifier notifier) {
+    _commitEditedStyleProfile(this);
+    unawaited(
+      replaceThemeProfiles(
+        notifier,
+        _styleProfiles,
+        selectedName: widget.openDocumentStyles
+            ? _selectedApplicationProfileName
+            : _originalName,
+      ),
+    );
+    // De documentbeheerder kan profielen bekijken en aanpassen zonder de
+    // geselecteerde presentatiestijl te veranderen.
+    if (_profileTouched && !widget.openDocumentStyles) {
+      final deck = ref.read(tabsProvider).current?.deckNotifierOrNull;
+      deck?.updateThemeProfile(_themeProfile);
+    }
   }
+
+  void _notifyDocumentStyleRenamed() {
+    final name = _documentProfileName;
+    if (name != null &&
+        name != widget.initialStyleProfile?.name &&
+        _styleProfiles.any((profile) => profile.name == name)) {
+      widget.onInitialStyleRenamed?.call(name);
+    }
+  }
+
+  Widget _profileSelector(List<ThemeProfile> profiles) => _StyleProfileHeader(
+    owner: this,
+    profiles: profiles,
+    organizationAvailable: ref.watch(
+      ociServeProvider.select((state) => state.authenticated),
+    ),
+  );
 
   void _deleteProfile() {
     if (_styleProfiles.length <= 1) return;
@@ -168,13 +88,22 @@ extension _SettingsProfile on _SettingsDialogState {
     _adoptProfile(_styleProfiles.first);
   }
 
-  Future<void> _createProfile() async {
+  void _createProfile({bool fromStandard = false}) {
     _commitEditedStyleProfile(this);
-    final created = _themeProfile.copyWith(
-      name: _uniqueStyleName(this, 'Nieuw profiel'),
+    final base = fromStandard ? const ThemeProfile() : _themeProfile;
+    final created = base.copyWith(
+      name: _uniqueStyleName(this, context.l10n.d('Nieuw profiel')),
     );
     _styleProfiles = [..._styleProfiles, created];
     _adoptProfile(created);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _originalName != created.name) return;
+      _profileNameFocus.requestFocus();
+      _profileName.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _profileName.text.length,
+      );
+    });
   }
 
   /// De projectmap van de presentatie die nu open staat — nodig om een
@@ -227,6 +156,7 @@ extension _SettingsProfile on _SettingsDialogState {
       return;
     }
 
+    _commitEditedStyleProfile(this);
     final imported = outcome.profile!;
     // De naam wordt uniek in de werkkopie. Opslaan schrijft de lijst pas weg;
     // tot dan mag Annuleren het geïmporteerde profiel weer laten vallen.
@@ -248,15 +178,229 @@ extension _SettingsProfile on _SettingsDialogState {
   }
 }
 
+class _StyleProfileHeader extends StatelessWidget {
+  const _StyleProfileHeader({
+    required this.owner,
+    required this.profiles,
+    required this.organizationAvailable,
+  });
+
+  final _SettingsDialogState owner;
+  final List<ThemeProfile> profiles;
+  final bool organizationAvailable;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final pickerProfiles =
+        profiles.any((profile) => profile.name == owner._originalName)
+        ? profiles
+        : AppLocalizations.sortByDisplayName([
+            ...profiles,
+            owner._themeProfile.copyWith(name: owner._originalName),
+          ], (profile) => profile.name);
+    final picker = InputDecorator(
+      decoration: InputDecoration(
+        labelText: l10n.d('Stijlprofiel'),
+        isDense: true,
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          key: const Key('style-profile-picker'),
+          value: owner._originalName,
+          isExpanded: true,
+          isDense: true,
+          menuMaxHeight: 350,
+          onChanged: (name) {
+            if (name != null) owner._selectProfile(name);
+          },
+          items: [
+            for (final profile in pickerProfiles)
+              DropdownMenuItem(
+                key: Key('style-profile-${profile.name}'),
+                value: profile.name,
+                child: Text(profile.name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+        ),
+      ),
+    );
+    final name = TextField(
+      key: const Key('style-profile-name'),
+      controller: owner._profileName,
+      focusNode: owner._profileNameFocus,
+      textInputAction: TextInputAction.done,
+      decoration: InputDecoration(labelText: l10n.d('Naam'), isDense: true),
+      onChanged: (_) => owner._rebuild(() => owner._profileTouched = true),
+    );
+    final actions = Wrap(
+      spacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [_newStyleButton(context, l10n), _styleProfileActions(l10n)],
+    );
+    return LayoutBuilder(
+      key: owner._sectionKeys.putIfAbsent(
+        l10n.t('styleProfile'),
+        GlobalKey.new,
+      ),
+      builder: (context, constraints) {
+        final fields = constraints.maxWidth < 570
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [picker, const SizedBox(height: 10), name],
+              )
+            : Row(
+                children: [
+                  Expanded(child: picker),
+                  const SizedBox(width: 12),
+                  Expanded(child: name),
+                ],
+              );
+        if (constraints.maxWidth < 760 ||
+            MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [fields, const SizedBox(height: 10), actions],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: fields),
+            const SizedBox(width: 12),
+            actions,
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _newStyleButton(BuildContext context, AppLocalizations l10n) {
+    final menuWidth = math.min(272.0, MediaQuery.sizeOf(context).width - 48);
+    final labelWidth = math.max(0.0, menuWidth - 32);
+    return MenuAnchor(
+      crossAxisUnconstrained: false,
+      style: MenuStyle(
+        maximumSize: WidgetStatePropertyAll(Size(menuWidth, double.infinity)),
+      ),
+      builder: (context, controller, _) => FilledButton.icon(
+        key: const Key('style-profile-create'),
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(l10n.d('Nieuwe stijl toevoegen')),
+      ),
+      menuChildren: [
+        MenuItemButton(
+          key: const Key('style-profile-create-standard'),
+          onPressed: () => owner._createProfile(fromStandard: true),
+          child: SizedBox(
+            width: labelWidth,
+            child: Text(l10n.d('Standaard'), overflow: TextOverflow.ellipsis),
+          ),
+        ),
+        MenuItemButton(
+          key: const Key('style-profile-create-copy'),
+          onPressed: owner._createProfile,
+          child: SizedBox(
+            width: labelWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.d('Kopie maken en aanpassen'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  owner._originalName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _styleProfileActions(AppLocalizations l10n) {
+    return PopupMenuButton<_StyleProfileAction>(
+      key: const Key('style-profile-actions'),
+      tooltip: l10n.d('Meer opties'),
+      onSelected: (action) {
+        switch (action) {
+          case _StyleProfileAction.reset:
+            owner._adoptProfile(owner.ref.read(settingsProvider).themeProfile);
+          case _StyleProfileAction.import:
+            unawaited(owner._importProfile());
+          case _StyleProfileAction.export:
+            unawaited(owner._exportProfile());
+          case _StyleProfileAction.delete:
+            owner._deleteProfile();
+          case _StyleProfileAction.organization:
+            OciServeOrgThemes.show(
+              owner.context,
+              current: owner._editedProfile(),
+              onAdopt: (profile) {
+                if (!owner.mounted) return;
+                _commitEditedStyleProfile(owner);
+                final added = profile.copyWith(
+                  name: _uniqueStyleName(owner, profile.name),
+                );
+                owner._styleProfiles = [...owner._styleProfiles, added];
+                owner._adoptProfile(added);
+              },
+            );
+          case _StyleProfileAction.website:
+            unawaited(_importWebsiteStyleFor(owner));
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: _StyleProfileAction.import,
+          child: Text(l10n.d('Profiel importeren')),
+        ),
+        PopupMenuItem(
+          value: _StyleProfileAction.export,
+          child: Text(l10n.d('Profiel exporteren')),
+        ),
+        if (WebsiteStyleDialog.supported)
+          PopupMenuItem(
+            value: _StyleProfileAction.website,
+            child: Text(l10n.d('Stijl overnemen van website')),
+          ),
+        if (organizationAvailable)
+          PopupMenuItem(
+            value: _StyleProfileAction.organization,
+            child: Text(l10n.d('Thema’s van de organisatie')),
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: _StyleProfileAction.reset,
+          child: Text(l10n.d('Standaardprofiel laden')),
+        ),
+        PopupMenuItem(
+          value: _StyleProfileAction.delete,
+          // Niet op opgeslagen + ingebouwde profielen letten, maar op de werkkopie.
+          enabled:
+              owner._styleProfiles.length > 1 &&
+              owner._styleProfiles.any((p) => p.name == owner._originalName),
+          child: Text(l10n.d('Profiel verwijderen')),
+        ),
+      ],
+    );
+  }
+}
+
 /// Zet de editor terug in de werkkopie. Top-level: de dialoogklasse zit tegen
 /// haar plafond, en dit is boekhouding van de lijst, geen widget.
 void _commitEditedStyleProfile(_SettingsDialogState state) {
   final edited = state._editedProfile();
-  final name = _uniqueStyleName(
-    state,
-    edited.name,
-    except: state._originalName,
-  );
+  final previousName = state._originalName;
+  final name = _uniqueStyleName(state, edited.name, except: previousName);
   final stored = edited.copyWith(name: name);
   final index = state._styleProfiles.indexWhere(
     (p) => p.name == state._originalName,
@@ -269,6 +413,15 @@ void _commitEditedStyleProfile(_SettingsDialogState state) {
         if (i == index) stored else state._styleProfiles[i],
     ];
   }
+  if (state._documentLayout.defaultStyle == previousName) {
+    state._documentLayout.defaultStyle = name;
+  }
+  if (state._documentProfileName == previousName) {
+    state._documentProfileName = name;
+  }
+  if (state._selectedApplicationProfileName == previousName) {
+    state._selectedApplicationProfileName = name;
+  }
   state._originalName = name;
   state._themeProfile = stored;
   state._profileName.text = name;
@@ -280,7 +433,7 @@ String _uniqueStyleName(
   String? except,
 }) {
   final base = raw.trim().isEmpty ? 'Stijlprofiel' : raw.trim();
-  final used = state._styleProfiles
+  final used = state._profiles
       .map((profile) => profile.name)
       .where((name) => name != except)
       .toSet();
@@ -496,25 +649,6 @@ Future<void> _exportStyleProfileAndReport(
       l10n.d('Stijlprofiel exporteren mislukt'),
     );
   }
-}
-
-Widget _websiteProfileActionFor(
-  BuildContext context,
-  VoidCallback onPressed, {
-  required bool compact,
-}) {
-  final label = context.l10n.d('Stijl overnemen van website');
-  const icon = Icon(Icons.language, size: 18);
-  return compact
-      ? IconButton(tooltip: label, onPressed: onPressed, icon: icon)
-      : Tooltip(
-          message: label,
-          child: TextButton.icon(
-            onPressed: onPressed,
-            icon: icon,
-            label: Text(context.l10n.d('Van website')),
-          ),
-        );
 }
 
 Future<void> _importWebsiteStyleFor(_SettingsDialogState state) async {

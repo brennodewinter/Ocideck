@@ -36,7 +36,6 @@ const _stringsNl = {
   'findReplace': 'Zoeken en vervangen',
   'fullDeckPreview': 'Volledig deck bekijken',
   'settingsGeneral': 'Algemeen',
-  'settingsColors': 'Kleuren',
   'languageHelp':
       'De interface wisselt direct van taal. Presentatie-inhoud blijft ongewijzigd.',
   'exportFolderSetting': 'Exportmap',

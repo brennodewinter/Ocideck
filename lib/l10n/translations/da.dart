@@ -36,7 +36,6 @@ const _stringsDa = {
   'findReplace': 'Søg og erstat',
   'fullDeckPreview': 'Vis hele decket',
   'settingsGeneral': 'Generelt',
-  'settingsColors': 'Farver',
   'languageHelp':
       'Grænsefladen skifter sprog med det samme. Præsentationens indhold ændres ikke.',
   'exportFolderSetting': 'Eksportmappe',
@@ -544,7 +543,6 @@ const _dutchSourceDa = {
   'Tekst op zijpanelen': 'Tekst på sidepaneler',
   'Voorbeeldtekst': 'Eksempeltekst',
   'Knop': 'Knap',
-  'Naam van het stijlprofiel': 'Navn på stilprofilen',
   'Stijlprofiel': 'Stilprofil',
   'Nieuw profiel': 'Ny profil',
   'Standaardprofiel laden': 'Indlæs standardprofil',
@@ -996,7 +994,6 @@ const _dutchSourceDa = {
   'Stijgen/dalen': 'Stig/synk',
   'Kunstmatige horizon': 'Kunstig horisont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Vælg en anden profil',
   'Cockpit': 'Cockpit-dashboard',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Måltid for nedtællingen i præsentatoren. Finjustér den under præsentationen med tasten K.',
@@ -1541,6 +1538,18 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Wit op zwart': 'Hvid på sort',
+  'Groen CRT': 'Grøn CRT-skærm',
+  'Wit op blauw': 'Hvid på blå',
+  'Schermkleuren': 'Skærmfarver',
+  'Onderwaterscherm': 'Vis formateringskoder',
+  'Opmaak verwijderen': 'Fjern formatering',
+  'Kies een opmaakcode': 'Vælg en formateringskode',
+  'Geselecteerde opmaak': 'Valgt formatering',
+  'Opmaak verwijderd': 'Formatering fjernet',
+  'Alineaeinde': 'Afsnitsskift',
+  'Taaklijst': 'Opgaveliste',
+  'Inspringing': 'Indrykning',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Dette bliver revision {n} af din indsendelse på {server}. Indtil udgivelsen kan du indsende en ændring via Mine indsendelser.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

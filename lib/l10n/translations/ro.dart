@@ -37,7 +37,6 @@ const _stringsRo = {
   'findReplace': 'Caută și înlocuiește',
   'fullDeckPreview': 'Vezi întregul deck',
   'settingsGeneral': 'General',
-  'settingsColors': 'Culori',
   'languageHelp':
       'Interfața își schimbă limba imediat. Conținutul prezentării rămâne neschimbat.',
   'exportFolderSetting': 'Folder export',
@@ -544,7 +543,6 @@ const _dutchSourceRo = {
   'Tekst op zijpanelen': 'Text pe panourile laterale',
   'Voorbeeldtekst': 'Text exemplu',
   'Knop': 'Buton',
-  'Naam van het stijlprofiel': 'Numele profilului de stil',
   'Stijlprofiel': 'Profil de stil',
   'Nieuw profiel': 'Profil nou',
   'Standaardprofiel laden': 'Încarcă profilul implicit',
@@ -1006,7 +1004,6 @@ const _dutchSourceRo = {
   'Stijgen/dalen': 'Urcare/coborâre',
   'Kunstmatige horizon': 'Orizont artificial',
   'Koers': 'Cap compas',
-  'Ander profiel kiezen': 'Alege alt profil',
   'Cockpit': 'Panou cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Timpul-țintă pentru cronometrul invers din prezentator. Reglabil fin în timpul prezentării cu tasta K.',
@@ -1555,6 +1552,18 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Wit op zwart': 'Alb pe negru',
+  'Groen CRT': 'Ecran CRT verde',
+  'Wit op blauw': 'Alb pe albastru',
+  'Schermkleuren': 'Culorile ecranului',
+  'Onderwaterscherm': 'Coduri de formatare',
+  'Opmaak verwijderen': 'Elimină formatarea',
+  'Kies een opmaakcode': 'Alege un cod de formatare',
+  'Geselecteerde opmaak': 'Formatare selectată',
+  'Opmaak verwijderd': 'Formatare eliminată',
+  'Alineaeinde': 'Sfârșit de paragraf',
+  'Taaklijst': 'Listă de sarcini',
+  'Inspringing': 'Indentare',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Aceasta va fi versiunea {n} a contribuției dvs. pe {server}. Până la publicare puteți trimite o modificare din Contribuțiile mele.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

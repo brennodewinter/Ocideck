@@ -36,7 +36,6 @@ const _stringsTr = {
   'findReplace': 'Bul ve değiştir',
   'fullDeckPreview': 'Sunumun tamamını görüntüle',
   'settingsGeneral': 'Genel',
-  'settingsColors': 'Renkler',
   'languageHelp':
       'Arayüz anında dil değiştirir. Sunum içeriği değişmeden kalır.',
   'exportFolderSetting': 'Dışa aktarma klasörü',
@@ -539,7 +538,6 @@ const _dutchSourceTr = {
   'Tekst op zijpanelen': 'Yan panellerdeki metin',
   'Voorbeeldtekst': 'Örnek metin',
   'Knop': 'Düğme',
-  'Naam van het stijlprofiel': 'Stil profilinin adı',
   'Stijlprofiel': 'Stil profili',
   'Nieuw profiel': 'Yeni profil',
   'Standaardprofiel laden': 'Varsayılan profili yükle',
@@ -1901,7 +1899,6 @@ const _dutchSourceTr = {
   'Stijgen/dalen': 'Tırmanma/alçalma',
   'Kunstmatige horizon': 'Suni ufuk',
   'Koers': 'Rota',
-  'Ander profiel kiezen': 'Başka bir profil seç',
   'Cockpit': 'Kokpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Sunucu görünümündeki geri sayım için hedef süre. Sunum sırasında K tuşuyla ince ayar yapabilirsiniz.',
@@ -2397,6 +2394,18 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Wit op zwart': 'Siyah üzerine beyaz',
+  'Groen CRT': 'Yeşil CRT ekran',
+  'Wit op blauw': 'Mavi üzerine beyaz',
+  'Schermkleuren': 'Ekran renkleri',
+  'Onderwaterscherm': 'Biçimlendirme kodları',
+  'Opmaak verwijderen': 'Biçimlendirmeyi kaldır',
+  'Kies een opmaakcode': 'Bir biçimlendirme kodu seçin',
+  'Geselecteerde opmaak': 'Seçili biçimlendirme',
+  'Opmaak verwijderd': 'Biçimlendirme kaldırıldı',
+  'Alineaeinde': 'Paragraf sonu',
+  'Taaklijst': 'Görev listesi',
+  'Inspringing': 'Girinti',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Bu, {server} adresindeki gönderinizin {n}. sürümü olacak. Yayımlanana kadar Gönderilerim üzerinden düzeltme gönderebilirsiniz.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

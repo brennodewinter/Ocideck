@@ -71,16 +71,16 @@ async function visibleText(page, text) {
 }
 async function styleMenu(page) {
   const manage = page.getByRole('button',{name:'Manage style profiles…',exact:true});
-  if (!await manage.isVisible()) await click(page.getByRole('button',{name:'Design',exact:true}));
   await click(manage);
-  await page.getByRole('textbox',{name:'Style profile',exact:true}).waitFor();
+  await page.getByRole('textbox',{name:'Name',exact:true}).waitFor();
 }
 async function exportedLogo(page) {
-  const exporting = page.waitForEvent('download');
-  const button = page.getByRole('button',{name:'Export profile',exact:true});
-  await scrollTo(page, button);
-  await click(button);
-  const download = await exporting;
+  const actions = page.getByRole('button',{name:'More Options',exact:true});
+  await scrollTo(page, actions);
+  await click(actions);
+  const button = page.getByRole('menuitem',{name:'Export profile',exact:true});
+  await button.waitFor({state:'visible'});
+  const [download] = await Promise.all([page.waitForEvent('download'), click(button)]);
   assert.equal(await download.failure(), null);
   const stream = await download.createReadStream();
   const chunks = [];
@@ -142,6 +142,7 @@ exports.journey = async function journey(page, base, observed, screenshot) {
   await reloadedImage;
   exports.assertClean(observed, 'saved relative image reopened');
 
+  await click(page.getByRole('button',{name:'Design',exact:true}));
   await styleMenu(page);
   const choose = page.getByRole('button',{name:'Choose',exact:true}).first();
   await scrollTo(page, choose);

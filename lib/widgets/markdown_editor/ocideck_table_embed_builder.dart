@@ -881,6 +881,7 @@ class _EditableOciMarkedTableState extends State<_EditableOciMarkedTable> {
               source: mmd,
               fallback: tableView,
               dark: Theme.of(context).brightness == Brightness.dark,
+              themeProfile: widget.profile,
             ),
           ),
       ],

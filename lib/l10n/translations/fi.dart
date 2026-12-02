@@ -36,7 +36,6 @@ const _stringsFi = {
   'findReplace': 'Etsi ja korvaa',
   'fullDeckPreview': 'Näytä koko diasarja',
   'settingsGeneral': 'Yleiset',
-  'settingsColors': 'Värit',
   'languageHelp':
       'Käyttöliittymän kieli vaihtuu välittömästi. Esityksen sisältö pysyy ennallaan.',
   'exportFolderSetting': 'Vientikansio',
@@ -541,7 +540,6 @@ const _dutchSourceFi = {
   'Tekst op zijpanelen': 'Sivupaneelien teksti',
   'Voorbeeldtekst': 'Esimerkkiteksti',
   'Knop': 'Painike',
-  'Naam van het stijlprofiel': 'Tyyliprofiilin nimi',
   'Stijlprofiel': 'Tyyliprofiili',
   'Nieuw profiel': 'Uusi profiili',
   'Standaardprofiel laden': 'Lataa oletusprofiili',
@@ -997,7 +995,6 @@ const _dutchSourceFi = {
   'Stijgen/dalen': 'Nousu/lasku',
   'Kunstmatige horizon': 'Keinohorisontti',
   'Koers': 'Suunta',
-  'Ander profiel kiezen': 'Valitse toinen profiili',
   'Cockpit': 'Ohjaamonäkymä',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tavoiteaika esittäjän lähtölaskennalle. Hienosäädä sitä esityksen aikana K-näppäimellä.',
@@ -1541,6 +1538,18 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Wit op zwart': 'Valkoinen mustalla',
+  'Groen CRT': 'Vihreä kuvaputki',
+  'Wit op blauw': 'Valkoinen sinisellä',
+  'Schermkleuren': 'Näytön värit',
+  'Onderwaterscherm': 'Muotoilukoodit',
+  'Opmaak verwijderen': 'Poista muotoilu',
+  'Kies een opmaakcode': 'Valitse muotoilukoodi',
+  'Geselecteerde opmaak': 'Valittu muotoilu',
+  'Opmaak verwijderd': 'Muotoilu poistettu',
+  'Alineaeinde': 'Kappaleenvaihto',
+  'Taaklijst': 'Tehtäväluettelo',
+  'Inspringing': 'Sisennys',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Tämä on lähetyksesi versio {n} palvelussa {server}. Voit lähettää muutoksen Omat lähetykset -sivulta julkaisuun asti.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

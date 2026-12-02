@@ -163,7 +163,7 @@ class _DocEditorToolbar extends StatelessWidget {
     required this.onManageStyles,
   });
 
-  /// De stand-keuze: Invullen (alleen bij een formulier), Visueel, Bron, Pagina's.
+  /// De stand-keuze, met Invullen alleen bij een formulier.
   Widget _modeSwitch(AppLocalizations l10n) => SegmentedButton<_DocViewMode>(
     segments: [
       if (hasForm)
@@ -176,6 +176,11 @@ class _DocEditorToolbar extends StatelessWidget {
         value: _DocViewMode.visual,
         label: Text(l10n.d('Visueel')),
         icon: const Icon(Icons.visibility_outlined, size: 15),
+      ),
+      ButtonSegment(
+        value: _DocViewMode.retro,
+        label: Text(l10n.d('Retro')),
+        icon: const Icon(Icons.terminal, size: 15),
       ),
       ButtonSegment(
         value: _DocViewMode.source,
@@ -214,7 +219,7 @@ class _DocEditorToolbar extends StatelessWidget {
                   child: Row(
                     children: [
                       _modeSwitch(l10n),
-                      if (mode == _DocViewMode.visual) ...[
+                      if (mode.usesQuill) ...[
                         const SizedBox(width: 8),
                         _widthMenu(l10n),
                         IconButton(
@@ -845,23 +850,25 @@ Widget _documentPageIndicator(
             Icon(Icons.push_pin_outlined, size: 11, color: accent),
             const SizedBox(width: 4),
           ],
-          Text(
-            // Zelf samengesteld, niet door l10n.d(): de indicator draagt
-            // alleen data — de maatnaam en vier getallen in mm. Door d()
-            // halen zou een onvertaalbare sleutel per papiermaat-en-
-            // margecombinatie opleveren. Het enige wóórd zit in
-            // pageSizeLabel (de oriëntatie), en dat is wél vertaald.
-            '${pageSizeLabel(l10n, pageSize)} · '
-            '${margins.topMm.toStringAsFixed(0)}/'
-            '${margins.bottomMm.toStringAsFixed(0)}/'
-            '${margins.leftMm.toStringAsFixed(0)}/'
-            '${margins.rightMm.toStringAsFixed(0)}mm'
-            // De afloop werkt door op élke export; hem hier tonen houdt dat
-            // zichtbaar in plaats van stil.
-            '${margins.hasBleed ? ' · +${margins.bleedMm.toStringAsFixed(0)}mm' : ''}',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontSize: 10,
+          Flexible(
+            child: Text(
+              // Zelf samengesteld, niet door l10n.d(): de indicator draagt
+              // alleen data — de maatnaam en vier getallen in mm. Door d()
+              // halen zou een onvertaalbare sleutel per papiermaat-en-
+              // margecombinatie opleveren. Het enige wóórd zit in
+              // pageSizeLabel (de oriëntatie), en dat is wél vertaald.
+              '${pageSizeLabel(l10n, pageSize)} · '
+              '${margins.topMm.toStringAsFixed(0)}/'
+              '${margins.bottomMm.toStringAsFixed(0)}/'
+              '${margins.leftMm.toStringAsFixed(0)}/'
+              '${margins.rightMm.toStringAsFixed(0)}mm'
+              // De afloop werkt door op élke export; hem hier tonen houdt dat
+              // zichtbaar in plaats van stil.
+              '${margins.hasBleed ? ' · +${margins.bleedMm.toStringAsFixed(0)}mm' : ''}',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontSize: 10,
+              ),
             ),
           ),
         ],

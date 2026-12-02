@@ -1,7 +1,7 @@
 part of 'markdown_editor.dart';
 
 extension _MarkdownSearchField on _MarkdownNotesEditorState {
-  Widget _buildVisualField() {
+  Widget _buildVisualField({MarkdownEditorTheme? theme}) {
     final quill = _quillController;
     final scroll = _scrollController;
     if (quill == null || scroll == null) {
@@ -50,7 +50,7 @@ extension _MarkdownSearchField on _MarkdownNotesEditorState {
         controller: quill,
         scrollController: scroll,
         focusNode: _focusNode,
-        editorTheme: widget.editorTheme,
+        editorTheme: theme ?? widget.editorTheme,
         hintText: widget.hintText,
         expand: widget.expand,
         contentPadding: widget.contentPadding,

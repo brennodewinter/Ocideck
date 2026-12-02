@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
+import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/utils/markdown_quill_codec.dart';
 import 'package:ocideck/utils/mermaid_embed_syntax.dart';
 import 'package:ocideck/widgets/markdown_editor/markdown_editor_theme.dart';
@@ -32,7 +33,10 @@ graph TD;
 Een alinea erna.
 ''';
 
-  Future<QuillController> pumpEditor(WidgetTester tester) async {
+  Future<QuillController> pumpEditor(
+    WidgetTester tester, {
+    ThemeProfile? profile,
+  }) async {
     final controller = QuillController(
       document: MarkdownQuillCodec.documentFromMarkdown(source),
       selection: const TextSelection.collapsed(offset: 0),
@@ -61,6 +65,7 @@ Een alinea erna.
               focusNode: focus,
               editorTheme: MarkdownEditorTheme.documentSurface(
                 scheme: const ColorScheme.light(),
+                profile: profile,
               ),
               hintText: '',
             ),
@@ -89,11 +94,12 @@ Een alinea erna.
     expect(data, contains('B{Keuze}'));
   });
 
-  testWidgets('de builder tekent de fence als diagram, niet als codeblok', (
+  testWidgets('de builder geeft de documentstijl door aan het diagram', (
     tester,
   ) async {
-    await pumpEditor(tester);
-    expect(find.byType(DocMermaidView), findsOneWidget);
+    await pumpEditor(tester, profile: ThemeProfile.vigilis);
+    final diagram = tester.widget<DocMermaidView>(find.byType(DocMermaidView));
+    expect(diagram.themeProfile, ThemeProfile.vigilis);
   });
 
   testWidgets('typen naast het diagram laat de fence byte-gelijk', (

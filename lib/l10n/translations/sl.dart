@@ -36,7 +36,6 @@ const _stringsSl = {
   'findReplace': 'Poišči in zamenjaj',
   'fullDeckPreview': 'Ogled celotne predstavitve',
   'settingsGeneral': 'Splošno',
-  'settingsColors': 'Barve',
   'languageHelp':
       'Vmesnik takoj zamenja jezik. Vsebina predstavitve ostane nespremenjena.',
   'exportFolderSetting': 'Mapa za izvoz',
@@ -542,7 +541,6 @@ const _dutchSourceSl = {
   'Tekst op zijpanelen': 'Besedilo na stranskih panelih',
   'Voorbeeldtekst': 'Vzorčno besedilo',
   'Knop': 'Gumb',
-  'Naam van het stijlprofiel': 'Ime slogovnega profila',
   'Stijlprofiel': 'Slogovni profil',
   'Nieuw profiel': 'Nov profil',
   'Standaardprofiel laden': 'Naloži privzeti profil',
@@ -995,7 +993,6 @@ const _dutchSourceSl = {
   'Stijgen/dalen': 'Vzpon/spust',
   'Kunstmatige horizon': 'Umetni horizont',
   'Koers': 'Smer',
-  'Ander profiel kiezen': 'Izberi drug profil',
   'Cockpit': 'Kokpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Ciljni čas za odštevanje v predstavitvenem načinu. Med predstavljanjem ga natančno nastavite s tipko K.',
@@ -1541,6 +1538,18 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Wit op zwart': 'Belo na črnem',
+  'Groen CRT': 'Zeleni zaslon CRT',
+  'Wit op blauw': 'Belo na modrem',
+  'Schermkleuren': 'Barve zaslona',
+  'Onderwaterscherm': 'Kode oblikovanja',
+  'Opmaak verwijderen': 'Odstrani oblikovanje',
+  'Kies een opmaakcode': 'Izberite kodo oblikovanja',
+  'Geselecteerde opmaak': 'Izbrano oblikovanje',
+  'Opmaak verwijderd': 'Oblikovanje odstranjeno',
+  'Alineaeinde': 'Konec odstavka',
+  'Taaklijst': 'Seznam opravil',
+  'Inspringing': 'Zamik',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'To bo različica {n} vašega prispevka na {server}. Do objave lahko spremembo oddate v razdelku Moji prispevki.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

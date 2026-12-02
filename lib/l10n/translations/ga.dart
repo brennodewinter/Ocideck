@@ -38,7 +38,6 @@ const _stringsGa = {
   'findReplace': 'Aimsigh agus athsholáthar',
   'fullDeckPreview': 'Féach ar an deic iomlán',
   'settingsGeneral': 'Ginearálta',
-  'settingsColors': 'Dathanna',
   'languageHelp':
       'Athraíonn teanga an chomhéadain láithreach. Fanann ábhar na láithreoireachta gan athrú.',
   'exportFolderSetting': 'Fillteán easpórtála',
@@ -552,7 +551,6 @@ const _dutchSourceGa = {
   'Tekst op zijpanelen': 'Téacs ar phainéil taoibh',
   'Voorbeeldtekst': 'Téacs samplach',
   'Knop': 'Cnaipe',
-  'Naam van het stijlprofiel': 'Ainm na próifíle stíle',
   'Stijlprofiel': 'Próifíl stíle',
   'Nieuw profiel': 'Próifíl nua',
   'Standaardprofiel laden': 'Luchtaigh an phróifíl réamhshocraithe',
@@ -1013,7 +1011,6 @@ const _dutchSourceGa = {
   'Stijgen/dalen': 'Dreapadh/tuirlingt',
   'Kunstmatige horizon': 'Léaslíne shaorga',
   'Koers': 'Cúrsa',
-  'Ander profiel kiezen': 'Roghnaigh próifíl eile',
   'Cockpit': 'Painéal comhraic',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Sprioc-am le haghaidh na comhairimh síos sa láithreoir. Le linn láithrithe is féidir é a mhionchoigeartú leis an eochair K.',
@@ -1569,6 +1566,18 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Wit op zwart': 'Bán ar dhubh',
+  'Groen CRT': 'Scáileán glas CRT',
+  'Wit op blauw': 'Bán ar ghorm',
+  'Schermkleuren': 'Dathanna an scáileáin',
+  'Onderwaterscherm': 'Taispeáin cóid formáidithe',
+  'Opmaak verwijderen': 'Bain an fhormáidiú',
+  'Kies een opmaakcode': 'Roghnaigh cód formáidithe',
+  'Geselecteerde opmaak': 'Formáidiú roghnaithe',
+  'Opmaak verwijderd': 'Baineadh an fhormáidiú',
+  'Alineaeinde': 'Briseadh ailt',
+  'Taaklijst': 'Liosta tascanna',
+  'Inspringing': 'Eangú',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Is é seo leagan {n} de d’aighneacht ar {server}. Go dtí go bhfoilseofar í, is féidir leasú a chur isteach trí M’aighneachtaí.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

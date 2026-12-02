@@ -37,7 +37,6 @@ const _stringsCs = {
   'findReplace': 'Najít a nahradit',
   'fullDeckPreview': 'Zobrazit celou prezentaci',
   'settingsGeneral': 'Obecné',
-  'settingsColors': 'Barvy',
   'languageHelp':
       'Rozhraní okamžitě změní jazyk. Obsah prezentace zůstane beze změny.',
   'exportFolderSetting': 'Složka exportu',
@@ -543,7 +542,6 @@ const _dutchSourceCs = {
   'Tekst op zijpanelen': 'Text na bočních panelech',
   'Voorbeeldtekst': 'Ukázkový text',
   'Knop': 'Tlačítko',
-  'Naam van het stijlprofiel': 'Název stylového profilu',
   'Stijlprofiel': 'Stylový profil',
   'Nieuw profiel': 'Nový profil',
   'Standaardprofiel laden': 'Načíst výchozí profil',
@@ -997,7 +995,6 @@ const _dutchSourceCs = {
   'Stijgen/dalen': 'Stoupání/klesání',
   'Kunstmatige horizon': 'Umělý horizont',
   'Koers': 'Kurz',
-  'Ander profiel kiezen': 'Zvolit jiný profil',
   'Cockpit': 'Kokpitový panel',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Cílový čas pro odpočet v prezentačním režimu. Během prezentace jej dolaďte klávesou K.',
@@ -1541,6 +1538,18 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Wit op zwart': 'Bílá na černé',
+  'Groen CRT': 'Zelená obrazovka CRT',
+  'Wit op blauw': 'Bílá na modré',
+  'Schermkleuren': 'Barvy obrazovky',
+  'Onderwaterscherm': 'Formátovací kódy',
+  'Opmaak verwijderen': 'Odstranit formátování',
+  'Kies een opmaakcode': 'Vyberte formátovací kód',
+  'Geselecteerde opmaak': 'Vybrané formátování',
+  'Opmaak verwijderd': 'Formátování odstraněno',
+  'Alineaeinde': 'Konec odstavce',
+  'Taaklijst': 'Seznam úkolů',
+  'Inspringing': 'Odsazení',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Toto bude revize {n} vašeho příspěvku na {server}. Do zveřejnění můžete odeslat úpravu přes Moje příspěvky.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

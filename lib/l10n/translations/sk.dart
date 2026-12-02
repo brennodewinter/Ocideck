@@ -37,7 +37,6 @@ const _stringsSk = {
   'findReplace': 'Nájsť a nahradiť',
   'fullDeckPreview': 'Zobraziť celý balík',
   'settingsGeneral': 'Všeobecné',
-  'settingsColors': 'Farby',
   'languageHelp':
       'Rozhranie okamžite zmení jazyk. Obsah prezentácie zostáva nezmenený.',
   'exportFolderSetting': 'Priečinok exportov',
@@ -543,7 +542,6 @@ const _dutchSourceSk = {
   'Tekst op zijpanelen': 'Text na bočných paneloch',
   'Voorbeeldtekst': 'Ukážkový text',
   'Knop': 'Tlačidlo',
-  'Naam van het stijlprofiel': 'Názov štýlového profilu',
   'Stijlprofiel': 'Štýlový profil',
   'Nieuw profiel': 'Nový profil',
   'Standaardprofiel laden': 'Načítať predvolený profil',
@@ -1000,7 +998,6 @@ const _dutchSourceSk = {
   'Stijgen/dalen': 'Stúpanie/klesanie',
   'Kunstmatige horizon': 'Umelý horizont',
   'Koers': 'Kurz',
-  'Ander profiel kiezen': 'Vybrať iný profil',
   'Cockpit': 'Kokpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Cieľový čas pre odpočet v prezentéri. Počas prezentovania sa dá doladiť klávesom K.',
@@ -1544,6 +1541,18 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Wit op zwart': 'Biela na čiernej',
+  'Groen CRT': 'Zelená obrazovka CRT',
+  'Wit op blauw': 'Biela na modrej',
+  'Schermkleuren': 'Farby obrazovky',
+  'Onderwaterscherm': 'Formátovacie kódy',
+  'Opmaak verwijderen': 'Odstrániť formátovanie',
+  'Kies een opmaakcode': 'Vyberte formátovací kód',
+  'Geselecteerde opmaak': 'Vybrané formátovanie',
+  'Opmaak verwijderd': 'Formátovanie odstránené',
+  'Alineaeinde': 'Koniec odseku',
+  'Taaklijst': 'Zoznam úloh',
+  'Inspringing': 'Odsadenie',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Toto bude revízia {n} vášho príspevku na {server}. Do zverejnenia môžete odoslať úpravu cez Moje príspevky.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

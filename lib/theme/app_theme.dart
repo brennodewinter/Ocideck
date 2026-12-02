@@ -6,6 +6,15 @@ export 'package:app_appearance/app_appearance.dart' show AppPalette;
 
 typedef AppPalette = foundation.AppPalette;
 
+typedef RetroDocumentColors = ({
+  Color surface,
+  Color chrome,
+  Color text,
+  Color accent,
+  Color border,
+  Color selection,
+});
+
 /// Materiaalkleuren voor de authentieke cockpitmeter, als één set zodat de
 /// painter licht/donker in één keuze omschakelt in plaats van per kleur.
 typedef CockpitPalette = ({
@@ -52,6 +61,34 @@ class AppTheme {
 
   static const panelBg = Color(0xFF1E2028);
   static const panelFg = Color(0xFFE2E8F0);
+
+  // De Retro-stand houdt zijn schermkleuren bij elk app-thema.
+  static const RetroDocumentColors retroDocumentBlack = (
+    surface: Colors.black,
+    chrome: Color(0xFF171717),
+    text: Color(0xFFDDDDDD),
+    accent: Colors.white,
+    border: Color(0xFF666666),
+    selection: Color(0xFF484848),
+  );
+  static const RetroDocumentColors retroDocumentGreen = (
+    surface: Color(0xFF06140A),
+    chrome: Color(0xFF112318),
+    text: Color(0xFFA4E9A1),
+    accent: Color(0xFFB7FFAD),
+    border: Color(0xFF527D5C),
+    selection: Color(0xFF345A41),
+  );
+  static const RetroDocumentColors retroDocumentBlue = (
+    surface: Color(0xFF0000AA),
+    chrome: Color(0xFF151546),
+    text: Color(0xFFEEEEEE),
+    accent: Colors.white,
+    border: Color(0xFF8181C0),
+    selection: Color(0xFF4B4BDD),
+  );
+  static const retroDocumentCrtGlow = Color(0x4475FF82);
+  static const retroDocumentCrtScanline = Color(0x1A000000);
 
   // Het slate-palet (Tailwind-tinten) van de editor-UI. Mode-afhankelijk: in
   // donkere modus keert de licht/donker-oriëntatie om (50 = donkerste

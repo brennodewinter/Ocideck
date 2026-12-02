@@ -37,7 +37,6 @@ const _stringsMt = {
   'findReplace': 'Sib u ibdel',
   'fullDeckPreview': 'Ara d-deck sħiħ',
   'settingsGeneral': 'Ġenerali',
-  'settingsColors': 'Kuluri',
   'languageHelp':
       'L-interfaċċa tbiddel il-lingwa minnufih. Il-kontenut tal-preżentazzjoni ma jinbidilx.',
   'exportFolderSetting': 'Folder tal-esportazzjoni',
@@ -547,7 +546,6 @@ const _dutchSourceMt = {
   'Tekst op zijpanelen': 'Test fuq il-panewijiet tal-ġenb',
   'Voorbeeldtekst': 'Test ta\' eżempju',
   'Knop': 'Buttuna',
-  'Naam van het stijlprofiel': 'Isem il-profil tal-istil',
   'Stijlprofiel': 'Profil tal-istil',
   'Nieuw profiel': 'Profil ġdid',
   'Standaardprofiel laden': 'Illowdja l-profil awtomatiku',
@@ -1007,7 +1005,6 @@ const _dutchSourceMt = {
   'Stijgen/dalen': 'Tlugħ/inżul',
   'Kunstmatige horizon': 'Orizzont',
   'Koers': 'Direzzjoni',
-  'Ander profiel kiezen': 'Agħżel profil ieħor',
   'Cockpit': 'Dashboard tal-cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Ħin fil-mira għall-għadd lura fil-presenter. Waqt il-preżentazzjoni tista\' tirfinah bit-tast K.',
@@ -1557,6 +1554,18 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Wit op zwart': 'Abjad fuq iswed',
+  'Groen CRT': 'Skrin CRT aħdar',
+  'Wit op blauw': 'Abjad fuq blu',
+  'Schermkleuren': 'Kuluri tal-iskrin',
+  'Onderwaterscherm': 'Kodiċijiet tal-ifformattjar',
+  'Opmaak verwijderen': 'Neħħi l-ifformattjar',
+  'Kies een opmaakcode': 'Agħżel kodiċi tal-ifformattjar',
+  'Geselecteerde opmaak': 'Ifformattjar magħżul',
+  'Opmaak verwijderd': 'L-ifformattjar tneħħa',
+  'Alineaeinde': 'Tmiem il-paragrafu',
+  'Taaklijst': 'Lista ta’ kompiti',
+  'Inspringing': 'Inċiż',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Din se tkun il-verżjoni {n} tas-sottomissjoni tiegħek fuq {server}. Sa ma tiġi ppubblikata tista’ tibgħat bidla minn Is-sottomissjonijiet tiegħi.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

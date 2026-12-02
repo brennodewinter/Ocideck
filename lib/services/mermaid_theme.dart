@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:yaml/yaml.dart';
+
 import '../models/settings.dart';
 import '../utils/color_contrast.dart';
 
@@ -58,40 +60,88 @@ Map<String, String> mermaidThemeVariablesFor(ThemeProfile p) {
   };
 }
 
-/// Injecteert een `%%{init: {"themeVariables": …}}%%`-directive in [source]
-/// met de kleuren van [profile]. Bestaande `%%{init}%%`-directives worden
-/// gemerged (themeVariables toegevoegd of overschreven); YAML-frontmatter
-/// blijft eerst staan. De cache van [MermaidRenderService] sleutelt op de
-/// bron, dus een gewijzigd profiel rendert opnieuw in plaats van de oude SVG
-/// te hergebruiken.
+/// Biedt profielkleuren als standaard aan. Mermaid past de vul- en randkleuren
+/// pas toe met het thema `base`. De auteur kan die defaults per diagram
+/// aanvullen of voor een eigen Mermaid-thema kiezen.
 String mermaidWithThemeColors(String source, ThemeProfile profile) {
-  final vars = mermaidThemeVariablesFor(profile);
-  final directive = '%%{init: ${jsonEncode({'themeVariables': vars})}}%%';
-  final trimmed = source.trimLeft();
-  // YAML-frontmatter moet de eerste regel blijven; directive na sluitende ---.
-  if (trimmed.startsWith('---')) {
-    final fm = RegExp(
-      r'^---[ \t]*\r?\n.*?\r?\n---[ \t]*\r?\n?',
-      dotAll: true,
-    ).firstMatch(source);
-    if (fm != null) {
-      final after = source.substring(fm.end);
-      final merged = injectIntoMermaidInit(after, {'themeVariables': vars});
-      return merged != null
-          ? '${source.substring(0, fm.end)}$merged'
-          : '${source.substring(0, fm.end)}$directive\n$after';
-    }
+  final frontmatter = _mermaidFrontmatter.matchAsPrefix(source);
+  final frontConfig = _frontmatterConfig(frontmatter?.group(1));
+  final start = frontmatter?.end ?? 0;
+  final diagram = source.substring(start);
+  final init = _findMermaidInit(diagram);
+  final config = init?.config;
+  final explicitTheme = config?['theme'] ?? frontConfig['theme'];
+  if (explicitTheme is String && explicitTheme != 'base') return source;
+
+  final overrides = {
+    ..._stringEntries(frontConfig['themeVariables']),
+    ..._stringEntries(config?['themeVariables']),
+  };
+  final fill = overrides['primaryColor'];
+  if (fill is String &&
+      tryParseHexColor(fill) != null &&
+      !overrides.containsKey('primaryTextColor')) {
+    overrides['primaryTextColor'] = nearestContrastingHex(
+      profile.slideBackgroundColor,
+      fill,
+      minRatio: kWcagAaNormalText,
+    );
   }
-  return injectIntoMermaidInit(source, {'themeVariables': vars}) ??
-      '$directive\n$source';
+  final themed = <String, Object?>{
+    ...?config,
+    'theme': 'base',
+    'themeVariables': {...mermaidThemeVariablesFor(profile), ...overrides},
+  };
+  final directive = '%%{init: ${jsonEncode(themed)}}%%';
+  final body = init == null
+      ? '$directive\n$diagram'
+      : diagram.replaceRange(init.start, init.end, directive);
+  return start == 0 ? body : '${source.substring(0, start)}$body';
 }
+
+final _mermaidFrontmatter = RegExp(
+  r'^\s*---[ \t]*\r?\n(.*?)^---[ \t]*(?:\r?\n|$)',
+  multiLine: true,
+  dotAll: true,
+);
+
+Map<String, Object?> _frontmatterConfig(String? yaml) {
+  if (yaml == null) return const {};
+  try {
+    final metadata = loadYaml(yaml);
+    return metadata is Map ? _stringEntries(metadata['config']) : const {};
+  } on YamlException {
+    // De renderer behandelt ongeldige Mermaid-frontmatter zelf.
+    return const {};
+  }
+}
+
+Map<String, Object?> _stringEntries(Object? value) => value is Map
+    ? {
+        for (final entry in value.entries)
+          if (entry.key is String) entry.key as String: entry.value,
+      }
+    : const {};
 
 /// Voegt [overrides] toe aan de JSON van de eerste `%%{init: {…}}%%`-directive
 /// in [source] (bestaande sleutels behouden, nieuwe toegevoegd/overschreven).
 /// Geeft `null` terug wanneer er geen parseerbare directive is — de aanroeper
-/// zet de directive er dan zelf voor. Gebruikt door [mermaidWithThemeColors]
-/// en door de donkere lezermodus (`mermaidWithDarkTheme`).
+/// zet de directive er dan zelf voor. Gebruikt door de donkere lezermodus
+/// (`mermaidWithDarkTheme`).
 String? injectIntoMermaidInit(String source, Map<String, dynamic> overrides) {
+  final init = _findMermaidInit(source);
+  if (init == null) return null;
+  final updated = {...init.config, ...overrides};
+  return source.replaceRange(
+    init.start,
+    init.end,
+    '%%{init: ${jsonEncode(updated)}}%%',
+  );
+}
+
+({int start, int end, Map<String, dynamic> config})? _findMermaidInit(
+  String source,
+) {
   final idx = source.indexOf('%%{init:');
   if (idx < 0) return null;
   final jsonStart = source.indexOf('{', idx + 8);
@@ -117,8 +167,7 @@ String? injectIntoMermaidInit(String source, Map<String, dynamic> overrides) {
   try {
     final config =
         jsonDecode(source.substring(jsonStart, i)) as Map<String, dynamic>;
-    config.addAll(overrides);
-    return '${source.substring(0, idx)}%%{init: ${jsonEncode(config)}}%%${source.substring(j + 3)}';
+    return (start: idx, end: j + 3, config: config);
   } on FormatException {
     return null;
   }

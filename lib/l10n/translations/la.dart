@@ -38,7 +38,6 @@ const _stringsLa = {
   'findReplace': 'Quaerere et substituere',
   'fullDeckPreview': 'Totum acervum inspicere',
   'settingsGeneral': 'Generalia',
-  'settingsColors': 'Colores',
   'languageHelp':
       'Interfacies statim linguam mutat. Contentus praesentationis immutatus manet.',
   'exportFolderSetting': 'Directorium exportationis',
@@ -544,7 +543,6 @@ const _dutchSourceLa = {
   'Tekst op zijpanelen': 'Textus in panellis lateralibus',
   'Voorbeeldtekst': 'Textus exemplaris',
   'Knop': 'Pulsatorium',
-  'Naam van het stijlprofiel': 'Nomen prosopographiae stili',
   'Stijlprofiel': 'Prosopographia stili',
   'Nieuw profiel': 'Nova prosopographia',
   'Standaardprofiel laden': 'Prosopographiam praedefinitam onerare',
@@ -1000,7 +998,6 @@ const _dutchSourceLa = {
   'Stijgen/dalen': 'Ascensus/descensus',
   'Kunstmatige horizon': 'Horizon',
   'Koers': 'Cursus',
-  'Ander profiel kiezen': 'Aliud profile eligere',
   'Cockpit': 'Tabula cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tempus metae pro numeratione retrograda in praesentante. Dum praesentas, subtiliter ordina tasto K.',
@@ -1552,6 +1549,18 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Wit op zwart': 'Album in nigro',
+  'Groen CRT': 'Monitor cathodicus viridis',
+  'Wit op blauw': 'Album in caeruleo',
+  'Schermkleuren': 'Colores scrinii',
+  'Onderwaterscherm': 'Codices formae',
+  'Opmaak verwijderen': 'Formam remove',
+  'Kies een opmaakcode': 'Codicem formae elige',
+  'Geselecteerde opmaak': 'Forma electa',
+  'Opmaak verwijderd': 'Forma remota',
+  'Alineaeinde': 'Finis paragraphi',
+  'Taaklijst': 'Index operum',
+  'Inspringing': 'Recessus',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Haec erit versio {n} operis tui apud {server}. Ante publicationem mutationem mittere potes per Quae misi.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

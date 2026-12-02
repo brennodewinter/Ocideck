@@ -455,6 +455,61 @@ void main() {
       return (container.decoration as BoxDecoration).color!;
     }
 
+    testWidgets('a Mermaid fence follows the document profile in both modes', (
+      tester,
+    ) async {
+      const markdown = '```mermaid\ngraph TD; A-->B;\n```';
+      const blue = ThemeProfile(
+        name: 'Blauw',
+        accentColor: '#003399',
+        textColor: '#112233',
+        slideBackgroundColor: '#F6F8FC',
+      );
+      const green = ThemeProfile(
+        name: 'Groen',
+        accentColor: '#2E7D64',
+        textColor: '#224433',
+        slideBackgroundColor: '#F2FAF6',
+      );
+      final renders = <String>[];
+
+      Future<String?> render(String source) async {
+        renders.add(source);
+        return smallSvg;
+      }
+
+      Future<void> showDocument(ThemeProfile profile, Brightness brightness) =>
+          pump(
+            tester,
+            Theme(
+              data: ThemeData(brightness: brightness),
+              child: DocumentMarkdownView(
+                markdown,
+                themeProfile: profile,
+                mermaidRenderer: render,
+              ),
+            ),
+          );
+
+      await showDocument(blue, Brightness.light);
+      expect(renders, hasLength(1));
+      expect(renders.single, contains('"theme":"base"'));
+      expect(renders.single, contains('"primaryColor":"#003399"'));
+      expect(renders.single, contains('"lineColor":"#112233"'));
+      expect(cardColour(tester), const Color(0xFFF6F8FC));
+
+      await showDocument(green, Brightness.light);
+      expect(renders, hasLength(2));
+      expect(renders.last, contains('"primaryColor":"#2E7D64"'));
+      expect(renders.last, contains('"lineColor":"#224433"'));
+      expect(cardColour(tester), const Color(0xFFF2FAF6));
+
+      final greenSource = renders.last;
+      await showDocument(green, Brightness.dark);
+      expect(renders.last, greenSource);
+      expect(cardColour(tester), const Color(0xFFF2FAF6));
+    });
+
     testWidgets('dark mode renders a dark-theme diagram on a dark card', (
       tester,
     ) async {

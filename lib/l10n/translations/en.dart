@@ -36,7 +36,6 @@ const _stringsEn = {
   'findReplace': 'Find and replace',
   'fullDeckPreview': 'View full deck',
   'settingsGeneral': 'General',
-  'settingsColors': 'Colors',
   'languageHelp':
       'The interface changes language immediately. Presentation content is unchanged.',
   'exportFolderSetting': 'Export folder',
@@ -539,7 +538,6 @@ const _dutchSourceEn = {
   'Tekst op zijpanelen': 'Text on side panels',
   'Voorbeeldtekst': 'Sample text',
   'Knop': 'Button',
-  'Naam van het stijlprofiel': 'Name of the style profile',
   'Stijlprofiel': 'Style profile',
   'Nieuw profiel': 'New profile',
   'Standaardprofiel laden': 'Load default profile',
@@ -766,6 +764,18 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Wit op zwart': 'White on black',
+  'Groen CRT': 'Green CRT',
+  'Wit op blauw': 'White on blue',
+  'Schermkleuren': 'Screen colors',
+  'Onderwaterscherm': 'Reveal Codes',
+  'Opmaak verwijderen': 'Remove formatting',
+  'Kies een opmaakcode': 'Select a formatting code',
+  'Geselecteerde opmaak': 'Selected formatting',
+  'Opmaak verwijderd': 'Formatting removed',
+  'Alineaeinde': 'Paragraph break',
+  'Taaklijst': 'Task list',
+  'Inspringing': 'Indent',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'This will be revision {n} of your submission on {server}. Until publication, you can submit changes through My submissions.',
   'Uitlijnpunt logo vanaf links (%)': 'Logo alignment point from the left (%)',
@@ -7201,7 +7211,6 @@ const _dutchSourceAddEn = {
   'Stijgen/dalen': 'Climb/descent',
   'Kunstmatige horizon': 'Horizon',
   'Koers': 'Heading',
-  'Ander profiel kiezen': 'Choose another profile',
   'Cockpit': 'Cockpit dashboard',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Target time for the presenter countdown. Fine-tune it while presenting with the K key.',

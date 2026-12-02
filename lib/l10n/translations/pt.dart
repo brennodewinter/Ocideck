@@ -37,7 +37,6 @@ const _stringsPt = {
   'findReplace': 'Localizar e substituir',
   'fullDeckPreview': 'Ver deck completo',
   'settingsGeneral': 'Geral',
-  'settingsColors': 'Cores',
   'languageHelp':
       'A interface muda de idioma imediatamente. O conteúdo da apresentação não é alterado.',
   'exportFolderSetting': 'Pasta de exportação',
@@ -550,7 +549,6 @@ const _dutchSourcePt = {
   'Tekst op zijpanelen': 'Texto nos painéis laterais',
   'Voorbeeldtekst': 'Texto de exemplo',
   'Knop': 'Botão',
-  'Naam van het stijlprofiel': 'Nome do perfil de estilo',
   'Stijlprofiel': 'Perfil de estilo',
   'Nieuw profiel': 'Novo perfil',
   'Standaardprofiel laden': 'Carregar perfil predefinido',
@@ -1012,7 +1010,6 @@ const _dutchSourcePt = {
   'Stijgen/dalen': 'Subida/descida',
   'Kunstmatige horizon': 'Horizonte',
   'Koers': 'Rumo',
-  'Ander profiel kiezen': 'Escolher outro perfil',
   'Cockpit': 'Painel do cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tempo-alvo para a contagem decrescente no apresentador. Ajuste-o durante a apresentação com a tecla K.',
@@ -1566,6 +1563,18 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Wit op zwart': 'Branco sobre preto',
+  'Groen CRT': 'CRT verde',
+  'Wit op blauw': 'Branco sobre azul',
+  'Schermkleuren': 'Cores do ecrã',
+  'Onderwaterscherm': 'Códigos de formatação',
+  'Opmaak verwijderen': 'Remover formatação',
+  'Kies een opmaakcode': 'Escolha um código de formatação',
+  'Geselecteerde opmaak': 'Formatação selecionada',
+  'Opmaak verwijderd': 'Formatação removida',
+  'Alineaeinde': 'Quebra de parágrafo',
+  'Taaklijst': 'Lista de tarefas',
+  'Inspringing': 'Avanço',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Esta será a revisão {n} da tua contribuição em {server}. Até à publicação podes enviar alterações em As minhas contribuições.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

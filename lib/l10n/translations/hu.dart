@@ -36,7 +36,6 @@ const _stringsHu = {
   'findReplace': 'Keresés és csere',
   'fullDeckPreview': 'Teljes diasor megtekintése',
   'settingsGeneral': 'Általános',
-  'settingsColors': 'Színek',
   'languageHelp':
       'A felület azonnal nyelvet vált. A bemutató tartalma változatlan marad.',
   'exportFolderSetting': 'Export mappa',
@@ -543,7 +542,6 @@ const _dutchSourceHu = {
   'Tekst op zijpanelen': 'Szöveg az oldalsó paneleken',
   'Voorbeeldtekst': 'Mintaszöveg',
   'Knop': 'Gomb',
-  'Naam van het stijlprofiel': 'A stílusprofil neve',
   'Stijlprofiel': 'Stílusprofil',
   'Nieuw profiel': 'Új profil',
   'Standaardprofiel laden': 'Alapértelmezett profil betöltése',
@@ -995,7 +993,6 @@ const _dutchSourceHu = {
   'Stijgen/dalen': 'Emelkedés/süllyedés',
   'Kunstmatige horizon': 'Műhorizont',
   'Koers': 'Irány',
-  'Ander profiel kiezen': 'Másik profil kiválasztása',
   'Cockpit': 'Pilótafülke',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'A visszaszámlálás céldeje a prezentálóban. Prezentálás közben a K billentyűvel finomhangolható.',
@@ -1542,6 +1539,18 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Wit op zwart': 'Fehér feketén',
+  'Groen CRT': 'Zöld CRT-kijelző',
+  'Wit op blauw': 'Fehér kéken',
+  'Schermkleuren': 'Képernyőszínek',
+  'Onderwaterscherm': 'Formázási kódok',
+  'Opmaak verwijderen': 'Formázás eltávolítása',
+  'Kies een opmaakcode': 'Válasszon formázási kódot',
+  'Geselecteerde opmaak': 'Kijelölt formázás',
+  'Opmaak verwijderd': 'Formázás eltávolítva',
+  'Alineaeinde': 'Bekezdés vége',
+  'Taaklijst': 'Feladatlista',
+  'Inspringing': 'Behúzás',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Ez lesz a beküldés {n}. változata a következő helyen: {server}. A közzétételig a Beküldéseim oldalon adhat be módosítást.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

@@ -8,6 +8,7 @@ class WysiwygNotesToolbar extends StatelessWidget {
   final FocusNode focusNode;
   final MarkdownEditorTheme theme;
   final bool compact;
+  final bool singleRow;
 
   /// Draws the framed surface around the toolbar. Off in the document editor,
   /// where the toolbar sits in a shared header instead of its own boxed strip.
@@ -19,6 +20,7 @@ class WysiwygNotesToolbar extends StatelessWidget {
     required this.focusNode,
     required this.theme,
     this.compact = false,
+    this.singleRow = false,
     this.bordered = true,
   });
 
@@ -34,7 +36,7 @@ class WysiwygNotesToolbar extends StatelessWidget {
     final toolbar = QuillSimpleToolbar(
       controller: controller,
       config: QuillSimpleToolbarConfig(
-        multiRowsDisplay: !compact,
+        multiRowsDisplay: !compact && !singleRow,
         showDividers: false,
         toolbarSize: iconSize * 1.4,
         decoration: const BoxDecoration(),

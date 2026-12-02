@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../models/settings.dart' show ThemeProfile;
 import '../../services/mermaid_render_service.dart';
 import '../../services/mermaid_theme.dart';
 import '../../theme/app_theme.dart';
@@ -27,19 +28,15 @@ import '../slides/mermaid_diagram.dart'
 /// [fallback]: the reader's ordinary code block, so the source is still visible
 /// rather than an empty frame.
 ///
-/// Unlike a slide — a fixed white canvas in both app themes, rendered in a
-/// theme-less export isolate — the reader is app chrome that follows the
-/// light/dark appearance and is never exported. So here, and here alone, the
-/// diagram tracks the app theme: in dark mode it renders with Mermaid's dark
-/// theme (light strokes on a dark card) instead of dark-on-near-white, which
-/// otherwise read as a harsh white card amid the dark prose. The slide renderer
-/// ([MermaidDiagram]) deliberately keeps its near-white card regardless.
+/// Documents with a style use the profile's colours on its paper. A reader
+/// without a document profile, such as the help reader, follows app appearance.
 class DocMermaidView extends StatefulWidget {
   const DocMermaidView({
     super.key,
     required this.source,
     required this.fallback,
     this.dark = false,
+    this.themeProfile,
     this.scaleToFit = false,
     this.renderer,
   });
@@ -51,10 +48,11 @@ class DocMermaidView extends StatefulWidget {
   /// block the reader uses for every other fence, so nothing is lost.
   final Widget fallback;
 
-  /// Whether the reader is in dark mode. Drives both the Mermaid theme (a dark
-  /// theme with light strokes) and the card colours; `false` keeps the original
-  /// near-white card and dark-on-light diagram.
+  /// App appearance used when there is no document style.
   final bool dark;
+
+  /// The same profile used for the surrounding document text and paper.
+  final ThemeProfile? themeProfile;
 
   /// When true, a diagram wider than the column is **scaled down** to fit
   /// (height follows proportionally) instead of scrolling horizontally. Used
@@ -77,26 +75,35 @@ class _DocMermaidViewState extends State<DocMermaidView> {
   MermaidRenderer get _render =>
       widget.renderer ?? MermaidRenderService.instance.render;
 
-  /// The definition actually handed to the renderer: in dark mode it carries an
-  /// init directive selecting Mermaid's dark theme, so the cache keys the two
-  /// theme variants apart and a theme toggle re-renders rather than reusing the
-  /// light SVG.
-  String get _effectiveSource =>
-      widget.dark ? mermaidWithDarkTheme(widget.source) : widget.source;
+  // The renderer caches by source; include the profile used for this render.
+  String get _effectiveSource {
+    final profile = widget.themeProfile;
+    if (profile != null) return mermaidWithThemeColors(widget.source, profile);
+    return widget.dark ? mermaidWithDarkTheme(widget.source) : widget.source;
+  }
+
+  late String _renderSource;
 
   @override
   void initState() {
     super.initState();
-    _svg = _render(_effectiveSource);
+    _renderSource = _effectiveSource;
+    _svg = _render(_renderSource);
   }
 
   @override
   void didUpdateWidget(DocMermaidView old) {
     super.didUpdateWidget(old);
-    // A different document reuses this element for a new diagram, or the app
-    // theme flipped: either way the effective source changes, so re-render.
-    if (old.source != widget.source || old.dark != widget.dark) {
-      _svg = _render(_effectiveSource);
+    if (old.source == widget.source &&
+        old.themeProfile == widget.themeProfile &&
+        old.dark == widget.dark &&
+        old.renderer == widget.renderer) {
+      return;
+    }
+    final source = _effectiveSource;
+    if (source != _renderSource || old.renderer != widget.renderer) {
+      _renderSource = source;
+      _svg = _render(source);
     }
   }
 
@@ -123,7 +130,7 @@ class _DocMermaidViewState extends State<DocMermaidView> {
               // #2731: label uit de bron (accTitle/accDescr of het
               // diagramtype), niet uit de SVG — de sanitizer stript
               // title/desc/aria bewust. De SVG zelf blijft uit de semantiek.
-              label: mermaidSemanticLabel(_effectiveSource),
+              label: mermaidSemanticLabel(widget.source),
               child: ExcludeSemantics(child: _diagram(context, safe, size)),
             );
           }
@@ -134,14 +141,24 @@ class _DocMermaidViewState extends State<DocMermaidView> {
     );
   }
 
-  /// The card backdrop behind the diagram. In light mode a near-white frame the
-  /// dark-on-transparent diagram reads on; in dark mode a dark panel the
-  /// dark-theme diagram (light strokes) reads on, so the reader shows a diagram
-  /// that belongs to the surrounding prose rather than a glaring white cut-out.
-  Color get _cardColor =>
-      widget.dark ? AppTheme.docMermaidDarkCard : AppTheme.nearWhite;
-  Color get _cardBorder =>
-      widget.dark ? AppTheme.docMermaidDarkBorder : AppTheme.ghBorder;
+  Color get _cardColor {
+    final profile = widget.themeProfile;
+    if (profile != null) {
+      return AppTheme.parseHexColor(profile.slideBackgroundColor);
+    }
+    return widget.dark ? AppTheme.docMermaidDarkCard : AppTheme.nearWhite;
+  }
+
+  Color get _cardBorder {
+    final profile = widget.themeProfile;
+    if (profile != null) {
+      return AppTheme.parseHexColor(
+        profile.tableBorderColor,
+        fallback: AppTheme.ghBorder,
+      );
+    }
+    return widget.dark ? AppTheme.docMermaidDarkBorder : AppTheme.ghBorder;
+  }
 
   /// A slim, fixed-height frame while the (async) WebView render is in flight,
   /// so the document doesn't jump when the diagram arrives.

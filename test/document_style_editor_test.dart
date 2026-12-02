@@ -10,6 +10,7 @@ import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/markdown_document.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/state/document_provider.dart';
+import 'package:ocideck/state/settings_provider.dart';
 import 'package:ocideck/utils/bullet_marker_svg.dart';
 import 'package:ocideck/utils/document_front_matter.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
@@ -39,8 +40,14 @@ void main() {
     ),
   );
 
+  Future<void> tapToolbar(WidgetTester tester, Finder control) async {
+    await tester.ensureVisible(control);
+    await tester.pump();
+    await tester.tap(control);
+  }
+
   Future<void> pickStyle(WidgetTester tester, String item) async {
-    await tester.tap(find.textContaining('Stijl:'));
+    await tapToolbar(tester, find.textContaining('Stijl:'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(item).last);
     await tester.pump();
@@ -105,7 +112,8 @@ void main() {
     await tester.pumpWidget(harness(n));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Stijl:'));
+    await pickStyle(tester, 'Security');
+    await tapToolbar(tester, find.textContaining('Stijl:'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Stijlprofielen beheren…'));
     await tester.pumpAndSettle();
@@ -113,6 +121,72 @@ void main() {
     expect(find.byType(SettingsDialog), findsOneWidget);
     expect(find.byKey(const Key('document-style-editor')), findsOneWidget);
     expect(find.byKey(const Key('document-body-font-size')), findsOneWidget);
+    expect(
+      tester
+          .widget<DropdownButton<String>>(
+            find.byKey(const Key('style-profile-picker')),
+          )
+          .value,
+      'Security',
+    );
+  });
+
+  testWidgets('de naamwijziging volgt het document en behoudt de appstijl', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const report = ThemeProfile(name: 'Rapport', accentColor: '#003399');
+    const slides = ThemeProfile(name: 'Dia’s');
+    const other = ThemeProfile(name: 'Andere stijl');
+    SharedPreferences.setMockInitialValues({
+      'themeProfiles': jsonEncode([
+        report.toJson(),
+        slides.toJson(),
+        other.toJson(),
+      ]),
+      'selectedThemeProfileName': slides.name,
+    });
+    const body = '# Kop\n\nTekst.';
+    final n = DocumentNotifier()
+      ..loadDocument(
+        MarkdownDocument.parse('---\ntheme: Rapport\n---\n\n$body'),
+      );
+    await tester.pumpWidget(harness(n));
+    await tester.pumpAndSettle();
+    final settings = ProviderScope.containerOf(
+      tester.element(find.byType(DocumentEditorScreen)),
+    );
+
+    await tapToolbar(tester, find.text('Stijl: Rapport'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stijlprofielen beheren…'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('style-profile-name')),
+      'Rapport 2027',
+    );
+    await tester.tap(find.byKey(const Key('style-profile-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('style-profile-Andere stijl')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Opslaan'));
+    await tester.pumpAndSettle();
+
+    final saved = settings.read(settingsProvider);
+    expect(saved.selectedThemeProfileName, slides.name);
+    expect(
+      saved.themeProfiles
+          .singleWhere((p) => p.name == 'Rapport 2027')
+          .accentColor,
+      report.accentColor,
+    );
+    expect(
+      saved.themeProfiles.map((p) => p.name),
+      isNot(contains(report.name)),
+    );
+    expect(n.currentState.document!.styleName, 'Rapport 2027');
+    expect(n.currentState.document!.body, body);
   });
 
   testWidgets('de documentstijl vervangt alleen gewone bullets door pootjes', (
@@ -143,7 +217,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(paw, findsNWidgets(2));
 
-    await tester.tap(find.text("Pagina's"));
+    await tapToolbar(tester, find.text("Pagina's"));
     await tester.pumpAndSettle();
     expect(paw, findsAtLeastNWidgets(2));
     expect(n.currentState.document!.body, body);
@@ -182,7 +256,7 @@ void main() {
     await pickStyle(tester, 'LibreKAT');
 
     // Naar Bron: het tekstveld toont de body zónder frontmatter.
-    await tester.tap(find.text('Bron'));
+    await tapToolbar(tester, find.text('Bron'));
     await tester.pump();
     expect(find.widgetWithText(TextField, '# Kop\n\nTekst.'), findsOneWidget);
 

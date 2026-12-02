@@ -38,7 +38,6 @@ const _stringsPl = {
   'findReplace': 'Znajdź i zamień',
   'fullDeckPreview': 'Wyświetl całą prezentację',
   'settingsGeneral': 'Ogólne',
-  'settingsColors': 'Kolory',
   'languageHelp':
       'Interfejs zmienia język natychmiast. Zawartość prezentacji pozostaje bez zmian.',
   'exportFolderSetting': 'Folder eksportu',
@@ -546,7 +545,6 @@ const _dutchSourcePl = {
   'Tekst op zijpanelen': 'Tekst na panelach bocznych',
   'Voorbeeldtekst': 'Przykładowy tekst',
   'Knop': 'Przycisk',
-  'Naam van het stijlprofiel': 'Nazwa profilu stylu',
   'Stijlprofiel': 'Profil stylu',
   'Nieuw profiel': 'Nowy profil',
   'Standaardprofiel laden': 'Wczytaj profil domyślny',
@@ -1001,7 +999,6 @@ const _dutchSourcePl = {
   'Stijgen/dalen': 'Wznoszenie/opadanie',
   'Kunstmatige horizon': 'Sztuczny horyzont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Wybierz inny profil',
   'Cockpit': 'Pulpit kokpitu',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Czas docelowy odliczania w prezenterze. Podczas prezentacji można go precyzyjnie dostroić klawiszem K.',
@@ -1551,6 +1548,18 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Wit op zwart': 'Biały na czarnym',
+  'Groen CRT': 'Zielony ekran CRT',
+  'Wit op blauw': 'Biały na niebieskim',
+  'Schermkleuren': 'Kolory ekranu',
+  'Onderwaterscherm': 'Kody formatowania',
+  'Opmaak verwijderen': 'Usuń formatowanie',
+  'Kies een opmaakcode': 'Wybierz kod formatowania',
+  'Geselecteerde opmaak': 'Wybrane formatowanie',
+  'Opmaak verwijderd': 'Formatowanie usunięte',
+  'Alineaeinde': 'Koniec akapitu',
+  'Taaklijst': 'Lista zadań',
+  'Inspringing': 'Wcięcie',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'To będzie wersja {n} Twojego zgłoszenia w {server}. Do publikacji możesz przesłać poprawkę w sekcji Moje zgłoszenia.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':

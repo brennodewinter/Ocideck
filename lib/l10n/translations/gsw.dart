@@ -36,7 +36,6 @@ const _stringsGsw = {
   'findReplace': 'Sueche und ersetze',
   'fullDeckPreview': 'Ganze Deck aaluege',
   'settingsGeneral': 'Allgemein',
-  'settingsColors': 'Farbe',
   'languageHelp':
       'S Interface wächslet grad d Sproch. De Präsentationsinhalt blibt unveränderet.',
   'exportFolderSetting': 'Export-Ordner',
@@ -545,7 +544,6 @@ const _dutchSourceGsw = {
   'Tekst op zijpanelen': 'Täxt uf de Sitepaneel',
   'Voorbeeldtekst': 'Bispiltäxt',
   'Knop': 'Chnopf',
-  'Naam van het stijlprofiel': 'Name vom Stilprofil',
   'Stijlprofiel': 'Stilprofil',
   'Nieuw profiel': 'Neus Profil',
   'Standaardprofiel laden': 'Standardprofil lade',
@@ -998,7 +996,6 @@ const _dutchSourceGsw = {
   'Stijgen/dalen': 'Stiige/Sinke',
   'Kunstmatige horizon': 'Horizont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Es anders Profil wähle',
   'Cockpit': 'Cockpit-Dashboard',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Zielziit für de Abläser im Presenter. Während em Presentiere fein iistellbar mit de Taschte K.',
@@ -1541,6 +1538,18 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Wit op zwart': 'Wiiss uf Schwarz',
+  'Groen CRT': 'Grüene Röhremonitor',
+  'Wit op blauw': 'Wiiss uf Blau',
+  'Schermkleuren': 'Bildschirmfarbe',
+  'Onderwaterscherm': 'Formatiercodes',
+  'Opmaak verwijderen': 'Formatierig entferne',
+  'Kies een opmaakcode': 'Wähl en Formatiercode',
+  'Geselecteerde opmaak': 'Usgwählti Formatierig',
+  'Opmaak verwijderd': 'Formatierig entfernt',
+  'Alineaeinde': 'Absatzändi',
+  'Taaklijst': 'Ufgabelischte',
+  'Inspringing': 'Iizug',
   'Dit wordt revisie {n} van je inzending op {server}. Tot publicatie kun je via Mijn inzendingen een wijziging indienen.':
       'Das wird Version {n} vo diner Iiriichig uf {server}. Bis zur Veröffentlichig chasch über Mini Iiriichige e Änderig iiriiche.',
   'Je verificatie is verlopen. Vraag een nieuwe code aan om je ingevulde formulier te versturen.':
