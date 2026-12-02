@@ -212,7 +212,11 @@ def main():
 
     # A successful build is not proof that this source passed its quality gates.
     quality_runs = {}
-    workflows = ('static-gate.yml', 'scans.yml') if args.channel == 'windows' else ('static-gate.yml', 'scans.yml', 'macos-gate.yml' if args.channel == 'macos' else 'linux-gate.yml')
+    workflows = ('static-gate.yml', 'scans.yml')
+    if args.channel == 'macos':
+        workflows += ('macos-gate.yml',)
+    elif args.channel.startswith('linux-'):
+        workflows += ('linux-gate.yml',)
     for workflow in workflows:
         latest = None
         seen = set()
