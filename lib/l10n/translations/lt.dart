@@ -36,7 +36,6 @@ const _stringsLt = {
   'findReplace': 'Rasti ir pakeisti',
   'fullDeckPreview': 'Peržiūrėti visą rinkinį',
   'settingsGeneral': 'Bendra',
-  'settingsColors': 'Spalvos',
   'languageHelp':
       'Sąsajos kalba pasikeičia iškart. Prezentacijos turinys nekinta.',
   'exportFolderSetting': 'Eksportų aplankas',
@@ -544,7 +543,6 @@ const _dutchSourceLt = {
   'Tekst op zijpanelen': 'Tekstas šoniniuose skydeliuose',
   'Voorbeeldtekst': 'Pavyzdinis tekstas',
   'Knop': 'Mygtukas',
-  'Naam van het stijlprofiel': 'Stiliaus profilio pavadinimas',
   'Stijlprofiel': 'Stiliaus profilis',
   'Nieuw profiel': 'Naujas profilis',
   'Standaardprofiel laden': 'Įkelti numatytąjį profilį',
@@ -999,7 +997,6 @@ const _dutchSourceLt = {
   'Stijgen/dalen': 'Kilimas/leidimasis',
   'Kunstmatige horizon': 'Horizontas',
   'Koers': 'Kursas',
-  'Ander profiel kiezen': 'Pasirinkti kitą profilį',
   'Cockpit': 'Kabinos skydelis',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tikslinis laikas atgaliniam skaičiavimui pranešėjo rodinyje. Prezentacijos metu tiksliai koreguojama klavišu K.',

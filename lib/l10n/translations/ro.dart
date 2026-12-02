@@ -37,7 +37,6 @@ const _stringsRo = {
   'findReplace': 'Caută și înlocuiește',
   'fullDeckPreview': 'Vezi întregul deck',
   'settingsGeneral': 'General',
-  'settingsColors': 'Culori',
   'languageHelp':
       'Interfața își schimbă limba imediat. Conținutul prezentării rămâne neschimbat.',
   'exportFolderSetting': 'Folder export',
@@ -544,7 +543,6 @@ const _dutchSourceRo = {
   'Tekst op zijpanelen': 'Text pe panourile laterale',
   'Voorbeeldtekst': 'Text exemplu',
   'Knop': 'Buton',
-  'Naam van het stijlprofiel': 'Numele profilului de stil',
   'Stijlprofiel': 'Profil de stil',
   'Nieuw profiel': 'Profil nou',
   'Standaardprofiel laden': 'Încarcă profilul implicit',
@@ -1006,7 +1004,6 @@ const _dutchSourceRo = {
   'Stijgen/dalen': 'Urcare/coborâre',
   'Kunstmatige horizon': 'Orizont artificial',
   'Koers': 'Cap compas',
-  'Ander profiel kiezen': 'Alege alt profil',
   'Cockpit': 'Panou cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Timpul-țintă pentru cronometrul invers din prezentator. Reglabil fin în timpul prezentării cu tasta K.',

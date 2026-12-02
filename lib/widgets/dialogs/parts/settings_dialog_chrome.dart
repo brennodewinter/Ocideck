@@ -678,7 +678,12 @@ extension _SettingsChrome on _SettingsDialogState {
     );
   }
 
-  Widget _tabBody(Widget child) {
+  Widget _tabBody(
+    Widget child, {
+    bool scroll = true,
+    EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(28, 22, 24, 22),
+  }) {
+    if (!scroll) return child;
     // Zonder randvervaging: sectiekoppen en doorlopende tekst verraden hier
     // zelf al dat er meer is, en de voetbalk met Opslaan is een bewuste vaste
     // grens. Alleen de duim, zodat een lang tabblad als Beveiliging zijn
@@ -688,7 +693,7 @@ extension _SettingsChrome on _SettingsDialogState {
       thumbColor: AppPalette.of(Theme.of(context)).mutedText,
       builder: (context, controller) => SingleChildScrollView(
         controller: controller,
-        padding: const EdgeInsets.fromLTRB(28, 22, 24, 22),
+        padding: padding,
         child: child,
       ),
     );

@@ -36,7 +36,6 @@ const _stringsHr = {
   'findReplace': 'Pronađi i zamijeni',
   'fullDeckPreview': 'Prikaži cijelu prezentaciju',
   'settingsGeneral': 'Općenito',
-  'settingsColors': 'Boje',
   'languageHelp':
       'Sučelje odmah mijenja jezik. Sadržaj prezentacije ostaje nepromijenjen.',
   'exportFolderSetting': 'Mapa za izvoz',
@@ -542,7 +541,6 @@ const _dutchSourceHr = {
   'Tekst op zijpanelen': 'Tekst na bočnim pločama',
   'Voorbeeldtekst': 'Primjer teksta',
   'Knop': 'Gumb',
-  'Naam van het stijlprofiel': 'Naziv stilskog profila',
   'Stijlprofiel': 'Stilski profil',
   'Nieuw profiel': 'Novi profil',
   'Standaardprofiel laden': 'Učitaj zadani profil',
@@ -999,7 +997,6 @@ const _dutchSourceHr = {
   'Stijgen/dalen': 'Penjanje/spuštanje',
   'Kunstmatige horizon': 'Umjetni horizont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Odaberi drugi profil',
   'Cockpit': 'Kokpit nadzorna ploča',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Ciljano vrijeme za odbrojavanje u prezenteru. Fino ga podesite tijekom prezentiranja tipkom K.',

@@ -36,7 +36,6 @@ const _stringsSv = {
   'findReplace': 'Sök och ersätt',
   'fullDeckPreview': 'Visa hela decket',
   'settingsGeneral': 'Allmänt',
-  'settingsColors': 'Färger',
   'languageHelp':
       'Gränssnittet byter språk direkt. Presentationens innehåll ändras inte.',
   'exportFolderSetting': 'Exportmapp',
@@ -541,7 +540,6 @@ const _dutchSourceSv = {
   'Tekst op zijpanelen': 'Text på sidopaneler',
   'Voorbeeldtekst': 'Exempeltext',
   'Knop': 'Knapp',
-  'Naam van het stijlprofiel': 'Namn på stilprofilen',
   'Stijlprofiel': 'Stilprofil',
   'Nieuw profiel': 'Ny profil',
   'Standaardprofiel laden': 'Ladda standardprofil',
@@ -995,7 +993,6 @@ const _dutchSourceSv = {
   'Stijgen/dalen': 'Stig/sjunk',
   'Kunstmatige horizon': 'Horisont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Välj en annan profil',
   'Cockpit': 'Cockpit-instrumentpanel',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Måltid för presentatörens nedräkning. Finjustera den under presentationen med tangenten K.',

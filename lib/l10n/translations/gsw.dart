@@ -36,7 +36,6 @@ const _stringsGsw = {
   'findReplace': 'Sueche und ersetze',
   'fullDeckPreview': 'Ganze Deck aaluege',
   'settingsGeneral': 'Allgemein',
-  'settingsColors': 'Farbe',
   'languageHelp':
       'S Interface wächslet grad d Sproch. De Präsentationsinhalt blibt unveränderet.',
   'exportFolderSetting': 'Export-Ordner',
@@ -545,7 +544,6 @@ const _dutchSourceGsw = {
   'Tekst op zijpanelen': 'Täxt uf de Sitepaneel',
   'Voorbeeldtekst': 'Bispiltäxt',
   'Knop': 'Chnopf',
-  'Naam van het stijlprofiel': 'Name vom Stilprofil',
   'Stijlprofiel': 'Stilprofil',
   'Nieuw profiel': 'Neus Profil',
   'Standaardprofiel laden': 'Standardprofil lade',
@@ -998,7 +996,6 @@ const _dutchSourceGsw = {
   'Stijgen/dalen': 'Stiige/Sinke',
   'Kunstmatige horizon': 'Horizont',
   'Koers': 'Kurs',
-  'Ander profiel kiezen': 'Es anders Profil wähle',
   'Cockpit': 'Cockpit-Dashboard',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Zielziit für de Abläser im Presenter. Während em Presentiere fein iistellbar mit de Taschte K.',

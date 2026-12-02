@@ -36,7 +36,6 @@ const _stringsTr = {
   'findReplace': 'Bul ve değiştir',
   'fullDeckPreview': 'Sunumun tamamını görüntüle',
   'settingsGeneral': 'Genel',
-  'settingsColors': 'Renkler',
   'languageHelp':
       'Arayüz anında dil değiştirir. Sunum içeriği değişmeden kalır.',
   'exportFolderSetting': 'Dışa aktarma klasörü',
@@ -539,7 +538,6 @@ const _dutchSourceTr = {
   'Tekst op zijpanelen': 'Yan panellerdeki metin',
   'Voorbeeldtekst': 'Örnek metin',
   'Knop': 'Düğme',
-  'Naam van het stijlprofiel': 'Stil profilinin adı',
   'Stijlprofiel': 'Stil profili',
   'Nieuw profiel': 'Yeni profil',
   'Standaardprofiel laden': 'Varsayılan profili yükle',
@@ -1901,7 +1899,6 @@ const _dutchSourceTr = {
   'Stijgen/dalen': 'Tırmanma/alçalma',
   'Kunstmatige horizon': 'Suni ufuk',
   'Koers': 'Rota',
-  'Ander profiel kiezen': 'Başka bir profil seç',
   'Cockpit': 'Kokpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Sunucu görünümündeki geri sayım için hedef süre. Sunum sırasında K tuşuyla ince ayar yapabilirsiniz.',

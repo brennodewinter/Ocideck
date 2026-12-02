@@ -238,6 +238,16 @@ extension _SettingsSearch on _SettingsDialogState {
     _rebuild(() {
       _selectedTab = entry.tab;
       _highlightedSection = section.isEmpty ? null : section;
+      if (entry.tab == SettingsSection.presentation) {
+        _stylePreviewOnly = false;
+        if (section == l10n.d('Cockpit-kleurschema')) {
+          _styleSurface = _StyleSurface.presentation;
+          _styleCockpitSearch++;
+        } else {
+          _styleSurface =
+              _styleSurfaceForSection(l10n, section) ?? _styleSurface;
+        }
+      }
       // Een treffer in een verbindingssoort klapt de bovenste verbinding van
       // die soort open. Zonder dit staat het anker niet in de boom en scrollt
       // de sprong nergens naartoe — de gebruiker belandt op het tabblad en mag

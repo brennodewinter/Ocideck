@@ -37,7 +37,6 @@ const _stringsSk = {
   'findReplace': 'Nájsť a nahradiť',
   'fullDeckPreview': 'Zobraziť celý balík',
   'settingsGeneral': 'Všeobecné',
-  'settingsColors': 'Farby',
   'languageHelp':
       'Rozhranie okamžite zmení jazyk. Obsah prezentácie zostáva nezmenený.',
   'exportFolderSetting': 'Priečinok exportov',
@@ -543,7 +542,6 @@ const _dutchSourceSk = {
   'Tekst op zijpanelen': 'Text na bočných paneloch',
   'Voorbeeldtekst': 'Ukážkový text',
   'Knop': 'Tlačidlo',
-  'Naam van het stijlprofiel': 'Názov štýlového profilu',
   'Stijlprofiel': 'Štýlový profil',
   'Nieuw profiel': 'Nový profil',
   'Standaardprofiel laden': 'Načítať predvolený profil',
@@ -1000,7 +998,6 @@ const _dutchSourceSk = {
   'Stijgen/dalen': 'Stúpanie/klesanie',
   'Kunstmatige horizon': 'Umelý horizont',
   'Koers': 'Kurz',
-  'Ander profiel kiezen': 'Vybrať iný profil',
   'Cockpit': 'Kokpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Cieľový čas pre odpočet v prezentéri. Počas prezentovania sa dá doladiť klávesom K.',

@@ -37,7 +37,6 @@ const _stringsUk = {
   'findReplace': 'Знайти та замінити',
   'fullDeckPreview': 'Переглянути всю презентацію',
   'settingsGeneral': 'Загальні',
-  'settingsColors': 'Кольори',
   'languageHelp':
       'Інтерфейс змінює мову негайно. Вміст презентації залишається незмінним.',
   'exportFolderSetting': 'Тека експорту',
@@ -548,7 +547,6 @@ const _dutchSourceUk = {
   'Tekst op zijpanelen': 'Текст на бічних панелях',
   'Voorbeeldtekst': 'Зразок тексту',
   'Knop': 'Кнопка',
-  'Naam van het stijlprofiel': 'Назва стильового профілю',
   'Stijlprofiel': 'Стильовий профіль',
   'Nieuw profiel': 'Новий профіль',
   'Standaardprofiel laden': 'Завантажити стандартний профіль',
@@ -1006,7 +1004,6 @@ const _dutchSourceUk = {
   'Stijgen/dalen': 'Підйом/зниження',
   'Kunstmatige horizon': 'Авіагоризонт',
   'Koers': 'Курс',
-  'Ander profiel kiezen': 'Вибрати інший профіль',
   'Cockpit': 'Панель кабіни',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Цільовий час для зворотного відліку в презентері. Під час презентації точно налаштовується клавішею K.',

@@ -38,7 +38,6 @@ const _stringsLa = {
   'findReplace': 'Quaerere et substituere',
   'fullDeckPreview': 'Totum acervum inspicere',
   'settingsGeneral': 'Generalia',
-  'settingsColors': 'Colores',
   'languageHelp':
       'Interfacies statim linguam mutat. Contentus praesentationis immutatus manet.',
   'exportFolderSetting': 'Directorium exportationis',
@@ -544,7 +543,6 @@ const _dutchSourceLa = {
   'Tekst op zijpanelen': 'Textus in panellis lateralibus',
   'Voorbeeldtekst': 'Textus exemplaris',
   'Knop': 'Pulsatorium',
-  'Naam van het stijlprofiel': 'Nomen prosopographiae stili',
   'Stijlprofiel': 'Prosopographia stili',
   'Nieuw profiel': 'Nova prosopographia',
   'Standaardprofiel laden': 'Prosopographiam praedefinitam onerare',
@@ -1000,7 +998,6 @@ const _dutchSourceLa = {
   'Stijgen/dalen': 'Ascensus/descensus',
   'Kunstmatige horizon': 'Horizon',
   'Koers': 'Cursus',
-  'Ander profiel kiezen': 'Aliud profile eligere',
   'Cockpit': 'Tabula cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Tempus metae pro numeratione retrograda in praesentante. Dum praesentas, subtiliter ordina tasto K.',

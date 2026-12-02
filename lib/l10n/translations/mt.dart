@@ -37,7 +37,6 @@ const _stringsMt = {
   'findReplace': 'Sib u ibdel',
   'fullDeckPreview': 'Ara d-deck sħiħ',
   'settingsGeneral': 'Ġenerali',
-  'settingsColors': 'Kuluri',
   'languageHelp':
       'L-interfaċċa tbiddel il-lingwa minnufih. Il-kontenut tal-preżentazzjoni ma jinbidilx.',
   'exportFolderSetting': 'Folder tal-esportazzjoni',
@@ -547,7 +546,6 @@ const _dutchSourceMt = {
   'Tekst op zijpanelen': 'Test fuq il-panewijiet tal-ġenb',
   'Voorbeeldtekst': 'Test ta\' eżempju',
   'Knop': 'Buttuna',
-  'Naam van het stijlprofiel': 'Isem il-profil tal-istil',
   'Stijlprofiel': 'Profil tal-istil',
   'Nieuw profiel': 'Profil ġdid',
   'Standaardprofiel laden': 'Illowdja l-profil awtomatiku',
@@ -1007,7 +1005,6 @@ const _dutchSourceMt = {
   'Stijgen/dalen': 'Tlugħ/inżul',
   'Kunstmatige horizon': 'Orizzont',
   'Koers': 'Direzzjoni',
-  'Ander profiel kiezen': 'Agħżel profil ieħor',
   'Cockpit': 'Dashboard tal-cockpit',
   'Doeltijd voor de aftelling in de presenter. Tijdens presenteren fijn af te stellen met de toets K.':
       'Ħin fil-mira għall-għadd lura fil-presenter. Waqt il-preżentazzjoni tista\' tirfinah bit-tast K.',

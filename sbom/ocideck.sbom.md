@@ -248,7 +248,7 @@ The JSON documents carry **912 dependency relations** between these components: 
 | x509 _(transitive)_ | 0.2.4+3 | BSD-3-Clause | appsup-dart | `pkg:pub/x509@0.2.4+3` |
 | xdg_directories _(transitive)_ | 1.1.0 | BSD-3-Clause | flutter | `pkg:pub/xdg_directories@1.1.0` |
 | xml _(direct main)_ | 7.0.1 | MIT | renggli | `pkg:pub/xml@7.0.1` |
-| yaml _(direct dev)_ | 3.1.4 | MIT | dart-lang | `pkg:pub/yaml@3.1.4` |
+| yaml _(direct main)_ | 3.1.4 | MIT | dart-lang | `pkg:pub/yaml@3.1.4` |
 
 ### First-party packages (packages/) (2)
 

@@ -26,10 +26,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ocideck/models/privacy_disposition.dart';
+import 'package:ocideck/models/settings.dart' show ThemeProfile;
 import 'package:ocideck/services/document_export_service.dart';
 import 'package:ocideck/services/improvement/gantt_dsl.dart';
 import 'package:ocideck/services/markdown_service.dart';
 import 'package:ocideck/services/mermaid_render_service.dart';
+import 'package:ocideck/services/marp_html_service.dart';
 import 'package:ocideck/services/pdf/document_pdf_export.dart';
 import 'package:ocideck/services/pdf/document_pdf_svg.dart';
 import 'package:ocideck/services/privacy/privacy_own_identity.dart';
@@ -142,19 +144,46 @@ void main() {
       regions: defaultPrivacyRegions,
       disabledRules: const {},
       markdownService: MarkdownService(),
+      theme: const ThemeProfile(name: 'Testprofiel', accentColor: '#147D64'),
     );
-    final result = await buildDocumentExportPdf(
+    String? exportedDiagram;
+    final bytes = await buildDocumentExportBytes(
       bundle,
-      labels: const DocumentPdfLabels(
+      DocumentExportFormat.pdf,
+      html: MarpHtmlService(),
+      pdfLabels: const DocumentPdfLabels(
         footnotesTitle: 'Noten',
         mathLabel: 'Formule (bron)',
         mermaidLabel: 'Diagram (bron)',
         chartLabel: 'Grafiek (bron)',
       ),
-      renderMermaid: MermaidRenderService.instance.render,
+      renderMermaid: (source) async {
+        exportedDiagram = await MermaidRenderService.instance.render(source);
+        return exportedDiagram;
+      },
       renderMath: MermaidRenderService.instance.renderMath,
     );
-    expect(result.bytes.length, greaterThan(2000));
+    expect(bytes.length, greaterThan(2000));
+    expect(exportedDiagram, isNotNull);
+    final nodeFills = XmlDocument.parse(exportedDiagram!)
+        .findAllElements('rect')
+        .map((rect) {
+          final style = rect.getAttribute('style') ?? '';
+          return RegExp(
+                r'(?:^|;)\s*fill\s*:\s*([^;]+)',
+              ).firstMatch(style)?.group(1)?.trim() ??
+              rect.getAttribute('fill');
+        })
+        .whereType<String>();
+    expect(
+      nodeFills,
+      contains(
+        matches(
+          RegExp(r'^#147d64$|^rgb\(20,\s*125,\s*100\)$', caseSensitive: false),
+        ),
+      ),
+      reason: 'Het profiel moet de werkelijke SVG-vulling kleuren.',
+    );
 
     // De verbindingslijnen van een stroomdiagram horen erin te staan. Mermaid
     // hangt aan elke lijn `stroke-dasharray: 0px` — een browser negeert dat, de
@@ -174,7 +203,7 @@ void main() {
     // Het bestand wegschrijven zodat een mens er met eigen ogen naar kan kijken;
     // een test die alleen bytes telt ziet niet of het diagram klopt.
     final out = File('${Directory.systemTemp.path}/ocideck-pdf-tekeningen.pdf');
-    await out.writeAsBytes(result.bytes);
+    await out.writeAsBytes(bytes);
     // ignore: avoid_print
     print('PDF geschreven naar ${out.path}');
   });

@@ -78,7 +78,11 @@ jobs:
       - name: Ontbrekende Linux-buildlibs
         run: |
           set -eu
-          apt-get update
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get -o APT::Update::Error-Mode=any update
+          # Flatpak bundelt ook indirecte libraries uit het CI-image en vraagt
+          # daarvan de exacte bronversies uit de ondertekende Ubuntu-indexen.
+          apt-get -o APT::Get::Always-Include-Phased-Updates=true upgrade -y --with-new-pkgs --no-install-recommends
           apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev rpm file flatpak python3
 
       - name: Pub-pakketten uit de cache

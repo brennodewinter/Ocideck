@@ -6,6 +6,7 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:markdown/markdown.dart' as md;
 
 import '../l10n/app_localizations.dart';
 import '../models/asset_overview_spec.dart';

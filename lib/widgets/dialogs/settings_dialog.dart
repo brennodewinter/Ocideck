@@ -139,6 +139,8 @@ class SettingsDialog extends ConsumerStatefulWidget {
   /// Het tabblad dat bij openen actief is.
   final SettingsSection initialSection;
   final bool openDocumentStyles;
+  final ThemeProfile? initialStyleProfile;
+  final ValueChanged<String>? onInitialStyleRenamed;
 
   /// Theme profile field to scroll to and briefly highlight on the Colours tab
   /// (e.g. `textColor`, `accentColor`). See [SlideQualityIssue.field].
@@ -148,6 +150,8 @@ class SettingsDialog extends ConsumerStatefulWidget {
     super.key,
     this.initialSection = SettingsSection.general,
     this.openDocumentStyles = false,
+    this.initialStyleProfile,
+    this.onInitialStyleRenamed,
     this.highlightThemeField,
   });
 
@@ -155,6 +159,8 @@ class SettingsDialog extends ConsumerStatefulWidget {
     BuildContext context, {
     SettingsSection initialSection = SettingsSection.general,
     bool openDocumentStyles = false,
+    ThemeProfile? initialStyleProfile,
+    ValueChanged<String>? onInitialStyleRenamed,
     String? highlightThemeField,
   }) {
     return showDialog(
@@ -162,6 +168,8 @@ class SettingsDialog extends ConsumerStatefulWidget {
       builder: (_) => SettingsDialog(
         initialSection: initialSection,
         openDocumentStyles: openDocumentStyles,
+        initialStyleProfile: initialStyleProfile,
+        onInitialStyleRenamed: onInitialStyleRenamed,
         highlightThemeField: highlightThemeField,
       ),
     );
@@ -219,7 +227,10 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   /// identity so renaming updates the existing profile instead of creating a
   /// duplicate.
   late String _originalName;
+  String? _documentProfileName;
+  late String _selectedApplicationProfileName;
   late TextEditingController _profileName;
+  final _profileNameFocus = FocusNode();
   late TextEditingController _logoSize;
   late TextEditingController _footerText;
   late TextEditingController _closingSlideMarkdown;
@@ -249,6 +260,9 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   late DocumentLayoutDraft _documentLayout;
 
   bool _stylePreviewShowsContent = true;
+  bool _stylePreviewOnly = false;
+  int _styleCockpitSearch = 0;
+  _StyleSlidePreview _styleSlidePreview = _StyleSlidePreview.content;
   _StyleSurface _styleSurface = _StyleSurface.general;
 
   String? _highlightedThemeField;
@@ -315,7 +329,10 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
         ?.currentState
         .deck
         ?.themeProfile;
-    _themeProfile = deckProfile ?? settings.themeProfile;
+    _themeProfile =
+        widget.initialStyleProfile ?? deckProfile ?? settings.themeProfile;
+    _documentProfileName = widget.initialStyleProfile?.name;
+    _selectedApplicationProfileName = settings.selectedThemeProfileName;
     _appearanceProfile = settings.appAppearanceProfile;
     _originalAppearanceName = _appearanceProfile.name;
     _appearanceName = TextEditingController(text: _appearanceProfile.name);
@@ -350,6 +367,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   void dispose() {
     _searchController.dispose();
     _profileName.dispose();
+    _profileNameFocus.dispose();
     _logoSize.dispose();
     _footerText.dispose();
     _closingSlideMarkdown.dispose();
@@ -685,11 +703,6 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     if (result != null) setState(() => _exportDirectory = result);
   }
 
-  void _selectProfile(String name) {
-    _commitEditedStyleProfile(this);
-    _adoptProfile(_profiles.firstWhere((p) => p.name == name));
-  }
-
   /// Neem [profile] over als het profiel in bewerking. Eén plek voor de
   /// veldsynchronisatie die kiezen, aanmaken, importeren en verwijderen delen,
   /// en het setState-aanspreekpunt voor de profiel-extensie (zie
@@ -734,8 +747,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       document: false,
       path: _presentationStartDirectory,
     );
-    _commitEditedStyleProfile(this);
-    replaceThemeProfiles(notifier, _styleProfiles, selectedName: _originalName);
+    _saveStyleProfiles(notifier);
     _applyDocumentLayout(notifier, _documentLayout);
     _syncAppearanceEdits();
     notifier.setAppAppearanceProfiles(
@@ -754,15 +766,6 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       );
     }
     notifier.setCockpitVisualStyle(_cockpitVisualStyle);
-
-    // Apply the chosen/edited profile to the presentation that is currently
-    // open, so the change is visible immediately. Only when the user actually
-    // touched the profile in this session (otherwise we would clobber a
-    // per-deck profile the user set elsewhere).
-    if (_profileTouched) {
-      final deckN = ref.read(tabsProvider).current?.deckNotifierOrNull;
-      deckN?.updateThemeProfile(_themeProfile);
-    }
 
     // De configuraties zijn hierboven als één lijst weggeschreven; hier blijven
     // alleen de geheimen over, die per verbinding hun eigen keychain-entry
@@ -799,6 +802,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       notifier.deleteLibreplanPassword(lpKey);
     }
 
+    _notifyDocumentStyleRenamed();
     Navigator.pop(context);
   }
 
@@ -880,7 +884,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           ),
           SettingsSection.documentation => _documentationTab(),
           SettingsSection.about => _aboutTab(),
-        }),
+        }, scroll: section != SettingsSection.presentation),
     ];
 
     return PopScope(
@@ -959,16 +963,23 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
 
   void _scrollToThemeField(String field) {
     if (!mounted) return;
-    setState(() => _highlightedThemeField = field);
-    final ctx = _themeFieldKeys[field]?.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(
-        ctx,
-        alignment: 0.25,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
+    setState(() {
+      _highlightedThemeField = field;
+      _stylePreviewOnly = false;
+      _styleSurface = _styleSurfaceForField(field);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _highlightedThemeField != field) return;
+      final ctx = _themeFieldKeys[field]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.25,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
     Future<void>.delayed(const Duration(seconds: 3), () {
       if (mounted && _highlightedThemeField == field) {
         setState(() => _highlightedThemeField = null);

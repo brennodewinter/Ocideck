@@ -146,19 +146,19 @@ const kSettingsSearchIndex = <SettingsSearchEntry>[
   SettingsSearchEntry(
     tab: SettingsSection.presentation,
     label: 'Achtergrond',
-    sectionKey: 'settingsColors',
+    section: 'Kleuren',
     keywords: ['kleur', 'achtergrond', 'slide'],
   ),
   SettingsSearchEntry(
     tab: SettingsSection.presentation,
     label: 'Accent / bullets',
-    sectionKey: 'settingsColors',
+    section: 'Kleuren',
     keywords: ['kleur', 'accent', 'opsomming'],
   ),
   SettingsSearchEntry(
     tab: SettingsSection.presentation,
     label: 'Opsommingsteken',
-    sectionKey: 'settingsColors',
+    section: 'Kleuren',
     keywords: ['bullet', 'stip', 'pootje', 'opsomming'],
   ),
   SettingsSearchEntry(
@@ -254,25 +254,25 @@ const kSettingsSearchIndex = <SettingsSearchEntry>[
   SettingsSearchEntry(
     tab: SettingsSection.presentation,
     label: 'Koptekst',
-    section: 'Koptekst',
+    section: 'Kop- en voettekst',
     keywords: ['header', 'koptekst', 'document'],
   ),
   SettingsSearchEntry(
     tab: SettingsSection.presentation,
     label: 'Lettergrootte koptekst',
-    section: 'Koptekst',
+    section: 'Kop- en voettekst',
     keywords: ['header', 'koptekst', 'lettergrootte', 'document'],
   ),
   SettingsSearchEntry(
     tab: SettingsSection.presentation,
     label: 'Lettergrootte voettekst',
-    section: 'Koptekst',
+    section: 'Kop- en voettekst',
     keywords: ['footer', 'voettekst', 'lettergrootte', 'document'],
   ),
   SettingsSearchEntry(
     tab: SettingsSection.presentation,
     label: 'Paginanummers tonen (rechtsonder)',
-    section: 'Koptekst',
+    section: 'Kop- en voettekst',
     keywords: ['paginanummer', 'nummering', 'footer'],
   ),
   SettingsSearchEntry(
