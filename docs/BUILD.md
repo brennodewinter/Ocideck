@@ -57,6 +57,12 @@ extra steps. See [`ARCHITECTURE.md`](ARCHITECTURE.md#vendored-forks).
 flutter run -d macos     # or -d windows / -d linux / -d chrome
 ```
 
+On macOS, debug and profile launches and the desktop lifecycle smoke test use
+in-memory secret storage. Credentials entered in these sessions disappear when
+the process exits. To test the actual login keychain, launch with
+`--dart-define=OCIDECK_USE_NATIVE_KEYCHAIN=true`. Release builds use the login
+keychain.
+
 The macOS release target (`make build-macos`) temporarily applies the
 official [Flutter semantics fix](https://github.com/flutter/flutter/pull/193372)
 to the pinned stable SDK. This prevents orphaned accessibility nodes that can

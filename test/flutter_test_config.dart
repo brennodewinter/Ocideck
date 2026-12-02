@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:ocideck/state/settings_provider.dart';
 
 /// Draait één keer om de hele testsuite heen (Flutter pikt dit bestand
@@ -15,6 +16,8 @@ import 'package:ocideck/state/settings_provider.dart';
 /// Nederlands is hier de bronvertaling en daarmee de enige taal waarin élke
 /// string bestaat. Een test die juist over taalkeuze gaat, zet hem zelf.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  const useNativeKeychain = bool.fromEnvironment('OCIDECK_USE_NATIVE_KEYCHAIN');
+  if (!useNativeKeychain) FlutterSecureStorage.setMockInitialValues({});
   debugStartupLanguageOverride = 'nl';
   await testMain();
 }

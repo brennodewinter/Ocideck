@@ -16,6 +16,7 @@ import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/platform/native_window.dart';
 import 'package:ocideck/services/diagnostics/diagnostics.dart';
 import 'package:ocideck/services/diagnostics/ui_stall_watch.dart';
+import 'package:ocideck/services/secret_store.dart';
 import 'package:ocideck/state/deck_provider.dart';
 import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/utils/log.dart' show noteWork;
@@ -32,6 +33,7 @@ import 'support/desktop_roundtrip_scenario.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  SecretStore.configureDevelopmentStorage();
   late ProviderContainer container;
   late String rootPath;
   late String phaseName;
