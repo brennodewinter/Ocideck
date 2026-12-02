@@ -58,12 +58,12 @@ env:
   RELEASE_SHA: ${{ inputs.commit_sha || github.sha }}
 
 jobs:
-  # De volledige poort draait op de kandidaat vóór de tag. Na de tag wordt
-  # alleen het vastgelegde kandidaatbewijs gecontroleerd en gepubliceerd.
-  gate:
+  # Verifieer de vaste bron voordat een kandidaat of publicatie iets uitvoert.
+  release-source:
     name: Poort (vóór het bouwen)
-    # Ook de volledige releasepoort moet zonder de andere laptop kunnen draaien.
-    runs-on: ocideck-macos-release-local
+    runs-on: docker
+    container:
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -110,16 +110,26 @@ jobs:
           fi
           echo "Release-invoer klopt: $TAG (pubspec $PUBSPEC_VERSION)."
 
+  # Linux, web en de Windows-overdracht kunnen hiernaast beginnen. De
+  # macOS-bouw en het complete kandidaatarchief vereisen deze testpoort.
+  gate:
+    name: Volledige macOS-releasecontrole
+    needs: release-source
+    if: ${{ inputs.mode == 'candidate' }}
+    runs-on: ocideck-macos-release-local
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.commit_sha || github.ref }}
+
       - name: Geïsoleerde SDK voor de releasepoort
-        if: ${{ inputs.mode == 'candidate' }}
         run: bash scripts/prepare_macos_app_journey_sdk.sh
 
       - name: Afhankelijkheden ophalen
-        if: ${{ inputs.mode == 'candidate' }}
         run: flutter pub get --enforce-lockfile
 
       - name: De poort
-        if: ${{ inputs.mode == 'candidate' }}
         run: |
           make check-no-coverage
           make test-golden
@@ -138,7 +148,7 @@ jobs:
 
   web:
     name: Web bouwen
-    needs: gate
+    needs: release-source
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: docker
     # Voorgebakken CI-image i.p.v. kaal ubuntu (#1170): OS, node, de
@@ -217,7 +227,7 @@ jobs:
 
   linux:
     name: Linux bouwen
-    needs: gate
+    needs: release-source
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: docker
     # Voorgebakken CI-image i.p.v. kaal ubuntu (#1170): toolchain + Flutter +
@@ -344,7 +354,7 @@ jobs:
 
   linux-debian12:
     name: Linux bouwen op Debian 12
-    needs: gate
+    needs: release-source
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: docker
     timeout-minutes: 240
@@ -478,7 +488,7 @@ jobs:
 
   windows-ophalen:
     name: Windows ophalen van de spiegel
-    needs: gate
+    needs: release-source
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: docker
     # De Windows-bouw krijgt 240 min; de poll-lus geeft daarnaast 90 min
@@ -872,7 +882,7 @@ jobs:
 
   candidate:
     name: Kandidaat volledig verpakken
-    needs: [web, linux, linux-debian12, macos, windows-ophalen, consumer-deb, consumer-debian12, consumer-rpm, consumer-appimage, consumer-flatpak]
+    needs: [gate, web, linux, linux-debian12, macos, windows-ophalen, consumer-deb, consumer-debian12, consumer-rpm, consumer-appimage, consumer-flatpak]
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: docker
     container:
@@ -937,8 +947,8 @@ jobs:
 
   publiceren:
     name: Release publiceren
-    needs: gate
-    if: ${{ github.event_name == 'push' || inputs.mode == 'publish' }}
+    needs: release-source
+    if: ${{ inputs.mode == 'publish' }}
     runs-on: docker
     # Deze job muteeert buiten ons gebaande pad: elke call draagt daarom een
     # connect- én responstime-out (de curl-flags in de stappen; een endpoint dat

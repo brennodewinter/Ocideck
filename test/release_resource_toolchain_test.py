@@ -184,9 +184,18 @@ if sys.argv[1]=='check-toolchain': sys.exit(1)
                 [json.loads(row) for row in calls.read_text().splitlines()],
                 [['-j2', '-C', 'build', 'install']] * 2)
 
+    def test_flatpak_refreshes_exact_ubuntu_versions_before_compilation(self):
+        text = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
+        refresh = text.index('APT::Update::Error-Mode=any update')
+        upgrade = text.index('APT::Get::Always-Include-Phased-Updates=true upgrade')
+        build = text.index('bash ../controller/scripts/build_release_channel.sh')
+        self.assertLess(refresh, upgrade)
+        self.assertLess(upgrade, build)
+        self.assertIn('if [ "$CHANNEL" = linux-flatpak ]; then', text[refresh:upgrade])
+
     def test_docker_guards_precede_source_and_candidate_execution(self):
         text = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
-        self.assertIn("|| 'linux-web-server'", text)
+        self.assertIn("startsWith(inputs.channel, 'linux-') && 'linux-packages' || inputs.channel", text)
         self.assertIn('cancel-in-progress: false', text)
         jobs = dict(re.findall(r'^  ([a-z][a-z0-9-]*):\n(.*?)(?=^  [a-z][a-z0-9-]*:\n|\Z)',
                                text, flags=re.M | re.S))

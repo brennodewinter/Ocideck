@@ -1554,6 +1554,11 @@ shared `macos` label. Signing uses this Mac's
 **file-based login keychain**; no private key or notary credential is exported
 into repository secrets.
 
+After validating the exact release ref, the full release workflow starts the
+web and Linux builds and the Windows artifact collection alongside the full
+macOS test gate. The macOS build and final candidate archive still require
+that gate and the archive also requires all package consumer probes.
+
 The full release gate and macOS candidate each copy the pinned SDK into their
 own temporary directory before resolving dependencies. They reuse the SDK
 isolation helper from the native app journey: known backport files are restored
@@ -1839,10 +1844,17 @@ and asks for evidence archiving and a capacity review; it never deletes them.
 
 ### Publieke vervolgstappen per kanaal
 
-Na `release_channel_controller.py publish` bevestigt alleen de forge de immutable
-releasebytes. Het afzonderlijke commando `public` gebruikt dezelfde identiteit,
-`--run-id`, `--dist` en `--evidence`, verifieert die publieke bytes opnieuw en
-registreert elke toepasselijke publieke fase in het bestaande journaal.
+`release_channel_controller.py publish` werkt de downloadpagina direct bij
+zodra het gekozen kanaal groen is en de getekende bestanden op Pawprint zijn
+teruggelezen. Start en publiceer elk kanaal met dezelfde vastgelegde bron-SHA
+en met zijn eigen operatie-ID, run-ID en bestanden. Andere kanalen kunnen
+intussen bouwen of testen. De opdracht wacht per desktopkanaal maximaal een
+uur op de exacte website-deployment en controleert de live downloadlinks.
+Het webkanaal plaatst en verifieert de webdemo.
+
+Gebruik na een onderbreking `public --website` met dezelfde run-ID, `--dist`
+en `--evidence` om de websitecontrole te hervatten. Op macOS voert
+`public` daarnaast de afzonderlijke Homebrew-publicatie uit.
 Website-updates hebben een eigen eenmalige operation-ID; een verloren antwoord
 leidt tot inspectie van die ID, nooit een tweede dispatch. Hervat `public` om de
 terminale bronupdate en exacte website-deploycommit te controleren. Historische
