@@ -2,8 +2,8 @@
 // Deze suite doet échte git-subprocessen (clone/commit/push/diff). Op de
 // CI zijn die onder gelijktijdige belasting fors trager dan de 30s die het
 // testframework standaard per test geeft. Eerst bleek dat op Windows (#933),
-// daarna op de Linux-releasepoort (run 11140). Op beide platforms krijgen deze
-// subprocess-tests daarom de ruime limiet; macOS houdt de strakke standaard.
+// daarna op Linux (run 11140) en macOS (run 7451). De deadline bewaakt daarom
+// uitsluitend de voortgang van het subprocess, op elk platform.
 //
 // **Waarom acht minuten en niet drie.** Nagemeten op de spiegel-CI: deze dertig
 // gevallen deden er samen 5 min 32 s over, waar ze lokaal in 4 s klaar zijn —
@@ -14,13 +14,6 @@
 // hem niet meer haalt. Bewust een aanvaarde afweging en geen oplossing: een
 // échte vastloper doet er hierdoor acht minuten over voordat hij opvalt.
 //
-// `@OnPlatform` op bibliotheekniveau wordt door `flutter test` niet verwerkt
-// (alleen `dart test` doet dat). De per-test timeout via _wtest hieronder is de
-// werkelijke remedie; deze annotatie staat als documentatie van de bedoeling.
-@OnPlatform(<String, dynamic>{
-  'windows': Timeout(Duration(minutes: 8)),
-  'linux': Timeout(Duration(minutes: 8)),
-})
 library;
 
 import 'dart:convert';
@@ -107,19 +100,10 @@ Future<void> _rawGit(List<String> args, String cwd) async {
   }
 }
 
-/// Ruime tijdlimiet op Windows en Linux voor echte git-subprocessen.
-/// Op macOS blijft de strakke standaard (30s) gelden.
-///
-/// Ruimer dan de 300 s die [_rawGit] een enkele git-aanroep geeft: liep die af,
-/// dan hoort het testgeval die fout te kunnen mélden (mét plaats en stack) in
-/// plaats van er zelf overheen af te lopen. Zie de toelichting bovenaan dit
-/// bestand voor waarom de marges zo ruim zijn.
-final _gitProcessTimeout = Platform.isWindows || Platform.isLinux
-    ? const Timeout(Duration(minutes: 8))
-    : null;
+/// Laat de eigen Git-deadline eerst aflopen, zodat de test een vastloper
+/// met het commando en de fout van [_rawGit] kan melden.
+const _gitProcessTimeout = Timeout(Duration(minutes: 8));
 
-/// test() met de CI-ruime tijdlimiet — `@OnPlatform` op bibliotheekniveau
-/// wordt door `flutter test` niet verwerkt, dus per-test zetten (#933).
 void _wtest(String description, dynamic Function() body, {bool skip = false}) =>
     test(description, body, timeout: _gitProcessTimeout, skip: skip);
 
@@ -395,10 +379,13 @@ void main() {
     });
 
     _wtest('history geeft de commits van het deck, nieuwste eerst', () async {
+      // Zet de geschiedenis klaar in de echte origin. commitDeck en push
+      // zijn al apart getest. Deze proef leest de twee commits na een clone.
+      final seed = '${temp.path}/seed';
+      File('$seed/$deckDir/deck.md').writeAsStringSync('# Tweede versie\n');
+      await _rawGit(['commit', '-a', '-m', 'tweede'], seed);
+      await _rawGit(['push', 'origin', 'main'], seed);
       await mirror.prepareForOpen();
-      await mirror.commitDeck(deckDir, {
-        '$deckDir/deck.md': _b('# Tweede versie\n'),
-      }, 'tweede');
       final log = await mirror.history(deckDir);
       expect(log.length, greaterThanOrEqualTo(2));
       expect(log.first.subject, 'tweede'); // nieuwste eerst
