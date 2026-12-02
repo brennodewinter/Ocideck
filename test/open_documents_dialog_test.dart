@@ -333,24 +333,20 @@ void main() {
     tester.view.physicalSize = const Size(800, 700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final service = _fileService(dir.path);
+    final service = _LibraryFileService([_CountedPresentation('Demo')]);
     await tester.pumpWidget(
       _host(
         (context) => OpenPresentationDialog.show(
           context,
           fileService: service,
-          libraries: [LibraryFolder(name: 'Test', path: dir.path)],
+          libraries: [const LibraryFolder(name: 'Test', path: '/test')],
           showPreview: true,
         ),
       ),
     );
     await tester.tap(find.text('open'));
     await tester.pump();
-    await pumpUntil(
-      tester,
-      () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
-      reason: 'de mapscan bleef laden',
-    );
+    await tester.pump();
 
     expect(find.byType(OpenPreviewPane), findsNothing);
     // Een knop die niets zichtbaars doet, hoort er dan ook niet te staan.
