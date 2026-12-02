@@ -457,21 +457,19 @@ class ControllerTest(unittest.TestCase):
             (stage / 'evidence' / name).write_text('signed-test-evidence')
         success = {'runs': [{'id': 42, 'status': 'success'}]}
         with patch.object(control, 'status', return_value=success), \
-             patch.object(control.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as lower:
-            self.assertEqual(0, control.publish(self.args, FakeForge()))
-        command = lower.call_args.args[0]
-        self.args.website = True
-        with patch.object(control, 'status', return_value=success), \
              patch.object(control.subprocess, 'run', side_effect=[
-                 SimpleNamespace(returncode=1), SimpleNamespace(returncode=0)]), \
+                 SimpleNamespace(returncode=1), SimpleNamespace(returncode=0)]) as lower, \
              patch('release_channel_surfaces.public', return_value={'web': 'verified'}) as public, \
              patch('builtins.print'):
             api = FakeForge()
             self.assertEqual(1, control.publish(self.args, api))
             public.assert_not_called()
             self.assertEqual(0, control.publish(self.args, api))
-            public.assert_called_once_with(self.args, api)
-        self.args.website = False
+            public.assert_called_once()
+            website_args, website_api = public.call_args.args
+            self.assertIs(api, website_api)
+            self.assertEqual(dict(vars(self.args), website=True), vars(website_args))
+        command = lower.call_args.args[0]
         self.assertEqual((stage / 'dist').resolve(), Path(command[command.index('--dist') + 1]))
         self.assertEqual((stage / 'evidence').resolve(), Path(command[command.index('--evidence') + 1]))
         (stage / 'evidence' / 'SHA256SUMS.web.minisig').unlink()

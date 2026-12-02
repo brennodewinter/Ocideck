@@ -948,7 +948,7 @@ jobs:
   publiceren:
     name: Release publiceren
     needs: release-source
-    if: ${{ github.event_name == 'push' || inputs.mode == 'publish' }}
+    if: ${{ inputs.mode == 'publish' }}
     runs-on: docker
     # Deze job muteeert buiten ons gebaande pad: elke call draagt daarom een
     # connect- én responstime-out (de curl-flags in de stappen; een endpoint dat

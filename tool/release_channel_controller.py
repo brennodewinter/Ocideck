@@ -743,9 +743,10 @@ def publish(args, api):
     if args.create_release:
         command.append('--create-release')
     result = subprocess.run(command, timeout=3600)
-    if result.returncode == 0 and getattr(args, 'website', False):
+    if result.returncode == 0:
         import release_channel_surfaces
-        print(json.dumps(release_channel_surfaces.public(args, api), sort_keys=True))
+        website = SimpleNamespace(**dict(vars(args), website=True))
+        print(json.dumps(release_channel_surfaces.public(website, api), sort_keys=True))
     return result.returncode
 
 

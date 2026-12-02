@@ -1838,20 +1838,17 @@ and asks for evidence archiving and a capacity review; it never deletes them.
 
 ### Publieke vervolgstappen per kanaal
 
-Met `release_channel_controller.py publish --website` volgt de publieke
-website direct op succesvolle publicatie van de getekende bestanden voor
-het gekozen kanaal. De opdracht gebruikt dezelfde vaste identiteit en
-ondertekende bestanden als `publish`. Voor een desktopkanaal wacht ze op de
-exacte bronupdate en website-deployment, tot één uur. Voor het webkanaal
-plaatst en verifieert ze de webdemo. Andere kanaalbuilds kunnen intussen
-doorlopen. Na een onderbreking of wachttijd hervat `public --website` de
-websitecontrole met dezelfde kanaal- en operatiegegevens. Voor macOS blijft
-`public` ook de afzonderlijke Homebrew-publicatie verzorgen.
+`release_channel_controller.py publish` werkt de downloadpagina direct bij
+zodra het gekozen kanaal groen is en de getekende bestanden op Pawprint zijn
+teruggelezen. Start en publiceer elk kanaal met dezelfde vastgelegde bron-SHA
+en met zijn eigen operatie-ID, run-ID en bestanden. Andere kanalen kunnen
+intussen bouwen of testen. De opdracht wacht per desktopkanaal maximaal een
+uur op de exacte website-deployment en controleert de live downloadlinks.
+Het webkanaal plaatst en verifieert de webdemo.
 
-Na `release_channel_controller.py publish` bevestigt alleen de forge de immutable
-releasebytes. Het afzonderlijke commando `public` gebruikt dezelfde identiteit,
-`--run-id`, `--dist` en `--evidence`, verifieert die publieke bytes opnieuw en
-registreert elke toepasselijke publieke fase in het bestaande journaal.
+Gebruik na een onderbreking `public --website` met dezelfde run-ID, `--dist`
+en `--evidence` om de websitecontrole te hervatten. Op macOS voert
+`public` daarnaast de afzonderlijke Homebrew-publicatie uit.
 Website-updates hebben een eigen eenmalige operation-ID; een verloren antwoord
 leidt tot inspectie van die ID, nooit een tweede dispatch. Hervat `public` om de
 terminale bronupdate en exacte website-deploycommit te controleren. Historische
