@@ -220,7 +220,7 @@ test('failed update transport is never retried and never produces a receipt', as
   assert.equal(f.requests.at(-1).method, 'POST');
 });
 
-function transportFixture(action) {
+function transportFixture(action, status = 200) {
   const calls = [];
   const module = { request(url, options, callback) {
     const req = new EventEmitter();
@@ -229,7 +229,7 @@ function transportFixture(action) {
     req.end = body => {
       calls.push({ url: String(url), options, body, req });
       queueMicrotask(() => {
-        const response = new EventEmitter(); response.statusCode = 200;
+        const response = new EventEmitter(); response.statusCode = status;
         response.resume = () => {}; response.destroy = () => {};
         callback(response); action(response, req);
       });
@@ -237,6 +237,36 @@ function transportFixture(action) {
     return req;
   } };
   return { calls, modules: { http: module, https: module } };
+}
+
+test('a transient Pawprint read is retried before applying the CPU limit once', async () => {
+  const f = fixture();
+  const request = f.dependencies.request;
+  const unavailable = transportFixture(() => {}, 503);
+  let attempts = 0;
+  f.dependencies.request = options => {
+    if (options.url === FORGE && ++attempts === 1) {
+      return requestJSON(options, unavailable.modules);
+    }
+    return request(options);
+  };
+  assert.equal((await enforce(f.dependencies)).updated, true);
+  assert.equal(attempts, 2);
+  assert.equal(f.posts().length, 1);
+});
+
+for (const [status, attempts] of [[403, 1], [503, 3]]) {
+  test('Pawprint HTTP ' + status + ' fails safely after ' + attempts + ' reads', async () => {
+    const f = fixture();
+    const request = f.dependencies.request;
+    const unavailable = transportFixture(() => {}, status);
+    f.dependencies.request = options => options.url === FORGE + '/jobs'
+      ? requestJSON(options, unavailable.modules)
+      : request(options);
+    await assert.rejects(enforce(f.dependencies), { phase: 'pawprint-jobs-read' });
+    assert.equal(unavailable.calls.length, attempts);
+    assert.equal(f.posts().length, 0);
+  });
 }
 
 test('transport isolates authorization to the fixed TLS Forgejo repository', async () => {
