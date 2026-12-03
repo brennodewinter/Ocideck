@@ -89,7 +89,11 @@ def read(path):
 
 def initialize(args):
     identity(args.tag, args.sha, args.channel)
-    digest = file_hash(args.workflow)
+    digest = getattr(args, 'workflow_sha256', None)
+    if digest is None:
+        digest = file_hash(args.workflow)
+    if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
+        raise ValueError('invalid workflow digest')
     wanted = dict(schema=1, tag=args.tag, source=args.sha, channel=args.channel,
                   workflow_sha256=digest, events=[])
     with locked(args.journal):

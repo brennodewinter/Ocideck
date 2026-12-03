@@ -1,5 +1,6 @@
 """Local controller tests; publisher subprocess is replaced with receipt outcomes."""
 from contextlib import redirect_stdout
+from hashlib import sha256
 import io
 import json
 from pathlib import Path
@@ -25,6 +26,11 @@ class ReleaseChannelControlTest(unittest.TestCase):
         self.state = self.args.state_dir / self.args.tag
         self.journal = self.state / 'web.json'
         self.receipt = self.state / 'web-published.json'
+        self.workflow = self.base / 'original-workflow.yml'
+        self.workflow.write_bytes(b'name: Original examined controller workflow\n')
+        digest = patch.object(control, 'pinned_workflow_digest', return_value=journal.file_hash(self.workflow))
+        self.pinned_digest = digest.start()
+        self.addCleanup(digest.stop)
 
     def publish(self, effect):
         with patch.object(control, 'run_publisher', side_effect=effect) as mocked, redirect_stdout(io.StringIO()):
@@ -133,6 +139,26 @@ class ReleaseChannelControlTest(unittest.TestCase):
             mocked.assert_not_called()
         self.assertEqual(before, self.journal.read_bytes())
 
+    def test_existing_journal_keeps_its_pinned_workflow_after_checkout_moves(self):
+        journal.initialize(SimpleNamespace(journal=self.journal, tag=self.args.tag, sha=self.args.sha,
+                                           channel=self.args.channel, workflow=self.workflow))
+        expected = journal.read(self.journal)['workflow_sha256']
+        self.assertNotEqual(expected, journal.file_hash(
+            Path(__file__).resolve().parents[1] / '.forgejo/workflows/release-channel.yml'))
+        self.assertEqual(self.publish(self.success)[0], 0)
+        self.assertEqual(journal.read(self.journal)['workflow_sha256'], expected)
+        self.pinned_digest.assert_called_once_with(Path(__file__).resolve().parents[1], self.args.controller_sha)
+
+    def test_existing_journal_rejects_other_workflow_before_publisher(self):
+        self.publish(self.success)
+        before = self.journal.read_bytes()
+        self.pinned_digest.return_value = 'f' * 64
+        with patch.object(control, 'run_publisher') as mocked:
+            with self.assertRaisesRegex(ValueError, 'immutable journal identity mismatch'):
+                control.publish(self.args)
+            mocked.assert_not_called()
+        self.assertEqual(before, self.journal.read_bytes())
+
     def test_missing_receipt_cannot_complete(self):
         with self.assertRaisesRegex(ValueError, 'without durable readback'):
             self.publish(lambda *a, **k: SimpleNamespace(returncode=0))
@@ -152,6 +178,17 @@ class ReleaseChannelControlTest(unittest.TestCase):
         self.assertEqual('cancelled', journal.read(self.journal)['events'][-1]['state'])
         result, _ = self.publish(self.success)
         self.assertEqual(0, result)
+
+
+class PinnedWorkflowDigestTest(unittest.TestCase):
+    def test_reads_the_controller_blob_instead_of_the_checked_out_file(self):
+        root = Path(__file__).resolve().parents[1]
+        controller = 'a' * 40
+        workflow = b'name: Pinned controller workflow\n'
+        with patch.object(control.subprocess, 'check_output', return_value=workflow) as command:
+            self.assertEqual(control.pinned_workflow_digest(root, controller), sha256(workflow).hexdigest())
+        self.assertEqual(command.call_args.args[0],
+                         ['git', 'cat-file', 'blob', controller + ':.forgejo/workflows/release-channel.yml'])
 
 
 if __name__ == '__main__':

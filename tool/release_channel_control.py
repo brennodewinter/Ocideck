@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Explicit channel publication with a tag-wide lease and durable progress."""
 import argparse
+from hashlib import sha256
 import json
 import os
 import signal
@@ -11,6 +12,16 @@ from types import SimpleNamespace
 
 import release_channel
 import release_journal
+
+
+def pinned_workflow_digest(root, controller):
+    try:
+        contents = subprocess.check_output(
+            ['git', 'cat-file', 'blob', controller + ':.forgejo/workflows/release-channel.yml'],
+            cwd=root, stderr=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError('release workflow unavailable at the pinned controller commit') from error
+    return sha256(contents).hexdigest()
 
 
 def run_publisher(command):
@@ -73,7 +84,7 @@ def publish(args):
     with release_journal.locked(state / 'publication'):
         release_journal.initialize(SimpleNamespace(journal=journal, tag=args.tag,
             sha=args.sha, channel=args.channel,
-            workflow=root / '.forgejo/workflows/release-channel.yml'))
+            workflow_sha256=pinned_workflow_digest(root, args.controller_sha)))
         record = SimpleNamespace(journal=journal, phase='publish', state='started', evidence=[])
         current = release_journal.read(journal)
         previous = next((e for e in reversed(current['events']) if e['phase'] == 'publish'), None)
