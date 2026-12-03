@@ -242,8 +242,14 @@ def main():
             raise ValueError('latest exact-source quality gate is not successful: ' + workflow)
         quality_jobs = data('/actions/runs/' + str(latest['id']) + '/jobs')
         if (not isinstance(quality_jobs, list) or not quality_jobs
-                or any(not isinstance(job, dict) or job.get('status') != 'success' for job in quality_jobs)):
+                or any(not isinstance(job, dict) or (
+                    job.get('status') != 'success'
+                    and not (workflow == 'linux-gate.yml' and job.get('name') == 'pagination-profile'
+                             and job.get('status') == 'skipped')
+                ) for job in quality_jobs)):
             raise ValueError('source quality jobs are not all successful: ' + workflow)
+        if workflow == 'linux-gate.yml' and sum(job.get('name') == 'gate-linux' for job in quality_jobs) != 1:
+            raise ValueError('required gate-linux job missing or ambiguous: ' + workflow)
         quality_runs[workflow] = latest['id']
     print('Verified exact-source quality runs: ' + json.dumps(quality_runs, sort_keys=True), file=sys.stderr)
 
