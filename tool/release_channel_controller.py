@@ -293,11 +293,13 @@ def reserve(args):
         if path.exists() or path.is_symlink():
             raise ValueError('operation already reserved; use hervat, never start again')
         data = identity(args)
+        root = Path(__file__).resolve().parent.parent
+        workflow_digest = release_channel_control.pinned_workflow_digest(root, args.controller_sha)
         release_channel.immutable_write(path, release_channel.encoded(data))
         journal = path.parent / (args.channel + '.json')
         from types import SimpleNamespace
         release_journal.initialize(SimpleNamespace(journal=journal, tag=args.tag, sha=args.sha,
-            channel=args.channel, workflow=Path(__file__).resolve().parent.parent / '.forgejo/workflows/release-channel.yml'))
+            channel=args.channel, workflow_sha256=workflow_digest))
         release_journal.record(SimpleNamespace(journal=journal, phase='dispatch', state='started', evidence=[path]))
     return data
 

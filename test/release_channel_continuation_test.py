@@ -80,6 +80,9 @@ class ContinuationTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.args = SimpleNamespace(state_dir=Path(self.temporary.name), tag='v1.2.3', sha='a' * 40,
             controller_sha='b' * 40, channel='windows', operation_id='same-operation', run_id=42)
+        workflow = patch.object(control.release_channel_control, 'pinned_workflow_digest', return_value='e' * 64)
+        workflow.start()
+        self.addCleanup(workflow.stop)
 
     def prepare(self, channel='windows'):
         self.args.channel = channel

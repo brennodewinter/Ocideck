@@ -93,6 +93,9 @@ class ControllerTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.args = SimpleNamespace(state_dir=Path(self.temp.name), tag='v0.7.7', sha='a' * 40,
             controller_sha='b' * 40, channel='web', operation_id='ab12cd34')
+        workflow = patch.object(control.release_channel_control, 'pinned_workflow_digest', return_value='e' * 64)
+        workflow.start()
+        self.addCleanup(workflow.stop)
         self.wanted = control.identity(self.args)
 
     def reserve_claimed(self, api):
