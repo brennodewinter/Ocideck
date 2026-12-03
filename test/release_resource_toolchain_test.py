@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from textwrap import dedent
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -227,6 +228,33 @@ exit 17
         self.assertLess(install, consumer.index('uses: actions/download-artifact@'))
         self.assertIn('python3 controller/scripts/linux_source_bundle.py verify', consumer)
         self.assertIn('python3 controller/tool/check_native_release_sbom.py', consumer)
+
+    def test_native_cache_identity_tracks_build_config_without_consumer_jobs(self):
+        relative = Path('.forgejo/workflows/release-channel.yml')
+        workflow = (ROOT / relative).read_text()
+        step = workflow.split('        id: native_build\n        run: |\n', 1)[1]
+        command = dedent(step.split('      - name:', 1)[0])
+        changed_consumer = workflow.replace('apt-get install -y --no-install-recommends python3',
+                                            'apt-get install -y --no-install-recommends python3 file')
+        changed_build = workflow.replace('options: --cpus 2', 'options: --cpus 1', 1)
+        self.assertNotEqual(workflow, changed_consumer)
+        self.assertNotEqual(workflow, changed_build)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / 'controller' / relative
+            path.parent.mkdir(parents=True)
+            output = root / 'github-output'
+            for content in (workflow, changed_consumer, changed_build):
+                path.write_text(content)
+                subprocess.run(['bash', '-ec', command], cwd=root,
+                               env=dict(os.environ, GITHUB_OUTPUT=str(output)),
+                               check=True, timeout=SCRIPT_TIMEOUT_S)
+            recorded = output.read_text().splitlines()
+        self.assertEqual(len(recorded), 3)
+        self.assertRegex(recorded[0], r'^fingerprint=[0-9a-f]{64}$')
+        self.assertEqual(recorded[0], recorded[1])
+        self.assertNotEqual(recorded[0], recorded[2])
 
     def test_docker_guards_precede_source_and_candidate_execution(self):
         text = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
