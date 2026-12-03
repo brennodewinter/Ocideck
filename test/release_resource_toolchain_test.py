@@ -93,7 +93,8 @@ exit 17
             (root / 'bin').mkdir()
             (root / 'pubspec.yaml').write_text('version: 1.2.3+1\n')
             git = root / 'bin/git'
-            git.write_text('#!/bin/sh\necho ' + SHA + '\n')
+            git.write_text('#!/bin/sh\ncase "$1" in -c) printf "%s\\t%s\\n" "' + SHA
+                           + '" "$8";; *) echo ' + SHA + ';; esac\n')
             git.chmod(0o700)
             make = root / 'bin/make'
             make.write_text('''#!/usr/bin/env python3
@@ -123,7 +124,8 @@ if sys.argv[1]=='check-toolchain': sys.exit(1)
                 import shutil
                 shutil.copy(ROOT / 'scripts/run_release_linux_build.sh', root / 'scripts')
                 binaries = {
-                    'git': '#!/bin/sh\necho ' + SHA + '\n',
+                    'git': '#!/bin/sh\ncase "$1" in -c) printf "%s\\t%s\\n" "' + SHA
+                           + '" "$8";; *) echo ' + SHA + ';; esac\n',
                     'dart': '#!/bin/sh\nexit 0\n',
                     'ninja': "#!/usr/bin/env python3\nimport json,os,sys\nopen(os.environ['CALLS'],'a').write(json.dumps(sys.argv[1:])+'\\n')\n",
                     'make': '''#!/bin/sh
