@@ -10,6 +10,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tool'))
 import release_channel_surfaces as surfaces
@@ -125,6 +126,53 @@ class PublicSurfacesTest(unittest.TestCase):
             (root / 'extra.js').write_bytes(b'unlisted')
             with self.assertRaisesRegex(ValueError, 'exact files'):
                 surfaces.web_files(root)
+
+    def test_live_verifier_reuses_https_connections_and_checks_every_hash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            files = {f'part {index}.js': str(index).encode() for index in range(24)}
+            hashes = {}
+            for name, content in files.items():
+                (root / name).write_bytes(content)
+                hashes[name] = hashlib.sha256(content).hexdigest()
+            manifest = ''.join(f'{digest}  {name}\n' for name, digest in hashes.items()).encode()
+            (root / 'SHA256SUMS').write_bytes(manifest)
+
+            connections = []
+            public = {'/' + quote(name): content for name, content in files.items()}
+
+            class Connection:
+                def __init__(self, host, timeout):
+                    self.host, self.timeout = host, timeout
+                    self.requests = []
+                    self.closed = False
+                    connections.append(self)
+
+                def request(self, method, path):
+                    self.requests.append((method, path))
+
+                def getresponse(self):
+                    response = io.BytesIO(public[self.requests[-1][1]])
+                    response.status = 200
+                    return response
+
+                def close(self):
+                    self.closed = True
+
+            with patch.object(surfaces, 'HTTPSConnection', Connection), patch.object(surfaces, 'fetch', return_value=manifest):
+                self.assertEqual(surfaces.verify_web(root), hashes)
+                self.assertEqual(len(connections), 8)
+                for connection in connections:
+                    self.assertEqual((connection.host, connection.timeout), ('ocideck.librekat.nl', 30))
+                    self.assertEqual(len(connection.requests), 3)
+                    self.assertTrue(connection.closed)
+                self.assertCountEqual(
+                    [request for connection in connections for request in connection.requests],
+                    [('GET', path) for path in public],
+                )
+                public['/part%200.js'] = b'wrong public bytes'
+                with self.assertRaisesRegex(ValueError, 'live web bytes differ'):
+                    surfaces.verify_web(root)
 
     def test_server_config_is_read_back_privately_but_public_files_stay_http_verified(self):
         with tempfile.TemporaryDirectory() as directory:

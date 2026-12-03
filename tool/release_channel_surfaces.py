@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Resume public pointers only after the immutable channel publisher's readback."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, nullcontext
 import base64
 from hashlib import sha256
 import io
 from html.parser import HTMLParser
+from http.client import HTTPSConnection
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -24,6 +26,8 @@ import release_journal
 
 LANGUAGES = ('nl', 'en', 'de', 'es', 'fr', 'it', 'pl', 'pt', 'uk')
 WORKFLOW = 'website-downloads.yml'
+WEB_HOST = 'ocideck.librekat.nl'
+PUBLIC_FILE_LIMIT = 32 * 1024 * 1024
 TERMINAL = {'success', 'failure', 'cancelled', 'skipped', 'error'}
 ACTIVE = {'waiting', 'queued', 'pending', 'running', 'in_progress'}
 WEBSITE_WAIT_SECONDS = 3600
@@ -36,18 +40,22 @@ def read_json(path):
     return json.loads(path.read_text(), object_pairs_hook=release_channel.no_duplicates)
 
 
-def fetch(url, limit=32 * 1024 * 1024):
+def read_public_file(response, limit):
+    if response.status != 200:
+        raise ValueError('public file is not HTTP 200')
+    content = response.read(limit + 1)
+    if len(content) > limit:
+        raise ValueError('public file exceeds size bound')
+    return content
+
+
+def fetch(url, limit=PUBLIC_FILE_LIMIT):
     from release_channel_controller import NoRedirect
     parsed = urlsplit(url)
     if parsed.scheme != 'https' or parsed.username or parsed.password or parsed.fragment:
         raise ValueError('public URL must be credential-free HTTPS')
     with build_opener(NoRedirect).open(Request(url), timeout=30) as response:
-        if response.status != 200:
-            raise ValueError('public file is not HTTP 200')
-        content = response.read(limit + 1)
-    if len(content) > limit:
-        raise ValueError('public file exceeds size bound')
-    return content
+        return read_public_file(response, limit)
 
 
 def scoped_phase(args, phase):
@@ -398,9 +406,9 @@ def web_files(bundle):
     return entries
 
 
-def verify_web(bundle, get=fetch):
+def verify_web(bundle, get=None):
     files = web_files(bundle)
-    if get('https://ocideck.librekat.nl/SHA256SUMS') != (bundle / 'SHA256SUMS').read_bytes():
+    if (get or fetch)(f'https://{WEB_HOST}/SHA256SUMS') != (bundle / 'SHA256SUMS').read_bytes():
         raise ValueError('live web checksum list differs')
     # Apache must not serve its configuration. Keep its signed manifest entry,
     # but authenticate those bytes through the same SSH route as deployment.
@@ -409,12 +417,29 @@ def verify_web(bundle, get=fetch):
         if subprocess.run(['bash', str(helper), '--verify-server-config-only',
                            '--bundle-dir', str(bundle)], timeout=120).returncode:
             raise ValueError('live web server configuration differs or is unavailable')
-    def check(entry):
-        name, digest = entry
-        return sha256(get('https://ocideck.librekat.nl/' + quote(name, safe='/'))).hexdigest() == digest
-    with ThreadPoolExecutor(max_workers=8) as workers:
-        if not all(workers.map(check, ((name, digest) for name, digest in files.items() if name != '.htaccess'))):
-            raise ValueError('live web bytes differ')
+    def check_batch(entries):
+        # Each worker owns its connection so TLS can be reused across requests.
+        transport = closing(HTTPSConnection(WEB_HOST, timeout=30)) if get is None else nullcontext()
+        with transport as connection:
+            for name, digest in entries:
+                path = '/' + quote(name, safe='/')
+                if get is None:
+                    connection.request('GET', path)
+                    with connection.getresponse() as response:
+                        content = read_public_file(response, PUBLIC_FILE_LIMIT)
+                else:
+                    content = get(f'https://{WEB_HOST}{path}')
+                if sha256(content).hexdigest() != digest:
+                    return False
+        return True
+
+    entries = [(name, digest) for name, digest in files.items() if name != '.htaccess']
+    worker_count = min(8, len(entries))
+    if entries:
+        batches = [entries[index::worker_count] for index in range(worker_count)]
+        with ThreadPoolExecutor(max_workers=worker_count) as workers:
+            if not all(workers.map(check_batch, batches)):
+                raise ValueError('live web bytes differ')
     return files
 
 
