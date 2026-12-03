@@ -37,6 +37,8 @@ case "$CHANNEL" in
     scripts/build_debian12_release.sh "${TAG#v}"
     ;;
   linux-tar|linux-deb|linux-rpm|linux-appimage|linux-flatpak)
+    # build-linux checks the SBOM before Flutter initializes a clean checkout.
+    flutter pub get --enforce-lockfile
     bash "$(dirname "$0")/run_release_linux_build.sh" make build-linux
     mkdir dist
     # Every independent artifact carries its own source kit. Keep the optional

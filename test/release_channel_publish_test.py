@@ -92,7 +92,9 @@ elif '/actions/runs?' in u:
     values=pages[int(query['page'][0])-1] if pages else s['quality_runs'].get(workflow,[])
     out=json.dumps({'workflow_runs':values}).encode()
 elif '/actions/runs/' in u and u.endswith('/jobs') and not u.endswith('/9/jobs'):
-    out=json.dumps(s.get('quality_jobs',[{'name':'quality','status':'success'}])).encode()
+    run_id=u.split('/runs/',1)[1].split('/',1)[0]
+    default_jobs=s.get('quality_jobs',[{'name':'quality','status':'success'}])
+    out=json.dumps(s.get('quality_jobs_by_run',{}).get(run_id,default_jobs)).encode()
 elif u.endswith('/actions/runs/9/jobs'): out=json.dumps(s['jobs']).encode()
 elif u.endswith('/actions/runs/9'): out=json.dumps(s['run']).encode()
 elif '/actions/runs/' in u and u.rsplit('/',1)[1] in s.get('predecessors',{}): out=json.dumps(s['predecessors'][u.rsplit('/',1)[1]]).encode()
@@ -185,6 +187,10 @@ class PublishTests(unittest.TestCase):
                        check=True, capture_output=True)
         for name in ('channel-manifest-linux-debian12.json', 'SHA256SUMS.linux-debian12'):
             (self.proof / (name + '.minisig')).write_bytes(b'signature')
+        gate = {'name': 'gate-linux', 'status': 'success'}
+        profile = {'name': 'pagination-profile', 'status': 'skipped'}
+        gate_id = str(self.state['quality_runs']['linux-gate.yml'][0]['id'])
+        self.state['quality_jobs_by_run'] = {gate_id: [gate, profile]}
         result = self.run_publish()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('selected consumer proof missing', result.stderr)
@@ -196,6 +202,16 @@ class PublishTests(unittest.TestCase):
         self.assertIn('quality gate is not successful: linux-gate.yml', result.stderr)
         self.assertFalse(self.state['assets'])
         self.state['quality_runs']['linux-gate.yml'] = linux_gate
+        for jobs in ([dict(profile, status='success')],
+                     [dict(gate, status='skipped'), dict(profile, status='success')],
+                     [gate, gate, profile],
+                     [gate, profile, {'name': 'other-job', 'status': 'skipped'}]):
+            with self.subTest(jobs=jobs):
+                self.state['quality_jobs_by_run'] = {gate_id: jobs}
+                result = self.run_publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(self.state['assets'])
+        self.state['quality_jobs_by_run'] = {gate_id: [gate, profile]}
         result = self.run_publish()
         self.assertEqual(result.returncode, 0, result.stderr)
 
