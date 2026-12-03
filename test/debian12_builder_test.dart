@@ -4,6 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yaml/yaml.dart';
 
 void main() {
   test('Debian 12 archive gates publication and joins the signed release', () {
@@ -15,14 +16,26 @@ void main() {
     final dockerfile = File(
       'scripts/debian12_builder/Dockerfile',
     ).readAsStringSync();
-    expect(workflow, contains('linux-debian12:'));
+    final jobs = (loadYaml(workflow) as YamlMap)['jobs'] as YamlMap;
+    expect(jobs['linux-debian12'], isA<YamlMap>());
     expect(workflow, contains('ca-certificates nodejs git docker.io'));
     expect(buildWorkflow, contains('ca-certificates nodejs git docker.io'));
     expect(workflow, contains('scripts/build_debian12_release.sh'));
-    expect(workflow, contains('consumer-debian12:'));
-    expect(workflow, contains('needs: linux-debian12'));
-    expect(workflow, contains('needs: [web, linux, linux-debian12,'));
-    expect(workflow, contains('consumer-deb, consumer-debian12, consumer-rpm'));
+    final consumer = jobs['consumer-debian12'] as YamlMap;
+    expect(consumer['needs'], 'linux-debian12');
+    final candidate = jobs['candidate'] as YamlMap;
+    expect(
+      candidate['needs'],
+      containsAll([
+        'gate',
+        'web',
+        'linux',
+        'linux-debian12',
+        'consumer-deb',
+        'consumer-debian12',
+        'consumer-rpm',
+      ]),
+    );
     expect(workflow, contains('name: ocideck-linux-debian12, path: dist'));
     expect(
       release,
