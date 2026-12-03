@@ -213,12 +213,15 @@ coverage:
 	dart run tool/coverage_summary.dart --min=80 --require-instrumented
 	$(MAKE) test-benchmarks
 
+# Een verse werkmap laat Flutter de packageconfig eerst zelf opbouwen.
+TAGGED_TEST_RUNNER = $(if $(wildcard .dart_tool/package_config.json),dart --disable-dart-dev tool/run_tagged_flutter_tests.dart,flutter test test)
+
 # Timing is gevoelig voor de andere testprocessen en coverage. Houd de gewone
 # suite parallel, maar laat deze schaalmeting verplicht apart lopen. Dezelfde
 # grens en functionele 300-paginaproef blijven behouden.
 test-benchmarks:
 	@echo "== OciDeck check: isolated scaling benchmark =="
-	$(RAISE_FDS) flutter test test --tags benchmark --concurrency=1 $(TEST_TIMEOUT_FLAG) $(SUITE_REPORT) $(ON_SUITE_FAILURE)
+	$(RAISE_FDS) $(TAGGED_TEST_RUNNER) --tags benchmark --concurrency=1 $(TEST_TIMEOUT_FLAG) $(SUITE_REPORT) $(ON_SUITE_FAILURE)
 
 # Real app engines and disk, outside the widget-test quality gate (#3207).
 # DEVICE may be omitted to use the host platform.
@@ -1629,10 +1632,10 @@ check-static: $(STATIC_GATES)
 # tag-waarborg zelf.
 check-registrations:
 	@echo "== OciDeck registration invariants =="
-	@echo "Command: flutter test test --tags registration"
+	@echo "Command: $(TAGGED_TEST_RUNNER) --tags registration"
 	@echo "Covers: every test tagged 'registration' — new lib file in SOURCE_MAP, new docs registered, SBOM fresh vs pubspec, new l10n.d string translated, Windows packaging and WinGet manifests in step with releases, OciServe routes match pinned OpenAPI spec, and the tag guard itself."
 	@echo "Failure means: something new landed without its registration — the class of drift that is a *test*, not a static gate. A new invariant test marks itself with @Tags(['registration'])."
-	flutter test test --tags registration $(SUITE_REPORT) $(ON_SUITE_FAILURE)
+	$(TAGGED_TEST_RUNNER) --tags registration $(SUITE_REPORT) $(ON_SUITE_FAILURE)
 
 # Extended local check: the gate plus licence/compliance, bundled-JS CVEs, the
 # web-hardening assertion (rebuilds the web bundle), and a freshness report.
