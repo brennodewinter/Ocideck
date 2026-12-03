@@ -91,7 +91,8 @@ class ConsumerImagesTest(unittest.TestCase):
             builder.write_text('#!/bin/sh\nset -eu\nmkdir dist\nprintf "%s" "$1" > dist/debian12-called\n')
             builder.chmod(0o700)
             git = directory / 'bin/git'
-            git.write_text('#!/bin/sh\ncase "$1" in rev-parse) echo ' + sha + ';; ls-remote) echo "' + sha + ' ref";; *) exit 2;; esac\n')
+            git.write_text('#!/bin/sh\ncase "$1" in rev-parse) echo ' + sha
+                           + ';; -c) printf "%s\\t%s\\n" "' + sha + '" "$8";; *) exit 2;; esac\n')
             git.chmod(0o700)
             env = dict(os.environ, PATH=str(directory / 'bin') + os.pathsep + os.environ['PATH'])
             command = ['bash', str(ROOT / 'scripts/build_release_channel.sh'), 'v9.9.9', sha,
