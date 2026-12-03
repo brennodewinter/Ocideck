@@ -149,6 +149,53 @@ class ControllerTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'already reserved'):
             control.reserve(self.args)
 
+    def test_resume_reuses_reservation_after_read_failure_before_claim(self):
+        api = FakeForge()
+        original_get = api.get
+
+        def unavailable(path):
+            if path.startswith('/actions/runs?'):
+                raise TimeoutError('Pawprint read timed out')
+            return original_get(path)
+
+        with patch.object(api, 'get', side_effect=unavailable):
+            with self.assertRaisesRegex(TimeoutError, 'read timed out'):
+                control.start(self.args, api)
+        operation = control.operation_path(self.args)
+        reserved = operation.read_bytes()
+        self.assertFalse(control.claim_path(self.args, 'intent').exists())
+        self.assertEqual([], api.posts)
+        self.assertEqual({}, api.branches)
+
+        original_post = api.post
+
+        def accepted(path, payload):
+            self.assertEqual(self.args.operation_id, payload['inputs']['operation_id'])
+            original_post(path, payload)
+            api.run = self.run_info()
+
+        with patch.object(api, 'post', side_effect=accepted):
+            observed = control.hervat(self.args, api)
+            self.assertEqual([42], [run['id'] for run in observed['runs']])
+            control.hervat(self.args, api)
+        self.assertEqual(reserved, operation.read_bytes())
+        self.assertEqual(1, len(api.posts))
+
+    def test_simultaneous_resume_cannot_make_a_second_dispatch(self):
+        api = FakeForge()
+        control.reserve(self.args)
+        original_claim = api.branch_mutation
+
+        def claim_with_overlap(*args, **kwargs):
+            with self.assertRaisesRegex(ValueError, 'locked'):
+                control.hervat(self.args, api)
+            return original_claim(*args, **kwargs)
+
+        with patch.object(api, 'branch_mutation', side_effect=claim_with_overlap):
+            control.hervat(self.args, api)
+        self.assertEqual(1, len(api.branches))
+        self.assertEqual(1, len(api.posts))
+
     def test_lost_post_and_empty_listing_never_redispatch(self):
         api = FakeForge()
         def lost(*_):
