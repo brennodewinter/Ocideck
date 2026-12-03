@@ -14,7 +14,7 @@ SCRIPTS = ROOT / 'scripts'
 
 @unittest.skipUnless(shutil.which('timeout'), 'requires the desktop supervisor timeout')
 class StartupProbeTest(unittest.TestCase):
-    def launch(self, fixture, *, session_setup='exit 0'):
+    def launch(self, fixture, *, session_setup='exit 0', environment=None):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
             for tool, code in {
@@ -34,11 +34,12 @@ mkdir -p "$logdir"
 log="$logdir/ocideck.log"
 ''' + fixture,
             ]
+            env = dict(os.environ, PATH=work + os.pathsep + os.environ['PATH'],
+                       OCIDECK_PROBE_STARTUP_SECONDS='3', OCIDECK_PROBE_SETTLE_SECONDS='1')
+            env.update(environment or {})
             result = subprocess.run(
                 command, text=True, capture_output=True, timeout=12,
-                env=dict(os.environ, PATH=work + os.pathsep + os.environ['PATH'],
-                         OCIDECK_PROBE_STARTUP_SECONDS='3',
-                         OCIDECK_PROBE_SETTLE_SECONDS='1'),
+                env=env,
             )
             saved_log, = evidence.glob('start.*/ocideck.log')
             return result, saved_log.read_text()
@@ -58,8 +59,53 @@ log="$logdir/ocideck.log"
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('eerste frame', log)
 
+    def test_native_loader_can_outlast_the_application_frame_budget(self):
+        with tempfile.TemporaryDirectory() as work:
+            directory = Path(work)
+            release, frame, hold = (directory / name for name in ('release', 'frame', 'hold'))
+            for path in (release, frame, hold):
+                os.mkfifo(path)
+            clock = directory / 'probe-clock.sh'
+            # Move the probe clock before releasing the fixture's startup log.
+            clock.write_text('''
+[[ "$0" == */linux_start_probe.sh ]] || return 0
+sleep() {
+  if (( frame_seen )); then
+    SECONDS=$((SECONDS + settle_seconds + 1))
+  elif (( ${loader_deadline:-0} || start_deadline )); then
+    case ${test_clock_step:-0} in
+      0)
+        SECONDS=$((SECONDS + startup_seconds + 1))
+        test_clock_step=1
+        ;;
+      1)
+        test_clock_step=2
+        printf 'start\\n' > "$PROBE_RELEASE"
+        read -r _ < "$PROBE_FRAME"
+        ;;
+    esac
+  else
+    command sleep "$@"
+  fi
+}
+''')
+            result, log = self.launch('''
+read -r _ < "$PROBE_RELEASE"
+printf '2026-01-01T00:00:04 INFO opstart: main (+0 ms)\\n' > "$log"
+printf '2026-01-01T00:00:04 INFO opstart: eerste frame (+100 ms)\\n' >> "$log"
+printf 'frame\\n' > "$PROBE_FRAME"
+read -r _ < "$PROBE_HOLD"
+''', environment={
+                'BASH_ENV': str(clock), 'PROBE_RELEASE': str(release),
+                'PROBE_FRAME': str(frame), 'PROBE_HOLD': str(hold),
+            })
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('opstart: eerste frame', log)
+
     def test_process_without_frame_fails_even_when_alive(self):
-        result, _ = self.launch('sleep 7')
+        result, _ = self.launch(
+            "echo '2026-01-01T00:00:00 INFO opstart: main (+0 ms)' > \"$log\"\nsleep 7"
+        )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('did not record a first rasterized frame', result.stderr)
 
