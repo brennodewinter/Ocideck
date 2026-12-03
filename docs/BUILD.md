@@ -1814,7 +1814,10 @@ continuation/publication and retains the local journal and CI evidence. An
 uncertain one-shot claim DELETE is never repeated.
 Direct manual workflow dispatch does not carry this ownership guarantee.
 `status` reads the saved operation and remote jobs without changing state;
-`hervat` records the observed run. For Windows/macOS with an authenticated
+`hervat` records the observed run. If a read failed after local reservation,
+`hervat` can dispatch the saved operation once Pawprint confirms there is no
+matching run and the saved reservation precedes any remote claim attempt.
+For Windows/macOS with an authenticated
 `pending` receipt and a terminal worker it explicitly starts one continuation,
 using the original create-only claim branch and controller SHA even when main
 has advanced. Each continuation has its own saved attempt nonce and exact

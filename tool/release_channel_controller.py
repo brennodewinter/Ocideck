@@ -404,29 +404,52 @@ def snapshot(api, wanted):
             'artifact_bytes': 'unverified', 'publication': 'unverified'}
 
 
-def start(args, api):
-    main = api.get('/git/refs/heads/main')
-    if (not isinstance(main, dict) or main.get('ref') != 'refs/heads/main'
-            or main.get('object', {}).get('sha') != args.controller_sha):
-        raise ValueError('main differs from requested controller SHA; dispatch not attempted')
-    readiness = capabilities.inspect(api, identity(args))
+def require_build_readiness(api, wanted):
+    readiness = capabilities.inspect(api, wanted)
     if not readiness['ready']:
         raise ValueError('; '.join(readiness['blockers']))
-    # The durable file and journal are fsynced before the one external POST.
-    wanted = reserve(args)
-    print(json.dumps({'operation_id': args.operation_id, 'state': 'reserved'}, sort_keys=True), flush=True)
-    if runs(api, wanted):
-        raise ValueError('operation already reached Forgejo; use hervat')
+
+
+def require_main(args, api, message):
     main = api.get('/git/refs/heads/main')
     if (not isinstance(main, dict) or main.get('ref') != 'refs/heads/main'
             or main.get('object', {}).get('sha') != args.controller_sha):
-        raise ValueError('main moved from reserved controller SHA; dispatch not attempted')
-    claim(args, api, wanted)
-    api.post('/actions/workflows/' + WORKFLOW + '/dispatches',
-             {'ref': 'main', 'inputs': {'tag': args.tag, 'source_sha': args.sha,
-                'frozen_ref': wanted['frozen_ref'], 'channel': args.channel,
-                'operation_id': args.operation_id}})
+        raise ValueError(message)
+
+
+def dispatch_reserved(args, api, wanted):
+    operation = operation_path(args)
+    with release_journal.locked(operation):
+        # Claim intent is durable before the first remote mutation. An empty
+        # run listing can never resolve that mutation's outcome.
+        markers = (claim_path(args, suffix) for suffix in ('intent', 'owned', 'release-intent', 'release-completed'))
+        if any(path.exists() or path.is_symlink() for path in markers):
+            raise ValueError('dispatch outcome unknown; never redispatch this operation ID')
+        journal = release_journal.read(operation.parent / (args.channel + '.json'))
+        events = journal['events']
+        if (read_operation(args) != wanted
+                or any(journal[key] != wanted[key] for key in ('tag', 'source', 'channel'))
+                or len(events) != 1
+                or (events[0]['phase'], events[0]['state']) != ('dispatch', 'started')
+                or events[0]['evidence'] != release_journal.evidence([operation])):
+            raise ValueError('dispatch reservation evidence differs')
+        if runs(api, wanted):
+            raise ValueError('operation already reached Forgejo; use hervat')
+        require_main(args, api, 'main moved from reserved controller SHA; dispatch not attempted')
+        claim(args, api, wanted)
+        api.post('/actions/workflows/' + WORKFLOW + '/dispatches',
+                 {'ref': 'main', 'inputs': {'tag': args.tag, 'source_sha': args.sha,
+                    'frozen_ref': wanted['frozen_ref'], 'channel': args.channel,
+                    'operation_id': args.operation_id}})
     return snapshot(api, wanted)
+
+
+def start(args, api):
+    require_main(args, api, 'main differs from requested controller SHA; dispatch not attempted')
+    require_build_readiness(api, identity(args))
+    wanted = reserve(args)
+    print(json.dumps({'operation_id': args.operation_id, 'state': 'reserved'}, sort_keys=True), flush=True)
+    return dispatch_reserved(args, api, wanted)
 
 
 def status(args, api):
@@ -625,7 +648,9 @@ def continue_attempt(args, api, result):
 def hervat(args, api):
     result = status(args, api)
     if not result['runs']:
-        raise ValueError('dispatch outcome unknown; never redispatch this operation ID')
+        wanted = read_operation(args)
+        require_build_readiness(api, wanted)
+        return dispatch_reserved(args, api, wanted)
     save_observation(args, result)
     current = result['runs'][-1]
     if args.channel in ('windows', 'macos') and continuable(current):
