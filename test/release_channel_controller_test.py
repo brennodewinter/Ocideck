@@ -505,13 +505,20 @@ class ControllerTest(unittest.TestCase):
         for name in ('channel-manifest-web.json', 'SHA256SUMS.web',
                      'channel-manifest-web.json.minisig', 'SHA256SUMS.web.minisig'):
             (stage / 'evidence' / name).write_text('signed-test-evidence')
-        success = {'runs': [{'id': 42, 'status': 'success'}]}
-        with patch.object(control, 'status', return_value=success), \
-             patch.object(control.subprocess, 'run', side_effect=[
+        control.reserve(self.args)
+        api = FakeForge(self.run_info('success'))
+        get = api.get
+
+        def exact_reads(path):
+            if path.startswith('/actions/runs?'):
+                raise TimeoutError('Pawprint workflow history unavailable')
+            return get(path)
+
+        api.get = exact_reads
+        with patch.object(control.subprocess, 'run', side_effect=[
                  SimpleNamespace(returncode=1), SimpleNamespace(returncode=0)]) as lower, \
              patch('release_channel_surfaces.public', return_value={'web': 'verified'}) as public, \
              patch('builtins.print'):
-            api = FakeForge()
             self.assertEqual(1, control.publish(self.args, api))
             public.assert_not_called()
             self.assertEqual(0, control.publish(self.args, api))
@@ -523,15 +530,36 @@ class ControllerTest(unittest.TestCase):
         self.assertEqual((stage / 'dist').resolve(), Path(command[command.index('--dist') + 1]))
         self.assertEqual((stage / 'evidence').resolve(), Path(command[command.index('--evidence') + 1]))
         (stage / 'evidence' / 'SHA256SUMS.web.minisig').unlink()
-        with patch.object(control, 'status', return_value=success), \
-             patch.object(control.subprocess, 'run') as lower:
+        with patch.object(control.subprocess, 'run') as lower:
             with self.assertRaisesRegex(ValueError, 'signed evidence missing'):
-                control.publish(self.args, FakeForge())
+                control.publish(self.args, api)
             lower.assert_not_called()
         (stage / 'evidence' / 'SHA256SUMS.web.minisig').write_text('tampered')
-        with patch.object(control, 'status', return_value=success), \
-             patch.object(control.subprocess, 'run', return_value=SimpleNamespace(returncode=1)):
-            self.assertEqual(1, control.publish(self.args, FakeForge()))
+        with patch.object(control.subprocess, 'run', return_value=SimpleNamespace(returncode=1)):
+            self.assertEqual(1, control.publish(self.args, api))
+
+    def test_exact_linux_publication_rejects_mismatched_or_unfinished_run(self):
+        self.args.channel = 'linux-deb'
+        self.args.run_id = '42'
+        self.wanted = control.identity(self.args)
+        control.reserve(self.args)
+        success = self.run_info('success')
+        cases = {
+            'wrong run ID': dict(success, id=43),
+            'pending run': dict(success, status='running'),
+            'wrong controller': dict(success, commit_sha='c' * 40),
+            'wrong workflow': dict(success, workflow_id='other.yml'),
+            'wrong dispatch event': dict(success, trigger_event='push'),
+            'wrong requested source': self.run_info('success', source_sha='c' * 40),
+            'wrong frozen ref': self.run_info('success', frozen_ref='other-ref'),
+            'wrong nonce': self.run_info('success', operation_id='other'),
+            'unexpected continuation': self.run_info('success', previous_run_id='41'),
+        }
+        with patch.object(control.subprocess, 'run') as lower:
+            for case, run in cases.items():
+                with self.subTest(case=case), self.assertRaisesRegex(ValueError, 'exact operation|original Web or Linux'):
+                    control.publish(self.args, FakeForge(run))
+            lower.assert_not_called()
 
 
 if __name__ == '__main__':

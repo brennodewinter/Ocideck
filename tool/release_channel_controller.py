@@ -740,10 +740,26 @@ def stop(args, api):
     raise ValueError('cancel requested but terminal Forgejo state not confirmed')
 
 
-def publish(args, api):
-    readiness = capabilities.inspect(api, identity(args), 'assets')
-    if not readiness['ready']:
-        raise ValueError('; '.join(readiness['blockers']))
+def verify_publication_run(args, api, wanted):
+    if args.channel not in ('windows', 'macos'):
+        # Web and Linux publish from one original dispatch, including job-only
+        # retries on that run. Their signed manifest also names this exact run.
+        run_id = str(args.run_id)
+        if not re.fullmatch('[1-9][0-9]*', run_id):
+            raise ValueError('invalid publication run ID')
+        run = api.get('/actions/runs/' + run_id)
+        if (not isinstance(run, dict) or type(run.get('id')) is not int or str(run['id']) != run_id
+                or run.get('commit_sha') != wanted['controller'] or run.get('status') != 'success'
+                or run.get('workflow_id') not in (WORKFLOW, '.forgejo/workflows/' + WORKFLOW)
+                or run.get('prettyref') not in ('main', 'refs/heads/main')
+                or run.get('trigger_event') != 'workflow_dispatch' or not run_matches(run, wanted)):
+            raise ValueError('exact operation build is not terminal green')
+        inputs = payload(run)['inputs']
+        if inputs.get('attempt_id', '') != '' or inputs.get('previous_run_id', '') != '':
+            raise ValueError('publication requires the original Web or Linux dispatch')
+        release_journal.read(operation_path(args).parent / (args.channel + '.json'))
+        return
+
     result = status(args, api)
     if (not result['runs'] or result['runs'][-1]['status'] != 'success'
             or result['runs'][-1].get('outcome', 'completed') != 'completed'
@@ -755,6 +771,14 @@ def publish(args, api):
                 or github.get('selected_verified') is not True
                 or set(github.get('selected_runs', {})) != {'release.yml', 'windows-test-check.yml'}):
             raise ValueError('dependent Windows runs are not proven terminal green')
+
+
+def publish(args, api):
+    wanted = read_operation(args)
+    readiness = capabilities.inspect(api, wanted, 'assets')
+    if not readiness['ready']:
+        raise ValueError('; '.join(readiness['blockers']))
+    verify_publication_run(args, api, wanted)
     if not getattr(args, 'dist', None) or not getattr(args, 'evidence', None):
         raise ValueError('signed candidate files are required; ready for signing, not publication')
     release_channel_control.select_candidate_paths(args, args.state_dir.resolve() / args.tag)
