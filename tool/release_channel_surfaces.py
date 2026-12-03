@@ -256,6 +256,40 @@ def wait_for_website_run(api, find, deadline, label, missing):
         time.sleep(min(WEBSITE_POLL_SECONDS, remaining))
 
 
+def site_deployment(api, source):
+    def newest(commit):
+        response = api.get('/actions/runs?limit=100&page=1&head_sha=' + commit)
+        runs = [run for run in response['workflow_runs'] if run.get('commit_sha') == commit
+                and run.get('workflow_id') in ('deploy.yml', '.forgejo/workflows/deploy.yml')]
+        return max(runs, key=lambda run: run['id'], default=None)
+
+    exact = newest(source)
+    if exact and (exact['status'] == 'success' or exact['status'] not in TERMINAL):
+        return exact
+
+    tip = api.get('/git/refs/heads/main')['object']['sha']
+    if tip == source:
+        return exact
+    # A later channel can advance website main before the first deploy starts.
+    # Follow the deployed main history until it contains our precise update.
+    commit = tip
+    visited = set()
+    for _ in range(100):
+        if commit == source:
+            return newest(tip)
+        if not re.fullmatch('[0-9a-f]{40}', commit) or commit in visited:
+            raise ValueError('invalid website deployment ancestry')
+        visited.add(commit)
+        record = api.get('/git/commits/' + commit)
+        if record.get('sha') != commit or not isinstance(record.get('parents'), list):
+            raise ValueError('website deployment ancestry response differs')
+        parents = record['parents']
+        if not parents:
+            return exact
+        commit = parents[0]['sha']
+    raise ValueError('website deployment ancestry exceeds inspection bound')
+
+
 def website(args, api):
     intent, _ = phase_paths(args, 'website')
     wait = getattr(args, 'website', False)
@@ -308,16 +342,10 @@ def website(args, api):
     from release_channel_controller import Forgejo
     site = Forgejo('https://pawprint.vigilis.online/api/v1/repos/LibreKAT/website')
 
-    def find_deployment():
-        deployments = site.get('/actions/runs?limit=100&page=1&head_sha=' + proof['commit'])['workflow_runs']
-        deployments = [run for run in deployments if run.get('commit_sha') == proof['commit']
-                       and run.get('workflow_id') in ('deploy.yml', '.forgejo/workflows/deploy.yml')]
-        return max(deployments, key=lambda run: run['id'], default=None)
-
-    deploy = wait_for_website_run(site, find_deployment, deadline, 'website deployment',
+    deploy = wait_for_website_run(site, lambda: site_deployment(site, proof['commit']), deadline, 'website deployment',
                                   'website deployment for exact source commit unavailable')
     verify_pages(proof, selected_urls(args))
-    return save(args, 'website', dict(proof, deploy_run_id=deploy['id']))
+    return save(args, 'website', dict(proof, deploy_run_id=deploy['id'], deployed_commit=deploy['commit_sha']))
 
 
 WEB_MEMBER_LIMIT = 100000

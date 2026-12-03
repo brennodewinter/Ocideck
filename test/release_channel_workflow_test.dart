@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yaml/yaml.dart';
 
 void main() {
   // Windows zoekt System32 (WSL) vóór PATH bij een kale executable-naam.
@@ -70,6 +71,38 @@ void main() {
       expect(workflow, contains('ref: \${{ github.sha }}'));
     },
   );
+
+  test('native Linux audio dependencies are prepared before the build', () {
+    final workflow = loadYaml(
+      File('.forgejo/workflows/release-channel.yml').readAsStringSync(),
+    );
+    final steps = (workflow['jobs']['build']['steps'] as YamlList)
+        .cast<YamlMap>();
+    final setupIndex = steps.indexWhere(
+      (step) => step['name'] == 'Bouwgereedschap voor het gekozen kanaal',
+    );
+    final buildIndex = steps.indexWhere(
+      (step) => step['name'] == 'Gekozen kanaal bouwen en bron controleren',
+    );
+    expect(setupIndex, greaterThanOrEqualTo(0));
+    expect(buildIndex, greaterThan(setupIndex));
+    final setup = steps[setupIndex]['run'] as String;
+    for (final dependency in [
+      'libpulse-dev',
+      'libgstreamer1.0-dev',
+      'gstreamer1.0-plugins-base',
+      'gstreamer1.0-plugins-good',
+      'gstreamer1.0-libav',
+    ]) {
+      expect(setup, contains(dependency));
+    }
+    expect(
+      setup,
+      contains(
+        'pkg-config --print-errors --exists gstreamer-1.0 libpulse libpulse-simple',
+      ),
+    );
+  });
 
   test('invalid source identity stops before any build command', () async {
     final result = await Process.run(bash, [

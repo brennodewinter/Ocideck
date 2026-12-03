@@ -127,6 +127,11 @@ jobs:
               apt-get -o APT::Get::Always-Include-Phased-Updates=true upgrade -y --with-new-pkgs --no-install-recommends
             fi
             apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libmpv-dev file
+            if [ "$CHANNEL" != linux-debian12 ]; then
+              apt-get install -y --no-install-recommends libpulse-dev libgstreamer1.0-dev \
+                gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
+              pkg-config --print-errors --exists gstreamer-1.0 libpulse libpulse-simple
+            fi
             case "$CHANNEL" in
               linux-debian12) apt-get install -y --no-install-recommends docker.io iproute2 ;;
               linux-rpm) apt-get install -y --no-install-recommends rpm ;;
