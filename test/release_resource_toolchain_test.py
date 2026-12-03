@@ -126,8 +126,28 @@ if sys.argv[1]=='check-toolchain': sys.exit(1)
                     'git': '#!/bin/sh\necho ' + SHA + '\n',
                     'dart': '#!/bin/sh\nexit 0\n',
                     'ninja': "#!/usr/bin/env python3\nimport json,os,sys\nopen(os.environ['CALLS'],'a').write(json.dumps(sys.argv[1:])+'\\n')\n",
-                    'make': '#!/bin/sh\n[ "$1" = check-toolchain ] && exit 0\nninja -C build install -j99\nexit 17\n',
-                    'flutter': '#!/bin/sh\n[ "$1" = pub ] && exit 0\n[ "$1" = config ] && exit 0\nninja -C build install -j99\nexit 17\n',
+                    'make': '''#!/bin/sh
+[ "$1" = check-toolchain ] && exit 0
+test -f .dart_tool/package_config.json || exit 19
+ninja -C build install -j99
+exit 17
+''',
+                    'flutter': '''#!/bin/sh
+set -eu
+if [ "$1" = pub ]; then
+    test "$#" -eq 3
+    test "$2" = get
+    test "$3" = --enforce-lockfile
+    test "${REJECT_PUB:-no}" = no || exit 29
+    mkdir -p .dart_tool
+    printf '{}' > .dart_tool/package_config.json
+    exit 0
+fi
+[ "$1" = config ] && exit 0
+test -f .dart_tool/package_config.json || exit 19
+ninja -C build install -j99
+exit 17
+''',
                 }
                 for name, source in binaries.items():
                     executable = root / 'bin' / name
@@ -145,8 +165,12 @@ if sys.argv[1]=='check-toolchain': sys.exit(1)
                 self.assertEqual(result.returncode, 17, result.stderr)
                 self.assertEqual(json.loads(calls.read_text()),
                                  ['-j2', '-C', 'build', 'install'])
-                # De wrapper verandert alleen zijn subprocess, niet het omringende PATH.
                 calls.unlink()
+                result = subprocess.run(command, cwd=root, env=dict(environment, REJECT_PUB='yes'),
+                                        capture_output=True)
+                self.assertEqual(result.returncode, 29, result.stderr)
+                self.assertFalse(calls.exists())
+                # De wrapper verandert alleen zijn subprocess, niet het omringende PATH.
                 subprocess.run(['ninja', '--version'], env=environment, check=True)
                 self.assertEqual(json.loads(calls.read_text()), ['--version'])
 
