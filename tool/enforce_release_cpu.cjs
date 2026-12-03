@@ -13,6 +13,17 @@ const REPOSITORY = 'LibreKAT/Ocideck';
 const API = FORGE + '/api/v1/repos/' + REPOSITORY;
 const LIMIT = 2000000000;
 const MAX_BYTES = 1024 * 1024;
+const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+const RETRYABLE_NETWORK = new Set(['ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'ETIMEDOUT', 'EAI_AGAIN']);
+
+class RetryableForgejoRead extends Error {}
+
+class GuardVerificationError extends Error {
+  constructor(phase) {
+    super('release CPU guard verification failed');
+    this.phase = phase;
+  }
+}
 
 function requireValue(condition) {
   if (!condition) throw new Error('release CPU guard refused unverifiable state');
@@ -71,9 +82,13 @@ function requestJSON({ url, method = 'GET', body, token, deadline }, modules = {
       finished = true;
       clearTimeout(timer);
       if (error) {
-        reject(new Error('release CPU guard request failed'));
+        reject(error);
         if (request) request.destroy();
       } else resolve(value);
+    }
+    function fail(retryable = false) {
+      const Failure = retryable ? RetryableForgejoRead : Error;
+      finish(new Failure('release CPU guard request failed'));
     }
     try {
       const target = new URL(url);
@@ -97,7 +112,7 @@ function requestJSON({ url, method = 'GET', body, token, deadline }, modules = {
       request = (forge ? modules.https : modules.http).request(target, options, response => {
         if (response.statusCode !== 200) {
           response.resume();
-          finish(true);
+          fail(forge && RETRYABLE_STATUS.has(response.statusCode));
           return;
         }
         let length = 0;
@@ -106,24 +121,24 @@ function requestJSON({ url, method = 'GET', body, token, deadline }, modules = {
           if (finished) return;
           length += chunk.length;
           if (length > MAX_BYTES) {
-            finish(true);
+            fail();
             response.destroy();
           } else chunks.push(chunk);
         });
-        response.on('error', () => finish(true));
-        response.on('aborted', () => finish(true));
+        response.on('error', error => fail(forge && RETRYABLE_NETWORK.has(error.code)));
+        response.on('aborted', () => fail(forge));
         response.on('end', () => {
           if (finished) return;
           try {
             requireValue(now() < deadline);
             finish(false, JSON.parse(Buffer.concat(chunks).toString('utf8')));
-          } catch (_) { finish(true); }
+          } catch (_) { fail(); }
         });
       });
-      request.on('error', () => finish(true));
-      timer = setTimeout(() => finish(true), Math.min(15000, remaining));
+      request.on('error', error => fail(forge && RETRYABLE_NETWORK.has(error.code)));
+      timer = setTimeout(() => fail(forge), Math.min(15000, remaining));
       request.end(body);
-    } catch (_) { finish(true); }
+    } catch (_) { fail(); }
   });
 }
 
@@ -144,68 +159,95 @@ function inspectIdentity(value, identity, expected, kernelHostname) {
 
 async function enforce({ env = process.env, read = path => fs.readFileSync(path, 'utf8'), hostname = os.hostname,
   request = requestJSON, now = Date.now } = {}) {
-  const expected = {
-    image: env.EXPECTED_IMAGE, memory: Number(env.EXPECTED_MEMORY_GIB) * 1024 ** 3,
-    controller: env.GITHUB_SHA, source: env.SOURCE_SHA, run: Number(env.GITHUB_RUN_ID), job: env.GITHUB_JOB,
-  };
-  requireValue(env.GITHUB_REPOSITORY === REPOSITORY && /^[48]$/.test(env.EXPECTED_MEMORY_GIB || '')
-    && /^pawprint\.vigilis\.online\/librekat\/[a-z0-9._-]+(?::[a-zA-Z0-9._-]+)?@sha256:[a-f0-9]{64}$/.test(expected.image || '')
-    && /^[a-f0-9]{40}$/.test(expected.controller || '') && /^[a-f0-9]{40}$/.test(expected.source || '')
-    && /^[1-9]\d*$/.test(env.GITHUB_RUN_ID || '') && Number.isSafeInteger(expected.run)
-    && /^[a-zA-Z0-9_-]+$/.test(expected.job || '') && env.FORGEJO_TOKEN && !/[\r\n]/.test(env.FORGEJO_TOKEN));
-  const deadline = now() + 60000;
-  const identity = kernelIdentity(read('/proc/self/mountinfo'), read('/proc/net/route'));
-  const docker = 'http://' + identity.gateway + ':2375/v1.56/containers/' + identity.id;
-  async function call(url, method = 'GET', body, token) {
-    requireValue(now() < deadline);
-    const response = await request({ url, method, body, token, deadline });
-    requireValue(now() < deadline);
-    return response;
+  let phase = 'worker-environment';
+  try {
+    const expected = {
+      image: env.EXPECTED_IMAGE, memory: Number(env.EXPECTED_MEMORY_GIB) * 1024 ** 3,
+      controller: env.GITHUB_SHA, source: env.SOURCE_SHA, run: Number(env.GITHUB_RUN_ID), job: env.GITHUB_JOB,
+    };
+    requireValue(env.GITHUB_REPOSITORY === REPOSITORY && /^[48]$/.test(env.EXPECTED_MEMORY_GIB || '')
+      && /^pawprint\.vigilis\.online\/librekat\/[a-z0-9._-]+(?::[a-zA-Z0-9._-]+)?@sha256:[a-f0-9]{64}$/.test(expected.image || '')
+      && /^[a-f0-9]{40}$/.test(expected.controller || '') && /^[a-f0-9]{40}$/.test(expected.source || '')
+      && /^[1-9]\d*$/.test(env.GITHUB_RUN_ID || '') && Number.isSafeInteger(expected.run)
+      && /^[a-zA-Z0-9_-]+$/.test(expected.job || '') && env.FORGEJO_TOKEN && !/[\r\n]/.test(env.FORGEJO_TOKEN));
+    const deadline = now() + 60000;
+    phase = 'kernel-identity';
+    const identity = kernelIdentity(read('/proc/self/mountinfo'), read('/proc/net/route'));
+    const docker = 'http://' + identity.gateway + ':2375/v1.56/containers/' + identity.id;
+    async function call(url, method = 'GET', body, token) {
+      requireValue(now() < deadline);
+      const response = await request({ url, method, body, token, deadline });
+      requireValue(now() < deadline);
+      return response;
+    }
+    async function forgeRead(path) {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await call(API + path, 'GET', undefined, env.FORGEJO_TOKEN);
+        } catch (error) {
+          if (!(error instanceof RetryableForgejoRead) || attempt === 3 || now() >= deadline) throw error;
+        }
+      }
+    }
+    phase = 'container-read';
+    const before = await call(docker + '/json');
+    phase = 'container-policy';
+    const task = inspectIdentity(before, identity, expected, hostname());
+    const kernelBefore = cpuMax(read('/sys/fs/cgroup/cpu.max'));
+    // Never widen an administrator's existing CPU restriction or repair an unknown policy.
+    requireValue(before.HostConfig.CpuQuota === 0 && before.HostConfig.CpuPeriod === 0
+      && ((before.HostConfig.NanoCpus === 0 && kernelBefore.quota === null)
+        || (before.HostConfig.NanoCpus === LIMIT && twoCpus(kernelBefore))));
+    phase = 'pawprint-run-read';
+    const run = await forgeRead('/actions/runs/' + expected.run);
+    phase = 'pawprint-run-identity';
+    requireValue(run && run.id === expected.run && run.repository?.full_name === REPOSITORY
+      && Number.isSafeInteger(run.repository.id) && run.repository.id > 0 && run.commit_sha === expected.controller
+      && run.status === 'running' && run.workflow_id === 'release-channel.yml' && run.trigger_event === 'workflow_dispatch'
+      && typeof run.event_payload === 'string');
+    const payload = JSON.parse(run.event_payload);
+    requireValue(payload?.inputs?.source_sha === expected.source);
+    phase = 'pawprint-jobs-read';
+    const jobs = await forgeRead('/actions/runs/' + expected.run + '/jobs');
+    phase = 'pawprint-job-identity';
+    requireValue(Array.isArray(jobs) && jobs.length < 100);
+    const matches = jobs.filter(job => job && job.task_id === task);
+    requireValue(matches.length === 1 && matches[0].status === 'running' && matches[0].run_id === expected.run
+      && matches[0].repo_id === run.repository.id && Number.isSafeInteger(matches[0].id) && matches[0].id > 0);
+    phase = 'container-update';
+    let updated = false;
+    if (before.HostConfig.NanoCpus !== LIMIT || !twoCpus(kernelBefore)) {
+      const result = await call(docker + '/update', 'POST', '{"NanoCpus":2000000000}');
+      requireValue(result && typeof result === 'object' && !Array.isArray(result)
+        && Object.keys(result).every(key => key === 'Warnings')
+        && (result.Warnings === null || (Array.isArray(result.Warnings) && result.Warnings.length === 0)));
+      updated = true;
+    }
+    phase = 'cpu-readback';
+    const after = await call(docker + '/json');
+    requireValue(inspectIdentity(after, identity, expected, hostname()) === task && after.Name === before.Name);
+    const oldHost = { ...before.HostConfig }, newHost = { ...after.HostConfig };
+    delete oldHost.NanoCpus;
+    delete newHost.NanoCpus;
+    const kernelAfter = cpuMax(read('/sys/fs/cgroup/cpu.max'));
+    requireValue(isDeepStrictEqual(oldHost, newHost) && after.HostConfig.NanoCpus === LIMIT && twoCpus(kernelAfter));
+    return { source: expected.source, controller: expected.controller, run: expected.run, job: matches[0].id,
+      task, container: identity.id, image: expected.image, memory_bytes: after.HostConfig.Memory,
+      cpu_before: { nano_cpus: before.HostConfig.NanoCpus, kernel: kernelBefore },
+      cpu_after: { nano_cpus: after.HostConfig.NanoCpus, kernel: kernelAfter }, updated };
+  } catch (_) {
+    throw new GuardVerificationError(phase);
   }
-  const before = await call(docker + '/json');
-  const task = inspectIdentity(before, identity, expected, hostname());
-  const kernelBefore = cpuMax(read('/sys/fs/cgroup/cpu.max'));
-  // Never widen an administrator's existing CPU restriction or repair an unknown policy.
-  requireValue(before.HostConfig.CpuQuota === 0 && before.HostConfig.CpuPeriod === 0
-    && ((before.HostConfig.NanoCpus === 0 && kernelBefore.quota === null)
-      || (before.HostConfig.NanoCpus === LIMIT && twoCpus(kernelBefore))));
-  const run = await call(API + '/actions/runs/' + expected.run, 'GET', undefined, env.FORGEJO_TOKEN);
-  requireValue(run && run.id === expected.run && run.repository?.full_name === REPOSITORY
-    && Number.isSafeInteger(run.repository.id) && run.repository.id > 0 && run.commit_sha === expected.controller
-    && run.status === 'running' && run.workflow_id === 'release-channel.yml' && run.trigger_event === 'workflow_dispatch'
-    && typeof run.event_payload === 'string');
-  const payload = JSON.parse(run.event_payload);
-  requireValue(payload?.inputs?.source_sha === expected.source);
-  const jobs = await call(API + '/actions/runs/' + expected.run + '/jobs', 'GET', undefined, env.FORGEJO_TOKEN);
-  requireValue(Array.isArray(jobs) && jobs.length < 100);
-  const matches = jobs.filter(job => job && job.task_id === task);
-  requireValue(matches.length === 1 && matches[0].status === 'running' && matches[0].run_id === expected.run
-    && matches[0].repo_id === run.repository.id && Number.isSafeInteger(matches[0].id) && matches[0].id > 0);
-  let updated = false;
-  if (before.HostConfig.NanoCpus !== LIMIT || !twoCpus(kernelBefore)) {
-    const result = await call(docker + '/update', 'POST', '{"NanoCpus":2000000000}');
-    requireValue(result && typeof result === 'object' && !Array.isArray(result)
-      && Object.keys(result).every(key => key === 'Warnings')
-      && (result.Warnings === null || (Array.isArray(result.Warnings) && result.Warnings.length === 0)));
-    updated = true;
-  }
-  const after = await call(docker + '/json');
-  requireValue(inspectIdentity(after, identity, expected, hostname()) === task && after.Name === before.Name);
-  const oldHost = { ...before.HostConfig }, newHost = { ...after.HostConfig };
-  delete oldHost.NanoCpus;
-  delete newHost.NanoCpus;
-  const kernelAfter = cpuMax(read('/sys/fs/cgroup/cpu.max'));
-  requireValue(isDeepStrictEqual(oldHost, newHost) && after.HostConfig.NanoCpus === LIMIT && twoCpus(kernelAfter));
-  return { source: expected.source, controller: expected.controller, run: expected.run, job: matches[0].id,
-    task, container: identity.id, image: expected.image, memory_bytes: after.HostConfig.Memory,
-    cpu_before: { nano_cpus: before.HostConfig.NanoCpus, kernel: kernelBefore },
-    cpu_after: { nano_cpus: after.HostConfig.NanoCpus, kernel: kernelAfter }, updated };
 }
 
 if (require.main === module) {
   Promise.resolve().then(() => { requireValue(process.argv.length === 2); return enforce(); })
     .then(receipt => process.stdout.write(JSON.stringify(receipt) + '\n'))
-    .catch(() => { process.stderr.write('release CPU guard: verification failed; release work refused\n'); process.exitCode = 1; });
+    .catch(error => {
+      const phase = error instanceof GuardVerificationError ? ' (' + error.phase + ')' : '';
+      process.stderr.write('release CPU guard: verification failed' + phase + '; release work refused\n');
+      process.exitCode = 1;
+    });
 }
 
 module.exports = { enforce, kernelIdentity, cpuMax, requestJSON };
