@@ -6,9 +6,11 @@ evidence_root=${1:?An evidence directory is required}
 shift
 [[ $# -gt 0 ]] || { echo 'A launch command is required' >&2; exit 2; }
 startup_seconds=${OCIDECK_PROBE_STARTUP_SECONDS:-20}
+loader_seconds=${OCIDECK_PROBE_LOADER_SECONDS:-90}
 settle_seconds=${OCIDECK_PROBE_SETTLE_SECONDS:-3}
 session_seconds=45
-[[ "$startup_seconds" =~ ^[1-9][0-9]?$ && "$settle_seconds" =~ ^[1-9][0-9]?$ ]] || exit 2
+[[ "$startup_seconds" =~ ^[1-9][0-9]?$ && "$loader_seconds" =~ ^[1-9][0-9]?$
+   && "$settle_seconds" =~ ^[1-9][0-9]?$ ]] || exit 2
 
 mkdir -p -- "$evidence_root"
 evidence=$(mktemp -d "$evidence_root/start.XXXXXX")
@@ -54,7 +56,7 @@ install -d -m 0700 "$XDG_RUNTIME_DIR"
 # session's provider before we launch, so a real keychain error stays fatal.
 # The positional parameters below belong to the shell inside the session.
 # shellcheck disable=SC2016
-timeout --kill-after=3s "$((session_seconds + startup_seconds + settle_seconds + 4))s" \
+timeout --kill-after=3s "$((session_seconds + loader_seconds + startup_seconds + settle_seconds + 4))s" \
   xvfb-run -a dbus-run-session -- bash -ec '
     ready=$1
     shift
@@ -66,18 +68,24 @@ timeout --kill-after=3s "$((session_seconds + startup_seconds + settle_seconds +
   ' linux-start-probe "$session_ready" "$@" >"$evidence/stdout.log" 2>"$evidence/stderr.log" &
 probe_pid=$!
 session_deadline=$((SECONDS + session_seconds))
+loader_deadline=0
 start_deadline=0
 frame_seen=0
 settle_deadline=0
 while kill -0 "$probe_pid" 2>/dev/null; do
   snapshot_log > "$evidence/ocideck.log"
-  if (( start_deadline == 0 )); then
+  if (( loader_deadline == 0 )); then
     if [[ -f "$session_ready" ]]; then
-      start_deadline=$((SECONDS + startup_seconds))
+      loader_deadline=$((SECONDS + loader_seconds))
     elif (( SECONDS >= session_deadline )); then
       echo 'The desktop session did not become ready by the deadline' >&2
       exit 1
     fi
+  fi
+  # The desktop session is ready before the native loader enters the app.
+  if (( loader_deadline && !start_deadline && !frame_seen )) &&
+      grep -Eq '^[^[:space:]]+ INFO opstart: main \(\+[0-9]+ ms\)$' "$evidence/ocideck.log"; then
+    start_deadline=$((SECONDS + startup_seconds))
   fi
   if grep -Eq '^[^[:space:]]+ (ERROR |WARN opstart: nog geen eerste frame na 10 s($| ))' "$evidence/ocideck.log"; then
     echo 'OciDeck reported a startup error' >&2
@@ -90,6 +98,10 @@ while kill -0 "$probe_pid" 2>/dev/null; do
   if (( frame_seen && SECONDS >= settle_deadline )); then
     echo "OciDeck rendered its first frame and stayed running. Evidence: $evidence"
     exit 0
+  fi
+  if (( !frame_seen && loader_deadline && !start_deadline && SECONDS >= loader_deadline )); then
+    echo 'OciDeck did not log its application startup by the loader deadline' >&2
+    exit 1
   fi
   if (( !frame_seen && start_deadline && SECONDS >= start_deadline )); then
     echo 'OciDeck did not record a first rasterized frame by the deadline' >&2
