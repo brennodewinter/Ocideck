@@ -407,6 +407,7 @@ class PublicSurfacesTest(unittest.TestCase):
             site = Mock()
             site.get.side_effect = [
                 {'workflow_runs': [dict(deploy, commit_sha='f' * 40, status='success')]},
+                {'object': {'sha': deployment_commit}},
                 {'workflow_runs': [dict(deploy, status='waiting')]},
                 {'workflow_runs': [dict(deploy, status='success')]},
                 [{'status': 'success'}],
@@ -426,13 +427,35 @@ class PublicSurfacesTest(unittest.TestCase):
                  patch.object(surfaces, 'verify_pages') as verify, \
                  patch.object(surfaces, 'save', side_effect=lambda _, _phase, value: value), \
                  patch.object(surfaces.time, 'sleep') as sleep:
-                self.assertEqual({'commit': deployment_commit, 'deploy_run_id': 53},
+                self.assertEqual({'commit': deployment_commit, 'deploy_run_id': 53, 'deployed_commit': deployment_commit},
                                  surfaces.website(args, api))
             api.post.assert_called_once()
             self.assertEqual('windows', api.post.call_args.args[1]['inputs']['channel'])
             receipt.assert_called_once_with(api, 42, 'rollback-test-website', args.tag, 'windows')
             verify.assert_called_once_with(proof, {'windows': 'signed URL'})
             self.assertEqual(4, sleep.call_count)
+
+    def test_failed_website_deployment_can_be_replaced_by_a_verified_main_descendant(self):
+        source, tip = 'a' * 40, 'b' * 40
+        prefix = '/actions/runs?limit=100&page=1&head_sha='
+        old = {'id': 42, 'status': 'failure', 'commit_sha': source, 'workflow_id': 'deploy.yml'}
+        new = {'id': 43, 'status': 'success', 'commit_sha': tip, 'workflow_id': 'deploy.yml'}
+        responses = {
+            prefix + source: {'workflow_runs': [old]},
+            prefix + tip: {'workflow_runs': [new]},
+            '/git/refs/heads/main': {'object': {'sha': tip}},
+            '/git/commits/' + tip: {'sha': tip, 'parents': [{'sha': source}]},
+            '/actions/runs/43/jobs': [{'status': 'success'}],
+        }
+        api = Mock()
+        api.get.side_effect = responses.__getitem__
+        self.assertEqual(new, surfaces.wait_for_website_run(
+            api, lambda: surfaces.site_deployment(api, source), None, 'website deployment', 'missing'))
+
+        responses['/git/commits/' + tip]['parents'] = []
+        with self.assertRaisesRegex(ValueError, 'is not terminal green'):
+            surfaces.wait_for_website_run(
+                api, lambda: surfaces.site_deployment(api, source), None, 'website deployment', 'missing')
 
     def test_website_wait_stops_on_failure_and_preserves_pending_state_at_timeout(self):
         api = Mock()
