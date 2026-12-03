@@ -18,7 +18,21 @@ if channel not in ('web', 'linux-debian12', 'linux-tar', 'linux-deb', 'linux-rpm
 PY
 [[ "$REF" == "codex/release-candidate-${TAG}-${SHA}" ]] || { echo 'Onjuiste vaste kandidaatref' >&2; exit 1; }
 [[ "$(git rev-parse HEAD)" == "$SHA" ]] || { echo 'Checkout wijkt af van bron-SHA' >&2; exit 1; }
-[[ "$(git ls-remote --exit-code origin "refs/heads/$REF" | awk '{print $1}')" == "$SHA" ]] || { echo 'Kandidaatref wijkt af van bron-SHA' >&2; exit 1; }
+expected_ref="refs/heads/$REF"
+for attempt in 1 2 3; do
+  if remote_ref="$(git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=20 ls-remote --exit-code origin "$expected_ref")" &&
+      [[ -n "$remote_ref" ]]; then
+    [[ "$remote_ref" == "$SHA"$'\t'"$expected_ref" ]] ||
+      { echo 'Kandidaatref wijkt af van bron-SHA' >&2; exit 1; }
+    break
+  fi
+  if [[ "$attempt" == 3 ]]; then
+    echo 'Kandidaatref op Pawprint bleef onleesbaar' >&2
+    exit 1
+  fi
+  echo 'Kandidaatref tijdelijk onleesbaar, probeer opnieuw' >&2
+  sleep "$attempt"
+done
 [[ "$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)" == "${TAG#v}" ]] || { echo 'Bronversie wijkt af' >&2; exit 1; }
 # Nieuwe jobwerkmap vereist: oude bestanden mogen niet als bouwresultaat meetellen.
 [[ ! -e dist ]] || { echo 'dist moet afwezig zijn' >&2; exit 1; }
