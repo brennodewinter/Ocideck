@@ -219,6 +219,15 @@ exit 17
         self.assertLess(upgrade, build)
         self.assertIn('if [ "$CHANNEL" = linux-flatpak ]; then', text[refresh:upgrade])
 
+    def test_flatpak_consumer_provisions_python_before_download(self):
+        workflow = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
+        consumer = workflow.split('\n  consumer-flatpak:\n', 1)[1].split('\n  consumer-tar:\n', 1)[0]
+        install = consumer.index('apt-get install -y --no-install-recommends python3')
+        self.assertLess(consumer.index('run: node controller/tool/enforce_release_cpu.cjs'), install)
+        self.assertLess(install, consumer.index('uses: actions/download-artifact@'))
+        self.assertIn('python3 controller/scripts/linux_source_bundle.py verify', consumer)
+        self.assertIn('python3 controller/tool/check_native_release_sbom.py', consumer)
+
     def test_docker_guards_precede_source_and_candidate_execution(self):
         text = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
         self.assertIn("startsWith(inputs.channel, 'linux-') && 'linux-packages' || inputs.channel", text)

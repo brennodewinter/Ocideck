@@ -430,6 +430,13 @@ jobs:
           EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-consumer-flatpak@sha256:5c465f30d5a7019b953b4004c559436a4865bc280d6aef566fcf690f12b70012
           EXPECTED_MEMORY_GIB: "4"
         run: node controller/tool/enforce_release_cpu.cjs
+      - name: Python voor de Flatpak-inhoudscontrole
+        run: |
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get -o APT::Update::Error-Mode=any update
+          apt-get install -y --no-install-recommends python3
+          python3 --version
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: channel-build, path: dist }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
