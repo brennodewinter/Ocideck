@@ -21,13 +21,14 @@ if(MEDIA_KIT_LIBS_AVAILABLE)
     "video_output_manager.cc"
     "video_output.cc"
     "utils.cc"
+    "mpv_api.cc"
   )
 
   apply_standard_settings(${PLUGIN_NAME})
 
   # Check for libmpv & epoxy headers & libraries.
   find_package(PkgConfig REQUIRED)
-  pkg_check_modules(mpv IMPORTED_TARGET mpv)
+  pkg_check_modules(mpv REQUIRED mpv)
   pkg_check_modules(epoxy IMPORTED_TARGET epoxy)
 
   set_target_properties(
@@ -41,6 +42,7 @@ if(MEDIA_KIT_LIBS_AVAILABLE)
   )
   
   target_compile_options(${PLUGIN_NAME} PRIVATE "${mpv_CFLAGS_OTHER}")
+  target_include_directories(${PLUGIN_NAME} PRIVATE ${mpv_INCLUDE_DIRS})
   target_compile_options(${PLUGIN_NAME} PRIVATE "${epoxy_CFLAGS_OTHER}")
 
   target_include_directories(
@@ -54,8 +56,8 @@ if(MEDIA_KIT_LIBS_AVAILABLE)
     ${PLUGIN_NAME} PRIVATE
     flutter
     PkgConfig::GTK
-    PkgConfig::mpv
     PkgConfig::epoxy
+    ${CMAKE_DL_LIBS}
   )
 else()
   message(NOTICE "media_kit: WARNING: package:media_kit_libs_*** not found.")

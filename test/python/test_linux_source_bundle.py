@@ -93,6 +93,16 @@ class SourceBundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             source.verify(self.bundle)
 
+    def test_cached_bundle_verifies_exact_source_and_version(self):
+        self.stage()
+        revision = subprocess.check_output(
+            ['git', '-C', str(self.project), 'rev-parse', 'HEAD'], text=True).strip()
+        source.verify(self.bundle, revision=revision, version='1.0')
+        with self.assertRaisesRegex(ValueError, 'source revision differs'):
+            source.verify(self.bundle, revision='a' * 40, version='1.0')
+        with self.assertRaisesRegex(ValueError, 'version differs'):
+            source.verify(self.bundle, revision=revision, version='2.0')
+
     def test_flatpak_additions_require_matching_separate_inventory(self):
         self.stage()
         library = self.bundle / 'lib/libsample.so.1'

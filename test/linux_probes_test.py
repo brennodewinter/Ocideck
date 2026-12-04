@@ -12,6 +12,54 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / 'scripts'
 
 
+@unittest.skipUnless(sys.platform.startswith('linux') and shutil.which('c++')
+                     and shutil.which('pkg-config'), 'requires the Linux C++ toolchain')
+class MpvRuntimeTest(unittest.TestCase):
+    def test_incompatible_libass_is_reported_when_mpv_is_requested(self):
+        flags = subprocess.run(['pkg-config', '--cflags', 'mpv'], capture_output=True, text=True)
+        if flags.returncode:
+            self.skipTest('requires libmpv development headers')
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            plugin = ROOT / 'third_party/media_kit_video_linux/linux'
+            main = root / 'main.cc'
+            main.write_text('#include "mpv_api.h"\n#include <iostream>\n'
+                            'int main(int argc, char**) {\n'
+                            '  if (argc == 1) return 0;\n'
+                            '  std::cerr << mpv_api().error;\n'
+                            '  return mpv_api().error.empty() ? 0 : 1;\n}\n')
+            executable = root / 'probe'
+            subprocess.run(['c++', '-std=c++14', '-Wall', '-Werror', '-I', str(plugin),
+                            *flags.stdout.split(), str(main), str(plugin / 'mpv_api.cc'),
+                            '-ldl', '-o', str(executable)], check=True)
+            env = dict(os.environ)
+            env.pop('LIBMPV_LIBRARY_PATH', None)
+            env.pop('LD_LIBRARY_PATH', None)
+            subprocess.run([executable, 'video'], env=env, check=True, timeout=15)
+
+            subtitle = root / 'subtitle.c'
+            subtitle.write_text('void ass_configure_prune(void) {}\n')
+            libass = root / 'libass.so.9'
+            shared = ['cc', '-shared', '-fPIC']
+            subprocess.run([*shared, '-Wl,-soname,libass.so.9', str(subtitle),
+                            '-o', str(libass)], check=True)
+            mpv = root / 'mpv.c'
+            mpv.write_text('extern void ass_configure_prune(void);\n'
+                           'void subtitle_setup(void) { ass_configure_prune(); }\n')
+            subprocess.run([*shared, str(mpv), str(libass), '-o', str(root / 'libmpv.so.2')],
+                           check=True)
+            subtitle.write_text('void old_libass_symbol(void) {}\n')
+            subprocess.run([*shared, '-Wl,-soname,libass.so.9', str(subtitle),
+                            '-o', str(libass)], check=True)
+
+            env['LD_LIBRARY_PATH'] = work
+            subprocess.run([executable], env=env, check=True, timeout=15)
+            result = subprocess.run([executable, 'video'], env=env, capture_output=True,
+                                    text=True, timeout=15)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn('undefined symbol: ass_configure_prune', result.stderr)
+
+
 @unittest.skipUnless(shutil.which('timeout'), 'requires the desktop supervisor timeout')
 class StartupProbeTest(unittest.TestCase):
     def launch(self, fixture, *, session_setup='exit 0', environment=None):

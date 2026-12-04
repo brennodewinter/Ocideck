@@ -240,10 +240,14 @@ def stage(project, bundle, out, version, common=Path('/usr/share/common-licenses
     verify(bundle)
 
 
-def verify(bundle, copied_files=None):
+def verify(bundle, copied_files=None, *, revision=None, version=None):
     bundle = Path(bundle)
     docs = bundle / DOC
     manifest = json.loads((docs / 'BUILD-SOURCES.json').read_text())
+    if revision is not None and manifest['revision'] != revision:
+        raise ValueError('Linux bundle source revision differs')
+    if version is not None and manifest['version'] != version:
+        raise ValueError('Linux bundle version differs')
     if manifest['own_source_license'] != 'EUPL-1.2' or manifest['media_combination_license'] != 'GPL-3.0-or-later':
         raise ValueError('Incorrect Linux distribution licence declaration')
     expected_payload = dict(manifest['payload'])
@@ -333,8 +337,10 @@ if __name__ == '__main__':
     check = sub.add_parser('verify')
     check.add_argument('bundle')
     check.add_argument('--copied-files')
+    check.add_argument('--revision')
+    check.add_argument('--version')
     args = parser.parse_args()
     if args.command == 'verify':
-        verify(args.bundle, args.copied_files)
+        verify(args.bundle, args.copied_files, revision=args.revision, version=args.version)
     else:
         stage(args.project, args.bundle, args.out, args.version)

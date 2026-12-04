@@ -25,7 +25,7 @@ void main() {
     final directory = await Directory.systemTemp.createTemp('ocideck-video-');
     final file = File('${directory.path}/video with spaces.mp4');
     await file.writeAsBytes(base64Decode(videoFixtureBase64));
-    registerDesktopVideo();
+    await registerDesktopVideo();
     final controller = VideoPlayerController.file(file);
     addTearDown(() async {
       await controller.dispose().timeout(const Duration(seconds: 5));
@@ -71,7 +71,7 @@ void main() {
     );
     // Opening a second slide must not replace the platform singleton and lose
     // the player belonging to the first presentation window/slide.
-    registerDesktopVideo();
+    await registerDesktopVideo();
     expect(
       (await controller.position)!.inMilliseconds,
       greaterThanOrEqualTo(1800),

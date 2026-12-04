@@ -10,6 +10,8 @@
 #include "include/media_kit_video/texture_gl.h"
 #include "include/media_kit_video/texture_sw.h"
 
+#include "mpv_api.h"
+
 #include <epoxy/egl.h>
 #include <epoxy/glx.h>
 #include <gdk/gdkwayland.h>
@@ -43,7 +45,7 @@ static void video_output_dispose(GObject* object) {
   
   // Make sure that no more callbacks are invoked from mpv.
   if (self->render_context) {
-    mpv_render_context_set_update_callback(self->render_context, NULL, NULL);
+    mpv_api().set_update_callback(self->render_context, NULL, NULL);
   }
 
   // H/W
@@ -62,7 +64,7 @@ static void video_output_dispose(GObject* object) {
       if (self->egl_context != EGL_NO_CONTEXT) {
         eglMakeCurrent(self->egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, self->egl_context);
       }
-      mpv_render_context_free(self->render_context);
+      mpv_api().render_context_free(self->render_context);
       self->render_context = NULL;
       
       // Restore Flutter's context
@@ -86,7 +88,7 @@ static void video_output_dispose(GObject* object) {
     g_free(self->pixel_buffer);
     g_object_unref(self->texture_sw);
     if (self->render_context != NULL) {
-      mpv_render_context_free(self->render_context);
+      mpv_api().render_context_free(self->render_context);
       self->render_context = NULL;
     }
   }
@@ -135,7 +137,7 @@ VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
   }
   self->configuration.enable_hardware_acceleration = TRUE;
 #endif
-  mpv_set_option_string(self->handle, "video-sync", "audio");
+  mpv_api().set_option_string(self->handle, "video-sync", "audio");
   // Causes frame drops with `pulse` audio output. (SlotSun/dart_simple_live#42)
   // mpv_set_option_string(self->handle, "video-timing-offset", "0");
   gboolean hardware_acceleration_supported = FALSE;
@@ -217,8 +219,9 @@ VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
                 params[2].data = gdk_x11_display_get_xdisplay(display);
               }
               
-              if (mpv_render_context_create(&self->render_context, self->handle, params) == 0) {
-                mpv_render_context_set_update_callback(
+              if (mpv_api().render_context_create(&self->render_context,
+                                                  self->handle, params) == 0) {
+                mpv_api().set_update_callback(
                     self->render_context,
                     [](void* data) {
                       VideoOutput* self = (VideoOutput*)data;
@@ -266,9 +269,9 @@ VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
           {MPV_RENDER_PARAM_API_TYPE, (void*)MPV_RENDER_API_TYPE_SW},
           {MPV_RENDER_PARAM_INVALID, (void*)0},
       };
-      if (mpv_render_context_create(&self->render_context, self->handle,
-                                    params) == 0) {
-        mpv_render_context_set_update_callback(
+      if (mpv_api().render_context_create(&self->render_context, self->handle,
+                                          params) == 0) {
+        mpv_api().set_update_callback(
             self->render_context,
             [](void* data) {
               gdk_threads_add_idle(
@@ -290,7 +293,7 @@ VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
                           {MPV_RENDER_PARAM_SW_POINTER, self->pixel_buffer},
                           {MPV_RENDER_PARAM_INVALID, (void*)0},
                       };
-                      mpv_render_context_render(self->render_context, params);
+                      mpv_api().render(self->render_context, params);
                       fl_texture_registrar_mark_texture_frame_available(
                           self->texture_registrar,
                           FL_TEXTURE(self->texture_sw));
@@ -379,7 +382,7 @@ gint64 video_output_get_width(VideoOutput* self) {
   gint64 height = 0;
 
   mpv_node params;
-  mpv_get_property(self->handle, "video-out-params", MPV_FORMAT_NODE, &params);
+  mpv_api().get_property(self->handle, "video-out-params", MPV_FORMAT_NODE, &params);
 
   int64_t dw = 0, dh = 0, rotate = 0;
   if (params.format == MPV_FORMAT_NODE_MAP) {
@@ -398,7 +401,7 @@ gint64 video_output_get_width(VideoOutput* self) {
         }
       }
     }
-    mpv_free_node_contents(&params);
+    mpv_api().free_node_contents(&params);
   }
 
   width = rotate == 0 || rotate == 180 ? dw : dh;
@@ -429,7 +432,7 @@ gint64 video_output_get_height(VideoOutput* self) {
   gint64 height = 0;
 
   mpv_node params;
-  mpv_get_property(self->handle, "video-out-params", MPV_FORMAT_NODE, &params);
+  mpv_api().get_property(self->handle, "video-out-params", MPV_FORMAT_NODE, &params);
 
   int64_t dw = 0, dh = 0, rotate = 0;
   if (params.format == MPV_FORMAT_NODE_MAP) {
@@ -448,7 +451,7 @@ gint64 video_output_get_height(VideoOutput* self) {
         }
       }
     }
-    mpv_free_node_contents(&params);
+    mpv_api().free_node_contents(&params);
   }
 
   width = rotate == 0 || rotate == 180 ? dw : dh;
