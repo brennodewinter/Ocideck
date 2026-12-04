@@ -8,6 +8,19 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.23] — 2026-12-04
+
+### Fixed
+
+- OciDeck start op Linux als `libmpv` en `libass` incompatibel zijn. Bij
+  een video verschijnt een laadfout en staat de diagnose in het log (#3438).
+- De zelfstandige HTML-export gebruikt DOMPurify 3.5.1 (#3440).
+
+### Changed
+
+- Tar, deb, RPM en AppImage gebruiken dezelfde gecontroleerde bundel per
+  broncommit en bouwomgeving. Elk formaat houdt zijn eigen installatieproef (#3387).
+
 ## [0.7.22] — 2026-12-02
 
 ### Added
