@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.15+57",
-  "documentNamespace": "https://ocideck.app/spdx/ad7daf8e-6a8b-552e-8049-54fda96c60d8",
+  "documentNamespace": "https://ocideck.app/spdx/a069c3bc-461d-581f-8f0c-514d4c11756f",
   "creationInfo": {
-    "created": "2026-12-04T20:05:22.009226Z",
+    "created": "2026-12-04T22:26:29.229465Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -5494,22 +5494,22 @@
     {
       "SPDXID": "SPDXRef-250-dompurify",
       "name": "dompurify",
-      "versionInfo": "3.4.17",
-      "downloadLocation": "https://cdn.jsdelivr.net/npm/dompurify@3.4.17/dist/purify.min.js",
+      "versionInfo": "3.5.1",
+      "downloadLocation": "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js",
       "filesAnalyzed": false,
       "licenseConcluded": "Apache-2.0 OR MPL-2.0",
       "licenseDeclared": "Apache-2.0 OR MPL-2.0",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "cd37898f9782adf54820c413191b5691803f0f137c799d6edcfd38523b4c2c31"
+          "checksumValue": "a13be6d8a4a810f42894a3112b219d642e403146100afee22d923a0ae9476d64"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/dompurify@3.4.17"
+          "referenceLocator": "pkg:npm/dompurify@3.5.1"
         }
       ],
       "comment": "Vendored into purify.min.js, inlined into the HTML export."

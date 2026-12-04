@@ -272,7 +272,7 @@ The JSON documents carry **913 dependency relations** between these components: 
 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
-| dompurify | 3.4.17 | Apache-2.0 OR MPL-2.0 | — | `pkg:npm/dompurify@3.4.17` |
+| dompurify | 3.5.1 | Apache-2.0 OR MPL-2.0 | — | `pkg:npm/dompurify@3.5.1` |
 | highlight.js | 11.11.1 | BSD-3-Clause | — | `pkg:npm/highlight.js@11.11.1` |
 | marked | 18.0.5 | MIT | — | `pkg:npm/marked@18.0.5` |
 | mathjax | 3.2.2 | Apache-2.0 | — | `pkg:npm/mathjax@3.2.2` |

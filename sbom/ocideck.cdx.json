@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:130929f3-31fb-5b81-8843-a5b93d32d719",
+  "serialNumber": "urn:uuid:23dc425d-0928-5fcb-8d51-ba4c3291205e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-04T20:05:22.009226Z",
+    "timestamp": "2026-12-04T22:26:29.229465Z",
     "tools": {
       "components": [
         {
@@ -10521,11 +10521,11 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/dompurify@3.4.17",
+      "bom-ref": "pkg:npm/dompurify@3.5.1",
       "type": "library",
       "name": "dompurify",
-      "version": "3.4.17",
-      "purl": "pkg:npm/dompurify@3.4.17",
+      "version": "3.5.1",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MPL-2.0"
@@ -10534,13 +10534,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "cd37898f9782adf54820c413191b5691803f0f137c799d6edcfd38523b4c2c31"
+          "content": "a13be6d8a4a810f42894a3112b219d642e403146100afee22d923a0ae9476d64"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://cdn.jsdelivr.net/npm/dompurify@3.4.17/dist/purify.min.js"
+          "url": "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"
         }
       ],
       "properties": [
@@ -11195,7 +11195,7 @@
         "git:network_guard@0.1.0",
         "git:secret_storage@0.1.0",
         "git:video_player_win@3.3.1",
-        "pkg:npm/dompurify@3.4.17",
+        "pkg:npm/dompurify@3.5.1",
         "pkg:npm/highlight.js@11.11.1",
         "pkg:npm/marked@18.0.5",
         "pkg:npm/mathjax@3.2.2",
