@@ -2,7 +2,7 @@
 
 > **Generated file — do not edit by hand.** Produced by `dart run tool/generate_sbom.dart` (`make sbom`) from pubspec.lock, assets/web_export/MANIFEST.json, sbom/native-release.json, pubspec.yaml and .tool-versions. The machine-readable equivalents are [`ocideck.cdx.json`](ocideck.cdx.json) (CycloneDX 1.6) and [`ocideck.spdx.json`](ocideck.spdx.json) (SPDX 2.3); those carry the SHA-256 hashes and purls. See [`../docs/SBOM.md`](../docs/SBOM.md).
 
-This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 267 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
+This is **ocideck 0.7.23+65** (licence EUPL-1.2) with 267 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
 
 The JSON documents carry **913 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
 
