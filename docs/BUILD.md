@@ -979,6 +979,15 @@ Source identity is checked before candidate code executes. Only a successful
 selected consumer probe can produce its candidate manifest. Artifacts are
 retained for 90 days; retention is not durable archival.
 
+Tar, deb, RPM and AppImage share the staged Ubuntu bundle and its source kit.
+The cache key includes the frozen source SHA, build configuration and installed
+build-package versions. An exact hit skips Flutter compilation. Packaging checks
+the bundle's source revision, version and file hashes before using it. Each
+format still has its own consumer test and candidate manifest. The build log
+reports the bundle manifest hash and whether the cache was hit, so timings and
+payload identity can be compared between channel runs. Flatpak and Debian 12
+build with their own dependency sets.
+
 `tool/release_journal.py --journal <durable-path> init` binds a journal to the
 version, source, channel and workflow hash. Explicit `record` events preserve
 phase starts, outcomes and evidence hashes. `verify-evidence` checks stored bytes
