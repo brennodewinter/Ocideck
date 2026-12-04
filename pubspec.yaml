@@ -147,6 +147,7 @@ dependencies:
       url: https://github.com/jakky1/video_player_win.git
       ref: 017d394c1a6a4c721e7e67ad24eedf91e666d00f
   webview_win_floating: ^3.0.3
+  media_kit: ^1.2.6
   video_player_media_kit: ^2.0.0
   media_kit_libs_linux: ^1.2.1
 

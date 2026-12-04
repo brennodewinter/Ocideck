@@ -37,6 +37,7 @@ on:
       - 'tool/check_toolchain.dart'
       - 'tool/check_upstream_workarounds.dart'
       - 'test/linux_session_workflow_test.dart'
+      - 'test/linux_probes_test.py'
       - 'test/release_linux_sessions_test.py'
       # Markdown-sjablonen zijn app-invoer.
       - '!**/*.md'
@@ -79,6 +80,9 @@ jobs:
           set -eu
           apt-get update
           apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev libgl1-mesa-dri libegl-mesa0
+
+      - name: Incompatibele videobibliotheek afvangen
+        run: python3 -m unittest discover -s test -p linux_probes_test.py -k MpvRuntimeTest -v
 
       - name: Pub-pakketten uit de cache
         continue-on-error: true

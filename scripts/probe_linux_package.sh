@@ -66,5 +66,13 @@ fi
 elf_profile=standard
 if [[ "$profile" = appimage ]]; then elf_profile=appimage; fi
 "$helpers/check_linux_runtime_elf.sh" "$root" "$elf_profile" 2>&1 | tee "$evidence/elf.log"
+# libmpv is loaded on demand, so the application's ELF closure omits it.
+mpv=$(ldconfig -p | awk '$1 == "libmpv.so.2" && !found { print $NF; found = 1 }')
+[[ -n "$mpv" ]] || { echo 'No host libmpv.so.2' >&2; exit 1; }
+ldd -r "$mpv" 2>&1 | tee "$evidence/mpv.log"
+if grep -E 'undefined symbol:|not found' "$evidence/mpv.log"; then
+  echo 'The host libmpv and its dependencies are incompatible' >&2
+  exit 1
+fi
 "$helpers/prepare_linux_probe.sh" desktop
 "$helpers/linux_start_probe.sh" "$evidence" "${launch[@]}"

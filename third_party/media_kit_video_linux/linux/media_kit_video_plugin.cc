@@ -14,6 +14,7 @@
 
 #include "include/media_kit_video/utils.h"
 #include "include/media_kit_video/video_output_manager.h"
+#include "mpv_api.h"
 
 #define MEDIA_KIT_VIDEO_PLUGIN(obj)                                     \
   (G_TYPE_CHECK_INSTANCE_CAST((obj), media_kit_video_plugin_get_type(), \
@@ -33,7 +34,21 @@ static void media_kit_video_plugin_handle_method_call(
     FlMethodCall* method_call) {
   g_autoptr(FlMethodResponse) response = NULL;
   const gchar* method = fl_method_call_get_name(method_call);
-  if (g_strcmp0(method, "VideoOutputManager.Create") == 0) {
+  const bool create = g_strcmp0(method, "VideoOutputManager.Create") == 0;
+  if (create || g_strcmp0(method, "Runtime.Check") == 0) {
+    const auto& mpv = mpv_api();
+    if (!mpv.error.empty()) {
+      fl_method_call_respond_error(method_call, "libmpv-unavailable",
+                                   mpv.error.c_str(), nullptr, nullptr);
+      return;
+    }
+    if (!create) {
+      g_autoptr(FlValue) library = fl_value_new_string(mpv.library.c_str());
+      fl_method_call_respond_success(method_call, library, nullptr);
+      return;
+    }
+  }
+  if (create) {
     FlValue* arguments = fl_method_call_get_args(method_call);
     FlValue* handle = fl_value_lookup_string(arguments, "handle");
     FlValue* configuration = fl_value_lookup_string(arguments, "configuration");

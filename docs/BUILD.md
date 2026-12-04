@@ -1438,6 +1438,12 @@ design and the remaining phases (an rpm repo; Snap) are in
   the job) and `appimagetool`. The `.rpm` lets rpmbuild derive soname `Requires`
   so it resolves on Fedora and openSUSE alike; the `.deb` declares
   `libgtk-3-0t64 | libgtk-3-0, libsecret-1-0, liblzma5, libpulse0`.
+- **System video libraries on openSUSE.** RPM and tar use the host's libmpv.
+  If video fails with `ass_configure_prune`, use `rpm -q libmpv2 libass9` and
+  `ldd -r /lib64/libmpv.so.2` to check the installed pair. Install compatible
+  packages for your Leap release. The editor can start while those libraries
+  are being repaired. A video that needs them shows a load error with the
+  loader details in the OciDeck log.
 - **appimagetool is sha256-pinned** (`APPIMAGETOOL_SHA256` in the job), because it
   only ships a rolling `continuous` tag — there is no version to monitor, so the
   hash is the pin. A drift fails the build loudly; to re-pin, fetch the new digest

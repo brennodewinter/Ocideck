@@ -4,7 +4,7 @@
 
 This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 267 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
 
-The JSON documents carry **912 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
+The JSON documents carry **913 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
 
 ## Licences
 
@@ -137,7 +137,7 @@ The JSON documents carry **912 dependency relations** between these components: 
 | matcher _(transitive)_ | 0.12.20 | BSD-3-Clause | dart-lang | `pkg:pub/matcher@0.12.20` |
 | material_color_utilities _(transitive)_ | 0.13.0 | Apache-2.0 | material-foundation | `pkg:pub/material_color_utilities@0.13.0` |
 | material_ui _(direct main)_ | 1.11.1 | BSD-3-Clause | flutter | `pkg:pub/material_ui@1.11.1` |
-| media_kit _(transitive)_ | 1.2.6 | MIT | media-kit | `pkg:pub/media_kit@1.2.6` |
+| media_kit _(direct main)_ | 1.2.6 | MIT | media-kit | `pkg:pub/media_kit@1.2.6` |
 | media_kit_libs_linux _(direct main)_ | 1.2.1 | MIT | media-kit | `pkg:pub/media_kit_libs_linux@1.2.1` |
 | meta _(transitive)_ | 1.19.0 | BSD-3-Clause | dart-lang | `pkg:pub/meta@1.19.0` |
 | native_toolchain_c _(transitive)_ | 0.19.6 | BSD-3-Clause | dart-lang | `pkg:pub/native_toolchain_c@0.19.6` |
