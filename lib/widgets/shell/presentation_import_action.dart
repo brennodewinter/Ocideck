@@ -217,9 +217,7 @@ Future<void> importPresentation(
   if (!context.mounted) return;
   final templateTheme =
       savedStyle ?? _templateThemeFor(prepared, chosen.name, logo);
-  final deck = templateTheme == null
-      ? built.deck
-      : built.deck.copyWith(themeProfile: templateTheme);
+  final deck = _applyImportedStyle(built.deck, templateTheme, savedStyle);
   await _openImportedDeck(
     context,
     ref,
@@ -228,6 +226,28 @@ Future<void> importPresentation(
     messenger: messenger,
     l10n: l10n,
     preserveThemeProfile: logo?.profile != null || templateTheme != null,
+  );
+}
+
+Deck _applyImportedStyle(
+  Deck deck,
+  ThemeProfile? theme,
+  ThemeProfile? savedStyle,
+) {
+  if (savedStyle == null ||
+      deck.slides.isEmpty ||
+      RegExp(r'[\r\n]|-->').hasMatch(savedStyle.name)) {
+    return deck.copyWith(themeProfile: theme);
+  }
+  // Use the ordinary slide-style cascade to restore the profile by name when
+  // the Markdown is reopened with another application-wide profile active.
+  return deck.copyWith(
+    themeProfile: theme,
+    slides: [
+      deck.slides.first.copyWith(styleName: savedStyle.name),
+      ...deck.slides.skip(1),
+    ],
+    slideStyles: {...deck.slideStyles, savedStyle.name: savedStyle},
   );
 }
 
