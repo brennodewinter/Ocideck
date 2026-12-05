@@ -196,14 +196,17 @@ Future<File> _styleFontFile(String alias, Directory? baseDir) async => File(
   ),
 );
 
-Future<void> restoreManagedStyleFonts(Iterable<ThemeProfile> profiles) async {
-  final aliases = {
-    for (final profile in profiles) ...[
-      profile.fontFamily,
-      profile.documentHeadingFontFamily,
-    ],
-  };
-  for (final alias in aliases.where(isManagedStyleFont)) {
+Set<String> managedStyleFontAliases(Iterable<ThemeProfile> profiles) => {
+  for (final profile in profiles) ...[
+    if (isManagedStyleFont(profile.fontFamily)) profile.fontFamily,
+    if (profile.documentHeadingFontFamily case final String heading
+        when isManagedStyleFont(heading))
+      heading,
+  ],
+};
+
+Future<void> restoreManagedStyleFonts(Iterable<String> aliases) async {
+  for (final alias in aliases) {
     final family = await readStyleFontFamily(alias);
     if (family != null) await registerStyleFontFamily(family, persist: false);
   }
