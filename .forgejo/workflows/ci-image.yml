@@ -161,6 +161,8 @@ jobs:
         run: |
           set -eu
           if [ "${RELEASE_BUILDER:-}" = true ]; then
+            BASE="$(sed -n 's/@sha256:[a-f0-9]\{64\}$//p' .forgejo/ci-image/release-linux.Dockerfile)"
+            test "$BASE" = "FROM pawprint.vigilis.online/librekat/ocideck-ci:flutter-$FLUTTER_VERSION"
             echo "ref=pawprint.vigilis.online/librekat/ocideck-release-linux:flutter-$FLUTTER_VERSION-$GITHUB_SHA"
             echo 'dockerfile=.forgejo/ci-image/release-linux.Dockerfile'
           else
