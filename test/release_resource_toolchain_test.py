@@ -288,6 +288,19 @@ exit 17
                     self.assertLess(guard, steps.index('actions/download-artifact@'))
         self.assertIn("inputs.channel == 'windows' && '4' || '8'", containers['build'])
 
+    def test_exact_linux_gate_routes_to_either_runner_with_same_cpu_guard(self):
+        workflow = (ROOT / '.forgejo/workflows/linux-gate.yml').read_text()
+        self.assertRegex(workflow, r'release_runner:\n(?:        [^\n]+\n)*?'
+                         r'        options: \[docker, linux-serial\]\n        default: docker\n')
+        job = workflow.split('\n  gate-linux:\n', 1)[1].split('\n  pagination-profile:\n', 1)[0]
+        runner = re.search(r'^    runs-on: (.+)$', job, re.M).group(1)
+        self.assertIn("github.event_name == 'workflow_dispatch' && "
+                      "startsWith(github.ref, 'refs/heads/codex/release-candidate-')", runner)
+        self.assertIn("inputs.release_runner != 'linux-serial' && 'docker' || 'linux-serial'", runner)
+        self.assertIn("'--cpus 4 --memory 8g'", job)
+        self.assertIn('node tool/enforce_release_cpu.cjs linux-gate', job)
+        self.assertIn('make check-no-coverage', job)
+
     def test_macos_workflow_continuation_argv_under_nounset(self):
         # macOS ships Bash 3.2: an empty array under set -u must add no argument.
         workflow = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()

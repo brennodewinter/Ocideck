@@ -1025,8 +1025,11 @@ Before publication, every channel needs successful `static-gate.yml` and
 `scans.yml` runs on the exact source SHA. Linux channels also require
 `linux-gate.yml`, and macOS requires `macos-gate.yml`. Web requires the
 candidate's `make check-web` and Windows requires its verified native cohort.
-Dispatch Linux verification on the frozen candidate ref to use the
-four-CPU release lane while the nightly suite uses `linux-serial`.
+Dispatch Linux verification on the frozen candidate ref to use four CPU cores.
+The workflow uses `docker` by default. Select `linux-serial` in `release_runner`
+when the general runner is busy and the serial runner is available. The
+workflow applies the same checks and CPU limit on either runner. The nightly
+suite runs on `linux-serial`.
 When `linux-serial` is idle at dispatch, the channel controller assigns package
 consumer checks, release evidence jobs and Windows orchestration to it.
 Otherwise those jobs use `docker`. The selected runner label is recorded in
