@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/marp_style.dart';
 import 'package:ocideck/models/settings.dart';
@@ -29,6 +30,8 @@ void main() {
       MarkdownService(),
       ImageService(),
       () => const ThemeProfile(),
+      saveDestination: ({dialogTitle, fileName, initialDirectory}) async =>
+          p.join(tmp.path, fileName!),
     );
   });
 
@@ -41,6 +44,136 @@ void main() {
 
   Uint8List envelopeBytes(Map<String, Object?> envelope) =>
       Uint8List.fromList(utf8.encode(jsonEncode(envelope)));
+
+  test(
+    'de ingebouwde Rijkshuisstijl behoudt alle profielinstellingen',
+    () async {
+      const original = ThemeProfile.middenlogoAfgerondeHoek;
+      final export = await file.exportStyleProfile(original);
+      expect(export.saved, isTrue);
+      expect(export.logoOmitted, isFalse);
+
+      final bytes = await File(
+        p.join(tmp.path, 'Rijkshuisstijl.ocideckstyle'),
+      ).readAsBytes();
+      final imported = await file.importStyleProfileBytes(
+        bytes,
+        logoBaseDir: tmp,
+      );
+      expect(imported.failure, isNull);
+      final profile = imported.profile!;
+      expect(profile.toJson(), original.toJson());
+      expect(profile.fontFamily, 'Verdana');
+      expect(profile.exportFontFamily, 'RijksoverheidSansText');
+      expect(
+        profile.exportDocumentHeadingFontFamily,
+        'RijksoverheidSansHeading',
+      );
+      expect(profile.logoPosition, 'top-center');
+      expect(profile.documentLogoPosition, 'top-center');
+      expect(profile.allowsSlideLogo(1, 3), isTrue);
+      expect(profile.allowsSlideLogo(2, 3), isFalse);
+      expect(profile.allowsSlideLogo(3, 3), isTrue);
+      expect(profile.slideRoundedPanel, isTrue);
+    },
+  );
+
+  test(
+    'een aangepaste Rijkshuisstijl reist met instellingen en afbeeldingen',
+    () async {
+      final sources = Directory(p.join(tmp.path, 'bron'))..createSync();
+      File writeImage(String name, int width) => File(
+        p.join(sources.path, '$name.png'),
+      )..writeAsBytesSync(img.encodePng(img.Image(width: width, height: 2)));
+      final logo = writeImage('logo', 1);
+      final darkLogo = writeImage('donker', 2);
+      final documentLogo = writeImage('document', 3);
+      final brandStrip = writeImage('merkstrook', 4);
+      final titleBackground = writeImage('titel', 5);
+      final contentBackground = writeImage('inhoud', 6);
+      final original = ThemeProfile.middenlogoAfgerondeHoek.copyWith(
+        name: 'Eigen Rijkshuisstijl',
+        fontFamily: 'RijksoverheidSansText',
+        documentHeadingFontFamily: 'RijksoverheidSansHeading',
+        documentHeaderText: 'Documentkop',
+        documentFooterText: 'Vertrouwelijk',
+        documentLogoSize: 136,
+        slideLogoAnchorX: 0.62,
+        logoPath: logo.path,
+        logoDarkPath: darkLogo.path,
+        documentLogoPath: documentLogo.path,
+        brandStripPath: brandStrip.path,
+        brandStripHeight: 0.15,
+        titleSubtitleInBrandStrip: true,
+        slideBackgroundImages: {
+          'title': titleBackground.path,
+          'content': contentBackground.path,
+        },
+        closingSlideEnabled: true,
+        closingSlideMarkdown: '# Vragen?',
+      );
+      final sourceBytes = {
+        for (final image in [
+          logo,
+          darkLogo,
+          documentLogo,
+          brandStrip,
+          titleBackground,
+          contentBackground,
+        ])
+          image.path: await image.readAsBytes(),
+      };
+      final export = await file.exportStyleProfile(original);
+      expect(export.saved, isTrue);
+      expect(export.logoOmitted, isFalse);
+      final target = File(
+        p.join(tmp.path, 'Eigen_Rijkshuisstijl.ocideckstyle'),
+      );
+      final bytes = await target.readAsBytes();
+      final serialized = utf8.decode(bytes);
+      for (final sourcePath in sourceBytes.keys) {
+        expect(serialized, isNot(contains(jsonEncode(sourcePath))));
+      }
+      await sources.delete(recursive: true);
+
+      final receiver = FileService(
+        MarkdownService(),
+        ImageService(),
+        () => const ThemeProfile(),
+      );
+      final support = Directory(p.join(tmp.path, 'ontvanger'));
+      final result = await receiver.importStyleProfileBytes(
+        bytes,
+        logoBaseDir: support,
+      );
+      expect(result.failure, isNull);
+      expect(result.logoOmitted, isFalse);
+      final imported = result.profile!;
+      final restoredPaths = {
+        logo.path: imported.logoPath,
+        darkLogo.path: imported.logoDarkPath,
+        documentLogo.path: imported.documentLogoPath,
+        brandStrip.path: imported.brandStripPath,
+        titleBackground.path: imported.slideBackgroundImages['title'],
+        contentBackground.path: imported.slideBackgroundImages['content'],
+      };
+      for (final MapEntry(key: source, value: restored)
+          in restoredPaths.entries) {
+        expect(restored, isNotNull, reason: source);
+        expect(p.dirname(restored!), p.join(support.path, 'style_logos'));
+        expect(await File(restored).readAsBytes(), sourceBytes[source]);
+      }
+      // Na herstel wijzen de afbeeldingsvelden naar nieuwe lokale bestanden.
+      final comparable = imported.copyWith(
+        logoPath: original.logoPath,
+        logoDarkPath: original.logoDarkPath,
+        documentLogoPath: original.documentLogoPath,
+        brandStripPath: original.brandStripPath,
+        slideBackgroundImages: original.slideBackgroundImages,
+      );
+      expect(comparable.toJson(), original.toJson());
+    },
+  );
 
   test('stijlprofiel hergebruikt en verpakt twee dia-achtergronden', () async {
     final titleImage = File(p.join(tmp.path, 'title.png'))
