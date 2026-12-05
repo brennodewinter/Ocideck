@@ -137,9 +137,18 @@ class ControllerTest(unittest.TestCase):
         control.start(self.args, api)
         self.assertEqual(1, len(api.posts))
         self.assertEqual(self.args.operation_id, api.posts[0][1]['inputs']['operation_id'])
+        self.assertEqual('docker', api.posts[0][1]['inputs']['verification_runner'])
         with self.assertRaisesRegex(ValueError, 'already reserved'):
             control.start(self.args, api)
         self.assertEqual(1, len(api.posts))
+
+    def test_dispatch_sends_idle_serial_runner_choice(self):
+        api = FakeForge()
+        original = api.get
+        api.get = lambda path: ([{'status': 'idle', 'labels': ['linux-serial']}]
+                                + original(path) if path.startswith('/actions/runners?') else original(path))
+        control.start(self.args, api)
+        self.assertEqual('linux-serial', api.posts[0][1]['inputs']['verification_runner'])
 
     def test_reservation_serializes_same_operation_before_file_exists(self):
         original = control.release_channel.immutable_write

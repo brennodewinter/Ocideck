@@ -6,6 +6,25 @@ import shutil
 from urllib.parse import quote
 
 
+def runners_with_label(api, label, statuses):
+    runners = api.get('/actions/runners?visible=true&limit=100&page=1')
+    if not isinstance(runners, list) or len(runners) >= 100:
+        raise ValueError('runner inventory incomplete')
+    return [runner for runner in runners if isinstance(runner, dict)
+            and runner.get('status') in statuses
+            and label in [value.split(':', 1)[0] for value in runner.get('labels', [])]]
+
+
+def verification_runner(api):
+    """Use the spare Linux slot if it is idle when dispatching the workflow."""
+    try:
+        if runners_with_label(api, 'linux-serial', {'idle'}):
+            return 'linux-serial'
+    except (ValueError, OSError, TypeError, AttributeError):
+        pass
+    return 'docker'
+
+
 def inspect(api, wanted, phase='build'):
     """Check metadata only; credentials themselves never leave their owning service."""
     label = 'ocideck-macos-release-local' if wanted['channel'] == 'macos' else 'docker'
@@ -21,13 +40,7 @@ def inspect(api, wanted, phase='build'):
         if not isinstance(repository, dict) or repository.get('permissions', {}).get('push') is not True:
             blockers.append('repository write permission not proven')
         if phase != 'assets':
-            runners = api.get('/actions/runners?visible=true&limit=100&page=1')
-            if not isinstance(runners, list) or len(runners) >= 100:
-                raise ValueError('runner inventory incomplete')
-            available = [runner for runner in runners if isinstance(runner, dict)
-                         and runner.get('status') in ('idle', 'active')
-                         and label in [value.split(':', 1)[0] for value in runner.get('labels', [])]]
-            if not available:
+            if not runners_with_label(api, label, {'idle', 'active'}):
                 blockers.append('no online runner with label ' + label)
         if needed:
             secrets = api.get('/actions/secrets?page=1&limit=100')

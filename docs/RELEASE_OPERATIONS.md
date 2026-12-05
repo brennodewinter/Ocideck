@@ -27,6 +27,10 @@ Ubuntu-bundel. Debian 12 en Flatpak hebben eigen groepen en kunnen naast
 die Ubuntu-groep draaien. Bereid de gepinde Ubuntu-bouwcontainer vóór de
 release voor. Flatpak controleert zijn rechtstreekse bronversies vóór de
 compilatie en controleert het volledige bronarchief opnieuw bij het verpakken.
+In de 0.7.25-proef wachtte de tar-installatieproef ruim 70 minuten op `docker`
+nadat het pakket klaar was. De controller gebruikt voor installatieproeven en
+kandidaatbewijs `linux-serial` als die runner bij de dispatch vrij is. Anders
+gebruikt de workflow `docker`. De dispatch slaat het gekozen label op.
 
 Voor een proef die stopt bij de getekende kandidaat geeft de publicatiemeting
 van 0.7.24 een doel van 3 uur en 12 minuten voor die kandidaat. Bewaar bij een
