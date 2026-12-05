@@ -1566,6 +1566,7 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Merkstrook': 'Stráice branda',
   'Wit op zwart': 'Bán ar dhubh',
   'Groen CRT': 'Scáileán glas CRT',
   'Wit op blauw': 'Bán ar ghorm',

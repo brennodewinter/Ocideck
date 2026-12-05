@@ -1534,6 +1534,7 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Merkstrook': 'Zīmola josla',
   'Wit op zwart': 'Balts uz melna fona',
   'Groen CRT': 'Zaļš CRT ekrāns',
   'Wit op blauw': 'Balts uz zila fona',

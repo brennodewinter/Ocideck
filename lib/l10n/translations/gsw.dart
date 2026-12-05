@@ -1538,6 +1538,7 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Merkstrook': 'Marke-Leiste',
   'Wit op zwart': 'Wiiss uf Schwarz',
   'Groen CRT': 'Grüene Röhremonitor',
   'Wit op blauw': 'Wiiss uf Blau',

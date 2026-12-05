@@ -1544,6 +1544,7 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Merkstrook': 'Prekės ženklo juosta',
   'Wit op zwart': 'Balta juodame fone',
   'Groen CRT': 'Žalias CRT ekranas',
   'Wit op blauw': 'Balta mėlyname fone',

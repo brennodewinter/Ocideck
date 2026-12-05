@@ -38,6 +38,7 @@ import '../../services/update_check_service.dart';
 import '../../models/asset_origin.dart';
 import '../../services/file_service.dart';
 import '../../services/style_logo_bytes.dart';
+import '../../services/style_font_store.dart';
 import '../../services/web_asset_store.dart';
 import '../../services/git/outbox.dart';
 import '../../services/recovery_service.dart';

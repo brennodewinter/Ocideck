@@ -123,6 +123,7 @@ extension _SettingsProfile on _SettingsDialogState {
     ref.read(fileServiceProvider),
     _editedProfile(),
     projectPath: _currentProjectPath,
+    context: context,
     messenger: ScaffoldMessenger.of(context),
     l10n: context.l10n,
     stillMounted: () => mounted,
@@ -175,6 +176,13 @@ extension _SettingsProfile on _SettingsDialogState {
         '— ${l10n.d('een ingesloten stijlafbeelding kon niet worden teruggezet')}',
     ].join(' ');
     messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (outcome.assetIssues.isNotEmpty) {
+      await _showStyleAssetReport(
+        context,
+        outcome.assetIssues,
+        exporting: false,
+      );
+    }
   }
 }
 
@@ -606,6 +614,7 @@ Future<void> _exportStyleProfileAndReport(
   FileService fileService,
   ThemeProfile profile, {
   required String? projectPath,
+  required BuildContext context,
   required ScaffoldMessengerState messenger,
   required AppLocalizations l10n,
   required bool Function() stillMounted,
@@ -614,6 +623,9 @@ Future<void> _exportStyleProfileAndReport(
     final outcome = await fileService.exportStyleProfile(
       profile,
       projectPath: projectPath,
+      confirmPartial: (issues) => context.mounted
+          ? _showStyleAssetReport(context, issues, exporting: true)
+          : Future.value(false),
     );
     if (!stillMounted()) return;
     // Afbreken is stil; een geweigerde browserdownload niet — de gebruiker heeft
@@ -648,6 +660,159 @@ Future<void> _exportStyleProfileAndReport(
       l10n,
       l10n.d('Stijlprofiel exporteren mislukt'),
     );
+  }
+}
+
+Future<bool> _showStyleAssetReport(
+  BuildContext context,
+  List<StyleAssetIssue> issues, {
+  required bool exporting,
+}) async {
+  final l10n = context.l10n;
+  return await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.d('Niet overgenomen')),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final issue in issues.toSet())
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(_styleAssetReportLine(l10n, issue)),
+                  ),
+                if (issues.any(
+                  (issue) => issue.reason == StyleAssetReason.tooLarge,
+                ))
+                  Text(
+                    l10n.d(
+                      'De afbeelding is te groot. Kies een kleiner bestand.',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            if (exporting)
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.d('Annuleren')),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(exporting ? l10n.d('Doorgaan') : l10n.d('OK')),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+}
+
+String _styleAssetReportLine(AppLocalizations l10n, StyleAssetIssue issue) {
+  final label = switch (issue.part) {
+    StyleAssetPart.logo => l10n.d('Logo'),
+    StyleAssetPart.logoDark => '${l10n.d('Logo')} (${l10n.d('Donker')})',
+    StyleAssetPart.documentLogo => '${l10n.d('Logo')} (${l10n.d('Document')})',
+    StyleAssetPart.brandStrip => l10n.d('Merkstrook'),
+    StyleAssetPart.titleBackground => l10n.d('Titelachtergrond'),
+    StyleAssetPart.contentBackground => l10n.d('Dia-achtergrond'),
+    StyleAssetPart.closingImage =>
+      '${l10n.d('Afbeelding')} (${l10n.d('Laatste slide')})',
+    StyleAssetPart.bodyFont => l10n.d('Lettertype'),
+    StyleAssetPart.headingFont => l10n.d('Kopletter'),
+  };
+  final reason = switch (issue.reason) {
+    StyleAssetReason.unavailable => l10n.d('Bestand niet gevonden'),
+    StyleAssetReason.tooLarge => l10n.d(
+      'Dit bestand is te groot voor een stijlprofiel',
+    ),
+    StyleAssetReason.invalid => l10n.d('Bestand kon niet worden gelezen'),
+    StyleAssetReason.notRestored => l10n.d('Niet overgenomen'),
+    StyleAssetReason.external => l10n.d(
+      'Gebruik de naam van een lettertype dat op je apparaat is geïnstalleerd.',
+    ),
+  };
+  final detail = issue.detail?.trim();
+  return [
+    label,
+    if (detail != null && detail.isNotEmpty) detail,
+    reason,
+  ].join(' · ');
+}
+
+String _styleFontPickerTitle(AppLocalizations l10n, bool heading) =>
+    '${heading ? l10n.d('Kopletter') : l10n.d('Lettertype')} · ${l10n.d('Bestand kiezen')}';
+
+Widget _styleFontFilesButton(
+  _SettingsDialogState owner,
+  AppLocalizations l10n, {
+  required bool heading,
+}) {
+  return TextButton.icon(
+    key: ValueKey(
+      heading ? 'attach-style-heading-fonts' : 'attach-style-body-fonts',
+    ),
+    icon: const Icon(Icons.attach_file),
+    label: Text(_styleFontPickerTitle(l10n, heading)),
+    onPressed: () => _attachStyleFontFiles(owner, heading: heading),
+  );
+}
+
+Future<void> _attachStyleFontFiles(
+  _SettingsDialogState owner, {
+  required bool heading,
+}) async {
+  final l10n = owner.context.l10n;
+  final messenger = ScaffoldMessenger.of(owner.context);
+  final current = owner._themeProfile;
+  try {
+    final picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['ttf', 'otf'],
+      dialogTitle: _styleFontPickerTitle(l10n, heading),
+    );
+    if (picked.isEmpty ||
+        !owner.mounted ||
+        owner._themeProfile.name != current.name)
+      return;
+    if (picked.length > maxStyleFontFaces)
+      throw const FormatException('Too many font faces');
+    final faces = <Uint8List>[];
+    for (final file in picked) {
+      final length = file.lengthSync() ?? await file.length();
+      if (length == null || length > maxStyleFontBytes)
+        throw const FormatException('Invalid font file size');
+      faces.add(await file.readAsBytes());
+    }
+    final family = heading
+        ? current.exportDocumentHeadingFontFamily
+        : current.exportFontFamily;
+    final alias = await registerStyleFontFamily(StyleFontFamily(family, faces));
+    if (alias == null)
+      throw const FormatException('Invalid or non-shareable font');
+    if (!owner.mounted || owner._themeProfile.name != current.name) return;
+    owner._rebuild(() {
+      owner._themeProfile = heading
+          ? owner._themeProfile.copyWith(
+              documentHeadingFontFamily: alias,
+              preferredDocumentHeadingFontFamily: family,
+            )
+          : owner._themeProfile.copyWith(
+              fontFamily: alias,
+              preferredFontFamily: family,
+            );
+      owner._profileTouched = true;
+    });
+  } catch (error) {
+    logWarning('Style font selection failed', error);
+    if (owner.mounted)
+      showErrorSnackBar(
+        messenger,
+        l10n,
+        l10n.d('Bestand kon niet worden gelezen'),
+      );
   }
 }
 

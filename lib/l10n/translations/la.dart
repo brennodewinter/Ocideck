@@ -1549,6 +1549,7 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Merkstrook': 'Fascia insignis',
   'Wit op zwart': 'Album in nigro',
   'Groen CRT': 'Monitor cathodicus viridis',
   'Wit op blauw': 'Album in caeruleo',

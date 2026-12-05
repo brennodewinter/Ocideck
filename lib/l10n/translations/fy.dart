@@ -612,6 +612,7 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Merkstrook': 'Merkbalke',
   'Wit op zwart': 'Wyt op swart',
   'Groen CRT': 'Grien CRT-skerm',
   'Wit op blauw': 'Wyt op blau',
