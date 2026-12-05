@@ -25,6 +25,11 @@ on:
         description: Exact terminal predecessor with retained pending evidence
         required: false
         default: ""
+      verification_runner:
+        description: Runner label for verification and Windows orchestration
+        type: choice
+        options: [docker, linux-serial]
+        default: docker
       channel:
         type: choice
         options: [macos, windows, web, linux-debian12, linux-tar, linux-deb, linux-rpm, linux-appimage, linux-flatpak]
@@ -34,7 +39,7 @@ env:
 jobs:
   build:
     if: ${{ inputs.channel != 'macos' && ((github.ref == 'refs/heads/main' && inputs.attempt_id == '') || (inputs.channel == 'windows' && inputs.attempt_id != '' && inputs.previous_run_id != '' && github.ref == format('refs/heads/codex/release-build-lock-{0}-{1}', inputs.tag, inputs.channel))) }}
-    runs-on: docker
+    runs-on: ${{ inputs.channel == 'windows' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     timeout-minutes: ${{ inputs.channel == 'windows' && 90 || 175 }}
     outputs:
       completed: ${{ steps.windows.outputs.completed }}
@@ -306,7 +311,7 @@ jobs:
     name: .deb proef op een schone Ubuntu
     needs: build
     if: ${{ inputs.channel == 'linux-deb' }}
-    runs-on: docker
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     # Het image bevat alleen testgereedschap; pakketdependencies blijven een echte proef.
     timeout-minutes: 175
     container:
@@ -349,7 +354,7 @@ jobs:
     name: Debian 12-archief proef op een schone Debian 12
     needs: build
     if: ${{ inputs.channel == 'linux-debian12' }}
-    runs-on: docker
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
@@ -391,7 +396,7 @@ jobs:
     name: .rpm proef op een schone Fedora
     needs: build
     if: ${{ inputs.channel == 'linux-rpm' }}
-    runs-on: docker
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     timeout-minutes: 175
     # Alleen testgereedschap vooraf: de .rpm-Requires zijn sonames, dus dnf moet de libs zelf
     # uit de gewone repo's kunnen trekken — als een consument dat ook kan.
@@ -435,7 +440,7 @@ jobs:
     name: AppImage proef op een schone Ubuntu
     needs: build
     if: ${{ inputs.channel == 'linux-appimage' }}
-    runs-on: docker
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
@@ -477,7 +482,7 @@ jobs:
     name: Flatpak installatie en inhoud op een schone Ubuntu
     needs: build
     if: ${{ inputs.channel == 'linux-flatpak' }}
-    runs-on: docker
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
@@ -535,7 +540,7 @@ jobs:
     name: Linux-tar-archief proef op een schone Linux-tar
     needs: build
     if: ${{ inputs.channel == 'linux-tar' }}
-    runs-on: docker
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
@@ -576,7 +581,7 @@ jobs:
   evidence:
     needs: [build, build-macos, consumer-deb, consumer-debian12, consumer-rpm, consumer-appimage, consumer-flatpak, consumer-tar]
     if: ${{ always() && (needs.build.result == 'success' || needs.build-macos.result == 'success') && ((inputs.channel == 'macos' && needs.build-macos.outputs.completed == 'true') || (inputs.channel == 'windows' && needs.build.outputs.completed == 'true') || inputs.channel == 'web' || needs.consumer-deb.result == 'success' || needs.consumer-debian12.result == 'success' || needs.consumer-rpm.result == 'success' || needs.consumer-appimage.result == 'success' || needs.consumer-flatpak.result == 'success' || needs.consumer-tar.result == 'success') }}
-    runs-on: docker
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841

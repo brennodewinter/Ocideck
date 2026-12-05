@@ -23,6 +23,25 @@ class CapabilitiesTest(TestCase):
         api, wanted = self.api()
         self.assertTrue(subject.inspect(api, wanted)['ready'])
 
+    def test_idle_serial_runner_can_handle_release_verification(self):
+        api = SimpleNamespace(get=lambda _: [
+            {'status': 'active', 'labels': ['docker']},
+            {'status': 'idle', 'labels': ['linux-serial:docker://pinned']},
+        ])
+        self.assertEqual(subject.verification_runner(api), 'linux-serial')
+
+    def test_unavailable_serial_runner_leaves_release_verification_on_docker(self):
+        for inventory in (None, [], [{'status': 'idle', 'labels': ['linux-serial-copy']}],
+                          [{'status': 'active', 'labels': ['linux-serial']}],
+                          [{'status': 'offline', 'labels': ['linux-serial']}],
+                          [{'status': 'idle', 'labels': None}],
+                          [{'status': 'idle', 'labels': [True]}]):
+            with self.subTest(inventory=inventory):
+                api = SimpleNamespace(get=lambda _: inventory)
+                self.assertEqual(subject.verification_runner(api), 'docker')
+        api = SimpleNamespace(get=lambda _: (_ for _ in ()).throw(OSError('unreachable')))
+        self.assertEqual(subject.verification_runner(api), 'docker')
+
     def test_mac_requires_local_signing_runner_instead_of_other_laptop(self):
         api, wanted = self.api('macos')
         original = api.get

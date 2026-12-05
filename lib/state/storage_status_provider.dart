@@ -63,13 +63,12 @@ class StorageStatusNotifier extends Notifier<Map<String, StorageReach>> {
       // Op web bestaat de `dart:io`-transport niet; de lampjes doen alsof de
       // verbinding er niet is, net als de versiecheck op web.
       if (isWebPlatform) continue;
-      // Alleen opnieuw pingen als de configuratie veranderde; de vorige
-      // uitslag blijft anders gewoon staan.
+      // Een ongewijzigde verbinding houdt haar uitslag of lopende probe.
       final unchanged = previous[c.id] == _configSeen[c.id];
       result[c.id] = unchanged
           ? (_last[c.id] ?? StorageReach.checking)
           : StorageReach.checking;
-      if (!unchanged || result[c.id] == StorageReach.checking) {
+      if (!unchanged) {
         unawaited(_probe(c));
       }
     }

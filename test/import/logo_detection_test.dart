@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:ocideck/models/positioned_slide.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/services/import/core/result.dart';
@@ -235,6 +236,66 @@ void main() {
 
       expect(detectImportLogoCandidates(deck), isEmpty);
     });
+  });
+
+  test('logoverwijdering behoudt de overige gepositioneerde afbeeldingen', () {
+    final logo = _image([1], left: .8, top: .05, width: .12, height: .08);
+    final photo = _image(
+      [2],
+      left: .1,
+      top: .2,
+      width: .6,
+      height: .6,
+      name: 'foto.png',
+    );
+    const layout = PositionedSlide(
+      frames: [
+        SlideFrame(
+          kind: SlideFrameKind.image,
+          x: .8,
+          y: .05,
+          width: .12,
+          height: .08,
+          block: 0,
+        ),
+        SlideFrame(
+          kind: SlideFrameKind.image,
+          x: .1,
+          y: .2,
+          width: .6,
+          height: .6,
+          block: 1,
+        ),
+      ],
+      blocks: ['', ''],
+    );
+    final positioned = SourcePositionedSlide(
+      layout: layout,
+      images: {0: logo, 1: photo},
+      formattingLosses: const {PositionedFormattingLoss.style},
+    );
+    final deck = SourceDeck(
+      slides: [
+        SourceSlide(
+          index: 0,
+          images: [logo, photo],
+          positionedLayout: positioned,
+        ),
+        SourceSlide(index: 1, images: [logo]),
+      ],
+    );
+
+    final result = sourceDeckWithoutLogo(
+      deck,
+      detectImportLogoCandidates(deck).single,
+    );
+    final filtered = result.slides.first.positionedLayout!;
+
+    expect(result.slides.first.images, [photo]);
+    expect(filtered.images, {1: photo});
+    expect(filtered.layout, same(layout));
+    expect(filtered.formattingLosses, {PositionedFormattingLoss.style});
+    expect(positioned.images, {0: logo, 1: photo});
   });
 
   test(
