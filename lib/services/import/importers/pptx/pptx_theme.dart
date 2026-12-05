@@ -1,8 +1,84 @@
 import 'package:xml/xml.dart';
+import '../../../../models/positioned_slide.dart';
+import '../../models/source_slide.dart';
 import '../../utils/xml_utils.dart';
 
 import '../../models/source_theme.dart';
 import 'pptx_context.dart';
+
+/// Visible objects can override the standard Office theme completely. Prefer
+/// the actual body font and colours when the source has explicit styles.
+SourceTheme? visiblePowerPointTheme(
+  List<SourceSlide> slides,
+  SourceTheme? base,
+) {
+  final fonts = <String, int>{};
+  final textColors = <int, int>{};
+  final titleColors = <int, int>{};
+  final accentColors = <int, int>{};
+  for (final slide in slides.where((slide) => !slide.isHidden)) {
+    final layout = slide.positionedLayout?.layout;
+    if (layout == null) continue;
+    for (final frame in layout.frames) {
+      if (frame.fill case final color?
+          when frame.width <= .025 || frame.height <= .025) {
+        accentColors.update(color, (count) => count + 1, ifAbsent: () => 1);
+      }
+      for (final paragraph in frame.paragraphs) {
+        for (final run in paragraph.runs) {
+          if (run.font case final font? when font.isNotEmpty) {
+            fonts.update(
+              font,
+              (count) => count + run.length,
+              ifAbsent: () => run.length,
+            );
+          }
+          if (run.color case final color?
+              when color & 0x00ffffff != 0x00ffffff) {
+            textColors.update(
+              color,
+              (count) => count + run.length,
+              ifAbsent: () => run.length,
+            );
+            if (frame.kind == SlideFrameKind.text &&
+                frame.y < .22 &&
+                run.size >= .028) {
+              titleColors.update(
+                color,
+                (count) => count + 1,
+                ifAbsent: () => 1,
+              );
+            }
+          }
+        }
+      }
+    }
+  }
+  if (fonts.isEmpty && textColors.isEmpty && accentColors.isEmpty) return base;
+  return SourceTheme(
+    fontFamily: _mostCommon(fonts) ?? base?.fontFamily,
+    accentColor: _visibleHex(_mostCommon(accentColors)) ?? base?.accentColor,
+    textColor: _visibleHex(_mostCommon(textColors)) ?? base?.textColor,
+    titleTextColor:
+        _visibleHex(_mostCommon(titleColors)) ?? base?.titleTextColor,
+    slideBackgroundColor: base?.slideBackgroundColor,
+    titleBackgroundColor: base?.titleBackgroundColor,
+    sectionBackgroundColor: base?.sectionBackgroundColor,
+    footerText: base?.footerText,
+    showPageNumbers: base?.showPageNumbers,
+  );
+}
+
+T? _mostCommon<T>(Map<T, int> values) => values.entries
+    .fold<MapEntry<T, int>?>(
+      null,
+      (best, entry) => best == null || entry.value > best.value ? entry : best,
+    )
+    ?.key;
+
+String? _visibleHex(int? value) => value == null
+    ? null
+    : '#${(value & 0x00ffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
 /// Salvage a [SourceTheme] from `ppt/theme/themeN.xml`.
 ///

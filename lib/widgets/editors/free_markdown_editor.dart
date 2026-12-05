@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../models/positioned_slide.dart';
 import '../../models/slide.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
@@ -46,6 +47,8 @@ class _FreeMarkdownEditorState extends State<FreeMarkdownEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final layout = PositionedSlide.parse(widget.slide.customMarkdown);
+    if (layout != null) return _layoutFields(context, layout);
     final field = TextField(
       controller: _ctrl,
       maxLines: widget.nestedInScrollView ? 16 : null,
@@ -77,5 +80,50 @@ class _FreeMarkdownEditorState extends State<FreeMarkdownEditor> {
         ],
       ),
     );
+  }
+
+  Widget _layoutFields(BuildContext context, PositionedSlide layout) {
+    final l10n = context.l10n;
+    final fields = ListView(
+      padding: const EdgeInsets.all(16),
+      shrinkWrap: widget.nestedInScrollView,
+      physics: widget.nestedInScrollView
+          ? const NeverScrollableScrollPhysics()
+          : null,
+      children: [
+        for (final frame in layout.frames)
+          if (frame case SlideFrame(
+            kind: SlideFrameKind.text,
+            block: final block?,
+          ))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: TextFormField(
+                key: ValueKey(('positioned-text', widget.slide.id, block)),
+                initialValue: PositionedSlide.plainText(
+                  layout.blocks[block],
+                ).replaceAll('  \n', '\n'),
+                minLines: 1,
+                maxLines: 6,
+                decoration: InputDecoration(labelText: l10n.d('Tekst')),
+                onChanged: (text) {
+                  final current =
+                      PositionedSlide.parse(widget.slide.customMarkdown) ??
+                      layout;
+                  final heading = current.blocks[block].startsWith('# ');
+                  widget.onUpdate(
+                    widget.slide.copyWith(
+                      title: heading ? text.split('\n').first : null,
+                      customMarkdown: current
+                          .updateText(block, text)
+                          .toMarkdown(),
+                    ),
+                  );
+                },
+              ),
+            ),
+      ],
+    );
+    return fields;
   }
 }
