@@ -112,6 +112,22 @@ SourceSlide parseSlide(
       ) ??
       '';
 
+  if (backgroundProperties != null &&
+      const [
+        'gradFill',
+        'pattFill',
+        'grpFill',
+      ].any((fill) => childLocal(backgroundProperties, fill) != null)) {
+    parts.parseIssues.add(
+      ConversionIssue(
+        slideIndex: index,
+        feature: 'Achtergrond',
+        description: 'Niet overgenomen',
+        component: IssueComponent.theme,
+      ),
+    );
+  }
+
   return SourceSlide(
     index: index,
     title: parts.title.toString().trim(),
@@ -323,10 +339,7 @@ void _applyShape(
       } else {
         parts.title.write(' ${shape.text}');
       }
-    } else if (shape.isSubtitle) {
-      // Subtitle placeholders at the bottom of the slide are usually footers
-      // (presenter info, slide numbers, etc.).
-      if (shape.top > slideHeight * 0.75) return;
+    } else if (shape.isSubtitle && shape.top <= slideHeight * 0.75) {
       if (parts.subtitle.isEmpty) {
         parts.subtitle.write(shape.text);
       } else {

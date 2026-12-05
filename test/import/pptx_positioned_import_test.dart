@@ -49,6 +49,7 @@ Uint8List _presentation(
   String font, {
   String title = 'PptxGenJS Presentation',
   bool image = false,
+  bool gradientBackground = false,
 }) {
   final heading = _box(
     x: 400000,
@@ -85,9 +86,14 @@ Uint8List _presentation(
   final picture = '''
 <p:pic><p:blipFill><a:blip r:embed="rIdImage"/></p:blipFill>
 <p:spPr><a:xfrm><a:off x="-100000" y="220000"/><a:ext cx="12192000" cy="6858000"/></a:xfrm></p:spPr></p:pic>''';
+  const background =
+      '<p:bg><p:bgPr><a:gradFill><a:gsLst>'
+      '<a:gs pos="0"><a:srgbClr val="102030"/></a:gs>'
+      '<a:gs pos="100000"><a:srgbClr val="DDEEFF"/></a:gs>'
+      '</a:gsLst></a:gradFill></p:bgPr></p:bg>';
   String slide(String objects) =>
-      '<p:sld xmlns:p="$_p" xmlns:a="$_a" xmlns:r="$_r"><p:cSld><p:spTree>'
-      '$objects</p:spTree></p:cSld></p:sld>';
+      '<p:sld xmlns:p="$_p" xmlns:a="$_a" xmlns:r="$_r"><p:cSld>'
+      '${gradientBackground ? background : ""}<p:spTree>$objects</p:spTree></p:cSld></p:sld>';
   final zip = Archive();
   final parts = {
     'ppt/presentation.xml':
@@ -175,6 +181,32 @@ void main() {
         expect(last.blocks.first, startsWith('![](mem:'));
         expect(last.blocks, contains('Threshold note'));
       }
+    },
+  );
+
+  test(
+    'het verlies van alleen een verloop staat na import bij de dia',
+    () async {
+      final prepared = await PresentationImportService().prepare(
+        _presentation('E40520', 'Arial', gradientBackground: true),
+        filename: 'Source.pptx',
+      );
+      final source = prepared.prepared!;
+      final built = source.build();
+      expect(built.problemSlides.single.sourceSlideNumber, 1);
+      expect(built.problemSlides.single.issueDescriptions, [
+        'Achtergrond: Niet overgenomen',
+      ]);
+      final markdown = MarkdownService();
+      final slide = markdown
+          .parseDeck(markdown.generateDeck(built.deck))!
+          .slides
+          .single;
+      expect(slide.notes, contains('Achtergrond: Niet overgenomen'));
+      expect(
+        PositionedSlide.parse(slide.customMarkdown)!.blocks,
+        contains('Threshold note'),
+      );
     },
   );
 

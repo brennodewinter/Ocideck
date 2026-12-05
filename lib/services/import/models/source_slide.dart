@@ -113,12 +113,12 @@ class SourcePositionedSlide {
   const SourcePositionedSlide({
     required this.layout,
     required this.images,
-    required this.hasUnsupportedFormatting,
+    required this.formattingLosses,
   });
 
   final PositionedSlide layout;
   final Map<int, SourceImage> images;
-  final bool hasUnsupportedFormatting;
+  final Set<PositionedFormattingLoss> formattingLosses;
 
   SourcePositionedSlide withoutImages(bool Function(SourceImage) omit) =>
       SourcePositionedSlide(
@@ -127,6 +127,8 @@ class SourcePositionedSlide {
           for (final entry in images.entries)
             if (!omit(entry.value)) entry.key: entry.value,
         },
-        hasUnsupportedFormatting: hasUnsupportedFormatting,
+        formattingLosses: formattingLosses,
       );
 }
+
+enum PositionedFormattingLoss { shape, position, style, image }

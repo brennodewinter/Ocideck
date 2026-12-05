@@ -34,11 +34,11 @@ SourcePositionedSlide? readPositionedSlide(
   final images = <int, SourceImage>{};
   var hasText = false;
   var hasDecor = false;
-  var unsupported = false;
+  final losses = <PositionedFormattingLoss>{};
   for (final image in inheritedPictures) {
     final position = image.placement;
     if (position == null) {
-      unsupported = true;
+      losses.add(PositionedFormattingLoss.position);
       continue;
     }
     _appendPicture(image, position, frames, blocks, images);
@@ -65,10 +65,13 @@ SourcePositionedSlide? readPositionedSlide(
       return null;
     }
 
+    if (_num(transform, 'rot') != 0) {
+      losses.add(PositionedFormattingLoss.position);
+    }
     if (object.name.local == 'pic') {
       final image = pictures[object];
       if (image == null) {
-        unsupported = true;
+        losses.add(PositionedFormattingLoss.image);
         continue;
       }
       _appendPicture(
@@ -92,15 +95,9 @@ SourcePositionedSlide? readPositionedSlide(
     final strokeWidth = line == null
         ? 0.0
         : _num(line, 'w', 12700) / size.width;
-    final rotated = _num(transform, 'rot') != 0;
     final styled = fill != null || stroke != null;
     final supportedShape = geom == 'line' || geom == 'rect';
-    if (rotated ||
-        !supportedShape ||
-        childLocal(spPr, 'gradFill') != null ||
-        childLocal(spPr, 'custGeom') != null) {
-      unsupported = true;
-    }
+    _recordShapeLosses(spPr, supportedShape, text != null, losses);
     if (text == null && !styled) continue;
     if (text == null && !supportedShape) continue;
     if (text != null && (w <= 0 || h <= 0)) return null;
@@ -150,8 +147,32 @@ SourcePositionedSlide? readPositionedSlide(
           : _color(childLocal(backgroundProperties, 'solidFill')),
     ),
     images: images,
-    hasUnsupportedFormatting: unsupported,
+    formattingLosses: losses,
   );
+}
+
+void _recordShapeLosses(
+  XmlElement properties,
+  bool supportedShape,
+  bool hasText,
+  Set<PositionedFormattingLoss> losses,
+) {
+  if (!supportedShape || childLocal(properties, 'custGeom') != null) {
+    losses.add(
+      hasText
+          ? PositionedFormattingLoss.position
+          : PositionedFormattingLoss.shape,
+    );
+  }
+  if (childLocal(properties, 'gradFill') != null ||
+      childLocal(properties, 'pattFill') != null ||
+      childLocal(
+            properties,
+            'effectLst',
+          )?.children.whereType<XmlElement>().isNotEmpty ==
+          true) {
+    losses.add(PositionedFormattingLoss.style);
+  }
 }
 
 void _appendPicture(

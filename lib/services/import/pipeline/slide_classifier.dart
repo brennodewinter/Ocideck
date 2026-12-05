@@ -43,12 +43,21 @@ ClassifiedSlide classifySlide(SourceSlide s) {
   final issues = <ConversionIssue>[];
 
   if (s.positionedLayout case final layout?) {
-    if (layout.hasUnsupportedFormatting) {
+    for (final loss in layout.formattingLosses) {
       issues.add(
         ConversionIssue(
           slideIndex: s.index,
-          feature: 'PowerPoint-opmaak',
-          description: 'sommige vormen of effecten zijn vereenvoudigd',
+          feature: switch (loss) {
+            PositionedFormattingLoss.shape => 'Vorm of object',
+            PositionedFormattingLoss.position => 'Positie',
+            PositionedFormattingLoss.style => 'Opmaak',
+            PositionedFormattingLoss.image => 'Afbeelding',
+          },
+          description: switch (loss) {
+            PositionedFormattingLoss.position ||
+            PositionedFormattingLoss.style => 'deels overgenomen',
+            _ => 'Niet overgenomen',
+          },
         ),
       );
     }
