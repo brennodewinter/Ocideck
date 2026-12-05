@@ -32,6 +32,7 @@ import 'previews/retrying_image.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/chart.dart';
 import '../../services/chart_semantics_label.dart';
+import '../../services/font_substitution.dart';
 import '../../services/improvement/canvas_layout.dart';
 import '../../services/improvement/canvas_slide.dart';
 import '../../services/improvement/canvas_spec.dart';
@@ -69,6 +70,7 @@ import '../../models/discoveries_spec.dart';
 import '../../models/scorecard_spec.dart';
 import '../../models/settings.dart';
 import '../../models/slide.dart';
+import '../../models/positioned_slide.dart';
 import '../../models/slide_style.dart';
 import '../../models/slide_format.dart';
 import 'slide_aspect_scope.dart';
@@ -84,6 +86,7 @@ import '../../services/cockpit_layout.dart';
 import '../../services/finding_pagination.dart';
 import '../../services/display_window_service.dart';
 import '../../services/markdown_body_blocks.dart';
+import '../../services/slide_image_refs.dart' show inlineImagePaths;
 import '../../services/slide_layout_metrics.dart';
 import '../../services/rich_text_layout.dart';
 import '../../services/two_images_geometry.dart';
@@ -177,6 +180,7 @@ part 'previews/flow_preview.dart';
 part 'previews/gantt_preview.dart';
 part 'previews/improvement_dispatch.dart';
 part 'previews/overlays.dart';
+part 'previews/positioned_slide_preview.dart';
 
 /// Returns a TextStyle with the correct font. 'EB Garamond' is bundled with the
 /// app (see pubspec.yaml); all other fonts resolve to system families.
@@ -661,6 +665,9 @@ class SlidePreviewWidget extends StatelessWidget {
 
   Widget _buildSlide(Slide slide) {
     final markingTlp = effectiveTlp(deckTlp: tlp, slideTlp: slide.tlp);
+    final positioned = slide.type == SlideType.freeMarkdown
+        ? PositionedSlide.parse(slide.customMarkdown)
+        : null;
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth;
@@ -700,7 +707,15 @@ class SlidePreviewWidget extends StatelessWidget {
                     fit: BoxFit.cover,
                     applyMarpStyle: false,
                   ),
-                Positioned.fill(top: inset, child: _buildContent(slide, w)),
+                if (positioned == null)
+                  Positioned.fill(top: inset, child: _buildContent(slide, w))
+                else
+                  _positionedSlidePreview(
+                    context,
+                    positioned,
+                    projectPath,
+                    themeProfile,
+                  ),
                 // Decoratieve overlays (watermerk, footer, TLP, logo)
                 // mogen geen muis/tikken afvangen: anders blokkeren ze de hover
                 // van de media-knoppen eronder en het tikken om door te
@@ -711,7 +726,7 @@ class SlidePreviewWidget extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (themeProfile.slideRoundedPanel)
+                      if (positioned == null && themeProfile.slideRoundedPanel)
                         _RoundedSlidePanel(
                           w: w,
                           profile: themeProfile,

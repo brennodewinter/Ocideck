@@ -1,8 +1,9 @@
 # Alleen handmatig; maakt kandidaatbestanden, nooit tags of publieke releases.
 name: Onafhankelijke releasekandidaat
 concurrency:
-  # Linux-pakketbouw blijft serieel. Web heeft een eigen baan met dezelfde workerlimieten.
-  group: release-channel-${{ startsWith(inputs.channel, 'linux-') && 'linux-packages' || inputs.channel }}
+  # Eén koude bouw voor tar, deb, RPM en AppImage. Debian 12 en Flatpak
+  # gebruiken andere afhankelijkheden en kunnen tegelijkertijd bouwen.
+  group: release-channel-${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'linux-packages' || inputs.channel }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
@@ -39,7 +40,7 @@ jobs:
       completed: ${{ steps.windows.outputs.completed }}
     container:
       options: --cpus 2 --memory ${{ inputs.channel == 'windows' && '4g' || '8g' }}
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+      image: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:4350182214df7464bb1cebc7b071f39ed2dee74a654ed688770de75617659341' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -51,7 +52,7 @@ jobs:
         env:
           FORGEJO_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ inputs.source_sha }}
-          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+          EXPECTED_IMAGE: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:4350182214df7464bb1cebc7b071f39ed2dee74a654ed688770de75617659341' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' }}
           EXPECTED_MEMORY_GIB: "${{ inputs.channel == 'windows' && '4' || '8' }}"
         run: node controller/tool/enforce_release_cpu.cjs
       - name: Vaste bron controleren voor broncode wordt uitgevoerd
@@ -124,31 +125,34 @@ jobs:
         run: |
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE/source"
-          if [ "$CHANNEL" != web ]; then
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get -o APT::Update::Error-Mode=any update
-            if [ "$CHANNEL" = linux-flatpak ]; then
+          export DEBIAN_FRONTEND=noninteractive
+          case "$CHANNEL" in
+            linux-flatpak)
+              apt-get -o APT::Update::Error-Mode=any update
               # Het Flatpak-bronarchief gebruikt de exacte versies van indirecte Ubuntu-bibliotheken.
               apt-get -o APT::Get::Always-Include-Phased-Updates=true upgrade -y --with-new-pkgs --no-install-recommends
-            fi
-            apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libmpv-dev file
-            if [ "$CHANNEL" != linux-debian12 ]; then
-              apt-get install -y --no-install-recommends libpulse-dev libgstreamer1.0-dev \
-                gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
+              apt-get install -y --no-install-recommends \
+                liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libmpv-dev file flatpak \
+                libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
               pkg-config --print-errors --exists gstreamer-1.0 libpulse libpulse-simple
-            fi
-            case "$CHANNEL" in
-              linux-debian12) apt-get install -y --no-install-recommends docker.io iproute2 ;;
-              linux-flatpak)
-                apt-get install -y --no-install-recommends flatpak
-                flatpak --user remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-                flatpak --user install -y --noninteractive flathub org.gnome.Platform//50
-                ;;
-            esac
-          fi
+              ;;
+            linux-debian12)
+              apt-get -o APT::Update::Error-Mode=any update
+              apt-get install -y --no-install-recommends docker.io iproute2
+              ;;
+          esac
+      - name: Exacte Flatpak-bronversies vooraf controleren
+        if: ${{ inputs.channel == 'linux-flatpak' }}
+        run: bash controller/scripts/package_linux.sh --check-flatpak-sources
+      - name: Flatpak-runtime installeren
+        if: ${{ inputs.channel == 'linux-flatpak' }}
+        run: |
+          set -eu
+          flatpak --user remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak --user install -y --noninteractive flathub org.gnome.Platform//50
       - name: Exacte gedeelde Linux-bundelsleutel bepalen
         id: bundle_key
-        if: ${{ inputs.channel == 'linux-tar' || inputs.channel == 'linux-deb' || inputs.channel == 'linux-rpm' || inputs.channel == 'linux-appimage' }}
+        if: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) }}
         env:
           KEY_PREFIX: channel-bundle-linux-x64-${{ inputs.source_sha }}-${{ steps.native_build.outputs.fingerprint }}-${{ hashFiles('controller/scripts/build_release_channel.sh', 'controller/scripts/run_release_linux_build.sh', 'controller/scripts/linux_source_bundle.py', 'controller/tool/check_native_release_sbom.py') }}
         shell: bash
@@ -225,9 +229,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$CHANNEL" = linux-rpm ]]; then
-            apt-get install -y --no-install-recommends rpm
-          fi
           cd source
           bash ../controller/scripts/build_release_channel.sh "$RELEASE_TAG" "$SOURCE_SHA" "$FROZEN_REF" "$CHANNEL" package
           printf 'Linux-bundel %s (exacte cachehit: %s)\n' \

@@ -23,6 +23,11 @@ name: ci-image
 
 on:
   workflow_dispatch:
+    inputs:
+      release_builder:
+        description: Prepare the shared Ubuntu release builder image
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -147,6 +152,24 @@ jobs:
           test -n "$V"
           echo "version=$V" >> "$GITHUB_OUTPUT"
 
+      - name: Image en bouwdefinitie kiezen
+        if: steps.guard.outputs.publish == 'yes'
+        id: image
+        env:
+          FLUTTER_VERSION: ${{ steps.pin.outputs.version }}
+          RELEASE_BUILDER: ${{ inputs.release_builder }}
+        run: |
+          set -eu
+          if [ "${RELEASE_BUILDER:-}" = true ]; then
+            BASE="$(sed -n 's/@sha256:[a-f0-9]\{64\}$//p' .forgejo/ci-image/release-linux.Dockerfile)"
+            test "$BASE" = "FROM pawprint.vigilis.online/librekat/ocideck-ci:flutter-$FLUTTER_VERSION"
+            echo "ref=pawprint.vigilis.online/librekat/ocideck-release-linux:flutter-$FLUTTER_VERSION-$GITHUB_SHA"
+            echo 'dockerfile=.forgejo/ci-image/release-linux.Dockerfile'
+          else
+            echo "ref=pawprint.vigilis.online/librekat/ocideck-ci:flutter-$FLUTTER_VERSION"
+            echo 'dockerfile=.forgejo/ci-image/Dockerfile'
+          fi >> "$GITHUB_OUTPUT"
+
       - name: Inloggen op de Forgejo-registry
         if: steps.guard.outputs.publish == 'yes'
         env:
@@ -161,16 +184,23 @@ jobs:
         if: steps.guard.outputs.publish == 'yes'
         env:
           DH: ${{ steps.dockerd.outputs.host }}
+          IMAGE_REF: ${{ steps.image.outputs.ref }}
+          IMAGE_DOCKERFILE: ${{ steps.image.outputs.dockerfile }}
+          RELEASE_BUILDER: ${{ inputs.release_builder }}
         run: |
           set -eu
-          IMG="pawprint.vigilis.online/librekat/ocideck-ci"
-          TAG="flutter-${{ steps.pin.outputs.version }}"
-          docker -H "$DH" build \
-            --build-arg FLUTTER_VERSION="${{ steps.pin.outputs.version }}" \
-            -t "$IMG:$TAG" \
-            -f .forgejo/ci-image/Dockerfile .forgejo/ci-image
-          docker -H "$DH" push "$IMG:$TAG"
-          echo "Gepubliceerd: $IMG:$TAG"
+          if [ "${RELEASE_BUILDER:-}" = true ]; then
+            DOCKER_BUILDKIT=0 docker -H "$DH" build --platform linux/amd64 \
+              --cpu-period 100000 --cpu-quota 200000 --memory 8g \
+              --build-arg "SOURCE_REVISION=$GITHUB_SHA" \
+              -t "$IMAGE_REF" -f "$IMAGE_DOCKERFILE" .forgejo/ci-image
+          else
+            docker -H "$DH" build \
+              --build-arg FLUTTER_VERSION="${{ steps.pin.outputs.version }}" \
+              -t "$IMAGE_REF" -f "$IMAGE_DOCKERFILE" .forgejo/ci-image
+          fi
+          docker -H "$DH" push "$IMAGE_REF"
+          echo "Gepubliceerd: $IMAGE_REF"
 
       # NACONDITIE. Een groene push stap zegt nog niets over de registry —
       # groen mag pas "het image bestaat" betekenen als de registry het exact
@@ -180,9 +210,8 @@ jobs:
         if: steps.guard.outputs.publish == 'yes'
         env:
           DH: ${{ steps.dockerd.outputs.host }}
+          IMAGE_REF: ${{ steps.image.outputs.ref }}
         run: |
           set -eu
-          IMG="pawprint.vigilis.online/librekat/ocideck-ci"
-          TAG="flutter-${{ steps.pin.outputs.version }}"
-          DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$IMG:$TAG" >/dev/null
-          echo "Registry bevestigt $IMG:$TAG — groen betekent pullbaar."
+          DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$IMAGE_REF" >/dev/null
+          echo "Registry bevestigt $IMAGE_REF — groen betekent pullbaar."

@@ -119,6 +119,38 @@ test('a matrix display suffix is accepted only with the same unique API-attested
   assert.equal(f.posts().length, 1);
 });
 
+function linuxGateFixture() {
+  const f = fixture();
+  const branch = 'codex/release-candidate-v0.7.25-' + f.env.GITHUB_SHA;
+  f.dependencies.linuxGate = true;
+  f.env.SOURCE_SHA = f.env.GITHUB_SHA;
+  f.env.GITHUB_REF = 'refs/heads/' + branch;
+  f.env.GITHUB_JOB = f.jobs[0].name = 'gate-linux';
+  f.run.workflow_id = 'linux-gate.yml';
+  f.run.prettyref = branch;
+  f.run.event_payload = JSON.stringify({ ref: f.env.GITHUB_REF, inputs: { pagination_profile: 'false' } });
+  return f;
+}
+
+test('only the exact dispatched release gate can use the general runner CPU guard', async () => {
+  const f = linuxGateFixture();
+  assert.equal((await enforce(f.dependencies)).source, f.env.GITHUB_SHA);
+  assert.equal(f.posts().length, 1);
+  for (const change of [
+    gate => { gate.run.trigger_event = 'schedule'; },
+    gate => { gate.run.prettyref = 'main'; },
+    gate => { gate.env.GITHUB_REF = 'refs/heads/main'; },
+    gate => { gate.jobs[0].name = 'pagination-profile'; },
+    gate => { gate.run.event_payload = JSON.stringify({ ref: gate.env.GITHUB_REF, inputs: { pagination_profile: 'true' } }); },
+    gate => { gate.env.SOURCE_SHA = 'd'.repeat(40); },
+  ]) {
+    const invalid = linuxGateFixture();
+    change(invalid);
+    await assert.rejects(enforce(invalid.dependencies));
+    assert.equal(invalid.posts().length, 0);
+  }
+});
+
 const badIdentity = {
   'duplicate hostname mount': f => { f.mounts += f.mounts.split('\n')[0] + '\n'; },
   'missing hosts mount': f => { f.mounts = f.mounts.split('\n')[0] + '\n'; },
@@ -196,7 +228,7 @@ test('an expired overall deadline prevents any update', async () => {
   const f = fixture(); let time = 0;
   f.dependencies.now = () => time;
   const request = f.dependencies.request;
-  f.dependencies.request = async options => { const result = await request(options); time += 30001; return result; };
+  f.dependencies.request = async options => { const result = await request(options); time += 75001; return result; };
   await assert.rejects(enforce(f.dependencies));
   assert.equal(f.posts().length, 0);
 });

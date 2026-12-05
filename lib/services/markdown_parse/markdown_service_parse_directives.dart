@@ -142,12 +142,12 @@ extension _MarkdownParseDirectives on MarkdownService {
   _BlockDirectives _parseBlockDirectives(String block, [_NoteSpan? note]) {
     final classDirective = _classForNoteScan(block, note);
     final cssClass = classDirective.cssClass;
-    var remaining = classDirective.remaining;
+    final source = classDirective.remaining;
 
     // Extract presenter notes and advance timing from HTML comments
     final notesBuffer = StringBuffer();
     final preservedMarpLines = <String>[];
-    var marpStyle = marpImageStyleFromSource(remaining);
+    var marpStyle = marpImageStyleFromSource(source);
     double advanceDuration = 0;
     bool skipped = false;
     bool isDetail = false;
@@ -179,10 +179,10 @@ extension _MarkdownParseDirectives on MarkdownService {
     var ganttSections = false;
     var tableNumberColumns = const <bool>[];
     final viewComments = <String, String>{};
-    final source = remaining;
-    remaining = source.replaceAllMapped(_reHtmlComment, (m) {
+    final remaining = source.replaceAllMapped(_reHtmlComment, (m) {
       final raw = m.group(1)!;
       final content = raw.trim();
+      if (PositionedSlide.isLayoutComment(content)) return m.group(0)!;
       // Meerregelig is altijd een notitieblok — richtlijnen passen op één regel.
       if (raw.contains('\n')) return _takeNote(notesBuffer, content, note, m);
       if (content.startsWith('advance:')) {

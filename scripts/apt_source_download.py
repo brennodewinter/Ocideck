@@ -4,6 +4,7 @@
 Uses the builder's configured repositories and Signed-By settings, adding only
 deb-src. Does not enable third-party repositories or bypass authentication.
 """
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
@@ -49,9 +50,8 @@ def source_entries(apt_dir):
     return '\n\n'.join(entries) + '\n', '\n'.join(lines) + '\n'
 
 
-def download(records, destination, apt_dir=Path('/etc/apt')):
-    destination = Path(destination).resolve()
-    destination.mkdir(parents=True, exist_ok=True)
+@contextmanager
+def source_index(apt_dir):
     deb822, legacy = source_entries(apt_dir)
     with tempfile.TemporaryDirectory(prefix='ocideck-apt-sources-') as temporary:
         config = Path(temporary)
@@ -68,15 +68,39 @@ def download(records, destination, apt_dir=Path('/etc/apt')):
                    '-oAcquire::AllowDowngradeToInsecureRepositories=false',
                    '-oAPT::Update::Error-Mode=any']
         subprocess.run(['apt-get', *options, 'update'], check=True)
-        for name, version in sorted({(r['source'], r['source_version']) for r in records}):
-            if not re.fullmatch(r'[a-z0-9][a-z0-9+.-]*', name) or not re.fullmatch(r'[A-Za-z0-9:.+~_-]+', version):
-                raise ValueError('Invalid source package identity')
+        yield options, deb822, legacy
+
+
+def source_versions(records):
+    versions = sorted({(r['source'], r['source_version']) for r in records})
+    if not versions or any(not re.fullmatch(r'[a-z0-9][a-z0-9+.-]*', name)
+                           or not re.fullmatch(r'[A-Za-z0-9:.+~_-]+', version)
+                           for name, version in versions):
+        raise ValueError('Invalid source package identity')
+    return [f'{name}={version}' for name, version in versions]
+
+
+def preflight(records, apt_dir=Path('/etc/apt')):
+    versions = source_versions(records)
+    with source_index(apt_dir) as (options, _, _), tempfile.TemporaryDirectory() as work:
+        # Resolve versions in the signed index without a second archive download.
+        subprocess.run(['apt-get', *options, 'source', '--download-only', '--print-uris',
+                        '--only-source', '--', *versions], cwd=work,
+                       stdout=subprocess.DEVNULL, check=True)
+    return versions
+
+
+def download(records, destination, apt_dir=Path('/etc/apt')):
+    destination = Path(destination).resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    versions = source_versions(records)
+    with source_index(apt_dir) as (options, deb822, legacy):
+        for version in versions:
             subprocess.run(['apt-get', *options, 'source', '--download-only',
-                            '--only-source', '--', f'{name}={version}'],
-                           cwd=destination, check=True)
+                            '--only-source', '--', version], cwd=destination, check=True)
     (destination / 'APT-ORIGIN.json').write_text(json.dumps({
         'method': 'apt-get source --download-only, authenticated Sources indexes',
         'deb822': public_repository_config(deb822),
         'sources_list': public_repository_config(legacy),
-        'packages': sorted({f"{r['source']}={r['source_version']}" for r in records}),
+        'packages': sorted(versions),
     }, indent=2) + '\n')
