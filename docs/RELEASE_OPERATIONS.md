@@ -31,6 +31,8 @@ In de 0.7.25-proef wachtte de tar-installatieproef ruim 70 minuten op `docker`
 nadat het pakket klaar was. De controller gebruikt voor installatieproeven en
 kandidaatbewijs `linux-serial` als die runner bij de dispatch vrij is. Anders
 gebruikt de workflow `docker`. De dispatch slaat het gekozen label op.
+De Windowscoördinatie kan dezelfde uitwijkroute gebruiken, ook bij hervatting.
+De native Windows-bouw en tests blijven op GitHub draaien.
 
 Voor een proef die stopt bij de getekende kandidaat geeft de publicatiemeting
 van 0.7.24 een doel van 3 uur en 12 minuten voor die kandidaat. Bewaar bij een

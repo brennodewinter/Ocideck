@@ -150,6 +150,24 @@ class ControllerTest(unittest.TestCase):
         control.start(self.args, api)
         self.assertEqual('linux-serial', api.posts[0][1]['inputs']['verification_runner'])
 
+    def test_windows_continuation_can_use_idle_serial_runner(self):
+        self.args.channel = 'windows'
+        self.wanted = control.identity(self.args)
+        api = FakeForge()
+        self.reserve_claimed(api)
+        original = api.get
+        api.get = lambda path: ([{'status': 'idle', 'labels': ['linux-serial']}]
+                                if path.startswith('/actions/runners?') else original(path))
+        previous = {'id': 42, 'status': 'success', 'outcome': 'pending',
+                    'inputs': {'verification_runner': 'docker'}}
+        upstream = json.dumps({'selected_runs': {'release.yml': 6, 'windows-test-check.yml': 7}})
+        with patch.object(control, 'windows_state', return_value=upstream), \
+             patch.object(control, 'status', return_value={'runs': [previous]}):
+            control.continue_attempt(self.args, api, {'runs': [previous]})
+        inputs = api.posts[-1][1]['inputs']
+        self.assertEqual('linux-serial', inputs['verification_runner'])
+        self.assertEqual('42', inputs['previous_run_id'])
+
     def test_reservation_serializes_same_operation_before_file_exists(self):
         original = control.release_channel.immutable_write
         def overlap(path, content):

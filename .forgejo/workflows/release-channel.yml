@@ -26,7 +26,7 @@ on:
         required: false
         default: ""
       verification_runner:
-        description: Runner label for the package and evidence checks
+        description: Runner label for verification and Windows orchestration
         type: choice
         options: [docker, linux-serial]
         default: docker
@@ -39,7 +39,7 @@ env:
 jobs:
   build:
     if: ${{ inputs.channel != 'macos' && ((github.ref == 'refs/heads/main' && inputs.attempt_id == '') || (inputs.channel == 'windows' && inputs.attempt_id != '' && inputs.previous_run_id != '' && github.ref == format('refs/heads/codex/release-build-lock-{0}-{1}', inputs.tag, inputs.channel))) }}
-    runs-on: docker
+    runs-on: ${{ inputs.channel == 'windows' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     timeout-minutes: ${{ inputs.channel == 'windows' && 90 || 175 }}
     outputs:
       completed: ${{ steps.windows.outputs.completed }}

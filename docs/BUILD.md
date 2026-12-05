@@ -1028,9 +1028,10 @@ candidate's `make check-web` and Windows requires its verified native cohort.
 Dispatch Linux verification on the frozen candidate ref to use the
 four-CPU release lane while the nightly suite uses `linux-serial`.
 When `linux-serial` is idle at dispatch, the channel controller assigns package
-consumer checks and release evidence jobs to it. Otherwise those jobs use
-`docker`. The selected runner label is recorded in the dispatch inputs. Both
-use the same pinned containers and verification steps.
+consumer checks, release evidence jobs and Windows orchestration to it.
+Otherwise those jobs use `docker`. The selected runner label is recorded in
+the dispatch inputs. Both use the same pinned containers and verification
+steps. Windows compilation and tests always run on GitHub's native runners.
 Every job in each required source-gate run must be successful. The publisher
 selects the latest matching run, including through paginated history. Missing,
 unreadable, pending or failed required evidence blocks publication.
