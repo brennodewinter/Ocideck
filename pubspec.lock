@@ -143,8 +143,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/cnativeapi"
-      ref: "0b3aafa797dafd3012a4fdb74f403d6cb20288b1"
-      resolved-ref: "0b3aafa797dafd3012a4fdb74f403d6cb20288b1"
+      ref: f637abf8d5a2e210006dd46781a21c39d1b729bc
+      resolved-ref: f637abf8d5a2e210006dd46781a21c39d1b729bc
       url: "https://github.com/brennodewinter/nativeapi-flutter.git"
     source: git
     version: "0.1.4"
@@ -887,8 +887,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/nativeapi"
-      ref: "0b3aafa797dafd3012a4fdb74f403d6cb20288b1"
-      resolved-ref: "0b3aafa797dafd3012a4fdb74f403d6cb20288b1"
+      ref: f637abf8d5a2e210006dd46781a21c39d1b729bc
+      resolved-ref: f637abf8d5a2e210006dd46781a21c39d1b729bc
       url: "https://github.com/brennodewinter/nativeapi-flutter.git"
     source: git
     version: "0.1.4"

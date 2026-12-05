@@ -50,7 +50,7 @@ The JSON documents carry **913 dependency relations** between these components: 
 | charcode _(transitive)_ | 1.4.0 | BSD-3-Clause | lrhn | `pkg:pub/charcode@1.4.0` |
 | cli_util _(transitive)_ | 0.6.0 | BSD-3-Clause | dart-lang | `pkg:pub/cli_util@0.6.0` |
 | clock _(direct main)_ | 1.1.3 | Apache-2.0 | dart-lang | `pkg:pub/clock@1.1.3` |
-| cnativeapi _(direct overridden)_ | 0.1.4 | MIT | brennodewinter | https://github.com/brennodewinter/nativeapi-flutter.git @ `0b3aafa797dafd3012a4fdb74f403d6cb20288b1` (packages/cnativeapi) |
+| cnativeapi _(direct overridden)_ | 0.1.4 | MIT | brennodewinter | https://github.com/brennodewinter/nativeapi-flutter.git @ `f637abf8d5a2e210006dd46781a21c39d1b729bc` (packages/cnativeapi) |
 | code_assets _(transitive)_ | 2.2.0 | BSD-3-Clause | dart-lang | `pkg:pub/code_assets@2.2.0` |
 | collection _(transitive)_ | 1.19.1 | BSD-3-Clause | dart-lang | `pkg:pub/collection@1.19.1` |
 | convert _(transitive)_ | 3.1.2 | BSD-3-Clause | dart-lang | `pkg:pub/convert@3.1.2` |
@@ -142,7 +142,7 @@ The JSON documents carry **913 dependency relations** between these components: 
 | meta _(transitive)_ | 1.19.0 | BSD-3-Clause | dart-lang | `pkg:pub/meta@1.19.0` |
 | native_toolchain_c _(transitive)_ | 0.19.6 | BSD-3-Clause | dart-lang | `pkg:pub/native_toolchain_c@0.19.6` |
 | native_toolchain_cmake _(transitive)_ | 0.3.2 | Apache-2.0 | rainyl | `pkg:pub/native_toolchain_cmake@0.3.2` |
-| nativeapi _(direct main)_ | 0.1.4 | MIT | brennodewinter | https://github.com/brennodewinter/nativeapi-flutter.git @ `0b3aafa797dafd3012a4fdb74f403d6cb20288b1` (packages/nativeapi) |
+| nativeapi _(direct main)_ | 0.1.4 | MIT | brennodewinter | https://github.com/brennodewinter/nativeapi-flutter.git @ `f637abf8d5a2e210006dd46781a21c39d1b729bc` (packages/nativeapi) |
 | nested _(transitive)_ | 1.0.0 | MIT | rrousselGit | `pkg:pub/nested@1.0.0` |
 | network_guard _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `7bdf60067a3d6701ac5bf98032449ab56961ce4f` (packages/network_guard) |
 | objective_c _(transitive)_ | 9.6.4 | BSD-3-Clause | dart-lang | `pkg:pub/objective_c@9.6.4` |
