@@ -1538,6 +1538,7 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Merkstrook': 'Pas blagovne znamke',
   'Wit op zwart': 'Belo na črnem',
   'Groen CRT': 'Zeleni zaslon CRT',
   'Wit op blauw': 'Belo na modrem',

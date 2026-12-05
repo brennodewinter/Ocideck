@@ -1539,6 +1539,7 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Merkstrook': 'Márkasáv',
   'Wit op zwart': 'Fehér feketén',
   'Groen CRT': 'Zöld CRT-kijelző',
   'Wit op blauw': 'Fehér kéken',

@@ -612,6 +612,7 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Merkstrook': 'Bandeau de marque',
   'Wit op zwart': 'Blanc sur noir',
   'Groen CRT': 'Écran cathodique vert',
   'Wit op blauw': 'Blanc sur bleu',

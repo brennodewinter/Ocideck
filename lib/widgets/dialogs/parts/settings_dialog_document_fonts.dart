@@ -119,7 +119,13 @@ Widget _localStyleFontField(
     key: heading
         ? const Key('custom-document-heading-font-family')
         : const Key('custom-font-family'),
-    value: heading ? profile.documentHeadingFontFamily : profile.fontFamily,
+    value: heading
+        ? isManagedStyleFont(profile.documentHeadingFontFamily)
+              ? profile.preferredDocumentHeadingFontFamily
+              : profile.documentHeadingFontFamily
+        : isManagedStyleFont(profile.fontFamily)
+        ? profile.preferredFontFamily
+        : profile.fontFamily,
     hideOfferedValue: true,
     label: heading
         ? l10n.d('Eigen kopletter (OciDeck)')

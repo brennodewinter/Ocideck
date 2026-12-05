@@ -610,6 +610,7 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Merkstrook': 'Fascia del marchio',
   'Wit op zwart': 'Bianco su nero',
   'Groen CRT': 'CRT verde',
   'Wit op blauw': 'Bianco su blu',

@@ -1557,6 +1557,7 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Merkstrook': 'Фирмена лента',
   'Wit op zwart': 'Бяло върху черно',
   'Groen CRT': 'Зелен кинескоп',
   'Wit op blauw': 'Бяло върху синьо',

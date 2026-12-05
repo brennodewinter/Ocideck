@@ -1563,6 +1563,7 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Merkstrook': 'Faixa de marca',
   'Wit op zwart': 'Branco sobre preto',
   'Groen CRT': 'CRT verde',
   'Wit op blauw': 'Branco sobre azul',

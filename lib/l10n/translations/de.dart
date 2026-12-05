@@ -611,6 +611,7 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Merkstrook': 'Markenleiste',
   'Wit op zwart': 'Weiß auf Schwarz',
   'Groen CRT': 'Grüner Röhrenmonitor',
   'Wit op blauw': 'Weiß auf Blau',

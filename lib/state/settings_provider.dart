@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../services/style_font_store.dart';
 import '../services/browser_deck_store.dart';
 import 'dart:convert';
 import 'dart:ui' show PlatformDispatcher;
@@ -199,6 +200,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       await _quarantineRefused(prefs, entry.key, entry.value);
     }
     final profiles = _uniqueProfiles(style.themeProfiles);
+    await restoreManagedStyleFonts(profiles);
     final appearances = _mergeAppearanceProfiles(style.appearances);
     final cockpitSchemes = _mergeCockpitSchemes(style.cockpitSchemes);
     final requestedCockpit = style.selectedCockpitSchemeName ?? 'Standaard';

@@ -194,6 +194,7 @@ class _DocumentStyleBuilder {
             _presentationStyleDivider(l10n.d('Lettertype')),
             const SizedBox(height: 8),
             _fontSection(),
+            _styleFontFilesButton(owner, l10n, heading: false),
             _localStyleFontField(
               l10n,
               _themeProfile,
@@ -266,6 +267,7 @@ class _DocumentStyleBuilder {
                 _profileTouched = true;
               }),
             ),
+            _styleFontFilesButton(owner, l10n, heading: true),
             _themeColorAnchor(
               'documentHeadingColor',
               _colorWithContrastWarning(

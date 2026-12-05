@@ -1538,6 +1538,7 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Merkstrook': 'Pruh značky',
   'Wit op zwart': 'Bílá na černé',
   'Groen CRT': 'Zelená obrazovka CRT',
   'Wit op blauw': 'Bílá na modré',

@@ -1538,6 +1538,7 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Merkstrook': 'Brändipalkki',
   'Wit op zwart': 'Valkoinen mustalla',
   'Groen CRT': 'Vihreä kuvaputki',
   'Wit op blauw': 'Valkoinen sinisellä',
