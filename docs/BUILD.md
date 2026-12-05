@@ -1026,7 +1026,7 @@ Before publication, every channel needs successful `static-gate.yml` and
 `linux-gate.yml`, and macOS requires `macos-gate.yml`. Web requires the
 candidate's `make check-web` and Windows requires its verified native cohort.
 Dispatch Linux verification on the frozen candidate ref to use the
-two-CPU release lane while the nightly suite uses `linux-serial`.
+four-CPU release lane while the nightly suite uses `linux-serial`.
 Every job in each required source-gate run must be successful. The publisher
 selects the latest matching run, including through paginated history. Missing,
 unreadable, pending or failed required evidence blocks publication.

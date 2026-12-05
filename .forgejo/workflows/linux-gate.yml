@@ -65,7 +65,7 @@
 #
 # Nachtelijke runs en gewone diagnoses delen `linux-serial` (capacity 1).
 # Een vastgelegde releasekandidaat gebruikt de algemene runner met een eigen
-# seriële groep en een bewezen grens van twee CPU's. Zo kan de nachtelijke
+# seriële groep en een bewezen grens van vier CPU's. Zo kan de nachtelijke
 # suite de kandidaat niet uren laten wachten (#3387). De dekkingsvloer hoort
 # op de machine van de committer, zie docs/CHECKS.md.
 name: linux-gate
@@ -124,7 +124,7 @@ jobs:
     # `make check-no-coverage`) om — fail-closed. Alleen de repo-gekoppelde dingen
     # (pub + dartcv OpenCV-build) blijven op `actions/cache`.
     container:
-      options: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '--cpus 2 --memory 8g' || '' }}
+      options: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '--cpus 4 --memory 8g' || '' }}
       image: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0' }}
     steps:
       - uses: actions/checkout@v4
@@ -208,7 +208,7 @@ jobs:
           chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE" "$PUB_CACHE"
           set -- 'SUITE_REPORT=--reporter=expanded --file-reporter json:build/test-report.json'
           if [ "$RELEASE_CANDIDATE" = true ]; then
-            set -- "$@" TEST_JOBS=2 CMAKE_BUILD_PARALLEL_LEVEL=2
+            set -- "$@" TEST_JOBS=4 CMAKE_BUILD_PARALLEL_LEVEL=2
           fi
           runuser --user ubuntu --preserve-environment -- env \
             HOME=/home/ubuntu \
