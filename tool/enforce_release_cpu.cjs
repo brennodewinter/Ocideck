@@ -136,7 +136,7 @@ function requestJSON({ url, method = 'GET', body, token, deadline }, modules = {
         });
       });
       request.on('error', error => fail(forge && RETRYABLE_NETWORK.has(error.code)));
-      timer = setTimeout(() => fail(forge), Math.min(15000, remaining));
+      timer = setTimeout(() => fail(forge), Math.min(forge ? 30000 : 15000, remaining));
       request.end(body);
     } catch (_) { fail(); }
   });
@@ -157,7 +157,7 @@ function inspectIdentity(value, identity, expected, kernelHostname) {
   return Number(name[1]);
 }
 
-async function enforce({ env = process.env, read = path => fs.readFileSync(path, 'utf8'), hostname = os.hostname,
+async function enforce({ linuxGate = false, env = process.env, read = path => fs.readFileSync(path, 'utf8'), hostname = os.hostname,
   request = requestJSON, now = Date.now } = {}) {
   let phase = 'worker-environment';
   try {
@@ -170,7 +170,7 @@ async function enforce({ env = process.env, read = path => fs.readFileSync(path,
       && /^[a-f0-9]{40}$/.test(expected.controller || '') && /^[a-f0-9]{40}$/.test(expected.source || '')
       && /^[1-9]\d*$/.test(env.GITHUB_RUN_ID || '') && Number.isSafeInteger(expected.run)
       && /^[a-zA-Z0-9_-]+$/.test(expected.job || '') && env.FORGEJO_TOKEN && !/[\r\n]/.test(env.FORGEJO_TOKEN));
-    const deadline = now() + 60000;
+    const deadline = now() + 150000;
     phase = 'kernel-identity';
     const identity = kernelIdentity(read('/proc/self/mountinfo'), read('/proc/net/route'));
     const docker = 'http://' + identity.gateway + ':2375/v1.56/containers/' + identity.id;
@@ -203,17 +203,27 @@ async function enforce({ env = process.env, read = path => fs.readFileSync(path,
     phase = 'pawprint-run-identity';
     requireValue(run && run.id === expected.run && run.repository?.full_name === REPOSITORY
       && Number.isSafeInteger(run.repository.id) && run.repository.id > 0 && run.commit_sha === expected.controller
-      && run.status === 'running' && run.workflow_id === 'release-channel.yml' && run.trigger_event === 'workflow_dispatch'
+      && run.status === 'running' && run.workflow_id === (linuxGate ? 'linux-gate.yml' : 'release-channel.yml')
+      && run.trigger_event === 'workflow_dispatch'
       && typeof run.event_payload === 'string');
     const payload = JSON.parse(run.event_payload);
-    requireValue(payload?.inputs?.source_sha === expected.source);
+    if (linuxGate) {
+      const branch = /^refs\/heads\/(codex\/release-candidate-v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)-([a-f0-9]{40}))$/.exec(env.GITHUB_REF || '');
+      requireValue(branch && branch[2] === expected.source && expected.source === expected.controller
+        && expected.memory === 8 * 1024 ** 3 && expected.job === 'gate-linux'
+        && run.prettyref === branch[1] && payload?.ref === env.GITHUB_REF
+        && ![true, 'true'].includes(payload.inputs?.pagination_profile));
+    } else {
+      requireValue(payload?.inputs?.source_sha === expected.source);
+    }
     phase = 'pawprint-jobs-read';
     const jobs = await forgeRead('/actions/runs/' + expected.run + '/jobs');
     phase = 'pawprint-job-identity';
     requireValue(Array.isArray(jobs) && jobs.length < 100);
     const matches = jobs.filter(job => job && job.task_id === task);
     requireValue(matches.length === 1 && matches[0].status === 'running' && matches[0].run_id === expected.run
-      && matches[0].repo_id === run.repository.id && Number.isSafeInteger(matches[0].id) && matches[0].id > 0);
+      && matches[0].repo_id === run.repository.id && Number.isSafeInteger(matches[0].id) && matches[0].id > 0
+      && (!linuxGate || matches[0].name === expected.job));
     phase = 'container-update';
     let updated = false;
     if (before.HostConfig.NanoCpus !== LIMIT || !twoCpus(kernelBefore)) {
@@ -241,7 +251,11 @@ async function enforce({ env = process.env, read = path => fs.readFileSync(path,
 }
 
 if (require.main === module) {
-  Promise.resolve().then(() => { requireValue(process.argv.length === 2); return enforce(); })
+  Promise.resolve().then(() => {
+    const linuxGate = process.argv[2] === 'linux-gate';
+    requireValue(process.argv.length === (linuxGate ? 3 : 2));
+    return enforce({ linuxGate });
+  })
     .then(receipt => process.stdout.write(JSON.stringify(receipt) + '\n'))
     .catch(error => {
       const phase = error instanceof GuardVerificationError ? ' (' + error.phase + ')' : '';

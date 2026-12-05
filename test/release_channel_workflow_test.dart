@@ -86,6 +86,22 @@ void main() {
     );
     expect(setupIndex, greaterThanOrEqualTo(0));
     expect(buildIndex, greaterThan(setupIndex));
+    final flatpakPreflight = steps.indexWhere(
+      (step) =>
+          step['run'] ==
+          'bash controller/scripts/package_linux.sh --check-flatpak-sources',
+    );
+    expect(flatpakPreflight, inInclusiveRange(setupIndex + 1, buildIndex - 1));
+    expect(steps[flatpakPreflight]['if'], contains("'linux-flatpak'"));
+    final image = workflow['jobs']['build']['container']['image'] as String;
+    final cpuGuard = steps.firstWhere(
+      (step) => step['run'] == 'node controller/tool/enforce_release_cpu.cjs',
+    );
+    expect(
+      image,
+      matches(RegExp(r'/ocideck-release-linux@sha256:[a-f0-9]{64}')),
+    );
+    expect(cpuGuard['env']['EXPECTED_IMAGE'], image);
     final setup = steps[setupIndex]['run'] as String;
     for (final dependency in [
       'libpulse-dev',
@@ -102,6 +118,24 @@ void main() {
         'pkg-config --print-errors --exists gstreamer-1.0 libpulse libpulse-simple',
       ),
     );
+  });
+
+  test('only formats with the same Linux bundle share their build queue', () {
+    final workflow = loadYaml(
+      File('.forgejo/workflows/release-channel.yml').readAsStringSync(),
+    );
+    final concurrency = workflow['concurrency'] as YamlMap;
+    final group = concurrency['group'] as String;
+    final shared = RegExp(r"fromJSON\('([^']+)'\)").firstMatch(group);
+    expect(shared, isNotNull);
+    expect(loadYaml(shared!.group(1)!), [
+      'linux-tar',
+      'linux-deb',
+      'linux-rpm',
+      'linux-appimage',
+    ]);
+    expect(group, contains("'linux-packages' || inputs.channel"));
+    expect(concurrency['cancel-in-progress'], isFalse);
   });
 
   test('invalid source identity stops before any build command', () async {

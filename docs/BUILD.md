@@ -985,8 +985,17 @@ build-package versions. An exact hit skips Flutter compilation. Packaging checks
 the bundle's source revision, version and file hashes before using it. Each
 format still has its own consumer test and candidate manifest. The build log
 reports the bundle manifest hash and whether the cache was hit, so timings and
-payload identity can be compared between channel runs. Flatpak and Debian 12
-build with their own dependency sets.
+payload identity can be compared between channel runs. These four formats share
+a build queue so the first can fill the cache for the others. Debian 12 and
+Flatpak use separate build queues and their own dependency sets. Flatpak checks
+its direct source package versions in the signed APT index before compiling.
+
+The shared Ubuntu queue uses a pinned digest prepared outside the release. To
+refresh it, dispatch `ci-image.yml` with `release_builder: true` and verify the
+published digest against the run on the reviewed image definition. Update both
+the builder and the runner CPU guard to that digest. The image definition must
+use the project's pinned Flutter version. The old digest remains usable for
+reproducing the corresponding release build.
 
 `tool/release_journal.py --journal <durable-path> init` binds a journal to the
 version, source, channel and workflow hash. Explicit `record` events preserve
@@ -1016,6 +1025,8 @@ Before publication, every channel needs successful `static-gate.yml` and
 `scans.yml` runs on the exact source SHA. Linux channels also require
 `linux-gate.yml`, and macOS requires `macos-gate.yml`. Web requires the
 candidate's `make check-web` and Windows requires its verified native cohort.
+Dispatch Linux verification on the frozen candidate ref to use the
+two-CPU release lane while the nightly suite uses `linux-serial`.
 Every job in each required source-gate run must be successful. The publisher
 selects the latest matching run, including through paginated history. Missing,
 unreadable, pending or failed required evidence blocks publication.

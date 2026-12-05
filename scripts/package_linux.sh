@@ -31,6 +31,17 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
+FLATPAK_PACKAGES=(git libayatana-appindicator3-1 libayatana-indicator3-7
+  libayatana-ido3-0.4-0 libdbusmenu-glib4 libdbusmenu-gtk3-4
+  libcurl3t64-gnutls librtmp1 libssh-4 libldap2 libsasl2-2)
+if [[ "${1:-}" == --check-flatpak-sources ]]; then
+  dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' \
+    "${FLATPAK_PACKAGES[@]}" libmpv2 \
+    gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav \
+    | python3 "$SCRIPT_DIR/flatpak_sources.py" --preflight
+  exit
+fi
+
 VERSION="${1:-${VERSION:-}}"
 VERSION="${VERSION#v}"
 if [ -z "$VERSION" ]; then
@@ -288,9 +299,7 @@ build_flatpak() {
   local root="$TMPROOT/flatpak" repo="$TMPROOT/flatpak-repo"
   local out="$OUT/ocideck-linux-x86_64-$VERSION.flatpak"
   local notices="$root/files/share/doc/ocideck-flatpak"
-  local packages=(git libayatana-appindicator3-1 libayatana-indicator3-7 \
-    libayatana-ido3-0.4-0 libdbusmenu-glib4 libdbusmenu-gtk3-4 \
-    libcurl3t64-gnutls librtmp1 libssh-4 libldap2 libsasl2-2)
+  local packages=("${FLATPAK_PACKAGES[@]}")
   local -a source_paths
   mapfile -d '' -t source_paths < <(find "$(command -v git)" "$(git --exec-path)" \
     /usr/share/git-core/templates \( -type f -o -type l \) -print0)

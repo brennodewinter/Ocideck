@@ -240,6 +240,23 @@ class AptRepositoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Unauthenticated'):
                 apt.source_entries(root)
 
+    def test_preflight_resolves_distinct_exact_versions_without_downloading(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'sources.list').write_text('deb https://example.invalid noble main\n')
+            records = [{'source': 'mpv', 'source_version': '1:2.3-4'}] * 2
+            with patch.object(apt.subprocess, 'run') as command:
+                self.assertEqual(apt.preflight(records, root), ['mpv=1:2.3-4'])
+                commands = [call.args[0] for call in command.call_args_list]
+                self.assertEqual(len(commands), 2)
+                self.assertEqual(commands[0][-1], 'update')
+                self.assertIn('-oAPT::Get::AllowUnauthenticated=false', commands[1])
+                self.assertEqual(commands[1][-6:], ['source', '--download-only', '--print-uris',
+                                                    '--only-source', '--', 'mpv=1:2.3-4'])
+                command.side_effect = [None, subprocess.CalledProcessError(100, 'apt-get')]
+                with self.assertRaises(subprocess.CalledProcessError):
+                    apt.preflight(records, root)
+
 
 class ProjectArchiveTests(unittest.TestCase):
     def test_archive_cannot_write_outside_source_tree(self):

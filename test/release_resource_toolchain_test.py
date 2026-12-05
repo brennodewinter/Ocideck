@@ -213,12 +213,15 @@ exit 17
 
     def test_flatpak_refreshes_exact_ubuntu_versions_before_compilation(self):
         text = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
-        refresh = text.index('APT::Update::Error-Mode=any update')
-        upgrade = text.index('APT::Get::Always-Include-Phased-Updates=true upgrade')
+        setup = text.split('Bouwgereedschap voor het gekozen kanaal', 1)[1]
+        flatpak = setup.split('linux-flatpak)', 1)[1].split(';;', 1)[0]
+        self.assertLess(flatpak.index('APT::Update::Error-Mode=any update'),
+                        flatpak.index('APT::Get::Always-Include-Phased-Updates=true upgrade'))
+        preflight = text.index('bash controller/scripts/package_linux.sh --check-flatpak-sources')
+        runtime = text.index('flatpak --user install -y --noninteractive')
         build = text.index('bash ../controller/scripts/build_release_channel.sh')
-        self.assertLess(refresh, upgrade)
-        self.assertLess(upgrade, build)
-        self.assertIn('if [ "$CHANNEL" = linux-flatpak ]; then', text[refresh:upgrade])
+        self.assertLess(preflight, runtime)
+        self.assertLess(runtime, build)
 
     def test_flatpak_consumer_provisions_python_before_download(self):
         workflow = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
@@ -258,7 +261,7 @@ exit 17
 
     def test_docker_guards_precede_source_and_candidate_execution(self):
         text = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
-        self.assertIn("startsWith(inputs.channel, 'linux-') && 'linux-packages' || inputs.channel", text)
+        self.assertIn("&& 'linux-packages' || inputs.channel", text)
         self.assertIn('cancel-in-progress: false', text)
         jobs = dict(re.findall(r'^  ([a-z][a-z0-9-]*):\n(.*?)(?=^  [a-z][a-z0-9-]*:\n|\Z)',
                                text, flags=re.M | re.S))

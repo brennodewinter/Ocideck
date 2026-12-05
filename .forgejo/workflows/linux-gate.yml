@@ -63,11 +63,11 @@
 # exacte PR-head en legt die commit vast in de PR. `static-gate.yml` blijft een
 # handmatige diagnose op Linux, niet een tweede automatische poort.
 #
-# **Serialisatie blijft.** `linux-serial` (capacity 1) staat nog steeds: een
-# handmatige dispatch en de nachtelijke run mogen niet tegelijk draaien, en
-# `static-gate`/`scans` houden de capacity-4-baan. De dekkingsvloer blijft ook
-# hier weg (`check-no-coverage`); die hoort op de machine van de committer, zie
-# docs/CHECKS.md.
+# Nachtelijke runs en gewone diagnoses delen `linux-serial` (capacity 1).
+# Een vastgelegde releasekandidaat gebruikt de algemene runner met een eigen
+# seriële groep en een bewezen grens van twee CPU's. Zo kan de nachtelijke
+# suite de kandidaat niet uren laten wachten (#3387). De dekkingsvloer hoort
+# op de machine van de committer, zie docs/CHECKS.md.
 name: linux-gate
 
 on:
@@ -87,9 +87,9 @@ on:
     # en die twee zouden er dan achter aansluiten.
     - cron: '11 2 * * *'
 
-# De serialisatie zit in de runner (`linux-serial`, capacity 1), niet hier.
-# `workflow_dispatch` zit via `github.event_name` in een eigen groep, zodat een
-# druk-op-de-knop en de nachtelijke run elkaar nooit afbreken.
+# De releasegroep laat maximaal één exacte kandidaat tegelijk op de algemene
+# runner toe. Voor de overige runs zorgt de capaciteit van linux-serial voor
+# serialisatie. De afzonderlijke groepen breken elkaars proeven niet af.
 #
 # `cancel-in-progress: false` (#1890): bij `true` werd één op de drie runs
 # afgebroken en dat meldde zich als "failure / Has been cancelled", niet als
@@ -98,23 +98,21 @@ on:
 # `false` blijft staan omdat een handmatige dispatch tijdens een lopende
 # nachtrun nog steeds niet weggeveegd moet worden.
 concurrency:
-  group: linux-gate-${{ github.event_name }}-${{ github.ref }}
+  group: linux-gate-${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.pagination_profile != true && inputs.pagination_profile != 'true' && 'release-candidate' || format('{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: false
 
 jobs:
   gate-linux:
     if: ${{ inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
-    # `linux-serial`: een tweede runner op pawprint met capacity 1, zodat er nooit
-    # meer dan één zware gate tegelijk draait (zie de kop en docs/CHECKS.md).
-    # `static-gate`/`scans` blijven op `docker` (capacity 4).
-    runs-on: linux-serial
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 'docker' || 'linux-serial' }}
     # De suite mat 81 min onder volle belasting op 08-10-2026 en naderde in
     # de v0.7.0-preflight al 110 min. Houd ruimte
     # voor de volledige suite, maar stop een echte hang vóór release_auto's
     # ruimere grens van 300 min.
-    timeout-minutes: 300
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 175 || 300 }}
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
+      RELEASE_CANDIDATE: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') }}
       # De volle suite belast de runner genoeg om losse schijf-I/O-tests over
       # Flutter's 30 s te duwen (run 11173). Houd een begrensde marge; tests
       # met een eigen timeout behouden die eigen grens.
@@ -126,9 +124,19 @@ jobs:
     # `make check-no-coverage`) om — fail-closed. Alleen de repo-gekoppelde dingen
     # (pub + dartcv OpenCV-build) blijven op `actions/cache`.
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0
+      options: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '--cpus 2 --memory 8g' || '' }}
+      image: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0' }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: CPU-grens van de releasepoort toepassen en controleren
+        if: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') }}
+        env:
+          FORGEJO_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+          EXPECTED_MEMORY_GIB: '8'
+        run: node tool/enforce_release_cpu.cjs linux-gate
 
       - name: Werkkopie en Flutter vertrouwen
         run: |
@@ -198,10 +206,13 @@ jobs:
         run: |
           set -eu
           chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE" "$PUB_CACHE"
+          set -- 'SUITE_REPORT=--reporter=expanded --file-reporter json:build/test-report.json'
+          if [ "$RELEASE_CANDIDATE" = true ]; then
+            set -- "$@" TEST_JOBS=2 CMAKE_BUILD_PARALLEL_LEVEL=2
+          fi
           runuser --user ubuntu --preserve-environment -- env \
             HOME=/home/ubuntu \
-            make check-no-coverage \
-              'SUITE_REPORT=--reporter=expanded --file-reporter json:build/test-report.json'
+            make check-no-coverage "$@"
 
       # #3086: een afgebroken suite kan zonder faaltest eindigen. Bewaar de
       # afzonderlijke teststatussen ook wanneer de poort rood terugkomt.
