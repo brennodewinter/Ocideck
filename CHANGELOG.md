@@ -8,11 +8,180 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.25] — 2026-12-05
+
 ### Changed
 
+- De Linux-releasepoort heeft een eigen wachtrij. De gedeelde Ubuntu-bundel,
+  Debian 12 en Flatpak kunnen parallel worden gebouwd (#3387).
+
+## [0.7.24] — 2026-12-05
+
+### Fixed
+
+- OciDeck start op Linux als `libmpv` en `libass` incompatibel zijn. Bij
+  een video verschijnt een laadfout en staat de diagnose in het log (#3438).
+- De zelfstandige HTML-export gebruikt DOMPurify 3.5.1 (#3440).
+- De test voor getagde Flutter-suites vergelijkt op Windows platformeigen paden (#3443).
+
+### Changed
+
+- Tar, deb, RPM en AppImage gebruiken dezelfde gecontroleerde bundel per
+  broncommit en bouwomgeving. Elk formaat houdt zijn eigen installatieproef (#3387).
+
+## [0.7.22] — 2026-12-02
+
+### Added
+
+- Kies de Retro-weergave in de documenteditor. Selecteer en verwijder
+  opmaakcodes rechtstreeks in het document (#3386).
+
+### Changed
+
+- Kies een documentstijl via het profielmenu. Bekijk wijzigingen aan
+  stijlonderdelen meteen in het voorbeeld en open een opgeslagen profiel
+  vanuit het dialoogvenster (#3395, #3399).
+- Mermaid- en Gantt-diagrammen volgen de documentstijl in de editor en bij
+  HTML- en PDF-export. Bij een renderfout blijft de oorspronkelijke
+  Mermaid-bron zichtbaar (#3393).
+- De downloadpagina wordt per platform bijgewerkt zodra de bestanden
+  zijn getoetst, ondertekend en gepubliceerd (#3387).
+
+### Fixed
+
+- Een macOS-ontwikkelsessie kan testen met tijdelijke geheimopslag
+  zonder toegang te vragen tot de persoonlijke sleutelbos (#3398).
+
+## [0.7.21] — 2026-12-01
+
+### Added
+
+- Voeg logo-uitlijning, diaomranding en lokale lettertypen toe aan stijlprofielen
+  voor documenten en presentaties (#3346, #3354).
+- Open Zendkat-opnamen in de transcriptiewerkstroom en zet spreekbeurten,
+  bronlabels en tijdcodes in het document (#3332, #3341).
+
+### Changed
+
+- Open openbare OciServe-formulieren via hun eigen webadres of een
+  uitnodigingslink. Bevestig je e-mailadres en vul het formulier in op een
+  zelfstandige meertalige pagina. Download de verzonden ZIP na ontvangst en
+  bekijk eerdere inzendingen met de bijbehorende formulierversie. Vraag een
+  verloren ontvangstbewijs opnieuw op (#3294, #3295, #3299, #3374).
+- Presenteer onder Wayland in het huidige venster of speel een zelfstandige
+  HTML-export offline af op een publieksscherm (#3323).
 - Open de taakgerichte gebruikershandleiding in de gekozen interfacetaal.
   De gids behandelt installeren, werken met bestanden, presenteren, exporteren
   en toegankelijkheid. Het uitgebreide naslagwerk is bijgewerkt (#3345).
+- Deel de Jitsi-kern met andere apps, ondersteun kamergebonden tokens en kies
+  een bevestigde Jitsi-audiobron voor radio-ontvangst (#3334, #3339, #3343).
+- Sorteer stijlprofielen alfabetisch in het overzicht en de keuzelijsten (#3350).
+
+### Fixed
+
+- Toon de naam van het openbare formulier in het browsertabblad en meld een
+  leeg e-mailadres bij het aanvragen van een inzendcode (#3380).
+- Behoud alinea’s in klassevrije Marp-opsommingsdia’s bij openen en opslaan
+  (#3321).
+- Bouw de Whisper-helper voor macOS 12 en borg de microfoon- en camerarechten
+  van de macOS-app (#3316, #3317).
+- Valideer opgeslagen logoposities en lijn gedeelde documentlogo’s uit op het
+  gekozen punt (#3352, #3358).
+- Houd de kostenteller vrij van de TLP-badge rechtsonder op de dia (#3356).
+- Vertaal meldingen over geweigerde toegang in de Jitsi-controle (#3348).
+
+## [0.7.20] — 2026-11-28
+
+### Fixed
+
+- Gebruik de oorspronkelijke tekst van het gepubliceerde formulier voor
+  toestemmingshashes, ook na lange antwoorden (#3301).
+- Toon lege toestemmingsvakjes bij een nieuwe browserinzending als uitgevinkt.
+  Verplichte toestemming moet de inzender zelf aanvinken (#3302, #3303).
+- Laat Tab en Shift+Tab in Zoeken en Vervangen weer tussen de velden en
+  bedieningselementen bewegen. Tab blijft inspringen in de broneditor (#3239).
+
+### Changed
+
+- Toets toetsenbordbediening, semantiek en contrast in een echte HTML-export
+  met Chromium (#3236).
+- Toets crashherstel in nieuwe desktopprocessen op Linux, macOS en Windows.
+  Laat de native appreis gemeten UI-haperingen afkeuren (#3229, #3244).
+- Bewaak de grootte van de webbundel en installers, de webopstart, de
+  herbouwbreedte in de editor en presentator en de schaalkosten van
+  presentatie- en documentexport (#3227, #3231, #3232).
+- Draai de visuele macOS-proeven vóór een merge en leg vast welke
+  installatieproeven per pakketvorm beschikbaar zijn (#3211, #3213).
+
+### Known issues
+
+- Linux met Wayland kan na het stoppen van een presentatie met twee schermen
+  het laatste presentatorbeeld blijven tonen (#3209).
+
+## [0.7.19] — 2026-11-27
+
+### Added
+
+- Open OciServe-bestanden op desktop en web, deel ze met beveiligde links en
+  meld aan met passkeys via de systeembrowser (#3184–#3187).
+- Bedien video op het publieksscherm vanaf de laptop (#3195).
+
+### Changed
+
+- Laat een gekozen diastijl doorwerken tot het einde van de presentatie (#3234).
+- Toets de echte app automatisch op Linux, macOS en Windows: een korte PR-reis
+  en een volledige nachtreis met alle diatypes en opslagrondgangen (#3214).
+- Controleer webimport, relatieve afbeeldingen, logo’s en browsermodi automatisch
+  en toets Linux-start en vensters afzonderlijk op X11 en Wayland (#3210, #3212).
+- Bewaak opslagvelden, upstream Flutter-workarounds en registratietests expliciet
+  (#3217–#3219).
+
+### Fixed
+
+- Houd presentatievensters aan de juiste schermidentiteit vast, ook wanneer
+  schermindices veranderen (#3216).
+- Laat tekstvelden hun eigen navigatietoetsen verwerken (#3273).
+- Geef tooltip-identifiers afzonderlijke semantieknodes (#3268).
+- Bewaar verwijderde witregels en geschreven audiobijlagen correct in documenten
+  (#3193, #3278).
+- Sluit Linux via de bewaakte Flutter/GTK-route af en registreer de sluitbewaking
+  vóór het eerste zichtbare venster (#3287).
+- Herstel runtime-afhankelijkheden en installatieproeven van Linux-pakketten
+  (#3251, #3254).
+
+## [0.7.18] — 2026-11-25
+
+### Added
+
+- feat(document): kop- en voettekst meenemen in ODT, DOCX, ePub en Markdown (#3166)
+- feat(presentatie): instelbare lettergrootte voor kop- en voettekst (#3164)
+- feat(presentatie): voortgangsbalk talktijd onder het presentatiescherm (#3146)
+- feat: stijl op alle dia's toepassen vanuit Presentatie-eigenschappen (#3143) (#3144)
+
+### Changed
+
+- ci: scanner-pins bijwerken naar de laatste upstream
+- Toets documentstijlbeheer op het juiste stijlvlak
+- Actualiseer profiel-IO-test voor het stijlenmenu
+- Documenteer alle stijlprofielmaten voor release 0.7.18
+- Ververs SBOM-boomhash voor release 0.7.18
+- Herstel documentomvang en broncodekaart voor 0.7.18
+- Herstel documentexport en behoud extra witregels
+- Lijn lettergrootteschuifjes voor kop en voet uit
+- Maak documentkop- en voettekst instelbaar en hernoem Stijlen
+- test(privacy): maak de memoregressietest tijdsonafhankelijk (#3147)
+- docs: neem releaseherstel voor broncodekaart en Flutter-licentie over
+- docs: vul bestandsformaatsectie 14.19 in het Nederlands aan
+
+### Fixed
+
+- fix(presentatie): meerregelige koptekst lezen en ruimte reserveren (#3165)
+- fix: multi-engine- en schermraces in beamerpad (#3160, #3161, #3162) (#3163)
+- fix(ci): neem geslaagde Windows-testshards over uit 0.7.17 (#3151)
+- fix(scan): volg symlinks bij het zoeken naar decks (#3145)
+- fix(presentatie): begrens het sluiten van het beamervenster (#3149)
+- fix(linux): weiger coverScreen op een weggevallen monitor (#3150)
+- fix(appimage): bundel de Ayatana-trayketen in de AppDir (#3148)
 
 ## [0.7.15] — 2026-11-20
 
