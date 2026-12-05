@@ -322,10 +322,11 @@ Uint8List? _inlineImageBytes(String path) {
           'image/gif',
           'image/webp',
           'image/svg+xml',
-        }.contains(data.mimeType))
+        }.contains(data.mimeType)) {
       return null;
+    }
     return data.contentAsBytes();
-  } on FormatException catch (error) {
+  } on FormatException {
     return null;
   }
 }

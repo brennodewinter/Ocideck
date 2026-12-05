@@ -74,8 +74,9 @@ class StyleFontFamily {
       if (rawCompanions != null) {
         if (!allowCompanions ||
             rawCompanions is! List ||
-            rawCompanions.length > 3)
+            rawCompanions.length > 3) {
           return null;
+        }
         for (final raw in rawCompanions) {
           final companion = decode(raw, allowCompanions: false);
           if (companion == null) return null;
@@ -164,8 +165,9 @@ Future<String?> registerStyleFontFamily(
       await loader.load();
     }
     for (final companion in family.companions) {
-      if (await registerStyleFontFamily(companion, persist: false) == null)
+      if (await registerStyleFontFamily(companion, persist: false) == null) {
         return null;
+      }
     }
     if (persist) {
       final encoded = jsonEncode(family.toJson());

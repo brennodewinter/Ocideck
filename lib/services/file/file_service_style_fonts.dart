@@ -43,7 +43,9 @@ Future<ThemeProfile> _restoreStyleFonts(
   Directory? baseDir,
   List<StyleAssetIssue> issues,
 ) async {
-  final bundled = raw is Map ? raw : const {};
+  final bundled = raw is Map<Object?, Object?>
+      ? raw
+      : const <Object?, Object?>{};
   var restored = profile;
   for (final role in ['body', 'heading']) {
     final isBody = role == 'body';

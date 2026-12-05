@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart' as ui;
 import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/marp_style.dart';
 import 'package:ocideck/models/settings.dart';
@@ -12,6 +13,7 @@ import 'package:ocideck/services/file_service.dart';
 import 'package:ocideck/services/image_service.dart';
 import 'package:ocideck/services/markdown_service.dart';
 import 'package:ocideck/services/style_font_store.dart';
+import 'package:ocideck/widgets/slides/slide_preview.dart';
 import 'package:path/path.dart' as p;
 
 /// Genoeg PNG-magic-bytes om de signature-check te halen; de inhoud erna doet
@@ -46,6 +48,39 @@ void main() {
 
   Uint8List envelopeBytes(Map<String, Object?> envelope) =>
       Uint8List.fromList(utf8.encode(jsonEncode(envelope)));
+
+  testWidgets('een ingesloten afsluitbeeld wordt zonder projectmap getoond', (
+    tester,
+  ) async {
+    final png = img.encodePng(img.Image(width: 4, height: 2));
+    final encoded = base64Encode(png);
+    final slide = Slide.create(SlideType.freeMarkdown).copyWith(
+      customMarkdown:
+          '# Einde\n\n![Afsluitbeeld](data:image/png;base64,$encoded)',
+    );
+    await tester.pumpWidget(
+      ui.MaterialApp(
+        home: ui.Center(
+          child: ui.SizedBox(
+            width: 720,
+            child: SlidePreviewWidget(
+              slide: slide,
+              themeProfile: const ThemeProfile(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is ui.Image && widget.semanticLabel == 'Afsluitbeeld',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   test(
     'een verdwenen ingesteld logo meldt de reden voor het opslaan',

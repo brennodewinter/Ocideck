@@ -225,12 +225,13 @@ _encodeStyleLogo(String? path, String? projectPath) async {
         return (embedded: null, reason: StyleAssetReason.tooLarge);
       }
     }
-  } on FileSystemException catch (e) {
+  } on FileSystemException {
     return (embedded: null, reason: StyleAssetReason.unavailable);
   }
   final bytes = await readStyleLogoBytes(trimmed, projectPath: projectPath);
-  if (bytes == null)
+  if (bytes == null) {
     return (embedded: null, reason: StyleAssetReason.unavailable);
+  }
   final mime = ImageService.imageMimeFromBytes(bytes);
   return mime == null
       ? (embedded: null, reason: StyleAssetReason.invalid)
@@ -393,7 +394,7 @@ Future<String> _embedClosingImages(
 List<StyleAssetIssue> _readStyleIssues(Object? value) {
   if (value is! List) return [];
   final issues = <StyleAssetIssue>[];
-  for (final issue in value.take(50).whereType<Map>()) {
+  for (final issue in value.take(50).whereType<Map<Object?, Object?>>()) {
     final part = StyleAssetPart.values
         .where((part) => part.name == issue['part'])
         .firstOrNull;
@@ -439,8 +440,9 @@ Future<({String? path, bool omitted, bool budgetExceeded})> _restoreStyleImage(
   }
   if (raw != null) return (path: null, omitted: true, budgetExceeded: false);
   final source = path?.trim();
-  if (source == null || source.isEmpty)
+  if (source == null || source.isEmpty) {
     return (path: path, omitted: false, budgetExceeded: false);
+  }
   if (isBundledAssetPath(source) &&
       (await _encodeStyleLogo(source, null)).reason == null) {
     return (path: source, omitted: false, budgetExceeded: false);
@@ -469,8 +471,9 @@ Future<ThemeProfile?> _restoreStyleImages(
       baseDir,
     );
     if (asset.budgetExceeded) return null;
-    if (asset.omitted)
+    if (asset.omitted) {
       issues.add(_styleIssue(part, StyleAssetReason.notRestored));
+    }
     restored = switch (part) {
       StyleAssetPart.logo => restored.copyWith(
         logoPath: asset.path,
@@ -558,8 +561,9 @@ Future<StyleProfileBytes> _buildStyleProfileBytes(
     StyleAssetPart.brandStrip: brandStrip.reason,
   };
   for (final entry in imageIssues.entries) {
-    if (entry.value case final reason?)
+    if (entry.value case final reason?) {
       issues.add(_styleIssue(entry.key, reason));
+    }
   }
   json['closingSlideMarkdown'] = await _embedClosingImages(
     profile.closingSlideMarkdown,

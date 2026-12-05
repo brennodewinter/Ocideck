@@ -775,23 +775,27 @@ Future<void> _attachStyleFontFiles(
     );
     if (picked.isEmpty ||
         !owner.mounted ||
-        owner._themeProfile.name != current.name)
+        owner._themeProfile.name != current.name) {
       return;
-    if (picked.length > maxStyleFontFaces)
+    }
+    if (picked.length > maxStyleFontFaces) {
       throw const FormatException('Too many font faces');
+    }
     final faces = <Uint8List>[];
     for (final file in picked) {
-      final length = file.lengthSync() ?? await file.length();
-      if (length == null || length > maxStyleFontBytes)
+      final length = await file.length();
+      if (length == null || length > maxStyleFontBytes) {
         throw const FormatException('Invalid font file size');
+      }
       faces.add(await file.readAsBytes());
     }
     final family = heading
         ? current.exportDocumentHeadingFontFamily
         : current.exportFontFamily;
     final alias = await registerStyleFontFamily(StyleFontFamily(family, faces));
-    if (alias == null)
+    if (alias == null) {
       throw const FormatException('Invalid or non-shareable font');
+    }
     if (!owner.mounted || owner._themeProfile.name != current.name) return;
     owner._rebuild(() {
       owner._themeProfile = heading
@@ -807,12 +811,13 @@ Future<void> _attachStyleFontFiles(
     });
   } catch (error) {
     logWarning('Style font selection failed', error);
-    if (owner.mounted)
+    if (owner.mounted) {
       showErrorSnackBar(
         messenger,
         l10n,
         l10n.d('Bestand kon niet worden gelezen'),
       );
+    }
   }
 }
 
