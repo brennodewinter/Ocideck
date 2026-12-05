@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -362,15 +363,18 @@ Future<ThemeProfile?> _offerPresentationStyle(
 /// not resolve. An inconclusive probe must not report a missing font.
 String? _missingFontFallback(String family) {
   double measure(String font, String fallback) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: 'Hamburgefonstiv Wm 0123456789',
-        style: TextStyle(fontFamily: font, fontFamilyFallback: [fallback]),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
+    final builder =
+        ui.ParagraphBuilder(
+            ui.ParagraphStyle(textDirection: ui.TextDirection.ltr),
+          )
+          ..pushStyle(
+            ui.TextStyle(fontFamily: font, fontFamilyFallback: [fallback]),
+          )
+          ..addText('Hamburgefonstiv Wm 0123456789');
+    final paragraph = builder.build()
+      ..layout(const ui.ParagraphConstraints(width: double.infinity));
+    final width = paragraph.maxIntrinsicWidth;
+    paragraph.dispose();
     return width;
   }
 

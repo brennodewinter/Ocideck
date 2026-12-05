@@ -457,8 +457,8 @@ De inventaris hieronder telt Dart-tokens in `lib/` en aanroepen van
 | `AlignmentDirectional` | 0 |
 | `BorderDirectional` | 0 |
 | `EdgeInsets.only(left: / right:)` | 79 |
-| `TextDirection` | 24 |
-| `TextDirection.ltr` | 19 |
+| `TextDirection` | 25 |
+| `TextDirection.ltr` | 20 |
 
 <!-- END RTL INVENTORY -->
 
