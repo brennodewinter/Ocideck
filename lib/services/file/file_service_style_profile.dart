@@ -12,34 +12,60 @@ const _styleProfileMarker = 'style-profile';
 
 /// Versie van het envelope-formaat. Een hoger nummer in een bestand komt uit
 /// een nieuwere OciDeck en wordt geweigerd in plaats van half gelezen.
-const _styleProfileFormatVersion = 2;
+const _styleProfileFormatVersion = 3;
 
 /// Leesbare JSON (2-spatie indent) voor handmatig bewerkbare `.ocideckstyle`-
 /// bestanden. `jsonDecode` aan de import-kant leest zowel compacte als pretty
 /// JSON, dus de round-trip blijft heel.
 const _styleProfileEncoder = JsonEncoder.withIndent('  ');
 
-bool _containsAbsoluteLocalImageReference(String markdown) {
-  final images = RegExp(r'!\[[^\]]*\]\((?:<([^>]+)>|([^)]*))\)');
-  for (final match in images.allMatches(markdown)) {
-    final source = (match.group(1) ?? match.group(2) ?? '').trim();
-    if (source.isEmpty) continue;
-    final uri = Uri.tryParse(source);
-    if (source.startsWith('/') ||
-        source.startsWith('\\\\') ||
-        RegExp(r'^[A-Za-z]:[\\\\/]').hasMatch(source) ||
-        uri?.scheme.toLowerCase() == 'file') {
-      return true;
-    }
-  }
-  return false;
+enum StyleAssetPart {
+  logo,
+  logoDark,
+  documentLogo,
+  brandStrip,
+  titleBackground,
+  contentBackground,
+  closingImage,
+  bodyFont,
+  headingFont,
 }
 
-ThemeProfile _sanitizeImportedStyleProfile(ThemeProfile profile) =>
-    profile.closingSlideEnabled &&
-        _containsAbsoluteLocalImageReference(profile.closingSlideMarkdown)
-    ? profile.copyWith(closingSlideEnabled: false)
-    : profile;
+enum StyleAssetReason { unavailable, tooLarge, invalid, notRestored, external }
+
+typedef StyleAssetIssue = ({
+  StyleAssetPart part,
+  StyleAssetReason reason,
+  String? detail,
+});
+
+StyleAssetIssue _styleIssue(
+  StyleAssetPart part,
+  StyleAssetReason reason, [
+  String? detail,
+]) => (part: part, reason: reason, detail: detail);
+
+final _styleLocalWindowsPath = RegExp(r'^[A-Za-z]:[\\/]');
+
+Iterable<String> _closingImageSources(String markdown) => {
+  ...inlineImagePaths(markdown),
+  ...htmlImagePaths(markdown),
+};
+
+String _rewriteClosingImages(String markdown, String? Function(String) map) =>
+    rewriteHtmlImagePaths(rewriteInlineImagePaths(markdown, map), map);
+
+bool _isLocalClosingImage(String source) {
+  final path = source.startsWith('<') && source.endsWith('>')
+      ? source.substring(1, source.length - 1)
+      : source;
+  if (_styleLocalWindowsPath.hasMatch(path)) return true;
+  final scheme = Uri.tryParse(path)?.scheme.toLowerCase();
+  return scheme == null ||
+      scheme.isEmpty ||
+      scheme == 'file' ||
+      scheme == 'mem';
+}
 
 /// Waarom een stijlprofiel-bestand geen profiel opleverde. [cancelled] is een
 /// bewuste keuze van de gebruiker (geen melding tonen); de rest verdient uitleg
@@ -64,15 +90,18 @@ class StyleProfileImportOutcome {
   /// True wanneer een ingesloten stijlafbeelding niet kon worden teruggezet.
   /// Het profiel is dan bruikbaar, maar mist een logo of merkstrook.
   final bool logoOmitted;
+  final List<StyleAssetIssue> assetIssues;
 
   const StyleProfileImportOutcome.success(
     this.profile, {
     this.logoOmitted = false,
+    this.assetIssues = const [],
   }) : failure = null;
 
   const StyleProfileImportOutcome.failed(this.failure)
     : profile = null,
-      logoOmitted = false;
+      logoOmitted = false,
+      assetIssues = const [];
 }
 
 Future<({String? path, bool budgetExceeded})> _materializeStyleLogoSafely(
@@ -100,11 +129,13 @@ class StyleProfileExportOutcome {
   /// True wanneer het profiel een eigen stijlafbeelding had die niet kon worden
   /// ingesloten (bestand weg, of de mem:-store leeg na een herlaad).
   final bool logoOmitted;
+  final List<StyleAssetIssue> assetIssues;
 
   const StyleProfileExportOutcome({
     required this.saved,
     this.logoOmitted = false,
     this.downloadRefused = false,
+    this.assetIssues = const [],
   });
 }
 
@@ -113,7 +144,13 @@ class StyleProfileBytes {
   final Uint8List bytes;
   final bool logoOmitted;
 
-  const StyleProfileBytes(this.bytes, {required this.logoOmitted});
+  final List<StyleAssetIssue> assetIssues;
+
+  const StyleProfileBytes(
+    this.bytes, {
+    required this.logoOmitted,
+    this.assetIssues = const [],
+  });
 }
 
 bool _withinLogoCap(Uint8List? bytes) =>
@@ -167,22 +204,37 @@ Future<Uint8List?> readStyleLogoBytes(
   }
 }
 
-Future<({Map<String, Object?>? embedded, bool omitted})> _encodeStyleLogo(
-  String? path,
-  String? projectPath,
-) async {
+Future<({Map<String, Object?>? embedded, StyleAssetReason? reason})>
+_encodeStyleLogo(String? path, String? projectPath) async {
   final trimmed = path?.trim();
-  if (trimmed == null || trimmed.isEmpty || isBundledAssetPath(trimmed)) {
-    return (embedded: null, omitted: false);
+  if (trimmed == null || trimmed.isEmpty) return (embedded: null, reason: null);
+  if (isBundledAssetPath(trimmed)) {
+    try {
+      await rootBundle.load(bundledAssetKey(trimmed));
+      return (embedded: null, reason: null);
+    } catch (e) {
+      return (embedded: null, reason: StyleAssetReason.unavailable);
+    }
+  }
+  try {
+    final resolved = resolveTrustedAssetPath(trimmed, projectPath);
+    if (resolved != null && !WebAssetStore.isMemPath(trimmed)) {
+      final file = File(resolved);
+      if (await file.exists() &&
+          await file.length() > FileService.maxStyleProfileLogoBytes) {
+        return (embedded: null, reason: StyleAssetReason.tooLarge);
+      }
+    }
+  } on FileSystemException catch (e) {
+    return (embedded: null, reason: StyleAssetReason.unavailable);
   }
   final bytes = await readStyleLogoBytes(trimmed, projectPath: projectPath);
-  final mime = bytes == null ? null : ImageService.imageMimeFromBytes(bytes);
-  return (
-    embedded: bytes == null || mime == null
-        ? null
-        : {'mime': mime, 'data': base64.encode(bytes)},
-    omitted: bytes == null || mime == null,
-  );
+  if (bytes == null)
+    return (embedded: null, reason: StyleAssetReason.unavailable);
+  final mime = ImageService.imageMimeFromBytes(bytes);
+  return mime == null
+      ? (embedded: null, reason: StyleAssetReason.invalid)
+      : (embedded: {'mime': mime, 'data': base64.encode(bytes)}, reason: null);
 }
 
 Future<String?> _materializeStyleLogo(
@@ -212,36 +264,150 @@ Future<String?> _materializeStyleLogo(
 }
 
 StyleProfileBytes _encodeStyleProfileEnvelope(
-  Map<String, Object?> envelope, {
-  required bool logoOmitted,
-}) {
-  Uint8List encode() =>
-      Uint8List.fromList(utf8.encode(_styleProfileEncoder.convert(envelope)));
+  Map<String, Object?> envelope,
+  List<StyleAssetIssue> issues,
+) {
+  final profile = envelope['profile']! as Map<String, Object?>;
+  Uint8List encode() {
+    if (issues.isNotEmpty) {
+      envelope['assetIssues'] = [
+        for (final issue in issues)
+          {
+            'part': issue.part.name,
+            'reason': issue.reason.name,
+            'detail': ?issue.detail,
+          },
+      ];
+    }
+    return Uint8List.fromList(
+      utf8.encode(_styleProfileEncoder.convert(envelope)),
+    );
+  }
 
   var bytes = encode();
-  if (bytes.length > FileService.maxStyleProfileBytes &&
-      envelope.remove('logoDark') != null) {
-    (envelope['profile']! as Map<String, Object?>)['logoDarkPath'] = null;
+  if (bytes.length > FileService.maxStyleProfileBytes) {
+    final closing = profile['closingSlideMarkdown']! as String;
+    final replaced = _rewriteClosingImages(closing, (path) {
+      if (!path.startsWith('data:image/')) return null;
+      issues.add(
+        _styleIssue(StyleAssetPart.closingImage, StyleAssetReason.tooLarge),
+      );
+      return 'style-omitted:closing-image';
+    });
+    profile['closingSlideMarkdown'] = replaced;
+    if (replaced != closing) bytes = encode();
+  }
+  const removable = {
+    'logoDark': StyleAssetPart.logoDark,
+    'documentLogo': StyleAssetPart.documentLogo,
+    'brandStrip': StyleAssetPart.brandStrip,
+  };
+  for (final entry in removable.entries) {
+    if (bytes.length <= FileService.maxStyleProfileBytes) break;
+    if (envelope.remove(entry.key) == null) continue;
+    issues.add(_styleIssue(entry.value, StyleAssetReason.tooLarge));
     bytes = encode();
   }
-  if (bytes.length > FileService.maxStyleProfileBytes &&
-      envelope.remove('documentLogo') != null) {
-    (envelope['profile']! as Map<String, Object?>)['documentLogoPath'] = '';
-    logoOmitted = true;
+  final backgrounds = bytes.length > FileService.maxStyleProfileBytes
+      ? envelope.remove('slideBackgroundImages')
+      : null;
+  if (backgrounds is Map) {
+    for (final key in backgrounds.keys) {
+      issues.add(
+        _styleIssue(_backgroundPart(key), StyleAssetReason.tooLarge, '$key'),
+      );
+    }
     bytes = encode();
   }
-  if (bytes.length > FileService.maxStyleProfileBytes &&
-      envelope.remove('brandStrip') != null) {
-    (envelope['profile']! as Map<String, Object?>)['brandStripPath'] = null;
-    logoOmitted = true;
-    bytes = encode();
+  final fontFamilies = envelope['fontFamilies'];
+  if (bytes.length > FileService.maxStyleProfileBytes && fontFamilies is Map) {
+    for (final (key, part) in [
+      ('heading', StyleAssetPart.headingFont),
+      ('body', StyleAssetPart.bodyFont),
+    ]) {
+      if (bytes.length <= FileService.maxStyleProfileBytes) break;
+      if (fontFamilies.remove(key) == null) continue;
+      issues.add(_styleIssue(part, StyleAssetReason.tooLarge));
+      bytes = encode();
+    }
   }
   if (bytes.length > FileService.maxStyleProfileBytes &&
-      envelope.remove('slideBackgroundImages') != null) {
-    logoOmitted = true;
+      envelope.remove('logo') != null) {
+    issues.add(_styleIssue(StyleAssetPart.logo, StyleAssetReason.tooLarge));
     bytes = encode();
   }
-  return StyleProfileBytes(bytes, logoOmitted: logoOmitted);
+  return StyleProfileBytes(
+    bytes,
+    logoOmitted: issues.any(
+      (issue) =>
+          issue.part != StyleAssetPart.bodyFont &&
+          issue.part != StyleAssetPart.headingFont,
+    ),
+    assetIssues: List.unmodifiable(issues),
+  );
+}
+
+StyleAssetPart _backgroundPart(Object? slot) => slot == 'title'
+    ? StyleAssetPart.titleBackground
+    : StyleAssetPart.contentBackground;
+
+Future<String> _embedClosingImages(
+  String markdown,
+  String? projectPath,
+  List<StyleAssetIssue> issues,
+) async {
+  final replacements = <String, String>{};
+  for (final source in _closingImageSources(markdown)) {
+    if (!_isLocalClosingImage(source)) continue;
+    var path = source.startsWith('<') && source.endsWith('>')
+        ? source.substring(1, source.length - 1)
+        : source;
+    if (Uri.tryParse(path) case final uri? when uri.isScheme('file')) {
+      try {
+        path = uri.toFilePath();
+      } on UnsupportedError {
+        path = '';
+      } on ArgumentError {
+        path = '';
+      }
+    }
+    final asset = await _encodeStyleLogo(path, projectPath);
+    final embedded = asset.embedded;
+    if (embedded == null) {
+      issues.add(
+        _styleIssue(
+          StyleAssetPart.closingImage,
+          asset.reason ?? StyleAssetReason.unavailable,
+          p.basename(path),
+        ),
+      );
+      replacements[source] = 'style-omitted:closing-image';
+    } else {
+      replacements[source] =
+          'data:${embedded['mime']};base64,${embedded['data']}';
+    }
+  }
+  return _rewriteClosingImages(markdown, (path) => replacements[path]);
+}
+
+List<StyleAssetIssue> _readStyleIssues(Object? value) {
+  if (value is! List) return [];
+  final issues = <StyleAssetIssue>[];
+  for (final issue in value.take(50).whereType<Map>()) {
+    final part = StyleAssetPart.values
+        .where((part) => part.name == issue['part'])
+        .firstOrNull;
+    final reason = StyleAssetReason.values
+        .where((reason) => reason.name == issue['reason'])
+        .firstOrNull;
+    if (part == null || reason == null) continue;
+    final detail = issue['detail'];
+    final label = detail is String
+        ? String.fromCharCodes(detail.runes.take(80))
+        : null;
+    issues.add(_styleIssue(part, reason, label));
+  }
+  return issues;
 }
 
 Future<String?> _materializeImportedStyleLogo(
@@ -254,92 +420,77 @@ Future<String?> _materializeImportedStyleLogo(
   return _materializeStyleLogo(bytes, mime, profileName, null);
 }
 
-Future<({ThemeProfile profile, bool omitted, bool budgetExceeded})>
-_restoreBrandStrip(
-  ThemeProfile profile,
-  Object? rawBrandStrip,
-  Directory? logoBaseDir,
+Future<({String? path, bool omitted, bool budgetExceeded})> _restoreStyleImage(
+  String? path,
+  Object? raw,
+  String name,
+  Directory? baseDir,
 ) async {
-  final embedded = _embeddedLogo(rawBrandStrip);
+  final embedded = _embeddedLogo(raw);
   if (embedded != null) {
-    final restored = await _materializeStyleLogoSafely(
-      () => _materializeStyleLogo(
-        embedded.bytes,
-        embedded.mime,
-        '${profile.name} merkstrook',
-        logoBaseDir,
-      ),
+    final materialized = await _materializeStyleLogoSafely(
+      () => _materializeStyleLogo(embedded.bytes, embedded.mime, name, baseDir),
     );
-    if (restored.budgetExceeded) {
-      return (profile: profile, omitted: false, budgetExceeded: true);
-    }
     return (
-      profile: restored.path == null
-          ? profile.copyWith(clearBrandStrip: true)
-          : profile.copyWith(brandStripPath: restored.path),
-      omitted: restored.path == null,
-      budgetExceeded: false,
+      path: materialized.path,
+      omitted: materialized.path == null,
+      budgetExceeded: materialized.budgetExceeded,
     );
   }
-  if (rawBrandStrip != null) {
-    return (
-      profile: profile.copyWith(clearBrandStrip: true),
-      omitted: true,
-      budgetExceeded: false,
-    );
+  if (raw != null) return (path: null, omitted: true, budgetExceeded: false);
+  final source = path?.trim();
+  if (source == null || source.isEmpty)
+    return (path: path, omitted: false, budgetExceeded: false);
+  if (isBundledAssetPath(source) &&
+      (await _encodeStyleLogo(source, null)).reason == null) {
+    return (path: source, omitted: false, budgetExceeded: false);
   }
-  final path = profile.brandStripPath?.trim();
-  return (
-    profile: path != null && path.isNotEmpty && !isBundledAssetPath(path)
-        ? profile.copyWith(clearBrandStrip: true)
-        : profile,
-    omitted: false,
-    budgetExceeded: false,
-  );
+  return (path: null, omitted: true, budgetExceeded: false);
 }
 
-Future<({ThemeProfile profile, bool omitted, bool budgetExceeded})>
-_restoreDarkLogo(
+Future<ThemeProfile?> _restoreStyleImages(
   ThemeProfile profile,
-  Object? rawLogo,
-  Directory? logoBaseDir,
+  Map<String, Object?> envelope,
+  Directory? baseDir,
+  List<StyleAssetIssue> issues,
 ) async {
-  final embedded = _embeddedLogo(rawLogo);
-  if (embedded != null) {
-    final restored = await _materializeStyleLogoSafely(
-      () => _materializeStyleLogo(
-        embedded.bytes,
-        embedded.mime,
-        '${profile.name}-dark',
-        logoBaseDir,
+  final parts = [
+    ('logo', profile.logoPath, StyleAssetPart.logo),
+    ('logoDark', profile.logoDarkPath, StyleAssetPart.logoDark),
+    ('documentLogo', profile.documentLogoPath, StyleAssetPart.documentLogo),
+    ('brandStrip', profile.brandStripPath, StyleAssetPart.brandStrip),
+  ];
+  var restored = profile;
+  for (final (key, path, part) in parts) {
+    final asset = await _restoreStyleImage(
+      path,
+      envelope[key],
+      '${profile.name} $key',
+      baseDir,
+    );
+    if (asset.budgetExceeded) return null;
+    if (asset.omitted)
+      issues.add(_styleIssue(part, StyleAssetReason.notRestored));
+    restored = switch (part) {
+      StyleAssetPart.logo => restored.copyWith(
+        logoPath: asset.path,
+        clearLogo: asset.path == null,
       ),
-    );
-    if (restored.budgetExceeded) {
-      return (profile: profile, omitted: false, budgetExceeded: true);
-    }
-    return (
-      profile: restored.path == null
-          ? profile.copyWith(clearLogoDark: true)
-          : profile.copyWith(logoDarkPath: restored.path),
-      omitted: restored.path == null,
-      budgetExceeded: false,
-    );
+      StyleAssetPart.logoDark => restored.copyWith(
+        logoDarkPath: asset.path,
+        clearLogoDark: asset.path == null,
+      ),
+      StyleAssetPart.documentLogo => restored.copyWith(
+        documentLogoPath: asset.omitted ? '' : asset.path,
+      ),
+      StyleAssetPart.brandStrip => restored.copyWith(
+        brandStripPath: asset.path,
+        clearBrandStrip: asset.path == null,
+      ),
+      _ => restored,
+    };
   }
-  if (rawLogo != null) {
-    return (
-      profile: profile.copyWith(clearLogoDark: true),
-      omitted: true,
-      budgetExceeded: false,
-    );
-  }
-  final path = profile.logoDarkPath?.trim();
-  return (
-    profile: path != null && path.isNotEmpty && !isBundledAssetPath(path)
-        ? profile.copyWith(clearLogoDark: true)
-        : profile,
-    omitted: false,
-    budgetExceeded: false,
-  );
+  return restored;
 }
 
 Future<StyleProfileBytes> _buildStyleProfileBytes(
@@ -348,11 +499,13 @@ Future<StyleProfileBytes> _buildStyleProfileBytes(
 ) async {
   final json = profile.toJson();
   final backgrounds = <String, Object?>{};
-  var backgroundOmitted = false;
+  final issues = <StyleAssetIssue>[];
   for (final entry in profile.slideBackgroundImages.entries) {
     final asset = await _encodeStyleLogo(entry.value, projectPath);
     if (asset.embedded != null) backgrounds[entry.key] = asset.embedded;
-    backgroundOmitted = backgroundOmitted || asset.omitted;
+    if (asset.reason case final reason?) {
+      issues.add(_styleIssue(_backgroundPart(entry.key), reason, entry.key));
+    }
   }
   final bundledBackgrounds = profile.mapSlideBackgroundImages(
     (path) => isBundledAssetPath(path) ? path : null,
@@ -390,7 +543,7 @@ Future<StyleProfileBytes> _buildStyleProfileBytes(
   }
   final envelope = <String, Object?>{
     'ocideck': _styleProfileMarker,
-    'version': brandStrip.embedded == null ? 1 : _styleProfileFormatVersion,
+    'version': brandStrip.embedded == null ? 1 : 2,
     'profile': json,
     'logo': ?logo.embedded,
     'logoDark': ?logoDark.embedded,
@@ -398,15 +551,32 @@ Future<StyleProfileBytes> _buildStyleProfileBytes(
     'brandStrip': ?brandStrip.embedded,
     if (backgrounds.isNotEmpty) 'slideBackgroundImages': backgrounds,
   };
-  return _encodeStyleProfileEnvelope(
-    envelope,
-    logoOmitted:
-        logo.omitted ||
-        logoDark.omitted ||
-        documentLogo.omitted ||
-        brandStrip.omitted ||
-        backgroundOmitted,
+  final imageIssues = {
+    StyleAssetPart.logo: logo.reason,
+    StyleAssetPart.logoDark: logoDark.reason,
+    StyleAssetPart.documentLogo: documentLogo.reason,
+    StyleAssetPart.brandStrip: brandStrip.reason,
+  };
+  for (final entry in imageIssues.entries) {
+    if (entry.value case final reason?)
+      issues.add(_styleIssue(entry.key, reason));
+  }
+  json['closingSlideMarkdown'] = await _embedClosingImages(
+    profile.closingSlideMarkdown,
+    projectPath,
+    issues,
   );
+  if (_closingImageSources(
+    json['closingSlideMarkdown']! as String,
+  ).any((path) => path.startsWith('data:image/'))) {
+    envelope['version'] = _styleProfileFormatVersion;
+  }
+  final fonts = await _collectStyleFonts(profile, json, issues);
+  if (fonts.isNotEmpty) {
+    envelope['fontFamilies'] = fonts;
+    envelope['version'] = _styleProfileFormatVersion;
+  }
+  return _encodeStyleProfileEnvelope(envelope, issues);
 }
 
 Future<StyleProfileImportOutcome> _restoreStyleBackgrounds(
@@ -414,6 +584,7 @@ Future<StyleProfileImportOutcome> _restoreStyleBackgrounds(
   Map<dynamic, dynamic> envelope,
   Directory? logoBaseDir,
   bool logoOmitted,
+  List<StyleAssetIssue> issues,
 ) async {
   final rawBackgrounds = envelope['slideBackgroundImages'];
   final backgrounds = profile.mapSlideBackgroundImages(
@@ -424,6 +595,13 @@ Future<StyleProfileImportOutcome> _restoreStyleBackgrounds(
       if (!rawBackgrounds.containsKey(slot)) continue;
       final embedded = _embeddedLogo(rawBackgrounds[slot]);
       if (embedded == null) {
+        issues.add(
+          _styleIssue(
+            _backgroundPart(slot),
+            StyleAssetReason.notRestored,
+            slot,
+          ),
+        );
         logoOmitted = true;
         continue;
       }
@@ -443,6 +621,13 @@ Future<StyleProfileImportOutcome> _restoreStyleBackgrounds(
       if (materialized.path case final path?) {
         backgrounds[slot] = path;
       } else {
+        issues.add(
+          _styleIssue(
+            _backgroundPart(slot),
+            StyleAssetReason.notRestored,
+            slot,
+          ),
+        );
         logoOmitted = true;
       }
     }
@@ -450,6 +635,7 @@ Future<StyleProfileImportOutcome> _restoreStyleBackgrounds(
   return StyleProfileImportOutcome.success(
     profile.copyWith(slideBackgroundImages: backgrounds),
     logoOmitted: logoOmitted,
+    assetIssues: List.unmodifiable(issues),
   );
 }
 
@@ -540,11 +726,25 @@ extension FileServiceStyleProfile on FileService {
   Future<StyleProfileExportOutcome> exportStyleProfile(
     ThemeProfile profile, {
     String? projectPath,
+    Future<bool> Function(List<StyleAssetIssue>)? confirmPartial,
   }) async {
     final built = await buildStyleProfileBytes(
       profile,
       projectPath: projectPath,
     );
+    if (built.bytes.length > FileService.maxStyleProfileBytes) {
+      throw const FormatException(
+        'Style profile exceeds the export size limit',
+      );
+    }
+    if (built.assetIssues.isNotEmpty &&
+        confirmPartial != null &&
+        !await confirmPartial(built.assetIssues)) {
+      return StyleProfileExportOutcome(
+        saved: false,
+        assetIssues: built.assetIssues,
+      );
+    }
     const ext = FileService.styleProfileExtension;
     final name = '${_safeProfileFileName(profile.name)}.$ext';
 
@@ -555,6 +755,7 @@ extension FileServiceStyleProfile on FileService {
       return StyleProfileExportOutcome(
         saved: delivered != null,
         logoOmitted: built.logoOmitted,
+        assetIssues: built.assetIssues,
         downloadRefused: delivered == null,
       );
     }
@@ -566,6 +767,7 @@ extension FileServiceStyleProfile on FileService {
       return StyleProfileExportOutcome(
         saved: false,
         logoOmitted: built.logoOmitted,
+        assetIssues: built.assetIssues,
       );
     }
     final target = withExtension(dest, '.$ext');
@@ -573,6 +775,7 @@ extension FileServiceStyleProfile on FileService {
     return StyleProfileExportOutcome(
       saved: true,
       logoOmitted: built.logoOmitted,
+      assetIssues: built.assetIssues,
     );
   }
 
@@ -627,108 +830,57 @@ extension FileServiceStyleProfile on FileService {
     // fromJson is de gehardende poort: kleuren en lettertypes uit een vreemd
     // bestand komen nooit ongevalideerd in de CSS terecht.
     var profile = ThemeProfile.fromJson(raw);
-    profile = _sanitizeImportedStyleProfile(profile);
-    var logoOmitted = false;
-
-    final rawLogo = envelope['logo'];
-    final embedded = _embeddedLogo(rawLogo);
-    if (embedded != null) {
-      final materialized = await _materializeStyleLogoSafely(
-        () => _materializeStyleLogo(
-          embedded.bytes,
-          embedded.mime,
-          profile.name,
-          logoBaseDir,
+    final issues = _readStyleIssues(envelope['assetIssues']);
+    final unsafe = _closingImageSources(
+      profile.closingSlideMarkdown,
+    ).where(_isLocalClosingImage).toSet();
+    if (unsafe.isNotEmpty) {
+      profile = profile.copyWith(
+        closingSlideEnabled: false,
+        closingSlideMarkdown: _rewriteClosingImages(
+          profile.closingSlideMarkdown,
+          (path) =>
+              unsafe.contains(path) ? 'style-omitted:closing-image' : null,
         ),
       );
-      if (materialized.budgetExceeded) {
-        return const StyleProfileImportOutcome.failed(
-          StyleProfileImportFailure.memoryBudgetExceeded,
-        );
-      }
-      final path = materialized.path;
-      profile = path == null
-          ? profile.copyWith(clearLogo: true)
-          : profile.copyWith(logoPath: path);
-      logoOmitted = path == null;
-    } else if (rawLogo != null) {
-      // Er zat een logo-blok in, maar het is geen bruikbare afbeelding. De rest
-      // van het profiel deugt: laat het door zónder logo in plaats van het hele
-      // bestand te weigeren.
-      profile = profile.copyWith(clearLogo: true);
-      logoOmitted = true;
-    } else {
-      final logoPath = profile.logoPath?.trim();
-      // Zonder ingesloten afbeelding is alleen een ingebouwd asset:-logo
-      // zinnig; een los pad wijst naar de schijf van de afzender.
-      if (logoPath != null &&
-          logoPath.isNotEmpty &&
-          !isBundledAssetPath(logoPath)) {
-        profile = profile.copyWith(clearLogo: true);
-      }
+      issues.add(
+        _styleIssue(StyleAssetPart.closingImage, StyleAssetReason.notRestored),
+      );
     }
-
-    final brandStrip = await _restoreBrandStrip(
+    final images = await _restoreStyleImages(
       profile,
-      envelope['brandStrip'],
+      envelope,
       logoBaseDir,
+      issues,
     );
-    if (brandStrip.budgetExceeded) {
+    if (images == null) {
       return const StyleProfileImportOutcome.failed(
         StyleProfileImportFailure.memoryBudgetExceeded,
       );
     }
-    profile = brandStrip.profile;
-    logoOmitted = logoOmitted || brandStrip.omitted;
-
-    // Donkere logo-variant: zelfde behandeling als het lichte logo (#1931).
-    final darkLogo = await _restoreDarkLogo(
-      profile,
-      envelope['logoDark'],
-      logoBaseDir,
+    profile = images;
+    final logoOmitted = issues.any(
+      (issue) =>
+          issue.reason == StyleAssetReason.notRestored &&
+          const {
+            StyleAssetPart.logo,
+            StyleAssetPart.logoDark,
+            StyleAssetPart.documentLogo,
+            StyleAssetPart.brandStrip,
+          }.contains(issue.part),
     );
-    if (darkLogo.budgetExceeded) {
-      return const StyleProfileImportOutcome.failed(
-        StyleProfileImportFailure.memoryBudgetExceeded,
-      );
-    }
-    profile = darkLogo.profile;
-    logoOmitted = logoOmitted || darkLogo.omitted;
-
-    final rawDocumentLogo = envelope['documentLogo'];
-    final embeddedDocumentLogo = _embeddedLogo(rawDocumentLogo);
-    if (embeddedDocumentLogo != null) {
-      final materialized = await _materializeStyleLogoSafely(
-        () => _materializeStyleLogo(
-          embeddedDocumentLogo.bytes,
-          embeddedDocumentLogo.mime,
-          '${profile.name}-document',
-          logoBaseDir,
-        ),
-      );
-      if (materialized.budgetExceeded) {
-        return const StyleProfileImportOutcome.failed(
-          StyleProfileImportFailure.memoryBudgetExceeded,
-        );
-      }
-      profile = profile.copyWith(documentLogoPath: materialized.path ?? '');
-      logoOmitted = logoOmitted || materialized.path == null;
-    } else if (rawDocumentLogo != null) {
-      profile = profile.copyWith(documentLogoPath: '');
-      logoOmitted = true;
-    } else {
-      final documentLogoPath = profile.documentLogoPath?.trim();
-      if (documentLogoPath != null &&
-          documentLogoPath.isNotEmpty &&
-          !isBundledAssetPath(documentLogoPath)) {
-        profile = profile.copyWith(documentLogoPath: '');
-      }
-    }
+    profile = await _restoreStyleFonts(
+      profile,
+      envelope['fontFamilies'],
+      logoBaseDir,
+      issues,
+    );
     return _restoreStyleBackgrounds(
       profile,
       envelope,
       logoBaseDir,
       logoOmitted,
+      issues,
     );
   }
 

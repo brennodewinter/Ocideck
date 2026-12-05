@@ -11,6 +11,7 @@ import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/services/file_service.dart';
 import 'package:ocideck/services/image_service.dart';
 import 'package:ocideck/services/markdown_service.dart';
+import 'package:ocideck/services/style_font_store.dart';
 import 'package:path/path.dart' as p;
 
 /// Genoeg PNG-magic-bytes om de signature-check te halen; de inhoud erna doet
@@ -21,6 +22,7 @@ final _png = Uint8List.fromList([
 ]);
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory tmp;
   late FileService file;
 
@@ -44,6 +46,140 @@ void main() {
 
   Uint8List envelopeBytes(Map<String, Object?> envelope) =>
       Uint8List.fromList(utf8.encode(jsonEncode(envelope)));
+
+  test(
+    'een verdwenen ingesteld logo meldt de reden voor het opslaan',
+    () async {
+      final style = ThemeProfile(
+        name: 'RET',
+        logoPath: p.join(tmp.path, 'lost.png'),
+      );
+      final result = await file.exportStyleProfile(
+        style,
+        confirmPartial: (issues) async {
+          expect(issues, [
+            (
+              part: StyleAssetPart.logo,
+              reason: StyleAssetReason.unavailable,
+              detail: null,
+            ),
+          ]);
+          return false;
+        },
+      );
+      expect(result.saved, isFalse);
+      expect(File(p.join(tmp.path, 'RET.ocideckstyle')).existsSync(), isFalse);
+      final empty = await file.buildStyleProfileBytes(
+        const ThemeProfile(name: 'RET'),
+      );
+      expect(empty.assetIssues, isEmpty);
+    },
+  );
+
+  test(
+    'de combinatie van twee logo’s meldt het donkere logo boven de exportgrens',
+    () async {
+      final bytes = Uint8List(7 * 1024 * 1024)..setRange(0, _png.length, _png);
+      final light = File(p.join(tmp.path, 'light.png'))
+        ..writeAsBytesSync(bytes);
+      final dark = File(p.join(tmp.path, 'dark.png'))..writeAsBytesSync(bytes);
+      final built = await file.buildStyleProfileBytes(
+        ThemeProfile(logoPath: light.path, logoDarkPath: dark.path),
+      );
+      expect(
+        built.bytes.length,
+        lessThanOrEqualTo(FileService.maxStyleProfileBytes),
+      );
+      expect(built.logoOmitted, isTrue);
+      expect(
+        built.assetIssues,
+        contains((
+          part: StyleAssetPart.logoDark,
+          reason: StyleAssetReason.tooLarge,
+          detail: null,
+        )),
+      );
+      final incoming = await file.importStyleProfileBytes(
+        built.bytes,
+        logoBaseDir: tmp,
+      );
+      expect(incoming.profile!.logoDarkPath, isNull);
+      expect(incoming.assetIssues, built.assetIssues);
+    },
+  );
+
+  test(
+    'absolute en projectrelatieve afsluitbeelden reizen zonder bronpad',
+    () async {
+      final origin = Directory(p.join(tmp.path, 'origin'))..createSync();
+      final first = File(p.join(origin.path, 'one.png'))
+        ..writeAsBytesSync(_png);
+      File(p.join(origin.path, 'two.png')).writeAsBytesSync(_png);
+      final profile = ThemeProfile(
+        closingSlideEnabled: true,
+        closingSlideMarkdown:
+            '# Einde\n\n![Eerste](<${first.path}>)\n\n![Tweede](two.png)',
+      );
+      final bytes = await file.buildStyleProfileBytes(
+        profile,
+        projectPath: origin.path,
+      );
+      origin.deleteSync(recursive: true);
+      final stored = utf8.decode(bytes.bytes);
+      expect(stored, isNot(contains(origin.path)));
+      expect(stored, isNot(contains('two.png')));
+      expect(bytes.assetIssues, isEmpty);
+      final imported = await file.importStyleProfileBytes(
+        bytes.bytes,
+        logoBaseDir: tmp,
+      );
+      final encoded = base64Encode(_png);
+      expect(imported.profile!.closingSlideEnabled, isTrue);
+      expect(
+        imported.profile!.closingSlideMarkdown,
+        '# Einde\n\n![Eerste](data:image/png;base64,$encoded)\n\n![Tweede](data:image/png;base64,$encoded)',
+      );
+    },
+  );
+
+  test(
+    'eigen bodyletter en kopletter worden meegenomen en lokaal geladen',
+    () async {
+      final body = StyleFontFamily('Proef Body', [
+        File('assets/fonts/Roboto-Variable.ttf').readAsBytesSync(),
+      ]);
+      final heading = StyleFontFamily('Proef Heading', [
+        File('assets/fonts/Inter-Variable.ttf').readAsBytesSync(),
+      ]);
+      final bodyAlias = await registerStyleFontFamily(body, baseDir: tmp);
+      final headingAlias = await registerStyleFontFamily(heading, baseDir: tmp);
+      expect(bodyAlias, body.alias);
+      expect(headingAlias, heading.alias);
+      final package = await file.buildStyleProfileBytes(
+        ThemeProfile(
+          fontFamily: bodyAlias!,
+          documentHeadingFontFamily: headingAlias,
+        ),
+      );
+      final receiver = Directory(p.join(tmp.path, 'receiver'))..createSync();
+      final incoming = await file.importStyleProfileBytes(
+        package.bytes,
+        logoBaseDir: receiver,
+      );
+      expect(incoming.assetIssues, isEmpty);
+      expect(incoming.profile!.fontFamily, body.alias);
+      expect(
+        incoming.profile!.effectiveDocumentHeadingFontFamily,
+        heading.alias,
+      );
+      expect(incoming.profile!.exportFontFamily, body.name);
+      expect(incoming.profile!.exportDocumentHeadingFontFamily, heading.name);
+      expect(
+        Directory(p.join(receiver.path, 'style_fonts')).listSync(),
+        hasLength(2),
+      );
+    },
+  );
 
   test(
     'de ingebouwde Rijkshuisstijl behoudt alle profielinstellingen',
@@ -486,7 +622,7 @@ void main() {
       final out = await file.importStyleProfileBytes(
         envelopeBytes({
           'ocideck': 'style-profile',
-          'version': 3,
+          'version': 4,
           'profile': {'name': 'Toekomst'},
         }),
       );
