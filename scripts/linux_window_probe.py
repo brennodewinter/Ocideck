@@ -516,14 +516,15 @@ def exercise(args, profile):
         'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'XDG_RUNTIME_DIR')
     run('gdbus', 'call', '--session', '--timeout', '5', '--dest', 'org.freedesktop.secrets',
         '--object-path', '/org/freedesktop/secrets', '--method', 'org.freedesktop.DBus.Peer.Ping')
-    with (args.evidence / 'compositor.log').open('w') as compositor, (args.evidence / 'app.log').open('w') as app_log:
+    native_log = args.evidence / 'app.log'
+    with (args.evidence / 'compositor.log').open('w') as compositor, native_log.open('w') as app_log:
         if args.backend == 'x11':
             if not x11_display:
                 raise RuntimeError('X11 probe requires its private Xvfb display')
             os.environ.update(DISPLAY=x11_display, GDK_BACKEND='x11')
             driver = X11(compositor)
         else:
-            driver = Wayland(profile, compositor, args.evidence / 'app.log')
+            driver = Wayland(profile, compositor, native_log)
         app = None
         try:
             session = {
@@ -547,16 +548,16 @@ def exercise(args, profile):
             log = data / 'logs' / 'ocideck.log'
             # Allow GTK and the software renderer to initialize on a busy runner.
             launch_timeout = 90
-            wait_for('first rasterized frame', lambda: startup_frame(log), app,
+            wait_for('first rasterized frame', lambda: startup_frame(log, native_log), app,
                 seconds=launch_timeout)
             time.sleep(3)
-            if app.poll() is not None or not startup_frame(log):
+            if app.poll() is not None or not startup_frame(log, native_log):
                 raise RuntimeError('OciDeck did not stay running after its first frame')
             session.update(first_frame=True, stayed_running=True)
             (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
             if args.wayland_presentation_fallback:
                 exercise_wayland_fallback(driver, app, args.evidence)
-                startup_frame(log)
+                startup_frame(log, native_log)
                 return
             try:
                 window = wait_for('visible native window', lambda: driver.window(app.pid), app,
@@ -585,7 +586,7 @@ def exercise(args, profile):
                         return rect
                     return None
 
-                startup_frame(log)
+                startup_frame(log, native_log)
                 rect = wait_for(f'logical geometry {target}', configured, app)
                 time.sleep(0.75)
                 point = check_content(driver, rect, args.evidence, f'window-{index}')
@@ -628,7 +629,7 @@ def exercise(args, profile):
                     return settings_button(image) if not settings_search(image) else None
 
                 wait_for('welcome screen after Settings closes', welcome_again, app)
-            startup_frame(log)
+            startup_frame(log, native_log)
             (args.evidence / 'result.json').write_text(json.dumps(results, indent=2) + '\n')
         finally:
             log = data / 'logs' / 'ocideck.log'
