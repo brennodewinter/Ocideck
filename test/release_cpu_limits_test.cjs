@@ -33,13 +33,13 @@ function fixture() {
       name: 'Localized human display name', handle: 'cf3d72e7-5a02-4118-a36c-afd49111348b' }],
     updateResult: { Warnings: [] },
   };
-  let updated = false, inspections = 0;
+  let updatedLimit = 0, inspections = 0;
   f.dependencies = {
     env: f.env, hostname: () => f.hostname,
     read: filename => {
       if (filename === '/proc/self/mountinfo') return f.mounts;
       if (filename === '/proc/net/route') return f.routes;
-      if (filename === '/sys/fs/cgroup/cpu.max') return updated ? f.updatedKernel : f.kernel;
+      if (filename === '/sys/fs/cgroup/cpu.max') return updatedLimit ? f.updatedKernel : f.kernel;
       throw new Error('unexpected file');
     },
     request: async options => {
@@ -47,12 +47,15 @@ function fixture() {
       if (options.url === DOCKER + '/json') {
         const value = clone(f.before);
         if (++inspections > 1) {
-          if (updated) value.HostConfig.NanoCpus = 2000000000;
+          if (updatedLimit) value.HostConfig.NanoCpus = updatedLimit;
           if (f.after) f.after(value);
         }
         return value;
       }
-      if (options.url === DOCKER + '/update') { updated = true; return clone(f.updateResult); }
+      if (options.url === DOCKER + '/update') {
+        updatedLimit = JSON.parse(options.body).NanoCpus;
+        return clone(f.updateResult);
+      }
       if (options.url === FORGE) return clone(f.run);
       if (options.url === FORGE + '/jobs') return clone(f.jobs);
       throw new Error('unexpected request');
@@ -123,6 +126,7 @@ function linuxGateFixture() {
   const f = fixture();
   const branch = 'codex/release-candidate-v0.7.25-' + f.env.GITHUB_SHA;
   f.dependencies.linuxGate = true;
+  f.updatedKernel = '400000 100000\n';
   f.env.SOURCE_SHA = f.env.GITHUB_SHA;
   f.env.GITHUB_REF = 'refs/heads/' + branch;
   f.env.GITHUB_JOB = f.jobs[0].name = 'gate-linux';
@@ -134,8 +138,12 @@ function linuxGateFixture() {
 
 test('only the exact dispatched release gate can use the general runner CPU guard', async () => {
   const f = linuxGateFixture();
-  assert.equal((await enforce(f.dependencies)).source, f.env.GITHUB_SHA);
+  const receipt = await enforce(f.dependencies);
+  assert.equal(receipt.source, f.env.GITHUB_SHA);
+  assert.deepEqual(receipt.cpu_after, { nano_cpus: 4000000000, kernel: { quota: 400000, period: 100000 } });
   assert.equal(f.posts().length, 1);
+  assert.equal(f.posts()[0].body, '{"NanoCpus":4000000000}');
+  assert.equal(f.posts()[0].token, undefined);
   for (const change of [
     gate => { gate.run.trigger_event = 'schedule'; },
     gate => { gate.run.prettyref = 'main'; },
@@ -143,6 +151,7 @@ test('only the exact dispatched release gate can use the general runner CPU guar
     gate => { gate.jobs[0].name = 'pagination-profile'; },
     gate => { gate.run.event_payload = JSON.stringify({ ref: gate.env.GITHUB_REF, inputs: { pagination_profile: 'true' } }); },
     gate => { gate.env.SOURCE_SHA = 'd'.repeat(40); },
+    gate => { gate.before.HostConfig.NanoCpus = 2000000000; gate.kernel = '200000 100000\n'; },
   ]) {
     const invalid = linuxGateFixture();
     change(invalid);
@@ -319,8 +328,13 @@ test('transport isolates authorization to the fixed TLS Forgejo repository', asy
     { url: DOCKER + '/json', token: 'test-only-token' },
     { url: 'http://127.0.0.1:2375/v1.56/containers/' + CID + '/json' },
     { url: DOCKER + '/update', method: 'POST', body: '{"Memory":0}' },
+    { url: DOCKER + '/update', method: 'POST', body: '{"NanoCpus":4000000000}' },
+    { url: DOCKER + '/update', method: 'POST', body: '{"NanoCpus":2000000000}', linuxGate: true },
   ]) await assert.rejects(requestJSON({ ...options, deadline: Date.now() + 1000 }, f.modules));
   assert.equal(f.calls.length, 3);
+  await requestJSON({ url: DOCKER + '/update', method: 'POST', body: '{"NanoCpus":4000000000}',
+    linuxGate: true, deadline: Date.now() + 1000 }, f.modules);
+  assert.equal(f.calls[3].options.headers.Authorization, undefined);
 });
 
 for (const [name, action] of [

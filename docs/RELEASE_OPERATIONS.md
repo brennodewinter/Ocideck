@@ -19,7 +19,10 @@ publicatie en verificatie. De volgende wachttijden overlapten elkaar.
 Meet een nieuwe kandidaat vanaf de eerste dispatch voor de vastgelegde bron.
 Bewaar per poort en kanaal de tijd van aanvraag, start en einde, plus de
 terminalstatus, bron-SHA en artefactcontrole. De bronpoort draait op de
-algemene runner met twee CPU's. Tar, deb, RPM en AppImage delen de exacte
+algemene runner met vier testworkers en vier geverifieerde CPU's. De proef met
+twee CPU's telde na 16 minuten en 53 seconden 2.175 geslaagde tests. De suite
+van 0.7.24 voltooide 16.428 tests in 84 minuten en 23 seconden met vier
+testworkers. Tar, deb, RPM en AppImage delen de exacte
 Ubuntu-bundel. Debian 12 en Flatpak hebben eigen groepen en kunnen naast
 die Ubuntu-groep draaien. Bereid de gepinde Ubuntu-bouwcontainer vóór de
 release voor. Flatpak controleert zijn rechtstreekse bronversies vóór de
