@@ -1,3 +1,4 @@
+import '../../../models/positioned_slide.dart';
 import 'body_block.dart';
 import 'conversion_issue.dart';
 import 'source_chart.dart';
@@ -58,6 +59,7 @@ class SourceSlide {
     this.isSection = false,
     this.positionedTexts = const [],
     this.parseIssues = const [],
+    this.positionedLayout,
   });
 
   /// 0-based slide index in the source deck.
@@ -104,4 +106,27 @@ class SourceSlide {
   /// het parsen mislukt onderdeel net zo zichtbaar wordt gemeld als een
   /// onvertaalbaar onderdeel — niets verdwijnt stil.
   final List<ConversionIssue> parseIssues;
+  final SourcePositionedSlide? positionedLayout;
+}
+
+class SourcePositionedSlide {
+  const SourcePositionedSlide({
+    required this.layout,
+    required this.images,
+    required this.hasUnsupportedFormatting,
+  });
+
+  final PositionedSlide layout;
+  final Map<int, SourceImage> images;
+  final bool hasUnsupportedFormatting;
+
+  SourcePositionedSlide withoutImages(bool Function(SourceImage) omit) =>
+      SourcePositionedSlide(
+        layout: layout,
+        images: {
+          for (final entry in images.entries)
+            if (!omit(entry.value)) entry.key: entry.value,
+        },
+        hasUnsupportedFormatting: hasUnsupportedFormatting,
+      );
 }

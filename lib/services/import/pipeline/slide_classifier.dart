@@ -42,6 +42,23 @@ class ClassifiedSlide {
 ClassifiedSlide classifySlide(SourceSlide s) {
   final issues = <ConversionIssue>[];
 
+  if (s.positionedLayout case final layout?) {
+    if (layout.hasUnsupportedFormatting) {
+      issues.add(
+        ConversionIssue(
+          slideIndex: s.index,
+          feature: 'PowerPoint-opmaak',
+          description: 'sommige vormen of effecten zijn vereenvoudigd',
+        ),
+      );
+    }
+    return ClassifiedSlide(
+      source: s,
+      type: SlideType.freeMarkdown,
+      issues: issues,
+    );
+  }
+
   // Free-form positioning is always partially lost in OciDeck's fixed
   // layouts; record it once when present.
   if (s.positionedTexts.length > 1) {
@@ -178,6 +195,7 @@ int _imagesShownByType(SlideType type) => switch (type) {
 };
 
 List<ClassifiedSlide> _classifyWithImageOverflow(SourceSlide slide) {
+  if (slide.positionedLayout != null) return [classifySlide(slide)];
   final composite = _composePositionedImageGrid(slide);
   if (composite != null) {
     return [

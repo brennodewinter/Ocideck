@@ -183,6 +183,7 @@ extension _MarkdownParseDirectives on MarkdownService {
     remaining = source.replaceAllMapped(_reHtmlComment, (m) {
       final raw = m.group(1)!;
       final content = raw.trim();
+      if (PositionedSlide.isLayoutComment(content)) return m.group(0)!;
       // Meerregelig is altijd een notitieblok — richtlijnen passen op één regel.
       if (raw.contains('\n')) return _takeNote(notesBuffer, content, note, m);
       if (content.startsWith('advance:')) {

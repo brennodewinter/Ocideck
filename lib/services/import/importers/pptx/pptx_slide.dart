@@ -11,6 +11,7 @@ import 'pptx_chart.dart';
 import 'pptx_context.dart';
 import 'pptx_inherited_media.dart';
 import 'pptx_media.dart';
+import 'pptx_positioned_slide.dart';
 import 'pptx_shape.dart';
 import 'pptx_table.dart';
 
@@ -34,11 +35,13 @@ SourceSlide parseSlide(
 
   final rels = ctx.relsFor(slidePath);
   String? resolveLink(String rId) => ctx.resolveRel(rels, rId, slidePath);
-  final slideHeight = ctx.slideSize?.height ?? 6858000;
+  final slideSize = ctx.slideSize ?? (width: 12192000, height: 6858000);
+  final slideHeight = slideSize.height;
   final placeholders = _placeholderInheritance(ctx, slidePath);
 
   final parts = _SlideParts();
   final spTree = descendantsLocal(doc, 'spTree').firstOrNull;
+  final backgroundProperties = descendantsLocal(doc, 'bgPr').firstOrNull;
   if (spTree != null) {
     _readShapeTree(
       spTree,
@@ -134,6 +137,19 @@ SourceSlide parseSlide(
     isHidden: isHidden,
     isSection: isSection,
     parseIssues: parts.parseIssues,
+    positionedLayout:
+        spTree == null ||
+            media.video != null ||
+            parts.chart != null ||
+            parts.table != null
+        ? null
+        : readPositionedSlide(
+            spTree,
+            slideSize,
+            parts.positionedPictures,
+            backgroundProperties,
+            parts.images.skip(parts.positionedPictures.length),
+          ),
   );
 }
 
@@ -149,6 +165,7 @@ class _SlideParts {
   final links = <({String text, String url})>[];
   final positioned = <PositionedText>[];
   final images = <SourceImage>[];
+  final positionedPictures = <XmlElement, SourceImage>{};
   final nonPhCandidates = <ShapeText>[];
   final parseIssues = <ConversionIssue>[];
   SourceChart? chart;
@@ -246,6 +263,7 @@ void _readShapeTree(
         );
         if (img != null) {
           parts.images.add(img);
+          parts.positionedPictures[child] = img;
         } else if (picReferencesMissingMedia(child, ctx, rels, slidePath)) {
           // Er wórdt naar een afbeelding verwezen, maar de bytes ontbreken —
           // geen weggefilterd logo maar echt verlies, dus melden.
