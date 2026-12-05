@@ -27,6 +27,15 @@ class SessionStartupTest(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, 'startup error'):
                         probe.startup_frame(log)
 
+    def test_wayland_keyboard_is_not_a_pointer_even_after_the_first_frame(self):
+        with tempfile.TemporaryDirectory() as work:
+            log = Path(work) / 'startup.log'
+            log.write_text('2026-11-26T00:00:01 INFO opstart: eerste frame (+100 ms)\n'
+                           '(ocideck:42): Gdk-CRITICAL **: gdk_device_get_window_at_position_double: '
+                           "assertion 'gdk_device_get_source (device) != GDK_SOURCE_KEYBOARD' failed\n")
+            with self.assertRaisesRegex(RuntimeError, 'GDK keyboard device'):
+                probe.startup_frame(log)
+
     def test_user_text_and_unrelated_warnings_are_not_startup_failures(self):
         with tempfile.TemporaryDirectory() as work:
             log = Path(work) / 'startup.log'
