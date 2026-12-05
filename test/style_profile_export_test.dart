@@ -82,6 +82,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('diagnostiek verraadt geen Windows-bronpad', () async {
+    final profile = const ThemeProfile(
+      closingSlideEnabled: true,
+      closingSlideMarkdown: r'![Oud beeld](C:\Users\private\one.png)',
+    );
+    final built = await file.buildStyleProfileBytes(profile);
+    expect(utf8.decode(built.bytes), isNot(contains('private')));
+    expect(built.assetIssues.single.detail, 'one.png');
+  });
+
   test(
     'een verdwenen ingesteld logo meldt de reden voor het opslaan',
     () async {

@@ -379,7 +379,7 @@ Future<String> _embedClosingImages(
         _styleIssue(
           StyleAssetPart.closingImage,
           asset.reason ?? StyleAssetReason.unavailable,
-          p.basename(path),
+          p.posix.basename(path.replaceAll('\\', '/')),
         ),
       );
       replacements[source] = 'style-omitted:closing-image';
