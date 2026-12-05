@@ -226,6 +226,7 @@ void main() {
     expect(settings.selectedThemeProfileName, original);
     expect(saved.name, 'Huisstijl');
     expect(saved.accentColor, '#4472C4');
+    expect(_openDeck(container)!.themeProfile.name, saved.name);
     expect(File(saved.slideBackgroundImages['content']!).existsSync(), isTrue);
     final prefs = await SharedPreferences.getInstance();
     final storedProfiles =

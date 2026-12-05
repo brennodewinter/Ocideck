@@ -206,7 +206,7 @@ Future<void> importPresentation(
     }
     return;
   }
-  await _offerPresentationStyle(
+  final savedStyle = await _offerPresentationStyle(
     context,
     ref,
     prepared,
@@ -214,7 +214,8 @@ Future<void> importPresentation(
     alreadyOfferedWithLogo: logo?.profile != null,
   );
   if (!context.mounted) return;
-  final templateTheme = _templateThemeFor(prepared, chosen.name, logo);
+  final templateTheme =
+      savedStyle ?? _templateThemeFor(prepared, chosen.name, logo);
   final deck = templateTheme == null
       ? built.deck
       : built.deck.copyWith(themeProfile: templateTheme);
@@ -229,14 +230,14 @@ Future<void> importPresentation(
   );
 }
 
-Future<void> _offerPresentationStyle(
+Future<ThemeProfile?> _offerPresentationStyle(
   BuildContext context,
   WidgetRef ref,
   PreparedImport prepared,
   String filename, {
   required bool alreadyOfferedWithLogo,
 }) async {
-  if (!filename.toLowerCase().endsWith('.pptx')) return;
+  if (!filename.toLowerCase().endsWith('.pptx')) return null;
   final backgrounds = kIsWeb
       ? const <String, SourceImage>{}
       : _presentationStyleBackgrounds(prepared.sourceDeck.slides);
@@ -246,7 +247,9 @@ Future<void> _offerPresentationStyle(
       source?.textColor != null ||
       source?.titleTextColor != null ||
       source?.slideBackgroundColor != null;
-  if (backgrounds.isEmpty && (alreadyOfferedWithLogo || !hasColors)) return;
+  if (backgrounds.isEmpty && (alreadyOfferedWithLogo || !hasColors)) {
+    return null;
+  }
   final name = stemOfFileName(filename);
   final profile = importedThemeProfile(source, name: name).copyWith(
     titleTextColor:
@@ -290,7 +293,7 @@ Future<void> _offerPresentationStyle(
     backgroundImages: backgrounds,
     isPresentation: true,
   );
-  if (choice == null || !context.mounted) return;
+  if (choice == null || !context.mounted) return null;
   try {
     final backgroundsByHash = <String, String>{};
     final paths = <String, String>{};
@@ -308,7 +311,7 @@ Future<void> _offerPresentationStyle(
       backgroundsByHash[image.sha256] = path;
       paths[entry.key] = path;
     }
-    await addThemeProfileWithoutSelection(
+    return await addThemeProfileWithoutSelection(
       settings,
       profile.copyWith(name: choice.name, slideBackgroundImages: paths),
     );
@@ -321,6 +324,7 @@ Future<void> _offerPresentationStyle(
         l10n.d('De stijl kon niet worden bewaard.'),
       );
     }
+    return null;
   }
 }
 
