@@ -8,6 +8,13 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.25] — 2026-12-05
+
+### Changed
+
+- De Linux-releasepoort heeft een eigen wachtrij. De gedeelde Ubuntu-bundel,
+  Debian 12 en Flatpak kunnen parallel worden gebouwd (#3387).
+
 ## [0.7.24] — 2026-12-05
 
 ### Fixed
