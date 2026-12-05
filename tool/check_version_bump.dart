@@ -111,6 +111,9 @@ const Set<String> sanctionedTransitions = {
   // the merged but untagged web-only v0.7.12 preparation. Neither remote has
   // a v0.7.12 tag; the last public release remains v0.7.11.
   '0.7.11->0.7.13',
+  // v0.7.23 remained untagged after its Windows gate failed (#3443).
+  // v0.7.24 supersedes the retained 0.7.23 candidate (#3441).
+  '0.7.22->0.7.24',
 };
 
 /// Reads the `version:` line from pubspec.yaml at [path], returning the raw
