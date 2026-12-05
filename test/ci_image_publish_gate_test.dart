@@ -132,8 +132,12 @@ void main() {
               'exact afgeleide tag teruglevert — de verificatie hoort ná de '
               'push (#2301).',
         );
+        final push = steps[pushIndex]['run'].toString();
+        final pushedRef = RegExp(
+          r'docker -H "\$DH" push ("[^"\n]+")',
+        ).firstMatch(push)!.group(1);
         final verify = steps[verifyIndex]['run'].toString();
-        expect(verify, contains('manifest inspect "\$IMG:\$TAG"'));
+        expect(verify, contains('manifest inspect $pushedRef'));
       });
     });
   }

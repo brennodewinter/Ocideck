@@ -1,6 +1,37 @@
-# Runtimebudget releaseherstel — meting 3 november 2026
+# Runtimebudget voor OciDeck-releases
 
-## Bewezen configuratie
+## Vieruurdoel voor de volledige release (#3387)
+
+Bij [0.7.24](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/tag/v0.7.24)
+liep de klok op 5 december 2026 van 02:24:23 UTC (eerste brongebonden poort)
+tot 12:34:14 UTC (alle negen kanalen openbaar geverifieerd): 10 uur en 10
+minuten. De getekende kandidaat was na 8 uur en 21 minuten klaar. Daarna
+volgden 61 minuten tot de afzonderlijke publicatieopdracht en 48 minuten voor
+publicatie en verificatie. De volgende wachttijden overlapten elkaar.
+
+| Stap | Waarneming |
+| --- | --- |
+| [Exacte Linux-poort](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/7743) | 3 uur en 4 minuten in de wachtrij van de nachtelijke suite, daarna 1 uur en 55 minuten uitvoering. |
+| [Linux tar](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/7749) | Eerste koude bouw. APT begon binnen een minuut. De bundelcache werd pas 75 minuten na de start bereikt. |
+| Wachtrij van de Linux-pakketten | Alle zes formaten deelden één groep. De eerste Flatpak-bouw viel uit bij een hostherstart. Daarna liepen Debian 12 (54 minuten) en de geslaagde Flatpak-poging (69 minuten) na elkaar. |
+| Windows | Eén GitHub-runner verloor verbinding. Alleen het getroffen werk werd hervat op de oorspronkelijke GitHub-run. |
+
+Meet een nieuwe kandidaat vanaf de eerste dispatch voor de vastgelegde bron.
+Bewaar per poort en kanaal de tijd van aanvraag, start en einde, plus de
+terminalstatus, bron-SHA en artefactcontrole. De bronpoort draait op de
+algemene runner met twee CPU's. Tar, deb, RPM en AppImage delen de exacte
+Ubuntu-bundel. Debian 12 en Flatpak hebben eigen groepen en kunnen naast
+die Ubuntu-groep draaien. Bereid de gepinde Ubuntu-bouwcontainer vóór de
+release voor. Flatpak controleert zijn rechtstreekse bronversies vóór de
+compilatie en controleert het volledige bronarchief opnieuw bij het verpakken.
+
+Voor een proef die stopt bij de getekende kandidaat geeft de publicatiemeting
+van 0.7.24 een doel van 3 uur en 12 minuten voor die kandidaat. Bewaar bij een
+echte release ook de tijden van de laatste openbare artefactcontrole, webdemo,
+downloadpagina en beide Homebrew-repositories. Gebruik de volledige gemeten
+keten als sluitbewijs voor #3387.
+
+## Bewezen configuratie op 3 november 2026
 
 Pawprint draait Forgejo 16.0.5 en runner-image `data.forgejo.org/forgejo/runner:13`. De effectieve daemonstart noemt `/data/config.yml`. Algemene runner: capacity 4, timeout 3h; seriële runner: capacity 1, timeout 3h. In de onderzochte `[actions]`-sectie en geselecteerde environment overrides staat geen ENDLESS_TASK_TIMEOUT. Forgejo documenteert daarvoor standaard 3h. De toepassing van deze standaard volgt uit de configuratie; een daadwerkelijke timeout op exact 180 minuten is niet met een verspillende proef uitgelokt.
 

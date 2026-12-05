@@ -132,11 +132,16 @@ def installed_sources(packages_path):
 
 
 if __name__ == '__main__':
-    from apt_source_download import download
+    from apt_source_download import download, preflight
     if len(sys.argv) != 2:
-        sys.exit('usage: flatpak_sources.py FILES_ROOT')
+        sys.exit('usage: flatpak_sources.py FILES_ROOT | --preflight (inventory on stdin)')
+    if sys.argv[1] == '--preflight':
+        versions = preflight(installed_sources('/dev/stdin'))
+        print(f'Flatpak release sources found in the signed APT index: {len(versions)}')
+        sys.exit(0)
     root = Path(sys.argv[1])
-    records = installed_sources(root / 'share/doc/ocideck-flatpak/PACKAGES.tsv')
+    inventory = root / 'share/doc/ocideck-flatpak/PACKAGES.tsv'
+    records = installed_sources(inventory)
     # Always acquire through signed Sources indexes in an empty directory.
     # Arbitrary pre-existing .dsc files must not bypass APT authentication.
     with tempfile.TemporaryDirectory(prefix='ocideck-native-source-') as temporary:
