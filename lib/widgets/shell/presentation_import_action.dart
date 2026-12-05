@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/deck.dart';
 import '../../models/settings.dart';
 import '../../models/slide.dart';
+import '../../services/font_substitution.dart';
 import '../../services/import/models/source_image.dart';
 import '../../services/import/models/source_slide.dart';
 import '../../services/import/pipeline/slide_classifier.dart';
@@ -242,16 +243,21 @@ Future<ThemeProfile?> _offerPresentationStyle(
       ? const <String, SourceImage>{}
       : _presentationStyleBackgrounds(prepared.sourceDeck.slides);
   final source = prepared.sourceDeck.theme;
-  final hasColors =
+  final hasTheme =
       source?.accentColor != null ||
       source?.textColor != null ||
       source?.titleTextColor != null ||
-      source?.slideBackgroundColor != null;
-  if (backgrounds.isEmpty && (alreadyOfferedWithLogo || !hasColors)) {
+      source?.slideBackgroundColor != null ||
+      source?.fontFamily != null;
+  if (backgrounds.isEmpty && (alreadyOfferedWithLogo || !hasTheme)) {
     return null;
   }
-  final name = stemOfFileName(filename);
+  final name = stemOfFileName(filename).trim();
+  final sourceFont = source?.fontFamily;
+  final fallback = sourceFont == null ? null : _missingFontFallback(sourceFont);
   final profile = importedThemeProfile(source, name: name).copyWith(
+    fontFamily: fallback,
+    preferredFontFamily: fallback == null ? null : sourceFont,
     titleTextColor:
         source?.titleTextColor ??
         (backgrounds.isEmpty ? null : source?.textColor),
@@ -275,10 +281,13 @@ Future<ThemeProfile?> _offerPresentationStyle(
       if (source?.accentColor != null) l10n.d('Accentkleur'),
       if (source?.textColor != null) l10n.d('Tekstkleur'),
       if (source?.titleTextColor != null) l10n.d('Titeltekstkleur'),
-      if (source?.fontFamily == profile.fontFamily) l10n.d('Lettertype'),
+      if (sourceFont != null && fallback == null)
+        '${l10n.d('Lettertype')}: $sourceFont',
     ],
     omittedDetails: [
-      l10n.d('Vrije plaatsing en PowerPoint-layouts'),
+      if (prepared.problemSlides.isNotEmpty)
+        l10n.d('Vrije plaatsing en PowerPoint-layouts'),
+      if (fallback != null) '${l10n.d('Lettertype')}: $sourceFont → $fallback',
       if (kIsWeb &&
           prepared.sourceDeck.slides.any(
             (slide) => slide.backgroundImage != null,
@@ -326,6 +335,30 @@ Future<ThemeProfile?> _offerPresentationStyle(
     }
     return null;
   }
+}
+
+/// Flutter resolves unknown families through the specified fallbacks. If the
+/// measurement follows two distinct bundled fallbacks, the source face did
+/// not resolve. An inconclusive probe must not report a missing font.
+String? _missingFontFallback(String family) {
+  double measure(String font, String fallback) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: 'Hamburgefonstiv Wm 0123456789',
+        style: TextStyle(fontFamily: font, fontFamilyFallback: [fallback]),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  bool missing(String font) =>
+      (measure(font, 'Roboto') - measure(font, 'EB Garamond')).abs() > .1;
+  if (!missing(family)) return null;
+  final replacement = nearestAvailableFont(family);
+  return missing(replacement) ? 'Arial' : replacement;
 }
 
 Map<String, SourceImage> _presentationStyleBackgrounds(
