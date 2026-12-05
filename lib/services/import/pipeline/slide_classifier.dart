@@ -52,10 +52,12 @@ ClassifiedSlide classifySlide(SourceSlide s) {
             PositionedFormattingLoss.position => 'Positie',
             PositionedFormattingLoss.style => 'Opmaak',
             PositionedFormattingLoss.image => 'Afbeelding',
+            PositionedFormattingLoss.numbering => 'Nummering',
           },
           description: switch (loss) {
             PositionedFormattingLoss.position ||
-            PositionedFormattingLoss.style => 'deels overgenomen',
+            PositionedFormattingLoss.style ||
+            PositionedFormattingLoss.numbering => 'deels overgenomen',
             _ => 'Niet overgenomen',
           },
         ),

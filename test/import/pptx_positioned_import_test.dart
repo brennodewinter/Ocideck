@@ -78,7 +78,13 @@ Uint8List _presentation(
         paragraphs:
             '${_pptParagraph('Card ${index + 1}', font, '123456')}'
             '<a:p><a:pPr><a:buChar char="•"/></a:pPr>${_pptRun('• First', font, '123456')}'
-            '<a:br/>${_pptRun('Second', font, accent)}</a:p>',
+            '<a:br/>${_pptRun('Second', font, accent)}</a:p>'
+            '<a:p><a:pPr><a:buAutoNum type="arabicPeriod" startAt="4"/></a:pPr>'
+            '${_pptRun('Main item', font, accent)}</a:p>'
+            '<a:p><a:pPr lvl="1" marL="457200"><a:buAutoNum type="alphaLcParenR"/></a:pPr>'
+            '${_pptRun('Nested item', font, accent)}</a:p>'
+            '<a:p><a:pPr><a:buAutoNum type="arabicPeriod"/></a:pPr>'
+            '${_pptRun('Next item', font, accent)}</a:p>',
       ),
     ],
     bottom,
@@ -162,6 +168,14 @@ void main() {
         final list = frames.blocks.firstWhere((b) => b.startsWith('Card 1'));
         expect(list, contains('• First  \nSecond'));
         expect(list, isNot(contains('• •')));
+        expect(
+          PositionedSlide.plainText(list),
+          contains('4. Main item  \na) Nested item  \n5. Next item'),
+        );
+        final card = frames.frames.singleWhere(
+          (frame) => frame.block == frames.blocks.indexOf(list),
+        );
+        expect(card.paragraphs[4].left, closeTo(.0375, .0001));
         expect(
           frames.frames
               .firstWhere((f) => f.paragraphs.isNotEmpty)

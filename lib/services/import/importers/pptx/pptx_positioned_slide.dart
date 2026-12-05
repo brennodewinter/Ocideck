@@ -88,7 +88,9 @@ SourcePositionedSlide? readPositionedSlide(
         childLocal(spPr, 'prstGeom')?.getAttribute('prst') ??
         (object.name.local == 'cxnSp' ? 'line' : 'rect');
     final textBody = childLocal(object, 'txBody');
-    final text = textBody == null ? null : _readText(textBody, size.width);
+    final text = textBody == null
+        ? null
+        : _readText(textBody, size.width, losses);
     final fill = _color(childLocal(spPr, 'solidFill'));
     final line = childLocal(spPr, 'ln');
     final stroke = line == null ? null : _color(childLocal(line, 'solidFill'));
@@ -246,12 +248,23 @@ int? _color(XmlElement? fill) {
 ({String markdown, List<SlideFrameParagraph> paragraphs})? _readText(
   XmlElement body,
   int slideWidth,
+  Set<PositionedFormattingLoss> losses,
 ) {
+  final numbering = <int, ({String scheme, int count})>{};
   final textBlocks = <String>[];
   final paragraphs = <SlideFrameParagraph>[];
   for (final p in childrenLocal(body, 'p')) {
     final pPr = childLocal(p, 'pPr');
     final defaults = pPr == null ? null : childLocal(pPr, 'defRPr');
+    final level = (int.tryParse(pPr?.getAttribute('lvl') ?? '') ?? 0).clamp(
+      0,
+      8,
+    );
+    final bullet = _listMarker(pPr, level, numbering, losses);
+    final margin = pPr == null
+        ? 0.0
+        : _num(pPr, 'marL', level * 228600) / slideWidth;
+    var firstLine = true;
     final text = StringBuffer();
     var runs = <SlideFrameRun>[];
     void flushLine() {
@@ -261,19 +274,26 @@ int? _color(XmlElement? fill) {
           alignment: pPr?.getAttribute('algn') ?? 'l',
           before: _spacing(pPr, 'spcBef', slideWidth),
           after: _spacing(pPr, 'spcAft', slideWidth),
+          left:
+              margin +
+              (firstLine && bullet != null && pPr != null
+                  ? _num(pPr, 'indent') / slideWidth
+                  : 0),
           runs: runs,
         ),
       );
       text.clear();
       runs = [];
+      firstLine = false;
     }
 
-    if (pPr != null &&
-        (childLocal(pPr, 'buChar') != null ||
-            childLocal(pPr, 'buAutoNum') != null)) {
-      final bullet = childLocal(pPr, 'buChar')?.getAttribute('char') ?? '•';
+    if (bullet != null) {
       final first = descendantsLocal(p, 't').firstOrNull?.innerText.trimLeft();
-      if (first?.startsWith(bullet) != true) {
+      final sourceMarker = pPr == null ? null : childLocal(pPr, 'buChar');
+      final included = sourceMarker != null
+          ? first?.startsWith(bullet) == true
+          : first == bullet || first?.startsWith('$bullet ') == true;
+      if (!included) {
         final marker = '$bullet ';
         text.write(marker);
         runs.add(_run(null, defaults, marker.length, slideWidth));
@@ -296,6 +316,90 @@ int? _color(XmlElement? fill) {
   if (textBlocks.every((line) => line == '&#160;')) return null;
   // Markdown hard breaks retain both literal line breaks and paragraph breaks.
   return (markdown: textBlocks.join('  \n'), paragraphs: paragraphs);
+}
+
+String? _listMarker(
+  XmlElement? properties,
+  int level,
+  Map<int, ({String scheme, int count})> numbering,
+  Set<PositionedFormattingLoss> losses,
+) {
+  numbering.removeWhere((key, _) => key > level);
+  final auto = properties == null ? null : childLocal(properties, 'buAutoNum');
+  if (auto == null) {
+    numbering.remove(level);
+    return properties == null
+        ? null
+        : childLocal(properties, 'buChar')?.getAttribute('char');
+  }
+  final scheme = auto.getAttribute('type') ?? 'arabicPeriod';
+  final previous = numbering[level];
+  final start = int.tryParse(auto.getAttribute('startAt') ?? '');
+  final count =
+      (start ?? (previous?.scheme == scheme ? previous!.count + 1 : 1)).clamp(
+        1,
+        32767,
+      );
+  numbering[level] = (scheme: scheme, count: count);
+  final label = switch (scheme) {
+    'arabicPlain' ||
+    'arabicPeriod' ||
+    'arabicParenR' ||
+    'arabicParenBoth' => '$count',
+    'alphaLcPeriod' ||
+    'alphaLcParenR' ||
+    'alphaLcParenBoth' => _alphaNumber(count).toLowerCase(),
+    'alphaUcPeriod' ||
+    'alphaUcParenR' ||
+    'alphaUcParenBoth' => _alphaNumber(count),
+    'romanLcPeriod' ||
+    'romanLcParenR' ||
+    'romanLcParenBoth' => _romanNumber(count).toLowerCase(),
+    'romanUcPeriod' ||
+    'romanUcParenR' ||
+    'romanUcParenBoth' => _romanNumber(count),
+    _ => null,
+  };
+  if (label == null) {
+    losses.add(PositionedFormattingLoss.numbering);
+    return '$count.';
+  }
+  if (scheme.endsWith('ParenBoth')) return '($label)';
+  if (scheme.endsWith('ParenR')) return '$label)';
+  return scheme.endsWith('Period') ? '$label.' : label;
+}
+
+String _alphaNumber(int value) {
+  final letters = <int>[];
+  for (var n = value; n > 0; n = (n - 1) ~/ 26) {
+    letters.add(65 + (n - 1) % 26);
+  }
+  return String.fromCharCodes(letters.reversed);
+}
+
+String _romanNumber(int value) {
+  final label = StringBuffer();
+  var remaining = value;
+  const symbols = {
+    1000: 'M',
+    900: 'CM',
+    500: 'D',
+    400: 'CD',
+    100: 'C',
+    90: 'XC',
+    50: 'L',
+    40: 'XL',
+    10: 'X',
+    9: 'IX',
+    5: 'V',
+    4: 'IV',
+    1: 'I',
+  };
+  for (final entry in symbols.entries) {
+    label.write(entry.value * (remaining ~/ entry.key));
+    remaining %= entry.key;
+  }
+  return label.toString();
 }
 
 SlideFrameRun _run(

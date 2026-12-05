@@ -164,17 +164,24 @@ Widget _positionedParagraph(
 ) {
   final runs = paragraph?.runs ?? const [];
   final first = runs.firstOrNull;
-  TextStyle styleFor(SlideFrameRun? run) => TextStyle(
-    fontFamily: run?.font ?? profile.fontFamily,
-    fontFamilyFallback: const ['Arial', 'Roboto'],
-    fontSize: ((run?.size ?? .018) * width).clamp(.5, width).toDouble(),
-    height: 1.12,
-    color: run?.color == null
-        ? AppTheme.parseHexColor(profile.textColor)
-        : Color(run!.color!),
-    fontWeight: run?.bold == true ? FontWeight.bold : FontWeight.normal,
-    fontStyle: run?.italic == true ? FontStyle.italic : FontStyle.normal,
-  );
+  TextStyle styleFor(SlideFrameRun? run) {
+    final family = run?.font ?? profile.fontFamily;
+    final fallback = profile.preferredFontFamily == family
+        ? profile.fontFamily
+        : nearestAvailableFont(family);
+    return TextStyle(
+      fontFamily: family,
+      fontFamilyFallback: [fallback, 'Arial', 'Roboto'],
+      fontSize: ((run?.size ?? .018) * width).clamp(.5, width).toDouble(),
+      height: 1.12,
+      color: run?.color == null
+          ? AppTheme.parseHexColor(profile.textColor)
+          : Color(run!.color!),
+      fontWeight: run?.bold == true ? FontWeight.bold : FontWeight.normal,
+      fontStyle: run?.italic == true ? FontStyle.italic : FontStyle.normal,
+    );
+  }
+
   final canApplyRuns =
       runs.every((run) => run.length >= 0) &&
       runs.fold(0, (total, run) => total + run.length) == text.length;
@@ -191,6 +198,7 @@ Widget _positionedParagraph(
   }
   return Padding(
     padding: EdgeInsets.only(
+      left: math.max(0, (paragraph?.left ?? 0) * width),
       top: math.max(0, (paragraph?.before ?? 0) * width),
       bottom: math.max(0, (paragraph?.after ?? 0) * width),
     ),

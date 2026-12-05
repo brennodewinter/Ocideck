@@ -131,4 +131,4 @@ class SourcePositionedSlide {
       );
 }
 
-enum PositionedFormattingLoss { shape, position, style, image }
+enum PositionedFormattingLoss { shape, position, style, image, numbering }

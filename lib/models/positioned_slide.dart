@@ -225,18 +225,21 @@ class SlideFrameParagraph {
     this.alignment = 'l',
     this.before = 0,
     this.after = 0,
+    this.left = 0,
     this.runs = const [],
   });
 
   final String alignment;
   final double before;
   final double after;
+  final double left;
   final List<SlideFrameRun> runs;
 
   Map<String, Object?> toJson() => {
     if (alignment != 'l') 'alignment': alignment,
     if (before != 0) 'before': before,
     if (after != 0) 'after': after,
+    if (left != 0) 'left': left,
     'runs': runs,
   };
 
@@ -245,6 +248,7 @@ class SlideFrameParagraph {
         alignment: json['alignment'] as String? ?? 'l',
         before: _boundedMeasure(json['before'] ?? 0),
         after: _boundedMeasure(json['after'] ?? 0),
+        left: _boundedMeasure(json['left'] ?? 0),
         runs: [
           for (final run in json['runs'] as List)
             SlideFrameRun.fromJson((run as Map).cast<String, Object?>()),
