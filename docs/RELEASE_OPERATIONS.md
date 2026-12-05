@@ -19,8 +19,12 @@ publicatie en verificatie. De volgende wachttijden overlapten elkaar.
 Meet een nieuwe kandidaat vanaf de eerste dispatch voor de vastgelegde bron.
 Bewaar per poort en kanaal de tijd van aanvraag, start en einde, plus de
 terminalstatus, bron-SHA en artefactcontrole. De bronpoort draait op de
-algemene runner met vier testworkers en vier geverifieerde CPU's. De proef met
-twee CPU's telde na 16 minuten en 53 seconden 2.175 geslaagde tests. De suite
+algemene runner met vier testworkers en vier geverifieerde CPU's. Als de
+algemene runner bezet is en `linux-serial` vrij is, kies dan `linux-serial`
+als `release_runner` bij de dispatch op de vastgelegde kandidaatref. De
+vier-CPU-proef startte op die runner één seconde na aanvraag. Na 16 minuten
+en 53 seconden Flutter telde de proef met vier CPU's 3.345 geslaagde tests.
+De proef met twee CPU's telde na dezelfde tijd 2.175 geslaagde tests. De suite
 van 0.7.24 voltooide 16.428 tests in 84 minuten en 23 seconden met vier
 testworkers. Tar, deb, RPM en AppImage delen de exacte
 Ubuntu-bundel. Debian 12 en Flatpak hebben eigen groepen en kunnen naast
