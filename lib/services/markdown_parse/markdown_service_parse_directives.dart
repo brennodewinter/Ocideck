@@ -147,7 +147,7 @@ extension _MarkdownParseDirectives on MarkdownService {
     // Extract presenter notes and advance timing from HTML comments
     final notesBuffer = StringBuffer();
     final preservedMarpLines = <String>[];
-    var marpStyle = marpImageStyleFromSource(remaining);
+    var marpStyle = marpImageStyleFromSource(source);
     double advanceDuration = 0;
     bool skipped = false;
     bool isDetail = false;
