@@ -142,7 +142,7 @@ extension _MarkdownParseDirectives on MarkdownService {
   _BlockDirectives _parseBlockDirectives(String block, [_NoteSpan? note]) {
     final classDirective = _classForNoteScan(block, note);
     final cssClass = classDirective.cssClass;
-    var remaining = classDirective.remaining;
+    final source = classDirective.remaining;
 
     // Extract presenter notes and advance timing from HTML comments
     final notesBuffer = StringBuffer();
@@ -179,8 +179,7 @@ extension _MarkdownParseDirectives on MarkdownService {
     var ganttSections = false;
     var tableNumberColumns = const <bool>[];
     final viewComments = <String, String>{};
-    final source = remaining;
-    remaining = source.replaceAllMapped(_reHtmlComment, (m) {
+    final remaining = source.replaceAllMapped(_reHtmlComment, (m) {
       final raw = m.group(1)!;
       final content = raw.trim();
       if (PositionedSlide.isLayoutComment(content)) return m.group(0)!;

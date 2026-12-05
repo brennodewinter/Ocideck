@@ -41,29 +41,12 @@ SourcePositionedSlide? readPositionedSlide(
       unsupported = true;
       continue;
     }
-    images[blocks.length] = image;
-    frames.add(
-      SlideFrame(
-        kind: SlideFrameKind.image,
-        x: position.left,
-        y: position.top,
-        width: position.width,
-        height: position.height,
-        block: blocks.length,
-      ),
-    );
-    blocks.add('');
+    _appendPicture(image, position, frames, blocks, images);
   }
   for (final object in objects) {
     final spPr = childLocal(object, 'spPr');
-    if (spPr == null) {
-      if (descendantsLocal(object, 't').any((t) => t.innerText.isNotEmpty)) {
-        return null;
-      }
-      continue;
-    }
-    final transform = childLocal(spPr, 'xfrm');
-    if (transform == null) {
+    final transform = spPr == null ? null : childLocal(spPr, 'xfrm');
+    if (spPr == null || transform == null) {
       // Unpositioned placeholders belong to the semantic importer, which can
       // resolve their inherited geometry. Never hide them behind a layout.
       if (descendantsLocal(object, 't').any((t) => t.innerText.isNotEmpty)) {
@@ -88,18 +71,13 @@ SourcePositionedSlide? readPositionedSlide(
         unsupported = true;
         continue;
       }
-      images[blocks.length] = image;
-      frames.add(
-        SlideFrame(
-          kind: SlideFrameKind.image,
-          x: x,
-          y: y,
-          width: w,
-          height: h,
-          block: blocks.length,
-        ),
+      _appendPicture(
+        image,
+        SourceImagePlacement(left: x, top: y, width: w, height: h),
+        frames,
+        blocks,
+        images,
       );
-      blocks.add('');
       continue;
     }
 
@@ -158,25 +136,7 @@ SourcePositionedSlide? readPositionedSlide(
     if (text != null) blocks.add(text.markdown);
   }
 
-  // Leave native bullet or single-picture slides on the established route.
-  final largePicture = frames.any(
-    (frame) =>
-        frame.kind == SlideFrameKind.image &&
-        frame.width >= .85 &&
-        frame.height >= .85,
-  );
-  final styledText = frames
-      .where(
-        (frame) => frame.paragraphs.any(
-          (paragraph) => paragraph.runs.any(
-            (run) => run.font != null || run.color != null,
-          ),
-        ),
-      )
-      .length;
-  if ((!hasText && !largePicture) ||
-      (!hasDecor && !largePicture && styledText < 3) ||
-      frames.length > PositionedSlide.maxFrames) {
+  if (!_useSourceLayout(frames, hasText: hasText, hasDecor: hasDecor)) {
     return null;
   }
 
@@ -192,6 +152,52 @@ SourcePositionedSlide? readPositionedSlide(
     images: images,
     hasUnsupportedFormatting: unsupported,
   );
+}
+
+void _appendPicture(
+  SourceImage image,
+  SourceImagePlacement position,
+  List<SlideFrame> frames,
+  List<String> blocks,
+  Map<int, SourceImage> images,
+) {
+  images[blocks.length] = image;
+  frames.add(
+    SlideFrame(
+      kind: SlideFrameKind.image,
+      x: position.left,
+      y: position.top,
+      width: position.width,
+      height: position.height,
+      block: blocks.length,
+    ),
+  );
+  blocks.add('');
+}
+
+bool _useSourceLayout(
+  List<SlideFrame> frames, {
+  required bool hasText,
+  required bool hasDecor,
+}) {
+  if (frames.length > PositionedSlide.maxFrames) return false;
+  final largePicture = frames.any(
+    (frame) =>
+        frame.kind == SlideFrameKind.image &&
+        frame.width >= .85 &&
+        frame.height >= .85,
+  );
+  final styledText = frames
+      .where(
+        (frame) => frame.paragraphs.any(
+          (paragraph) => paragraph.runs.any(
+            (run) => run.font != null || run.color != null,
+          ),
+        ),
+      )
+      .length;
+  return (hasText || largePicture) &&
+      (hasDecor || largePicture || styledText >= 3);
 }
 
 double _num(XmlElement element, String attribute, [double fallback = 0]) {
