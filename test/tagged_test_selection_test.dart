@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import '../tool/run_tagged_flutter_tests.dart';
 
@@ -16,7 +17,7 @@ void main() {
   });
 
   String fixture(String name, String content) {
-    final path = '${root.path}/$name';
+    final path = p.join(root.path, name);
     File(path).writeAsStringSync(content);
     return path;
   }
