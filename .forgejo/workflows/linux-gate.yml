@@ -104,7 +104,7 @@ concurrency:
 jobs:
   gate-linux:
     if: ${{ inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 'docker' || 'linux-serial' }}
+    runs-on: linux-serial
     # De suite mat 81 min onder volle belasting op 08-10-2026 en naderde in
     # de v0.7.0-preflight al 110 min. Houd ruimte
     # voor de volledige suite, maar stop een echte hang vóór release_auto's
