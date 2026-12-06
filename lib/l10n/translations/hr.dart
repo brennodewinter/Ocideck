@@ -1542,6 +1542,29 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya nije dostupan.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Neočekivan odgovor pri otkrivanju servisa Ollaya.',
+  'Ongeldige modelnaam': 'Nevaljan naziv modela',
+  'Ollaya-instellingen opgeslagen.': 'Postavke servisa Ollaya su spremljene.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya je vratio prazan popis modela.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Odabrani model nedostaje na popisu.',
+  'Ollaya wordt gezocht…': 'Traženje servisa Ollaya…',
+  'Kies een gevonden model': 'Odaberite otkriveni model',
+  'Beoordelen met Laya': 'Procijeni uz Laya',
+  'Ollaya op dit apparaat': 'Ollaya na ovom uređaju',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Zalijepite kratak ulomak za procjenu.',
+  'Onbeslist': 'Neodlučeno',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Provjerite rezultat prema tekstu.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Provjerite radi li Ollaya i je li odabrani model dostupan.',
+  'De hoofdboodschap is duidelijk.': 'Glavna je poruka jasna.',
+  'Kans dat de stelling klopt': 'Vjerojatnost da je tvrdnja točna',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya nije mogao procijeniti tvrdnju.',
   'Merkstrook': 'Traka robne marke',
   'Wit op zwart': 'Bijelo na crnom',
   'Groen CRT': 'Zeleni CRT zaslon',

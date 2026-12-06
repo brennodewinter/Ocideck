@@ -1548,6 +1548,30 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Ollaya is onbereikbaar.': 'Nie można połączyć się z Ollaya.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Nieoczekiwana odpowiedź podczas wykrywania Ollaya.',
+  'Ongeldige modelnaam': 'Nieprawidłowa nazwa modelu',
+  'Ollaya-instellingen opgeslagen.': 'Zapisano ustawienia Ollaya.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya zwróciła pustą listę modeli.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Wybranego modelu brakuje na liście.',
+  'Ollaya wordt gezocht…': 'Wyszukiwanie Ollaya…',
+  'Kies een gevonden model': 'Wybierz wykryty model',
+  'Beoordelen met Laya': 'Oceń z Laya',
+  'Ollaya op dit apparaat': 'Ollaya na tym urządzeniu',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Wklej krótki fragment do oceny.',
+  'Onbeslist': 'Nierozstrzygnięte',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Zweryfikuj wynik na podstawie tekstu.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Sprawdź, czy Ollaya działa i czy wybrany model jest dostępny.',
+  'De hoofdboodschap is duidelijk.': 'Główny przekaz jest jasny.',
+  'Kans dat de stelling klopt':
+      'Prawdopodobieństwo, że stwierdzenie jest prawdziwe',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya nie udało się ocenić stwierdzenia.',
   'Merkstrook': 'Pasek marki',
   'Wit op zwart': 'Biały na czarnym',
   'Groen CRT': 'Zielony ekran CRT',

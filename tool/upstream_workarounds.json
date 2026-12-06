@@ -17,8 +17,8 @@
       ],
       "verification": "Build a temporary Linux runner without the Impeller opt-out. On NVIDIA/Wayland and X11 maximize, resize and restore repeatedly; no EGL/GDK crash or stalled frame is allowed.",
       "decision": "Keep: upstream #191775 remains open; native Wayland reproduction is required before removal.",
-      "reviewed_flutter": "3.50.0",
-      "reviewed_at": "2026-11-26"
+      "reviewed_flutter": "3.50.2",
+      "reviewed_at": "2026-12-06"
     },
     {
       "id": "linux-wayland-scale",
@@ -27,7 +27,7 @@
       "upstream": [
         {
           "number": 196476,
-          "state": "open"
+          "state": "closed"
         }
       ],
       "pins": [
@@ -35,9 +35,9 @@
         "linux/runner/my_application.cc"
       ],
       "verification": "Without follow_subsurface_scale, move a Linux/Wayland window between 100% and 200% monitors in both directions and change a monitor scale while running. Content must fill the window and pointer coordinates must match.",
-      "decision": "Keep: upstream #196476 remains open; static wiring tests cannot establish correct compositor behavior.",
-      "reviewed_flutter": "3.50.0",
-      "reviewed_at": "2026-11-26"
+      "decision": "Keep: #196476 closed on 2026-12-03. Flutter 3.50.2 still assigns subsurface_scale when creating the subsurface. The mixed-scale compositor verification is required before removal.",
+      "reviewed_flutter": "3.50.2",
+      "reviewed_at": "2026-12-06"
     },
     {
       "id": "linux-wayland-audience",
@@ -57,9 +57,9 @@
         ".forgejo/release-body.md"
       ],
       "verification": "Verify the pinned stable engine contains Flutter PR #194520 (8efc67209cec5790e967f7bb4b906442104a5d19) or an equivalent fix. Remove the guard in a test build and run successive native Wayland deck and document presentations on 100% and 200% displays. Verify audience placement and fresh content, editor repaint and input after Escape and audience window close, and recovery after audience display disconnect and reconnect. Remove the workaround, release note and register entry after native verification.",
-      "decision": "Keep the GTK Wayland single-screen or offline HTML choice. Flutter #194399 closed on 2026-11-12 after the fix reached master. The pinned stable 3.50.0 still terminates the shared EGL display when an engine is disposed.",
-      "reviewed_flutter": "3.50.0",
-      "reviewed_at": "2026-11-29"
+      "decision": "Keep the GTK Wayland single-screen or offline HTML choice. Flutter #194399 closed on 2026-11-12. Its engine fix #194520 is absent from the ancestry of Flutter 3.50.2, and the native presentation verification is still required.",
+      "reviewed_flutter": "3.50.2",
+      "reviewed_at": "2026-12-06"
     },
     {
       "id": "macos-impeller",
@@ -75,9 +75,9 @@
         "macos/Runner/Info.plist"
       ],
       "verification": "Verify the pinned SDK contains the engine fix from Flutter PR #192522 (cf75578ba90fbbc9571c653ba5a0ed79c73fee8a). In a temporary macOS release build enable Impeller; exercise A/B/A resize, native fullscreen with video, idle/foreground and display hot-plug without Canvas::SetupRenderPass crashes.",
-      "decision": "Keep: #185394 closed on 2026-11-23 through #192522, but cf75578ba90fbbc9571c653ba5a0ed79c73fee8a is not an ancestor of the pinned framework ab2912035e160d9cad6306df307576da6128ebdb. Closure alone does not fix Flutter 3.50.0.",
-      "reviewed_flutter": "3.50.0",
-      "reviewed_at": "2026-11-26"
+      "decision": "Keep: #185394 closed on 2026-11-23 through #192522. The fix cf75578ba90fbbc9571c653ba5a0ed79c73fee8a is absent from the ancestry of Flutter 3.50.2 at 7ba05ddf9b7af365a5d690bd7c42718d74a17a75.",
+      "reviewed_flutter": "3.50.2",
+      "reviewed_at": "2026-12-06"
     },
     {
       "id": "macos-semantics",
@@ -99,9 +99,9 @@
         "Makefile"
       ],
       "verification": "Verify the unpatched pinned SDK contains b304cf18b6864d141cf08e26a07898901cddb4b5 or an equivalent fix. Run the upstream semantics_update_test.dart orphan/traversal-parent regressions and a macOS release with VoiceOver/AX queries, route transitions and pointer movement. Remove the wrapper, patch, build invocation and modification notice together after validation.",
-      "decision": "Keep: the merged #193372 fix b304cf18b6864d141cf08e26a07898901cddb4b5 is not an ancestor of Flutter 3.50.0 revision ab2912035e160d9cad6306df307576da6128ebdb; engine recovery report #196872 remains open.",
-      "reviewed_flutter": "3.50.0",
-      "reviewed_at": "2026-11-26"
+      "decision": "Keep: #193372 is absent from the ancestry of Flutter 3.50.2 at 7ba05ddf9b7af365a5d690bd7c42718d74a17a75. The backport applies cleanly to that SDK. Engine recovery report #196872 remains open.",
+      "reviewed_flutter": "3.50.2",
+      "reviewed_at": "2026-12-06"
     },
     {
       "id": "tooltip-traversal-parent-merge",
@@ -119,9 +119,9 @@
         "test/axtree_consistency_test.dart"
       ],
       "verification": "Verify the pinned SDK's SemanticsConfiguration.isCompatibleWith guards _traversalParentIdentifier like _traversalChildIdentifier. Without the Semantics(container: true) wrappers run test/axtree_consistency_test.dart: the tooltip sweep must not report 'will not be in the tree' orphans. Remove each container wrap with its register pins together after validation.",
-      "decision": "Keep: upstream #197194 remains open on Flutter 3.50.0; absorb() drops a second merged traversalParentIdentifier, leaving the tooltip bubble a permanent orphan that fails every AXTree update.",
-      "reviewed_flutter": "3.50.0",
-      "reviewed_at": "2026-11-26"
+      "decision": "Keep: upstream #197194 remains open. Flutter 3.50.2 still checks traversalChildIdentifier without a matching traversalParentIdentifier check in SemanticsConfiguration.isCompatibleWith.",
+      "reviewed_flutter": "3.50.2",
+      "reviewed_at": "2026-12-06"
     }
   ]
 }

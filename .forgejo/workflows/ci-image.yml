@@ -2,9 +2,9 @@
 # (`.forgejo/ci-image/Dockerfile`) naar de eigen Forgejo-registry.
 #
 # WANNEER. Op afroep (`workflow_dispatch`) én automatisch zodra de Dockerfile of
-# de Flutter-pin (`.tool-versions`) op `main` wijzigt — zo kan het image nooit
-# stil achterlopen op de pin. Het tag ís de pin (`flutter-<versie>`), dus een
-# pin-bump publiceert een nieuw tag zonder een oud te overschrijven.
+# de Flutter-pin (`.tool-versions`) op `main` wijzigt. Bij een pinwijziging
+# met dezelfde Dockerfile gebruikt de pushrun een vooraf gepubliceerd
+# basisimage als de releasebuilder de digest daarvan al vastlegt.
 #
 # EENMALIG IN TE RICHTEN (zie docs/CHECKS.md "Voorgebakken CI-image"):
 #   * repo-secret `CI_IMAGE_TOKEN` — een Forgejo-token met `write:package`, en
@@ -142,6 +142,8 @@ jobs:
 
       - if: steps.guard.outputs.publish == 'yes'
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Gepinde Flutter-versie lezen
         if: steps.guard.outputs.publish == 'yes'
@@ -182,13 +184,34 @@ jobs:
 
       - name: Bouwen en pushen
         if: steps.guard.outputs.publish == 'yes'
+        id: publish_image
         env:
           DH: ${{ steps.dockerd.outputs.host }}
           IMAGE_REF: ${{ steps.image.outputs.ref }}
           IMAGE_DOCKERFILE: ${{ steps.image.outputs.dockerfile }}
           RELEASE_BUILDER: ${{ inputs.release_builder }}
+          FLUTTER_VERSION: ${{ steps.pin.outputs.version }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -eu
+          PREVIOUS_FLUTTER=
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "${BEFORE_SHA:-}" ] &&
+             [ "$BEFORE_SHA" != 0000000000000000000000000000000000000000 ]; then
+            if ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
+            fi
+            PREVIOUS_FLUTTER="$(git show "$BEFORE_SHA:.tool-versions" 2>/dev/null | sed -n 's/^flutter \(.*\)-stable$/\1/p')"
+          fi
+          if [ -n "$PREVIOUS_FLUTTER" ] && [ "$PREVIOUS_FLUTTER" != "$FLUTTER_VERSION" ] &&
+             git diff --quiet "$BEFORE_SHA" "$GITHUB_SHA" -- .forgejo/ci-image/Dockerfile; then
+            PINNED_BASE="$(sed -n 's/^FROM //p' .forgejo/ci-image/release-linux.Dockerfile)"
+            case "$PINNED_BASE" in
+              "$IMAGE_REF"@sha256:*)
+                printf 'reused_ref=%s\n' "$PINNED_BASE" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+            esac
+          fi
           if [ "${RELEASE_BUILDER:-}" = true ]; then
             DOCKER_BUILDKIT=0 docker -H "$DH" build --platform linux/amd64 \
               --cpu-period 100000 --cpu-quota 200000 --memory 8g \
@@ -196,7 +219,7 @@ jobs:
               -t "$IMAGE_REF" -f "$IMAGE_DOCKERFILE" .forgejo/ci-image
           else
             docker -H "$DH" build \
-              --build-arg FLUTTER_VERSION="${{ steps.pin.outputs.version }}" \
+              --build-arg FLUTTER_VERSION="$FLUTTER_VERSION" \
               -t "$IMAGE_REF" -f "$IMAGE_DOCKERFILE" .forgejo/ci-image
           fi
           docker -H "$DH" push "$IMAGE_REF"
@@ -211,7 +234,16 @@ jobs:
         env:
           DH: ${{ steps.dockerd.outputs.host }}
           IMAGE_REF: ${{ steps.image.outputs.ref }}
+          REUSED_REF: ${{ steps.publish_image.outputs.reused_ref }}
         run: |
           set -eu
-          DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$IMAGE_REF" >/dev/null
+          TAGGED_MANIFEST="$(DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$IMAGE_REF")"
+          if [ -n "${REUSED_REF:-}" ]; then
+            PINNED_MANIFEST="$(DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$REUSED_REF")"
+            if [ "$TAGGED_MANIFEST" != "$PINNED_MANIFEST" ]; then
+              echo "De registrytag $IMAGE_REF wijkt af van het gepinde image $REUSED_REF."
+              exit 1
+            fi
+            echo "Gepind basisimage bevestigd: $REUSED_REF"
+          fi
           echo "Registry bevestigt $IMAGE_REF — groen betekent pullbaar."

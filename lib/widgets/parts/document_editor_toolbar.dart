@@ -62,6 +62,7 @@ class _DocEditorToolbar extends StatelessWidget {
   /// verrassing.
   final int riskQualityCount;
   final VoidCallback onRiskQuality;
+  final VoidCallback onReviewWithLaya;
 
   /// Staan de voetnoten van dít document achterin in plaats van onderaan de
   /// bladzijde, en de omschakeling ervoor. De keuze landt in de front matter
@@ -138,6 +139,7 @@ class _DocEditorToolbar extends StatelessWidget {
     required this.onInsertRiskDossier,
     required this.riskQualityCount,
     required this.onRiskQuality,
+    required this.onReviewWithLaya,
     required this.footnotesAtEnd,
     required this.onFootnotesAtEndChanged,
     required this.readOnly,
@@ -697,6 +699,8 @@ class _DocEditorToolbar extends StatelessWidget {
             unawaited(importDocument(context));
           case 6:
             onFitWidth?.call();
+          case 8:
+            onReviewWithLaya();
         }
       },
       itemBuilder: (context) => [
@@ -723,6 +727,8 @@ class _DocEditorToolbar extends StatelessWidget {
         const PopupMenuDivider(),
         _item(0, Icons.settings_outlined, l10n.t('settings')),
         _item(5, Icons.present_to_all_outlined, l10n.d('Presenteer document…')),
+        if (isDesktopNative && mode != _DocViewMode.fill)
+          _item(8, Icons.fact_check_outlined, l10n.d('Beoordelen met Laya')),
         _item(
           1,
           Icons.slideshow_outlined,

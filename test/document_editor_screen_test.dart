@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ai_client/ai_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import 'package:ocideck/state/document_provider.dart';
 import 'package:ocideck/utils/visual_markdown_flush.dart';
 import 'package:ocideck/widgets/document_editor_screen.dart';
 import 'package:ocideck/widgets/dialogs/image_carousel_picker.dart';
+import 'package:ocideck/widgets/dialogs/laya_review_dialog.dart';
 import 'package:ocideck/widgets/editors/markdown_find_bar.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:ocideck/widgets/markdown_editor/markdown_editor.dart';
@@ -29,7 +31,13 @@ void main() {
   });
 
   Widget harness(DocumentNotifier notifier) => ProviderScope(
-    overrides: [documentProvider.overrideWith((ref) => notifier)],
+    overrides: [
+      documentProvider.overrideWith((ref) => notifier),
+      layaDiscoveryProvider.overrideWithValue(
+        (_) async =>
+            OllayaCatalog(version: '0.12.0', models: const ['laya:document']),
+      ),
+    ],
     child: MaterialApp(
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -43,9 +51,101 @@ void main() {
 
   /// Wissel naar bron-modus (standaard is Visueel).
   Future<void> openSource(WidgetTester tester) async {
-    await tester.tap(find.text('Bron'));
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is SegmentedButton<Object>,
+        ),
+        matching: find.text('Bron'),
+      ),
+    );
     await tester.pump();
   }
+
+  Future<String> openLayaReview(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Meer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beoordelen met Laya'));
+    await tester.pumpAndSettle();
+    return tester
+        .widget<TextField>(find.byKey(const Key('laya-review-text')))
+        .controller!
+        .text;
+  }
+
+  testWidgets('Laya krijgt alleen de selectie uit Visueel mee', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const selected = 'Geselecteerd.';
+    const source = '# Kop\n\nEerder. **$selected** Later.';
+    final notifier = DocumentNotifier()
+      ..loadDocument(MarkdownDocument.parse(source));
+    await tester.pumpWidget(harness(notifier));
+    final quill = tester.widget<QuillEditor>(find.byType(QuillEditor));
+    final start = quill.controller.document.toPlainText().indexOf(selected);
+    quill.controller.updateSelection(
+      TextSelection(baseOffset: start, extentOffset: start + selected.length),
+      ChangeSource.local,
+    );
+    await tester.pump();
+
+    expect(await openLayaReview(tester), selected);
+    expect(notifier.currentState.document!.source, source);
+    expect(notifier.currentState.isDirty, isFalse);
+  });
+
+  testWidgets('Laya krijgt zichtbare tekst uit de bronselectie mee', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const selected =
+        '[Goed leesbaar](https://example.invalid/intern) <!-- verborgen -->';
+    const source = '# Kop\n\n$selected\n\nOverige tekst.';
+    final notifier = DocumentNotifier()
+      ..loadDocument(MarkdownDocument.parse(source));
+    await tester.pumpWidget(harness(notifier));
+    await openSource(tester);
+    final controller = tester
+        .widget<TextField>(find.widgetWithText(TextField, source))
+        .controller!;
+    final start = controller.text.indexOf(selected);
+    controller.selection = TextSelection(
+      baseOffset: start,
+      extentOffset: start + selected.length,
+    );
+    await tester.pump();
+
+    expect(await openLayaReview(tester), 'Goed leesbaar');
+    expect(notifier.currentState.document!.source, source);
+  });
+
+  testWidgets('Laya opent zonder selectie met de zichtbare documenttekst', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const source =
+        '---\ntheme: intern\n---\n# Kop\n\n'
+        'Een **zin**.\n\n<!-- interne notitie -->';
+    final notifier = DocumentNotifier()
+      ..loadDocument(MarkdownDocument.parse(source));
+    await tester.pumpWidget(harness(notifier));
+
+    expect(await openLayaReview(tester), 'Kop\n\nEen zin.');
+    expect(find.text('Versie 0.12.0'), findsOneWidget);
+    final model = find.byKey(const Key('laya-review-model'));
+    await tester.enterText(model, 'laya:document');
+    await tester.tap(find.byKey(const Key('laya-review-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ollaya-instellingen opgeslagen.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('laya-review-close')));
+    await tester.pumpAndSettle();
+
+    expect(await openLayaReview(tester), 'Kop\n\nEen zin.');
+    expect(tester.widget<TextField>(model).controller!.text, 'laya:document');
+    expect(notifier.currentState.document!.source, source);
+  });
 
   testWidgets('standaard Visueel: bewerkbaar oppervlak + moduskeuze', (
     tester,

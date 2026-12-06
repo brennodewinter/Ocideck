@@ -612,6 +612,30 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Ollaya is onbereikbaar.': 'Ollaya est inaccessible.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Réponse inattendue lors de la détection d’Ollaya.',
+  'Ongeldige modelnaam': 'Nom de modèle non valide',
+  'Ollaya-instellingen opgeslagen.': 'Paramètres d’Ollaya enregistrés.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya a renvoyé une liste de modèles vide.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Le modèle sélectionné est absent de la liste.',
+  'Ollaya wordt gezocht…': 'Recherche d’Ollaya…',
+  'Kies een gevonden model': 'Choisissez un modèle détecté',
+  'Beoordelen met Laya': 'Examiner avec Laya',
+  'Ollaya op dit apparaat': 'Ollaya sur cet appareil',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Collez un court extrait à examiner.',
+  'Onbeslist': 'Indéterminé',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Vérifiez le résultat à partir du texte.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Vérifiez qu’Ollaya est en cours d’exécution et que le modèle sélectionné est disponible.',
+  'De hoofdboodschap is duidelijk.': 'Le message principal est clair.',
+  'Kans dat de stelling klopt': 'Probabilité que l’affirmation soit vraie',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya n’a pas pu évaluer l’affirmation.',
   'Merkstrook': 'Bandeau de marque',
   'Wit op zwart': 'Blanc sur noir',
   'Groen CRT': 'Écran cathodique vert',

@@ -128,13 +128,13 @@ jobs:
       TEST_TIMEOUT: 3m
     # Voorgebakken CI-image (zie de kop van `static-gate.yml` en docs/CHECKS.md):
     # OS + node + build-toolchain + de gepinde, sha256-geverifieerde Flutter
-    # (+ precache) zitten erin, dus de per-run-installatie vervalt. Het tag ís de
-    # pin; loopt het image achter, dan valt `check-toolchain` (binnen
+    # (+ precache) zitten erin, dus de per-run-installatie vervalt. Het digest
+    # legt het image vast. Loopt het achter, dan valt `check-toolchain` (binnen
     # `make check-no-coverage`) om — fail-closed. Alleen de repo-gekoppelde dingen
     # (pub + dartcv OpenCV-build) blijven op `actions/cache`.
     container:
       options: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '--cpus 4 --memory 8g' || '' }}
-      image: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0' }}
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
     steps: &linux-quality-steps
       - uses: actions/checkout@v4
 
@@ -143,7 +143,7 @@ jobs:
         env:
           FORGEJO_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
-          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
           EXPECTED_MEMORY_GIB: '8'
         run: node tool/enforce_release_cpu.cjs linux-gate
 
@@ -252,7 +252,7 @@ jobs:
     timeout-minutes: 175
     container:
       options: --cpus 4 --memory 8g
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
       RELEASE_CANDIDATE: 'true'
@@ -265,7 +265,7 @@ jobs:
     runs-on: linux-serial
     timeout-minutes: 180
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
     env:
       CMAKE_BUILD_PARALLEL_LEVEL: '4'
       LIBGL_ALWAYS_SOFTWARE: '1'

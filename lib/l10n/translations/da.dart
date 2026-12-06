@@ -1538,6 +1538,28 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya kan ikke nås.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Uventet svar under søgning efter Ollaya.',
+  'Ongeldige modelnaam': 'Ugyldigt modelnavn',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya-indstillinger gemt.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya returnerede en tom modelliste.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Den valgte model mangler på listen.',
+  'Ollaya wordt gezocht…': 'Søger efter Ollaya…',
+  'Kies een gevonden model': 'Vælg en fundet model',
+  'Beoordelen met Laya': 'Vurder med Laya',
+  'Ollaya op dit apparaat': 'Ollaya på denne enhed',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Indsæt et kort uddrag til vurdering.',
+  'Onbeslist': 'Uafgjort',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Kontrollér resultatet mod teksten.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Kontrollér, at Ollaya kører, og at den valgte model er tilgængelig.',
+  'De hoofdboodschap is duidelijk.': 'Hovedbudskabet er klart.',
+  'Kans dat de stelling klopt': 'Sandsynligheden for, at udsagnet er sandt',
+  'Laya kon de stelling niet beoordelen.': 'Laya kunne ikke vurdere udsagnet.',
   'Merkstrook': 'Brandbjælke',
   'Wit op zwart': 'Hvid på sort',
   'Groen CRT': 'Grøn CRT-skærm',

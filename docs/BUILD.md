@@ -21,18 +21,10 @@ architecture: an x64 SDK under Rosetta can hang subprocess-based checks. Inspect
 > answers — "3.44+ / 3.12+" in one place and "3.44.6 / 3.12.2" in two others —
 > without either saying which one mattered and why.)*
 
-- **Flutter 3.50.0** (stable) — the exact version in `.tool-versions` and the
-  `.github/workflows/*.yml` workflows. Only Flutter is pinned; the Dart SDK comes
-  bundled with it, and `pubspec.yaml` merely constrains it (`sdk: ^3.12.0`).
-  Building tolerates
-  3.44+, but **`make format-check` is version-sensitive**: a different
-  `dart format` reflows whitespace and fails the gate. Use the Flutter-bundled
-  `dart` (not a separately installed standalone Dart, which can drift) so
-  `make format-check` stays reproducible across machines. Check with
-  `flutter --version`.
-
-  In short: *build* with 3.44 or newer if you must, but *pass the gate* with
-  3.50.0. The two are different requirements and only the second is enforced.
+- **Flutter 3.50.2** (stable), recorded in `.tool-versions` and the CI
+  workflows. It includes Dart 3.14.2. Use the Dart bundled with Flutter for
+  `make format-check` so its output matches CI. Check the installed version
+  with `flutter --version`.
 - A desktop toolchain for your target:
   - **macOS**: Xcode.
   - **Windows**: Visual Studio with the "Desktop development with C++" workload.
@@ -71,11 +63,11 @@ crash the macOS bridge. The build restores the SDK sources when it exits. Use
 same framework. Remove the backport after moving to a stable pin that includes
 the fix.
 
-The four active Flutter workarounds and their removal tests are recorded in
+The active Flutter workarounds and their removal tests are recorded in
 `tool/upstream_workarounds.json`. `make check-toolchain` reports closed upstream
 issues and requires a recorded review for every new Flutter pin. The macOS
 Impeller fix (#192522) and framework semantics fix (#193372) are merged upstream
-but absent from the pinned `3.50.0` framework revision; their workarounds remain
+but absent from the pinned `3.50.2` framework revision; their workarounds remain
 until a stable SDK includes the fixes and the recorded native checks pass.
 
 ### Physical-display audit (#3216)
