@@ -358,7 +358,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
             case 'translate_ai':
               translateDeckWithAi(context, ref);
             case 'review_laya':
-              _reviewSlideWithLaya(context, ref);
+              reviewSlideWithLaya(context, ref);
             case 'finalize':
               _finalizeAndSeal();
             case 'settings':
