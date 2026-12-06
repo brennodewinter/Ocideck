@@ -43,54 +43,62 @@ class _AppTabBar extends StatelessWidget {
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  if (dossierTitle != null)
-                    Semantics(
-                      button: true,
-                      selected: dossierActive,
-                      label: dossierTitle,
-                      child: InkWell(
-                        onTap: onDossierSelect,
-                        focusColor: panelText.withValues(alpha: 0.24),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 200),
-                          child: Ink(
-                            height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: _tabDecoration(theme, dossierActive),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.folder_copy_outlined,
-                                  size: 15,
-                                  color: panelText,
-                                ),
-                                const SizedBox(width: 7),
-                                Flexible(
-                                  child: Text(
-                                    dossierTitle!,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: panelText),
+              // Tab-inkt hoort bij het scrolloppervlak, zodat de viewport ook
+              // het selectieaccent en de focus afkapt naast de vaste knoppen.
+              child: Material(
+                type: MaterialType.transparency,
+                child: Row(
+                  children: [
+                    if (dossierTitle != null)
+                      Semantics(
+                        button: true,
+                        selected: dossierActive,
+                        child: InkWell(
+                          onTap: onDossierSelect,
+                          focusColor: panelText.withValues(alpha: 0.24),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 200),
+                            child: Ink(
+                              height: 36,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              decoration: _tabDecoration(theme, dossierActive),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.folder_copy_outlined,
+                                    size: 15,
+                                    color: panelText,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 7),
+                                  Flexible(
+                                    child: Text(
+                                      dossierTitle!,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(color: panelText),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  for (int i = 0; i < tabsState.tabs.length; i++)
-                    _TabChip(
-                      tab: tabsState.tabs[i],
-                      isActive: !dossierActive && i == tabsState.clampedIndex,
-                      showClose:
-                          tabsState.tabs.length > 1 || tabsState.tabs[i].isOpen,
-                      onTap: () => onSelect(i),
-                      onClose: () => onClose(i),
-                    ),
-                ],
+                    for (int i = 0; i < tabsState.tabs.length; i++)
+                      _TabChip(
+                        key: ValueKey(tabsState.tabs[i].id),
+                        tab: tabsState.tabs[i],
+                        isActive: !dossierActive && i == tabsState.clampedIndex,
+                        showClose:
+                            tabsState.tabs.length > 1 ||
+                            tabsState.tabs[i].isOpen,
+                        onTap: () => onSelect(i),
+                        onClose: () => onClose(i),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -157,6 +165,7 @@ class _TabChip extends StatefulWidget {
   final VoidCallback onClose;
 
   const _TabChip({
+    super.key,
     required this.tab,
     required this.isActive,
     required this.showClose,

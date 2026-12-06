@@ -77,34 +77,52 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(AppShell)),
       );
-      final first = container.read(tabsProvider).current!;
-      first.deckNotifier.loadDeck(
+      final tabs = container.read(tabsProvider.notifier);
+      tabs.newEmptyTab();
+      final deckTab = container.read(tabsProvider).current!;
+      deckTab.deckNotifier.loadDeck(
         Deck(
-          title: 'Eerste tab',
+          title: 'Projecttabblad',
           slides: [Slide.create(SlideType.title).copyWith(title: 'Eerste dia')],
         ),
       );
-      await tester.pump();
-      container.read(tabsProvider.notifier).newEmptyTab();
+      tabs.selectTab(0);
       await tester.pumpAndSettle();
 
-      final tabLabel = find.text('Eerste tab');
-      expect(container.read(tabsProvider).current!.id, isNot(first.id));
+      final tabLabel = find.text('Projecttabblad');
+      expect(container.read(tabsProvider).current!.id, isNot(deckTab.id));
       final focus = Focus.of(tester.element(tabLabel));
       focus.requestFocus();
       await tester.pump();
       expect(focus.hasPrimaryFocus, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(container.read(tabsProvider).current!.id, first.id);
+      expect(container.read(tabsProvider).current!.id, deckTab.id);
+
+      tabs.closeTab(0);
+      await tester.pumpAndSettle();
+      expect(container.read(tabsProvider).current!.id, deckTab.id);
+      expect(focus.hasPrimaryFocus, isTrue);
 
       final tabText = find.descendant(
         of: find.byWidgetPredicate(
           (widget) => widget is Semantics && widget.properties.selected == true,
         ),
-        matching: find.text('Eerste tab'),
+        matching: find.text('Projecttabblad'),
       );
       expect(tabText, findsOneWidget);
+      // Paint the indicator and focus on a Material that scrolls and clips
+      // along with its tab, away from the adjacent fixed toolbar actions.
+      final tabMaterial = find
+          .ancestor(of: tabText, matching: find.byType(Material))
+          .first;
+      expect(
+        find.ancestor(
+          of: tabMaterial,
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsOneWidget,
+      );
       final settings = container.read(settingsProvider.notifier);
       for (final profile in AppAppearanceProfile.builtIns) {
         await settings.setAppAppearanceProfiles(
@@ -127,7 +145,7 @@ void main() {
           theme.brightness,
           profile.isDark ? Brightness.dark : Brightness.light,
         );
-        expect(container.read(tabsProvider).current!.id, first.id);
+        expect(container.read(tabsProvider).current!.id, deckTab.id);
         expect(focus.hasPrimaryFocus, isTrue);
       }
     },
