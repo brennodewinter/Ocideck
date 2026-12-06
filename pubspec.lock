@@ -38,11 +38,11 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/app_appearance"
-      ref: "app_appearance-v0.1.0"
-      resolved-ref: d2d9a3b6b5bdae4c1ddd71245055ef0823fadc82
+      ref: "app_appearance-v0.2.0"
+      resolved-ref: afc4ab2821b260655b4db211bc8258ce30ec242f
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
-    version: "0.1.0"
+    version: "0.2.0"
   app_localizations:
     dependency: "direct main"
     description:

@@ -58,7 +58,7 @@ class AppAppearanceProfile extends foundation.AppAppearanceProfile {
     mutedTextColor: profile.mutedTextColor,
     panelColor: profile.panelColor,
     panelTextColor: profile.panelTextColor,
-    // OciDeck bundles Roboto; AppFoundation deliberately has no font policy.
+    // OciDeck stores the bundled interface family with the profile.
     fontFamily: 'Roboto',
   );
 
