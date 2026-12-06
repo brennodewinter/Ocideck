@@ -230,9 +230,7 @@ extension _SettingsSecurity on _SettingsDialogState {
       ),
     );
     if (!done || !mounted) return;
-    // Niet "geannuleerd": het venster sluit omdat alles wat erin stond zojuist
-    // is gewist. Zonder deze vlag schrijft `_restoreLanguageIfDiscarded` de taal
-    // van vóór het openen terug en is de begintoestand meteen weer bezoedeld.
+    // Het resetten heeft de lokale keuzes en de taalvoorvertoning al gewist.
     _saved = true;
     Navigator.pop(context);
   }
