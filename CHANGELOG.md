@@ -16,6 +16,7 @@ All notable changes to OciDeck are documented in this file.
   Kies een bewerkbare standaardstelling over hoofdboodschap, vakjargon of
   volgende stap. Start de beoordeling zelf en houd het resultaat apart van
   de inhoud van het document of de presentatie (#3483, #3486, #3493, #3490).
+  Als de stelling te lang is, vraagt de dialoog om een kortere stelling (#3504).
 
 ### Changed
 
