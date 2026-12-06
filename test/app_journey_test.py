@@ -39,7 +39,7 @@ def semantics_fixture(directory):
 from pathlib import Path
 sdk=Path(__file__).resolve().parents[1]
 if sys.argv[1:]==['--version','--machine']:
- print(json.dumps(dict(frameworkRevision='ab2912035e160d9cad6306df307576da6128ebdb',flutterRoot=str(sdk))))
+ print(json.dumps(dict(frameworkRevision='7ba05ddf9b7af365a5d690bd7c42718d74a17a75',flutterRoot=str(sdk))))
 else:
  assert (sdk/'seed.txt').read_text()=='patched\\n'
  (sdk/'built').write_text('done')
