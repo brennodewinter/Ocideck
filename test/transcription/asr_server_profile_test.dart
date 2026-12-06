@@ -12,12 +12,11 @@ import 'package:ocideck/services/transcription/asr_audio_source_stub.dart'
     as stub;
 import 'package:ocideck/services/transcription/asr_audio_source_web.dart'
     as web;
-import 'package:ocideck/services/transcription/asr_transport_stub.dart'
-    as t_stub;
-import 'package:ocideck/services/transcription/transcription_errors.dart';
 import 'package:ocideck/services/transcription/asr_transport.dart'
     show AiResolveStrategy;
+import 'package:ocideck/services/transcription/transcription_errors.dart';
 import 'package:ocideck/services/web_asset_store.dart';
+import 'package:speech_transcription/asr_transport_stub.dart' as t_stub;
 
 void main() {
   group('profiel', () {

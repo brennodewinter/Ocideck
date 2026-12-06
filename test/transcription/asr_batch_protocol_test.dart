@@ -5,12 +5,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/asr_server_profile.dart';
-import 'package:ocideck/services/transcription/asr_batch_protocol.dart';
 import 'package:ocideck/services/transcription/asr_server_engine.dart';
 import 'package:ocideck/services/transcription/asr_transport.dart';
 import 'package:ocideck/services/transcription/transcript_document.dart';
 import 'package:ocideck/services/transcription/transcription_engine.dart';
 import 'package:ocideck/services/transcription/transcription_errors.dart';
+import 'package:speech_transcription/asr_batch_protocol.dart';
 
 const _caps =
     '{"protocol":"ocideck-asr","version":1,"languages":["nl","en"],'

@@ -289,14 +289,10 @@ const Set<String> uncoveredBaseline = {
   // transcription contracts. The OciDeck transcription tests exercise the
   // shared implementation through the existing imports.
   'lib/models/asr_server_profile.dart',
-  'lib/services/transcription/asr_batch_protocol.dart',
   'lib/services/transcription/asr_resolve_io.dart',
   'lib/services/transcription/asr_server_engine.dart',
   'lib/services/transcription/asr_server_gate.dart',
   'lib/services/transcription/asr_transport.dart',
-  'lib/services/transcription/asr_transport_io.dart',
-  'lib/services/transcription/asr_transport_stub.dart',
-  'lib/services/transcription/asr_transport_web.dart',
   'lib/services/transcription/transcription_engine.dart',
   'lib/services/transcription/transcription_errors.dart',
   // PLATFORM: `asr_live_transport_web.dart` (#2525) is de webhelft van het
