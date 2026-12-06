@@ -1538,6 +1538,18 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Beoordelen met Laya': 'Oceni z Layo',
+  'Ollaya op dit apparaat': 'Ollaya v tej napravi',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Prilepite kratek odlomek za oceno.',
+  'Onbeslist': 'Nedoločeno',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Preverite izid glede na besedilo.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Preverite, ali Ollaya deluje in ali je izbrani model na voljo.',
+  'De hoofdboodschap is duidelijk.': 'Glavno sporočilo je jasno.',
+  'Kans dat de stelling klopt': 'Verjetnost, da trditev drži',
+  'Laya kon de stelling niet beoordelen.': 'Laya ni mogla oceniti trditve.',
   'Merkstrook': 'Pas blagovne znamke',
   'Wit op zwart': 'Belo na črnem',
   'Groen CRT': 'Zeleni zaslon CRT',

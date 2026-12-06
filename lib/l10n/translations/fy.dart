@@ -612,6 +612,19 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Beoordelen met Laya': 'Mei Laya beoardielje',
+  'Ollaya op dit apparaat': 'Ollaya op dit tastel',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Plak in koart tekstfragmint om te beoardieljen.',
+  'Onbeslist': 'Unbeslist',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Kontrolearje de útkomst oan de hân fan de tekst.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Kontrolearje oft Ollaya draait en oft it keazen model beskikber is.',
+  'De hoofdboodschap is duidelijk.': 'It haadboadskip is dúdlik.',
+  'Kans dat de stelling klopt': 'Kâns dat de stelling kloppet',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya koe de stelling net beoardielje.',
   'Merkstrook': 'Merkbalke',
   'Wit op zwart': 'Wyt op swart',
   'Groen CRT': 'Grien CRT-skerm',

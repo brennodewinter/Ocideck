@@ -1552,6 +1552,19 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Beoordelen met Laya': 'Оцінити за допомогою Laya',
+  'Ollaya op dit apparaat': 'Ollaya на цьому пристрої',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Вставте короткий уривок для оцінювання.',
+  'Onbeslist': 'Невизначено',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Звірте результат із текстом.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Перевірте, чи працює Ollaya та чи доступна вибрана модель.',
+  'De hoofdboodschap is duidelijk.': 'Основне повідомлення зрозуміле.',
+  'Kans dat de stelling klopt': 'Імовірність того, що твердження правильне',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya не вдалося оцінити твердження.',
   'Merkstrook': 'Смуга бренду',
   'Wit op zwart': 'Біле на чорному',
   'Groen CRT': 'Зелений ЕПТ-екран',

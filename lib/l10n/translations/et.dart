@@ -1530,6 +1530,18 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Beoordelen met Laya': 'Hinda Laya abil',
+  'Ollaya op dit apparaat': 'Ollaya selles seadmes',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Kleebi hindamiseks lühike tekstikatkend.',
+  'Onbeslist': 'Otsustamata',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Kontrolli tulemust teksti põhjal.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Kontrolli, kas Ollaya töötab ja valitud mudel on saadaval.',
+  'De hoofdboodschap is duidelijk.': 'Põhisõnum on selge.',
+  'Kans dat de stelling klopt': 'Väite tõesuse tõenäosus',
+  'Laya kon de stelling niet beoordelen.': 'Laya ei saanud väidet hinnata.',
   'Merkstrook': 'Brändiriba',
   'Wit op zwart': 'Valge mustal',
   'Groen CRT': 'Roheline kineskoop',

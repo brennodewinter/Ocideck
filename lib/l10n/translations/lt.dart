@@ -1544,6 +1544,18 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Beoordelen met Laya': 'Vertinti su Laya',
+  'Ollaya op dit apparaat': 'Ollaya šiame įrenginyje',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Įklijuokite trumpą ištrauką, kurią norite įvertinti.',
+  'Onbeslist': 'Neapibrėžta',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Patikrinkite rezultatą pagal tekstą.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Patikrinkite, ar Ollaya veikia ir ar pasirinktas modelis prieinamas.',
+  'De hoofdboodschap is duidelijk.': 'Pagrindinė mintis aiški.',
+  'Kans dat de stelling klopt': 'Tikimybė, kad teiginys teisingas',
+  'Laya kon de stelling niet beoordelen.': 'Laya nepavyko įvertinti teiginio.',
   'Merkstrook': 'Prekės ženklo juosta',
   'Wit op zwart': 'Balta juodame fone',
   'Groen CRT': 'Žalias CRT ekranas',

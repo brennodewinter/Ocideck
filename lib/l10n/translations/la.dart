@@ -1549,6 +1549,19 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Beoordelen met Laya': 'Cum Laya aestimare',
+  'Ollaya op dit apparaat': 'Ollaya in hoc instrumento',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Insere brevem textus partem aestimandam.',
+  'Onbeslist': 'Indecisum',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Exitum cum textu compara.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Inspice num Ollaya operetur et exemplar delectum praesto sit.',
+  'De hoofdboodschap is duidelijk.': 'Sententia principalis clara est.',
+  'Kans dat de stelling klopt': 'Verisimilitudo propositionis verae',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya propositionem aestimare non potuit.',
   'Merkstrook': 'Fascia insignis',
   'Wit op zwart': 'Album in nigro',
   'Groen CRT': 'Monitor cathodicus viridis',

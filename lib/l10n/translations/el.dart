@@ -1561,6 +1561,19 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Beoordelen met Laya': 'Αξιολόγηση με το Laya',
+  'Ollaya op dit apparaat': 'Ollaya σε αυτήν τη συσκευή',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Επικολλήστε ένα σύντομο απόσπασμα για αξιολόγηση.',
+  'Onbeslist': 'Αδιευκρίνιστο',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Ελέγξτε το αποτέλεσμα με βάση το κείμενο.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Ελέγξτε ότι το Ollaya εκτελείται και ότι το επιλεγμένο μοντέλο είναι διαθέσιμο.',
+  'De hoofdboodschap is duidelijk.': 'Το κύριο μήνυμα είναι σαφές.',
+  'Kans dat de stelling klopt': 'Πιθανότητα να είναι αληθής η δήλωση',
+  'Laya kon de stelling niet beoordelen.':
+      'Το Laya δεν μπόρεσε να αξιολογήσει τη δήλωση.',
   'Merkstrook': 'Λωρίδα εταιρικής ταυτότητας',
   'Wit op zwart': 'Λευκό σε μαύρο',
   'Groen CRT': 'Πράσινη οθόνη CRT',

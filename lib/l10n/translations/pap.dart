@@ -611,6 +611,19 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Beoordelen met Laya': 'Evaluá ku Laya',
+  'Ollaya op dit apparaat': 'Ollaya riba e aparato aki',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Plak un fragmento kòrtiku pa evaluá.',
+  'Onbeslist': 'Indesidí',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Kontrolá e resultado ku e teksto.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Kontrolá si Ollaya ta funshonando i si e modelo skohe ta disponibel.',
+  'De hoofdboodschap is duidelijk.': 'E mensahe prinsipal ta kla.',
+  'Kans dat de stelling klopt': 'Probabilidat ku e deklarashon ta korekto',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya no por a evaluá e deklarashon.',
   'Merkstrook': 'Franja di marka',
   'Wit op zwart': 'Blanku riba pretu',
   'Groen CRT': 'Pantaya CRT bèrdè',

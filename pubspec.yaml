@@ -130,10 +130,15 @@ dependencies:
       path: packages/secret_storage
   ocideck_jitsi:
     path: lib/shared/ocideck_jitsi
+  ai_client:
+    git:
+      url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
+      ref: ai_client-v0.2.0
+      path: packages/ai_client
   network_guard:
     git:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
-      ref: network_guard-v0.1.0
+      ref: network_guard-v0.2.0
       path: packages/network_guard
   timezone: ^0.11.1
   logger: ^2.8.0

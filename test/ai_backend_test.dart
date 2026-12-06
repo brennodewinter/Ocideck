@@ -84,6 +84,33 @@ void main() {
       expect(back.baseUrl, isEmpty);
     });
 
+    test(
+      'a gateway mode from shared dependencies is unavailable in OciDeck',
+      () {
+        const gateway = AiSettings(
+          enabled: true,
+          mode: AiBackendMode.gateway,
+          baseUrl: 'http://127.0.0.1:8080/v1',
+          cloudConfirmed: true,
+        );
+        expect(gateway.hasBackend, isFalse);
+        expect(AiSettings.fromJson(gateway.toJson()).mode, AiBackendMode.none);
+        expect(
+          AiSecurityGate.evaluate(
+            gateway,
+            hasOutboundConsent: true,
+            cloudConfirmed: true,
+            isWeb: false,
+          ),
+          isA<AiGateDeny>().having(
+            (decision) => decision.reason,
+            'reason',
+            AiGateDenial.notConfigured,
+          ),
+        );
+      },
+    );
+
     test('copyWith updates only the given field', () {
       const s = AiSettings(enabled: true, mode: AiBackendMode.local);
       expect(s.copyWith(model: 'moondream').model, 'moondream');

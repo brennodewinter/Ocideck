@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:0c8fe5b5-9f8f-5b4b-8f3b-90b62f809cf5",
+  "serialNumber": "urn:uuid:3a6dc5e6-7532-5aca-8945-5f79c941c4b1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T16:20:40.925369Z",
+    "timestamp": "2026-12-06T15:15:35.900858Z",
     "tools": {
       "components": [
         {
@@ -101,6 +101,53 @@
         {
           "name": "cdx:pub:scope",
           "value": "transitive"
+        }
+      ]
+    },
+    {
+      "bom-ref": "git:ai_client@0.2.0",
+      "type": "library",
+      "supplier": {
+        "name": "pawprint.vigilis.online",
+        "url": [
+          "https://pawprint.vigilis.online"
+        ]
+      },
+      "name": "ai_client",
+      "version": "0.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "EUPL-1.2"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "dart-package"
+        },
+        {
+          "name": "cdx:pub:scope",
+          "value": "direct main"
+        },
+        {
+          "name": "ocideck:resolved-revision",
+          "value": "9f64c9b3cb05ecb616db7f62e2aae946d9b2277b"
+        },
+        {
+          "name": "ocideck:package-subpath",
+          "value": "packages/ai_client"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Source: git."
         }
       ]
     },
@@ -4682,7 +4729,7 @@
       ]
     },
     {
-      "bom-ref": "git:network_guard@0.1.0",
+      "bom-ref": "git:network_guard@0.2.0",
       "type": "library",
       "supplier": {
         "name": "pawprint.vigilis.online",
@@ -4691,7 +4738,7 @@
         ]
       },
       "name": "network_guard",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "licenses": [
         {
           "license": {
@@ -4716,7 +4763,7 @@
         },
         {
           "name": "ocideck:resolved-revision",
-          "value": "7bdf60067a3d6701ac5bf98032449ab56961ce4f"
+          "value": "3a014d26bdcf0fe53b578d373551c5b4d102810a"
         },
         {
           "name": "ocideck:package-subpath",
@@ -11188,11 +11235,12 @@
         "fork:media_kit_video@2.0.1",
         "fork:ocideck_jitsi@0.1.0",
         "fork:webview_win_floating@3.0.3",
+        "git:ai_client@0.2.0",
         "git:app_appearance@0.1.0",
         "git:app_localizations@0.1.0",
         "git:cnativeapi@0.1.4",
         "git:nativeapi@0.1.4",
-        "git:network_guard@0.1.0",
+        "git:network_guard@0.2.0",
         "git:secret_storage@0.1.0",
         "git:video_player_win@3.3.1",
         "pkg:npm/dompurify@3.5.1",
@@ -11281,6 +11329,12 @@
       "ref": "pkg:pub/_fe_analyzer_shared@111.0.0",
       "dependsOn": [
         "pkg:pub/meta@1.19.0"
+      ]
+    },
+    {
+      "ref": "git:ai_client@0.2.0",
+      "dependsOn": [
+        "git:network_guard@0.2.0"
       ]
     },
     {
@@ -12211,7 +12265,7 @@
       ]
     },
     {
-      "ref": "git:network_guard@0.1.0",
+      "ref": "git:network_guard@0.2.0",
       "dependsOn": [
         "pkg:pub/crypto@3.0.8"
       ]
@@ -13212,7 +13266,7 @@
       "ref": "fork:ocideck_jitsi@0.1.0",
       "dependsOn": [
         "fork:flutter_webrtc@1.6.2+hotfix.4",
-        "git:network_guard@0.1.0",
+        "git:network_guard@0.2.0",
         "pkg:pub/crypto@3.0.8",
         "pkg:pub/logger@2.8.0",
         "pkg:pub/shared_preferences@2.5.6",

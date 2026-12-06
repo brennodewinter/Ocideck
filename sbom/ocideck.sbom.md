@@ -2,9 +2,9 @@
 
 > **Generated file — do not edit by hand.** Produced by `dart run tool/generate_sbom.dart` (`make sbom`) from pubspec.lock, assets/web_export/MANIFEST.json, sbom/native-release.json, pubspec.yaml and .tool-versions. The machine-readable equivalents are [`ocideck.cdx.json`](ocideck.cdx.json) (CycloneDX 1.6) and [`ocideck.spdx.json`](ocideck.spdx.json) (SPDX 2.3); those carry the SHA-256 hashes and purls. See [`../docs/SBOM.md`](../docs/SBOM.md).
 
-This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 267 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
+This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 268 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
 
-The JSON documents carry **913 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
+The JSON documents carry **915 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
 
 ## Licences
 
@@ -13,8 +13,8 @@ The JSON documents carry **913 dependency relations** between these components: 
 | BSD-3-Clause | 139 |
 | MIT | 73 |
 | Apache-2.0 | 23 |
+| EUPL-1.2 | 8 |
 | OFL-1.1 | 8 |
-| EUPL-1.2 | 7 |
 | NOASSERTION | 5 |
 | BSD | 3 |
 | MPL-2.0 | 1 |
@@ -29,11 +29,12 @@ The JSON documents carry **913 dependency relations** between these components: 
 
 ## Components
 
-### Dart / Flutter packages (216)
+### Dart / Flutter packages (217)
 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
 | _fe_analyzer_shared _(transitive)_ | 111.0.0 | BSD-3-Clause | dart-lang | `pkg:pub/_fe_analyzer_shared@111.0.0` |
+| ai_client _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `9f64c9b3cb05ecb616db7f62e2aae946d9b2277b` (packages/ai_client) |
 | analyzer _(direct dev)_ | 14.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/analyzer@14.7.0` |
 | android_file_picker _(transitive)_ | 2.2.0 | MIT | vicajilau | `pkg:pub/android_file_picker@2.2.0` |
 | app_appearance _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `d2d9a3b6b5bdae4c1ddd71245055ef0823fadc82` (packages/app_appearance) |
@@ -144,7 +145,7 @@ The JSON documents carry **913 dependency relations** between these components: 
 | native_toolchain_cmake _(transitive)_ | 0.3.2 | Apache-2.0 | rainyl | `pkg:pub/native_toolchain_cmake@0.3.2` |
 | nativeapi _(direct main)_ | 0.1.4 | MIT | brennodewinter | https://github.com/brennodewinter/nativeapi-flutter.git @ `f637abf8d5a2e210006dd46781a21c39d1b729bc` (packages/nativeapi) |
 | nested _(transitive)_ | 1.0.0 | MIT | rrousselGit | `pkg:pub/nested@1.0.0` |
-| network_guard _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `7bdf60067a3d6701ac5bf98032449ab56961ce4f` (packages/network_guard) |
+| network_guard _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `3a014d26bdcf0fe53b578d373551c5b4d102810a` (packages/network_guard) |
 | objective_c _(transitive)_ | 9.6.4 | BSD-3-Clause | dart-lang | `pkg:pub/objective_c@9.6.4` |
 | openid_client _(direct main)_ | 0.4.10+2 | BSD-3-Clause | appsup-dart | `pkg:pub/openid_client@0.4.10+2` |
 | package_config _(transitive)_ | 3.0.0 | BSD-3-Clause | dart-lang | `pkg:pub/package_config@3.0.0` |

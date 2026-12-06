@@ -1538,6 +1538,19 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Beoordelen met Laya': 'Mit Laya beurteile',
+  'Ollaya op dit apparaat': 'Ollaya uf däm Grät',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Füeg en churze Täxtusschnitt zum Beurteile ii.',
+  'Onbeslist': 'Unentschide',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Prüef s Resultat am Täxt.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Prüef, öb Ollaya lauft und s usgwählte Modell verfüegbar isch.',
+  'De hoofdboodschap is duidelijk.': 'D Hauptbotschaft isch klar.',
+  'Kans dat de stelling klopt': 'Wahrschinlichkeit, dass d Uussag stimmt',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya het d Uussag nöd chönne beurteile.',
   'Merkstrook': 'Marke-Leiste',
   'Wit op zwart': 'Wiiss uf Schwarz',
   'Groen CRT': 'Grüene Röhremonitor',
