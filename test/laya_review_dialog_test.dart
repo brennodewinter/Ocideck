@@ -300,12 +300,12 @@ void main() {
     await tester.enterText(statementField, '$accepted🌍');
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(start).onPressed, isNull);
-    expect(find.text('Te lang. Kies een kort tekstfragment.'), findsOneWidget);
+    expect(find.text('Maak de stelling korter.'), findsOneWidget);
     expect(questions, isEmpty);
 
     await tester.enterText(statementField, accepted);
     await tester.pumpAndSettle();
-    expect(find.text('Te lang. Kies een kort tekstfragment.'), findsNothing);
+    expect(find.text('Maak de stelling korter.'), findsNothing);
     await tapVisible(tester, start);
     expect(questions, [accepted]);
   });

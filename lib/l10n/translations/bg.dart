@@ -1565,6 +1565,7 @@ const _dutchSourceAddBg = <String, String>{
   'Geen zichtbare tekst.': 'Няма видим текст.',
   'Te lang. Kies een kort tekstfragment.':
       'Твърде дълъг. Изберете кратък откъс от текста.',
+  'Maak de stelling korter.': 'Съкратете твърдението.',
   'Inleiding': 'Въведение',
   'Ollaya is onbereikbaar.': 'Ollaya е недостъпен.',
   'Onverwacht antwoord bij Ollaya-detectie.':

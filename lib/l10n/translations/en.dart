@@ -772,6 +772,7 @@ const _dutchSourceAddEn = {
   'Geen zichtbare tekst.': 'No visible text.',
   'Te lang. Kies een kort tekstfragment.':
       'Too long. Choose a short text excerpt.',
+  'Maak de stelling korter.': 'Shorten the statement.',
   'Inleiding': 'Introduction',
   'Ollaya is onbereikbaar.': 'Ollaya is unreachable.',
   'Onverwacht antwoord bij Ollaya-detectie.':

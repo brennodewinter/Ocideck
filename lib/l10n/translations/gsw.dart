@@ -1546,6 +1546,7 @@ const _dutchSourceAddGsw = <String, String>{
   'Geen zichtbare tekst.': 'Kei sichtbare Text.',
   'Te lang. Kies een kort tekstfragment.':
       'Z lang. Wähl en churze Textusschnitt.',
+  'Maak de stelling korter.': 'Mach d Uussag chürzer.',
   'Inleiding': 'Iileitig',
   'Ollaya is onbereikbaar.': 'Ollaya isch nöd erreichbar.',
   'Onverwacht antwoord bij Ollaya-detectie.':

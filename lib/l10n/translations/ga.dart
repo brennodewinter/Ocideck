@@ -1574,6 +1574,7 @@ const _dutchSourceAddGa = <String, String>{
   'Geen zichtbare tekst.': 'Níl aon téacs infheicthe.',
   'Te lang. Kies een kort tekstfragment.':
       'Rófhada. Roghnaigh sliocht gearr téacs.',
+  'Maak de stelling korter.': 'Giorraigh an ráiteas.',
   'Inleiding': 'Réamhrá',
   'Ollaya is onbereikbaar.': 'Ní féidir teacht ar Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':

@@ -1556,6 +1556,7 @@ const _dutchSourceAddPl = <String, String>{
   'Geen zichtbare tekst.': 'Brak widocznego tekstu.',
   'Te lang. Kies een kort tekstfragment.':
       'Za długi. Wybierz krótki fragment tekstu.',
+  'Maak de stelling korter.': 'Skróć twierdzenie.',
   'Inleiding': 'Wprowadzenie',
   'Ollaya is onbereikbaar.': 'Nie można połączyć się z Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':

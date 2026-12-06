@@ -2402,6 +2402,7 @@ const _dutchSourceAddTr = <String, String>{
   'Geen zichtbare tekst.': 'Görünür metin yok.',
   'Te lang. Kies een kort tekstfragment.':
       'Çok uzun. Kısa bir metin parçası seçin.',
+  'Maak de stelling korter.': 'Önermeyi kısaltın.',
   'Inleiding': 'Giriş',
   'Ollaya is onbereikbaar.': 'Ollaya’ya ulaşılamıyor.',
   'Onverwacht antwoord bij Ollaya-detectie.':

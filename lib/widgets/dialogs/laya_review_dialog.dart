@@ -575,7 +575,7 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
               decoration: InputDecoration(
                 labelText: l10n.d('Stelling'),
                 errorText: _statementTooLong
-                    ? l10n.d('Te lang. Kies een kort tekstfragment.')
+                    ? l10n.d('Maak de stelling korter.')
                     : null,
               ),
             ),

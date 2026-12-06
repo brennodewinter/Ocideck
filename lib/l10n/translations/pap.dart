@@ -619,6 +619,7 @@ const _dutchSourceAddPap = {
   'Geen zichtbare tekst.': 'No tin teksto visibel.',
   'Te lang. Kies een kort tekstfragment.':
       'Muchu largu. Skohe un fragmento kòrtiku di teksto.',
+  'Maak de stelling korter.': 'Hasi e deklarashon mas kòrtiku.',
   'Inleiding': 'Introdukshon',
   'Ollaya is onbereikbaar.': 'Ollaya no ta alkansabel.',
   'Onverwacht antwoord bij Ollaya-detectie.':
