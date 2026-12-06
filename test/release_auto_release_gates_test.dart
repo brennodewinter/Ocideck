@@ -8,18 +8,6 @@ void main() {
       ? 'release_auto.sh draait alleen op macOS/Linux, niet onder Windows Git Bash'
       : null;
 
-  test('release watchers retain generous build and runner queue margins', () {
-    final gate = int.parse(
-      RegExp(r'GATE_TIMEOUT_MIN:-([0-9]+)').firstMatch(source)!.group(1)!,
-    );
-    final candidate = int.parse(
-      RegExp(r'RELEASE_CI_TIMEOUT_MIN:-([0-9]+)').firstMatch(source)!.group(1)!,
-    );
-    expect(gate, greaterThanOrEqualTo(720));
-    expect(candidate, greaterThanOrEqualTo(gate + 240));
-    expect(source, contains('start + 21600'));
-  });
-
   String function(String name) {
     final lines = source.split('\n');
     final start = lines.indexWhere((line) => line.startsWith('$name() {'));
@@ -46,6 +34,25 @@ $body
 ''');
     return Process.runSync('bash', [file.path]);
   }
+
+  test('Windows-poort blijft een bekende actieve run volgen', () {
+    final result = run(
+      r'''
+WINDOWS_SUITE_RUN_ID=77
+WINDOWS_NATIVE_RUN_ID=78
+git() { printf '%s\n' 'https://github.com/Test/Ocideck.git'; }
+sleep() { SECONDS=21601; }
+gh() {
+  local status=in_progress
+  [ "$SECONDS" -lt 21601 ] || status=completed
+  printf '{"headSha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","status":"%s","conclusion":"success"}\n' "$status"
+}
+wait_windows_merge_gate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+''',
+      ['wait_windows_merge_gate'],
+    );
+    expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+  }, skip: skipOnWindows);
 
   test('ontbrekend CI-secret stopt vóór de tag zonder waarden te tonen', () {
     final result = run(

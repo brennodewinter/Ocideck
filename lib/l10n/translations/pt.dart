@@ -1563,6 +1563,36 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Tekstfragment': 'Trecho de texto',
+  'Beoordeeld tekstfragment': 'Trecho de texto avaliado',
+  'Geen zichtbare tekst.': 'Não há texto visível.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Demasiado longo. Escolha um trecho de texto curto.',
+  'Inleiding': 'Introdução',
+  'Ollaya is onbereikbaar.': 'O Ollaya está inacessível.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Resposta inesperada ao detetar o Ollaya.',
+  'Ongeldige modelnaam': 'Nome de modelo inválido',
+  'Ollaya-instellingen opgeslagen.': 'Definições do Ollaya guardadas.',
+  'Ollaya meldt een lege modellijst.':
+      'O Ollaya devolveu uma lista de modelos vazia.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'O modelo selecionado está ausente da lista.',
+  'Ollaya wordt gezocht…': 'A procurar o Ollaya…',
+  'Kies een gevonden model': 'Escolha um modelo detetado',
+  'Beoordelen met Laya': 'Avaliar com Laya',
+  'Ollaya op dit apparaat': 'Ollaya neste dispositivo',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Cole um excerto curto para avaliar.',
+  'Onbeslist': 'Indeterminado',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Confirme o resultado com base no texto.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Confirme que o Ollaya está em execução e que o modelo escolhido está disponível.',
+  'De hoofdboodschap is duidelijk.': 'A mensagem principal é clara.',
+  'Kans dat de stelling klopt': 'Probabilidade de a afirmação ser verdadeira',
+  'Laya kon de stelling niet beoordelen.':
+      'O Laya não conseguiu avaliar a afirmação.',
   'Merkstrook': 'Faixa de marca',
   'Wit op zwart': 'Branco sobre preto',
   'Groen CRT': 'CRT verde',

@@ -1534,6 +1534,35 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Tekstfragment': 'Teksta fragments',
+  'Beoordeeld tekstfragment': 'Novērtētais teksta fragments',
+  'Geen zichtbare tekst.': 'Nav redzama teksta.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Pārāk garš. Izvēlieties īsu teksta fragmentu.',
+  'Inleiding': 'Ievads',
+  'Ollaya is onbereikbaar.': 'Ollaya nav sasniedzams.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Negaidīta atbilde, meklējot Ollaya.',
+  'Ongeldige modelnaam': 'Nederīgs modeļa nosaukums',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya iestatījumi saglabāti.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya atgrieza tukšu modeļu sarakstu.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Izvēlētā modeļa nav sarakstā.',
+  'Ollaya wordt gezocht…': 'Meklē Ollaya…',
+  'Kies een gevonden model': 'Izvēlieties atrastu modeli',
+  'Beoordelen met Laya': 'Izvērtēt ar Laya',
+  'Ollaya op dit apparaat': 'Ollaya šajā ierīcē',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Ielīmējiet īsu teksta fragmentu izvērtēšanai.',
+  'Onbeslist': 'Nenoteikts',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Pārbaudiet rezultātu, salīdzinot to ar tekstu.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Pārbaudiet, vai Ollaya darbojas un izvēlētais modelis ir pieejams.',
+  'De hoofdboodschap is duidelijk.': 'Galvenais vēstījums ir skaidrs.',
+  'Kans dat de stelling klopt': 'Varbūtība, ka apgalvojums ir patiess',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya nevarēja izvērtēt apgalvojumu.',
   'Merkstrook': 'Zīmola josla',
   'Wit op zwart': 'Balts uz melna fona',
   'Groen CRT': 'Zaļš CRT ekrāns',

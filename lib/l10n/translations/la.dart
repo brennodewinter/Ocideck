@@ -1549,6 +1549,36 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Tekstfragment': 'Fragmentum textus',
+  'Beoordeeld tekstfragment': 'Fragmentum textus aestimatum',
+  'Geen zichtbare tekst.': 'Nullus textus visibilis.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Nimis longum. Elige breve fragmentum textus.',
+  'Inleiding': 'Introductio',
+  'Ollaya is onbereikbaar.': 'Ollaya adiri non potest.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Responsum inopinatum dum Ollaya detegitur.',
+  'Ongeldige modelnaam': 'Nomen exemplaris invalidum',
+  'Ollaya-instellingen opgeslagen.': 'Optiones Ollaya servatae sunt.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya indicem exemplarium vacuum rettulit.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Exemplar delectum ab indice abest.',
+  'Ollaya wordt gezocht…': 'Ollaya quaeritur…',
+  'Kies een gevonden model': 'Exemplar detectum elige',
+  'Beoordelen met Laya': 'Cum Laya aestimare',
+  'Ollaya op dit apparaat': 'Ollaya in hoc instrumento',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Insere brevem textus partem aestimandam.',
+  'Onbeslist': 'Indecisum',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Exitum cum textu compara.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Inspice num Ollaya operetur et exemplar delectum praesto sit.',
+  'De hoofdboodschap is duidelijk.': 'Sententia principalis clara est.',
+  'Kans dat de stelling klopt': 'Verisimilitudo propositionis verae',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya propositionem aestimare non potuit.',
   'Merkstrook': 'Fascia insignis',
   'Wit op zwart': 'Album in nigro',
   'Groen CRT': 'Monitor cathodicus viridis',

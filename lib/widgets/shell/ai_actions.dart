@@ -146,6 +146,13 @@ List<PaletteCommand> aiPaletteCommands(
   Deck deck,
   DeckNotifier deckNotifier,
 ) => [
+  if (isDesktopNative && deck.slides.isNotEmpty)
+    PaletteCommand(
+      label: l10n.d('Beoordelen met Laya'),
+      icon: Icons.fact_check_outlined,
+      keywords: const ['laya', 'ollaya', 'review', 'beoordelen'],
+      onInvoke: () => reviewSlideWithLaya(context, ref),
+    ),
   PaletteCommand(
     label: l10n.d('Wis AI-alt-teksten'),
     icon: Icons.auto_delete_outlined,
@@ -164,15 +171,17 @@ List<PaletteCommand> aiPaletteCommands(
   ),
 ];
 
-/// De AI-items voor het ⋮-menu, top-level zoals [openKatShellMenuEntries].
-/// Alleen zichtbaar als de optionele AI-backend aan én geconfigureerd staat —
-/// dezelfde poort als de "Vat samen met AI"-knop.
+/// De AI-items voor het ⋮-menu. Laya heeft een eigen lokale verbinding.
 List<PopupMenuEntry<String>> aiShellMenuEntries(
   WidgetRef ref,
   AppLocalizations l10n,
-) {
-  if (!ref.read(settingsProvider).aiSettings.isConfigured) return const [];
-  return [
+) => [
+  if (isDesktopNative && ref.read(deckProvider).deck?.slides.isNotEmpty == true)
+    shellMenuItem(
+      'review_laya',
+      Icons.fact_check_outlined,
+      l10n.d('Beoordelen met Laya'),
+    ),
+  if (ref.read(settingsProvider).aiSettings.isConfigured)
     shellMenuItem('translate_ai', Icons.translate, l10n.d('Vertaal met AI…')),
-  ];
-}
+];

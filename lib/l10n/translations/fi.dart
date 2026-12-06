@@ -1538,6 +1538,35 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Tekstfragment': 'Tekstikatkelma',
+  'Beoordeeld tekstfragment': 'Arvioitu tekstikatkelma',
+  'Geen zichtbare tekst.': 'Ei näkyvää tekstiä.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Liian pitkä. Valitse lyhyt tekstikatkelma.',
+  'Inleiding': 'Johdanto',
+  'Ollaya is onbereikbaar.': 'Ollayaa ei tavoiteta.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Odottamaton vastaus Ollayaa etsittäessä.',
+  'Ongeldige modelnaam': 'Virheellinen mallin nimi',
+  'Ollaya-instellingen opgeslagen.': 'Ollayan asetukset tallennettiin.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya palautti tyhjän malliluettelon.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Valittu malli puuttuu luettelosta.',
+  'Ollaya wordt gezocht…': 'Etsitään Ollayaa…',
+  'Kies een gevonden model': 'Valitse löydetty malli',
+  'Beoordelen met Laya': 'Arvioi Layalla',
+  'Ollaya op dit apparaat': 'Ollaya tällä laitteella',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Liitä lyhyt katkelma arvioitavaksi.',
+  'Onbeslist': 'Epävarma',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Tarkista tulos tekstin perusteella.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Tarkista, että Ollaya on käynnissä ja valittu malli on käytettävissä.',
+  'De hoofdboodschap is duidelijk.': 'Pääviesti on selvä.',
+  'Kans dat de stelling klopt': 'Todennäköisyys, että väite on tosi',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya ei pystynyt arvioimaan väitettä.',
   'Merkstrook': 'Brändipalkki',
   'Wit op zwart': 'Valkoinen mustalla',
   'Groen CRT': 'Vihreä kuvaputki',

@@ -1566,6 +1566,36 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Tekstfragment': 'Sliocht téacs',
+  'Beoordeeld tekstfragment': 'Sliocht téacs a measúnaíodh',
+  'Geen zichtbare tekst.': 'Níl aon téacs infheicthe.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Rófhada. Roghnaigh sliocht gearr téacs.',
+  'Inleiding': 'Réamhrá',
+  'Ollaya is onbereikbaar.': 'Ní féidir teacht ar Ollaya.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Freagra gan choinne agus Ollaya á bhrath.',
+  'Ongeldige modelnaam': 'Ainm samhla neamhbhailí',
+  'Ollaya-instellingen opgeslagen.': 'Sábháladh socruithe Ollaya.',
+  'Ollaya meldt een lege modellijst.':
+      'Thug Ollaya liosta folamh samhlacha ar ais.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Tá an tsamhail roghnaithe ar iarraidh ón liosta.',
+  'Ollaya wordt gezocht…': 'Ollaya á lorg…',
+  'Kies een gevonden model': 'Roghnaigh samhail a aimsíodh',
+  'Beoordelen met Laya': 'Déan measúnú le Laya',
+  'Ollaya op dit apparaat': 'Ollaya ar an ngléas seo',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Greamaigh sliocht gearr lena mheas.',
+  'Onbeslist': 'Neamhchinnte',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Seiceáil an toradh i gcoinne an téacs.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Seiceáil go bhfuil Ollaya ag rith agus go bhfuil an tsamhail roghnaithe ar fáil.',
+  'De hoofdboodschap is duidelijk.': 'Tá an phríomhtheachtaireacht soiléir.',
+  'Kans dat de stelling klopt': 'Dóchúlacht go bhfuil an ráiteas fíor',
+  'Laya kon de stelling niet beoordelen.':
+      'Níorbh fhéidir le Laya an ráiteas a mheas.',
   'Merkstrook': 'Stráice branda',
   'Wit op zwart': 'Bán ar dhubh',
   'Groen CRT': 'Scáileán glas CRT',

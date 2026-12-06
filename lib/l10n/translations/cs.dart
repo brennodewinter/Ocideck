@@ -1538,6 +1538,34 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Tekstfragment': 'Úryvek textu',
+  'Beoordeeld tekstfragment': 'Hodnocený úryvek textu',
+  'Geen zichtbare tekst.': 'Žádný viditelný text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Příliš dlouhé. Vyberte krátký úryvek textu.',
+  'Inleiding': 'Úvod',
+  'Ollaya is onbereikbaar.': 'Ollaya není dostupný.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Neočekávaná odpověď při vyhledávání Ollaya.',
+  'Ongeldige modelnaam': 'Neplatný název modelu',
+  'Ollaya-instellingen opgeslagen.': 'Nastavení Ollaya byla uložena.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya vrátil prázdný seznam modelů.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Vybraný model v seznamu chybí.',
+  'Ollaya wordt gezocht…': 'Vyhledávání Ollaya…',
+  'Kies een gevonden model': 'Vyberte nalezený model',
+  'Beoordelen met Laya': 'Posoudit pomocí Laya',
+  'Ollaya op dit apparaat': 'Ollaya na tomto zařízení',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Vložte krátký úryvek k posouzení.',
+  'Onbeslist': 'Nerozhodnuto',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Ověřte výsledek podle textu.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Zkontrolujte, zda běží Ollaya a zda je vybraný model dostupný.',
+  'De hoofdboodschap is duidelijk.': 'Hlavní sdělení je jasné.',
+  'Kans dat de stelling klopt': 'Pravděpodobnost, že tvrzení je pravdivé',
+  'Laya kon de stelling niet beoordelen.': 'Laya nedokázala tvrzení posoudit.',
   'Merkstrook': 'Pruh značky',
   'Wit op zwart': 'Bílá na černé',
   'Groen CRT': 'Zelená obrazovka CRT',

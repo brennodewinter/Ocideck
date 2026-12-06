@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ai_client/ai_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/app.dart';
+import 'package:ocideck/models/laya_review_part.dart';
 import 'package:ocideck/state/settings_provider.dart';
 import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/widgets/app_shell.dart';
+import 'package:ocideck/widgets/dialogs/laya_review_dialog.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:ocideck/widgets/editors/expanded_markdown_dialog.dart';
 import 'package:ocideck/widgets/markdown_editor/markdown_editor.dart';
@@ -110,6 +113,16 @@ final _surfaces = <_Surface>[
     sizes: _dialogViewportSizes,
   ),
   (
+    name: 'Laya-beoordeling met resultaat',
+    pump: _pumpLayaReviewDialog,
+    sizes: _dialogViewportSizes,
+  ),
+  (
+    name: 'Laya-overzicht met zichtbaar fragment',
+    pump: (tester) => _pumpLayaReviewDialog(tester, overview: true),
+    sizes: _dialogViewportSizes,
+  ),
+  (
     name: 'Retro-onderwaterscherm',
     pump: _pumpRetroDocument,
     sizes: _fullViewportSizes,
@@ -162,6 +175,73 @@ final _surfaces = <_Surface>[
     sizes: _dialogViewportSizes,
   ),
 ];
+
+Future<void> _pumpLayaReviewDialog(
+  WidgetTester tester, {
+  bool overview = false,
+}) async {
+  SharedPreferences.setMockInitialValues({'app_consent_accepted': true});
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        layaDiscoveryProvider.overrideWithValue(
+          (_) async => OllayaCatalog(
+            version: '0.12.0',
+            models: const ['laya:multilingual', 'laya:lang-model'],
+          ),
+        ),
+      ],
+      child: const OciDeckApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  unawaited(
+    showLayaReviewDialog(
+      tester.element(find.byType(AppShell)),
+      text: 'De vergadering is afgelopen en het verslag is klaar.',
+      parts: overview
+          ? const [
+              LayaReviewPart(
+                label: 'Hoofdstuk 1: Samenvatting van de bijeenkomst',
+                text: 'De vergadering is afgelopen en het verslag is klaar.',
+              ),
+              LayaReviewPart(
+                label: 'Hoofdstuk 2: Besluiten, acties en terugkoppeling',
+                text: 'De projectgroep bespreekt het verslag op donderdag.',
+              ),
+            ]
+          : const [],
+      review:
+          ({
+            required baseUrl,
+            required model,
+            required state,
+            required question,
+          }) async => const OllayaDecision(
+            model: 'laya:multilingual',
+            probability: 0.8,
+          ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  if (overview) {
+    await tester.tap(find.byKey(const Key('laya-review-mode-overview')));
+    await tester.pumpAndSettle();
+    final firstPart = find.byKey(const Key('laya-review-part-0'));
+    await tester.ensureVisible(firstPart);
+    await tester.tap(firstPart);
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.byKey(const Key('laya-review-start')));
+  await tester.pumpAndSettle();
+  if (overview) {
+    final result = find.byKey(const Key('laya-review-result-excerpt-0'));
+    await tester.ensureVisible(result);
+    await tester.tap(result);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('laya-review-result-text-0')), findsOneWidget);
+  }
+}
 
 Future<void> _pumpRetroDocument(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({'app_consent_accepted': true});

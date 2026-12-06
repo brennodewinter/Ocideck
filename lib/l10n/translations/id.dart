@@ -1538,6 +1538,36 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Tekstfragment': 'Kutipan teks',
+  'Beoordeeld tekstfragment': 'Kutipan teks yang dinilai',
+  'Geen zichtbare tekst.': 'Tidak ada teks yang terlihat.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Terlalu panjang. Pilih kutipan teks yang lebih pendek.',
+  'Inleiding': 'Pendahuluan',
+  'Ollaya is onbereikbaar.': 'Ollaya tidak dapat dijangkau.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Respons tak terduga saat mendeteksi Ollaya.',
+  'Ongeldige modelnaam': 'Nama model tidak valid',
+  'Ollaya-instellingen opgeslagen.': 'Pengaturan Ollaya disimpan.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya mengembalikan daftar model kosong.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Model yang dipilih tidak ada dalam daftar.',
+  'Ollaya wordt gezocht…': 'Mencari Ollaya…',
+  'Kies een gevonden model': 'Pilih model yang ditemukan',
+  'Beoordelen met Laya': 'Tinjau dengan Laya',
+  'Ollaya op dit apparaat': 'Ollaya pada perangkat ini',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Tempel cuplikan singkat untuk ditinjau.',
+  'Onbeslist': 'Belum pasti',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Periksa hasilnya berdasarkan teks.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Pastikan Ollaya berjalan dan model yang dipilih tersedia.',
+  'De hoofdboodschap is duidelijk.': 'Pesan utamanya jelas.',
+  'Kans dat de stelling klopt': 'Peluang bahwa pernyataan itu benar',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya tidak dapat menilai pernyataan ini.',
   'Merkstrook': 'Pita merek',
   'Wit op zwart': 'Putih di atas hitam',
   'Groen CRT': 'CRT hijau',

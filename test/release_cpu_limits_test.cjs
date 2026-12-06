@@ -160,6 +160,25 @@ test('only the exact dispatched release gate can use the general runner CPU guar
   }
 });
 
+test('release gate shards must match the API-attested checkpoint name', async () => {
+  for (const part of ['static', 'suite-0', 'suite-1', 'finishing']) {
+    const f = linuxGateFixture();
+    f.env.RELEASE_GATE_PART = part;
+    if (part === 'finishing') {
+      f.env.GITHUB_JOB = 'finish-release-gate';
+    } else {
+      f.jobs[0].name = 'gate-linux-' + part;
+    }
+    assert.equal((await enforce(f.dependencies)).cpu_after.nano_cpus, 4000000000);
+    assert.equal(f.posts().length, 1);
+  }
+  const mismatched = linuxGateFixture();
+  mismatched.env.RELEASE_GATE_PART = 'suite-0';
+  mismatched.jobs[0].name = 'gate-linux-suite-1';
+  await assert.rejects(enforce(mismatched.dependencies));
+  assert.equal(mismatched.posts().length, 0);
+});
+
 const badIdentity = {
   'duplicate hostname mount': f => { f.mounts += f.mounts.split('\n')[0] + '\n'; },
   'missing hosts mount': f => { f.mounts = f.mounts.split('\n')[0] + '\n'; },

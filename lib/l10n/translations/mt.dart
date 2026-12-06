@@ -1554,6 +1554,36 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Tekstfragment': 'Silta mit-test',
+  'Beoordeeld tekstfragment': 'Silta mit-test ivvalutata',
+  'Geen zichtbare tekst.': 'Ma hemmx test viżibbli.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Twila wisq. Agħżel silta qasira mit-test.',
+  'Inleiding': 'Introduzzjoni',
+  'Ollaya is onbereikbaar.': 'Ollaya ma tistax tintlaħaq.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Risposta mhux mistennija waqt it-tfittxija għal Ollaya.',
+  'Ongeldige modelnaam': 'Isem tal-mudell mhux validu',
+  'Ollaya-instellingen opgeslagen.': 'Is-settings ta’ Ollaya ġew issejvjati.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya tat lura lista vojta ta’ mudelli.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Il-mudell magħżul hu nieqes mil-lista.',
+  'Ollaya wordt gezocht…': 'Qed tfittex għal Ollaya…',
+  'Kies een gevonden model': 'Agħżel mudell misjub',
+  'Beoordelen met Laya': 'Evalwa b’Laya',
+  'Ollaya op dit apparaat': 'Ollaya fuq dan l-apparat',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Waħħal silta qasira biex tiġi evalwata.',
+  'Onbeslist': 'Indeċiż',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Iċċekkja r-riżultat skont it-test.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Iċċekkja li Ollaya qed taħdem u li l-mudell magħżul huwa disponibbli.',
+  'De hoofdboodschap is duidelijk.': 'Il-messaġġ ewlieni huwa ċar.',
+  'Kans dat de stelling klopt': 'Probabbiltà li l-istqarrija hija vera',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya ma setgħetx tevalwa l-istqarrija.',
   'Merkstrook': 'Strixxa tal-marka',
   'Wit op zwart': 'Abjad fuq iswed',
   'Groen CRT': 'Skrin CRT aħdar',

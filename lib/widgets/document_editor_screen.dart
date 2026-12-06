@@ -59,6 +59,7 @@ import '../utils/heading_anchors.dart';
 import '../utils/document_front_matter.dart';
 import '../utils/file_extension.dart';
 import '../utils/image_search_paths.dart';
+import '../utils/laya_document_parts.dart';
 import 'empty_file_switch_banner.dart';
 import '../utils/footnotes.dart';
 import '../utils/markdown_blocks.dart';
@@ -85,6 +86,7 @@ import 'dialogs/document_export_dialog.dart';
 import 'dialogs/tlp_audience_action.dart';
 import 'dialogs/image_carousel_picker.dart';
 import 'dialogs/import_security_alarm_dialog.dart';
+import 'dialogs/laya_review_dialog.dart';
 import 'dialogs/settings_dialog.dart';
 import 'document_page_chrome.dart';
 import 'editors/_editor_field.dart' show reportImageImportFailure;
@@ -126,6 +128,7 @@ part 'parts/document_editor_position.dart';
 part 'parts/document_editor_presenter.dart';
 part 'parts/document_editor_locked.dart';
 part 'parts/document_editor_risk_quality.dart';
+part 'parts/document_editor_laya.dart';
 
 /// De schermvullende editor voor een documenttabblad: links de platte
 /// Markdown-bron, rechts een live weergave. De bron *ís* de waarheid — elke
@@ -580,6 +583,7 @@ class _DocumentEditorScreenState extends ConsumerState<DocumentEditorScreen> {
     onInsertRiskDossier: () => unawaited(_insertRiskDossier()),
     riskQualityCount: riskQualityBadgeCount(_controller.text),
     onRiskQuality: () => unawaited(_openRiskQuality(this)),
+    onReviewWithLaya: () => unawaited(_reviewDocumentWithLaya(this)),
     footnotesAtEnd:
         documentFootnotePlacement(_pageSetupSource(ref)) ==
         FootnotePlacement.document,

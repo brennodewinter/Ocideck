@@ -5,7 +5,7 @@ Upstream: Flutter framework commit
 Licence: BSD-3-Clause; the upstream copyright and licence are retained in LICENSE.
 
 The patch is an unmodified upstream git-format patch. OciDeck applies it to
-Flutter 3.50.0, revision `ab2912035e160d9cad6306df307576da6128ebdb`, only for the
+Flutter 3.50.2, revision `7ba05ddf9b7af365a5d690bd7c42718d74a17a75`, only for the
 macOS release build through `scripts/with_macos_flutter_semantics_fix.sh`.
 The wrapper locks the SDK, checks its revision and reverses the patch on exit.
 

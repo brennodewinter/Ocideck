@@ -764,6 +764,35 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Tekstfragment': 'Text excerpt',
+  'Beoordeeld tekstfragment': 'Reviewed text excerpt',
+  'Geen zichtbare tekst.': 'No visible text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Too long. Choose a short text excerpt.',
+  'Inleiding': 'Introduction',
+  'Ollaya is onbereikbaar.': 'Ollaya is unreachable.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Unexpected response while detecting Ollaya.',
+  'Ongeldige modelnaam': 'Invalid model name',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya settings saved.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya returned an empty model list.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'The selected model is missing from the list.',
+  'Ollaya wordt gezocht…': 'Looking for Ollaya…',
+  'Kies een gevonden model': 'Choose a discovered model',
+  'Beoordelen met Laya': 'Review with Laya',
+  'Ollaya op dit apparaat': 'Ollaya on this device',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Paste a short excerpt to review.',
+  'Onbeslist': 'Undecided',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Check the result against the text.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Check that Ollaya is running and the selected model is available.',
+  'De hoofdboodschap is duidelijk.': 'The main message is clear.',
+  'Kans dat de stelling klopt': 'Probability that the statement is true',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya could not assess the statement.',
   'Merkstrook': 'Brand strip',
   'Wit op zwart': 'White on black',
   'Groen CRT': 'Green CRT',

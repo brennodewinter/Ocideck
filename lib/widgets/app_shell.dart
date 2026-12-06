@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app_appearance/app_appearance.dart' show AppChrome;
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
@@ -204,6 +205,7 @@ import '../services/import/document_import_service.dart'
 import 'forms/form_inbox_dialog.dart';
 import 'forms/form_intake_invitation_dialog.dart';
 import 'shell/document_import_action.dart';
+import 'shell/laya_slide_review.dart';
 import 'shell/new_document_action.dart';
 import 'shell/openkat_import_action.dart';
 import 'shell/dropped_files.dart';
@@ -226,7 +228,6 @@ import 'slides/slide_preview.dart';
 part 'app_shell_main_layout.dart';
 part 'app_shell_menu.dart';
 
-// ── Shared helpers ──────────────────────────────────────────────────────────
 // Shell sub-widgets and helpers, split into part files for navigability; the parts share this library's imports and private scope.
 part 'shell/provenance_actions.dart';
 part 'shell/shell_actions.dart';

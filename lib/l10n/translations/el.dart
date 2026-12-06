@@ -1561,6 +1561,36 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Tekstfragment': 'Απόσπασμα κειμένου',
+  'Beoordeeld tekstfragment': 'Απόσπασμα κειμένου που αξιολογήθηκε',
+  'Geen zichtbare tekst.': 'Δεν υπάρχει ορατό κείμενο.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Πολύ μεγάλο. Επιλέξτε ένα σύντομο απόσπασμα κειμένου.',
+  'Inleiding': 'Εισαγωγή',
+  'Ollaya is onbereikbaar.': 'Δεν είναι δυνατή η σύνδεση με το Ollaya.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Απρόσμενη απόκριση κατά τον εντοπισμό του Ollaya.',
+  'Ongeldige modelnaam': 'Μη έγκυρο όνομα μοντέλου',
+  'Ollaya-instellingen opgeslagen.': 'Οι ρυθμίσεις του Ollaya αποθηκεύτηκαν.',
+  'Ollaya meldt een lege modellijst.':
+      'Το Ollaya επέστρεψε κενή λίστα μοντέλων.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Το επιλεγμένο μοντέλο λείπει από τη λίστα.',
+  'Ollaya wordt gezocht…': 'Αναζήτηση του Ollaya…',
+  'Kies een gevonden model': 'Επιλέξτε ένα μοντέλο που εντοπίστηκε',
+  'Beoordelen met Laya': 'Αξιολόγηση με το Laya',
+  'Ollaya op dit apparaat': 'Ollaya σε αυτήν τη συσκευή',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Επικολλήστε ένα σύντομο απόσπασμα για αξιολόγηση.',
+  'Onbeslist': 'Αδιευκρίνιστο',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Ελέγξτε το αποτέλεσμα με βάση το κείμενο.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Ελέγξτε ότι το Ollaya εκτελείται και ότι το επιλεγμένο μοντέλο είναι διαθέσιμο.',
+  'De hoofdboodschap is duidelijk.': 'Το κύριο μήνυμα είναι σαφές.',
+  'Kans dat de stelling klopt': 'Πιθανότητα να είναι αληθής η δήλωση',
+  'Laya kon de stelling niet beoordelen.':
+      'Το Laya δεν μπόρεσε να αξιολογήσει τη δήλωση.',
   'Merkstrook': 'Λωρίδα εταιρικής ταυτότητας',
   'Wit op zwart': 'Λευκό σε μαύρο',
   'Groen CRT': 'Πράσινη οθόνη CRT',

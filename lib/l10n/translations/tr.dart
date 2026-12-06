@@ -2394,6 +2394,33 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Tekstfragment': 'Metin parçası',
+  'Beoordeeld tekstfragment': 'Değerlendirilen metin parçası',
+  'Geen zichtbare tekst.': 'Görünür metin yok.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Çok uzun. Kısa bir metin parçası seçin.',
+  'Inleiding': 'Giriş',
+  'Ollaya is onbereikbaar.': 'Ollaya’ya ulaşılamıyor.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Ollaya algılanırken beklenmedik yanıt alındı.',
+  'Ongeldige modelnaam': 'Geçersiz model adı',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya ayarları kaydedildi.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya boş bir model listesi döndürdü.',
+  'Het gekozen model ontbreekt in de modellijst.': 'Seçilen model listede yok.',
+  'Ollaya wordt gezocht…': 'Ollaya aranıyor…',
+  'Kies een gevonden model': 'Bulunan bir model seçin',
+  'Beoordelen met Laya': 'Laya ile değerlendir',
+  'Ollaya op dit apparaat': 'Bu cihazdaki Ollaya',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Değerlendirmek için kısa bir alıntı yapıştırın.',
+  'Onbeslist': 'Belirsiz',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Sonucu metne göre kontrol edin.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Ollaya’nın çalıştığını ve seçilen modelin kullanılabilir olduğunu kontrol edin.',
+  'De hoofdboodschap is duidelijk.': 'Ana mesaj açık.',
+  'Kans dat de stelling klopt': 'İfadenin doğru olma olasılığı',
+  'Laya kon de stelling niet beoordelen.': 'Laya ifadeyi değerlendiremedi.',
   'Merkstrook': 'Marka şeridi',
   'Wit op zwart': 'Siyah üzerine beyaz',
   'Groen CRT': 'Yeşil CRT ekran',

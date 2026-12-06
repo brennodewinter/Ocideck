@@ -611,6 +611,35 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Tekstfragment': 'Textausschnitt',
+  'Beoordeeld tekstfragment': 'Bewerteter Textausschnitt',
+  'Geen zichtbare tekst.': 'Kein sichtbarer Text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Zu lang. Wähle einen kurzen Textausschnitt.',
+  'Inleiding': 'Einleitung',
+  'Ollaya is onbereikbaar.': 'Ollaya ist nicht erreichbar.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Unerwartete Antwort bei der Ollaya-Erkennung.',
+  'Ongeldige modelnaam': 'Ungültiger Modellname',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya-Einstellungen gespeichert.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya meldet eine leere Modellliste.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Das gewählte Modell fehlt in der Liste.',
+  'Ollaya wordt gezocht…': 'Ollaya wird gesucht…',
+  'Kies een gevonden model': 'Ein erkanntes Modell wählen',
+  'Beoordelen met Laya': 'Mit Laya prüfen',
+  'Ollaya op dit apparaat': 'Ollaya auf diesem Gerät',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Füge einen kurzen Textauszug zur Prüfung ein.',
+  'Onbeslist': 'Unentschieden',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Prüfe das Ergebnis anhand des Textes.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Prüfe, ob Ollaya läuft und das gewählte Modell verfügbar ist.',
+  'De hoofdboodschap is duidelijk.': 'Die Hauptaussage ist klar.',
+  'Kans dat de stelling klopt': 'Wahrscheinlichkeit, dass die Aussage zutrifft',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya konnte die Aussage nicht beurteilen.',
   'Merkstrook': 'Markenleiste',
   'Wit op zwart': 'Weiß auf Schwarz',
   'Groen CRT': 'Grüner Röhrenmonitor',

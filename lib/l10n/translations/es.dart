@@ -609,6 +609,36 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Tekstfragment': 'Fragmento de texto',
+  'Beoordeeld tekstfragment': 'Fragmento de texto evaluado',
+  'Geen zichtbare tekst.': 'No hay texto visible.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Demasiado largo. Elige un fragmento de texto breve.',
+  'Inleiding': 'Introducción',
+  'Ollaya is onbereikbaar.': 'No se puede acceder a Ollaya.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Respuesta inesperada al detectar Ollaya.',
+  'Ongeldige modelnaam': 'Nombre de modelo no válido',
+  'Ollaya-instellingen opgeslagen.': 'Configuración de Ollaya guardada.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya devolvió una lista de modelos vacía.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'El modelo seleccionado no está en la lista.',
+  'Ollaya wordt gezocht…': 'Buscando Ollaya…',
+  'Kies een gevonden model': 'Elige un modelo detectado',
+  'Beoordelen met Laya': 'Evaluar con Laya',
+  'Ollaya op dit apparaat': 'Ollaya en este dispositivo',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Pega un fragmento breve para evaluarlo.',
+  'Onbeslist': 'Indeterminado',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Contrasta el resultado con el texto.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Comprueba que Ollaya esté en ejecución y que el modelo seleccionado esté disponible.',
+  'De hoofdboodschap is duidelijk.': 'El mensaje principal está claro.',
+  'Kans dat de stelling klopt': 'Probabilidad de que la afirmación sea cierta',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya no pudo evaluar la afirmación.',
   'Merkstrook': 'Franja de marca',
   'Wit op zwart': 'Blanco sobre negro',
   'Groen CRT': 'CRT verde',

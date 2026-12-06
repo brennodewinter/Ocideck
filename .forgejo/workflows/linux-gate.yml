@@ -109,29 +109,33 @@ concurrency:
 jobs:
   gate-linux:
     if: ${{ inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
+    name: ${{ matrix.part == 'full' && 'gate-linux' || format('gate-linux-{0}', matrix.part) }}
     runs-on: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.release_runner != 'linux-serial' && 'docker' || 'linux-serial' }}
-    # De suite mat 81 min onder volle belasting op 08-10-2026 en naderde in
-    # de v0.7.0-preflight al 110 min. Houd ruimte
-    # voor de volledige suite, maar stop een echte hang vóór release_auto's
-    # ruimere grens van 300 min.
+    # Een releasepoort houdt het resultaat per onderdeel vast. Bij een
+    # runneronderbreking kan Forgejo alleen de getroffen job herkansen.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '["static","suite-0","suite-1"]' || '["full"]') }}
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 175 || 300 }}
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
       RELEASE_CANDIDATE: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') }}
+      RELEASE_GATE_PART: ${{ matrix.part }}
       # De volle suite belast de runner genoeg om losse schijf-I/O-tests over
       # Flutter's 30 s te duwen (run 11173). Houd een begrensde marge; tests
       # met een eigen timeout behouden die eigen grens.
       TEST_TIMEOUT: 3m
     # Voorgebakken CI-image (zie de kop van `static-gate.yml` en docs/CHECKS.md):
     # OS + node + build-toolchain + de gepinde, sha256-geverifieerde Flutter
-    # (+ precache) zitten erin, dus de per-run-installatie vervalt. Het tag ís de
-    # pin; loopt het image achter, dan valt `check-toolchain` (binnen
+    # (+ precache) zitten erin, dus de per-run-installatie vervalt. Het digest
+    # legt het image vast. Loopt het achter, dan valt `check-toolchain` (binnen
     # `make check-no-coverage`) om — fail-closed. Alleen de repo-gekoppelde dingen
     # (pub + dartcv OpenCV-build) blijven op `actions/cache`.
     container:
       options: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '--cpus 4 --memory 8g' || '' }}
-      image: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0' }}
-    steps:
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
+    steps: &linux-quality-steps
       - uses: actions/checkout@v4
 
       - name: CPU-grens van de releasepoort toepassen en controleren
@@ -139,7 +143,7 @@ jobs:
         env:
           FORGEJO_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
-          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
           EXPECTED_MEMORY_GIB: '8'
         run: node tool/enforce_release_cpu.cjs linux-gate
 
@@ -215,9 +219,17 @@ jobs:
           if [ "$RELEASE_CANDIDATE" = true ]; then
             set -- "$@" TEST_JOBS=4 CMAKE_BUILD_PARALLEL_LEVEL=2
           fi
+          case "$RELEASE_GATE_PART" in
+            full) set -- "$@" check-no-coverage ;;
+            static) set -- "$@" check-static ;;
+            suite-0|suite-1)
+              set -- "$@" test-unit-suite "TEST_SHARD_FLAGS=--total-shards=2 --shard-index=${RELEASE_GATE_PART#suite-}" ;;
+            finishing) set -- "$@" test-benchmarks test-packages ;;
+            *) echo "Onbekend onderdeel van de Linux-poort: $RELEASE_GATE_PART" >&2; exit 1 ;;
+          esac
           runuser --user ubuntu --preserve-environment -- env \
             HOME=/home/ubuntu \
-            make check-no-coverage "$@"
+            make "$@"
 
       # #3086: een afgebroken suite kan zonder faaltest eindigen. Bewaar de
       # afzonderlijke teststatussen ook wanneer de poort rood terugkomt.
@@ -225,17 +237,35 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
-          name: linux-gate-report-${{ github.sha }}
+          name: linux-gate-report-${{ github.sha }}${{ env.RELEASE_GATE_PART != 'full' && format('-{0}', env.RELEASE_GATE_PART) || '' }}
           path: build/test-report.json
           if-no-files-found: warn
           retention-days: 7
+
+  finish-release-gate:
+    # De schaalmeting begint nadat de parallelle testjobs zijn beëindigd.
+    # De publicatiecontrole leest ook de afzonderlijke testjobs terug.
+    name: gate-linux
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
+    needs: gate-linux
+    runs-on: ${{ inputs.release_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    timeout-minutes: 175
+    container:
+      options: --cpus 4 --memory 8g
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
+    env:
+      PUB_CACHE: /home/ubuntu/.pub-cache
+      RELEASE_CANDIDATE: 'true'
+      RELEASE_GATE_PART: finishing
+      TEST_TIMEOUT: 3m
+    steps: *linux-quality-steps
 
   pagination-profile:
     if: ${{ inputs.pagination_profile == true || inputs.pagination_profile == 'true' }}
     runs-on: linux-serial
     timeout-minutes: 180
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
     env:
       CMAKE_BUILD_PARALLEL_LEVEL: '4'
       LIBGL_ALWAYS_SOFTWARE: '1'

@@ -4300,6 +4300,32 @@ en de gehoste aanbieders spreken het allemaal, zodat **basis-URL + modelnaam** d
 hele modelkeuze is. Er zit niets ingebakken, en het model op je eigen machine
 draaien is wat het instellingenscherm voorstelt.
 
+### Tekst beoordelen met Laya
+
+Start de lokale server met `ollaya serve`. Ontbreekt het model
+`laya:multilingual`, voer dan `ollaya pull laya:multilingual` uit in een tweede
+terminal.
+Selecteer tekst in het document of open een dia in de desktopeditor. Kies in
+het **⋮**-menu **Beoordelen met Laya**. De dialoog test de lokale verbinding
+en toont de geïnstalleerde modellen. Het standaardadres is
+`http://127.0.0.1:11435`. Klik na het wijzigen van het adres op **Verbinding
+testen**. Kies een gevonden model of vul de modelnaam in. Met **Opslaan**
+bewaar je het adres en model voor beide editors en volgende sessies. Dat kan
+ook als Ollaya offline is.
+
+Controleer of bewerk het fragment, vul een stelling in zoals ‘De hoofdboodschap
+is duidelijk’ en start de beoordeling. Het percentage geeft aan hoe
+waarschijnlijk het model de stelling vindt. Een lange selectie kun je vóór de
+beoordeling inkorten.
+
+Kies **Overzicht** in dezelfde dialoog om meerdere hoofdstukken of
+dia’s te beoordelen. Vink de gewenste onderdelen aan en klap ze uit om de tekst
+te controleren. Vul één stelling in en kies **Starten**. Laya beoordeelt de
+gekozen onderdelen één voor één. Klap een uitkomst uit om de exacte verstuurde
+tekst terug te lezen of te kopiëren. Als een onderdeel te lang is, kies je
+**Tekstfragment** om een kortere tekst te beoordelen. Bij het sluiten verdwijnen
+de uitkomsten en gaan er geen nieuwe verzoeken uit.
+
 ### Inschakelen
 
 Twee schakelaars, bewust uit elkaar:
@@ -6485,6 +6511,33 @@ beide versies. Controleer bij opname, import en presenteren de opties op jouw
 platform.
 
 ## Thema's en taal
+
+### Taal en uiterlijk delen met Limi en Keiko
+
+Sla in Instellingen je interfacetaal en het ingebouwde profiel **Basic**,
+**Europa** of **Donker** op. Ondersteunde installaties lezen deze keuzes bij het
+opstarten, bij terugkeer naar het venster en bij het openen van Instellingen.
+Je kunt een andere taal proberen. Met **Annuleren** vervalt de voorvertoning.
+
+Bij de eerste start na een update vult een eerder opgeslagen keuze een leeg
+gedeeld veld. Hadden twee apps verschillende keuzes, dan vult de eerste geldige
+keuze het lege veld. Sla in een deelnemende app de gewenste keuze op om het
+verschil op te lossen. Je oude lokale gegevens blijven beschikbaar, inclusief
+eigen OciDeck-profielen. Een geselecteerd eigen profiel blijft in OciDeck actief
+totdat je een ander profiel kiest. Als je OciDeck terugzet naar de begintoestand,
+wist dat de lokale instellingen. De gedeelde taal en het uiterlijk kunnen bij
+terugkeer weer worden ingelezen.
+
+- Windows-desktopinstallaties delen via `%LOCALAPPDATA%\LibreKAT` als ze bij
+  dezelfde map kunnen. Native Linux-installaties gebruiken
+  `$XDG_CONFIG_HOME/librekat` of `~/.config/librekat`. Flatpak- en Snap-builds
+  blijven hun eigen voorkeuren lokaal bewaren.
+- Op macOS hebben deelnemende versies een handtekening van hetzelfde
+  ontwikkelteam en dezelfde App Group nodig. Andere versies gebruiken lokale
+  voorkeuren. [Apple App Groups](https://developer.apple.com/documentation/xcode/accessing-app-group-containers)
+- Android-, iOS- en webversies bewaren deze keuzes in hun eigen opslag. Een
+  browserorigin kan alleen zijn eigen opslag lezen. Er is geen synchronisatie
+  tussen apparaten of OS-accounts. [Browseropslag](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 
 **Een instelling vinden.** Er zijn ongeveer zestig instellingen verdeeld over twaalf tabbladen, dus
 het instellingenvenster heeft een **zoekvak** in zijn header. Typ een woord en je krijgt de

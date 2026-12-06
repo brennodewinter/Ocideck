@@ -68,6 +68,40 @@ void main() {
     },
   );
 
+  test(
+    'een mislukte schrijfactie bereikt de cache of volgende opslag niet',
+    () async {
+      final store = AtomicFilePreferencesStore(file: file);
+      expect(
+        await store.setValue('String', 'flutter.layaSettings', 'eerder'),
+        isTrue,
+      );
+      final backup = await file.rename(p.join(dir.path, 'voorkeuren.backup'));
+      final blocked = await Directory(file.path).create();
+
+      expect(
+        await store.setValue('String', 'flutter.layaSettings', 'mislukt'),
+        isFalse,
+      );
+      expect(
+        await store.getAll(),
+        containsPair('flutter.layaSettings', 'eerder'),
+      );
+
+      await blocked.delete();
+      await backup.rename(file.path);
+      expect(
+        await store.setValue('String', 'flutter.aiSettings', 'chat'),
+        isTrue,
+      );
+      final fresh = AtomicFilePreferencesStore(file: file);
+      expect(await fresh.getAll(), {
+        'flutter.layaSettings': 'eerder',
+        'flutter.aiSettings': 'chat',
+      });
+    },
+  );
+
   test('remove en clear schrappen alleen flutter-sleutels', () async {
     await file.writeAsString(jsonEncode({'flutter.a': 1, 'other.keep': 2}));
     final store = AtomicFilePreferencesStore(file: file);
