@@ -542,8 +542,11 @@ class AppTheme {
     // De gedeelde builder overschrijft het gekozen interfacelettertype.
     return theme.copyWith(
       textTheme: theme.textTheme.apply(fontFamily: profile.fontFamily),
-      // Houd de verduistering van het onderliggende scherm gelijk bij modale dialogen.
+      // Houd de verduistering van het onderliggende scherm gelijk bij modale vensters.
       dialogTheme: theme.dialogTheme.copyWith(barrierColor: Colors.black54),
+      bottomSheetTheme: theme.bottomSheetTheme.copyWith(
+        modalBarrierColor: Colors.black54,
+      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: buttonStyle?.copyWith(
           textStyle: WidgetStateProperty.resolveWith(
