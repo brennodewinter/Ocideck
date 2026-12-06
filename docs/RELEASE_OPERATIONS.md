@@ -2,6 +2,11 @@
 
 ## Vieruurdoel voor de volledige release (#3387)
 
+Vier uur is een streefwaarde. Publiceer zodra de vereiste controles en
+getekende kanaalbewijzen groen zijn, ook bij een langere doorlooptijd.
+Registreer de overschrijding en gebruik voor #3387 de werkelijk gemeten keten
+tot en met de openbare verificatie.
+
 Bij [0.7.24](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/tag/v0.7.24)
 liep de klok op 5 december 2026 van 02:24:23 UTC (eerste brongebonden poort)
 tot 12:34:14 UTC (alle negen kanalen openbaar geverifieerd): 10 uur en 10
@@ -39,10 +44,16 @@ De Windowscoördinatie kan dezelfde uitwijkroute gebruiken, ook bij hervatting.
 De native Windows-bouw en tests blijven op GitHub draaien.
 
 Voor een proef die stopt bij de getekende kandidaat geeft de publicatiemeting
-van 0.7.24 een doel van 3 uur en 12 minuten voor die kandidaat. Bewaar bij een
-echte release ook de tijden van de laatste openbare artefactcontrole, webdemo,
-downloadpagina en beide Homebrew-repositories. Gebruik de volledige gemeten
-keten als sluitbewijs voor #3387.
+van 0.7.24 een richtwaarde van 3 uur en 12 minuten voor die kandidaat. Bewaar
+bij een echte release ook de tijden van de laatste openbare artefactcontrole,
+webdemo, downloadpagina en beide Homebrew-repositories. Gebruik de volledige
+gemeten keten als sluitbewijs voor #3387.
+
+Bij 0.7.25 onderbrak de runner de Linux-bronpoort na 175 minuten met 16.321
+geslaagde tests. De exacte releasepoort houdt de statische controles, twee
+delen van de volledige Flutter-testsuite en de benchmarks en pakkettests bij
+als afzonderlijke jobs. De eindcontrole vereist succes van alle onderdelen.
+Herkans bij een runneronderbreking alleen de getroffen job in dezelfde run.
 
 ## Bewezen configuratie op 3 november 2026
 
