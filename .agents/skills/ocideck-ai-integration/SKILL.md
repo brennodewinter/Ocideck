@@ -12,9 +12,9 @@ install global plugins, contact model services or change the user's settings.
 
 ## Find the existing boundary
 
-- [AiClientService](../../../lib/services/ai_client_service.dart) is the shared
-  `/v1/chat/completions` client. Its transport is injectable; request decoding
-  validates completed assistant drafts before the consumer receives text.
+- [AiClientService](../../../lib/services/ai_client_service.dart) adapts AppFoundation’s
+  `ai_client` for `/v1/chat/completions`. Its transport is injectable and
+  the shared client validates completed assistant drafts before returning text.
 - [AiSecurityGate](../../../lib/services/ai_security_gate.dart) owns the
   destination/consent decisions. Network access goes through the existing
   `network_guard` transport, including DNS pinning and redirect refusal.
