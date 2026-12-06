@@ -631,7 +631,7 @@ class _TextExcerpt extends StatelessWidget {
   Widget build(BuildContext context) => ExpansionTile(
     title: Text(label),
     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
     children: [SelectableText(text, key: textKey)],
   );
 }
