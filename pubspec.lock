@@ -1378,6 +1378,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.10.2"
+  speech_transcription:
+    dependency: "direct main"
+    description:
+      path: "packages/speech_transcription"
+      ref: "speech_transcription-v0.1.0"
+      resolved-ref: "767c8629747c3c3b60640684cc2a8acf1d04c4e1"
+      url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
+    source: git
+    version: "0.1.0"
   stack_trace:
     dependency: transitive
     description:

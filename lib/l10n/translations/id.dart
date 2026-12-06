@@ -1538,6 +1538,9 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Voorbeeldstellingen': 'Contoh pernyataan',
+  'Vakjargon wordt uitgelegd.': 'Istilah teknis dijelaskan.',
+  'De volgende stap is concreet.': 'Langkah selanjutnya bersifat konkret.',
   'Tekstfragment': 'Kutipan teks',
   'Beoordeeld tekstfragment': 'Kutipan teks yang dinilai',
   'Geen zichtbare tekst.': 'Tidak ada teks yang terlihat.',

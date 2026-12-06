@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:e195ab19-a5a8-5588-8798-ec6626a8c001",
+  "serialNumber": "urn:uuid:d38d6c1e-a2af-5b6c-8a6e-be4350261a86",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-06T19:36:15.091522Z",
+    "timestamp": "2026-12-06T21:30:14.258108Z",
     "tools": {
       "components": [
         {
@@ -7087,6 +7087,53 @@
       ]
     },
     {
+      "bom-ref": "git:speech_transcription@0.1.0",
+      "type": "library",
+      "supplier": {
+        "name": "pawprint.vigilis.online",
+        "url": [
+          "https://pawprint.vigilis.online"
+        ]
+      },
+      "name": "speech_transcription",
+      "version": "0.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "EUPL-1.2"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "dart-package"
+        },
+        {
+          "name": "cdx:pub:scope",
+          "value": "direct main"
+        },
+        {
+          "name": "ocideck:resolved-revision",
+          "value": "767c8629747c3c3b60640684cc2a8acf1d04c4e1"
+        },
+        {
+          "name": "ocideck:package-subpath",
+          "value": "packages/speech_transcription"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Source: git."
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:pub/stack_trace@1.12.2",
       "type": "library",
       "supplier": {
@@ -11332,6 +11379,7 @@
         "git:nativeapi@0.1.4",
         "git:network_guard@0.2.0",
         "git:secret_storage@0.1.0",
+        "git:speech_transcription@0.1.0",
         "git:video_player_win@3.3.1",
         "pkg:npm/dompurify@3.5.1",
         "pkg:npm/highlight.js@11.11.1",
@@ -12854,6 +12902,14 @@
         "pkg:pub/collection@1.19.1",
         "pkg:pub/path@1.9.1",
         "pkg:pub/term_glyph@1.2.2"
+      ]
+    },
+    {
+      "ref": "git:speech_transcription@0.1.0",
+      "dependsOn": [
+        "git:network_guard@0.2.0",
+        "pkg:pub/web@1.1.2",
+        "sdk:flutter@0.0.0"
       ]
     },
     {

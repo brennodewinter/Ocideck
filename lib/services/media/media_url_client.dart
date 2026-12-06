@@ -46,7 +46,11 @@ class MediaUrlPayload {
 class MediaUrlClient {
   MediaUrlClient({required this.mayUseNetwork, AsrTransport? transport})
     : _transport =
-          transport ?? createAsrTransport(maxResponseBytes: 8 * 1024 * 1024);
+          transport ??
+          createAsrTransport(
+            maxResponseBytes: 8 * 1024 * 1024,
+            followBrowserRedirects: true,
+          );
   final bool Function() mayUseNetwork;
   final AsrTransport _transport;
   AsrSendHandle? _pending;

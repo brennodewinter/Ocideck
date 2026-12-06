@@ -1537,6 +1537,9 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Voorbeeldstellingen': 'Exempel på påståenden',
+  'Vakjargon wordt uitgelegd.': 'Facktermer förklaras.',
+  'De volgende stap is concreet.': 'Nästa steg är konkret.',
   'Tekstfragment': 'Textutdrag',
   'Beoordeeld tekstfragment': 'Bedömt textutdrag',
   'Geen zichtbare tekst.': 'Ingen synlig text.',

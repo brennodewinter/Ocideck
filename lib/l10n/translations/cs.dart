@@ -1538,6 +1538,9 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Voorbeeldstellingen': 'Příklady tvrzení',
+  'Vakjargon wordt uitgelegd.': 'Odborné výrazy jsou vysvětleny.',
+  'De volgende stap is concreet.': 'Další krok je konkrétní.',
   'Tekstfragment': 'Úryvek textu',
   'Beoordeeld tekstfragment': 'Hodnocený úryvek textu',
   'Geen zichtbare tekst.': 'Žádný viditelný text.',

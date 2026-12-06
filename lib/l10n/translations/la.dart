@@ -1549,6 +1549,9 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Voorbeeldstellingen': 'Exempla enuntiatorum',
+  'Vakjargon wordt uitgelegd.': 'Vocabula artis explicantur.',
+  'De volgende stap is concreet.': 'Gradus proximus definitus est.',
   'Tekstfragment': 'Fragmentum textus',
   'Beoordeeld tekstfragment': 'Fragmentum textus aestimatum',
   'Geen zichtbare tekst.': 'Nullus textus visibilis.',

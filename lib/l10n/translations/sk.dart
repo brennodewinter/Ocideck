@@ -1541,6 +1541,9 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Voorbeeldstellingen': 'Príklady tvrdení',
+  'Vakjargon wordt uitgelegd.': 'Odborné výrazy sú vysvetlené.',
+  'De volgende stap is concreet.': 'Ďalší krok je konkrétny.',
   'Tekstfragment': 'Úryvok textu',
   'Beoordeeld tekstfragment': 'Posúdený úryvok textu',
   'Geen zichtbare tekst.': 'Žiadny viditeľný text.',

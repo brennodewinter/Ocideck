@@ -1538,6 +1538,9 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Voorbeeldstellingen': 'Biispielussage',
+  'Vakjargon wordt uitgelegd.': 'Fachusdrück wärded erklärt.',
+  'De volgende stap is concreet.': 'De nächscht Schritt isch konkret.',
   'Tekstfragment': 'Textusschnitt',
   'Beoordeeld tekstfragment': 'Beurteilter Textusschnitt',
   'Geen zichtbare tekst.': 'Kei sichtbare Text.',

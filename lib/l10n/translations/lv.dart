@@ -1534,6 +1534,9 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Voorbeeldstellingen': 'Apgalvojumu piemēri',
+  'Vakjargon wordt uitgelegd.': 'Profesionālie termini ir izskaidroti.',
+  'De volgende stap is concreet.': 'Nākamais solis ir konkrēts.',
   'Tekstfragment': 'Teksta fragments',
   'Beoordeeld tekstfragment': 'Novērtētais teksta fragments',
   'Geen zichtbare tekst.': 'Nav redzama teksta.',

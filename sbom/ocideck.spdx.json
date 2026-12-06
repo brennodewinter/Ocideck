@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.15+57",
-  "documentNamespace": "https://ocideck.app/spdx/21fed4c8-872f-5b94-816e-6e48bf5f6679",
+  "documentNamespace": "https://ocideck.app/spdx/81e1fdb4-12d2-5fec-83cc-7cc70708a535",
   "creationInfo": {
-    "created": "2026-12-06T19:36:15.091522Z",
+    "created": "2026-12-06T21:30:14.258108Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -3711,7 +3711,19 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-169-stack-trace",
+      "SPDXID": "SPDXRef-169-speech-transcription",
+      "name": "speech_transcription",
+      "versionInfo": "0.1.0",
+      "supplier": "Organization: pawprint.vigilis.online",
+      "downloadLocation": "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "EUPL-1.2",
+      "licenseDeclared": "EUPL-1.2",
+      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 767c8629747c3c3b60640684cc2a8acf1d04c4e1; package subpath packages/speech_transcription.",
+      "comment": "Source: git."
+    },
+    {
+      "SPDXID": "SPDXRef-170-stack-trace",
       "name": "stack_trace",
       "versionInfo": "1.12.2",
       "supplier": "Organization: dart-lang",
@@ -3734,7 +3746,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-170-state-notifier",
+      "SPDXID": "SPDXRef-171-state-notifier",
       "name": "state_notifier",
       "versionInfo": "1.0.0",
       "supplier": "Organization: rrousselGit",
@@ -3757,7 +3769,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-171-stream-channel",
+      "SPDXID": "SPDXRef-172-stream-channel",
       "name": "stream_channel",
       "versionInfo": "2.1.4",
       "supplier": "Organization: dart-lang",
@@ -3780,7 +3792,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-172-string-scanner",
+      "SPDXID": "SPDXRef-173-string-scanner",
       "name": "string_scanner",
       "versionInfo": "1.4.1",
       "supplier": "Organization: dart-lang",
@@ -3803,7 +3815,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-173-sync-http",
+      "SPDXID": "SPDXRef-174-sync-http",
       "name": "sync_http",
       "versionInfo": "0.3.2",
       "supplier": "Organization: google",
@@ -3826,7 +3838,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-174-synchronized",
+      "SPDXID": "SPDXRef-175-synchronized",
       "name": "synchronized",
       "versionInfo": "3.6.1+1",
       "supplier": "Organization: tekartik",
@@ -3849,7 +3861,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-175-term-glyph",
+      "SPDXID": "SPDXRef-176-term-glyph",
       "name": "term_glyph",
       "versionInfo": "1.2.2",
       "supplier": "Organization: dart-lang",
@@ -3872,7 +3884,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-176-test-api",
+      "SPDXID": "SPDXRef-177-test-api",
       "name": "test_api",
       "versionInfo": "0.7.14",
       "supplier": "Organization: dart-lang",
@@ -3895,7 +3907,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-177-timezone",
+      "SPDXID": "SPDXRef-178-timezone",
       "name": "timezone",
       "versionInfo": "0.11.2",
       "supplier": "Organization: dart-lang",
@@ -3918,7 +3930,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-178-tuple",
+      "SPDXID": "SPDXRef-179-tuple",
       "name": "tuple",
       "versionInfo": "2.0.2",
       "supplier": "Organization: google",
@@ -3941,7 +3953,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-179-typed-data",
+      "SPDXID": "SPDXRef-180-typed-data",
       "name": "typed_data",
       "versionInfo": "1.4.0",
       "supplier": "Organization: dart-lang",
@@ -3964,7 +3976,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-180-universal-platform",
+      "SPDXID": "SPDXRef-181-universal-platform",
       "name": "universal_platform",
       "versionInfo": "1.1.0",
       "supplier": "Organization: gskinnerTeam",
@@ -3987,7 +3999,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-181-uri-parser",
+      "SPDXID": "SPDXRef-182-uri-parser",
       "name": "uri_parser",
       "versionInfo": "3.0.2",
       "supplier": "Organization: alexmercerind",
@@ -4010,7 +4022,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-182-url-launcher",
+      "SPDXID": "SPDXRef-183-url-launcher",
       "name": "url_launcher",
       "versionInfo": "6.3.3",
       "supplier": "Organization: flutter",
@@ -4033,7 +4045,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-183-url-launcher-android",
+      "SPDXID": "SPDXRef-184-url-launcher-android",
       "name": "url_launcher_android",
       "versionInfo": "6.3.35",
       "supplier": "Organization: flutter",
@@ -4056,7 +4068,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-184-url-launcher-ios",
+      "SPDXID": "SPDXRef-185-url-launcher-ios",
       "name": "url_launcher_ios",
       "versionInfo": "6.4.2",
       "supplier": "Organization: flutter",
@@ -4079,7 +4091,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-185-url-launcher-linux",
+      "SPDXID": "SPDXRef-186-url-launcher-linux",
       "name": "url_launcher_linux",
       "versionInfo": "3.2.3",
       "supplier": "Organization: flutter",
@@ -4102,7 +4114,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-186-url-launcher-macos",
+      "SPDXID": "SPDXRef-187-url-launcher-macos",
       "name": "url_launcher_macos",
       "versionInfo": "3.2.6",
       "supplier": "Organization: flutter",
@@ -4125,7 +4137,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-187-url-launcher-platform-interface",
+      "SPDXID": "SPDXRef-188-url-launcher-platform-interface",
       "name": "url_launcher_platform_interface",
       "versionInfo": "2.3.2",
       "supplier": "Organization: flutter",
@@ -4148,7 +4160,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-188-url-launcher-web",
+      "SPDXID": "SPDXRef-189-url-launcher-web",
       "name": "url_launcher_web",
       "versionInfo": "2.4.3",
       "supplier": "Organization: flutter",
@@ -4171,7 +4183,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-189-url-launcher-windows",
+      "SPDXID": "SPDXRef-190-url-launcher-windows",
       "name": "url_launcher_windows",
       "versionInfo": "3.1.7",
       "supplier": "Organization: flutter",
@@ -4194,7 +4206,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-190-uuid",
+      "SPDXID": "SPDXRef-191-uuid",
       "name": "uuid",
       "versionInfo": "4.6.0",
       "supplier": "Organization: Daegalus",
@@ -4217,7 +4229,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-191-vector-graphics",
+      "SPDXID": "SPDXRef-192-vector-graphics",
       "name": "vector_graphics",
       "versionInfo": "1.3.2",
       "supplier": "Organization: flutter",
@@ -4240,7 +4252,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-192-vector-graphics-codec",
+      "SPDXID": "SPDXRef-193-vector-graphics-codec",
       "name": "vector_graphics_codec",
       "versionInfo": "1.2.0",
       "supplier": "Organization: flutter",
@@ -4263,7 +4275,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-193-vector-graphics-compiler",
+      "SPDXID": "SPDXRef-194-vector-graphics-compiler",
       "name": "vector_graphics_compiler",
       "versionInfo": "1.3.8",
       "supplier": "Organization: flutter",
@@ -4286,7 +4298,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-194-vector-math",
+      "SPDXID": "SPDXRef-195-vector-math",
       "name": "vector_math",
       "versionInfo": "2.4.4",
       "supplier": "Organization: flutter",
@@ -4309,7 +4321,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-195-video-player",
+      "SPDXID": "SPDXRef-196-video-player",
       "name": "video_player",
       "versionInfo": "2.14.1",
       "supplier": "Organization: flutter",
@@ -4332,7 +4344,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-196-video-player-android",
+      "SPDXID": "SPDXRef-197-video-player-android",
       "name": "video_player_android",
       "versionInfo": "2.13.0",
       "supplier": "Organization: flutter",
@@ -4355,7 +4367,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-197-video-player-avfoundation",
+      "SPDXID": "SPDXRef-198-video-player-avfoundation",
       "name": "video_player_avfoundation",
       "versionInfo": "2.12.6",
       "supplier": "Organization: flutter",
@@ -4378,7 +4390,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-198-video-player-media-kit",
+      "SPDXID": "SPDXRef-199-video-player-media-kit",
       "name": "video_player_media_kit",
       "versionInfo": "2.0.0",
       "supplier": "Organization: media-kit",
@@ -4401,7 +4413,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-199-video-player-platform-interface",
+      "SPDXID": "SPDXRef-200-video-player-platform-interface",
       "name": "video_player_platform_interface",
       "versionInfo": "6.9.0",
       "supplier": "Organization: flutter",
@@ -4424,7 +4436,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-200-video-player-web",
+      "SPDXID": "SPDXRef-201-video-player-web",
       "name": "video_player_web",
       "versionInfo": "2.4.0",
       "supplier": "Organization: flutter",
@@ -4447,7 +4459,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-201-video-player-win",
+      "SPDXID": "SPDXRef-202-video-player-win",
       "name": "video_player_win",
       "versionInfo": "3.3.1",
       "supplier": "Organization: jakky1",
@@ -4459,7 +4471,7 @@
       "comment": "Source: git."
     },
     {
-      "SPDXID": "SPDXRef-202-vm-service",
+      "SPDXID": "SPDXRef-203-vm-service",
       "name": "vm_service",
       "versionInfo": "15.4.0",
       "supplier": "Organization: dart-lang",
@@ -4482,7 +4494,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-203-wakelock-plus",
+      "SPDXID": "SPDXRef-204-wakelock-plus",
       "name": "wakelock_plus",
       "versionInfo": "1.8.0",
       "supplier": "Organization: fluttercommunity",
@@ -4505,7 +4517,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-204-wakelock-plus-platform-interface",
+      "SPDXID": "SPDXRef-205-wakelock-plus-platform-interface",
       "name": "wakelock_plus_platform_interface",
       "versionInfo": "1.7.0",
       "supplier": "Organization: fluttercommunity",
@@ -4528,7 +4540,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-205-watcher",
+      "SPDXID": "SPDXRef-206-watcher",
       "name": "watcher",
       "versionInfo": "1.2.1",
       "supplier": "Organization: dart-lang",
@@ -4551,7 +4563,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-206-web",
+      "SPDXID": "SPDXRef-207-web",
       "name": "web",
       "versionInfo": "1.1.2",
       "supplier": "Organization: dart-lang",
@@ -4574,7 +4586,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-207-webdriver",
+      "SPDXID": "SPDXRef-208-webdriver",
       "name": "webdriver",
       "versionInfo": "3.2.0",
       "supplier": "Organization: google",
@@ -4597,7 +4609,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-208-webrtc-interface",
+      "SPDXID": "SPDXRef-209-webrtc-interface",
       "name": "webrtc_interface",
       "versionInfo": "1.6.0",
       "supplier": "Organization: flutter-webrtc.org",
@@ -4620,7 +4632,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-209-webview-flutter",
+      "SPDXID": "SPDXRef-210-webview-flutter",
       "name": "webview_flutter",
       "versionInfo": "4.14.1",
       "supplier": "Organization: flutter",
@@ -4643,7 +4655,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-210-webview-flutter-android",
+      "SPDXID": "SPDXRef-211-webview-flutter-android",
       "name": "webview_flutter_android",
       "versionInfo": "4.14.1",
       "supplier": "Organization: flutter",
@@ -4666,7 +4678,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-211-webview-flutter-platform-interface",
+      "SPDXID": "SPDXRef-212-webview-flutter-platform-interface",
       "name": "webview_flutter_platform_interface",
       "versionInfo": "2.15.1",
       "supplier": "Organization: flutter",
@@ -4689,7 +4701,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-212-webview-flutter-web",
+      "SPDXID": "SPDXRef-213-webview-flutter-web",
       "name": "webview_flutter_web",
       "versionInfo": "0.2.3+4",
       "supplier": "Organization: flutter",
@@ -4712,7 +4724,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-213-webview-flutter-wkwebview",
+      "SPDXID": "SPDXRef-214-webview-flutter-wkwebview",
       "name": "webview_flutter_wkwebview",
       "versionInfo": "3.27.2",
       "supplier": "Organization: flutter",
@@ -4735,7 +4747,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-214-win32",
+      "SPDXID": "SPDXRef-215-win32",
       "name": "win32",
       "versionInfo": "6.4.0",
       "supplier": "Organization: halildurmus",
@@ -4758,7 +4770,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-215-windows-file-picker",
+      "SPDXID": "SPDXRef-216-windows-file-picker",
       "name": "windows_file_picker",
       "versionInfo": "2.1.0",
       "supplier": "Organization: vicajilau",
@@ -4781,7 +4793,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-216-x509",
+      "SPDXID": "SPDXRef-217-x509",
       "name": "x509",
       "versionInfo": "0.2.4+3",
       "supplier": "Organization: appsup-dart",
@@ -4804,7 +4816,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-217-xdg-directories",
+      "SPDXID": "SPDXRef-218-xdg-directories",
       "name": "xdg_directories",
       "versionInfo": "1.1.0",
       "supplier": "Organization: flutter",
@@ -4827,7 +4839,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-218-xml",
+      "SPDXID": "SPDXRef-219-xml",
       "name": "xml",
       "versionInfo": "7.0.1",
       "supplier": "Organization: renggli",
@@ -4850,7 +4862,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-219-yaml",
+      "SPDXID": "SPDXRef-220-yaml",
       "name": "yaml",
       "versionInfo": "3.1.4",
       "supplier": "Organization: dart-lang",
@@ -4873,7 +4885,7 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-220-highlight.css",
+      "SPDXID": "SPDXRef-221-highlight.css",
       "name": "highlight.css",
       "versionInfo": "11.11.1",
       "downloadLocation": "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css",
@@ -4889,7 +4901,7 @@
       "comment": "Hash-pinned export asset (no npm package)."
     },
     {
-      "SPDXID": "SPDXRef-221-ocideck-form-core",
+      "SPDXID": "SPDXRef-222-ocideck-form-core",
       "name": "ocideck_form_core",
       "versionInfo": "0.0.1",
       "supplier": "Organization: Stichting LibreKAT",
@@ -4900,7 +4912,7 @@
       "comment": "First-party package in packages/ocideck_form_core, part of this repository and released with it; it has no archive hash of its own."
     },
     {
-      "SPDXID": "SPDXRef-222-ociserve-file-contract",
+      "SPDXID": "SPDXRef-223-ociserve-file-contract",
       "name": "ociserve_file_contract",
       "versionInfo": "1.0.0",
       "supplier": "Organization: Stichting LibreKAT",
@@ -4911,7 +4923,7 @@
       "comment": "First-party package in packages/ociserve_file_contract, part of this repository and released with it; it has no archive hash of its own."
     },
     {
-      "SPDXID": "SPDXRef-223-EB-Garamond",
+      "SPDXID": "SPDXRef-224-EB-Garamond",
       "name": "EB Garamond",
       "supplier": "Organization: The EB Garamond Project Authors",
       "downloadLocation": "NOASSERTION",
@@ -4934,7 +4946,7 @@
       "comment": "Bundled font file assets/EBGaramond-Italic-Variable.ttf."
     },
     {
-      "SPDXID": "SPDXRef-224-EB-Garamond",
+      "SPDXID": "SPDXRef-225-EB-Garamond",
       "name": "EB Garamond",
       "supplier": "Organization: The EB Garamond Project Authors",
       "downloadLocation": "NOASSERTION",
@@ -4957,7 +4969,7 @@
       "comment": "Bundled font file assets/EBGaramond-Variable.ttf."
     },
     {
-      "SPDXID": "SPDXRef-225-Inter",
+      "SPDXID": "SPDXRef-226-Inter",
       "name": "Inter",
       "supplier": "Organization: The Inter Project Authors",
       "downloadLocation": "NOASSERTION",
@@ -4980,7 +4992,7 @@
       "comment": "Bundled font file assets/Inter-Variable.ttf."
     },
     {
-      "SPDXID": "SPDXRef-226-Lora",
+      "SPDXID": "SPDXRef-227-Lora",
       "name": "Lora",
       "supplier": "Organization: The Lora Project Authors",
       "downloadLocation": "NOASSERTION",
@@ -5003,7 +5015,7 @@
       "comment": "Bundled font file assets/Lora-Variable.ttf."
     },
     {
-      "SPDXID": "SPDXRef-227-Noto-Color-Emoji",
+      "SPDXID": "SPDXRef-228-Noto-Color-Emoji",
       "name": "Noto Color Emoji",
       "supplier": "Organization: Google Inc.",
       "downloadLocation": "NOASSERTION",
@@ -5026,7 +5038,7 @@
       "comment": "Bundled font file assets/NotoColorEmoji0.woff2."
     },
     {
-      "SPDXID": "SPDXRef-228-Noto-Sans-Math",
+      "SPDXID": "SPDXRef-229-Noto-Sans-Math",
       "name": "Noto Sans Math",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -5048,7 +5060,7 @@
       "comment": "Bundled font file assets/NotoSansMath-subset.ttf."
     },
     {
-      "SPDXID": "SPDXRef-229-Roboto",
+      "SPDXID": "SPDXRef-230-Roboto",
       "name": "Roboto",
       "supplier": "Organization: The Roboto Project Authors",
       "downloadLocation": "NOASSERTION",
@@ -5071,7 +5083,7 @@
       "comment": "Bundled font file assets/Roboto-Variable.ttf."
     },
     {
-      "SPDXID": "SPDXRef-230-Roboto-Mono",
+      "SPDXID": "SPDXRef-231-Roboto-Mono",
       "name": "Roboto Mono",
       "supplier": "Organization: The Roboto Mono Project Authors",
       "downloadLocation": "NOASSERTION",
@@ -5094,7 +5106,7 @@
       "comment": "Bundled font file assets/RobotoMono-Variable.ttf."
     },
     {
-      "SPDXID": "SPDXRef-231-Carotene",
+      "SPDXID": "SPDXRef-232-Carotene",
       "name": "Carotene",
       "versionInfo": "0.0.1",
       "supplier": "Organization: opencv",
@@ -5112,7 +5124,7 @@
       "comment": "Release targets: macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-232-FFmpeg-macOS-audio-decoder",
+      "SPDXID": "SPDXRef-233-FFmpeg-macOS-audio-decoder",
       "name": "FFmpeg macOS audio decoder",
       "versionInfo": "9.0.2",
       "supplier": "Organization: FFmpeg developers",
@@ -5136,7 +5148,7 @@
       "comment": "Standalone macOS helper, no OciDeck libav linking. Complete unmodified corresponding source and configure recipe ship inside Contents/Resources/ffmpeg. GPL/nonfree/version3, external library autodetection and network protocols are disabled. Exact configure flags: --disable-everything --disable-autodetect --disable-doc --disable-network --disable-gpl --disable-nonfree --disable-version3 --disable-shared --enable-static --enable-small --disable-programs --enable-ffmpeg --disable-avdevice --disable-swscale --disable-videotoolbox --disable-audiotoolbox --disable-securetransport --disable-asm --disable-debug --disable-iconv --enable-avfilter --enable-swresample --enable-filter=aresample,aformat,anull --enable-protocol=file --enable-demuxer=matroska,avi,wav,ogg,mp3,mov,flac,aac,aiff,caf,asf --enable-decoder=aac,aac_fixed,alac,flac,mp3,mp3float,opus,vorbis,wmav1,wmav2,adpcm_ima_wav,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_f64le,pcm_u8,pcm_mulaw,pcm_alaw,pcm_s16be,pcm_s24be,pcm_s32be,pcm_f32be,pcm_f64be,pcm_s8 --enable-parser=aac,mpegaudio,opus,vorbis,flac --enable-encoder=pcm_s16le --enable-muxer=wav --cc=/usr/bin/clang --ld=/usr/bin/clang --extra-cflags=-mmacosx-version-min=12.0 --extra-ldflags=-mmacosx-version-min=12.0"
     },
     {
-      "SPDXID": "SPDXRef-233-FlatBuffers",
+      "SPDXID": "SPDXRef-234-FlatBuffers",
       "name": "FlatBuffers",
       "versionInfo": "25.9.23",
       "supplier": "Organization: opencv",
@@ -5154,7 +5166,7 @@
       "comment": "Release targets: linux-x64, windows-x64, macos-x64, macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-234-JasPer",
+      "SPDXID": "SPDXRef-235-JasPer",
       "name": "JasPer",
       "versionInfo": "1.900.1",
       "supplier": "Organization: opencv",
@@ -5172,7 +5184,7 @@
       "comment": "Release targets: macos-x64, macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-235-KleidiCV",
+      "SPDXID": "SPDXRef-236-KleidiCV",
       "name": "KleidiCV",
       "versionInfo": "0.7.0",
       "supplier": "Organization: gitlab.arm.com",
@@ -5190,7 +5202,7 @@
       "comment": "Release targets: macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-236-LibTIFF",
+      "SPDXID": "SPDXRef-237-LibTIFF",
       "name": "LibTIFF",
       "versionInfo": "4.7.1",
       "supplier": "Organization: opencv",
@@ -5208,7 +5220,7 @@
       "comment": "Release targets: linux-x64, windows-x64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-237-Microsoft-Edge-WebView2-loader",
+      "SPDXID": "SPDXRef-238-Microsoft-Edge-WebView2-loader",
       "name": "Microsoft Edge WebView2 loader",
       "versionInfo": "1.0.1661.34",
       "supplier": "Organization: Microsoft Corporation",
@@ -5232,7 +5244,7 @@
       "comment": "Windows-only SDK loader linked statically by webview_win_floating. SHA-256 identifies the NuGet SDK archive. The separately installed WebView2 Runtime is an OS prerequisite."
     },
     {
-      "SPDXID": "SPDXRef-238-OpenCV",
+      "SPDXID": "SPDXRef-239-OpenCV",
       "name": "OpenCV",
       "versionInfo": "4.13.0",
       "supplier": "Organization: OpenCV",
@@ -5251,7 +5263,7 @@
       "comment": "Release targets: linux-x64, windows-x64, macos-x64, macos-arm64. Statically included in the desktop dartcv4 native library. The release gate checks its build report for each shipped target."
     },
     {
-      "SPDXID": "SPDXRef-239-OpenJPEG",
+      "SPDXID": "SPDXRef-240-OpenJPEG",
       "name": "OpenJPEG",
       "versionInfo": "2.5.3",
       "supplier": "Organization: opencv",
@@ -5269,7 +5281,7 @@
       "comment": "Release targets: linux-x64, windows-x64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-240-PDFium",
+      "SPDXID": "SPDXRef-241-PDFium",
       "name": "PDFium",
       "versionInfo": "158.0.8125.0",
       "supplier": "Organization: The PDFium Authors",
@@ -5287,7 +5299,7 @@
       "comment": "Native runtime bundled by pdfium_dart/pdfium_flutter. The separate web WASM in pdfrx 3.2.0 has SHA-256 5b2cbb18e9dc361dae375e971c7e75f7306d39b7749ad4fced475579e6a549df; the Darwin XCFramework archive is pinned upstream as 4e83df9e096b98963070a91e1c8fe7252d5c3a80d505e8acfda3f18ac904230d. Other native targets are release-pinned by the upstream build hook."
     },
     {
-      "SPDXID": "SPDXRef-241-Protocol-Buffers",
+      "SPDXID": "SPDXRef-242-Protocol-Buffers",
       "name": "Protocol Buffers",
       "versionInfo": "3.19.1",
       "supplier": "Organization: opencv",
@@ -5305,7 +5317,7 @@
       "comment": "Release targets: linux-x64, windows-x64, macos-x64, macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-242-Windows-Implementation-Library",
+      "SPDXID": "SPDXRef-243-Windows-Implementation-Library",
       "name": "Windows Implementation Library",
       "versionInfo": "1.0.220914.1",
       "supplier": "Organization: Microsoft Corporation",
@@ -5329,7 +5341,7 @@
       "comment": "Windows-only C++ helper headers compiled into webview_win_floating. SHA-256 identifies the NuGet archive."
     },
     {
-      "SPDXID": "SPDXRef-243-libjpeg-turbo",
+      "SPDXID": "SPDXRef-244-libjpeg-turbo",
       "name": "libjpeg-turbo",
       "versionInfo": "3.1.2",
       "supplier": "Organization: opencv",
@@ -5347,7 +5359,7 @@
       "comment": "Release targets: linux-x64, windows-x64, macos-x64, macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-244-libpng",
+      "SPDXID": "SPDXRef-245-libpng",
       "name": "libpng",
       "versionInfo": "1.6.53",
       "supplier": "Organization: opencv",
@@ -5365,7 +5377,7 @@
       "comment": "Release targets: linux-x64, windows-x64, macos-x64, macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-245-libwebp",
+      "SPDXID": "SPDXRef-246-libwebp",
       "name": "libwebp",
       "versionInfo": "1.6.0",
       "supplier": "Organization: opencv",
@@ -5383,7 +5395,7 @@
       "comment": "Release targets: linux-x64, windows-x64, macos-x64, macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-246-libwebrtc",
+      "SPDXID": "SPDXRef-247-libwebrtc",
       "name": "libwebrtc",
       "versionInfo": "libwebrtc.m150.7871.03",
       "supplier": "Organization: WebRTC SDK",
@@ -5407,7 +5419,7 @@
       "comment": "Release targets: linux-x64. Upstream archive SHA-256. The release gate checks the packaged binary against the pinned upstream build. The upstream archive does not provide a dependency SBOM for its internal libraries."
     },
     {
-      "SPDXID": "SPDXRef-247-libwebrtc",
+      "SPDXID": "SPDXRef-248-libwebrtc",
       "name": "libwebrtc",
       "versionInfo": "150.7871.01",
       "supplier": "Organization: WebRTC SDK",
@@ -5431,7 +5443,7 @@
       "comment": "Release targets: macos-x64, macos-arm64. Upstream archive SHA-256. The release gate checks the packaged binary against the pinned upstream build. The upstream archive does not provide a dependency SBOM for its internal libraries."
     },
     {
-      "SPDXID": "SPDXRef-248-libwebrtc",
+      "SPDXID": "SPDXRef-249-libwebrtc",
       "name": "libwebrtc",
       "versionInfo": "libwebrtc.m150.7871.03",
       "supplier": "Organization: WebRTC SDK",
@@ -5455,7 +5467,7 @@
       "comment": "Release targets: windows-x64. Upstream archive SHA-256. The release gate checks the packaged binary against the pinned upstream build. The upstream archive does not provide a dependency SBOM for its internal libraries."
     },
     {
-      "SPDXID": "SPDXRef-249-quirc",
+      "SPDXID": "SPDXRef-250-quirc",
       "name": "quirc",
       "versionInfo": "1.0",
       "supplier": "Organization: opencv",
@@ -5473,7 +5485,7 @@
       "comment": "Release targets: linux-x64, windows-x64, macos-x64, macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-250-whisper.cpp--whisper-cli---whisper-wasm-",
+      "SPDXID": "SPDXRef-251-whisper.cpp--whisper-cli---whisper-wasm-",
       "name": "whisper.cpp (whisper-cli / whisper-wasm)",
       "versionInfo": "1.9.5",
       "supplier": "Organization: Georgi Gerganov and contributors",
@@ -5497,7 +5509,7 @@
       "comment": "Local speech-recognition engine compiled from the pinned source tarball twice over: scripts/build_whisper_cli.sh ships whisper-cli inside the desktop bundles, and the Emscripten build in web/whisper/ ships inside the web bundle (#2513, hash-pinned by web/whisper/manifest.json). Model weights are never bundled — the user downloads them through the guarded catalog flow."
     },
     {
-      "SPDXID": "SPDXRef-251-xclip",
+      "SPDXID": "SPDXRef-252-xclip",
       "name": "xclip",
       "versionInfo": "0.13",
       "supplier": "Organization: FlutterQuill",
@@ -5521,7 +5533,7 @@
       "comment": "Release targets: linux-x64. SHA-256 of the standalone binary shipped as a Linux asset of quill_native_bridge_linux. The version comes from the binary banner."
     },
     {
-      "SPDXID": "SPDXRef-252-zlib",
+      "SPDXID": "SPDXRef-253-zlib",
       "name": "zlib",
       "versionInfo": "1.3.1",
       "supplier": "Organization: opencv",
@@ -5539,7 +5551,7 @@
       "comment": "Release targets: linux-x64, windows-x64, macos-x64, macos-arm64. Selected by the OpenCV build. Source or build pin at OpenCV fe38fc608f6acb8b68953438a62305d8318f4fcd."
     },
     {
-      "SPDXID": "SPDXRef-253-dompurify",
+      "SPDXID": "SPDXRef-254-dompurify",
       "name": "dompurify",
       "versionInfo": "3.5.1",
       "downloadLocation": "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js",
@@ -5562,7 +5574,7 @@
       "comment": "Vendored into purify.min.js, inlined into the HTML export."
     },
     {
-      "SPDXID": "SPDXRef-254-highlight.js",
+      "SPDXID": "SPDXRef-255-highlight.js",
       "name": "highlight.js",
       "versionInfo": "11.11.1",
       "downloadLocation": "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js",
@@ -5585,7 +5597,7 @@
       "comment": "Vendored into highlight.min.js, inlined into the HTML export."
     },
     {
-      "SPDXID": "SPDXRef-255-marked",
+      "SPDXID": "SPDXRef-256-marked",
       "name": "marked",
       "versionInfo": "18.0.5",
       "downloadLocation": "https://cdn.jsdelivr.net/npm/marked@18.0.5/lib/marked.umd.js",
@@ -5608,7 +5620,7 @@
       "comment": "Vendored into marked.min.js, inlined into the HTML export."
     },
     {
-      "SPDXID": "SPDXRef-256-mathjax",
+      "SPDXID": "SPDXRef-257-mathjax",
       "name": "mathjax",
       "versionInfo": "3.2.2",
       "downloadLocation": "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js",
@@ -5631,7 +5643,7 @@
       "comment": "Vendored into tex-svg.js, inlined into the HTML export."
     },
     {
-      "SPDXID": "SPDXRef-257-mermaid",
+      "SPDXID": "SPDXRef-258-mermaid",
       "name": "mermaid",
       "versionInfo": "11.16.1",
       "downloadLocation": "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.min.js",
@@ -5654,7 +5666,7 @@
       "comment": "Vendored into mermaid.min.js, inlined into the HTML export."
     },
     {
-      "SPDXID": "SPDXRef-258-dart",
+      "SPDXID": "SPDXRef-259-dart",
       "name": "dart",
       "versionInfo": "^3.12.0",
       "supplier": "Organization: dart-lang",
@@ -5665,7 +5677,7 @@
       "comment": "Dart SDK constraint from pubspec.yaml (environment.sdk)."
     },
     {
-      "SPDXID": "SPDXRef-259-flutter",
+      "SPDXID": "SPDXRef-260-flutter",
       "name": "flutter",
       "versionInfo": "3.50.2",
       "supplier": "Organization: flutter",
@@ -5676,7 +5688,7 @@
       "comment": "Pinned build SDK (.tool-versions)."
     },
     {
-      "SPDXID": "SPDXRef-260-FFmpeg",
+      "SPDXID": "SPDXRef-261-FFmpeg",
       "name": "FFmpeg",
       "downloadLocation": "https://ffmpeg.org/legal.html",
       "filesAnalyzed": false,
@@ -5685,7 +5697,7 @@
       "comment": "Linux media dependency. LGPL/GPL status depends on configure flags and linked codecs. Do not label this runtime MIT or assume an LGPL-only build. Flatpak copied binaries require matching source and full notices."
     },
     {
-      "SPDXID": "SPDXRef-261-GStreamer",
+      "SPDXID": "SPDXRef-262-GStreamer",
       "name": "GStreamer",
       "downloadLocation": "https://gstreamer.freedesktop.org/",
       "filesAnalyzed": false,
@@ -5694,7 +5706,7 @@
       "comment": "Linux native audio helper and WebKit media dependency. Codec plugins and exact versions depend on the distro/runtime. Native packages declare base/good/libav; copied Flatpak plugins carry matching notices and source records."
     },
     {
-      "SPDXID": "SPDXRef-262-PulseAudio-client-libraries",
+      "SPDXID": "SPDXRef-263-PulseAudio-client-libraries",
       "name": "PulseAudio client libraries",
       "downloadLocation": "https://www.freedesktop.org/wiki/Software/PulseAudio/",
       "filesAnalyzed": false,
@@ -5703,7 +5715,7 @@
       "comment": "Linux recording helper links libpulse and libpulse-simple, including on PipeWire through its PulseAudio compatibility server. Native packages require the system libraries; resolve exact build versions per artifact."
     },
     {
-      "SPDXID": "SPDXRef-263-WebKitGTK",
+      "SPDXID": "SPDXRef-264-WebKitGTK",
       "name": "WebKitGTK",
       "downloadLocation": "https://webkit.org/licensing-webkit/",
       "filesAnalyzed": false,
@@ -5712,7 +5724,7 @@
       "comment": "Linux webview runtime. Contains LGPL and BSD code. System-provided in native packages or supplied by the Flatpak GNOME runtime. Resolve exact runtime version and licence evidence per artifact."
     },
     {
-      "SPDXID": "SPDXRef-264-libmpv",
+      "SPDXID": "SPDXRef-265-libmpv",
       "name": "libmpv",
       "downloadLocation": "https://github.com/mpv-player/mpv",
       "filesAnalyzed": false,
@@ -5721,7 +5733,7 @@
       "comment": "Linux. Licence depends on build and linked libraries. Inspected Debian 12 libmpv2 0.35.1-4 declares GPL-3.0-or-later for its binaries. Resolve exact versions, licences and corresponding source per release artifact."
     },
     {
-      "SPDXID": "SPDXRef-265-desktop-multi-window",
+      "SPDXID": "SPDXRef-266-desktop-multi-window",
       "name": "desktop_multi_window",
       "versionInfo": "0.3.1",
       "supplier": "Organization: MixinNetwork",
@@ -5739,7 +5751,7 @@
       "comment": "Vendored fork in third_party/desktop_multi_window; the local changes are recorded in third_party/desktop_multi_window/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
     },
     {
-      "SPDXID": "SPDXRef-266-flutter-webrtc",
+      "SPDXID": "SPDXRef-267-flutter-webrtc",
       "name": "flutter_webrtc",
       "versionInfo": "1.6.2+hotfix.4",
       "supplier": "Organization: pawprint.vigilis.online",
@@ -5757,7 +5769,7 @@
       "comment": "Vendored fork in third_party/flutter_webrtc; the local changes are recorded in third_party/flutter_webrtc/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
     },
     {
-      "SPDXID": "SPDXRef-267-markdown-quill",
+      "SPDXID": "SPDXRef-268-markdown-quill",
       "name": "markdown_quill",
       "versionInfo": "4.3.0",
       "supplier": "Organization: TarekkMA",
@@ -5775,7 +5787,7 @@
       "comment": "Vendored fork in third_party/markdown_quill; the local changes are recorded in third_party/markdown_quill/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
     },
     {
-      "SPDXID": "SPDXRef-268-media-kit-video",
+      "SPDXID": "SPDXRef-269-media-kit-video",
       "name": "media_kit_video",
       "versionInfo": "2.0.1",
       "supplier": "Organization: media-kit",
@@ -5786,7 +5798,7 @@
       "comment": "Vendored fork in third_party/media_kit_video; the local changes are recorded in third_party/media_kit_video/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
     },
     {
-      "SPDXID": "SPDXRef-269-ocideck-jitsi",
+      "SPDXID": "SPDXRef-270-ocideck-jitsi",
       "name": "ocideck_jitsi",
       "versionInfo": "0.1.0",
       "supplier": "Organization: pawprint.vigilis.online",
@@ -5797,7 +5809,7 @@
       "comment": "Vendored fork in third_party/ocideck_jitsi; the local changes are recorded in third_party/ocideck_jitsi/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
     },
     {
-      "SPDXID": "SPDXRef-270-webview-win-floating",
+      "SPDXID": "SPDXRef-271-webview-win-floating",
       "name": "webview_win_floating",
       "versionInfo": "3.0.3",
       "supplier": "Organization: jakky1",
@@ -5823,22 +5835,17 @@
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-220-highlight.css"
+      "relatedSpdxElement": "SPDXRef-221-highlight.css"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-221-ocideck-form-core"
+      "relatedSpdxElement": "SPDXRef-222-ocideck-form-core"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-222-ociserve-file-contract"
-    },
-    {
-      "spdxElementId": "SPDXRef-0-ocideck",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-223-EB-Garamond"
+      "relatedSpdxElement": "SPDXRef-223-ociserve-file-contract"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
@@ -5848,62 +5855,67 @@
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-225-Inter"
+      "relatedSpdxElement": "SPDXRef-225-EB-Garamond"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-226-Lora"
+      "relatedSpdxElement": "SPDXRef-226-Inter"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-227-Noto-Color-Emoji"
+      "relatedSpdxElement": "SPDXRef-227-Lora"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-228-Noto-Sans-Math"
+      "relatedSpdxElement": "SPDXRef-228-Noto-Color-Emoji"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-229-Roboto"
+      "relatedSpdxElement": "SPDXRef-229-Noto-Sans-Math"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-230-Roboto-Mono"
+      "relatedSpdxElement": "SPDXRef-230-Roboto"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-265-desktop-multi-window"
+      "relatedSpdxElement": "SPDXRef-231-Roboto-Mono"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-266-flutter-webrtc"
+      "relatedSpdxElement": "SPDXRef-266-desktop-multi-window"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-267-markdown-quill"
+      "relatedSpdxElement": "SPDXRef-267-flutter-webrtc"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-268-media-kit-video"
+      "relatedSpdxElement": "SPDXRef-268-markdown-quill"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-269-ocideck-jitsi"
+      "relatedSpdxElement": "SPDXRef-269-media-kit-video"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-270-webview-win-floating"
+      "relatedSpdxElement": "SPDXRef-270-ocideck-jitsi"
+    },
+    {
+      "spdxElementId": "SPDXRef-0-ocideck",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-271-webview-win-floating"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
@@ -5948,32 +5960,37 @@
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-201-video-player-win"
+      "relatedSpdxElement": "SPDXRef-169-speech-transcription"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-253-dompurify"
+      "relatedSpdxElement": "SPDXRef-202-video-player-win"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-254-highlight.js"
+      "relatedSpdxElement": "SPDXRef-254-dompurify"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-255-marked"
+      "relatedSpdxElement": "SPDXRef-255-highlight.js"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-256-mathjax"
+      "relatedSpdxElement": "SPDXRef-256-marked"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-257-mermaid"
+      "relatedSpdxElement": "SPDXRef-257-mathjax"
+    },
+    {
+      "spdxElementId": "SPDXRef-0-ocideck",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-258-mermaid"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
@@ -6198,107 +6215,107 @@
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-177-timezone"
+      "relatedSpdxElement": "SPDXRef-178-timezone"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-182-url-launcher"
+      "relatedSpdxElement": "SPDXRef-183-url-launcher"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-187-url-launcher-platform-interface"
+      "relatedSpdxElement": "SPDXRef-188-url-launcher-platform-interface"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-190-uuid"
+      "relatedSpdxElement": "SPDXRef-191-uuid"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-195-video-player"
+      "relatedSpdxElement": "SPDXRef-196-video-player"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-198-video-player-media-kit"
+      "relatedSpdxElement": "SPDXRef-199-video-player-media-kit"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-199-video-player-platform-interface"
+      "relatedSpdxElement": "SPDXRef-200-video-player-platform-interface"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-203-wakelock-plus"
+      "relatedSpdxElement": "SPDXRef-204-wakelock-plus"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-209-webview-flutter"
+      "relatedSpdxElement": "SPDXRef-210-webview-flutter"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-211-webview-flutter-platform-interface"
+      "relatedSpdxElement": "SPDXRef-212-webview-flutter-platform-interface"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-212-webview-flutter-web"
+      "relatedSpdxElement": "SPDXRef-213-webview-flutter-web"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-218-xml"
+      "relatedSpdxElement": "SPDXRef-219-xml"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-219-yaml"
+      "relatedSpdxElement": "SPDXRef-220-yaml"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-232-FFmpeg-macOS-audio-decoder"
+      "relatedSpdxElement": "SPDXRef-233-FFmpeg-macOS-audio-decoder"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-240-PDFium"
+      "relatedSpdxElement": "SPDXRef-241-PDFium"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-237-Microsoft-Edge-WebView2-loader"
+      "relatedSpdxElement": "SPDXRef-238-Microsoft-Edge-WebView2-loader"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-250-whisper.cpp--whisper-cli---whisper-wasm-"
+      "relatedSpdxElement": "SPDXRef-251-whisper.cpp--whisper-cli---whisper-wasm-"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-242-Windows-Implementation-Library"
+      "relatedSpdxElement": "SPDXRef-243-Windows-Implementation-Library"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-258-dart"
+      "relatedSpdxElement": "SPDXRef-259-dart"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
@@ -6308,7 +6325,7 @@
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-259-flutter"
+      "relatedSpdxElement": "SPDXRef-260-flutter"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
@@ -6328,27 +6345,27 @@
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-260-FFmpeg"
+      "relatedSpdxElement": "SPDXRef-261-FFmpeg"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-261-GStreamer"
+      "relatedSpdxElement": "SPDXRef-262-GStreamer"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-264-libmpv"
+      "relatedSpdxElement": "SPDXRef-265-libmpv"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-262-PulseAudio-client-libraries"
+      "relatedSpdxElement": "SPDXRef-263-PulseAudio-client-libraries"
     },
     {
       "spdxElementId": "SPDXRef-0-ocideck",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-263-WebKitGTK"
+      "relatedSpdxElement": "SPDXRef-264-WebKitGTK"
     },
     {
       "spdxElementId": "SPDXRef-1--fe-analyzer-shared",
@@ -6413,12 +6430,12 @@
     {
       "spdxElementId": "SPDXRef-3-analyzer",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-205-watcher"
+      "relatedSpdxElement": "SPDXRef-206-watcher"
     },
     {
       "spdxElementId": "SPDXRef-3-analyzer",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-219-yaml"
+      "relatedSpdxElement": "SPDXRef-220-yaml"
     },
     {
       "spdxElementId": "SPDXRef-4-android-file-picker",
@@ -6518,7 +6535,7 @@
     {
       "spdxElementId": "SPDXRef-14-boolean-selector",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-172-string-scanner"
+      "relatedSpdxElement": "SPDXRef-173-string-scanner"
     },
     {
       "spdxElementId": "SPDXRef-15-change-case",
@@ -6568,7 +6585,7 @@
     {
       "spdxElementId": "SPDXRef-23-convert",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-179-typed-data"
+      "relatedSpdxElement": "SPDXRef-180-typed-data"
     },
     {
       "spdxElementId": "SPDXRef-24-cross-file",
@@ -6578,7 +6595,7 @@
     {
       "spdxElementId": "SPDXRef-24-cross-file",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-26-crypto-keys",
@@ -6623,7 +6640,7 @@
     {
       "spdxElementId": "SPDXRef-27-cryptography",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-179-typed-data"
+      "relatedSpdxElement": "SPDXRef-180-typed-data"
     },
     {
       "spdxElementId": "SPDXRef-28-csslib",
@@ -6683,17 +6700,17 @@
     {
       "spdxElementId": "SPDXRef-32-dart-webrtc",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-174-synchronized"
+      "relatedSpdxElement": "SPDXRef-175-synchronized"
     },
     {
       "spdxElementId": "SPDXRef-32-dart-webrtc",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-32-dart-webrtc",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-208-webrtc-interface"
+      "relatedSpdxElement": "SPDXRef-209-webrtc-interface"
     },
     {
       "spdxElementId": "SPDXRef-33-dartage",
@@ -6748,7 +6765,7 @@
     {
       "spdxElementId": "SPDXRef-34-dartcv4",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-238-OpenCV"
+      "relatedSpdxElement": "SPDXRef-239-OpenCV"
     },
     {
       "spdxElementId": "SPDXRef-35-data-assets",
@@ -6773,7 +6790,7 @@
     {
       "spdxElementId": "SPDXRef-36-dbus",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-218-xml"
+      "relatedSpdxElement": "SPDXRef-219-xml"
     },
     {
       "spdxElementId": "SPDXRef-37-desktop-drop",
@@ -6788,12 +6805,12 @@
     {
       "spdxElementId": "SPDXRef-37-desktop-drop",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-180-universal-platform"
+      "relatedSpdxElement": "SPDXRef-181-universal-platform"
     },
     {
       "spdxElementId": "SPDXRef-37-desktop-drop",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-37-desktop-drop",
@@ -6873,7 +6890,7 @@
     {
       "spdxElementId": "SPDXRef-44-file-picker",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-215-windows-file-picker"
+      "relatedSpdxElement": "SPDXRef-216-windows-file-picker"
     },
     {
       "spdxElementId": "SPDXRef-44-file-picker",
@@ -6968,7 +6985,7 @@
     {
       "spdxElementId": "SPDXRef-48-file-picker-web",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-48-file-picker-web",
@@ -7123,7 +7140,7 @@
     {
       "spdxElementId": "SPDXRef-55-file-selector-web",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-55-file-selector-web",
@@ -7163,7 +7180,7 @@
     {
       "spdxElementId": "SPDXRef-58-fl-chart",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-58-fl-chart",
@@ -7198,7 +7215,7 @@
     {
       "spdxElementId": "SPDXRef-59-flutter",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-59-flutter",
@@ -7233,12 +7250,12 @@
     {
       "spdxElementId": "SPDXRef-61-flutter-driver",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-202-vm-service"
+      "relatedSpdxElement": "SPDXRef-203-vm-service"
     },
     {
       "spdxElementId": "SPDXRef-61-flutter-driver",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-207-webdriver"
+      "relatedSpdxElement": "SPDXRef-208-webdriver"
     },
     {
       "spdxElementId": "SPDXRef-61-flutter-driver",
@@ -7318,7 +7335,7 @@
     {
       "spdxElementId": "SPDXRef-65-flutter-keyboard-visibility-temp-fork",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-65-flutter-keyboard-visibility-temp-fork",
@@ -7383,7 +7400,7 @@
     {
       "spdxElementId": "SPDXRef-69-flutter-math-fork",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-178-tuple"
+      "relatedSpdxElement": "SPDXRef-179-tuple"
     },
     {
       "spdxElementId": "SPDXRef-69-flutter-math-fork",
@@ -7453,7 +7470,7 @@
     {
       "spdxElementId": "SPDXRef-70-flutter-quill",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-182-url-launcher"
+      "relatedSpdxElement": "SPDXRef-183-url-launcher"
     },
     {
       "spdxElementId": "SPDXRef-70-flutter-quill",
@@ -7498,7 +7515,7 @@
     {
       "spdxElementId": "SPDXRef-72-flutter-riverpod",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-170-state-notifier"
+      "relatedSpdxElement": "SPDXRef-171-state-notifier"
     },
     {
       "spdxElementId": "SPDXRef-72-flutter-riverpod",
@@ -7583,7 +7600,7 @@
     {
       "spdxElementId": "SPDXRef-77-flutter-secure-storage-web",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-77-flutter-secure-storage-web",
@@ -7623,7 +7640,7 @@
     {
       "spdxElementId": "SPDXRef-78-flutter-secure-storage-windows",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-214-win32"
+      "relatedSpdxElement": "SPDXRef-215-win32"
     },
     {
       "spdxElementId": "SPDXRef-78-flutter-secure-storage-windows",
@@ -7638,17 +7655,17 @@
     {
       "spdxElementId": "SPDXRef-79-flutter-svg",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-191-vector-graphics"
+      "relatedSpdxElement": "SPDXRef-192-vector-graphics"
     },
     {
       "spdxElementId": "SPDXRef-79-flutter-svg",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-192-vector-graphics-codec"
+      "relatedSpdxElement": "SPDXRef-193-vector-graphics-codec"
     },
     {
       "spdxElementId": "SPDXRef-79-flutter-svg",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-193-vector-graphics-compiler"
+      "relatedSpdxElement": "SPDXRef-194-vector-graphics-compiler"
     },
     {
       "spdxElementId": "SPDXRef-79-flutter-svg",
@@ -7693,22 +7710,22 @@
     {
       "spdxElementId": "SPDXRef-80-flutter-test",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-169-stack-trace"
+      "relatedSpdxElement": "SPDXRef-170-stack-trace"
     },
     {
       "spdxElementId": "SPDXRef-80-flutter-test",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-171-stream-channel"
+      "relatedSpdxElement": "SPDXRef-172-stream-channel"
     },
     {
       "spdxElementId": "SPDXRef-80-flutter-test",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-176-test-api"
+      "relatedSpdxElement": "SPDXRef-177-test-api"
     },
     {
       "spdxElementId": "SPDXRef-80-flutter-test",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-80-flutter-test",
@@ -7733,7 +7750,7 @@
     {
       "spdxElementId": "SPDXRef-82-fuchsia-remote-debug-protocol",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-202-vm-service"
+      "relatedSpdxElement": "SPDXRef-203-vm-service"
     },
     {
       "spdxElementId": "SPDXRef-83-fullscreen-window",
@@ -7743,7 +7760,7 @@
     {
       "spdxElementId": "SPDXRef-83-fullscreen-window",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-83-fullscreen-window",
@@ -7778,7 +7795,7 @@
     {
       "spdxElementId": "SPDXRef-84-glob",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-172-string-scanner"
+      "relatedSpdxElement": "SPDXRef-173-string-scanner"
     },
     {
       "spdxElementId": "SPDXRef-85-hooks",
@@ -7808,7 +7825,7 @@
     {
       "spdxElementId": "SPDXRef-85-hooks",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-219-yaml"
+      "relatedSpdxElement": "SPDXRef-220-yaml"
     },
     {
       "spdxElementId": "SPDXRef-86-html",
@@ -7838,7 +7855,7 @@
     {
       "spdxElementId": "SPDXRef-87-http",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-88-http-parser",
@@ -7853,12 +7870,12 @@
     {
       "spdxElementId": "SPDXRef-88-http-parser",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-172-string-scanner"
+      "relatedSpdxElement": "SPDXRef-173-string-scanner"
     },
     {
       "spdxElementId": "SPDXRef-88-http-parser",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-179-typed-data"
+      "relatedSpdxElement": "SPDXRef-180-typed-data"
     },
     {
       "spdxElementId": "SPDXRef-89-image",
@@ -7873,7 +7890,7 @@
     {
       "spdxElementId": "SPDXRef-90-integration-test",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-202-vm-service"
+      "relatedSpdxElement": "SPDXRef-203-vm-service"
     },
     {
       "spdxElementId": "SPDXRef-90-integration-test",
@@ -8008,12 +8025,12 @@
     {
       "spdxElementId": "SPDXRef-96-jose",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-179-typed-data"
+      "relatedSpdxElement": "SPDXRef-180-typed-data"
     },
     {
       "spdxElementId": "SPDXRef-96-jose",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-216-x509"
+      "relatedSpdxElement": "SPDXRef-217-x509"
     },
     {
       "spdxElementId": "SPDXRef-97-leak-tracker",
@@ -8038,7 +8055,7 @@
     {
       "spdxElementId": "SPDXRef-97-leak-tracker",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-202-vm-service"
+      "relatedSpdxElement": "SPDXRef-203-vm-service"
     },
     {
       "spdxElementId": "SPDXRef-98-leak-tracker-flutter-testing",
@@ -8118,17 +8135,17 @@
     {
       "spdxElementId": "SPDXRef-105-matcher",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-169-stack-trace"
+      "relatedSpdxElement": "SPDXRef-170-stack-trace"
     },
     {
       "spdxElementId": "SPDXRef-105-matcher",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-175-term-glyph"
+      "relatedSpdxElement": "SPDXRef-176-term-glyph"
     },
     {
       "spdxElementId": "SPDXRef-105-matcher",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-176-test-api"
+      "relatedSpdxElement": "SPDXRef-177-test-api"
     },
     {
       "spdxElementId": "SPDXRef-106-material-color-utilities",
@@ -8158,7 +8175,7 @@
     {
       "spdxElementId": "SPDXRef-107-material-ui",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-107-material-ui",
@@ -8203,32 +8220,32 @@
     {
       "spdxElementId": "SPDXRef-108-media-kit",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-174-synchronized"
+      "relatedSpdxElement": "SPDXRef-175-synchronized"
     },
     {
       "spdxElementId": "SPDXRef-108-media-kit",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-180-universal-platform"
+      "relatedSpdxElement": "SPDXRef-181-universal-platform"
     },
     {
       "spdxElementId": "SPDXRef-108-media-kit",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-181-uri-parser"
+      "relatedSpdxElement": "SPDXRef-182-uri-parser"
     },
     {
       "spdxElementId": "SPDXRef-108-media-kit",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-190-uuid"
+      "relatedSpdxElement": "SPDXRef-191-uuid"
     },
     {
       "spdxElementId": "SPDXRef-108-media-kit",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-108-media-kit",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-264-libmpv"
+      "relatedSpdxElement": "SPDXRef-265-libmpv"
     },
     {
       "spdxElementId": "SPDXRef-109-media-kit-libs-linux",
@@ -8323,7 +8340,7 @@
     {
       "spdxElementId": "SPDXRef-112-native-toolchain-cmake",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-113-nativeapi",
@@ -8433,7 +8450,7 @@
     {
       "spdxElementId": "SPDXRef-117-openid-client",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-118-package-config",
@@ -8473,12 +8490,12 @@
     {
       "spdxElementId": "SPDXRef-119-package-info-plus",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-119-package-info-plus",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-214-win32"
+      "relatedSpdxElement": "SPDXRef-215-win32"
     },
     {
       "spdxElementId": "SPDXRef-119-package-info-plus",
@@ -8513,12 +8530,12 @@
     {
       "spdxElementId": "SPDXRef-121-pasteboard",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-190-uuid"
+      "relatedSpdxElement": "SPDXRef-191-uuid"
     },
     {
       "spdxElementId": "SPDXRef-121-pasteboard",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-121-pasteboard",
@@ -8538,7 +8555,7 @@
     {
       "spdxElementId": "SPDXRef-123-path-parsing",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-124-path-provider",
@@ -8628,7 +8645,7 @@
     {
       "spdxElementId": "SPDXRef-127-path-provider-linux",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-217-xdg-directories"
+      "relatedSpdxElement": "SPDXRef-218-xdg-directories"
     },
     {
       "spdxElementId": "SPDXRef-127-path-provider-linux",
@@ -8708,12 +8725,12 @@
     {
       "spdxElementId": "SPDXRef-130-pdf",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-130-pdf",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-218-xml"
+      "relatedSpdxElement": "SPDXRef-219-xml"
     },
     {
       "spdxElementId": "SPDXRef-131-pdfium-dart",
@@ -8753,7 +8770,7 @@
     {
       "spdxElementId": "SPDXRef-131-pdfium-dart",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-240-PDFium"
+      "relatedSpdxElement": "SPDXRef-241-PDFium"
     },
     {
       "spdxElementId": "SPDXRef-132-pdfium-flutter",
@@ -8828,27 +8845,27 @@
     {
       "spdxElementId": "SPDXRef-133-pdfrx",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-174-synchronized"
+      "relatedSpdxElement": "SPDXRef-175-synchronized"
     },
     {
       "spdxElementId": "SPDXRef-133-pdfrx",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-182-url-launcher"
+      "relatedSpdxElement": "SPDXRef-183-url-launcher"
     },
     {
       "spdxElementId": "SPDXRef-133-pdfrx",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-133-pdfrx",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-133-pdfrx",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-219-yaml"
+      "relatedSpdxElement": "SPDXRef-220-yaml"
     },
     {
       "spdxElementId": "SPDXRef-133-pdfrx",
@@ -8908,12 +8925,12 @@
     {
       "spdxElementId": "SPDXRef-134-pdfrx-engine",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-174-synchronized"
+      "relatedSpdxElement": "SPDXRef-175-synchronized"
     },
     {
       "spdxElementId": "SPDXRef-134-pdfrx-engine",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-194-vector-math"
+      "relatedSpdxElement": "SPDXRef-195-vector-math"
     },
     {
       "spdxElementId": "SPDXRef-135-petitparser",
@@ -9093,7 +9110,7 @@
     {
       "spdxElementId": "SPDXRef-148-quill-native-bridge-linux",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-251-xclip"
+      "relatedSpdxElement": "SPDXRef-252-xclip"
     },
     {
       "spdxElementId": "SPDXRef-149-quill-native-bridge-macos",
@@ -9123,7 +9140,7 @@
     {
       "spdxElementId": "SPDXRef-151-quill-native-bridge-web",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-151-quill-native-bridge-web",
@@ -9158,7 +9175,7 @@
     {
       "spdxElementId": "SPDXRef-152-quill-native-bridge-windows",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-214-win32"
+      "relatedSpdxElement": "SPDXRef-215-win32"
     },
     {
       "spdxElementId": "SPDXRef-152-quill-native-bridge-windows",
@@ -9228,22 +9245,22 @@
     {
       "spdxElementId": "SPDXRef-156-riverpod",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-169-stack-trace"
+      "relatedSpdxElement": "SPDXRef-170-stack-trace"
     },
     {
       "spdxElementId": "SPDXRef-156-riverpod",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-170-state-notifier"
+      "relatedSpdxElement": "SPDXRef-171-state-notifier"
     },
     {
       "spdxElementId": "SPDXRef-156-riverpod",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-176-test-api"
+      "relatedSpdxElement": "SPDXRef-177-test-api"
     },
     {
       "spdxElementId": "SPDXRef-156-riverpod",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-190-uuid"
+      "relatedSpdxElement": "SPDXRef-191-uuid"
     },
     {
       "spdxElementId": "SPDXRef-158-safe-local-storage",
@@ -9253,7 +9270,7 @@
     {
       "spdxElementId": "SPDXRef-158-safe-local-storage",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-174-synchronized"
+      "relatedSpdxElement": "SPDXRef-175-synchronized"
     },
     {
       "spdxElementId": "SPDXRef-159-secret-storage",
@@ -9393,7 +9410,7 @@
     {
       "spdxElementId": "SPDXRef-165-shared-preferences-web",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
       "spdxElementId": "SPDXRef-165-shared-preferences-web",
@@ -9448,992 +9465,1007 @@
     {
       "spdxElementId": "SPDXRef-168-source-span",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-175-term-glyph"
+      "relatedSpdxElement": "SPDXRef-176-term-glyph"
     },
     {
-      "spdxElementId": "SPDXRef-169-stack-trace",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-170-state-notifier",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-171-stream-channel",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-11-async"
-    },
-    {
-      "spdxElementId": "SPDXRef-172-string-scanner",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-168-source-span"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-11-async"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-14-boolean-selector"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-22-collection"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-168-source-span"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-169-stack-trace"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-171-stream-channel"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-172-string-scanner"
-    },
-    {
-      "spdxElementId": "SPDXRef-176-test-api",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-175-term-glyph"
-    },
-    {
-      "spdxElementId": "SPDXRef-177-timezone",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-87-http"
-    },
-    {
-      "spdxElementId": "SPDXRef-177-timezone",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-179-typed-data",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-22-collection"
-    },
-    {
-      "spdxElementId": "SPDXRef-181-uri-parser",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-182-url-launcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-183-url-launcher-android"
-    },
-    {
-      "spdxElementId": "SPDXRef-182-url-launcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-184-url-launcher-ios"
-    },
-    {
-      "spdxElementId": "SPDXRef-182-url-launcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-185-url-launcher-linux"
-    },
-    {
-      "spdxElementId": "SPDXRef-182-url-launcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-186-url-launcher-macos"
-    },
-    {
-      "spdxElementId": "SPDXRef-182-url-launcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-187-url-launcher-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-182-url-launcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-188-url-launcher-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-182-url-launcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-189-url-launcher-windows"
-    },
-    {
-      "spdxElementId": "SPDXRef-182-url-launcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-183-url-launcher-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-183-url-launcher-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-187-url-launcher-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-183-url-launcher-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-184-url-launcher-ios",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-184-url-launcher-ios",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-187-url-launcher-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-184-url-launcher-ios",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-185-url-launcher-linux",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-185-url-launcher-linux",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-187-url-launcher-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-185-url-launcher-linux",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-186-url-launcher-macos",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-186-url-launcher-macos",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-187-url-launcher-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-186-url-launcher-macos",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-187-url-launcher-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-187-url-launcher-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-188-url-launcher-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-187-url-launcher-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-188-url-launcher-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-188-url-launcher-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-188-url-launcher-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-81-flutter-web-plugins"
-    },
-    {
-      "spdxElementId": "SPDXRef-189-url-launcher-windows",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-189-url-launcher-windows",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-187-url-launcher-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-189-url-launcher-windows",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-190-uuid",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-25-crypto"
-    },
-    {
-      "spdxElementId": "SPDXRef-190-uuid",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-57-fixnum"
-    },
-    {
-      "spdxElementId": "SPDXRef-191-vector-graphics",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-87-http"
-    },
-    {
-      "spdxElementId": "SPDXRef-191-vector-graphics",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-192-vector-graphics-codec"
-    },
-    {
-      "spdxElementId": "SPDXRef-191-vector-graphics",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-193-vector-graphics-compiler",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-9-args"
-    },
-    {
-      "spdxElementId": "SPDXRef-193-vector-graphics-compiler",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-18-cli-util"
-    },
-    {
-      "spdxElementId": "SPDXRef-193-vector-graphics-compiler",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-193-vector-graphics-compiler",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-193-vector-graphics-compiler",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-123-path-parsing"
-    },
-    {
-      "spdxElementId": "SPDXRef-193-vector-graphics-compiler",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-192-vector-graphics-codec"
-    },
-    {
-      "spdxElementId": "SPDXRef-193-vector-graphics-compiler",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-218-xml"
-    },
-    {
-      "spdxElementId": "SPDXRef-195-video-player",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-22-collection"
-    },
-    {
-      "spdxElementId": "SPDXRef-195-video-player",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-86-html"
-    },
-    {
-      "spdxElementId": "SPDXRef-195-video-player",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-196-video-player-android"
-    },
-    {
-      "spdxElementId": "SPDXRef-195-video-player",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-197-video-player-avfoundation"
-    },
-    {
-      "spdxElementId": "SPDXRef-195-video-player",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-199-video-player-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-195-video-player",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-200-video-player-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-195-video-player",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-196-video-player-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-196-video-player-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-199-video-player-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-196-video-player-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-197-video-player-avfoundation",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-197-video-player-avfoundation",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-199-video-player-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-197-video-player-avfoundation",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-198-video-player-media-kit",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-268-media-kit-video"
-    },
-    {
-      "spdxElementId": "SPDXRef-198-video-player-media-kit",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-108-media-kit"
-    },
-    {
-      "spdxElementId": "SPDXRef-198-video-player-media-kit",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-180-universal-platform"
-    },
-    {
-      "spdxElementId": "SPDXRef-198-video-player-media-kit",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-199-video-player-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-198-video-player-media-kit",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-199-video-player-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-199-video-player-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-200-video-player-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-199-video-player-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-200-video-player-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-200-video-player-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-200-video-player-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-81-flutter-web-plugins"
-    },
-    {
-      "spdxElementId": "SPDXRef-201-video-player-win",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-201-video-player-win",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-199-video-player-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-201-video-player-win",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-203-wakelock-plus",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-36-dbus"
-    },
-    {
-      "spdxElementId": "SPDXRef-203-wakelock-plus",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-203-wakelock-plus",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-119-package-info-plus"
-    },
-    {
-      "spdxElementId": "SPDXRef-203-wakelock-plus",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-204-wakelock-plus-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-203-wakelock-plus",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-203-wakelock-plus",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-214-win32"
-    },
-    {
-      "spdxElementId": "SPDXRef-203-wakelock-plus",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-203-wakelock-plus",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-81-flutter-web-plugins"
-    },
-    {
-      "spdxElementId": "SPDXRef-204-wakelock-plus-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-204-wakelock-plus-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-204-wakelock-plus-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-205-watcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-11-async"
-    },
-    {
-      "spdxElementId": "SPDXRef-205-watcher",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-207-webdriver",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-105-matcher"
-    },
-    {
-      "spdxElementId": "SPDXRef-207-webdriver",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-207-webdriver",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-169-stack-trace"
-    },
-    {
-      "spdxElementId": "SPDXRef-207-webdriver",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-173-sync-http"
-    },
-    {
-      "spdxElementId": "SPDXRef-207-webdriver",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-209-webview-flutter",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-210-webview-flutter-android"
-    },
-    {
-      "spdxElementId": "SPDXRef-209-webview-flutter",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-211-webview-flutter-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-209-webview-flutter",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-213-webview-flutter-wkwebview"
-    },
-    {
-      "spdxElementId": "SPDXRef-209-webview-flutter",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-210-webview-flutter-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-210-webview-flutter-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-211-webview-flutter-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-210-webview-flutter-android",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-211-webview-flutter-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-211-webview-flutter-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-211-webview-flutter-platform-interface",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-212-webview-flutter-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-212-webview-flutter-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-211-webview-flutter-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-212-webview-flutter-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-212-webview-flutter-web",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-81-flutter-web-plugins"
-    },
-    {
-      "spdxElementId": "SPDXRef-213-webview-flutter-wkwebview",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-213-webview-flutter-wkwebview",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-213-webview-flutter-wkwebview",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-211-webview-flutter-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-213-webview-flutter-wkwebview",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-214-win32",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-41-ffi"
-    },
-    {
-      "spdxElementId": "SPDXRef-214-win32",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-42-ffi-leak-tracker"
-    },
-    {
-      "spdxElementId": "SPDXRef-214-win32",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-215-windows-file-picker",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-24-cross-file"
-    },
-    {
-      "spdxElementId": "SPDXRef-215-windows-file-picker",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-41-ffi"
-    },
-    {
-      "spdxElementId": "SPDXRef-215-windows-file-picker",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-47-file-picker-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-215-windows-file-picker",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-215-windows-file-picker",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-215-windows-file-picker",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-214-win32"
-    },
-    {
-      "spdxElementId": "SPDXRef-215-windows-file-picker",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-216-x509",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-10-asn1lib"
-    },
-    {
-      "spdxElementId": "SPDXRef-216-x509",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-26-crypto-keys"
-    },
-    {
-      "spdxElementId": "SPDXRef-216-x509",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-153-quiver"
-    },
-    {
-      "spdxElementId": "SPDXRef-217-xdg-directories",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-217-xdg-directories",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-122-path"
-    },
-    {
-      "spdxElementId": "SPDXRef-218-xml",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-22-collection"
-    },
-    {
-      "spdxElementId": "SPDXRef-218-xml",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
-    },
-    {
-      "spdxElementId": "SPDXRef-218-xml",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-135-petitparser"
-    },
-    {
-      "spdxElementId": "SPDXRef-219-yaml",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-22-collection"
-    },
-    {
-      "spdxElementId": "SPDXRef-219-yaml",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-168-source-span"
-    },
-    {
-      "spdxElementId": "SPDXRef-219-yaml",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-172-string-scanner"
-    },
-    {
-      "spdxElementId": "SPDXRef-221-ocideck-form-core",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-8-archive"
-    },
-    {
-      "spdxElementId": "SPDXRef-221-ocideck-form-core",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-16-characters"
-    },
-    {
-      "spdxElementId": "SPDXRef-221-ocideck-form-core",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-25-crypto"
-    },
-    {
-      "spdxElementId": "SPDXRef-221-ocideck-form-core",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-27-cryptography"
-    },
-    {
-      "spdxElementId": "SPDXRef-221-ocideck-form-core",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-33-dartage"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-241-Protocol-Buffers"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-243-libjpeg-turbo"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-245-libwebp"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-244-libpng"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-236-LibTIFF"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-239-OpenJPEG"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-234-JasPer"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-252-zlib"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-249-quirc"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-233-FlatBuffers"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-231-Carotene"
-    },
-    {
-      "spdxElementId": "SPDXRef-238-OpenCV",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-235-KleidiCV"
-    },
-    {
-      "spdxElementId": "SPDXRef-265-desktop-multi-window",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-22-collection"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-32-dart-webrtc"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-102-logger"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-124-path-provider"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-208-webrtc-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-246-libwebrtc"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-248-libwebrtc"
-    },
-    {
-      "spdxElementId": "SPDXRef-266-flutter-webrtc",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-247-libwebrtc"
-    },
-    {
-      "spdxElementId": "SPDXRef-267-markdown-quill",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-22-collection"
-    },
-    {
-      "spdxElementId": "SPDXRef-267-markdown-quill",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-70-flutter-quill"
-    },
-    {
-      "spdxElementId": "SPDXRef-267-markdown-quill",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-104-markdown"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-107-material-ui"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-108-media-kit"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-174-synchronized"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-180-universal-platform"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-203-wakelock-plus"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-59-flutter"
-    },
-    {
-      "spdxElementId": "SPDXRef-268-media-kit-video",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-264-libmpv"
-    },
-    {
-      "spdxElementId": "SPDXRef-269-ocideck-jitsi",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-266-flutter-webrtc"
-    },
-    {
-      "spdxElementId": "SPDXRef-269-ocideck-jitsi",
+      "spdxElementId": "SPDXRef-169-speech-transcription",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-115-network-guard"
     },
     {
-      "spdxElementId": "SPDXRef-269-ocideck-jitsi",
+      "spdxElementId": "SPDXRef-169-speech-transcription",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-25-crypto"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
-      "spdxElementId": "SPDXRef-269-ocideck-jitsi",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-102-logger"
-    },
-    {
-      "spdxElementId": "SPDXRef-269-ocideck-jitsi",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-160-shared-preferences"
-    },
-    {
-      "spdxElementId": "SPDXRef-269-ocideck-jitsi",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-206-web"
-    },
-    {
-      "spdxElementId": "SPDXRef-269-ocideck-jitsi",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-218-xml"
-    },
-    {
-      "spdxElementId": "SPDXRef-269-ocideck-jitsi",
+      "spdxElementId": "SPDXRef-169-speech-transcription",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-59-flutter"
     },
     {
-      "spdxElementId": "SPDXRef-270-webview-win-floating",
+      "spdxElementId": "SPDXRef-170-stack-trace",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-83-fullscreen-window"
+      "relatedSpdxElement": "SPDXRef-122-path"
     },
     {
-      "spdxElementId": "SPDXRef-270-webview-win-floating",
+      "spdxElementId": "SPDXRef-171-state-notifier",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-172-stream-channel",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-11-async"
+    },
+    {
+      "spdxElementId": "SPDXRef-173-string-scanner",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-168-source-span"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-11-async"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-14-boolean-selector"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-22-collection"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-168-source-span"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-170-stack-trace"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-172-stream-channel"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-173-string-scanner"
+    },
+    {
+      "spdxElementId": "SPDXRef-177-test-api",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-176-term-glyph"
+    },
+    {
+      "spdxElementId": "SPDXRef-178-timezone",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-87-http"
+    },
+    {
+      "spdxElementId": "SPDXRef-178-timezone",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-122-path"
+    },
+    {
+      "spdxElementId": "SPDXRef-180-typed-data",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-22-collection"
+    },
+    {
+      "spdxElementId": "SPDXRef-182-uri-parser",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-122-path"
+    },
+    {
+      "spdxElementId": "SPDXRef-183-url-launcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-184-url-launcher-android"
+    },
+    {
+      "spdxElementId": "SPDXRef-183-url-launcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-185-url-launcher-ios"
+    },
+    {
+      "spdxElementId": "SPDXRef-183-url-launcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-186-url-launcher-linux"
+    },
+    {
+      "spdxElementId": "SPDXRef-183-url-launcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-187-url-launcher-macos"
+    },
+    {
+      "spdxElementId": "SPDXRef-183-url-launcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-188-url-launcher-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-183-url-launcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-189-url-launcher-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-183-url-launcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-190-url-launcher-windows"
+    },
+    {
+      "spdxElementId": "SPDXRef-183-url-launcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-184-url-launcher-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-184-url-launcher-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-188-url-launcher-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-184-url-launcher-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-185-url-launcher-ios",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-185-url-launcher-ios",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-188-url-launcher-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-185-url-launcher-ios",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-186-url-launcher-linux",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-186-url-launcher-linux",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-188-url-launcher-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-186-url-launcher-linux",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-187-url-launcher-macos",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-187-url-launcher-macos",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-188-url-launcher-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-187-url-launcher-macos",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-188-url-launcher-platform-interface",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
     },
     {
-      "spdxElementId": "SPDXRef-270-webview-win-floating",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-211-webview-flutter-platform-interface"
-    },
-    {
-      "spdxElementId": "SPDXRef-270-webview-win-floating",
+      "spdxElementId": "SPDXRef-188-url-launcher-platform-interface",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-59-flutter"
     },
     {
-      "spdxElementId": "SPDXRef-270-webview-win-floating",
+      "spdxElementId": "SPDXRef-189-url-launcher-web",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-237-Microsoft-Edge-WebView2-loader"
+      "relatedSpdxElement": "SPDXRef-188-url-launcher-platform-interface"
     },
     {
-      "spdxElementId": "SPDXRef-270-webview-win-floating",
+      "spdxElementId": "SPDXRef-189-url-launcher-web",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-242-Windows-Implementation-Library"
+      "relatedSpdxElement": "SPDXRef-207-web"
     },
     {
-      "spdxElementId": "SPDXRef-270-webview-win-floating",
+      "spdxElementId": "SPDXRef-189-url-launcher-web",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-263-WebKitGTK"
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-189-url-launcher-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-81-flutter-web-plugins"
+    },
+    {
+      "spdxElementId": "SPDXRef-190-url-launcher-windows",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-190-url-launcher-windows",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-188-url-launcher-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-190-url-launcher-windows",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-191-uuid",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-25-crypto"
+    },
+    {
+      "spdxElementId": "SPDXRef-191-uuid",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-57-fixnum"
+    },
+    {
+      "spdxElementId": "SPDXRef-192-vector-graphics",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-87-http"
+    },
+    {
+      "spdxElementId": "SPDXRef-192-vector-graphics",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-193-vector-graphics-codec"
+    },
+    {
+      "spdxElementId": "SPDXRef-192-vector-graphics",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-194-vector-graphics-compiler",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-9-args"
+    },
+    {
+      "spdxElementId": "SPDXRef-194-vector-graphics-compiler",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-18-cli-util"
+    },
+    {
+      "spdxElementId": "SPDXRef-194-vector-graphics-compiler",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-194-vector-graphics-compiler",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-122-path"
+    },
+    {
+      "spdxElementId": "SPDXRef-194-vector-graphics-compiler",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-123-path-parsing"
+    },
+    {
+      "spdxElementId": "SPDXRef-194-vector-graphics-compiler",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-193-vector-graphics-codec"
+    },
+    {
+      "spdxElementId": "SPDXRef-194-vector-graphics-compiler",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-219-xml"
+    },
+    {
+      "spdxElementId": "SPDXRef-196-video-player",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-22-collection"
+    },
+    {
+      "spdxElementId": "SPDXRef-196-video-player",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-86-html"
+    },
+    {
+      "spdxElementId": "SPDXRef-196-video-player",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-197-video-player-android"
+    },
+    {
+      "spdxElementId": "SPDXRef-196-video-player",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-198-video-player-avfoundation"
+    },
+    {
+      "spdxElementId": "SPDXRef-196-video-player",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-200-video-player-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-196-video-player",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-201-video-player-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-196-video-player",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-197-video-player-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-197-video-player-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-200-video-player-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-197-video-player-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-198-video-player-avfoundation",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-198-video-player-avfoundation",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-200-video-player-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-198-video-player-avfoundation",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-199-video-player-media-kit",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-269-media-kit-video"
+    },
+    {
+      "spdxElementId": "SPDXRef-199-video-player-media-kit",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-108-media-kit"
+    },
+    {
+      "spdxElementId": "SPDXRef-199-video-player-media-kit",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-181-universal-platform"
+    },
+    {
+      "spdxElementId": "SPDXRef-199-video-player-media-kit",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-200-video-player-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-199-video-player-media-kit",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-200-video-player-platform-interface",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-200-video-player-platform-interface",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-201-video-player-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-200-video-player-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-201-video-player-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-207-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-201-video-player-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-201-video-player-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-81-flutter-web-plugins"
+    },
+    {
+      "spdxElementId": "SPDXRef-202-video-player-win",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-202-video-player-win",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-200-video-player-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-202-video-player-win",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-204-wakelock-plus",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-36-dbus"
+    },
+    {
+      "spdxElementId": "SPDXRef-204-wakelock-plus",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-204-wakelock-plus",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-119-package-info-plus"
+    },
+    {
+      "spdxElementId": "SPDXRef-204-wakelock-plus",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-205-wakelock-plus-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-204-wakelock-plus",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-207-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-204-wakelock-plus",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-215-win32"
+    },
+    {
+      "spdxElementId": "SPDXRef-204-wakelock-plus",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-204-wakelock-plus",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-81-flutter-web-plugins"
+    },
+    {
+      "spdxElementId": "SPDXRef-205-wakelock-plus-platform-interface",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-205-wakelock-plus-platform-interface",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-205-wakelock-plus-platform-interface",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-206-watcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-11-async"
+    },
+    {
+      "spdxElementId": "SPDXRef-206-watcher",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-122-path"
+    },
+    {
+      "spdxElementId": "SPDXRef-208-webdriver",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-105-matcher"
+    },
+    {
+      "spdxElementId": "SPDXRef-208-webdriver",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-122-path"
+    },
+    {
+      "spdxElementId": "SPDXRef-208-webdriver",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-170-stack-trace"
+    },
+    {
+      "spdxElementId": "SPDXRef-208-webdriver",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-174-sync-http"
+    },
+    {
+      "spdxElementId": "SPDXRef-208-webdriver",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-207-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-210-webview-flutter",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-211-webview-flutter-android"
+    },
+    {
+      "spdxElementId": "SPDXRef-210-webview-flutter",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-212-webview-flutter-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-210-webview-flutter",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-214-webview-flutter-wkwebview"
+    },
+    {
+      "spdxElementId": "SPDXRef-210-webview-flutter",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-211-webview-flutter-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-211-webview-flutter-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-212-webview-flutter-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-211-webview-flutter-android",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-212-webview-flutter-platform-interface",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-212-webview-flutter-platform-interface",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-212-webview-flutter-platform-interface",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-213-webview-flutter-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-207-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-213-webview-flutter-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-212-webview-flutter-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-213-webview-flutter-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-213-webview-flutter-web",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-81-flutter-web-plugins"
+    },
+    {
+      "spdxElementId": "SPDXRef-214-webview-flutter-wkwebview",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-214-webview-flutter-wkwebview",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-122-path"
+    },
+    {
+      "spdxElementId": "SPDXRef-214-webview-flutter-wkwebview",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-212-webview-flutter-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-214-webview-flutter-wkwebview",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-215-win32",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-41-ffi"
+    },
+    {
+      "spdxElementId": "SPDXRef-215-win32",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-42-ffi-leak-tracker"
+    },
+    {
+      "spdxElementId": "SPDXRef-215-win32",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-216-windows-file-picker",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-24-cross-file"
+    },
+    {
+      "spdxElementId": "SPDXRef-216-windows-file-picker",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-41-ffi"
+    },
+    {
+      "spdxElementId": "SPDXRef-216-windows-file-picker",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-47-file-picker-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-216-windows-file-picker",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-216-windows-file-picker",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-122-path"
+    },
+    {
+      "spdxElementId": "SPDXRef-216-windows-file-picker",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-215-win32"
+    },
+    {
+      "spdxElementId": "SPDXRef-216-windows-file-picker",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-217-x509",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-10-asn1lib"
+    },
+    {
+      "spdxElementId": "SPDXRef-217-x509",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-26-crypto-keys"
+    },
+    {
+      "spdxElementId": "SPDXRef-217-x509",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-153-quiver"
+    },
+    {
+      "spdxElementId": "SPDXRef-218-xdg-directories",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-218-xdg-directories",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-122-path"
+    },
+    {
+      "spdxElementId": "SPDXRef-219-xml",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-22-collection"
+    },
+    {
+      "spdxElementId": "SPDXRef-219-xml",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-219-xml",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-135-petitparser"
+    },
+    {
+      "spdxElementId": "SPDXRef-220-yaml",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-22-collection"
+    },
+    {
+      "spdxElementId": "SPDXRef-220-yaml",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-168-source-span"
+    },
+    {
+      "spdxElementId": "SPDXRef-220-yaml",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-173-string-scanner"
+    },
+    {
+      "spdxElementId": "SPDXRef-222-ocideck-form-core",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-8-archive"
+    },
+    {
+      "spdxElementId": "SPDXRef-222-ocideck-form-core",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-16-characters"
+    },
+    {
+      "spdxElementId": "SPDXRef-222-ocideck-form-core",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-25-crypto"
+    },
+    {
+      "spdxElementId": "SPDXRef-222-ocideck-form-core",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-27-cryptography"
+    },
+    {
+      "spdxElementId": "SPDXRef-222-ocideck-form-core",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-33-dartage"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-242-Protocol-Buffers"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-244-libjpeg-turbo"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-246-libwebp"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-245-libpng"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-237-LibTIFF"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-240-OpenJPEG"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-235-JasPer"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-253-zlib"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-250-quirc"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-234-FlatBuffers"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-232-Carotene"
+    },
+    {
+      "spdxElementId": "SPDXRef-239-OpenCV",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-236-KleidiCV"
+    },
+    {
+      "spdxElementId": "SPDXRef-266-desktop-multi-window",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-22-collection"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-32-dart-webrtc"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-102-logger"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-124-path-provider"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-207-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-209-webrtc-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-247-libwebrtc"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-249-libwebrtc"
+    },
+    {
+      "spdxElementId": "SPDXRef-267-flutter-webrtc",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-248-libwebrtc"
+    },
+    {
+      "spdxElementId": "SPDXRef-268-markdown-quill",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-22-collection"
+    },
+    {
+      "spdxElementId": "SPDXRef-268-markdown-quill",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-70-flutter-quill"
+    },
+    {
+      "spdxElementId": "SPDXRef-268-markdown-quill",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-104-markdown"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-107-material-ui"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-108-media-kit"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-175-synchronized"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-181-universal-platform"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-204-wakelock-plus"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-207-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-269-media-kit-video",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-265-libmpv"
+    },
+    {
+      "spdxElementId": "SPDXRef-270-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-267-flutter-webrtc"
+    },
+    {
+      "spdxElementId": "SPDXRef-270-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-115-network-guard"
+    },
+    {
+      "spdxElementId": "SPDXRef-270-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-25-crypto"
+    },
+    {
+      "spdxElementId": "SPDXRef-270-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-102-logger"
+    },
+    {
+      "spdxElementId": "SPDXRef-270-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-160-shared-preferences"
+    },
+    {
+      "spdxElementId": "SPDXRef-270-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-207-web"
+    },
+    {
+      "spdxElementId": "SPDXRef-270-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-219-xml"
+    },
+    {
+      "spdxElementId": "SPDXRef-270-ocideck-jitsi",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-271-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-83-fullscreen-window"
+    },
+    {
+      "spdxElementId": "SPDXRef-271-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-137-plugin-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-271-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-212-webview-flutter-platform-interface"
+    },
+    {
+      "spdxElementId": "SPDXRef-271-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-271-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-238-Microsoft-Edge-WebView2-loader"
+    },
+    {
+      "spdxElementId": "SPDXRef-271-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-243-Windows-Implementation-Library"
+    },
+    {
+      "spdxElementId": "SPDXRef-271-webview-win-floating",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-264-WebKitGTK"
     }
   ]
 }

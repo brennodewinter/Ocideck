@@ -610,6 +610,9 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Voorbeeldstellingen': 'Esempi di affermazioni',
+  'Vakjargon wordt uitgelegd.': 'Il gergo tecnico viene spiegato.',
+  'De volgende stap is concreet.': 'Il passo successivo è concreto.',
   'Tekstfragment': 'Estratto di testo',
   'Beoordeeld tekstfragment': 'Estratto di testo valutato',
   'Geen zichtbare tekst.': 'Nessun testo visibile.',

@@ -764,6 +764,9 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Voorbeeldstellingen': 'Example statements',
+  'Vakjargon wordt uitgelegd.': 'Technical jargon is explained.',
+  'De volgende stap is concreet.': 'The next step is concrete.',
   'Tekstfragment': 'Text excerpt',
   'Beoordeeld tekstfragment': 'Reviewed text excerpt',
   'Geen zichtbare tekst.': 'No visible text.',

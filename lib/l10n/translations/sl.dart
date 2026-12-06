@@ -1538,6 +1538,9 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Voorbeeldstellingen': 'Primeri trditev',
+  'Vakjargon wordt uitgelegd.': 'Strokovni izrazi so pojasnjeni.',
+  'De volgende stap is concreet.': 'Naslednji korak je konkreten.',
   'Tekstfragment': 'Odlomek besedila',
   'Beoordeeld tekstfragment': 'Ocenjeni odlomek besedila',
   'Geen zichtbare tekst.': 'Ni vidnega besedila.',

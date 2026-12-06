@@ -1538,6 +1538,9 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Voorbeeldstellingen': 'Esimerkkiväitteet',
+  'Vakjargon wordt uitgelegd.': 'Ammattisanasto selitetään.',
+  'De volgende stap is concreet.': 'Seuraava askel on konkreettinen.',
   'Tekstfragment': 'Tekstikatkelma',
   'Beoordeeld tekstfragment': 'Arvioitu tekstikatkelma',
   'Geen zichtbare tekst.': 'Ei näkyvää tekstiä.',

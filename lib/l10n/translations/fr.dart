@@ -612,6 +612,9 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Voorbeeldstellingen': 'Exemples d’affirmations',
+  'Vakjargon wordt uitgelegd.': 'Le jargon technique est expliqué.',
+  'De volgende stap is concreet.': 'La prochaine étape est concrète.',
   'Tekstfragment': 'Extrait de texte',
   'Beoordeeld tekstfragment': 'Extrait de texte évalué',
   'Geen zichtbare tekst.': 'Aucun texte visible.',

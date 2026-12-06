@@ -1530,6 +1530,9 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Voorbeeldstellingen': 'Näidisväited',
+  'Vakjargon wordt uitgelegd.': 'Erialatermineid selgitatakse.',
+  'De volgende stap is concreet.': 'Järgmine samm on konkreetne.',
   'Tekstfragment': 'Tekstilõik',
   'Beoordeeld tekstfragment': 'Hinnatud tekstilõik',
   'Geen zichtbare tekst.': 'Nähtav tekst puudub.',

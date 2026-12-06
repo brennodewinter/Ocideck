@@ -612,6 +612,9 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Voorbeeldstellingen': 'Foarbyldstellings',
+  'Vakjargon wordt uitgelegd.': 'Faktaal wurdt útlein.',
+  'De volgende stap is concreet.': 'De folgjende stap is konkreet.',
   'Tekstfragment': 'Tekstfragmint',
   'Beoordeeld tekstfragment': 'Beoardiele tekstfragmint',
   'Geen zichtbare tekst.': 'Gjin sichtbere tekst.',

@@ -611,6 +611,9 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Voorbeeldstellingen': 'Ehèmpel di deklarashon',
+  'Vakjargon wordt uitgelegd.': 'Términonan tékniko ta spliká.',
+  'De volgende stap is concreet.': 'E siguiente paso ta konkreto.',
   'Tekstfragment': 'Fragmento di teksto',
   'Beoordeeld tekstfragment': 'Fragmento di teksto evaluá',
   'Geen zichtbare tekst.': 'No tin teksto visibel.',

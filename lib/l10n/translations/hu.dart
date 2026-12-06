@@ -1539,6 +1539,9 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Voorbeeldstellingen': 'Példaállítások',
+  'Vakjargon wordt uitgelegd.': 'A szakkifejezéseket elmagyarázzák.',
+  'De volgende stap is concreet.': 'A következő lépés konkrét.',
   'Tekstfragment': 'Szövegrészlet',
   'Beoordeeld tekstfragment': 'Értékelt szövegrészlet',
   'Geen zichtbare tekst.': 'Nincs látható szöveg.',

@@ -4237,10 +4237,10 @@ check the new address. Choose an installed model or enter its name. Use
 **Save** to keep the address and model for both editors and future sessions.
 You can save the settings while Ollaya is offline.
 
-Check or edit the excerpt, enter a statement such as “The main message is
-clear” and start the review. The
-percentage expresses how likely the model considers the statement. A long
-selection can be shortened before running it.
+Check or edit the excerpt, then choose a suggested statement about the main
+message, jargon or the next step. Edit that statement or enter your own before
+you select **Start**. The percentage expresses how likely the model considers
+the statement. Shorten long selections before reviewing them.
 
 To review several chapters or slides, choose **Overview** in the same
 dialog. Select the parts you want to review and expand each part to check its

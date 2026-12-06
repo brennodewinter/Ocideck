@@ -1557,6 +1557,9 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Voorbeeldstellingen': 'Примерни твърдения',
+  'Vakjargon wordt uitgelegd.': 'Професионалният жаргон е обяснен.',
+  'De volgende stap is concreet.': 'Следващата стъпка е конкретна.',
   'Tekstfragment': 'Откъс от текста',
   'Beoordeeld tekstfragment': 'Оценен откъс от текста',
   'Geen zichtbare tekst.': 'Няма видим текст.',

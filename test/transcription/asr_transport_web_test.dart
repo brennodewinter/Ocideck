@@ -7,7 +7,7 @@ import 'dart:js_interop_unsafe';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/services/transcription/asr_transport.dart';
-import 'package:ocideck/services/transcription/asr_transport_web.dart';
+import 'package:speech_transcription/asr_transport_web.dart';
 
 @JS('eval')
 external JSAny? evaluate(JSString code);

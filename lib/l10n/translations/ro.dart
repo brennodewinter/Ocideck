@@ -1552,6 +1552,9 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Voorbeeldstellingen': 'Exemple de afirmații',
+  'Vakjargon wordt uitgelegd.': 'Jargonul de specialitate este explicat.',
+  'De volgende stap is concreet.': 'Următorul pas este concret.',
   'Tekstfragment': 'Fragment de text',
   'Beoordeeld tekstfragment': 'Fragment de text evaluat',
   'Geen zichtbare tekst.': 'Nu există text vizibil.',

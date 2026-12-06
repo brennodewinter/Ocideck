@@ -609,6 +609,9 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Voorbeeldstellingen': 'Ejemplos de afirmaciones',
+  'Vakjargon wordt uitgelegd.': 'Se explica la jerga técnica.',
+  'De volgende stap is concreet.': 'El siguiente paso es concreto.',
   'Tekstfragment': 'Fragmento de texto',
   'Beoordeeld tekstfragment': 'Fragmento de texto evaluado',
   'Geen zichtbare tekst.': 'No hay texto visible.',

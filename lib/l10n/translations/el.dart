@@ -1561,6 +1561,9 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Voorbeeldstellingen': 'Παραδείγματα δηλώσεων',
+  'Vakjargon wordt uitgelegd.': 'Η ειδική ορολογία εξηγείται.',
+  'De volgende stap is concreet.': 'Το επόμενο βήμα είναι συγκεκριμένο.',
   'Tekstfragment': 'Απόσπασμα κειμένου',
   'Beoordeeld tekstfragment': 'Απόσπασμα κειμένου που αξιολογήθηκε',
   'Geen zichtbare tekst.': 'Δεν υπάρχει ορατό κείμενο.',

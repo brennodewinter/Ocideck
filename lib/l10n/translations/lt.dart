@@ -1544,6 +1544,9 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Voorbeeldstellingen': 'Teiginių pavyzdžiai',
+  'Vakjargon wordt uitgelegd.': 'Specialieji terminai paaiškinami.',
+  'De volgende stap is concreet.': 'Kitas žingsnis yra konkretus.',
   'Tekstfragment': 'Teksto ištrauka',
   'Beoordeeld tekstfragment': 'Įvertinta teksto ištrauka',
   'Geen zichtbare tekst.': 'Nėra matomo teksto.',

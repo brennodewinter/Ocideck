@@ -4313,10 +4313,11 @@ testen**. Kies een gevonden model of vul de modelnaam in. Met **Opslaan**
 bewaar je het adres en model voor beide editors en volgende sessies. Dat kan
 ook als Ollaya offline is.
 
-Controleer of bewerk het fragment, vul een stelling in zoals ‘De hoofdboodschap
-is duidelijk’ en start de beoordeling. Het percentage geeft aan hoe
-waarschijnlijk het model de stelling vindt. Een lange selectie kun je vóór de
-beoordeling inkorten.
+Controleer of bewerk het fragment en kies een vaste stelling over de
+hoofdboodschap, vakjargon of de volgende stap. Pas die stelling aan of schrijf
+je eigen stelling voordat je op **Starten** klikt. Het percentage geeft aan
+hoe waarschijnlijk het model de stelling vindt. Een lange selectie kun je
+vóór de beoordeling inkorten.
 
 Kies **Overzicht** in dezelfde dialoog om meerdere hoofdstukken of
 dia’s te beoordelen. Vink de gewenste onderdelen aan en klap ze uit om de tekst

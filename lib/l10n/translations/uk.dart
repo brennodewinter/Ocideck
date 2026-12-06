@@ -1552,6 +1552,9 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Voorbeeldstellingen': 'Приклади тверджень',
+  'Vakjargon wordt uitgelegd.': 'Фаховий жаргон пояснюється.',
+  'De volgende stap is concreet.': 'Наступний крок є конкретним.',
   'Tekstfragment': 'Уривок тексту',
   'Beoordeeld tekstfragment': 'Оцінений уривок тексту',
   'Geen zichtbare tekst.': 'Видимого тексту немає.',

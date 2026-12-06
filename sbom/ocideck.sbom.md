@@ -2,9 +2,9 @@
 
 > **Generated file — do not edit by hand.** Produced by `dart run tool/generate_sbom.dart` (`make sbom`) from pubspec.lock, assets/web_export/MANIFEST.json, sbom/native-release.json, pubspec.yaml and .tool-versions. The machine-readable equivalents are [`ocideck.cdx.json`](ocideck.cdx.json) (CycloneDX 1.6) and [`ocideck.spdx.json`](ocideck.spdx.json) (SPDX 2.3); those carry the SHA-256 hashes and purls. See [`../docs/SBOM.md`](../docs/SBOM.md).
 
-This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 270 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
+This is **ocideck 0.7.15+57** (licence EUPL-1.2) with 271 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
 
-The JSON documents carry **923 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
+The JSON documents carry **927 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
 
 ## Licences
 
@@ -13,7 +13,7 @@ The JSON documents carry **923 dependency relations** between these components: 
 | BSD-3-Clause | 140 |
 | MIT | 73 |
 | Apache-2.0 | 23 |
-| EUPL-1.2 | 9 |
+| EUPL-1.2 | 10 |
 | OFL-1.1 | 8 |
 | NOASSERTION | 5 |
 | BSD | 3 |
@@ -29,7 +29,7 @@ The JSON documents carry **923 dependency relations** between these components: 
 
 ## Components
 
-### Dart / Flutter packages (219)
+### Dart / Flutter packages (220)
 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
@@ -201,6 +201,7 @@ The JSON documents carry **923 dependency relations** between these components: 
 | shared_preferences_windows _(transitive)_ | 2.4.1 | BSD-3-Clause | flutter | `pkg:pub/shared_preferences_windows@2.4.1` |
 | sky_engine _(transitive)_ | 0.0.0 | MIT | flutter | Source: sdk. |
 | source_span _(transitive)_ | 1.10.2 | BSD-3-Clause | dart-lang | `pkg:pub/source_span@1.10.2` |
+| speech_transcription _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `767c8629747c3c3b60640684cc2a8acf1d04c4e1` (packages/speech_transcription) |
 | stack_trace _(transitive)_ | 1.12.2 | BSD-3-Clause | dart-lang | `pkg:pub/stack_trace@1.12.2` |
 | state_notifier _(transitive)_ | 1.0.0 | MIT | rrousselGit | `pkg:pub/state_notifier@1.0.0` |
 | stream_channel _(transitive)_ | 2.1.4 | BSD-3-Clause | dart-lang | `pkg:pub/stream_channel@2.1.4` |

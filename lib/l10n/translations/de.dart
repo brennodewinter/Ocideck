@@ -611,6 +611,9 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Voorbeeldstellingen': 'Beispielaussagen',
+  'Vakjargon wordt uitgelegd.': 'Fachbegriffe werden erklärt.',
+  'De volgende stap is concreet.': 'Der nächste Schritt ist konkret.',
   'Tekstfragment': 'Textausschnitt',
   'Beoordeeld tekstfragment': 'Bewerteter Textausschnitt',
   'Geen zichtbare tekst.': 'Kein sichtbarer Text.',

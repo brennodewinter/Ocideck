@@ -1548,6 +1548,9 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Voorbeeldstellingen': 'Przykładowe stwierdzenia',
+  'Vakjargon wordt uitgelegd.': 'Żargon branżowy jest wyjaśniony.',
+  'De volgende stap is concreet.': 'Następny krok jest konkretny.',
   'Tekstfragment': 'Fragment tekstu',
   'Beoordeeld tekstfragment': 'Oceniony fragment tekstu',
   'Geen zichtbare tekst.': 'Brak widocznego tekstu.',

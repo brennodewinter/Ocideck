@@ -1554,6 +1554,9 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Voorbeeldstellingen': 'Eżempji ta’ stqarrijiet',
+  'Vakjargon wordt uitgelegd.': 'Il-ġargon tekniku jiġi spjegat.',
+  'De volgende stap is concreet.': 'Il-pass li jmiss huwa konkret.',
   'Tekstfragment': 'Silta mit-test',
   'Beoordeeld tekstfragment': 'Silta mit-test ivvalutata',
   'Geen zichtbare tekst.': 'Ma hemmx test viżibbli.',

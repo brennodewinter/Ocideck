@@ -1542,6 +1542,9 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Voorbeeldstellingen': 'Primjeri tvrdnji',
+  'Vakjargon wordt uitgelegd.': 'Stručni izrazi su objašnjeni.',
+  'De volgende stap is concreet.': 'Sljedeći je korak konkretan.',
   'Tekstfragment': 'Odlomak teksta',
   'Beoordeeld tekstfragment': 'Ocijenjeni odlomak teksta',
   'Geen zichtbare tekst.': 'Nema vidljivog teksta.',
