@@ -8,7 +8,7 @@ import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/markdown_kind.dart';
 import 'package:ocideck/models/slide.dart';
-import 'package:ocideck/models/settings.dart';
+import 'package:ocideck/models/settings.dart' show AppAppearanceProfile;
 import 'package:ocideck/services/document_deck_bridge.dart';
 import 'package:ocideck/state/deck_provider.dart';
 import 'package:ocideck/state/editor_provider.dart';
