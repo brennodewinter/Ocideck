@@ -17,7 +17,16 @@ void main() {
           ).build(profile);
           final theme = AppTheme.fromProfile(profile);
           expect(theme.colorScheme, original.colorScheme);
-          expect(theme.dialogTheme, original.dialogTheme);
+          expect(
+            theme.dialogTheme,
+            original.dialogTheme.copyWith(barrierColor: Colors.black54),
+          );
+          expect(
+            theme.bottomSheetTheme,
+            original.bottomSheetTheme.copyWith(
+              modalBarrierColor: Colors.black54,
+            ),
+          );
           final button = theme.elevatedButtonTheme.style!;
           final originalButton = original.elevatedButtonTheme.style!;
           expect(

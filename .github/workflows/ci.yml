@@ -63,7 +63,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.0
+          flutter-version: 3.50.2
           cache: true
 
       - name: Flutter version
@@ -322,7 +322,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.0
+          flutter-version: 3.50.2
           cache: true
 
       - name: Install dependencies
@@ -396,7 +396,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.0
+          flutter-version: 3.50.2
           cache: true
 
       - name: Install dependencies
