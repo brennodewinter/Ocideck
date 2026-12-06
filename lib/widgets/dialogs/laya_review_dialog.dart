@@ -12,13 +12,12 @@ import '../../platform/platform_features.dart';
 import '../../state/laya_settings_provider.dart';
 
 /// Requests a local assessment of a single statement.
-typedef LayaReview =
-    Future<OllayaDecision> Function({
-      required String baseUrl,
-      required String model,
-      required String state,
-      required String question,
-    });
+typedef LayaReview = Future<OllayaDecision> Function({
+  required String baseUrl,
+  required String model,
+  required String state,
+  required String question,
+});
 
 /// Probes the configured server with metadata-only requests.
 final layaDiscoveryProvider = Provider<Future<OllayaCatalog> Function(String)>(
@@ -154,11 +153,14 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
   bool get _validModel => OllayaClient.isValidModel(_model.text);
   bool get _canSave => _canEditSettings && _validAddress && _validModel;
   bool get _canDetect => _canEditSettings && _validAddress && !_checking;
+  bool get _statementTooLong =>
+      _statement.text.trim().length > OllayaClient.maxQuestionChars;
 
   bool get _canStart =>
       _canSave &&
       (_overview ? _selected.isNotEmpty : _isReviewable(_text.text)) &&
-      _statement.text.trim().isNotEmpty;
+      _statement.text.trim().isNotEmpty &&
+      !_statementTooLong;
 
   bool _isReviewable(String text) =>
       text.length <= OllayaClient.maxStateChars && text.trim().isNotEmpty;
@@ -552,7 +554,12 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
               maxLength: OllayaClient.maxQuestionChars,
               minLines: 1,
               maxLines: 3,
-              decoration: InputDecoration(labelText: l10n.d('Stelling')),
+              decoration: InputDecoration(
+                labelText: l10n.d('Stelling'),
+                errorText: _statementTooLong
+                    ? l10n.d('Te lang. Kies een kort tekstfragment.')
+                    : null,
+              ),
             ),
             TextField(
               key: const Key('laya-review-server'),

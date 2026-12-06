@@ -159,6 +159,34 @@ void main() {
     expect(await savedSettings(tester), isNull);
   });
 
+  testWidgets('weigert stellingen boven de lengtegrens van Ollaya', (
+    tester,
+  ) async {
+    final accepted = '🌍' * (OllayaClient.maxQuestionChars ~/ 2);
+    final questions = <String>[];
+    await open(tester, ({
+      required baseUrl,
+      required model,
+      required state,
+      required question,
+    }) async {
+      questions.add(question);
+      return OllayaDecision(model: model, probability: 0.9);
+    });
+
+    await tester.enterText(statementField, '$accepted🌍');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    expect(find.text('Te lang. Kies een kort tekstfragment.'), findsOneWidget);
+    expect(questions, isEmpty);
+
+    await tester.enterText(statementField, accepted);
+    await tester.pumpAndSettle();
+    expect(find.text('Te lang. Kies een kort tekstfragment.'), findsNothing);
+    await tapVisible(tester, start);
+    expect(questions, [accepted]);
+  });
+
   testWidgets('overzicht beoordeelt alleen gekozen delen en toont hun invoer', (
     tester,
   ) async {
