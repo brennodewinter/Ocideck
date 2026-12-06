@@ -612,6 +612,12 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Tekstfragment': 'Tekstfragmint',
+  'Beoordeeld tekstfragment': 'Beoardiele tekstfragmint',
+  'Geen zichtbare tekst.': 'Gjin sichtbere tekst.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Te lang. Kies in koart tekstfragmint.',
+  'Inleiding': 'Ynlieding',
   'Ollaya is onbereikbaar.': 'Ollaya is net berikber.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unferwachte reaksje by it opspoaren fan Ollaya.',

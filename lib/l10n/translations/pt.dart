@@ -1563,6 +1563,12 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Tekstfragment': 'Trecho de texto',
+  'Beoordeeld tekstfragment': 'Trecho de texto avaliado',
+  'Geen zichtbare tekst.': 'Não há texto visível.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Demasiado longo. Escolha um trecho de texto curto.',
+  'Inleiding': 'Introdução',
   'Ollaya is onbereikbaar.': 'O Ollaya está inacessível.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Resposta inesperada ao detetar o Ollaya.',

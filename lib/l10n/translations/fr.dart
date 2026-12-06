@@ -612,6 +612,12 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Tekstfragment': 'Extrait de texte',
+  'Beoordeeld tekstfragment': 'Extrait de texte évalué',
+  'Geen zichtbare tekst.': 'Aucun texte visible.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Trop long. Choisissez un court extrait de texte.',
+  'Inleiding': 'Introduction',
   'Ollaya is onbereikbaar.': 'Ollaya est inaccessible.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Réponse inattendue lors de la détection d’Ollaya.',

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
+import 'package:ocideck/models/laya_review_part.dart';
 import 'package:ocideck/models/laya_settings.dart';
 import 'package:ocideck/state/laya_settings_provider.dart';
 import 'package:ocideck/widgets/dialogs/laya_review_dialog.dart';
@@ -22,6 +23,16 @@ void main() {
   final close = find.byKey(const Key('laya-review-close'));
   final picker = find.byKey(const Key('laya-review-model-picker'));
   final launch = find.text('Open dialoog');
+  final overview = find.byKey(const Key('laya-review-mode-overview'));
+  final short = find.byKey(const Key('laya-review-mode-short'));
+  Finder part(int index) => find.byKey(ValueKey('laya-review-part-$index'));
+  Finder result(int index) => find.byKey(ValueKey('laya-review-result-$index'));
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
 
   setUp(() {
     AppLocalizations.setActiveLanguageCode('nl');
@@ -45,6 +56,7 @@ void main() {
     WidgetTester tester,
     LayaReview review, {
     String text = excerpt,
+    List<LayaReviewPart> parts = const [],
     String language = 'nl',
     Future<OllayaCatalog> Function(String)? discover,
     bool settle = true,
@@ -73,8 +85,12 @@ void main() {
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () =>
-                    showLayaReviewDialog(context, text: text, review: review),
+                onPressed: () => showLayaReviewDialog(
+                  context,
+                  text: text,
+                  parts: parts,
+                  review: review,
+                ),
                 child: const Text('Open dialoog'),
               ),
             ),
@@ -141,6 +157,173 @@ void main() {
     expect(find.text('Juist'), findsNothing);
     expect(calls, 1);
     expect(await savedSettings(tester), isNull);
+  });
+
+  testWidgets('overzicht beoordeelt alleen gekozen delen en toont hun invoer', (
+    tester,
+  ) async {
+    const first = '  Eerste regel.\n\nTweede regel. ';
+    const failed = 'De verzoektekst bij de fout.';
+    const last = 'De laatste dia.';
+    final inputs = <String>[];
+    final pending = Completer<OllayaDecision>();
+    await open(
+      tester,
+      ({required baseUrl, required model, required state, required question}) {
+        expect(question, 'De hoofdboodschap is duidelijk.');
+        inputs.add(state);
+        if (state == first) return pending.future;
+        if (state == failed) {
+          throw const OllayaDecisionException(
+            OllayaDecisionFailure.invalidResponse,
+          );
+        }
+        return Future.value(OllayaDecision(model: model, probability: 0.125));
+      },
+      parts: const [
+        LayaReviewPart(label: 'Hoofdstuk 1', text: first),
+        LayaReviewPart(label: 'Hoofdstuk 2', text: failed),
+        LayaReviewPart(label: 'Hoofdstuk 3', text: 'Niet gekozen.'),
+        LayaReviewPart(label: 'Hoofdstuk 4', text: last),
+      ],
+    );
+    expect(tester.widget<TextField>(textField).controller!.text, excerpt);
+    await tapVisible(tester, overview);
+    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    for (final tile in tester.widgetList<CheckboxListTile>(
+      find.byType(CheckboxListTile),
+    )) {
+      expect(tile.value, isFalse);
+    }
+
+    await tapVisible(tester, find.byKey(const Key('laya-review-preview-0')));
+    final preview = find.byKey(const Key('laya-review-preview-text-0'));
+    expect(tester.widget<SelectableText>(preview).data, first);
+    for (final index in [3, 1, 0]) {
+      await tapVisible(tester, part(index));
+    }
+    expect(inputs, isEmpty);
+    await tester.tap(start);
+    await tester.pump();
+    expect(inputs, [first]);
+    expect(tester.widget<CheckboxListTile>(part(3)).onChanged, isNull);
+    expect(tester.widget<TextField>(statementField).enabled, isFalse);
+
+    pending.complete(
+      const OllayaDecision(model: 'laya:multilingual', probability: 0.875),
+    );
+    await tester.pumpAndSettle();
+    expect(inputs, [first, failed, last]);
+    expect(
+      find.descendant(of: result(0), matching: find.text('Hoofdstuk 1')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: result(0), matching: find.textContaining('87,5')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: result(1),
+        matching: find.text('Laya kon de stelling niet beoordelen.'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: result(2), matching: find.text('Hoofdstuk 4')),
+      findsOneWidget,
+    );
+    expect(find.text('Onjuist'), findsOneWidget);
+    for (final (index, input) in [(0, first), (1, failed), (2, last)]) {
+      await tapVisible(
+        tester,
+        find.byKey(ValueKey('laya-review-result-excerpt-$index')),
+      );
+      final text = find.byKey(ValueKey('laya-review-result-text-$index'));
+      expect(tester.widget<SelectableText>(text).data, input);
+    }
+
+    await tapVisible(tester, part(2));
+    expect(result(0), findsNothing);
+    expect(inputs, [first, failed, last]);
+    expect(await savedSettings(tester), isNull);
+  });
+
+  testWidgets('leeg en te lang zijn niet te kiezen, kort fragment kan wel', (
+    tester,
+  ) async {
+    const manual = 'Mijn kortere fragment.';
+    final inputs = <String>[];
+    await open(
+      tester,
+      ({
+        required baseUrl,
+        required model,
+        required state,
+        required question,
+      }) async {
+        inputs.add(state);
+        return OllayaDecision(model: model, probability: 0.5);
+      },
+      parts: [
+        const LayaReviewPart(label: 'Geen tekst', text: ' \n'),
+        LayaReviewPart(
+          label: 'Lang hoofdstuk',
+          text: 'a' * (OllayaClient.maxStateChars + 1),
+        ),
+      ],
+    );
+    await tester.enterText(textField, manual);
+    await tapVisible(tester, overview);
+    expect(tester.widget<CheckboxListTile>(part(0)).onChanged, isNull);
+    expect(tester.widget<CheckboxListTile>(part(1)).onChanged, isNull);
+    expect(find.text('Geen zichtbare tekst.'), findsOneWidget);
+    expect(find.text('Te lang. Kies een kort tekstfragment.'), findsOneWidget);
+    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    expect(inputs, isEmpty);
+
+    await tapVisible(tester, short);
+    expect(tester.widget<TextField>(textField).controller!.text, manual);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(inputs, [manual]);
+    await tapVisible(
+      tester,
+      find.byKey(const Key('laya-review-result-excerpt-0')),
+    );
+    final exact = find.byKey(const Key('laya-review-result-text-0'));
+    expect(tester.widget<SelectableText>(exact).data, manual);
+  });
+
+  testWidgets('sluiten voorkomt volgende requests tijdens de sluitanimatie', (
+    tester,
+  ) async {
+    final inputs = <String>[];
+    final pending = Completer<OllayaDecision>();
+    await open(
+      tester,
+      ({required baseUrl, required model, required state, required question}) {
+        inputs.add(state);
+        return pending.future;
+      },
+      parts: const [
+        LayaReviewPart(label: 'Dia 1', text: 'Eerste.'),
+        LayaReviewPart(label: 'Dia 2', text: 'Tweede.'),
+      ],
+    );
+    await tapVisible(tester, overview);
+    await tapVisible(tester, part(0));
+    await tapVisible(tester, part(1));
+    await tester.tap(start);
+    await tester.pump();
+    expect(inputs, ['Eerste.']);
+    await tester.tap(close);
+    pending.complete(
+      const OllayaDecision(model: 'laya:multilingual', probability: 0.875),
+    );
+    await tester.pumpAndSettle();
+    expect(inputs, ['Eerste.']);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('een fout bewaart de invoer voor een nieuwe poging', (

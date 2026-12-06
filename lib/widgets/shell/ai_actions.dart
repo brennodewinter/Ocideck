@@ -136,35 +136,6 @@ Future<void> translateDeckWithAi(BuildContext context, WidgetRef ref) async {
   );
 }
 
-/// Opens an editable text snapshot of the active slide for a local review.
-Future<void> _reviewSlideWithLaya(BuildContext context, WidgetRef ref) async {
-  final deck = ref.read(deckProvider).deck;
-  if (!isDesktopNative || deck == null || deck.slides.isEmpty) return;
-  final editor = ref.read(editorProvider);
-  final slide =
-      deck.slides[editor.selectedIndex.clamp(0, deck.slides.length - 1)];
-  final markdown =
-      editor.markdownScope == MarkdownScope.slide &&
-          editor.hasMarkdownDraft &&
-          editor.markdownDraftSlideId == slide.id
-      ? editor.markdownBuffer
-      : ref
-            .read(markdownServiceProvider)
-            .generateSlide(
-              slide.copyWith(
-                notes: '',
-                audioPath: '',
-                videoPath: '',
-                videoCaptions: '',
-              ),
-              forExport: true,
-            );
-  await showLayaReviewDialog(
-    context,
-    text: visibleMarkdownText(markdown).trim(),
-  );
-}
-
 /// De AI-commando's voor het commandopalet. Top-level zodat ze niet op het
 /// plafond van `_MainLayoutState` drukken — zelfde patroon als
 /// [collabPaletteCommands].
@@ -180,7 +151,7 @@ List<PaletteCommand> aiPaletteCommands(
       label: l10n.d('Beoordelen met Laya'),
       icon: Icons.fact_check_outlined,
       keywords: const ['laya', 'ollaya', 'review', 'beoordelen'],
-      onInvoke: () => _reviewSlideWithLaya(context, ref),
+      onInvoke: () => reviewSlideWithLaya(context, ref),
     ),
   PaletteCommand(
     label: l10n.d('Wis AI-alt-teksten'),
