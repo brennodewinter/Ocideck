@@ -21,50 +21,11 @@ part of '../settings_dialog.dart';
 Color settingsSidebarThumbColor(ThemeData theme) =>
     AppPalette.of(theme).panelText.withValues(alpha: 0.65);
 
-/// Een instellingsregel met een bijschrift links en zijn bediening rechts — maar
-/// die de bediening ónder het bijschrift laat vallen zodra de interface-tekst
-/// groot of de kolom smal wordt, in plaats van de rij te laten overlopen.
-///
-/// Zonder deze knik liep een "label + keuzemenu"-regel bij 200% interface-tekst
-/// op smal web horizontaal over: het bijschrift kromp wel mee (Expanded), maar de
-/// bediening (een keuzemenu of segmentknop) houdt zijn natuurlijke breedte en
-/// duwde de rij het venster uit. Gestapeld krijgt het bijschrift de volle breedte
-/// om over te lopen en staat de bediening eronder, waar hij wél past.
-///
-/// De knik hangt aan de tekstschaal én de breedte: bij normale tekst op een ruime
-/// kolom (het gebruikelijke geval) blijft alles op één regel, precies zoals het
-/// was. Alleen de veeleisende hoek stapelt.
 Widget _settingFieldRow(
   BuildContext context, {
   required Widget label,
   required Widget control,
-}) {
-  return LayoutBuilder(
-    builder: (context, constraints) {
-      final scale = MediaQuery.textScalerOf(context).scale(1);
-      final stack = scale >= 1.5 || constraints.maxWidth < 360;
-      if (stack) {
-        // Gestapeld krijgt de bediening de vólle kolombreedte (stretch): een
-        // keuzemenu met `isExpanded` vult die en kort zijn tekst in plaats van
-        // over te lopen, en een segmentknop verdeelt zich netjes.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [label, const SizedBox(height: 8), control],
-        );
-      }
-      // Inline houdt de bediening in een [Flexible], zodat een `isExpanded`-
-      // bediening een begrensde breedte krijgt (ongebonden zou die falen) en
-      // brede bediening kan krimpen in plaats van de rij te laten overlopen.
-      return Row(
-        children: [
-          Expanded(child: label),
-          const SizedBox(width: 12),
-          Flexible(child: control),
-        ],
-      );
-    },
-  );
-}
+}) => SharedSettingsField(label: label, control: control);
 
 /// Hoeveel pixels inhoud er hoogstens vervagen aan een rand waar meer achter
 /// ligt. Klein genoeg om geen leesruimte te kosten, groot genoeg om een item
@@ -215,96 +176,6 @@ class _OverflowHintsState extends State<_OverflowHints> {
   }
 }
 
-/// Eén navigatieknop in de zijbalk. Een losse widget en geen methode op de
-/// dialoogstaat: hij heeft aan een sectie, een selectievlag en een tik-callback
-/// genoeg, en alles wat hij verder zou aanraken hoort hem niet aan te gaan.
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.section,
-    required this.selected,
-    required this.label,
-    required this.onTap,
-  });
-
-  final SettingsSection section;
-  final bool selected;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final panelText = AppPalette.of(Theme.of(context)).panelText;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(11),
-          onTap: onTap,
-          child: Tooltip(
-            message: label,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              padding: const EdgeInsets.fromLTRB(12, 11, 14, 11),
-              decoration: BoxDecoration(
-                color: selected
-                    ? panelText.withValues(alpha: 0.13)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Row(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 3,
-                    height: 18,
-                    margin: const EdgeInsets.only(right: 11),
-                    decoration: BoxDecoration(
-                      color: selected ? panelText : Colors.transparent,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                  Icon(
-                    section.icon,
-                    size: 19,
-                    color: selected
-                        ? panelText
-                        : panelText.withValues(alpha: 0.62),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    // Twee regels in plaats van afkappen. Bij 200% — een schaal
-                    // die dit product zelf aanbiedt als WCAG 1.4.4-instelling —
-                    // werden de labels "Einste…", "App-De…", "Präsent…": een
-                    // navigatie waar je niet meer op kunt navigeren. Een tooltip
-                    // eromheen vangt het uiterste geval, maar de tooltip is het
-                    // vangnet en niet de oplossing; die moet je immers eerst
-                    // ontdekken.
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: selected
-                            ? panelText
-                            : panelText.withValues(alpha: 0.72),
-                        fontSize: 13.5,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// De breedte van de zijbalk bij de standaard tekstgrootte.
 const double _sidebarWidth = 234;
 
@@ -439,24 +310,9 @@ Widget _compactSectionBar(_SettingsDialogState state, AppLocalizations l10n) {
 /// De voetbalk met Annuleren/Opslaan. Top-level en geen methode op de staat:
 /// presentatiebedrading die de klasse-plafond-ratchet niet hoort te belasten;
 /// het gedrag is ongewijzigd en de staat komt binnen als parameter.
-Widget _footerBar(_SettingsDialogState state, AppLocalizations l10n) {
-  final scheme = Theme.of(state.context).colorScheme;
-  return Container(
-    key: const Key('settings-footer'),
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-    decoration: BoxDecoration(
-      color: scheme.surface,
-      border: Border(top: BorderSide(color: scheme.outlineVariant)),
-    ),
-    // Wrap in plaats van Row: bij 200% tekstschaal passen "Abbrechen" en
-    // "Einstellungen speichern" niet meer naast elkaar en liep deze balk 261
-    // pixels buiten het venster — met de opslaanknop aan de kant die
-    // wegviel. Dan stapelen ze liever onder elkaar.
-    child: Wrap(
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 10,
-      runSpacing: 8,
+Widget _footerBar(_SettingsDialogState state, AppLocalizations l10n) =>
+    SharedSettingsActions(
+      key: const Key('settings-footer'),
       children: [
         TextButton(
           onPressed: () => Navigator.pop(state.context),
@@ -468,9 +324,7 @@ Widget _footerBar(_SettingsDialogState state, AppLocalizations l10n) {
           label: Text(l10n.t('saveSettings')),
         ),
       ],
-    ),
-  );
-}
+    );
 
 extension _SettingsChrome on _SettingsDialogState {
   Widget _sidebar(AppLocalizations l10n) {
@@ -548,8 +402,9 @@ extension _SettingsChrome on _SettingsDialogState {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final section in _visibleNavSections(this))
-                      _NavItem(
-                        section: section,
+                      SharedSettingsNavItem(
+                        icon: section.icon,
+                        panelText: palette.panelText,
                         selected: _selectedTab == section,
                         label: section.label(l10n),
                         onTap: () => _rebuild(() => _selectedTab = section),
@@ -638,15 +493,8 @@ extension _SettingsChrome on _SettingsDialogState {
   Widget _contentHeader(String title) {
     final theme = Theme.of(context);
     final palette = AppPalette.of(theme);
-    return Container(
+    return SharedSettingsHeader(
       key: const Key('settings-header'),
-      padding: const EdgeInsets.fromLTRB(28, 18, 14, 16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
       child: Row(
         children: [
           Expanded(

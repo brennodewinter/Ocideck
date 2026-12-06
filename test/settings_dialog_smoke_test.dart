@@ -69,7 +69,16 @@ void main() {
     );
     for (final key in const ['settings-header', 'settings-footer']) {
       expect(
-        (tester.widget<Container>(find.byKey(Key(key))).decoration!
+        (tester
+                    .widget<Container>(
+                      find
+                          .descendant(
+                            of: find.byKey(Key(key)),
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration!
                 as BoxDecoration)
             .color,
         theme.colorScheme.surface,
@@ -207,7 +216,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(settingsProvider).languageCode, 'nl');
 
-      await container.read(settingsProvider.notifier).setLanguageCode('de');
+      container.read(settingsProvider.notifier).previewLanguageCode('de');
       await tester.pumpAndSettle();
       expect(container.read(settingsProvider).languageCode, 'de');
 

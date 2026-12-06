@@ -117,6 +117,11 @@ dependencies:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
       ref: app_appearance-v0.1.0
       path: packages/app_appearance
+  app_settings:
+    git:
+      url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
+      ref: app_settings-v0.1.0
+      path: packages/app_settings
   # Productneutrale, fail-closed keychain-adapter. De sleutelcatalogus en het
   # afwijkende macOS-beleid blijven bewust in OciDeck. De package-release is
   # onveranderlijk per package getagd.
