@@ -195,7 +195,11 @@ jobs:
         run: |
           set -eu
           PREVIOUS_FLUTTER=
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "${BEFORE_SHA:-}" ]; then
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "${BEFORE_SHA:-}" ] &&
+             [ "$BEFORE_SHA" != 0000000000000000000000000000000000000000 ]; then
+            if ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
+            fi
             PREVIOUS_FLUTTER="$(git show "$BEFORE_SHA:.tool-versions" 2>/dev/null | sed -n 's/^flutter \(.*\)-stable$/\1/p')"
           fi
           if [ -n "$PREVIOUS_FLUTTER" ] && [ "$PREVIOUS_FLUTTER" != "$FLUTTER_VERSION" ] &&
@@ -233,9 +237,13 @@ jobs:
           REUSED_REF: ${{ steps.publish_image.outputs.reused_ref }}
         run: |
           set -eu
+          TAGGED_MANIFEST="$(DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$IMAGE_REF")"
           if [ -n "${REUSED_REF:-}" ]; then
-            DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$REUSED_REF" >/dev/null
+            PINNED_MANIFEST="$(DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$REUSED_REF")"
+            if [ "$TAGGED_MANIFEST" != "$PINNED_MANIFEST" ]; then
+              echo "De registrytag $IMAGE_REF wijkt af van het gepinde image $REUSED_REF."
+              exit 1
+            fi
             echo "Gepind basisimage bevestigd: $REUSED_REF"
           fi
-          DOCKER_CLI_EXPERIMENTAL=enabled docker -H "$DH" manifest inspect "$IMAGE_REF" >/dev/null
           echo "Registry bevestigt $IMAGE_REF — groen betekent pullbaar."
