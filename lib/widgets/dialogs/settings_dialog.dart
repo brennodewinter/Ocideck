@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+
 import 'package:app_localizations/app_localizations.dart'
     show AppLanguageDropdown;
+import 'package:app_settings/app_settings.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'settings/browser_storage_section.dart';
 import 'settings/chrome_font_size_slider.dart';
 import 'settings/privacy_profiles.dart';
@@ -163,7 +166,13 @@ class SettingsDialog extends ConsumerStatefulWidget {
     ThemeProfile? initialStyleProfile,
     ValueChanged<String>? onInitialStyleRenamed,
     String? highlightThemeField,
-  }) {
+  }) async {
+    final notifier = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(settingsProvider.notifier);
+    await notifier.refreshSharedAppSettings();
+    if (!context.mounted) return;
     return showDialog(
       context: context,
       builder: (_) => SettingsDialog(
@@ -209,6 +218,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
 
   /// Werkkopie van de app-thema's. Landt pas bij Opslaan (#760).
   late List<AppAppearanceProfile> _appearanceProfiles;
+  bool _appearanceSelectionExplicit = false;
 
   /// Startmappen. `null` = de eerste bibliotheek. Landt bij Opslaan (#2394).
   late String? _documentStartDirectory;
@@ -285,11 +295,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   /// twee tegelijk de lijst onleesbaar maken.
   String? _expandedConnectionId;
 
-  /// De taal zoals die bij het openen actief was, plus of er is opgeslagen. De
-  /// taalkeuze wisselt de interface meteen (dat is de bedoeling: je wilt zien
-  /// wat je kiest), maar schrijft daarmee buiten Opslaan om in de instellingen.
-  /// Zonder deze twee zou Annuleren de taal laten staan terwijl het de rest van
-  /// je wijzigingen verwerpt.
+  /// De taal bij het openen. Wijzigen toont eerst een tijdelijke voorvertoning.
   late final String _initialLanguageCode;
   bool _saved = false;
 
@@ -738,6 +744,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   void _save() {
     _saved = true;
     final notifier = ref.read(settingsProvider.notifier);
+    notifier.saveLanguagePreview(_initialLanguageCode);
     notifier.setConnections(
       _normalizedConnections(),
       discardPendingWorkFor: _discardPendingWorkFor,
@@ -754,6 +761,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     notifier.setAppAppearanceProfiles(
       _appearanceProfiles,
       selectedName: _appearanceProfile.name,
+      applySelection: _appearanceProfile.name != _appearanceOpenName,
+      shareSelection: _appearanceSelectionExplicit,
     );
     if (_cockpitScheme.isBuiltIn) {
       notifier.selectCockpitColorScheme(_cockpitScheme.name);
@@ -897,59 +906,52 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       child: SettingsSectionAnchors(
         keys: _sectionKeys,
         highlighted: _highlightedSection,
-        child: Dialog(
-          clipBehavior: Clip.antiAlias,
-          backgroundColor: theme.colorScheme.surface,
+        child: SharedSettingsDialogFrame(
           insetPadding: dialogInset,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: SizedBox(
-            width: dialogWidth,
-            height: dialogHeight,
-            // De rail/smal-keuze op de wérkelijke breedte, niet op
-            // MediaQuery: een Dialog knijpt zijn kind terug binnen het scherm,
-            // dus de gevraagde `dialogWidth` kan boven de echte ruimte liggen
-            // (en in widget-tests wijkt MediaQuery sowieso af van de
-            // surface-grootte). De LayoutBuilder leest wat er echt beschikbaar
-            // is, zodat de zijbalk precies dan inklapt wanneer hij niet past.
-            child: LayoutBuilder(
-              builder: (context, constraints) => _buildLayout(
-                this,
-                l10n,
-                useRailLayout:
-                    constraints.maxWidth >= sidebarWidth + _minContentWidth,
-                // Material (not ColoredBox) so ListTiles inside the tab bodies
-                // paint their ink/selected state onto this surface instead of a
-                // hidden ancestor behind an opaque box.
-                content: Material(
-                  key: const Key('settings-content'),
-                  color: theme.scaffoldBackgroundColor,
-                  child: Column(
-                    children: [
-                      _contentHeader(_selectedTab.label(l10n)),
-                      Expanded(
-                        // De zoekresultaten leggen zich óver de actieve tab; de
-                        // IndexedStack blijft eronder staan zodat zijn GlobalKeys
-                        // (de sectie-ankers) in de boom blijven en een treffer er
-                        // meteen naartoe kan scrollen.
-                        child: Stack(
-                          children: [
-                            IndexedStack(
-                              index: _selectedTab.index,
-                              sizing: StackFit.expand,
-                              children: bodies,
+          width: dialogWidth,
+          height: dialogHeight,
+          // De rail/smal-keuze op de wérkelijke breedte, niet op
+          // MediaQuery: een Dialog knijpt zijn kind terug binnen het scherm,
+          // dus de gevraagde `dialogWidth` kan boven de echte ruimte liggen
+          // (en in widget-tests wijkt MediaQuery sowieso af van de
+          // surface-grootte). De LayoutBuilder leest wat er echt beschikbaar
+          // is, zodat de zijbalk precies dan inklapt wanneer hij niet past.
+          child: LayoutBuilder(
+            builder: (context, constraints) => _buildLayout(
+              this,
+              l10n,
+              useRailLayout:
+                  constraints.maxWidth >= sidebarWidth + _minContentWidth,
+              // Material (not ColoredBox) so ListTiles inside the tab bodies
+              // paint their ink/selected state onto this surface instead of a
+              // hidden ancestor behind an opaque box.
+              content: Material(
+                key: const Key('settings-content'),
+                color: theme.scaffoldBackgroundColor,
+                child: Column(
+                  children: [
+                    _contentHeader(_selectedTab.label(l10n)),
+                    Expanded(
+                      // De zoekresultaten leggen zich óver de actieve tab; de
+                      // IndexedStack blijft eronder staan zodat zijn GlobalKeys
+                      // (de sectie-ankers) in de boom blijven en een treffer er
+                      // meteen naartoe kan scrollen.
+                      child: Stack(
+                        children: [
+                          IndexedStack(
+                            index: _selectedTab.index,
+                            sizing: StackFit.expand,
+                            children: bodies,
+                          ),
+                          if (_searchQuery.isNotEmpty)
+                            Positioned.fill(
+                              child: _settingsSearchResults(l10n),
                             ),
-                            if (_searchQuery.isNotEmpty)
-                              Positioned.fill(
-                                child: _settingsSearchResults(l10n),
-                              ),
-                          ],
-                        ),
+                        ],
                       ),
-                      _footerBar(this, l10n),
-                    ],
-                  ),
+                    ),
+                    _footerBar(this, l10n),
+                  ],
                 ),
               ),
             ),

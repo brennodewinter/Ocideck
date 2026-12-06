@@ -1,12 +1,14 @@
 import 'dart:async';
-import '../services/style_font_store.dart';
-import '../services/browser_deck_store.dart';
 import 'dart:convert';
 import 'dart:ui' show PlatformDispatcher;
+
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../l10n/app_localizations.dart' show AppLocalizations;
 import '../models/deck.dart' show TlpLevel;
 import '../models/privacy_disposition.dart';
@@ -14,12 +16,14 @@ import '../models/privacy_finding.dart';
 import '../models/settings.dart';
 import '../models/page_size.dart';
 import '../models/storage_connection.dart';
+import '../services/browser_deck_store.dart';
 import '../services/disk_traces.dart';
 import '../services/shared_preferences_atomic.dart';
 import '../services/privacy/privacy_regions.dart';
 import '../services/recovery_service.dart';
 import '../services/retired_miauw_cleanup.dart';
 import '../services/secret_store.dart';
+import '../services/style_font_store.dart';
 import '../utils/json_list_codec.dart';
 import '../utils/log.dart';
 
@@ -29,6 +33,7 @@ part 'parts/settings_provider_document_style.dart';
 part 'parts/settings_provider_git.dart';
 part 'parts/settings_provider_load.dart';
 part 'parts/settings_provider_privacy.dart';
+part 'parts/settings_provider_shared.dart';
 part 'parts/settings_provider_traces.dart';
 part 'parts/settings_provider_update_check.dart';
 part 'parts/settings_provider_viewing.dart';
@@ -99,15 +104,20 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   AppSettings get currentState => state;
   set currentState(AppSettings value) => state = value;
 
-  SettingsNotifier({SecretStore? secretStore, DiskTraces? diskTraces})
-    : _secrets = secretStore ?? SecretStore(),
-      _diskTraces = diskTraces ?? DiskTraces(),
-      super(const AppSettings()) {
+  SettingsNotifier({
+    SecretStore? secretStore,
+    DiskTraces? diskTraces,
+    SharedSettingsStore? sharedSettings,
+  }) : _secrets = secretStore ?? SecretStore(),
+       _diskTraces = diskTraces ?? DiskTraces(),
+       _shared = _SharedAppSettingsBinding(sharedSettings),
+       super(const AppSettings()) {
     // Vangnet onderaan de per-onderdeel-vangsten in _load zelf: een
     // onverwachte restfout mag nooit als uncaught zone error ontsnappen en
     // de initialisatie halverwege laten staan (#2888) — de staat blijft dan
     // op de defaults en de fout is zichtbaar in de log.
-    unawaited(
+    _shared.start(
+      this,
       _load().onError((Object error, StackTrace stack) {
         logError('SettingsNotifier._load onverwacht afgebroken', error, stack);
         _reportLoadIssue('_load');
@@ -116,6 +126,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   }
 
   final SecretStore _secrets;
+  final _SharedAppSettingsBinding _shared;
 
   /// De opruimer voor wat een verbinding op schijf achterlaat. Injecteerbaar,
   /// zodat een test in een tijdelijke map kan kijken in plaats van in de echte
@@ -170,6 +181,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   @override
   void dispose() {
+    _shared.dispose();
     _persistErrors.close();
     _secretErrors.close();
     _loadIssues.close();
@@ -210,13 +222,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     final document = _readDocumentSettings(prefs);
     final ai = _readAiSettings(prefs);
     final libreplan = _readLibreplanSettings(prefs);
+    final shared = await _shared.loadInitial(
+      _pref<String>(prefs, 'languageCode'),
+      style.selectedAppearanceName,
+      appearances,
+    );
     // Het laden is asynchroon; een scope die in die tussentijd verdwijnt — een
     // venster dat sluit, een test die afloopt — mag geen "gebruikt na dispose"
     // opleveren. Er valt dan ook niets meer bij te werken.
     if (!mounted) return;
     state = AppSettings(
-      languageCode:
-          _pref<String>(prefs, 'languageCode') ?? _startupLanguageCode(),
+      languageCode: shared.language,
       connections: _loadConnections(prefs),
       customChecklists: ChecklistTemplate.decodeList(
         _pref<String>(prefs, 'customChecklists'),
@@ -226,12 +242,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       selectedThemeProfileName:
           style.selectedThemeProfileName ?? profiles.first.name,
       appAppearanceProfiles: appearances,
-      selectedAppAppearanceProfileName:
-          appearances.any(
-            (profile) => profile.name == style.selectedAppearanceName,
-          )
-          ? style.selectedAppearanceName!
-          : 'Europa',
+      selectedAppAppearanceProfileName: shared.appearance,
       documentDefaultStyle: document.defaultStyle,
       documentStyleEnforced: document.styleEnforced,
       documentChapterPageBreak: document.chapterPageBreak,
@@ -636,13 +647,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
   }
 
-  Future<void> setLanguageCode(String code) async {
-    state = state.copyWith(languageCode: code);
-    await _persist(
-      'setLanguageCode',
-      (prefs) => prefs.setString('languageCode', code),
-    );
-  }
+  Future<void> setLanguageCode(String code) => _shared.setLanguage(this, code);
 
   /// Voeg een lokale map als verbinding toe. Een leeg pad wordt genegeerd; een
   /// pad dat al als verbinding bestaat wordt niet nog eens toegevoegd (de
@@ -807,29 +812,15 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setAppAppearanceProfiles(
     List<AppAppearanceProfile> profiles, {
     required String selectedName,
-  }) async {
-    final builtIns = state.appAppearanceProfiles
-        .where((profile) => profile.isBuiltIn)
-        .toList();
-    final custom = <AppAppearanceProfile>[];
-    for (final profile in profiles) {
-      if (profile.isBuiltIn) continue;
-      final name = _uniqueAppearanceName(
-        profile.name,
-        profiles: [...builtIns, ...custom],
-      );
-      custom.add(profile.copyWith(name: name, isBuiltIn: false));
-    }
-    final all = [...builtIns, ...custom];
-    final selected = all.any((profile) => profile.name == selectedName)
-        ? selectedName
-        : all.first.name;
-    state = state.copyWith(
-      appAppearanceProfiles: all,
-      selectedAppAppearanceProfileName: selected,
-    );
-    await _saveAppearanceProfiles();
-  }
+    bool applySelection = true,
+    bool shareSelection = true,
+  }) => _shared.saveAppearanceProfiles(
+    this,
+    profiles,
+    selectedName: selectedName,
+    applySelection: applySelection,
+    shareSelection: shareSelection,
+  );
 
   Future<void> selectCockpitColorScheme(String name) async {
     if (!state.cockpitColorSchemes.any((scheme) => scheme.name == name)) {
@@ -955,23 +946,6 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     return '$base $index';
   }
 
-  Future<void> _saveAppearanceProfiles() async {
-    final customProfiles = state.appAppearanceProfiles
-        .where((profile) => !profile.isBuiltIn)
-        .map((profile) => profile.toJson())
-        .toList();
-    await _persist('_saveAppearanceProfiles', (prefs) async {
-      await prefs.setString(
-        'appAppearanceProfiles',
-        jsonEncode(customProfiles),
-      );
-      await prefs.setString(
-        'selectedAppAppearanceProfileName',
-        state.selectedAppAppearanceProfileName,
-      );
-    });
-  }
-
   /// De logo's zoals ze in de laatst weggeschreven profielenlijst stonden.
   ///
   /// Een eigen veld en niet "de staat van vóór het opslaan": de aanroepers
@@ -1073,7 +1047,9 @@ final settingsProvider = StateNotifierProvider<SettingsNotifier, AppSettings>((
   AtomicFilePreferencesStore.onCorruption = (path) {
     ref.read(settingsCorruptionNoticeProvider.notifier).state = path ?? '';
   };
-  return SettingsNotifier();
+  return SettingsNotifier(
+    sharedSettings: ref.watch(sharedAppSettingsStoreProvider),
+  );
 });
 
 /// Pad van het in quarantaine gezette corrupte instellingenbestand, of `null`.

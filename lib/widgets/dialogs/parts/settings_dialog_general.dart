@@ -5,13 +5,12 @@
 part of '../settings_dialog.dart';
 
 extension _SettingsGeneralTab on _SettingsDialogState {
-  /// Zet de taal terug zoals ze bij het openen was wanneer het venster zonder
-  /// opslaan sluit. Alleen schrijven als er écht iets veranderde, zodat een
-  /// gewone Annuleren geen instellingen aanraakt.
+  /// Laat de tijdelijke taalkeuze vervallen wanneer het venster sluit.
   void _restoreLanguageIfDiscarded() {
     if (_saved) return;
-    if (ref.read(settingsProvider).languageCode == _initialLanguageCode) return;
-    ref.read(settingsProvider.notifier).setLanguageCode(_initialLanguageCode);
+    ref
+        .read(settingsProvider.notifier)
+        .discardLanguagePreview(_initialLanguageCode);
   }
 
   Widget _generalTab() {
@@ -27,9 +26,7 @@ extension _SettingsGeneralTab on _SettingsDialogState {
           languageCode: languageCode,
           labelText: l10n.t('applicationLanguage'),
           flagBuilder: (code, size) => languageFlag(code, size: size),
-          onChanged: (code) {
-            ref.read(settingsProvider.notifier).setLanguageCode(code);
-          },
+          onChanged: ref.read(settingsProvider.notifier).previewLanguageCode,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 6),

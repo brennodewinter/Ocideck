@@ -6512,6 +6512,33 @@ platform.
 
 ## Thema's en taal
 
+### Taal en uiterlijk delen met Limi en Keiko
+
+Sla in Instellingen je interfacetaal en het ingebouwde profiel **Basic**,
+**Europa** of **Donker** op. Ondersteunde installaties lezen deze keuzes bij het
+opstarten, bij terugkeer naar het venster en bij het openen van Instellingen.
+Je kunt een andere taal proberen. Met **Annuleren** vervalt de voorvertoning.
+
+Bij de eerste start na een update vult een eerder opgeslagen keuze een leeg
+gedeeld veld. Hadden twee apps verschillende keuzes, dan vult de eerste geldige
+keuze het lege veld. Sla in een deelnemende app de gewenste keuze op om het
+verschil op te lossen. Je oude lokale gegevens blijven beschikbaar, inclusief
+eigen OciDeck-profielen. Een geselecteerd eigen profiel blijft in OciDeck actief
+totdat je een ander profiel kiest. Als je OciDeck terugzet naar de begintoestand,
+wist dat de lokale instellingen. De gedeelde taal en het uiterlijk kunnen bij
+terugkeer weer worden ingelezen.
+
+- Windows-desktopinstallaties delen via `%LOCALAPPDATA%\LibreKAT` als ze bij
+  dezelfde map kunnen. Native Linux-installaties gebruiken
+  `$XDG_CONFIG_HOME/librekat` of `~/.config/librekat`. Flatpak- en Snap-builds
+  blijven hun eigen voorkeuren lokaal bewaren.
+- Op macOS hebben deelnemende versies een handtekening van hetzelfde
+  ontwikkelteam en dezelfde App Group nodig. Andere versies gebruiken lokale
+  voorkeuren. [Apple App Groups](https://developer.apple.com/documentation/xcode/accessing-app-group-containers)
+- Android-, iOS- en webversies bewaren deze keuzes in hun eigen opslag. Een
+  browserorigin kan alleen zijn eigen opslag lezen. Er is geen synchronisatie
+  tussen apparaten of OS-accounts. [Browseropslag](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+
 **Een instelling vinden.** Er zijn ongeveer zestig instellingen verdeeld over twaalf tabbladen, dus
 het instellingenvenster heeft een **zoekvak** in zijn header. Typ een woord en je krijgt de
 bijpassende instellingen, elk met het tabblad en de sectie waar ze in leven; klik er een aan en het

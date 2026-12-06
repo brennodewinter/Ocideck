@@ -52,6 +52,15 @@ packages:
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
     version: "0.1.0"
+  app_settings:
+    dependency: "direct main"
+    description:
+      path: "packages/app_settings"
+      ref: "app_settings-v0.1.0"
+      resolved-ref: "5cc9302493392e3e5344eead1d9168bedd1beefe"
+      url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
+    source: git
+    version: "0.1.0"
   archive:
     dependency: "direct main"
     description:
