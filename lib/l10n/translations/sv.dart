@@ -1537,6 +1537,22 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Tekstfragment': 'Textutdrag',
+  'Beoordeeld tekstfragment': 'Bedömt textutdrag',
+  'Geen zichtbare tekst.': 'Ingen synlig text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'För långt. Välj ett kort textutdrag.',
+  'Inleiding': 'Inledning',
+  'Ollaya is onbereikbaar.': 'Ollaya kan inte nås.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Oväntat svar vid sökning efter Ollaya.',
+  'Ongeldige modelnaam': 'Ogiltigt modellnamn',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya-inställningarna har sparats.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya returnerade en tom modellista.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Den valda modellen saknas i listan.',
+  'Ollaya wordt gezocht…': 'Söker efter Ollaya…',
+  'Kies een gevonden model': 'Välj en upptäckt modell',
   'Beoordelen met Laya': 'Bedöm med Laya',
   'Ollaya op dit apparaat': 'Ollaya på den här enheten',
   'Plak een kort tekstfragment om te beoordelen.':

@@ -1530,6 +1530,22 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Tekstfragment': 'Tekstilõik',
+  'Beoordeeld tekstfragment': 'Hinnatud tekstilõik',
+  'Geen zichtbare tekst.': 'Nähtav tekst puudub.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Liiga pikk. Vali lühike tekstilõik.',
+  'Inleiding': 'Sissejuhatus',
+  'Ollaya is onbereikbaar.': 'Ollaya pole kättesaadav.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Ootamatu vastus Ollaya tuvastamisel.',
+  'Ongeldige modelnaam': 'Vigane mudelinimi',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya seaded on salvestatud.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya tagastas tühja mudeliloendi.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Valitud mudel puudub loendist.',
+  'Ollaya wordt gezocht…': 'Ollaya otsimine…',
+  'Kies een gevonden model': 'Vali tuvastatud mudel',
   'Beoordelen met Laya': 'Hinda Laya abil',
   'Ollaya op dit apparaat': 'Ollaya selles seadmes',
   'Plak een kort tekstfragment om te beoordelen.':

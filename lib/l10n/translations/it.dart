@@ -610,6 +610,23 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Tekstfragment': 'Estratto di testo',
+  'Beoordeeld tekstfragment': 'Estratto di testo valutato',
+  'Geen zichtbare tekst.': 'Nessun testo visibile.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Troppo lungo. Scegli un breve estratto di testo.',
+  'Inleiding': 'Introduzione',
+  'Ollaya is onbereikbaar.': 'Ollaya non è raggiungibile.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Risposta inattesa durante il rilevamento di Ollaya.',
+  'Ongeldige modelnaam': 'Nome del modello non valido',
+  'Ollaya-instellingen opgeslagen.': 'Impostazioni di Ollaya salvate.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya ha restituito un elenco di modelli vuoto.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Il modello selezionato manca nell’elenco.',
+  'Ollaya wordt gezocht…': 'Ricerca di Ollaya in corso…',
+  'Kies een gevonden model': 'Scegli un modello rilevato',
   'Beoordelen met Laya': 'Valuta con Laya',
   'Ollaya op dit apparaat': 'Ollaya su questo dispositivo',
   'Plak een kort tekstfragment om te beoordelen.':

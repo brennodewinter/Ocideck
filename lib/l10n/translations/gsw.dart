@@ -1538,6 +1538,22 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Tekstfragment': 'Textusschnitt',
+  'Beoordeeld tekstfragment': 'Beurteilter Textusschnitt',
+  'Geen zichtbare tekst.': 'Kei sichtbare Text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Z lang. Wähl en churze Textusschnitt.',
+  'Inleiding': 'Iileitig',
+  'Ollaya is onbereikbaar.': 'Ollaya isch nöd erreichbar.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Unerwarteti Antwort bim Sueche nach Ollaya.',
+  'Ongeldige modelnaam': 'Ungültige Modellname',
+  'Ollaya-instellingen opgeslagen.': 'D Ollaya-Iistellige sind gspeicheret.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya mäl’t e lääri Modelllischte.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'S usgwählte Modell fählt i de Lischte.',
+  'Ollaya wordt gezocht…': 'Sueche nach Ollaya…',
+  'Kies een gevonden model': 'Wähl es gfundenigs Modell',
   'Beoordelen met Laya': 'Mit Laya beurteile',
   'Ollaya op dit apparaat': 'Ollaya uf däm Grät',
   'Plak een kort tekstfragment om te beoordelen.':

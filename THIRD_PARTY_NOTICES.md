@@ -47,7 +47,7 @@ Shipped inside the app and embedded into the **offline HTML export**
 | [Noto Color Emoji](https://github.com/googlefonts/noto-emoji) (unmodified interface slice) | Bundled web UI fallback for language flags; source URL and SHA-256 in `assets/fonts/NotoColorEmoji-MANIFEST.json` | SIL Open Font License 1.1 |
 | [Noto Sans Math](https://github.com/notofonts/math) font (subset) | Bundled fallback font for arrows and mathematical symbols in PDF export that Roboto does not cover (#1968) | SIL Open Font License 1.1 |
 | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) (`face_detection_yunet_2023mar.onnx`) | Detects whether a recognisable face appears in a slide image. Runs entirely on this device; only the number of faces is kept, never a template or an identity | MIT |
-| [PDFium](https://pdfium.googlesource.com/pdfium/) (Chromium 7811) | Renders local PDF/PDF-A evidence on-device through `pdfrx`; includes incorporated Apache-2.0 code | BSD-3-Clause AND Apache-2.0 |
+| [PDFium](https://pdfium.googlesource.com/pdfium/) (native Chromium 8125) | Renders local PDF/PDF-A evidence on-device through `pdfrx`; includes incorporated Apache-2.0 code | BSD-3-Clause AND Apache-2.0 |
 | [Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`, `vcomp140.dll`) | MSVC runtime for the app and its native plugins, including OpenMP for `whisper-cli.exe`. Shipped next to `ocideck.exe`. | [Distributable Code for Visual Studio 2022](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution#visual-c-runtime-files) |
 
 The exact pinned version, source URL and SHA-256 of every vendored JS bundle
@@ -85,7 +85,7 @@ Both are forks of upstream plugins with local source changes; see
 `flutter_patches` contains the unmodified upstream Flutter patch
 [`b304cf18b6864d141cf08e26a07898901cddb4b5`](https://github.com/flutter/flutter/commit/b304cf18b6864d141cf08e26a07898901cddb4b5)
 for the macOS accessibility crash (Flutter #193372). It is applied only while
-building macOS with the pinned Flutter 3.50.0 SDK and reversed afterwards.
+building macOS with the pinned Flutter 3.50.2 SDK and reversed afterwards.
 Copyright 2014 The Flutter Authors. All rights reserved. Licence: **BSD-3-Clause**;
 the full text is retained in [`third_party/flutter_patches/LICENSE`](third_party/flutter_patches/LICENSE).
 See [`third_party/flutter_patches/MODIFICATIONS.md`](third_party/flutter_patches/MODIFICATIONS.md)
@@ -104,9 +104,10 @@ same answer `make licenses` and the SBOM give.
 | `flutter`, `flutter_localizations` | The framework and its localisation delegates | BSD-3-Clause (Flutter SDK) |
 | `app_appearance` | Shared product-neutral appearance profiles, Material theme construction and contrast checks from LibreKAT AppFoundation | EUPL-1.2 |
 | `app_localizations` | Shared product-neutral language registry, base translations and language selector from LibreKAT AppFoundation | EUPL-1.2 |
+| `app_settings` | Shared interface preferences, native App Group path and settings controls from LibreKAT AppFoundation | EUPL-1.2 |
 | `secret_storage` | Shared product-neutral secure-storage contract and fail-closed native keychain adapter from LibreKAT AppFoundation | EUPL-1.2 |
-| `ai_client` | Shared OpenAI-compatible chat, model probes and local Ollaya decisions from LibreKAT AppFoundation | EUPL-1.2 |
 | `network_guard` | Shared product-neutral egress/SSRF gate, socket pinning, AI egress tiers and the OpenAI-compatible transport contract from LibreKAT AppFoundation | EUPL-1.2 |
+| `ai_client` | Shared OpenAI-compatible chat client and local Laya review via Ollaya from LibreKAT AppFoundation | EUPL-1.2 |
 | `speech_transcription` | Shared batch speech transcription protocol, transport and WAV helpers from LibreKAT AppFoundation | EUPL-1.2 |
 | `cupertino_ui` | Standalone Cupertino widgets and localisation delegates | BSD-3-Clause |
 | `material_ui` | Standalone Material Design widget library (decoupled from core Flutter in 3.47) | BSD-3-Clause |

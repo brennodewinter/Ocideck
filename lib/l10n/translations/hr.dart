@@ -1542,6 +1542,22 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Tekstfragment': 'Odlomak teksta',
+  'Beoordeeld tekstfragment': 'Ocijenjeni odlomak teksta',
+  'Geen zichtbare tekst.': 'Nema vidljivog teksta.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Predugo. Odaberite kratak odlomak teksta.',
+  'Inleiding': 'Uvod',
+  'Ollaya is onbereikbaar.': 'Ollaya nije dostupan.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Neočekivan odgovor pri otkrivanju servisa Ollaya.',
+  'Ongeldige modelnaam': 'Nevaljan naziv modela',
+  'Ollaya-instellingen opgeslagen.': 'Postavke servisa Ollaya su spremljene.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya je vratio prazan popis modela.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Odabrani model nedostaje na popisu.',
+  'Ollaya wordt gezocht…': 'Traženje servisa Ollaya…',
+  'Kies een gevonden model': 'Odaberite otkriveni model',
   'Beoordelen met Laya': 'Procijeni uz Laya',
   'Ollaya op dit apparaat': 'Ollaya na ovom uređaju',
   'Plak een kort tekstfragment om te beoordelen.':

@@ -1544,6 +1544,22 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Tekstfragment': 'Teksto ištrauka',
+  'Beoordeeld tekstfragment': 'Įvertinta teksto ištrauka',
+  'Geen zichtbare tekst.': 'Nėra matomo teksto.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Per ilga. Pasirinkite trumpą teksto ištrauką.',
+  'Inleiding': 'Įvadas',
+  'Ollaya is onbereikbaar.': 'Nepavyksta pasiekti Ollaya.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Ieškant Ollaya gautas netikėtas atsakymas.',
+  'Ongeldige modelnaam': 'Netinkamas modelio pavadinimas',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya nuostatos išsaugotos.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya pateikė tuščią modelių sąrašą.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Pasirinkto modelio sąraše nėra.',
+  'Ollaya wordt gezocht…': 'Ieškoma Ollaya…',
+  'Kies een gevonden model': 'Pasirinkite aptiktą modelį',
   'Beoordelen met Laya': 'Vertinti su Laya',
   'Ollaya op dit apparaat': 'Ollaya šiame įrenginyje',
   'Plak een kort tekstfragment om te beoordelen.':

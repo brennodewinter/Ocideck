@@ -1561,6 +1561,23 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Tekstfragment': 'Απόσπασμα κειμένου',
+  'Beoordeeld tekstfragment': 'Απόσπασμα κειμένου που αξιολογήθηκε',
+  'Geen zichtbare tekst.': 'Δεν υπάρχει ορατό κείμενο.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Πολύ μεγάλο. Επιλέξτε ένα σύντομο απόσπασμα κειμένου.',
+  'Inleiding': 'Εισαγωγή',
+  'Ollaya is onbereikbaar.': 'Δεν είναι δυνατή η σύνδεση με το Ollaya.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Απρόσμενη απόκριση κατά τον εντοπισμό του Ollaya.',
+  'Ongeldige modelnaam': 'Μη έγκυρο όνομα μοντέλου',
+  'Ollaya-instellingen opgeslagen.': 'Οι ρυθμίσεις του Ollaya αποθηκεύτηκαν.',
+  'Ollaya meldt een lege modellijst.':
+      'Το Ollaya επέστρεψε κενή λίστα μοντέλων.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Το επιλεγμένο μοντέλο λείπει από τη λίστα.',
+  'Ollaya wordt gezocht…': 'Αναζήτηση του Ollaya…',
+  'Kies een gevonden model': 'Επιλέξτε ένα μοντέλο που εντοπίστηκε',
   'Beoordelen met Laya': 'Αξιολόγηση με το Laya',
   'Ollaya op dit apparaat': 'Ollaya σε αυτήν τη συσκευή',
   'Plak een kort tekstfragment om te beoordelen.':

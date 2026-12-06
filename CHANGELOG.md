@@ -10,6 +10,9 @@ All notable changes to OciDeck are documented in this file.
 
 ### Changed
 
+- OciDeck, Keiko en Limi gebruiken dezelfde vormgeving voor het gekozen
+  uiterlijkprofiel. In OciDeck zijn de document- en presentatietabbladen ook
+  via het toetsenbord te kiezen (#3496).
 - Open de taakgerichte gebruikershandleiding in de gekozen interfacetaal.
   De gids behandelt installeren, werken met bestanden, presenteren, exporteren
   en toegankelijkheid. Het uitgebreide naslagwerk is bijgewerkt (#3345).

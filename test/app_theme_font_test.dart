@@ -5,6 +5,22 @@ import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/theme/app_theme.dart';
 
 void main() {
+  test('een eigen profiel kan het systeemlettertype kiezen', () {
+    final profile = AppAppearanceProfile.europa.copyWith(
+      name: 'Eigen',
+      isBuiltIn: false,
+      useSystemFont: true,
+    );
+    final theme = AppTheme.fromProfile(profile);
+    final original = const foundation.AppThemeBuilder(
+      styleFocusIndicators: false,
+      styleFilledButtons: false,
+    ).build(profile);
+    expect(theme.textTheme, original.textTheme);
+    expect(theme.primaryTextTheme, original.primaryTextTheme);
+    expect(theme.appBarTheme.titleTextStyle?.fontFamily, isNull);
+  });
+
   for (final base in AppAppearanceProfile.builtIns) {
     for (final family in AppAppearanceProfile.uiFonts) {
       test(
@@ -17,7 +33,20 @@ void main() {
           ).build(profile);
           final theme = AppTheme.fromProfile(profile);
           expect(theme.colorScheme, original.colorScheme);
-          expect(theme.dialogTheme, original.dialogTheme);
+          expect(
+            theme.appBarTheme.titleTextStyle,
+            original.appBarTheme.titleTextStyle?.copyWith(fontFamily: family),
+          );
+          expect(
+            theme.dialogTheme,
+            original.dialogTheme.copyWith(barrierColor: Colors.black54),
+          );
+          expect(
+            theme.bottomSheetTheme,
+            original.bottomSheetTheme.copyWith(
+              modalBarrierColor: Colors.black54,
+            ),
+          );
           final button = theme.elevatedButtonTheme.style!;
           final originalButton = original.elevatedButtonTheme.style!;
           expect(

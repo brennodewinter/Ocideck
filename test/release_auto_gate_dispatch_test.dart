@@ -36,7 +36,6 @@ void main() {
 set -uo pipefail
 TAG=v9.9.9
 BRANCH=release/v9.9.9
-GATE_TIMEOUT_MIN=1
 MAIN_GATE_LOCK_DIR='${dir.path}/main-gate.lock'
 STEP=test
 ${allFunctionDefinitions()}
@@ -114,7 +113,7 @@ wait_gate abc123 2194
 
   test('een groene Linux-bronpoort op een oudere SHA telt niet', () {
     final result = runHarness(r'''
-GATE_TIMEOUT_SECONDS=1
+GATE_REGISTRATION_SECONDS=0
 api() {
   local method="$1" path="$2"
   if [ "$method $path" = 'GET /actions/runs?limit=50&page=1&head_sha=abc123' ]; then
@@ -134,7 +133,7 @@ wait_gate abc123 2194
 ''');
 
     expect(result.exitCode, 99, reason: '${result.stdout}\n${result.stderr}');
-    expect(result.stderr, contains('poort werd niet groen'));
+    expect(result.stderr, contains('niet alle handmatige poorten'));
   }, skip: skipOnWindows);
 
   test(
@@ -231,45 +230,30 @@ assert_nightly_main_gate
     expect(result.stdout, contains('Linux-gate groen op tip-sha'));
   }, skip: skipOnWindows);
 
-  test('wait_gate houdt een wall-clockdeadline aan bij een trage poll', () {
+  test('wait_gate volgt geregistreerde poorten na de registratietijd', () {
     final polls = File(
       '${Directory.systemTemp.path}/ocideck-gate-deadline-$pid.log',
     );
     addTearDown(() {
       if (polls.existsSync()) polls.deleteSync();
     });
-    final stopwatch = Stopwatch()..start();
     final result = runHarness('''
 POLLS=${polls.path}
-GATE_TIMEOUT_SECONDS=2
-GATE_TIMEOUT_MIN=0
+GATE_REGISTRATION_SECONDS=0
 ensure_gate_tasks() { :; }
 gate_task_snapshot() {
+  local linux=running
+  [ ! -e "\$POLLS" ] || linux=success
   printf 'poll\\n' >>"\$POLLS"
-  command sleep 3
-  printf '%s\n' 'static-gate.yml|running|static|1'
+  printf '%s\n' 'static-gate.yml|success|static|1' 'scans.yml|success|scans|2' "linux-gate.yml|\$linux|linux|3"
 }
 die() { printf 'DIE: %s\n' "\$1" >&2; exit 99; }
 wait_gate abc123 2194
 ''');
-    stopwatch.stop();
 
-    expect(result.exitCode, 99, reason: '${result.stdout}\n${result.stderr}');
-    expect(
-      stopwatch.elapsed,
-      lessThan(const Duration(milliseconds: 4500)),
-      reason:
-          'na de ene begrensde poll mag geen tweede poll meer starten; '
-          'dit duurde ${stopwatch.elapsed}.',
-    );
-    expect(
-      stopwatch.elapsed,
-      greaterThan(const Duration(milliseconds: 2500)),
-      reason:
-          'de eerste poll mag zijn eigen begrensde duur afmaken; een directe '
-          'terugkeer betekent dat GATE_TIMEOUT_SECONDS is genegeerd.',
-    );
-    expect(polls.readAsLinesSync(), ['poll']);
+    expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+    expect(result.stdout, contains('Poort groen.'));
+    expect(polls.readAsLinesSync(), ['poll', 'poll']);
   }, skip: skipOnWindows);
 
   test('merge-tree moet exact de gekeurde release-head zijn', () {

@@ -2394,6 +2394,21 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Tekstfragment': 'Metin parçası',
+  'Beoordeeld tekstfragment': 'Değerlendirilen metin parçası',
+  'Geen zichtbare tekst.': 'Görünür metin yok.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Çok uzun. Kısa bir metin parçası seçin.',
+  'Inleiding': 'Giriş',
+  'Ollaya is onbereikbaar.': 'Ollaya’ya ulaşılamıyor.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Ollaya algılanırken beklenmedik yanıt alındı.',
+  'Ongeldige modelnaam': 'Geçersiz model adı',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya ayarları kaydedildi.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya boş bir model listesi döndürdü.',
+  'Het gekozen model ontbreekt in de modellijst.': 'Seçilen model listede yok.',
+  'Ollaya wordt gezocht…': 'Ollaya aranıyor…',
+  'Kies een gevonden model': 'Bulunan bir model seçin',
   'Beoordelen met Laya': 'Laya ile değerlendir',
   'Ollaya op dit apparaat': 'Bu cihazdaki Ollaya',
   'Plak een kort tekstfragment om te beoordelen.':

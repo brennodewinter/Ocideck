@@ -1538,6 +1538,22 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Tekstfragment': 'Tekstikatkelma',
+  'Beoordeeld tekstfragment': 'Arvioitu tekstikatkelma',
+  'Geen zichtbare tekst.': 'Ei näkyvää tekstiä.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Liian pitkä. Valitse lyhyt tekstikatkelma.',
+  'Inleiding': 'Johdanto',
+  'Ollaya is onbereikbaar.': 'Ollayaa ei tavoiteta.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Odottamaton vastaus Ollayaa etsittäessä.',
+  'Ongeldige modelnaam': 'Virheellinen mallin nimi',
+  'Ollaya-instellingen opgeslagen.': 'Ollayan asetukset tallennettiin.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya palautti tyhjän malliluettelon.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Valittu malli puuttuu luettelosta.',
+  'Ollaya wordt gezocht…': 'Etsitään Ollayaa…',
+  'Kies een gevonden model': 'Valitse löydetty malli',
   'Beoordelen met Laya': 'Arvioi Layalla',
   'Ollaya op dit apparaat': 'Ollaya tällä laitteella',
   'Plak een kort tekstfragment om te beoordelen.':

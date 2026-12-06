@@ -12,7 +12,7 @@ import json
 import sys
 
 sdk = json.load(sys.stdin)
-if sdk["frameworkRevision"] != "ab2912035e160d9cad6306df307576da6128ebdb":
+if sdk["frameworkRevision"] != "7ba05ddf9b7af365a5d690bd7c42718d74a17a75":
     sys.exit("Unexpected Flutter revision for the macOS semantics backport. "
              "Check whether the new stable SDK already includes flutter/flutter#193372.")
 print(sdk["flutterRoot"])

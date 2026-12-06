@@ -188,6 +188,7 @@ extension _SettingsAppearanceTab on _SettingsDialogState {
               if (name == null) return;
               _rebuild(() {
                 _syncAppearanceEdits();
+                _appearanceSelectionExplicit = true;
                 _selectAppearanceLocal(
                   _appearanceProfiles.firstWhere((item) => item.name == name),
                 );
@@ -218,17 +219,22 @@ extension _SettingsAppearanceTab on _SettingsDialogState {
           onPressed: editable
               ? () {
                   _rebuild(() {
+                    _appearanceSelectionExplicit = false;
                     _appearanceProfiles = [
                       for (final item in _appearanceProfiles)
                         if (item.name != _originalAppearanceName) item,
                     ];
-                    // Terug naar het thema van vóór de kopie; is dát het
-                    // verwijderde, dan het eerste uit de lijst — maar nooit
-                    // een naam die niet in de kiezer staat.
+                    // Het verwijderen van een lokaal thema is geen nieuwe
+                    // gezamenlijke profielkeuze.
+                    final fallback = ref
+                        .read(settingsProvider.notifier)
+                        .sharedAppAppearanceFallback;
                     _selectAppearanceLocal(
                       _appearanceProfiles.firstWhere(
                         (item) => item.name == _appearanceOpenName,
-                        orElse: () => _appearanceProfiles.first,
+                        orElse: () => _appearanceProfiles.firstWhere(
+                          (item) => item.name == fallback,
+                        ),
                       ),
                     );
                   });

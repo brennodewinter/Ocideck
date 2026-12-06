@@ -196,6 +196,7 @@ extension SettingsTraces on SettingsNotifier {
 
     await _persist('resetToInitialState', clearSettingsPreservingBrowserDecks);
     _persistedLogoPaths = const {};
+    _shared.clearLocalChoices();
     currentState = const AppSettings();
     return true;
   }

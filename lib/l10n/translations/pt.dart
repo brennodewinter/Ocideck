@@ -1563,6 +1563,23 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Tekstfragment': 'Trecho de texto',
+  'Beoordeeld tekstfragment': 'Trecho de texto avaliado',
+  'Geen zichtbare tekst.': 'Não há texto visível.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Demasiado longo. Escolha um trecho de texto curto.',
+  'Inleiding': 'Introdução',
+  'Ollaya is onbereikbaar.': 'O Ollaya está inacessível.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Resposta inesperada ao detetar o Ollaya.',
+  'Ongeldige modelnaam': 'Nome de modelo inválido',
+  'Ollaya-instellingen opgeslagen.': 'Definições do Ollaya guardadas.',
+  'Ollaya meldt een lege modellijst.':
+      'O Ollaya devolveu uma lista de modelos vazia.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'O modelo selecionado está ausente da lista.',
+  'Ollaya wordt gezocht…': 'A procurar o Ollaya…',
+  'Kies een gevonden model': 'Escolha um modelo detetado',
   'Beoordelen met Laya': 'Avaliar com Laya',
   'Ollaya op dit apparaat': 'Ollaya neste dispositivo',
   'Plak een kort tekstfragment om te beoordelen.':

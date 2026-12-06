@@ -776,10 +776,8 @@ class _ActionsDivider extends StatelessWidget {
 /// Hardgecodeerd wit was hier de aanname, en die klopt voor beide ingebouwde
 /// profielen (#003399 en #111827 zijn allebei donker). Ze klopt niet voor een
 /// eigen profiel met een lichte hoofdkleur — en profielen zijn te bewerken.
-Color _onAppBar(BuildContext context) {
-  final theme = Theme.of(context);
-  return theme.appBarTheme.foregroundColor ?? AppPalette.of(theme).panelText;
-}
+Color _onAppBar(BuildContext context) =>
+    AppChrome.headerForeground(Theme.of(context));
 
 /// Presentatie-eigenschappen als zichtbaar gelabelde knop in de AppBar-titel,
 /// naast de TLP-chip. Verving het losse "i"-icoontje (#1479): dat was te klein

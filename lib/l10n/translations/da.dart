@@ -1538,6 +1538,22 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Tekstfragment': 'Tekstuddrag',
+  'Beoordeeld tekstfragment': 'Vurderet tekstuddrag',
+  'Geen zichtbare tekst.': 'Ingen synlig tekst.',
+  'Te lang. Kies een kort tekstfragment.':
+      'For langt. Vælg et kort tekstuddrag.',
+  'Inleiding': 'Indledning',
+  'Ollaya is onbereikbaar.': 'Ollaya kan ikke nås.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Uventet svar under søgning efter Ollaya.',
+  'Ongeldige modelnaam': 'Ugyldigt modelnavn',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya-indstillinger gemt.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya returnerede en tom modelliste.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Den valgte model mangler på listen.',
+  'Ollaya wordt gezocht…': 'Søger efter Ollaya…',
+  'Kies een gevonden model': 'Vælg en fundet model',
   'Beoordelen met Laya': 'Vurder med Laya',
   'Ollaya op dit apparaat': 'Ollaya på denne enhed',
   'Plak een kort tekstfragment om te beoordelen.':

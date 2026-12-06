@@ -2,7 +2,7 @@
   "opencv": {
     "version": "4.13.0",
     "revision": "fe38fc608f6acb8b68953438a62305d8318f4fcd",
-    "dartcv4Version": "2.3.1",
+    "dartcv4Version": "2.3.3",
     "components": {
       "libprotobuf": {
         "name": "Protocol Buffers",

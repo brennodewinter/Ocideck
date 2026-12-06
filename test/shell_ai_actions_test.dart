@@ -1,3 +1,4 @@
+import 'package:ai_client/ai_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,9 +6,11 @@ import 'package:ocideck/app.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/slide.dart';
+import 'package:ocideck/state/editor_provider.dart';
 import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/widgets/app_shell.dart';
 import 'package:ocideck/widgets/dialogs/command_palette.dart';
+import 'package:ocideck/widgets/dialogs/laya_review_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Het vangnet uit AI_ASSIST §6.4: "Wis AI-alt-teksten"
@@ -61,7 +64,17 @@ void main() {
   Future<TabInfo> pumpShell(WidgetTester tester, Deck deck) async {
     await tester.binding.setSurfaceSize(const Size(1600, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          layaDiscoveryProvider.overrideWithValue(
+            (_) async =>
+                OllayaCatalog(version: '0.12.0', models: const ['laya:dia']),
+          ),
+        ],
+        child: const OciDeckApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(AppShell)),
@@ -89,6 +102,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openLayaMenu(WidgetTester tester) async {
+    await tester.tap(appBarIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beoordelen met Laya'));
+    await tester.pumpAndSettle();
+  }
+
   List<String> altTextsOf(TabInfo tab) => [
     for (final s in tab.deckNotifier.currentState.deck!.slides) ...[
       s.imageAltText,
@@ -108,16 +128,14 @@ void main() {
           bullets: const ['De proef is afgerond.'],
           notes: 'Privénotitie voor de spreker',
         ),
+        Slide.create(SlideType.title),
       ],
     );
     final tab = await pumpShell(tester, deck);
     final before = tab.deckNotifier.currentState.deck;
     tab.editorNotifier.select(1);
     await tester.pumpAndSettle();
-    await tester.tap(appBarIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Beoordelen met Laya'));
-    await tester.pumpAndSettle();
+    await openLayaMenu(tester);
 
     final dialog = find.byType(AlertDialog);
     final fields = tester.widgetList<TextField>(
@@ -128,7 +146,105 @@ void main() {
     expect(prefill, contains('De proef is afgerond.'));
     expect(prefill, isNot(contains('Eerste dia')));
     expect(prefill, isNot(contains('Privénotitie voor de spreker')));
+    expect(find.text('Versie 0.12.0'), findsOneWidget);
+    final model = find.byKey(const Key('laya-review-model'));
+    await tester.enterText(model, 'laya:dia');
+    await tester.tap(find.byKey(const Key('laya-review-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ollaya-instellingen opgeslagen.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('laya-review-close')));
+    await tester.pumpAndSettle();
+
+    await openLayaMenu(tester);
+    expect(tester.widget<TextField>(model).controller!.text, 'laya:dia');
+
+    await tester.tap(find.byKey(const Key('laya-review-mode-overview')));
+    await tester.pumpAndSettle();
+    final slide1 = tester.widget<CheckboxListTile>(
+      find.byKey(const Key('laya-review-part-0')),
+    );
+    final slide2 = tester.widget<CheckboxListTile>(
+      find.byKey(const Key('laya-review-part-1')),
+    );
+    final slide3 = tester.widget<CheckboxListTile>(
+      find.byKey(const Key('laya-review-part-2')),
+    );
+    expect((slide1.title! as Text).data, 'Dia 1: Eerste dia');
+    expect((slide2.title! as Text).data, 'Dia 2: Voortgang');
+    expect(slide1.value, isFalse);
+    expect(slide2.value, isFalse);
+    expect((slide3.title! as Text).data, 'Dia 3');
+    expect(slide3.value, isFalse);
+    expect(slide3.onChanged, isNull);
     expect(tab.deckNotifier.currentState.deck, before);
+  });
+
+  testWidgets('Laya biedt het actieve diaconcept zonder spreker of media aan', (
+    tester,
+  ) async {
+    final slide = Slide.create(SlideType.bullets).copyWith(
+      title: 'Opgeslagen dia',
+      bullets: const ['De oorspronkelijke dia.'],
+    );
+    final tab = await pumpShell(
+      tester,
+      Deck(title: 'Presentatie', slides: [slide]),
+    );
+    tab.editorNotifier
+      ..setMarkdownScope(MarkdownScope.slide)
+      ..setMode(EditorMode.markdown, initialMarkdown: '# Opgeslagen dia')
+      ..updateMarkdown('''
+# Conceptoverzicht
+
+- Deze **gewijzigde** dia is leesbaar.
+
+<!-- paginate: true -->
+<!--
+Privétekst van de spreker
+```
+Nog meer privétekst van de spreker
+```
+-->
+<audio src="geheim-geluid.mp3">Verborgen audiotekst</audio>
+<video src="geheim>beeld.mp4">
+<track kind="subtitles" src="geheim>ondertitels.vtt">
+Verborgen videotekst
+</video>
+
+```html
+<!-- Dit is zichtbare voorbeeldcode -->
+<video src="voorbeeld.mp4"></video>
+```
+''', slideId: slide.id);
+    await tester.pumpAndSettle();
+    final editorBefore = tab.editorNotifier.currentState;
+    final deckBefore = tab.deckNotifier.currentState.deck;
+    await openLayaMenu(tester);
+
+    final quickText = tester
+        .widget<TextField>(find.byKey(const Key('laya-review-text')))
+        .controller!
+        .text;
+    expect(quickText, contains('Conceptoverzicht'));
+    expect(quickText, contains('Deze gewijzigde dia is leesbaar.'));
+    expect(quickText, isNot(contains('Opgeslagen dia')));
+    expect(quickText, isNot(contains('privétekst van de spreker')));
+    expect(quickText, isNot(contains('geheim')));
+    expect(quickText, isNot(contains('Verborgen')));
+    expect(quickText, contains('<!-- Dit is zichtbare voorbeeldcode -->'));
+    expect(quickText, contains('<video src="voorbeeld.mp4"></video>'));
+
+    await tester.tap(find.byKey(const Key('laya-review-mode-overview')));
+    await tester.pumpAndSettle();
+    expect(find.text('Dia 1: Conceptoverzicht'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('laya-review-preview-0')));
+    await tester.pumpAndSettle();
+    final preview = tester.widget<SelectableText>(
+      find.byKey(const Key('laya-review-preview-text-0')),
+    );
+    expect(preview.data, quickText);
+    expect(tab.deckNotifier.currentState.deck, same(deckBefore));
+    expect(tab.editorNotifier.currentState, same(editorBefore));
   });
 
   testWidgets('de bevestiging noemt hoeveel alt-teksten eraan gaan', (

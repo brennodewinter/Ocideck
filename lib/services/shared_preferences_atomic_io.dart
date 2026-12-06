@@ -84,7 +84,7 @@ class AtomicFilePreferencesStore extends SharedPreferencesStorePlatform {
         }
       }
     }
-    return _cache = prefs;
+    return _cache ??= prefs;
   }
 
   /// Geen verwijderen maar verplaatsen: het corrupte bestand bevat misschien
@@ -106,16 +106,18 @@ class AtomicFilePreferencesStore extends SharedPreferencesStorePlatform {
     return <String, Object>{};
   }
 
-  /// Ketent de schrijfbeurt achter de vorige zodat opeenvolgende `set`-
-  /// aanroepen elkaar niet overlappen, en rapporteert de echte afloop terug
-  /// — de plugin slikte schrijffouten stilzwijgend in `debugPrint`.
-  Future<bool> _persist() {
+  /// Voert wijzigingen op volgorde uit en werkt de leesbare cache bij
+  /// zodra de schrijfbeurt is geslaagd.
+  Future<bool> _mutate(void Function(Map<String, Object> map) change) {
     final task = _writeTail.then((_) async {
       try {
         final file = await _dataFile();
         if (file == null) return false;
+        final next = Map<String, Object>.from(await _read());
+        change(next);
         await file.parent.create(recursive: true);
-        await writeStringAtomic(file, json.encode(_cache));
+        await writeStringAtomic(file, json.encode(next));
+        _cache = next;
         return true;
       } on Object catch (e) {
         logWarning('instellingenbestand schrijven mislukt', e);
@@ -124,12 +126,6 @@ class AtomicFilePreferencesStore extends SharedPreferencesStorePlatform {
     });
     _writeTail = task.then((_) {});
     return task;
-  }
-
-  Future<bool> _mutate(void Function(Map<String, Object> map) change) async {
-    final prefs = await _read();
-    change(prefs);
-    return _persist();
   }
 
   @override

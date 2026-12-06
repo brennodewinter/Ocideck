@@ -1566,6 +1566,23 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Tekstfragment': 'Sliocht téacs',
+  'Beoordeeld tekstfragment': 'Sliocht téacs a measúnaíodh',
+  'Geen zichtbare tekst.': 'Níl aon téacs infheicthe.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Rófhada. Roghnaigh sliocht gearr téacs.',
+  'Inleiding': 'Réamhrá',
+  'Ollaya is onbereikbaar.': 'Ní féidir teacht ar Ollaya.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Freagra gan choinne agus Ollaya á bhrath.',
+  'Ongeldige modelnaam': 'Ainm samhla neamhbhailí',
+  'Ollaya-instellingen opgeslagen.': 'Sábháladh socruithe Ollaya.',
+  'Ollaya meldt een lege modellijst.':
+      'Thug Ollaya liosta folamh samhlacha ar ais.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Tá an tsamhail roghnaithe ar iarraidh ón liosta.',
+  'Ollaya wordt gezocht…': 'Ollaya á lorg…',
+  'Kies een gevonden model': 'Roghnaigh samhail a aimsíodh',
   'Beoordelen met Laya': 'Déan measúnú le Laya',
   'Ollaya op dit apparaat': 'Ollaya ar an ngléas seo',
   'Plak een kort tekstfragment om te beoordelen.':

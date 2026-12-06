@@ -59,6 +59,7 @@ import '../utils/heading_anchors.dart';
 import '../utils/document_front_matter.dart';
 import '../utils/file_extension.dart';
 import '../utils/image_search_paths.dart';
+import '../utils/laya_document_parts.dart';
 import 'empty_file_switch_banner.dart';
 import '../utils/footnotes.dart';
 import '../utils/markdown_blocks.dart';
