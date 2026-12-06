@@ -299,7 +299,18 @@ exit 17
         self.assertIn("inputs.release_runner != 'linux-serial' && 'docker' || 'linux-serial'", runner)
         self.assertIn("'--cpus 4 --memory 8g'", job)
         self.assertIn('node tool/enforce_release_cpu.cjs linux-gate', job)
-        self.assertIn('make check-no-coverage', job)
+        self.assertIn('full) set -- "$@" check-no-coverage', job)
+        self.assertIn('fail-fast: false', job)
+        self.assertIn('["static","suite-0","suite-1"]', job)
+        self.assertIn('static) set -- "$@" check-static', job)
+        self.assertIn('TEST_SHARD_FLAGS=--total-shards=2 --shard-index=${RELEASE_GATE_PART#suite-}', job)
+        self.assertIn('finishing) set -- "$@" test-benchmarks test-packages', job)
+        finishing = job.split('\n  finish-release-gate:\n', 1)[1]
+        self.assertIn('name: gate-linux', finishing)
+        self.assertIn('needs: gate-linux', finishing)
+        self.assertIn('RELEASE_GATE_PART: finishing', finishing)
+        self.assertIn('steps: *linux-quality-steps', finishing)
+        self.assertNotIn('always()', finishing)
 
     def test_macos_workflow_continuation_argv_under_nounset(self):
         # macOS ships Bash 3.2: an empty array under set -u must add no argument.

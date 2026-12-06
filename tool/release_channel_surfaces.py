@@ -235,7 +235,8 @@ def verify_pages(data, expected, get=fetch):
             raise ValueError('selected live primary downloads differ: ' + language)
 
 
-def wait_for_website_run(api, find, deadline, label, missing):
+def wait_for_website_run(api, find, wait, label, missing):
+    deadline = None if wait is None else time.monotonic() + wait
     while True:
         run = find()
         if run:
@@ -250,9 +251,13 @@ def wait_for_website_run(api, find, deadline, label, missing):
                 raise ValueError(f'{label} has an unknown state')
         if deadline is None:
             raise ValueError(f'{label} is not terminal green' if run else missing)
+        if run:
+            deadline = time.monotonic() + wait
+            time.sleep(WEBSITE_POLL_SECONDS)
+            continue
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise ValueError(f'{label} still pending; resume the same website operation without redispatch')
+            raise ValueError(f'{missing}; resume the same website operation without redispatch')
         time.sleep(min(WEBSITE_POLL_SECONDS, remaining))
 
 
@@ -292,8 +297,7 @@ def site_deployment(api, source):
 
 def website(args, api):
     intent, _ = phase_paths(args, 'website')
-    wait = getattr(args, 'website', False)
-    deadline = time.monotonic() + WEBSITE_WAIT_SECONDS if wait else None
+    wait = WEBSITE_WAIT_SECONDS if getattr(args, 'website', False) else None
     rollback_from = getattr(args, 'rollback_from', '') or ''
     nonce = (sha256((args.operation_id + rollback_from).encode()).hexdigest()[:32]
              if rollback_from else args.operation_id) + '-website'
@@ -321,7 +325,7 @@ def website(args, api):
             raise ValueError('website controller main moved; intent remains unknown, never redispatch')
         api.post('/actions/workflows/' + WORKFLOW + '/dispatches',
                  {'ref': 'main', 'inputs': {key: value for key, value in wanted.items() if key != 'controller'}})
-        if not wait:
+        if wait is None:
             raise ValueError('website dispatched; use public again to reconcile terminal deployment')
     saved = read_json(intent)
     if any(saved.get(key) != value for key, value in wanted.items()):
@@ -336,13 +340,13 @@ def website(args, api):
             raise ValueError('website dispatch ambiguous; never repeat POST')
         return found[0] if found else None
 
-    run = wait_for_website_run(api, find_update, deadline, 'website source update',
+    run = wait_for_website_run(api, find_update, wait, 'website source update',
                                'website dispatch unknown; never repeat POST')
     proof = website_receipt(api, run['id'], nonce, args.tag, args.channel)
     from release_channel_controller import Forgejo
     site = Forgejo('https://pawprint.vigilis.online/api/v1/repos/LibreKAT/website')
 
-    deploy = wait_for_website_run(site, lambda: site_deployment(site, proof['commit']), deadline, 'website deployment',
+    deploy = wait_for_website_run(site, lambda: site_deployment(site, proof['commit']), wait, 'website deployment',
                                   'website deployment for exact source commit unavailable')
     verify_pages(proof, selected_urls(args))
     return save(args, 'website', dict(proof, deploy_run_id=deploy['id'], deployed_commit=deploy['commit_sha']))
