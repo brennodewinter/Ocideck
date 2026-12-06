@@ -1552,6 +1552,17 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya nu poate fi accesat.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Răspuns neașteptat la detectarea Ollaya.',
+  'Ongeldige modelnaam': 'Nume de model nevalid',
+  'Ollaya-instellingen opgeslagen.': 'Setările Ollaya au fost salvate.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya a returnat o listă de modele goală.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Modelul selectat lipsește din listă.',
+  'Ollaya wordt gezocht…': 'Se caută Ollaya…',
+  'Kies een gevonden model': 'Alege un model detectat',
   'Beoordelen met Laya': 'Evaluează cu Laya',
   'Ollaya op dit apparaat': 'Ollaya pe acest dispozitiv',
   'Plak een kort tekstfragment om te beoordelen.':

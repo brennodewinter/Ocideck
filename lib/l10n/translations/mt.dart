@@ -1554,6 +1554,17 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya ma tistax tintlaħaq.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Risposta mhux mistennija waqt it-tfittxija għal Ollaya.',
+  'Ongeldige modelnaam': 'Isem tal-mudell mhux validu',
+  'Ollaya-instellingen opgeslagen.': 'Is-settings ta’ Ollaya ġew issejvjati.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya tat lura lista vojta ta’ mudelli.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Il-mudell magħżul hu nieqes mil-lista.',
+  'Ollaya wordt gezocht…': 'Qed tfittex għal Ollaya…',
+  'Kies een gevonden model': 'Agħżel mudell misjub',
   'Beoordelen met Laya': 'Evalwa b’Laya',
   'Ollaya op dit apparaat': 'Ollaya fuq dan l-apparat',
   'Plak een kort tekstfragment om te beoordelen.':

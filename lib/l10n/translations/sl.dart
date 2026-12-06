@@ -1538,6 +1538,17 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya ni dosegljiva.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Nepričakovan odgovor pri odkrivanju Ollaye.',
+  'Ongeldige modelnaam': 'Neveljavno ime modela',
+  'Ollaya-instellingen opgeslagen.': 'Nastavitve Ollaye so shranjene.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya je vrnila prazen seznam modelov.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Izbrani model manjka na seznamu.',
+  'Ollaya wordt gezocht…': 'Iskanje Ollaye…',
+  'Kies een gevonden model': 'Izberite zaznani model',
   'Beoordelen met Laya': 'Oceni z Layo',
   'Ollaya op dit apparaat': 'Ollaya v tej napravi',
   'Plak een kort tekstfragment om te beoordelen.':

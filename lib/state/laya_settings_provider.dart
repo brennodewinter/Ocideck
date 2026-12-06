@@ -1,0 +1,67 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
+
+import '../models/laya_settings.dart';
+import '../utils/log.dart';
+
+const _prefix = 'flutter.';
+const _layaSettingsKey = '${_prefix}layaSettings';
+
+/// The saved local Laya preference, or null until the user saves one.
+final layaSettingsProvider =
+    AsyncNotifierProvider<LayaSettingsNotifier, LayaSettings?>(
+      LayaSettingsNotifier.new,
+    );
+
+class LayaSettingsNotifier extends AsyncNotifier<LayaSettings?> {
+  Future<void> _writeTail = Future<void>.value();
+
+  // Use the registered platform store so a failed legacy SharedPreferences
+  // write cannot leak its optimistic cache state into this provider.
+  @override
+  Future<LayaSettings?> build() async {
+    try {
+      final values = await SharedPreferencesStorePlatform.instance
+          .getAllWithParameters(
+            GetAllParameters(
+              filter: PreferencesFilter(
+                prefix: _prefix,
+                allowList: const {_layaSettingsKey},
+              ),
+            ),
+          );
+      return LayaSettings.tryDecode(values[_layaSettingsKey]);
+    } on Object catch (error) {
+      logWarning('Laya preference could not be read', error.runtimeType);
+      return null;
+    }
+  }
+
+  /// Replaces the saved pair only after the platform store accepts the write.
+  Future<void> save(LayaSettings settings) async {
+    final next = settings.validated();
+    final task = _writeTail.then((_) => _persist(next));
+    _writeTail = task.then<void>((_) {}, onError: (Object _) {});
+    await task;
+  }
+
+  Future<void> _persist(LayaSettings settings) async {
+    // Let the initial read finish before publishing the replacement.
+    await future;
+    final bool saved;
+    try {
+      saved = await SharedPreferencesStorePlatform.instance.setValue(
+        'String',
+        _layaSettingsKey,
+        settings.encode(),
+      );
+    } on Object {
+      throw const LayaSettingsException(LayaSettingsFailure.persistence);
+    }
+    if (!saved) {
+      throw const LayaSettingsException(LayaSettingsFailure.persistence);
+    }
+    if (ref.mounted) state = AsyncData(settings);
+  }
+}

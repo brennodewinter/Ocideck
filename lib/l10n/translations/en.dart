@@ -764,6 +764,16 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Ollaya is onbereikbaar.': 'Ollaya is unreachable.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Unexpected response while detecting Ollaya.',
+  'Ongeldige modelnaam': 'Invalid model name',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya settings saved.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya returned an empty model list.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'The selected model is missing from the list.',
+  'Ollaya wordt gezocht…': 'Looking for Ollaya…',
+  'Kies een gevonden model': 'Choose a discovered model',
   'Beoordelen met Laya': 'Review with Laya',
   'Ollaya op dit apparaat': 'Ollaya on this device',
   'Plak een kort tekstfragment om te beoordelen.':

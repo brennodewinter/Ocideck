@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ai_client/ai_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import 'package:ocideck/state/document_provider.dart';
 import 'package:ocideck/utils/visual_markdown_flush.dart';
 import 'package:ocideck/widgets/document_editor_screen.dart';
 import 'package:ocideck/widgets/dialogs/image_carousel_picker.dart';
+import 'package:ocideck/widgets/dialogs/laya_review_dialog.dart';
 import 'package:ocideck/widgets/editors/markdown_find_bar.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:ocideck/widgets/markdown_editor/markdown_editor.dart';
@@ -29,7 +31,13 @@ void main() {
   });
 
   Widget harness(DocumentNotifier notifier) => ProviderScope(
-    overrides: [documentProvider.overrideWith((ref) => notifier)],
+    overrides: [
+      documentProvider.overrideWith((ref) => notifier),
+      layaDiscoveryProvider.overrideWithValue(
+        (_) async =>
+            OllayaCatalog(version: '0.12.0', models: const ['laya:document']),
+      ),
+    ],
     child: MaterialApp(
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -125,6 +133,17 @@ void main() {
     await tester.pumpWidget(harness(notifier));
 
     expect(await openLayaReview(tester), 'Kop\n\nEen zin.');
+    expect(find.text('Versie 0.12.0'), findsOneWidget);
+    final model = find.byKey(const Key('laya-review-model'));
+    await tester.enterText(model, 'laya:document');
+    await tester.tap(find.byKey(const Key('laya-review-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ollaya-instellingen opgeslagen.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('laya-review-close')));
+    await tester.pumpAndSettle();
+
+    expect(await openLayaReview(tester), 'Kop\n\nEen zin.');
+    expect(tester.widget<TextField>(model).controller!.text, 'laya:document');
     expect(notifier.currentState.document!.source, source);
   });
 

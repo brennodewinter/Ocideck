@@ -611,6 +611,17 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Ollaya is onbereikbaar.': 'Ollaya no ta alkansabel.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Kontesta ininesperá durante detekshon di Ollaya.',
+  'Ongeldige modelnaam': 'Nòmber di modelo inválido',
+  'Ollaya-instellingen opgeslagen.': 'Konfigurashon di Ollaya warda.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya a duna un lista di modelo bashí.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'E modelo skohe ta falta den e lista.',
+  'Ollaya wordt gezocht…': 'Buskando Ollaya…',
+  'Kies een gevonden model': 'Skohe un modelo detektá',
   'Beoordelen met Laya': 'Evaluá ku Laya',
   'Ollaya op dit apparaat': 'Ollaya riba e aparato aki',
   'Plak een kort tekstfragment om te beoordelen.':

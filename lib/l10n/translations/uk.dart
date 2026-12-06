@@ -1552,6 +1552,17 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya недоступний.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Неочікувана відповідь під час виявлення Ollaya.',
+  'Ongeldige modelnaam': 'Неприпустима назва моделі',
+  'Ollaya-instellingen opgeslagen.': 'Налаштування Ollaya збережено.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya повернув порожній список моделей.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Вибраної моделі немає в списку.',
+  'Ollaya wordt gezocht…': 'Пошук Ollaya…',
+  'Kies een gevonden model': 'Виберіть знайдену модель',
   'Beoordelen met Laya': 'Оцінити за допомогою Laya',
   'Ollaya op dit apparaat': 'Ollaya на цьому пристрої',
   'Plak een kort tekstfragment om te beoordelen.':

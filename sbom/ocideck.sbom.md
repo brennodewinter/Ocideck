@@ -34,7 +34,7 @@ The JSON documents carry **915 dependency relations** between these components: 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
 | _fe_analyzer_shared _(transitive)_ | 111.0.0 | BSD-3-Clause | dart-lang | `pkg:pub/_fe_analyzer_shared@111.0.0` |
-| ai_client _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `9f64c9b3cb05ecb616db7f62e2aae946d9b2277b` (packages/ai_client) |
+| ai_client _(direct main)_ | 0.3.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `381d0f40801f400f81f0f409071a7ba5bc7df530` (packages/ai_client) |
 | analyzer _(direct dev)_ | 14.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/analyzer@14.7.0` |
 | android_file_picker _(transitive)_ | 2.2.0 | MIT | vicajilau | `pkg:pub/android_file_picker@2.2.0` |
 | app_appearance _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `d2d9a3b6b5bdae4c1ddd71245055ef0823fadc82` (packages/app_appearance) |

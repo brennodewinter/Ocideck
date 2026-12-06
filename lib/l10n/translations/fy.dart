@@ -612,6 +612,16 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Ollaya is onbereikbaar.': 'Ollaya is net berikber.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Unferwachte reaksje by it opspoaren fan Ollaya.',
+  'Ongeldige modelnaam': 'Unjildige modelnamme',
+  'Ollaya-instellingen opgeslagen.': 'Ollaya-ynstellingen opslein.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya jout in lege modellist werom.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'It keazen model ûntbrekt yn de modellist.',
+  'Ollaya wordt gezocht…': 'Ollaya wurdt socht…',
+  'Kies een gevonden model': 'Kies in fûn model',
   'Beoordelen met Laya': 'Mei Laya beoardielje',
   'Ollaya op dit apparaat': 'Ollaya op dit tastel',
   'Plak een kort tekstfragment om te beoordelen.':

@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:ai_client/ai_client.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/laya_settings.dart';
 import '../../platform/platform_features.dart';
+import '../../state/laya_settings_provider.dart';
 
 /// Requests a local assessment of a single statement.
 typedef LayaReview =
@@ -14,16 +19,50 @@ typedef LayaReview =
       required String question,
     });
 
-/// Opens the local Laya review without changing the source document.
+/// Probes the configured server with metadata-only requests.
+final layaDiscoveryProvider = Provider<Future<OllayaCatalog> Function(String)>(
+  (_) =>
+      (baseUrl) => OllayaClient(baseUrl: baseUrl).discover(),
+);
+
+/// Opens the local Laya review for the supplied editor text.
 Future<void> showLayaReviewDialog(
   BuildContext context, {
   required String text,
   LayaReview? review,
 }) async {
   if (!isDesktopNative) return;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final settings = container.read(layaSettingsProvider.future);
+  final save = container.read(layaSettingsProvider.notifier).save;
+  final discover = container.read(layaDiscoveryProvider);
   await showDialog<void>(
     context: context,
-    builder: (_) => _LayaReviewDialog(text: text, review: review ?? _review),
+    builder: (_) => FutureBuilder<LayaSettings?>(
+      future: settings,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          final l10n = context.l10n;
+          return AlertDialog(
+            title: Text(l10n.d('Beoordelen met Laya')),
+            content: const LinearProgressIndicator(),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.t('close')),
+              ),
+            ],
+          );
+        }
+        return _LayaReviewDialog(
+          text: text,
+          review: review ?? _review,
+          settings: snapshot.data,
+          save: save,
+          discover: discover,
+        );
+      },
+    ),
   );
 }
 
@@ -38,10 +77,19 @@ Future<OllayaDecision> _review({
 ).decide(state: state, question: question);
 
 class _LayaReviewDialog extends StatefulWidget {
-  const _LayaReviewDialog({required this.text, required this.review});
+  const _LayaReviewDialog({
+    required this.text,
+    required this.review,
+    required this.settings,
+    required this.save,
+    required this.discover,
+  });
 
   final String text;
   final LayaReview review;
+  final LayaSettings? settings;
+  final Future<void> Function(LayaSettings) save;
+  final Future<OllayaCatalog> Function(String) discover;
 
   @override
   State<_LayaReviewDialog> createState() => _LayaReviewDialogState();
@@ -55,11 +103,28 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
   final _statement = TextEditingController(
     text: AppLocalizations.active.d('De hoofdboodschap is duidelijk.'),
   );
-  final _server = TextEditingController(text: OllayaClient.defaultBaseUrl);
-  final _model = TextEditingController(text: OllayaClient.defaultModel);
+  late final _server = TextEditingController(
+    text: widget.settings?.baseUrl ?? OllayaClient.defaultBaseUrl,
+  );
+  late final _model = TextEditingController(
+    text: widget.settings?.model ?? OllayaClient.defaultModel,
+  );
   bool _busy = false;
+  int _probeId = 0;
+  bool _checking = false;
+  OllayaCatalog? _catalog;
+  OllayaDecisionFailure? _probeError;
+  bool _saving = false;
+  bool _saved = false;
+  LayaSettingsFailure? _saveError;
   OllayaDecision? _result;
   OllayaDecisionFailure? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_detect());
+  }
 
   @override
   void dispose() {
@@ -70,17 +135,86 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
     super.dispose();
   }
 
-  bool get _canStart =>
-      !_busy &&
-      _text.text.trim().isNotEmpty &&
-      _statement.text.trim().isNotEmpty &&
-      _server.text.trim().isNotEmpty &&
-      _model.text.trim().isNotEmpty;
+  bool get _canEditSettings => !_busy && !_saving;
+  bool get _validAddress => OllayaClient.isValidBaseUrl(_server.text);
+  bool get _validModel => OllayaClient.isValidModel(_model.text);
+  bool get _canSave => _canEditSettings && _validAddress && _validModel;
+  bool get _canDetect => _canEditSettings && _validAddress && !_checking;
 
-  void _edit(String _) => setState(() {
+  bool get _canStart =>
+      _canSave &&
+      _text.text.trim().isNotEmpty &&
+      _statement.text.trim().isNotEmpty;
+
+  void _clearReview() {
     _result = null;
     _error = null;
+  }
+
+  void _clearSaveStatus() {
+    _saved = false;
+    _saveError = null;
+  }
+
+  void _edit(String _) => setState(_clearReview);
+
+  void _changeAddress(String _) => setState(() {
+    _probeId++;
+    _checking = false;
+    _catalog = null;
+    _probeError = null;
+    _clearReview();
+    _clearSaveStatus();
   });
+
+  void _changeModel(String _) => setState(() {
+    _clearReview();
+    _clearSaveStatus();
+  });
+
+  Future<void> _detect() async {
+    if (!_canDetect) return;
+    final request = ++_probeId;
+    final baseUrl = _server.text.trim();
+    setState(() {
+      _checking = true;
+      _catalog = null;
+      _probeError = null;
+    });
+    OllayaCatalog? catalog;
+    OllayaDecisionFailure? error;
+    try {
+      catalog = await widget.discover(baseUrl);
+    } on OllayaDecisionException catch (failure) {
+      error = failure.reason;
+    }
+    if (!mounted || request != _probeId) return;
+    setState(() {
+      _checking = false;
+      _catalog = catalog;
+      _probeError = error;
+    });
+  }
+
+  Future<void> _save() async {
+    if (!_canSave) return;
+    final settings = LayaSettings(
+      baseUrl: _server.text.trim(),
+      model: _model.text.trim(),
+    );
+    setState(() {
+      _saving = true;
+      _clearSaveStatus();
+    });
+    try {
+      await widget.save(settings);
+      if (mounted) setState(() => _saved = true);
+    } on LayaSettingsException catch (error) {
+      if (mounted) setState(() => _saveError = error.failure);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   Future<void> _start() async {
     if (!_canStart) return;
@@ -125,11 +259,109 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
         ),
       };
 
+  String _discoveryErrorText(
+    AppLocalizations l10n,
+    OllayaDecisionFailure error,
+  ) => switch (error) {
+    OllayaDecisionFailure.unavailable => l10n.d('Ollaya is onbereikbaar.'),
+    OllayaDecisionFailure.invalidDestination => l10n.d('Ongeldige server-URL'),
+    _ => l10n.d('Onverwacht antwoord bij Ollaya-detectie.'),
+  };
+
+  String? _saveStatusText(AppLocalizations l10n) {
+    if (_saved) return l10n.d('Ollaya-instellingen opgeslagen.');
+    return switch (_saveError) {
+      LayaSettingsFailure.invalidAddress => l10n.d('Ongeldige server-URL'),
+      LayaSettingsFailure.invalidModel => l10n.d('Ongeldige modelnaam'),
+      LayaSettingsFailure.persistence => l10n.d(
+        'Instelling opslaan is mislukt.',
+      ),
+      null => null,
+    };
+  }
+
+  Widget _serverCatalog(AppLocalizations l10n) {
+    final models = _catalog?.models ?? const <String>[];
+    final selectedModel = _model.text.trim();
+    final available = models.contains(selectedModel);
+    final version = _catalog?.version;
+    final error = _probeError;
+    final status = switch ((version, error)) {
+      (_, final failure?) => _discoveryErrorText(l10n, failure),
+      (null, null) => null,
+      (_, null) when models.isEmpty => l10n.d(
+        'Ollaya meldt een lege modellijst.',
+      ),
+      (_, null) when selectedModel.isNotEmpty && !available => l10n.d(
+        'Het gekozen model ontbreekt in de modellijst.',
+      ),
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('laya-review-discover'),
+            onPressed: _canDetect ? _detect : null,
+            icon: const Icon(Icons.refresh),
+            label: Text(
+              version == null && error == null
+                  ? l10n.d('Verbinding testen')
+                  : l10n.d('Opnieuw proberen'),
+            ),
+          ),
+        ),
+        if (_checking)
+          LinearProgressIndicator(
+            semanticsLabel: l10n.d('Ollaya wordt gezocht…'),
+          ),
+        if (version != null)
+          Semantics(
+            liveRegion: true,
+            child: Text('${l10n.d('Versie')} $version'),
+          ),
+        if (status != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(status, key: const Key('laya-review-discovery-status')),
+          ),
+        if (models.isNotEmpty)
+          DropdownButton<String>(
+            key: const Key('laya-review-model-picker'),
+            isExpanded: true,
+            value: available ? selectedModel : null,
+            hint: Text(l10n.d('Kies een gevonden model')),
+            items: [
+              for (final model in models)
+                DropdownMenuItem(
+                  value: model,
+                  child: Text(
+                    model,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: _canEditSettings
+                ? (model) {
+                    if (model == null) return;
+                    _model.text = model;
+                    _changeModel(model);
+                  }
+                : null,
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final result = _result;
     final error = _error;
+    final saveStatus = _saveStatusText(l10n);
     return AlertDialog(
       scrollable: true,
       title: Text(l10n.d('Beoordelen met Laya')),
@@ -184,32 +416,53 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
             TextField(
               key: const Key('laya-review-server'),
               controller: _server,
-              enabled: !_busy,
-              onChanged: _edit,
+              enabled: _canEditSettings,
+              onChanged: _changeAddress,
               keyboardType: TextInputType.url,
               autocorrect: false,
               decoration: InputDecoration(
                 labelText: l10n.d('Server-URL'),
                 helperText: l10n.d('Ollaya op dit apparaat'),
                 helperMaxLines: 2,
+                errorText: _validAddress
+                    ? null
+                    : l10n.d('Ongeldige server-URL'),
               ),
             ),
             const SizedBox(height: 8),
             TextField(
               key: const Key('laya-review-model'),
               controller: _model,
-              enabled: !_busy,
-              onChanged: _edit,
+              enabled: _canEditSettings,
+              onChanged: _changeModel,
               autocorrect: false,
-              decoration: InputDecoration(labelText: l10n.d('Modelnaam')),
+              decoration: InputDecoration(
+                labelText: l10n.d('Modelnaam'),
+                errorText: _validModel ? null : l10n.d('Ongeldige modelnaam'),
+              ),
             ),
+            _serverCatalog(l10n),
+            if (saveStatus != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  saveStatus,
+                  key: const Key('laya-review-save-status'),
+                ),
+              ),
           ],
         ),
       ),
       actions: [
         TextButton(
+          key: const Key('laya-review-close'),
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.t('close')),
+        ),
+        TextButton(
+          key: const Key('laya-review-save'),
+          onPressed: _canSave ? _save : null,
+          child: Text(l10n.t('save')),
         ),
         FilledButton(
           key: const Key('laya-review-start'),

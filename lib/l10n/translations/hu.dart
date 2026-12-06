@@ -1539,6 +1539,17 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Ollaya is onbereikbaar.': 'Az Ollaya nem érhető el.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Váratlan válasz az Ollaya észlelésekor.',
+  'Ongeldige modelnaam': 'Érvénytelen modellnév',
+  'Ollaya-instellingen opgeslagen.': 'Az Ollaya beállításai mentve.',
+  'Ollaya meldt een lege modellijst.':
+      'Az Ollaya üres modelllistát adott vissza.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'A kiválasztott modell hiányzik a listából.',
+  'Ollaya wordt gezocht…': 'Az Ollaya keresése…',
+  'Kies een gevonden model': 'Válasszon egy észlelt modellt',
   'Beoordelen met Laya': 'Értékelés Layával',
   'Ollaya op dit apparaat': 'Ollaya ezen az eszközön',
   'Plak een kort tekstfragment om te beoordelen.':

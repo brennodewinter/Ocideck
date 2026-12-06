@@ -172,7 +172,19 @@ final _surfaces = <_Surface>[
 
 Future<void> _pumpLayaReviewDialog(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({'app_consent_accepted': true});
-  await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        layaDiscoveryProvider.overrideWithValue(
+          (_) async => OllayaCatalog(
+            version: '0.12.0',
+            models: const ['laya:multilingual', 'laya:lang-model'],
+          ),
+        ),
+      ],
+      child: const OciDeckApp(),
+    ),
+  );
   await tester.pumpAndSettle();
   unawaited(
     showLayaReviewDialog(

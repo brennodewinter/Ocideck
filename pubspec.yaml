@@ -133,7 +133,7 @@ dependencies:
   ai_client:
     git:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
-      ref: ai_client-v0.2.0
+      ref: ai_client-v0.3.0
       path: packages/ai_client
   network_guard:
     git:
