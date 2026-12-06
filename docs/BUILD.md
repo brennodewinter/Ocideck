@@ -1038,6 +1038,11 @@ steps. Windows compilation and tests always run on GitHub's native runners.
 Every job in each required source-gate run must be successful. The publisher
 selects the latest matching run, including through paginated history. Missing,
 unreadable, pending or failed required evidence blocks publication.
+Publish as soon as the required evidence is green and record the actual
+elapsed time against the four-hour target. On the frozen candidate ref, the
+Linux gate preserves the results of its static checks, two test shards and
+benchmark/package checks separately. Retry an interrupted job in the same run
+to retain the successful results from the other jobs.
 
 A tag push no longer starts the legacy all-platform publisher. The existing
 controller dispatches its publication explicitly after candidate checks. Initial

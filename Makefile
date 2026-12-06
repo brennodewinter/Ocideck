@@ -1,5 +1,5 @@
 .PHONY: check-locked check-full-locked test-packages test-age-interop l10n-export l10n-import template-l10n-export template-l10n-import template-l10n-skeleton template-l10n-auto dast sast check-secrets check-marp check-owasp-catalog-sources refresh-catalogs translate-docs translate-docs-check setup format format-check fix analyze test coverage test-contracts test-preview test-export test-state test-services test-presenter test-xmpp-integration test-jitsi-integration deps-outdated deps-check deps-verify-offline trivy check-pins bump-scanner-pins catalogs-outdated refresh-lexicon licenses sbom sbom-verify prune-hook-cache check-conventions check-linux-impeller check-linux-wayland-scale check-audience-boundary check-method-length check-dead-code check-hardcoded-text check-toolchain check-comment-language check-dated-claims check-rtl-inventory check-improvement-templates check-version-bump check-sbom-version check-packages check-collab-field-parity check-roundtrip-field-parity check-translated-mermaid check-untranslated-templates check-l10n-orphans check-l10n-parity check-l10n-passthrough coverage-per-file add-l10n l10n-check mutate mutate-parsers build-web check-web check-web-browser build-macos build-windows build-windows-installer winget-manifest build-linux package-linux build-all build-release release notarize-macos deploy-web check check-no-coverage check-static check-full check-release help servicenormen doorlooptijd ratchets clean-test-cache ci-image-publish ci-image-scans-publish
-.PHONY: package-deps test-benchmarks test-desktop-smoke test-desktop-roundtrip test-app-journey
+.PHONY: package-deps test-unit-suite test-benchmarks test-desktop-smoke test-desktop-roundtrip test-app-journey
 
 # macOS (and some Linux setups) ship a low open-file-descriptor soft limit. The
 # full test suite exhausts it and fails with "Too many open files" — worst under
@@ -188,13 +188,15 @@ clean-test-cache:
 
 # Run the full unit/widget test suite. Ordering is randomised so a test can't
 # silently depend on another test running first.
-test:
+test: test-unit-suite
+	$(MAKE) test-benchmarks
+
+test-unit-suite:
 	@echo "== OciDeck check: tests =="
 	@echo "Command: flutter test --test-randomize-ordering-seed random"
 	@echo "Covers: all unit/widget tests under test/, including markdown round-trip, preview, export, provider, footer, and presenter tests."
 	@echo "Failure means: inspect the named failing test file and test case in the Flutter output."
-	$(RAISE_FDS) flutter test $(TEST_JOBS_FLAG) $(TEST_TIMEOUT_FLAG) --test-randomize-ordering-seed random --exclude-tags 'golden || benchmark || codec-matrix' $(SUITE_REPORT) $(ON_SUITE_FAILURE)
-	$(MAKE) test-benchmarks
+	$(RAISE_FDS) flutter test $(TEST_JOBS_FLAG) $(TEST_TIMEOUT_FLAG) $(TEST_SHARD_FLAGS) --test-randomize-ordering-seed random --exclude-tags 'golden || benchmark || codec-matrix' $(SUITE_REPORT) $(ON_SUITE_FAILURE)
 
 # Run the full test suite with coverage and summarise line coverage. The floor
 # guards against large regressions; raise it as coverage improves.

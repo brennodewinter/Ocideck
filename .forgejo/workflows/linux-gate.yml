@@ -109,15 +109,20 @@ concurrency:
 jobs:
   gate-linux:
     if: ${{ inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
+    name: ${{ matrix.part == 'full' && 'gate-linux' || format('gate-linux-{0}', matrix.part) }}
     runs-on: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.release_runner != 'linux-serial' && 'docker' || 'linux-serial' }}
-    # De suite mat 81 min onder volle belasting op 08-10-2026 en naderde in
-    # de v0.7.0-preflight al 110 min. Houd ruimte
-    # voor de volledige suite, maar stop een echte hang vóór release_auto's
-    # ruimere grens van 300 min.
+    # Een releasepoort houdt het resultaat per onderdeel vast. Bij een
+    # runneronderbreking kan Forgejo alleen de getroffen job herkansen.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '["static","suite-0","suite-1","finishing"]' || '["full"]') }}
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 175 || 300 }}
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
       RELEASE_CANDIDATE: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') }}
+      RELEASE_GATE_PART: ${{ matrix.part }}
       # De volle suite belast de runner genoeg om losse schijf-I/O-tests over
       # Flutter's 30 s te duwen (run 11173). Houd een begrensde marge; tests
       # met een eigen timeout behouden die eigen grens.
@@ -215,9 +220,17 @@ jobs:
           if [ "$RELEASE_CANDIDATE" = true ]; then
             set -- "$@" TEST_JOBS=4 CMAKE_BUILD_PARALLEL_LEVEL=2
           fi
+          case "$RELEASE_GATE_PART" in
+            full) set -- "$@" check-no-coverage ;;
+            static) set -- "$@" check-static ;;
+            suite-0|suite-1)
+              set -- "$@" test-unit-suite "TEST_SHARD_FLAGS=--total-shards=2 --shard-index=${RELEASE_GATE_PART#suite-}" ;;
+            finishing) set -- "$@" test-benchmarks test-packages ;;
+            *) echo "Onbekend onderdeel van de Linux-poort: $RELEASE_GATE_PART" >&2; exit 1 ;;
+          esac
           runuser --user ubuntu --preserve-environment -- env \
             HOME=/home/ubuntu \
-            make check-no-coverage "$@"
+            make "$@"
 
       # #3086: een afgebroken suite kan zonder faaltest eindigen. Bewaar de
       # afzonderlijke teststatussen ook wanneer de poort rood terugkomt.
@@ -225,10 +238,19 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
-          name: linux-gate-report-${{ github.sha }}
+          name: linux-gate-report-${{ github.sha }}${{ matrix.part != 'full' && format('-{0}', matrix.part) || '' }}
           path: build/test-report.json
           if-no-files-found: warn
           retention-days: 7
+
+  confirm-release-gate:
+    # De publicatiecontrole verwacht één gate-linux-resultaat op deze bron.
+    name: gate-linux
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
+    needs: gate-linux
+    runs-on: ${{ inputs.release_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    steps:
+      - run: echo "Alle onderdelen van de Linux-releasepoort zijn geslaagd."
 
   pagination-profile:
     if: ${{ inputs.pagination_profile == true || inputs.pagination_profile == 'true' }}
