@@ -4242,6 +4242,14 @@ clear” and start the review. The
 percentage expresses how likely the model considers the statement. A long
 selection can be shortened before running it.
 
+To review several chapters or slides, choose **Overview** in the same
+dialog. Select the parts you want to review and expand each part to check its
+text. Enter one statement and choose **Start**. Laya reviews the selected parts
+one at a time. Expand a result to read or copy the exact text that was sent.
+If a part is too long to select, switch to **Text excerpt** and review a
+shorter passage. Closing the dialog clears the results and stops any further
+requests.
+
 ### Switching it on
 
 Two switches, deliberately apart:
