@@ -37,7 +37,7 @@ class VisibleMarkdownText {
         } else if (!hiddenFence) {
           _append(output, line, base);
         }
-      } else if (opening != null) {
+      } else if (opening != null && !comment) {
         fence = opening;
         hiddenFence = const {'mermaid', 'chart'}.contains(opening.language);
       } else {

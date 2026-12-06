@@ -2,6 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/utils/text_search.dart';
 
 void main() {
+  test('een codehek in commentaar maakt verborgen tekst niet zichtbaar', () {
+    const source =
+        '# Hoofdstuk\n\n'
+        '<!--\n```dart\nverborgen code\n```\n-->\n\n'
+        '```dart\nzichtbare code\n```';
+    final projection = VisibleMarkdownText(source);
+    expect(projection.text, contains('Hoofdstuk'));
+    expect(projection.matches('verborgen code'), isEmpty);
+    final match = projection.matches('zichtbare code').single;
+    expect(source.substring(match.start, match.end), 'zichtbare code');
+  });
+
   test('ATX-sluithek en voetnootdefinitiemarker zijn onzichtbare syntax', () {
     const source = '# Titel ###\n\n[^a]: zichtbare voetnoot';
     expect(findVisibleMarkdownMatches(source, '#'), isEmpty);
