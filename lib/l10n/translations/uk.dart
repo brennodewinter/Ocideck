@@ -1552,6 +1552,7 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Merkstrook': 'Смуга бренду',
   'Wit op zwart': 'Біле на чорному',
   'Groen CRT': 'Зелений ЕПТ-екран',
   'Wit op blauw': 'Біле на синьому',

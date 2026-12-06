@@ -609,6 +609,7 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Merkstrook': 'Franja de marca',
   'Wit op zwart': 'Blanco sobre negro',
   'Groen CRT': 'CRT verde',
   'Wit op blauw': 'Blanco sobre azul',

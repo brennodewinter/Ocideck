@@ -1542,6 +1542,7 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Merkstrook': 'Traka robne marke',
   'Wit op zwart': 'Bijelo na crnom',
   'Groen CRT': 'Zeleni CRT zaslon',
   'Wit op blauw': 'Bijelo na plavom',

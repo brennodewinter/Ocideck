@@ -1561,6 +1561,7 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Merkstrook': 'Λωρίδα εταιρικής ταυτότητας',
   'Wit op zwart': 'Λευκό σε μαύρο',
   'Groen CRT': 'Πράσινη οθόνη CRT',
   'Wit op blauw': 'Λευκό σε μπλε',

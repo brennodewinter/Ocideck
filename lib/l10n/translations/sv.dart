@@ -1537,6 +1537,7 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Merkstrook': 'Varumärkesremsa',
   'Wit op zwart': 'Vitt på svart',
   'Groen CRT': 'Grön CRT-skärm',
   'Wit op blauw': 'Vitt på blått',

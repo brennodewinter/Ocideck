@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.25+67",
-  "documentNamespace": "https://ocideck.app/spdx/51810e97-9fcd-5a27-8646-81d395847ec7",
+  "documentNamespace": "https://ocideck.app/spdx/068d9bbc-589e-53d9-8e50-9439d23bfbc3",
   "creationInfo": {
-    "created": "2026-12-05T16:08:25.933593Z",
+    "created": "2026-12-06T09:36:23.734866Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -408,7 +408,7 @@
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
-      "sourceInfo": "Resolved from https://github.com/brennodewinter/nativeapi-flutter.git at commit 0b3aafa797dafd3012a4fdb74f403d6cb20288b1; package subpath packages/cnativeapi.",
+      "sourceInfo": "Resolved from https://github.com/brennodewinter/nativeapi-flutter.git at commit f637abf8d5a2e210006dd46781a21c39d1b729bc; package subpath packages/cnativeapi.",
       "comment": "Source: git."
     },
     {
@@ -2429,7 +2429,7 @@
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
-      "sourceInfo": "Resolved from https://github.com/brennodewinter/nativeapi-flutter.git at commit 0b3aafa797dafd3012a4fdb74f403d6cb20288b1; package subpath packages/nativeapi.",
+      "sourceInfo": "Resolved from https://github.com/brennodewinter/nativeapi-flutter.git at commit f637abf8d5a2e210006dd46781a21c39d1b729bc; package subpath packages/nativeapi.",
       "comment": "Source: git."
     },
     {

@@ -277,6 +277,9 @@ SourceDeck sourceDeckWithoutLogo(
         isHidden: slide.isHidden,
         isSection: slide.isSection,
         positionedTexts: slide.positionedTexts,
+        positionedLayout: slide.positionedLayout?.withoutImages(
+          candidate.matches,
+        ),
         parseIssues: slide.parseIssues,
       ),
   ],

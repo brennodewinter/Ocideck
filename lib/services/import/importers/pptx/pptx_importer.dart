@@ -120,7 +120,10 @@ class PptxImporter extends Importer {
           slides: slides,
           title: _coreProperty(ctx, 'title'),
           author: _coreProperty(ctx, 'creator'),
-          theme: _deckTheme(ctx, slideRefs.first.path),
+          theme: visiblePowerPointTheme(
+            slides,
+            _deckTheme(ctx, slideRefs.first.path),
+          ),
         ),
       );
     } on ImportBudgetException catch (e) {

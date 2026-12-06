@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -9,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/deck.dart';
 import '../../models/settings.dart';
 import '../../models/slide.dart';
+import '../../services/font_substitution.dart';
 import '../../services/import/models/source_image.dart';
 import '../../services/import/models/source_slide.dart';
 import '../../services/import/pipeline/slide_classifier.dart';
@@ -206,7 +208,7 @@ Future<void> importPresentation(
     }
     return;
   }
-  await _offerPresentationStyle(
+  final savedStyle = await _offerPresentationStyle(
     context,
     ref,
     prepared,
@@ -214,10 +216,9 @@ Future<void> importPresentation(
     alreadyOfferedWithLogo: logo?.profile != null,
   );
   if (!context.mounted) return;
-  final templateTheme = _templateThemeFor(prepared, chosen.name, logo);
-  final deck = templateTheme == null
-      ? built.deck
-      : built.deck.copyWith(themeProfile: templateTheme);
+  final templateTheme =
+      savedStyle ?? _templateThemeFor(prepared, chosen.name, logo);
+  final deck = _applyImportedStyle(built.deck, templateTheme, savedStyle);
   await _openImportedDeck(
     context,
     ref,
@@ -229,26 +230,55 @@ Future<void> importPresentation(
   );
 }
 
-Future<void> _offerPresentationStyle(
+Deck _applyImportedStyle(
+  Deck deck,
+  ThemeProfile? theme,
+  ThemeProfile? savedStyle,
+) {
+  if (savedStyle == null ||
+      deck.slides.isEmpty ||
+      RegExp(r'[\r\n]|-->').hasMatch(savedStyle.name)) {
+    return deck.copyWith(themeProfile: theme);
+  }
+  // Use the ordinary slide-style cascade to restore the profile by name when
+  // the Markdown is reopened with another application-wide profile active.
+  return deck.copyWith(
+    themeProfile: theme,
+    slides: [
+      deck.slides.first.copyWith(styleName: savedStyle.name),
+      ...deck.slides.skip(1),
+    ],
+    slideStyles: {...deck.slideStyles, savedStyle.name: savedStyle},
+  );
+}
+
+Future<ThemeProfile?> _offerPresentationStyle(
   BuildContext context,
   WidgetRef ref,
   PreparedImport prepared,
   String filename, {
   required bool alreadyOfferedWithLogo,
 }) async {
-  if (!filename.toLowerCase().endsWith('.pptx')) return;
+  if (!filename.toLowerCase().endsWith('.pptx')) return null;
   final backgrounds = kIsWeb
       ? const <String, SourceImage>{}
       : _presentationStyleBackgrounds(prepared.sourceDeck.slides);
   final source = prepared.sourceDeck.theme;
-  final hasColors =
+  final hasTheme =
       source?.accentColor != null ||
       source?.textColor != null ||
       source?.titleTextColor != null ||
-      source?.slideBackgroundColor != null;
-  if (backgrounds.isEmpty && (alreadyOfferedWithLogo || !hasColors)) return;
-  final name = stemOfFileName(filename);
+      source?.slideBackgroundColor != null ||
+      source?.fontFamily != null;
+  if (backgrounds.isEmpty && (alreadyOfferedWithLogo || !hasTheme)) {
+    return null;
+  }
+  final name = stemOfFileName(filename).trim();
+  final sourceFont = source?.fontFamily;
+  final fallback = sourceFont == null ? null : _missingFontFallback(sourceFont);
   final profile = importedThemeProfile(source, name: name).copyWith(
+    fontFamily: fallback,
+    preferredFontFamily: fallback == null ? null : sourceFont,
     titleTextColor:
         source?.titleTextColor ??
         (backgrounds.isEmpty ? null : source?.textColor),
@@ -272,10 +302,13 @@ Future<void> _offerPresentationStyle(
       if (source?.accentColor != null) l10n.d('Accentkleur'),
       if (source?.textColor != null) l10n.d('Tekstkleur'),
       if (source?.titleTextColor != null) l10n.d('Titeltekstkleur'),
-      if (source?.fontFamily == profile.fontFamily) l10n.d('Lettertype'),
+      if (sourceFont != null && fallback == null)
+        '${l10n.d('Lettertype')}: $sourceFont',
     ],
     omittedDetails: [
-      l10n.d('Vrije plaatsing en PowerPoint-layouts'),
+      if (prepared.problemSlides.isNotEmpty)
+        l10n.d('Vrije plaatsing en PowerPoint-layouts'),
+      if (fallback != null) '${l10n.d('Lettertype')}: $sourceFont → $fallback',
       if (kIsWeb &&
           prepared.sourceDeck.slides.any(
             (slide) => slide.backgroundImage != null,
@@ -290,7 +323,7 @@ Future<void> _offerPresentationStyle(
     backgroundImages: backgrounds,
     isPresentation: true,
   );
-  if (choice == null || !context.mounted) return;
+  if (choice == null || !context.mounted) return null;
   try {
     final backgroundsByHash = <String, String>{};
     final paths = <String, String>{};
@@ -308,7 +341,7 @@ Future<void> _offerPresentationStyle(
       backgroundsByHash[image.sha256] = path;
       paths[entry.key] = path;
     }
-    await addThemeProfileWithoutSelection(
+    return await addThemeProfileWithoutSelection(
       settings,
       profile.copyWith(name: choice.name, slideBackgroundImages: paths),
     );
@@ -321,7 +354,35 @@ Future<void> _offerPresentationStyle(
         l10n.d('De stijl kon niet worden bewaard.'),
       );
     }
+    return null;
   }
+}
+
+/// Flutter resolves unknown families through the specified fallbacks. If the
+/// measurement follows two distinct bundled fallbacks, the source face did
+/// not resolve. An inconclusive probe must not report a missing font.
+String? _missingFontFallback(String family) {
+  double measure(String font, String fallback) {
+    final builder =
+        ui.ParagraphBuilder(
+            ui.ParagraphStyle(textDirection: ui.TextDirection.ltr),
+          )
+          ..pushStyle(
+            ui.TextStyle(fontFamily: font, fontFamilyFallback: [fallback]),
+          )
+          ..addText('Hamburgefonstiv Wm 0123456789');
+    final paragraph = builder.build()
+      ..layout(const ui.ParagraphConstraints(width: double.infinity));
+    final width = paragraph.maxIntrinsicWidth;
+    paragraph.dispose();
+    return width;
+  }
+
+  bool missing(String font) =>
+      (measure(font, 'Roboto') - measure(font, 'EB Garamond')).abs() > .1;
+  if (!missing(family)) return null;
+  final replacement = nearestAvailableFont(family);
+  return missing(replacement) ? 'Arial' : replacement;
 }
 
 Map<String, SourceImage> _presentationStyleBackgrounds(

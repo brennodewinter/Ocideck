@@ -751,20 +751,31 @@ The file is plain UTF-8 JSON — an envelope around the same profile JSON as
 | Key | Meaning |
 | --- | --- |
 | `ocideck` | Format marker; must be `style-profile`. Import refuses anything else, so an arbitrary `.json` cannot be mistaken for a profile. |
-| `version` | Envelope version. Ordinary profiles remain version `1`; an exported profile with an embedded brand strip uses version `2`. A higher number is refused rather than half-read. |
-| `profile` | The profile, using the §3.2 field set in both envelope versions. Missing fields use their defaults and unknown fields are ignored. |
+| `version` | Envelope version. Ordinary profiles remain version `1`. An embedded brand strip uses version `2`. Embedded closing-slide images or fonts use version `3`. A higher number is refused rather than half-read. |
+| `profile` | The profile, using the §3.2 field set in all supported envelope versions. Missing fields use their defaults and unknown fields are ignored. |
 | `logo` | **Optional.** An embedded custom logo. `mime` is informational — the importer re-derives the type from the bytes themselves. |
 | `documentLogo` | **Optional.** The separately configured custom document logo, with the same validation and limits as `logo`. |
 | `brandStrip` | **Optional, version 2.** The full-width brand-strip image. It follows the same validation, embedding and path-restoration rules as `logo`. |
 | `slideBackgroundImages` | **Optional.** Embedded background images keyed by `content` or `title`, each containing `mime` and base64 `data`. Custom local paths are omitted from `profile`; import materializes the images and restores their paths. Bundled `asset:` references stay in the profile. The image validation and limits are shared with logos. |
 
-Import accepts the `.ocideckstyle` and `.json` extensions. Caps: 16 MiB per
-file, 8 MiB per embedded image.
+| `fontFamilies` | **Optional, version 3.** Role keys `body` and `heading` carry a family name and an array of base64 OpenType faces. A family can carry additional selected companion families. |
+| `assetIssues` | **Optional.** Each entry names an incomplete part, a reason and an optional label. It contains no local path. |
 
-**Font names.** Profile font fields store family names as text. A style file
-and an OciDeck package carry these names without font binaries. A family
-available on the receiving system can be resolved locally. Marp and HTML use
-the profile's fallback family when the preferred family is unavailable.
+Import accepts the `.ocideckstyle` and `.json` extensions. Caps are 16 MiB per
+file, 8 MiB per embedded image and 2 MiB per font face. The export dialog shows
+missing and oversized assets before writing a partial file.
+
+**Font portability.** A user can select font files they are entitled to share
+for the body and heading roles. A version-3 style carries those bytes, which
+OciDeck registers for its views and slide rasterisation on the receiving device.
+The original family names remain available to external document editors. The
+separate `.ocideck` presentation package continues to use family references.
+
+**Closing-slide images.** Export replaces local image destinations in the
+closing Markdown with validated image data URIs. The source path is removed.
+Images that could not be included remain identifiable in the import report by
+part and label. The closing slide can be rendered independently of a project
+folder on the receiving installation.
 
 **How the logo travels.** `logoPath` is a local path and means nothing to the
 receiver, so it is handled by kind:
@@ -787,8 +798,8 @@ layout. A version-1 file has no embedded strip and can carry any of the
 profile fields above, including the slide flags and centre positions.
 
 On import the embedded bytes are written back to real files and their profile
-paths point at them: a `data:` URI is never left in a style-image path, because
-none of the consumers (slide preview, rasterizer, presenter) resolve one.
+paths point at them. Closing-slide Markdown is the exception and uses the inline
+image data described above.
 
 > **Web caveat.** On desktop the restored logo lands in a `style_logos/` folder
 > under the app-support directory and survives a restart. On web there is no
@@ -3471,6 +3482,8 @@ are listed below in the same order the serializer writes them.)*
 | `<!-- ocideck_table_num_cols: 1,3 -->` | Table slide: which columns are formatted as numbers when rendered, language-aware (`1234.5` shows as `1.234,5` in a Dutch deck). The raw cell text stays in the `.md`; the formatting is purely visual, so the file reads the same without OciDeck. |
 | `<!-- ocideck_gantt_scale: auto\|day\|week\|month -->` | Gantt slide: granularity of the time axis. |
 | `<!-- ocideck_gantt_sections: true -->` | Gantt slide: a row whose *Task* cell starts with `## ` unfolds as a Mermaid `section` heading instead of a task. Written only when on. |
+| `<!-- ocideck_frames: <base64> -->` | Slide layout preserved from a PowerPoint import. Base64-encoded JSON records frame types, positions and dimensions relative to the original slide, plus its aspect ratio and optional background. Editable text and asset paths stay in Markdown blocks. |
+| `<!-- ocideck_frame -->` | Separates the Markdown blocks used by the positioned frames. A frame's zero-based `block` index selects its text or asset block. |
 | `<!-- ocideck_ms_review -->` | Invisible guard on the first slide of an appended ISO 9.3 **management-review** template, so running the action again never appends a second copy over the author's answers. Carries no data; it round-trips as part of the slide's free Markdown. |
 | `<!-- ocideck_page:N -->` | **Inside the presenter-note block**, not beside it: separates the notes per rich-text *page* of one slide, numbered from 1. Written only when a slide carries notes on more than one page. Because the note block is itself one big `<!--  -->`, the marker's own closing is escaped to `--\>` on disk, exactly like any other `-->` a note contains; reading undoes that before the pages are split. |
 | `<!-- ocideck_media_redacted -->` | **Export only, never in a saved file.** Marks a slide whose image was removed by the privacy projection, so the HTML renderer can draw a redaction block where the picture was instead of silently showing a gap. It exists only in a projected artefact (§11), and the writer is gated on the export path as well as on the flag. |

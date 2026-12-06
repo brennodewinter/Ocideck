@@ -124,6 +124,19 @@ void main() {
     expect(c.read(storageStatusProvider)['s1'], StorageReach.unreachable);
   });
 
+  test('dezelfde configuratie behoudt een lopende opslagprobe', () async {
+    final c = await buildContainer([_dav()]);
+    expect(probe.calls, ['w1']);
+
+    await c.read(settingsProvider.notifier).setConnections([_dav()]);
+    expect(c.read(storageStatusProvider)['w1'], StorageReach.checking);
+    expect(probe.calls, ['w1']);
+
+    probe.finish('w1', true);
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read(storageStatusProvider)['w1'], StorageReach.reachable);
+  });
+
   test('een onvolledige verbinding komt niet in de map', () async {
     final c = await buildContainer([
       const WebdavConnection(

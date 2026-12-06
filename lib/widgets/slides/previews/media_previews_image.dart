@@ -311,6 +311,26 @@ Widget _localFileImage(
   );
 }
 
+Uint8List? _inlineImageBytes(String path) {
+  if (path.length > 12 * 1024 * 1024) return null;
+  try {
+    final data = UriData.parse(path);
+    if (!data.isBase64 ||
+        !const {
+          'image/png',
+          'image/jpeg',
+          'image/gif',
+          'image/webp',
+          'image/svg+xml',
+        }.contains(data.mimeType)) {
+      return null;
+    }
+    return data.contentAsBytes();
+  } on FormatException {
+    return null;
+  }
+}
+
 /// `mem:`-pad (in-memory web-afbeelding): bytes uit de WebAssetStore i.p.v.
 /// een bestand. Zelfde decode-cap; na een herlaad van de pagina is de store
 /// leeg en toont dit de placeholder. Null → het pad was geen `mem:`-pad.
@@ -323,10 +343,14 @@ Widget? _memoryImage(
   required Widget Function(Widget child) styled,
   required Widget Function(ImagePlaceholderReason reason) failed,
 }) {
-  if (!WebAssetStore.isMemPath(imagePath)) return null;
-  final memBytes = WebAssetStore.bytesFor(imagePath);
+  final embedded = imagePath.startsWith('data:image/');
+  if (!embedded && !WebAssetStore.isMemPath(imagePath)) return null;
+  final memBytes = embedded
+      ? _inlineImageBytes(imagePath)
+      : WebAssetStore.bytesFor(imagePath);
   if (memBytes == null) return failed(ImagePlaceholderReason.memoryGone);
-  if (isSvgImagePath(imagePath)) {
+  if (isSvgImagePath(imagePath) ||
+      imagePath.startsWith('data:image/svg+xml;')) {
     return styled(
       SafeSvgImage.memory(
         memBytes,

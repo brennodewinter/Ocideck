@@ -25,6 +25,7 @@ import '../models/seal_record.dart';
 import '../models/question.dart';
 import '../models/settings.dart';
 import '../models/slide.dart';
+import '../models/positioned_slide.dart';
 import 'improvement/gantt_dsl.dart';
 import '../models/used_tool.dart';
 import '../models/timeline.dart';
