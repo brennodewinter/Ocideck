@@ -611,6 +611,19 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Beoordelen met Laya': 'Mit Laya prüfen',
+  'Ollaya op dit apparaat': 'Ollaya auf diesem Gerät',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Füge einen kurzen Textauszug zur Prüfung ein.',
+  'Onbeslist': 'Unentschieden',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Prüfe das Ergebnis anhand des Textes.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Prüfe, ob Ollaya läuft und das gewählte Modell verfügbar ist.',
+  'De hoofdboodschap is duidelijk.': 'Die Hauptaussage ist klar.',
+  'Kans dat de stelling klopt': 'Wahrscheinlichkeit, dass die Aussage zutrifft',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya konnte die Aussage nicht beurteilen.',
   'Merkstrook': 'Markenleiste',
   'Wit op zwart': 'Weiß auf Schwarz',
   'Groen CRT': 'Grüner Röhrenmonitor',

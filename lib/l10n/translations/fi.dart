@@ -1538,6 +1538,19 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Beoordelen met Laya': 'Arvioi Layalla',
+  'Ollaya op dit apparaat': 'Ollaya tällä laitteella',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Liitä lyhyt katkelma arvioitavaksi.',
+  'Onbeslist': 'Epävarma',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Tarkista tulos tekstin perusteella.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Tarkista, että Ollaya on käynnissä ja valittu malli on käytettävissä.',
+  'De hoofdboodschap is duidelijk.': 'Pääviesti on selvä.',
+  'Kans dat de stelling klopt': 'Todennäköisyys, että väite on tosi',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya ei pystynyt arvioimaan väitettä.',
   'Merkstrook': 'Brändipalkki',
   'Wit op zwart': 'Valkoinen mustalla',
   'Groen CRT': 'Vihreä kuvaputki',

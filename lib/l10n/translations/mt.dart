@@ -1554,6 +1554,19 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Beoordelen met Laya': 'Evalwa b’Laya',
+  'Ollaya op dit apparaat': 'Ollaya fuq dan l-apparat',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Waħħal silta qasira biex tiġi evalwata.',
+  'Onbeslist': 'Indeċiż',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Iċċekkja r-riżultat skont it-test.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Iċċekkja li Ollaya qed taħdem u li l-mudell magħżul huwa disponibbli.',
+  'De hoofdboodschap is duidelijk.': 'Il-messaġġ ewlieni huwa ċar.',
+  'Kans dat de stelling klopt': 'Probabbiltà li l-istqarrija hija vera',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya ma setgħetx tevalwa l-istqarrija.',
   'Merkstrook': 'Strixxa tal-marka',
   'Wit op zwart': 'Abjad fuq iswed',
   'Groen CRT': 'Skrin CRT aħdar',

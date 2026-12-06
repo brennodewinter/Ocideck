@@ -610,6 +610,19 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Beoordelen met Laya': 'Valuta con Laya',
+  'Ollaya op dit apparaat': 'Ollaya su questo dispositivo',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Incolla un breve estratto da valutare.',
+  'Onbeslist': 'Esito incerto',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Verifica il risultato confrontandolo con il testo.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Verifica che Ollaya sia in esecuzione e che il modello selezionato sia disponibile.',
+  'De hoofdboodschap is duidelijk.': 'Il messaggio principale è chiaro.',
+  'Kans dat de stelling klopt': 'Probabilità che l’affermazione sia vera',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya non ha potuto valutare l’affermazione.',
   'Merkstrook': 'Fascia del marchio',
   'Wit op zwart': 'Bianco su nero',
   'Groen CRT': 'CRT verde',

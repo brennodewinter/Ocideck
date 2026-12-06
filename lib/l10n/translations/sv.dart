@@ -1537,6 +1537,18 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Beoordelen met Laya': 'Bedöm med Laya',
+  'Ollaya op dit apparaat': 'Ollaya på den här enheten',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Klistra in ett kort utdrag för bedömning.',
+  'Onbeslist': 'Obestämt',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Kontrollera resultatet mot texten.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Kontrollera att Ollaya körs och att den valda modellen är tillgänglig.',
+  'De hoofdboodschap is duidelijk.': 'Huvudbudskapet är tydligt.',
+  'Kans dat de stelling klopt': 'Sannolikhet att påståendet stämmer',
+  'Laya kon de stelling niet beoordelen.': 'Laya kunde inte bedöma påståendet.',
   'Merkstrook': 'Varumärkesremsa',
   'Wit op zwart': 'Vitt på svart',
   'Groen CRT': 'Grön CRT-skärm',

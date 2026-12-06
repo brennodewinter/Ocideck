@@ -1538,6 +1538,18 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Beoordelen met Laya': 'Posoudit pomocí Laya',
+  'Ollaya op dit apparaat': 'Ollaya na tomto zařízení',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Vložte krátký úryvek k posouzení.',
+  'Onbeslist': 'Nerozhodnuto',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Ověřte výsledek podle textu.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Zkontrolujte, zda běží Ollaya a zda je vybraný model dostupný.',
+  'De hoofdboodschap is duidelijk.': 'Hlavní sdělení je jasné.',
+  'Kans dat de stelling klopt': 'Pravděpodobnost, že tvrzení je pravdivé',
+  'Laya kon de stelling niet beoordelen.': 'Laya nedokázala tvrzení posoudit.',
   'Merkstrook': 'Pruh značky',
   'Wit op zwart': 'Bílá na černé',
   'Groen CRT': 'Zelená obrazovka CRT',

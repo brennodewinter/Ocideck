@@ -96,6 +96,41 @@ void main() {
     ],
   ];
 
+  testWidgets('Laya opent de zichtbare tekst van de actieve dia', (
+    tester,
+  ) async {
+    final deck = Deck(
+      title: 'Rapport',
+      slides: [
+        Slide.create(SlideType.title).copyWith(title: 'Eerste dia'),
+        Slide.create(SlideType.bullets).copyWith(
+          title: 'Voortgang',
+          bullets: const ['De proef is afgerond.'],
+          notes: 'Privénotitie voor de spreker',
+        ),
+      ],
+    );
+    final tab = await pumpShell(tester, deck);
+    final before = tab.deckNotifier.currentState.deck;
+    tab.editorNotifier.select(1);
+    await tester.pumpAndSettle();
+    await tester.tap(appBarIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beoordelen met Laya'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(AlertDialog);
+    final fields = tester.widgetList<TextField>(
+      find.descendant(of: dialog, matching: find.byType(TextField)),
+    );
+    final prefill = fields.map((field) => field.controller?.text).join(' ');
+    expect(prefill, contains('Voortgang'));
+    expect(prefill, contains('De proef is afgerond.'));
+    expect(prefill, isNot(contains('Eerste dia')));
+    expect(prefill, isNot(contains('Privénotitie voor de spreker')));
+    expect(tab.deckNotifier.currentState.deck, before);
+  });
+
   testWidgets('de bevestiging noemt hoeveel alt-teksten eraan gaan', (
     tester,
   ) async {

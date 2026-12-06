@@ -4300,6 +4300,18 @@ en de gehoste aanbieders spreken het allemaal, zodat **basis-URL + modelnaam** d
 hele modelkeuze is. Er zit niets ingebakken, en het model op je eigen machine
 draaien is wat het instellingenscherm voorstelt.
 
+### Tekst beoordelen met Laya
+
+Start de lokale server met `ollaya serve`. Ontbreekt het model
+`laya:multilingual`, voer dan `ollaya pull laya:multilingual` uit in een tweede
+terminal.
+Selecteer tekst in het document of open een dia in de desktopeditor. Kies in
+het **⋮**-menu **Beoordelen met Laya**. Controleer of bewerk het fragment,
+vul een stelling in zoals ‘De hoofdboodschap is duidelijk’ en start de
+beoordeling. Het standaardadres is `http://127.0.0.1:11435`. Het percentage geeft
+aan hoe waarschijnlijk het model de stelling vindt. Een lange selectie kun
+je vóór de beoordeling inkorten.
+
 ### Inschakelen
 
 Twee schakelaars, bewust uit elkaar:

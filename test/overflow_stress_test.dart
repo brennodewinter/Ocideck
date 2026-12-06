@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ai_client/ai_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:ocideck/app.dart';
 import 'package:ocideck/state/settings_provider.dart';
 import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/widgets/app_shell.dart';
+import 'package:ocideck/widgets/dialogs/laya_review_dialog.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:ocideck/widgets/editors/expanded_markdown_dialog.dart';
 import 'package:ocideck/widgets/markdown_editor/markdown_editor.dart';
@@ -110,6 +112,11 @@ final _surfaces = <_Surface>[
     sizes: _dialogViewportSizes,
   ),
   (
+    name: 'Laya-beoordeling met resultaat',
+    pump: _pumpLayaReviewDialog,
+    sizes: _dialogViewportSizes,
+  ),
+  (
     name: 'Retro-onderwaterscherm',
     pump: _pumpRetroDocument,
     sizes: _fullViewportSizes,
@@ -162,6 +169,31 @@ final _surfaces = <_Surface>[
     sizes: _dialogViewportSizes,
   ),
 ];
+
+Future<void> _pumpLayaReviewDialog(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({'app_consent_accepted': true});
+  await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
+  await tester.pumpAndSettle();
+  unawaited(
+    showLayaReviewDialog(
+      tester.element(find.byType(AppShell)),
+      text: 'De vergadering is afgelopen en het verslag is klaar.',
+      review:
+          ({
+            required baseUrl,
+            required model,
+            required state,
+            required question,
+          }) async => const OllayaDecision(
+            model: 'laya:multilingual',
+            probability: 0.8,
+          ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('laya-review-start')));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _pumpRetroDocument(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({'app_consent_accepted': true});
