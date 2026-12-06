@@ -32,7 +32,21 @@ class GateDiagnosticsTest(unittest.TestCase):
                               capture_output=True, text=True, timeout=10, **kwargs)
 
     def test_success_keeps_both_streams_and_heartbeat(self):
-        result = self.invoke('import sys,time; print("out"); print("err",file=sys.stderr); time.sleep(.16)')
+        heartbeat = self.directory / 'probe.heartbeat.log'
+        result = self.invoke(f'''
+from pathlib import Path
+import sys
+import time
+
+print('out')
+print('err', file=sys.stderr)
+heartbeat = Path({str(heartbeat)!r})
+deadline = time.monotonic() + 7
+while not heartbeat.exists() or heartbeat.read_text().count('running') < 2:
+    if time.monotonic() >= deadline:
+        raise TimeoutError('CI wrapper did not record two heartbeats')
+    time.sleep(0.01)
+''')
         self.assertEqual(result.returncode, 0, result.stderr)
         status = self.status()
         self.assertEqual(status['state'], 'passed')
@@ -40,7 +54,7 @@ class GateDiagnosticsTest(unittest.TestCase):
         self.assertTrue(status['logs_complete'])
         self.assertEqual((self.directory / 'probe.stdout.log').read_text(), 'out\n')
         self.assertEqual((self.directory / 'probe.stderr.log').read_text(), 'err\n')
-        self.assertGreaterEqual((self.directory / 'probe.heartbeat.log').read_text().count('running'), 2)
+        self.assertGreaterEqual(heartbeat.read_text().count('running'), 2)
 
     def test_failure_is_not_retried_or_turned_green(self):
         counter = self.directory / 'calls'
