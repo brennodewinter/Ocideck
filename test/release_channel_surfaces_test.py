@@ -457,13 +457,23 @@ class PublicSurfacesTest(unittest.TestCase):
             surfaces.wait_for_website_run(
                 api, lambda: surfaces.site_deployment(api, source), None, 'website deployment', 'missing')
 
-    def test_website_wait_stops_on_failure_and_preserves_pending_state_at_timeout(self):
+    def test_website_wait_keeps_following_a_visible_deployment(self):
+        api = Mock()
+        api.get.return_value = [{'status': 'success'}]
+        finished = {'id': 42, 'status': 'success'}
+        find = Mock(side_effect=[{'id': 42, 'status': 'running'}, finished])
+        with patch.object(surfaces.time, 'sleep') as sleep:
+            self.assertEqual(finished, surfaces.wait_for_website_run(api, find, 0, 'site', 'missing'))
+            sleep.assert_called_once()
+        api.get.assert_called_once_with('/actions/runs/42/jobs')
+
+    def test_website_wait_stops_on_failure_or_missing_evidence(self):
         api = Mock()
         with patch.object(surfaces.time, 'sleep') as sleep:
             with self.assertRaisesRegex(ValueError, 'is not terminal green'):
                 surfaces.wait_for_website_run(api, lambda: {'status': 'failure'}, 0, 'site', 'missing')
             with self.assertRaisesRegex(ValueError, 'resume the same website operation'):
-                surfaces.wait_for_website_run(api, lambda: {'status': 'running'}, 0, 'site', 'missing')
+                surfaces.wait_for_website_run(api, lambda: None, 0, 'site', 'missing')
             sleep.assert_not_called()
         api.assert_not_called()
 

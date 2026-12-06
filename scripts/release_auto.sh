@@ -117,13 +117,7 @@ DEPLOY_URL="${OCIDECK_DEPLOY_URL:-https://ocideck.librekat.nl}"  # voor de livev
 # website-workflow kan groen zijn terwijl rsync naar een host gaat waar DNS niet
 # naar wijst; daarom is ook hier de pagina die bezoekers krijgen de waarheid.
 WEBSITE_URL="${OCIDECK_WEBSITE_URL:-https://librekat.nl/nl/ocideck/}"
-# Ruime veiligheidsmarges: koude native builds krijgen 240 min plus hun
-# installatieproeven; de poortwachter laat ook ruimte voor runnerwachtrijen.
-# Dit zijn bovengrenzen, geen verwachte looptijden. Maak een buitenste
-# wachttijd nooit korter dan de onderliggende jobs plus wachtrij en overdracht.
-GATE_TIMEOUT_MIN="${OCIDECK_GATE_TIMEOUT_MIN:-720}"
-# Volledige kandidaatketen: kwaliteitspoort, parallelle platformbouwen,
-# installatieproeven, archief en overdracht. Ook bij belasting ruim wachten.
+# Alleen van toepassing zolang de vrijgave-CI onvoldoende zichtbaar is.
 RELEASE_CI_TIMEOUT_MIN="${OCIDECK_RELEASE_CI_TIMEOUT_MIN:-960}"
 
 DRY_RUN=0
@@ -358,8 +352,8 @@ done
 [ "$TAG_COUNT" -le 1 ] || die "geef precies één release-tag."
 [ -z "$RESUME_TAG" ] || [ -z "$LEVEL" ] \
   || die "combineer een release-tag niet met patch, minor of major."
-case "$GATE_TIMEOUT_MIN:$RELEASE_CI_TIMEOUT_MIN" in
-  *[!0-9:]*|0:*|*:0|:*) die "wachttijden moeten positieve gehele minuten zijn." ;;
+case "$RELEASE_CI_TIMEOUT_MIN" in
+  ''|*[!0-9]*|0) die "wachttijd moet in positieve gehele minuten zijn." ;;
 esac
 
 # --resume hervat een onderbroken release vanaf het punt waar het bleef. Het kijkt
@@ -2414,7 +2408,7 @@ publish_scans_image() { # publish_scans_image IMAGE_TAG
   # op deze ref zelf. In beide gevallen volgen we daarna de RUN, niet de
   # runner-taken: een wachtende run zonder toegewezen taak is bestaand en
   # actief, niet "nooit aangemaakt" (de v0.6.14-fout, #2294).
-  local resp run_id="" run="" ist="" poll=0 deadline
+  local resp run_id="" run="" ist="" poll=0
   resp="$(api POST '/actions/workflows/ci-image-scans.yml/dispatches' \
     -H 'Content-Type: application/json' \
     -d "$(jq -n --arg r "$BRANCH" '{ref:$r, return_run_info:true}')")" \
@@ -2422,9 +2416,7 @@ publish_scans_image() { # publish_scans_image IMAGE_TAG
   run_id="$(printf '%s' "$resp" | jq -r '.id // empty' 2>/dev/null || true)"
   log "ci-image-scans gedispatcht op $BRANCH${run_id:+ (run $run_id)} — wachten tot het scans-image gepubliceerd is…"
   sleep 10
-  deadline=$((SECONDS + 20 * 60))
-  for _ in $(seq 1 60); do
-    [ "$SECONDS" -lt "$deadline" ] || break
+  while :; do
     poll=$((poll + 1))
     if [ -z "$run_id" ]; then
       run="$(API_TRIES=1 API_MAX_TIME=25 latest_workflow_run ci-image-scans.yml "$BRANCH" 2>/dev/null || true)"
@@ -2433,7 +2425,8 @@ publish_scans_image() { # publish_scans_image IMAGE_TAG
     if [ -n "$run_id" ]; then
       ist="$(API_TRIES=1 API_MAX_TIME=25 api GET "/actions/runs/$run_id/jobs" 2>/dev/null \
         | jq -r '[.[] | select(.name == "build-publish")] | sort_by([.attempt // 0, .id])
-            | .[-1] // empty | .status' 2>/dev/null)"
+            | .[-1] // empty | .status' 2>/dev/null)" \
+        || die "ci-image-scans-run $run_id is onleesbaar — controleer die run vóór hervatting."
       # De run bestaat — staat de job er nog niet in, dan wacht hij gewoon.
       [ -n "$ist" ] || ist="wachtend"
     else
@@ -2441,7 +2434,7 @@ publish_scans_image() { # publish_scans_image IMAGE_TAG
     fi
     case "$ist" in
       success) break ;;
-      failure|cancelled) die "ci-image-scans faalde op $BRANCH — het nieuwe scans-image is niet gepubliceerd; de PR-scan zou het niet vinden." ;;
+      failure|cancelled|error|skipped) die "ci-image-scans faalde op $BRANCH — het nieuwe scans-image is niet gepubliceerd; de PR-scan zou het niet vinden." ;;
       "")
         # De dispatch is aanvaard maar er verschijnt geen run — dat is een
         # registratieprobleem, geen wachttoestand. Dit vraagt om de
@@ -2454,8 +2447,6 @@ publish_scans_image() { # publish_scans_image IMAGE_TAG
       *) sleep 20 ;;
     esac
   done
-  [ "$ist" = "success" ] \
-    || die "scans-image werd niet op tijd gepubliceerd — controleer de ci-image-scans-run."
   local registry_deadline=$((SECONDS + 3 * 60))
   for _ in $(seq 1 12); do
     [ "$SECONDS" -lt "$registry_deadline" ] || break
@@ -2532,9 +2523,7 @@ ensure_gate_tasks() { # ensure_gate_tasks SHA PR_NUMBER
   done
 }
 
-# linux-gate draait de volledige suite op de capacity-1 serial-runner (81 min
-# gemeten onder volle belasting op 08-10-2026). Vandaar GATE_TIMEOUT_MIN (720)
-# mét voortgang. Een geaccepteerde dispatch die na vijf minuten nog geen RUN
+# Een geaccepteerde dispatch die na vijf minuten nog geen RUN
 # opleverde is een registratieprobleem — een queued run zonder runner-taak is
 # via /actions/runs wél zichtbaar — geen reden om de overige wachttijd
 # uit te zitten. Losse API-hikjes binnen dat venster blijven zacht; een
@@ -2542,17 +2531,13 @@ ensure_gate_tasks() { # ensure_gate_tasks SHA PR_NUMBER
 wait_gate() { # wait_gate SHA PR_NUMBER
   local sha="$1" pr="$2"
   STEP="poort bewaken"
-  local timeout_seconds="${GATE_TIMEOUT_SECONDS:-$((GATE_TIMEOUT_MIN * 60))}"
-  local deadline=$((SECONDS + timeout_seconds))
-  local poll_limit=$(( (timeout_seconds + 29) / 30 ))
-  [ "$poll_limit" -ge 1 ] || poll_limit=1
-  local registration_deadline=$((SECONDS + 5 * 60))
+  local registration_deadline=$((SECONDS + ${GATE_REGISTRATION_SECONDS:-300}))
   ensure_gate_tasks "$sha" "$pr"
-  log "Wachten op de handmatige poorten (static-gate, scans, linux-gate) — max ${GATE_TIMEOUT_MIN} min."
+  log "Wachten op de handmatige poorten (static-gate, scans, linux-gate)."
   log "linux-gate draait de volledige suite op de serial-runner; dat duurt het langst."
   local snap="" count=0 success=0 failed="" i=0 workflow line unreadable=0
-  for i in $(seq 1 "$poll_limit"); do
-    [ "$SECONDS" -lt "$deadline" ] || break
+  while :; do
+    i=$((i + 1))
     if snap="$(API_TRIES=1 API_MAX_TIME=25 gate_task_snapshot "$sha")"; then
       unreadable=0
     else
@@ -2564,7 +2549,7 @@ wait_gate() { # wait_gate SHA PR_NUMBER
     fi
     count="$(printf '%s\n' "$snap" | grep -c '^[^|]*|' || true)"
     success="$(printf '%s\n' "$snap" | awk -F'|' '$2 == "success" { n++ } END { print n+0 }')"
-    failed="$(printf '%s\n' "$snap" | awk -F'|' '$2 ~ /^(failure|error|cancelled)$/ { print }')"
+    failed="$(printf '%s\n' "$snap" | awk -F'|' 'NF > 1 && $2 !~ /^(success|blocked|running|waiting|pending|queued|requested)$/ { print }')"
     if [ -n "$failed" ]; then
       printf '%s\n' "$failed" | awk -F'|' '{ printf "     %s: %s (%s)\n", $1, $2, $3 }' >&2
       die "minstens één handmatige poort faalde op $sha — zie PR #$pr. Niets getagd. Herstel en hervat met: scripts/release_auto.sh --resume $TAG"
@@ -2587,8 +2572,6 @@ wait_gate() { # wait_gate SHA PR_NUMBER
     fi
     sleep 30
   done
-  [ "$count" -eq 3 ] && [ "$success" -eq 3 ] \
-    || die "poort werd niet groen binnen ${GATE_TIMEOUT_MIN} min — zie PR #$pr. Hervat later met: scripts/release_auto.sh --resume $TAG"
   log "Poort groen."
 }
 
@@ -2814,7 +2797,7 @@ ensure_candidate_refs() { # ensure_candidate_refs SHA
 # De Windows-suite en native bouw zijn geen verplichte mergepoorten. Vóór de
 # onomkeerbare tag toetsen we beide op precies de merge-commit.
 assert_windows_merge_gate() { # assert_windows_merge_gate MERGE_SHA
-  local merge="$1" repo ref runs run_id baseline_id state workflow label start
+  local merge="$1" repo ref runs run_id baseline_id workflow label
   ref="$(candidate_ref "$merge")"
   ensure_candidate_refs "$merge"
   repo="$(git remote get-url mirror | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')"
@@ -2849,7 +2832,7 @@ assert_windows_merge_gate() { # assert_windows_merge_gate MERGE_SHA
 }
 
 wait_windows_merge_gate() { # wait_windows_merge_gate MERGE_SHA
-  local merge="$1" repo workflow label run_id state start
+  local merge="$1" repo workflow label run_id state
   repo="$(git remote get-url mirror | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')"
   for workflow in windows-test-check.yml windows-native-check.yml; do
   if [ "$workflow" = windows-test-check.yml ]; then
@@ -2858,7 +2841,6 @@ wait_windows_merge_gate() { # wait_windows_merge_gate MERGE_SHA
     label="Windows-bouw"; run_id="$WINDOWS_NATIVE_RUN_ID"
   fi
   log "$label run $run_id op ${merge:0:12} volgen."
-  start=$SECONDS
   while :; do
     state="$(gh run view "$run_id" -R "$repo" --json headSha,status,conclusion \
       | jq -r --arg sha "$merge" 'if .headSha != $sha then "wrong-sha" elif .status == "completed" then .conclusion else .status end')" \
@@ -2868,8 +2850,6 @@ wait_windows_merge_gate() { # wait_windows_merge_gate MERGE_SHA
       queued|in_progress|waiting|pending|requested) ;;
       *) die "$label op merge ${merge:0:12} is $state (run $run_id) — niets getagd." ;;
     esac
-    [ "$SECONDS" -lt $((start + 21600)) ] \
-      || die "$label op merge ${merge:0:12} bleef langer dan 360 min actief — niets getagd."
     sleep 30
   done
   done
@@ -2878,7 +2858,7 @@ wait_windows_merge_gate() { # wait_windows_merge_gate MERGE_SHA
 # Een tag is pas toegestaan nadat precies de te publiceren bytes op de
 # merge-commit gebouwd, beproefd en uit de CI-opslag teruggelezen zijn.
 release_candidate_run() { # release_candidate_run MERGE_SHA [RUN_ID]; zet CANDIDATE_RUN_ID
-  local merge="$1" ref runs run_id="${2:-}" response state deadline archive url bundle manifest files expected
+  local merge="$1" ref runs run_id="${2:-}" response state archive url bundle manifest files expected
   local recorded_ref origin_object local_object attested_run
   ref="$(candidate_ref "$merge")"
   if [ -n "$run_id" ]; then
@@ -2921,17 +2901,16 @@ release_candidate_run() { # release_candidate_run MERGE_SHA [RUN_ID]; zet CANDID
     [ -n "$run_id" ] || die "kandidaatbouw gestart zonder herleidbare run-id — niets getagd; controleer de forge."
   fi
   log "Kandidaatbouw $run_id op ${merge:0:12} volgen."
-  deadline=$((SECONDS + RELEASE_CI_TIMEOUT_MIN * 60))
-  while [ "$SECONDS" -lt "$deadline" ]; do
+  while :; do
     state="$(api GET "/actions/runs/$run_id" | jq -r --arg sha "$merge" --arg ref "$ref" 'if .workflow_id != "release.yml" or .commit_sha != $sha or .prettyref != $ref or (.event != "workflow_dispatch" and .event != "") then "wrong-run" else .status // "unknown" end')" \
       || die "kandidaatbouw $run_id niet leesbaar — niets getagd."
     case "$state" in
       success) break ;;
-      failure|cancelled|error|skipped|wrong-run) die "kandidaatbouw $run_id is $state — niets getagd." ;;
+      blocked|waiting|running|pending|queued|requested) ;;
+      *) die "kandidaatbouw $run_id is $state — niets getagd." ;;
     esac
     sleep 30
   done
-  [ "$state" = success ] || die "kandidaatbouw $run_id niet op tijd groen — niets getagd."
   url="$(api GET "/actions/runs/$run_id/artifacts?per_page=100" \
     | jq -r '[.[]? | select(.name == "ocideck-release-candidate" and .expired == false)] | if length == 1 then .[0].archive_download_url else empty end')" \
     || die "kandidaatarchief van run $run_id niet leesbaar — niets getagd."
@@ -3119,25 +3098,16 @@ tag_and_push() { # tag_and_push MERGE_SHA
 }
 
 # Volg de release-CI tot alle jobs klaar zijn. Zet 'snap' (globaal) voor phase3's
-# website-job-check. Een gefaalde job is een waarschuwing, geen harde stop: phase3
-# wacht daarna begrensd op SHA256SUMS en stopt met de juiste raad als 'publiceren'
-# echt niet groen werd.
+# website-job-check. Alleen zichtbare voortgang en het publicatiebewijs tellen.
 follow_ci() {
   STEP="release-CI volgen"
   local cap="${RELEASE_CI_TIMEOUT_MIN:-960}"
   local timeout_seconds="${RELEASE_CI_TIMEOUT_SECONDS:-$((cap * 60))}"
-  section "Fase 2 — release-CI volgen (tot alle jobs klaar zijn, max ${cap} min)"
+  section "Fase 2 — release-CI volgen tot alle jobs klaar zijn"
   local prev="" running=0 unchanged=0 unreadable=0
   local deadline=$((SECONDS + timeout_seconds))
-  local poll_limit=$(( (timeout_seconds + 29) / 30 ))
-  [ "$poll_limit" -ge 1 ] || poll_limit=1
   snap=""
-  # Elke iteratie ~30 s. Een lange job (Linux bouwen, ~50 min) verandert het
-  # beeld een half uur lang niet; daarom is de cap een tijd en geen "geen
-  # wijziging"-drempel, en laat een hartslag elke tien minuten zien dat er nog
-  # gewacht wordt en niet gehangen.
-  for _ in $(seq 1 "$poll_limit"); do
-    [ "$SECONDS" -lt "$deadline" ] || break
+  while :; do
     if snap="$(API_TRIES=1 API_MAX_TIME=25 release_ci_snapshot)"; then
       unreadable=0
     else
@@ -3146,7 +3116,7 @@ follow_ci() {
     fi
     running=0
     if [ -n "$snap" ]; then
-      running="$(printf '%s\n' "$snap" | grep -cvE '^(success|failure|cancelled|skipped|error)\|' || true)"
+      running="$(printf '%s\n' "$snap" | grep -cE '^(blocked|running|waiting|pending|queued|requested)\|' || true)"
     fi
     if [ "$snap" != "$prev" ] && [ -n "$snap" ]; then
       printf '%s\n' "$snap" | sed 's/^/   /'; prev="$snap"; unchanged=0
@@ -3160,8 +3130,11 @@ follow_ci() {
         fi
       fi
     fi
-    if [ -n "$snap" ] && [ "$running" -eq 0 ] \
-        && release_ci_completion_seen "$snap"; then
+    if [ "$running" -gt 0 ]; then
+      deadline=$((SECONDS + timeout_seconds))
+    elif [ -n "$snap" ] && ! release_ci_is_active "$snap" && release_ci_completion_seen "$snap"; then
+      break
+    elif [ "$SECONDS" -ge "$deadline" ]; then
       break
     fi
     sleep 30
@@ -3172,8 +3145,8 @@ follow_ci() {
     fi
     die "geen release-run voor $TAG gevonden binnen de wachttijd — fase 3 wordt niet gestart."
   fi
-  if [ "$running" -ne 0 ] || ! release_ci_completion_seen "$snap"; then
-    die "release-CI voor $TAG is na ${cap} minuten nog actief of niet volledig zichtbaar — fase 3 wordt niet gestart; hervat later met: scripts/release_auto.sh --resume $TAG"
+  if release_ci_is_active "$snap" || ! release_ci_completion_seen "$snap"; then
+    die "release-CI voor $TAG is niet volledig zichtbaar — fase 3 wordt niet gestart; hervat met: scripts/release_auto.sh --resume $TAG"
   fi
   if release_ci_has_failure "$snap"; then
     die "release-CI voor $TAG bevat een gefaalde of overgeslagen job — niets publiceren; herstel en hervat dezelfde tag."
@@ -3187,7 +3160,8 @@ follow_ci() {
 # werd. Ze lopen in aparte workflows en mogen bij een snelle releasejob nog
 # wachten; alleen terminal succes op deze tag én commit opent fase 3.
 wait_tag_gates() {
-  local repo sha fg mg gh_runs gh_state gh_id fg_state mg_state fg_sha mg_sha start=$SECONDS
+  local repo sha fg mg gh_runs gh_state gh_id fg_state mg_state fg_sha mg_sha state
+  local missing_deadline=0
   repo="$(git remote get-url mirror | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')"
   sha="$(git rev-list -n 1 "$TAG")" || die "tagcommit ontbreekt voor de poortcontrole."
   [[ "$repo" =~ ^[^/]+/[^/]+$ ]] || die "GitHub-mirrorrepo niet betrouwbaar bepaald."
@@ -3221,12 +3195,18 @@ wait_tag_gates() {
     esac
     for state in "$fg_state" "$mg_state" "$gh_state"; do
       case "$state" in
-        failure|cancelled|skipped|error|timed_out|action_required|startup_failure|stale)
+        ''|missing|success|blocked|running|waiting|pending|queued|requested|in_progress) ;;
+        *)
           die "een tagpoort op $TAG is $state (Forgejo $fg, macOS $mg, GitHub $gh_id/$gh_state) — niets publiceren; herstel en hervat dezelfde tag." ;;
       esac
     done
-    [ "$SECONDS" -lt $((start + 43200)) ] \
-      || die "tagpoorten op $TAG niet alle groen binnen 720 min (Forgejo $fg, macOS $mg, GitHub $gh_id/$gh_state) — niets publiceren."
+    if [ -z "$fg" ] || [ -z "$mg" ] || [ "$gh_state" = missing ]; then
+      [ "$missing_deadline" -gt 0 ] || missing_deadline=$((SECONDS + 43200))
+      [ "$SECONDS" -lt "$missing_deadline" ] \
+        || die "tagpoorten op $TAG niet allemaal zichtbaar (Forgejo $fg, macOS $mg, GitHub $gh_id/$gh_state) — niets publiceren."
+    else
+      missing_deadline=0
+    fi
     sleep 30
   done
 }
@@ -3431,11 +3411,10 @@ assert_nightly_main_gate() {
   # Alleen een run op exact de main-tip bewijst de kandidaatbasis. Een groene
   # voorouder kan tientallen ongetoetste commits achterlopen en verplaatst een
   # Linux-fout dan juist naar ná de lange lokale build.
-  local timeout_seconds="${GATE_TIMEOUT_SECONDS:-$((GATE_TIMEOUT_MIN * 60))}"
-  local deadline=$((SECONDS + timeout_seconds)) registration_deadline=0
+  local registration_deadline=0
   local ids rid rinfo rsha rstatus rurl found resp dispatch_id="" dispatched=0
   local lookup_failed=0 unreadable=0 polls=0 jobname jobid rlog
-  while [ "$SECONDS" -lt "$deadline" ]; do
+  while :; do
     polls=$((polls + 1))
     found=""; rsha=""; rstatus=""; rurl=""; lookup_failed=0
     ids="$(API_TRIES=1 API_MAX_TIME=25 api GET "/actions/runs?limit=50&page=1&workflow_id=linux-gate.yml" 2>/dev/null \
@@ -3529,12 +3508,13 @@ assert_nightly_main_gate() {
       [ -z "$jobname" ] || log "eerste falende job: $jobname"
       [ -z "$rlog" ] || { log "foutcontext:"; printf '%s\n' "$rlog" | sed 's/^/     /'; }
       die_main_gate "dezelfde fout zou deze release ná de tag alsnog breken — repareer main en begin dan opnieuw. Niets lokaal gemuteerd."
+    elif [ -n "$found" ] && ! [[ "$rstatus" =~ ^(blocked|running|waiting|pending|queued|requested)$ ]]; then
+      die_main_gate "de linux-gate op de huidige main-tip heeft een onbekende status: $rstatus."
     elif [ $(( (polls - 1) % 6 )) -eq 0 ]; then
       log "Wachten op linux-gate${found:+ run $found} op main (status: ${rstatus:-registratie})…"
     fi
     sleep 30
   done
-  die_main_gate "linux-gate werd niet groen binnen ${GATE_TIMEOUT_MIN} min — niets lokaal gemuteerd."
 }
 
 # ── De twee prompts (de enige interactie) ───────────────────────────────────────
