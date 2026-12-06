@@ -12,7 +12,10 @@
 //  * `start()` is de enige call die om toestemming mág vragen, omdat de
 //    gebruiker op de knop drukte die hem nodig heeft.
 import 'dart:async';
-import 'dart:typed_data';
+
+import 'package:speech_transcription/audio_chunk.dart';
+
+export 'package:speech_transcription/audio_chunk.dart';
 
 /// Welke bronsoort een opname voedt. De namen volgen het contract; de
 /// matrix in §5.1 zet ze per platform op beschikbaar, na toestemming,
@@ -71,18 +74,6 @@ enum CaptureEndCause {
   /// afgeronde opnames blijven onaangeroerd; deze file is tot de
   /// laatste geslaagde flush nog afspeelbaar.
   storageFailed,
-}
-
-/// Een deelstukje live-audio voor de provisionele route (§4.2,
-/// one-recording-two-outputs). Dezelfde bytes die in het duurzame bestand
-/// landen — nooit een tweede greep op de microfoon.
-class AudioChunk {
-  const AudioChunk({required this.bytes, required this.offset});
-
-  final Uint8List bytes;
-
-  /// Positie in de opname waar dit blok begint.
-  final Duration offset;
 }
 
 /// Wat er over is als een opname stopt: het duurzame bestand in staging

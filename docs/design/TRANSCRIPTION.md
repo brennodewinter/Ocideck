@@ -474,16 +474,18 @@ off-device. **Local processing never falls back to upload**: if the local
 engine fails, the user is told and chooses; silent rerouting to a configured
 server is the hidden-upload this epic forbids.
 
-**Implemented (#2524).** The profile (`models/asr_server_profile.dart`) knows
+**Implemented (#2524).** AppFoundation’s `speech_transcription` package
+supplies the batch engine, server policy, transport and WAV helpers used
+by OciDeck and Limi. The profile (`models/asr_server_profile.dart`) knows
 three trust classes, each behind its own explicit opt-in: `loopback` (a server
 on this device — the only place plain `http://` is acceptable, `localhost`
 included but re-verified per resolved address), `lan` (a private/LAN address,
 only after `trustedInternal`), and `cloud` (external, HTTPS-only, only after
 `cloudConfirmed` for that destination). `AsrServerGate` renders a pure
 allow/deny decision before anything leaves; the transport gets an
-`AiResolveStrategy` and pins the socket on IO (`buildPinnedClient`, redirects
-refused), while on web the browser is the boundary (CORS/preflight/mixed
-content — LAN-`http` is refused there because it can never work). The wire
+`AiResolveStrategy` and pins the socket on IO through `NetGuard.connectPinned`.
+On web the browser enforces CORS, preflight and mixed-content rules. The ASR
+transport refuses redirects on both platforms. The wire
 protocol is the *proven* whisper.cpp `whisper-server` contract — `POST
 /inference`, multipart `file` + `response_format=verbose_json` — not a claim
 of universal ASR-server compatibility. Consent is a `ServerConsent` token the

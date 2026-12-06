@@ -285,15 +285,20 @@ const Set<String> uncoveredBaseline = {
   'lib/services/transcription/local_whisper_engine_web.dart',
   'lib/services/transcription/model_download_web.dart',
   'lib/services/transcription/model_store_web.dart',
-  // PLATFORM: `asr_transport_web.dart` (#2524) is de webhelft van de
-  // ASR-servertransport — `dart:js_interop`/`package:web` (fetch +
-  // AbortController + TextDecoder) laden niet in de VM-runner. Zijn
-  // contract is identiek aan de io-helft, die wél onder echte sockets
-  // getest is (asr_transport_io_test: pinning, redirectweigering,
-  // bytecap, abort). De sibling `asr_audio_source_web.dart` staat hier
-  // NIET: die gebruikt geen js_interop en wordt rechtstreeks gedekt door
-  // asr_server_profile_test.
+  // NO EXECUTABLE LINES: these libraries re-export the AppFoundation
+  // transcription contracts. The OciDeck transcription tests exercise the
+  // shared implementation through the existing imports.
+  'lib/models/asr_server_profile.dart',
+  'lib/services/transcription/asr_batch_protocol.dart',
+  'lib/services/transcription/asr_resolve_io.dart',
+  'lib/services/transcription/asr_server_engine.dart',
+  'lib/services/transcription/asr_server_gate.dart',
+  'lib/services/transcription/asr_transport.dart',
+  'lib/services/transcription/asr_transport_io.dart',
+  'lib/services/transcription/asr_transport_stub.dart',
   'lib/services/transcription/asr_transport_web.dart',
+  'lib/services/transcription/transcription_engine.dart',
+  'lib/services/transcription/transcription_errors.dart',
   // PLATFORM: `asr_live_transport_web.dart` (#2525) is de webhelft van het
   // live-WS-transport — `dart:js_interop`/`package:web` laden niet in de
   // VM-runner. De io-helft staat onder echte loopback-sockets
