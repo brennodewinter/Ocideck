@@ -114,7 +114,7 @@ class _WelcomeScreen extends ConsumerWidget {
     AppPalette palette,
   ) {
     final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
+    return Material(
       color: scheme.surface,
       child: Column(
         mainAxisSize: MainAxisSize.min,

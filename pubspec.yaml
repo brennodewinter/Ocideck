@@ -115,7 +115,7 @@ dependencies:
   app_appearance:
     git:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
-      ref: app_appearance-v0.1.0
+      ref: app_appearance-v0.2.0
       path: packages/app_appearance
   app_settings:
     git:

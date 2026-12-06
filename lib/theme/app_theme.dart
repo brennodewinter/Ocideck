@@ -533,31 +533,8 @@ class AppTheme {
   static Color inlineCodeBackground(Color textColor) =>
       foundation.inlineCodeBackground(textColor);
 
-  static ThemeData fromProfile(AppAppearanceProfile profile) {
-    final theme = const foundation.AppThemeBuilder(
-      styleFocusIndicators: false,
-      styleFilledButtons: false,
-    ).build(profile);
-    final buttonStyle = theme.elevatedButtonTheme.style;
-    // De gedeelde builder overschrijft het gekozen interfacelettertype.
-    return theme.copyWith(
-      textTheme: theme.textTheme.apply(fontFamily: profile.fontFamily),
-      // Houd de verduistering van het onderliggende scherm gelijk bij modale vensters.
-      dialogTheme: theme.dialogTheme.copyWith(barrierColor: Colors.black54),
-      bottomSheetTheme: theme.bottomSheetTheme.copyWith(
-        modalBarrierColor: Colors.black54,
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: buttonStyle?.copyWith(
-          textStyle: WidgetStateProperty.resolveWith(
-            (states) => buttonStyle.textStyle
-                ?.resolve(states)
-                ?.copyWith(fontFamily: profile.fontFamily),
-          ),
-        ),
-      ),
-    );
-  }
+  static ThemeData fromProfile(AppAppearanceProfile profile) =>
+      const foundation.AppThemeBuilder.libreKat().build(profile);
 
   static ThemeData get light => fromProfile(AppAppearanceProfile.basic);
 }
