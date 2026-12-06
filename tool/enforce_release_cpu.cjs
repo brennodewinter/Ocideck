@@ -172,6 +172,8 @@ async function enforce({ linuxGate = false, env = process.env, read = path => fs
     const cpus = cpuCount(linuxGate);
     const limit = cpus * NANO_CPUS_PER_CPU;
     const gatePart = env.RELEASE_GATE_PART || 'full';
+    const gateJob = gatePart === 'finishing' ? 'finish-release-gate' : 'gate-linux';
+    const gateName = ['full', 'finishing'].includes(gatePart) ? 'gate-linux' : `gate-linux-${gatePart}`;
     const expected = {
       image: env.EXPECTED_IMAGE, memory: Number(env.EXPECTED_MEMORY_GIB) * 1024 ** 3,
       controller: env.GITHUB_SHA, source: env.SOURCE_SHA, run: Number(env.GITHUB_RUN_ID), job: env.GITHUB_JOB,
@@ -221,7 +223,7 @@ async function enforce({ linuxGate = false, env = process.env, read = path => fs
     if (linuxGate) {
       const branch = /^refs\/heads\/(codex\/release-candidate-v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)-([a-f0-9]{40}))$/.exec(env.GITHUB_REF || '');
       requireValue(branch && branch[2] === expected.source && expected.source === expected.controller
-        && expected.memory === 8 * 1024 ** 3 && expected.job === 'gate-linux'
+        && expected.memory === 8 * 1024 ** 3 && expected.job === gateJob
         && ['full', 'static', 'suite-0', 'suite-1', 'finishing'].includes(gatePart)
         && run.prettyref === branch[1] && payload?.ref === env.GITHUB_REF
         && ![true, 'true'].includes(payload.inputs?.pagination_profile));
@@ -233,7 +235,6 @@ async function enforce({ linuxGate = false, env = process.env, read = path => fs
     phase = 'pawprint-job-identity';
     requireValue(Array.isArray(jobs) && jobs.length < 100);
     const matches = jobs.filter(job => job && job.task_id === task);
-    const gateName = gatePart === 'full' ? expected.job : expected.job + '-' + gatePart;
     requireValue(matches.length === 1 && matches[0].status === 'running' && matches[0].run_id === expected.run
       && matches[0].repo_id === run.repository.id && Number.isSafeInteger(matches[0].id) && matches[0].id > 0
       && (!linuxGate || matches[0].name === gateName));

@@ -164,7 +164,11 @@ test('release gate shards must match the API-attested checkpoint name', async ()
   for (const part of ['static', 'suite-0', 'suite-1', 'finishing']) {
     const f = linuxGateFixture();
     f.env.RELEASE_GATE_PART = part;
-    f.jobs[0].name = 'gate-linux-' + part;
+    if (part === 'finishing') {
+      f.env.GITHUB_JOB = 'finish-release-gate';
+    } else {
+      f.jobs[0].name = 'gate-linux-' + part;
+    }
     assert.equal((await enforce(f.dependencies)).cpu_after.nano_cpus, 4000000000);
     assert.equal(f.posts().length, 1);
   }

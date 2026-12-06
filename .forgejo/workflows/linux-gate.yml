@@ -115,9 +115,8 @@ jobs:
     # runneronderbreking kan Forgejo alleen de getroffen job herkansen.
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
-        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '["static","suite-0","suite-1","finishing"]' || '["full"]') }}
+        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '["static","suite-0","suite-1"]' || '["full"]') }}
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 175 || 300 }}
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
@@ -136,7 +135,7 @@ jobs:
     container:
       options: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '--cpus 4 --memory 8g' || '' }}
       image: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0' }}
-    steps:
+    steps: &linux-quality-steps
       - uses: actions/checkout@v4
 
       - name: CPU-grens van de releasepoort toepassen en controleren
@@ -238,19 +237,28 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
-          name: linux-gate-report-${{ github.sha }}${{ matrix.part != 'full' && format('-{0}', matrix.part) || '' }}
+          name: linux-gate-report-${{ github.sha }}${{ env.RELEASE_GATE_PART != 'full' && format('-{0}', env.RELEASE_GATE_PART) || '' }}
           path: build/test-report.json
           if-no-files-found: warn
           retention-days: 7
 
-  confirm-release-gate:
-    # De publicatiecontrole verwacht één gate-linux-resultaat op deze bron.
+  finish-release-gate:
+    # De schaalmeting begint nadat de parallelle testjobs zijn beëindigd.
+    # De publicatiecontrole leest ook de afzonderlijke testjobs terug.
     name: gate-linux
     if: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
     needs: gate-linux
     runs-on: ${{ inputs.release_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
-    steps:
-      - run: echo "Alle onderdelen van de Linux-releasepoort zijn geslaagd."
+    timeout-minutes: 175
+    container:
+      options: --cpus 4 --memory 8g
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+    env:
+      PUB_CACHE: /home/ubuntu/.pub-cache
+      RELEASE_CANDIDATE: 'true'
+      RELEASE_GATE_PART: finishing
+      TEST_TIMEOUT: 3m
+    steps: *linux-quality-steps
 
   pagination-profile:
     if: ${{ inputs.pagination_profile == true || inputs.pagination_profile == 'true' }}
