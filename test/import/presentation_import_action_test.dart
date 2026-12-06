@@ -10,6 +10,7 @@ import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/services/import/pipeline/import_runner.dart';
 import 'package:ocideck/services/import/pipeline/import_task.dart';
+import 'package:ocideck/services/markdown_service.dart';
 import 'package:ocideck/services/web_asset_store.dart';
 import 'package:ocideck/state/import_module_provider.dart';
 import 'package:ocideck/state/settings_provider.dart';
@@ -226,6 +227,13 @@ void main() {
     expect(settings.selectedThemeProfileName, original);
     expect(saved.name, 'Huisstijl');
     expect(saved.accentColor, '#4472C4');
+    final opened = _openDeck(container)!;
+    expect(opened.themeProfile.name, saved.name);
+    final markdown = MarkdownService();
+    expect(
+      markdown.parseDeck(markdown.generateDeck(opened))!.slides.first.styleName,
+      saved.name,
+    );
     expect(File(saved.slideBackgroundImages['content']!).existsSync(), isTrue);
     final prefs = await SharedPreferences.getInstance();
     final storedProfiles =

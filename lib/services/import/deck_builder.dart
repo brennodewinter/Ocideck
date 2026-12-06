@@ -170,7 +170,14 @@ class DeckBuilder {
             translate: translate,
           );
           final last = slides.removeLast();
-          slides.add(last.copyWith(notes: noteText));
+          slides.add(
+            last.copyWith(
+              notes: [
+                if (last.notes.isNotEmpty) last.notes,
+                noteText,
+              ].join('\n\n'),
+            ),
+          );
         } else {
           // De dia werd overgeslagen — er is niets om aan vast te hangen, dus
           // behoud de aparte notitiedia.

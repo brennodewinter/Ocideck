@@ -1530,6 +1530,7 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Merkstrook': 'Brändiriba',
   'Wit op zwart': 'Valge mustal',
   'Groen CRT': 'Roheline kineskoop',
   'Wit op blauw': 'Valge sinisel',

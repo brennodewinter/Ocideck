@@ -32,6 +32,7 @@ List<ConversionIssue> conversionIssuesFor(ClassifiedSlide c) => [
 /// de gebruiker zoeken naar iets wat gewoon op zijn dia staat.
 List<ConversionIssue> droppedContentIssues(ClassifiedSlide c) {
   final s = c.source;
+  if (s.positionedLayout != null) return const [];
   final issues = <ConversionIssue>[];
 
   int countOf(BodyBlockKind kind) =>
@@ -48,8 +49,12 @@ List<ConversionIssue> droppedContentIssues(ClassifiedSlide c) {
     SlideType.image,
     SlideType.freeMarkdown,
   };
+  final paragraphsBecameBullets =
+      c.type == SlideType.twoBullets && s.positionedTexts.isNotEmpty;
   final paragraphs = countOf(BodyBlockKind.paragraph);
-  if (paragraphs > 0 && !readsParagraphs.contains(c.type)) {
+  if (paragraphs > 0 &&
+      !readsParagraphs.contains(c.type) &&
+      !paragraphsBecameBullets) {
     issues.add(
       ConversionIssue(
         slideIndex: s.index,

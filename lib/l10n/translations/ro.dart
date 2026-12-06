@@ -1552,6 +1552,7 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Merkstrook': 'Bandă de marcă',
   'Wit op zwart': 'Alb pe negru',
   'Groen CRT': 'Ecran CRT verde',
   'Wit op blauw': 'Alb pe albastru',

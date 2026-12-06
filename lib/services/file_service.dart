@@ -60,6 +60,8 @@ import 'markdown_safety.dart';
 import 'markdown_service.dart';
 import 'open_file_channel.dart';
 import 'slide_image_refs.dart';
+import 'style_font_store.dart';
+import 'font_substitution.dart';
 import 'transcript_audio_copy.dart';
 import 'transcription/transcript_marker.dart';
 import 'web_asset_store.dart';
@@ -75,6 +77,7 @@ part 'file/file_service_import.dart';
 part 'file/file_service_import_dirs.dart';
 part 'file/file_service_scan.dart';
 part 'file/file_service_style_profile.dart';
+part 'file/file_service_style_fonts.dart';
 
 ThemeProfile _resolveBrandStripPath(
   ThemeProfile profile,

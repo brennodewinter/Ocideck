@@ -316,11 +316,15 @@ class PresentationImportService {
   /// stilletjes overgeslagen worden. Pas als ook die ontbreekt, valt de
   /// bestandsnaam in.
   String _deckTitle(SourceDeck sourceDeck, String filename) {
-    if (sourceDeck.title.isNotEmpty) return sourceDeck.title;
+    final title = sourceDeck.title.trim();
+    const defaultTitles = {'powerpoint presentation', 'pptxgenjs presentation'};
+    if (title.isNotEmpty && !defaultTitles.contains(title.toLowerCase())) {
+      return title;
+    }
     final firstSlideTitle = sourceDeck.slides.isNotEmpty
         ? sourceDeck.slides.first.title
         : '';
     if (firstSlideTitle.isNotEmpty) return firstSlideTitle;
-    return stemOfFileName(filename);
+    return stemOfFileName(filename).trim();
   }
 }

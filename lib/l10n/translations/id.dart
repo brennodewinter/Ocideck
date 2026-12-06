@@ -1538,6 +1538,7 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Merkstrook': 'Pita merek',
   'Wit op zwart': 'Putih di atas hitam',
   'Groen CRT': 'CRT hijau',
   'Wit op blauw': 'Putih di atas biru',

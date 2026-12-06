@@ -19,11 +19,24 @@ publicatie en verificatie. De volgende wachttijden overlapten elkaar.
 Meet een nieuwe kandidaat vanaf de eerste dispatch voor de vastgelegde bron.
 Bewaar per poort en kanaal de tijd van aanvraag, start en einde, plus de
 terminalstatus, bron-SHA en artefactcontrole. De bronpoort draait op de
-algemene runner met twee CPU's. Tar, deb, RPM en AppImage delen de exacte
+algemene runner met vier testworkers en vier geverifieerde CPU's. Als de
+algemene runner bezet is en `linux-serial` vrij is, kies dan `linux-serial`
+als `release_runner` bij de dispatch op de vastgelegde kandidaatref. De
+vier-CPU-proef startte op die runner één seconde na aanvraag. Na 16 minuten
+en 53 seconden Flutter telde de proef met vier CPU's 3.345 geslaagde tests.
+De proef met twee CPU's telde na dezelfde tijd 2.175 geslaagde tests. De suite
+van 0.7.24 voltooide 16.428 tests in 84 minuten en 23 seconden met vier
+testworkers. Tar, deb, RPM en AppImage delen de exacte
 Ubuntu-bundel. Debian 12 en Flatpak hebben eigen groepen en kunnen naast
 die Ubuntu-groep draaien. Bereid de gepinde Ubuntu-bouwcontainer vóór de
 release voor. Flatpak controleert zijn rechtstreekse bronversies vóór de
 compilatie en controleert het volledige bronarchief opnieuw bij het verpakken.
+In de 0.7.25-proef wachtte de tar-installatieproef ruim 70 minuten op `docker`
+nadat het pakket klaar was. De controller gebruikt voor installatieproeven en
+kandidaatbewijs `linux-serial` als die runner bij de dispatch vrij is. Anders
+gebruikt de workflow `docker`. De dispatch slaat het gekozen label op.
+De Windowscoördinatie kan dezelfde uitwijkroute gebruiken, ook bij hervatting.
+De native Windows-bouw en tests blijven op GitHub draaien.
 
 Voor een proef die stopt bij de getekende kandidaat geeft de publicatiemeting
 van 0.7.24 een doel van 3 uur en 12 minuten voor die kandidaat. Bewaar bij een

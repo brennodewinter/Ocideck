@@ -437,11 +437,13 @@ def dispatch_reserved(args, api, wanted):
             raise ValueError('dispatch reservation evidence differs')
         if runs(api, wanted):
             raise ValueError('operation already reached Forgejo; use hervat')
+        verification_runner = capabilities.verification_runner(api)
         require_main(args, api, 'main moved from reserved controller SHA; dispatch not attempted')
         claim(args, api, wanted)
         api.post('/actions/workflows/' + WORKFLOW + '/dispatches',
                  {'ref': 'main', 'inputs': {'tag': args.tag, 'source_sha': args.sha,
                     'frozen_ref': wanted['frozen_ref'], 'channel': args.channel,
+                    'verification_runner': verification_runner,
                     'operation_id': args.operation_id}})
     return snapshot(api, wanted)
 
@@ -638,10 +640,13 @@ def continue_attempt(args, api, result):
             raise ValueError('continuation dispatch outcome unknown; never repeat POST')
         attempt = uuid4().hex
         receipt = dict(wanted, previous_run_id=current['id'], attempt_id=attempt)
+        inputs = {'tag': args.tag, 'source_sha': args.sha, 'frozen_ref': wanted['frozen_ref'],
+                  'channel': args.channel, 'operation_id': args.operation_id, 'attempt_id': attempt,
+                  'previous_run_id': str(current['id'])}
+        if 'verification_runner' in current['inputs']:
+            inputs['verification_runner'] = capabilities.verification_runner(api)
         release_channel.immutable_write(path, release_channel.encoded(receipt))
-        api.post('/actions/workflows/' + WORKFLOW + '/dispatches', {'ref': branch, 'inputs': {
-            'tag': args.tag, 'source_sha': args.sha, 'frozen_ref': wanted['frozen_ref'], 'channel': args.channel,
-            'operation_id': args.operation_id, 'attempt_id': attempt, 'previous_run_id': str(current['id'])}})
+        api.post('/actions/workflows/' + WORKFLOW + '/dispatches', {'ref': branch, 'inputs': inputs})
         resumed = status(args, api)
         resumed['continuation'] = 'found' if len(resumed['runs']) > len(result['runs']) else 'unknown'
         return resumed

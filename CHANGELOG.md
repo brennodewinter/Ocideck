@@ -8,12 +8,25 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
-## [0.7.25] — 2026-12-05
+## [0.7.25] — 2026-12-06
+
+### Added
+
+- PowerPoint-import behoudt het diaontwerp en houdt geïmporteerde dia-inhoud
+  bewerkbaar (#3470).
+- Stijlprofielen kunnen afbeeldingen en lettertypen meegeven bij export en
+  import (#3473).
 
 ### Changed
 
-- De Linux-releasepoort heeft een eigen wachtrij. De gedeelde Ubuntu-bundel,
-  Debian 12 en Flatpak kunnen parallel worden gebouwd (#3387).
+- De Linux-releasepoort gebruikt vier testworkers en kan op de vrije seriële
+  runner draaien. De gedeelde Ubuntu-bundel, Debian 12 en Flatpak kunnen
+  parallel worden gebouwd (#3387).
+
+### Fixed
+
+- Op Linux activeert GTK het opstartvenster. De startproef leest de
+  GDK-opstartmelding uit het proceslog (#3472, #3474).
 
 ## [0.7.24] — 2026-12-05
 

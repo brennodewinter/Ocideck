@@ -1548,6 +1548,7 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Merkstrook': 'Pasek marki',
   'Wit op zwart': 'Biały na czarnym',
   'Groen CRT': 'Zielony ekran CRT',
   'Wit op blauw': 'Biały na niebieskim',

@@ -764,6 +764,7 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Merkstrook': 'Brand strip',
   'Wit op zwart': 'White on black',
   'Groen CRT': 'Green CRT',
   'Wit op blauw': 'White on blue',

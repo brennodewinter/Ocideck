@@ -197,11 +197,9 @@ void resolveTitleAndSubtitle(
     }
   }
 
-  // The remaining shapes are body/free-form text. If a title is already
-  // known, drop shapes that are purely in the footer/bottom area.
-  final footerThreshold = slideHeight * 0.85;
+  // Bottom text can carry a substantive note as well as a footer. Keep it
+  // in the semantic fallback when the positioned layout cannot be preserved.
   for (final c in candidates) {
-    if (title.isNotEmpty && c.top > footerThreshold) continue;
     body.addAll(c.blocks);
     if (c.width > 0 && c.height > 0) {
       positioned.add(

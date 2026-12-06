@@ -11,7 +11,7 @@ const { isDeepStrictEqual } = require('node:util');
 const FORGE = 'https://pawprint.vigilis.online';
 const REPOSITORY = 'LibreKAT/Ocideck';
 const API = FORGE + '/api/v1/repos/' + REPOSITORY;
-const LIMIT = 2000000000;
+const NANO_CPUS_PER_CPU = 1000000000;
 const MAX_BYTES = 1024 * 1024;
 const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
 const RETRYABLE_NETWORK = new Set(['ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'ETIMEDOUT', 'EAI_AGAIN']);
@@ -68,11 +68,19 @@ function cpuMax(content) {
   return { quota, period };
 }
 
-function twoCpus(value) {
-  return value.quota !== null && value.quota === value.period * 2;
+function cpuCount(linuxGate) {
+  return linuxGate ? 4 : 2;
 }
 
-function requestJSON({ url, method = 'GET', body, token, deadline }, modules = { http, https }, now = Date.now) {
+function hasCpuQuota(value, cpus) {
+  return value.quota !== null && value.quota === value.period * cpus;
+}
+
+function cpuUpdateBody(linuxGate) {
+  return JSON.stringify({ NanoCpus: cpuCount(linuxGate) * NANO_CPUS_PER_CPU });
+}
+
+function requestJSON({ url, method = 'GET', body, token, deadline, linuxGate = false }, modules = { http, https }, now = Date.now) {
   return new Promise((resolve, reject) => {
     let request;
     let timer;
@@ -98,7 +106,7 @@ function requestJSON({ url, method = 'GET', body, token, deadline }, modules = {
         && /^\/v1\.56\/containers\/[a-f0-9]{64}\/(json|update)$/.test(target.pathname);
       requireValue((forge && method === 'GET' && token && !/[\r\n]/.test(token))
         || (docker && !token && ((method === 'GET' && target.pathname.endsWith('/json'))
-          || (method === 'POST' && target.pathname.endsWith('/update') && body === '{"NanoCpus":2000000000}'))));
+          || (method === 'POST' && target.pathname.endsWith('/update') && body === cpuUpdateBody(linuxGate)))));
       const remaining = deadline - now();
       requireValue(remaining > 0);
       const headers = { Accept: 'application/json' };
@@ -161,6 +169,8 @@ async function enforce({ linuxGate = false, env = process.env, read = path => fs
   request = requestJSON, now = Date.now } = {}) {
   let phase = 'worker-environment';
   try {
+    const cpus = cpuCount(linuxGate);
+    const limit = cpus * NANO_CPUS_PER_CPU;
     const expected = {
       image: env.EXPECTED_IMAGE, memory: Number(env.EXPECTED_MEMORY_GIB) * 1024 ** 3,
       controller: env.GITHUB_SHA, source: env.SOURCE_SHA, run: Number(env.GITHUB_RUN_ID), job: env.GITHUB_JOB,
@@ -176,7 +186,7 @@ async function enforce({ linuxGate = false, env = process.env, read = path => fs
     const docker = 'http://' + identity.gateway + ':2375/v1.56/containers/' + identity.id;
     async function call(url, method = 'GET', body, token) {
       requireValue(now() < deadline);
-      const response = await request({ url, method, body, token, deadline });
+      const response = await request({ url, method, body, token, deadline, linuxGate });
       requireValue(now() < deadline);
       return response;
     }
@@ -197,7 +207,7 @@ async function enforce({ linuxGate = false, env = process.env, read = path => fs
     // Never widen an administrator's existing CPU restriction or repair an unknown policy.
     requireValue(before.HostConfig.CpuQuota === 0 && before.HostConfig.CpuPeriod === 0
       && ((before.HostConfig.NanoCpus === 0 && kernelBefore.quota === null)
-        || (before.HostConfig.NanoCpus === LIMIT && twoCpus(kernelBefore))));
+        || (before.HostConfig.NanoCpus === limit && hasCpuQuota(kernelBefore, cpus))));
     phase = 'pawprint-run-read';
     const run = await forgeRead('/actions/runs/' + expected.run);
     phase = 'pawprint-run-identity';
@@ -226,8 +236,8 @@ async function enforce({ linuxGate = false, env = process.env, read = path => fs
       && (!linuxGate || matches[0].name === expected.job));
     phase = 'container-update';
     let updated = false;
-    if (before.HostConfig.NanoCpus !== LIMIT || !twoCpus(kernelBefore)) {
-      const result = await call(docker + '/update', 'POST', '{"NanoCpus":2000000000}');
+    if (before.HostConfig.NanoCpus !== limit || !hasCpuQuota(kernelBefore, cpus)) {
+      const result = await call(docker + '/update', 'POST', cpuUpdateBody(linuxGate));
       requireValue(result && typeof result === 'object' && !Array.isArray(result)
         && Object.keys(result).every(key => key === 'Warnings')
         && (result.Warnings === null || (Array.isArray(result.Warnings) && result.Warnings.length === 0)));
@@ -240,7 +250,7 @@ async function enforce({ linuxGate = false, env = process.env, read = path => fs
     delete oldHost.NanoCpus;
     delete newHost.NanoCpus;
     const kernelAfter = cpuMax(read('/sys/fs/cgroup/cpu.max'));
-    requireValue(isDeepStrictEqual(oldHost, newHost) && after.HostConfig.NanoCpus === LIMIT && twoCpus(kernelAfter));
+    requireValue(isDeepStrictEqual(oldHost, newHost) && after.HostConfig.NanoCpus === limit && hasCpuQuota(kernelAfter, cpus));
     return { source: expected.source, controller: expected.controller, run: expected.run, job: matches[0].id,
       task, container: identity.id, image: expected.image, memory_bytes: after.HostConfig.Memory,
       cpu_before: { nano_cpus: before.HostConfig.NanoCpus, kernel: kernelBefore },

@@ -611,6 +611,7 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Merkstrook': 'Franja di marka',
   'Wit op zwart': 'Blanku riba pretu',
   'Groen CRT': 'Pantaya CRT bèrdè',
   'Wit op blauw': 'Blanku riba blou',

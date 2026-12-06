@@ -1,3 +1,4 @@
+import '../../models/positioned_slide.dart';
 import 'package:crypto/crypto.dart' as crypto;
 
 import '../../models/chart.dart';
@@ -73,28 +74,68 @@ class SlideFactory {
   Slide buildSlide(ClassifiedSlide c) {
     final s = c.source;
     final base = Slide.create(c.type);
-    final built = switch (c.type) {
-      SlideType.title => _title(base, s),
-      SlideType.section => _section(base, s),
-      SlideType.bullets => _bullets(base, s),
-      SlideType.twoBullets => _twoBullets(base, s),
-      SlideType.bulletsImage => _bulletsImage(base, s),
-      SlideType.twoImages => _twoImages(base, s),
-      SlideType.image => _image(base, s),
-      SlideType.video => _video(base, s),
-      SlideType.quote => _quote(base, s),
-      SlideType.table => _table(base, s),
-      SlideType.chart => _chart(base, s),
-      SlideType.timeline => _timeline(base, s),
-      // The classifier only ever picks the types above; anything else is
-      // salvaged as free Markdown so no source content is dropped.
-      _ => _freeMarkdown(base, s),
-    };
+    final built = s.positionedLayout != null
+        ? _positionedSlide(base, s)
+        : switch (c.type) {
+            SlideType.title => _title(base, s),
+            SlideType.section => _section(base, s),
+            SlideType.bullets => _bullets(base, s),
+            SlideType.twoBullets => _twoBullets(base, s),
+            SlideType.bulletsImage => _bulletsImage(base, s),
+            SlideType.twoImages => _twoImages(base, s),
+            SlideType.image => _image(base, s),
+            SlideType.video => _video(base, s),
+            SlideType.quote => _quote(base, s),
+            SlideType.table => _table(base, s),
+            SlideType.chart => _chart(base, s),
+            SlideType.timeline => _timeline(base, s),
+            // The classifier only ever picks the types above; anything else is
+            // salvaged as free Markdown so no source content is dropped.
+            _ => _freeMarkdown(base, s),
+          };
+    final fullBleed = s.images.any(
+      (image) => image.placement?.isFullBleed == true,
+    );
     return built.copyWith(
       notes: _notes(s),
       skipped: s.isHidden ? true : null,
       viewLimit: _viewLimitFor(built),
       marpStyle: _backgroundStyle(built, s),
+      showLogo: fullBleed ? false : null,
+      showFooter: fullBleed ? false : null,
+    );
+  }
+
+  Slide _positionedSlide(Slide base, SourceSlide source) {
+    final positioned = source.positionedLayout!;
+    final layout = positioned.layout;
+    final frames = [
+      for (final frame in layout.frames)
+        if (frame.kind != SlideFrameKind.image ||
+            positioned.images.containsKey(frame.block))
+          frame,
+    ];
+    final blocks = List<String>.of(layout.blocks);
+    for (final entry in positioned.images.entries) {
+      blocks[entry.key] = '![](${_memPathFor(entry.value)})';
+    }
+    final title = _safe(source.title);
+    final titleIndex = blocks.indexWhere(
+      (block) => _safe(PositionedSlide.plainText(block)) == title,
+    );
+    if (title.isNotEmpty && titleIndex >= 0) {
+      blocks[titleIndex] = '# ${blocks[titleIndex]}';
+    }
+    return base.copyWith(
+      title: title,
+      showLogo: false,
+      showFooter: false,
+      customMarkdown: PositionedSlide(
+        frames: frames,
+        blocks: blocks,
+        background: layout.background,
+        aspect: layout.aspect,
+      ).toMarkdown(),
     );
   }
 

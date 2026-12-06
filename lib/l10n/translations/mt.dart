@@ -1554,6 +1554,7 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Merkstrook': 'Strixxa tal-marka',
   'Wit op zwart': 'Abjad fuq iswed',
   'Groen CRT': 'Skrin CRT aħdar',
   'Wit op blauw': 'Abjad fuq blu',

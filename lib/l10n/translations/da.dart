@@ -1538,6 +1538,7 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Merkstrook': 'Brandbjælke',
   'Wit op zwart': 'Hvid på sort',
   'Groen CRT': 'Grøn CRT-skærm',
   'Wit op blauw': 'Hvid på blå',
