@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:9d1f5f3f-3ba8-50ad-8db0-dca7978c5a31",
+  "serialNumber": "urn:uuid:19144f05-80e4-5bb2-8e96-593a68d402e0",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-06T11:09:44.855637Z",
+    "timestamp": "2026-12-06T14:31:43.971607Z",
     "tools": {
       "components": [
         {
@@ -105,7 +105,7 @@
       ]
     },
     {
-      "bom-ref": "git:ai_client@0.1.0",
+      "bom-ref": "git:ai_client@0.2.0",
       "type": "library",
       "supplier": {
         "name": "pawprint.vigilis.online",
@@ -114,7 +114,7 @@
         ]
       },
       "name": "ai_client",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "licenses": [
         {
           "license": {
@@ -139,7 +139,7 @@
         },
         {
           "name": "ocideck:resolved-revision",
-          "value": "df2d3b0406a42589107c9d3845b4b76f133526d7"
+          "value": "9f64c9b3cb05ecb616db7f62e2aae946d9b2277b"
         },
         {
           "name": "ocideck:package-subpath",
@@ -11282,7 +11282,7 @@
         "fork:media_kit_video@2.0.1",
         "fork:ocideck_jitsi@0.1.0",
         "fork:webview_win_floating@3.0.3",
-        "git:ai_client@0.1.0",
+        "git:ai_client@0.2.0",
         "git:app_appearance@0.1.0",
         "git:app_localizations@0.1.0",
         "git:cnativeapi@0.1.4",
@@ -11380,7 +11380,7 @@
       ]
     },
     {
-      "ref": "git:ai_client@0.1.0",
+      "ref": "git:ai_client@0.2.0",
       "dependsOn": [
         "git:network_guard@0.2.0"
       ]

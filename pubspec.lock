@@ -13,11 +13,11 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/ai_client"
-      ref: "ai_client-v0.1.0"
-      resolved-ref: df2d3b0406a42589107c9d3845b4b76f133526d7
+      ref: "ai_client-v0.2.0"
+      resolved-ref: "9f64c9b3cb05ecb616db7f62e2aae946d9b2277b"
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
-    version: "0.1.0"
+    version: "0.2.0"
   analyzer:
     dependency: "direct dev"
     description:

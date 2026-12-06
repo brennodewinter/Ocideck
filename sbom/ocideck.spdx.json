@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.15+57",
-  "documentNamespace": "https://ocideck.app/spdx/14c2aa5e-dbfd-5c29-8a8b-647fb649784c",
+  "documentNamespace": "https://ocideck.app/spdx/cb4460bd-c1fa-56e8-8ee9-0fa4e6359b99",
   "creationInfo": {
-    "created": "2026-12-06T11:09:44.855637Z",
+    "created": "2026-12-06T14:31:43.971607Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -56,13 +56,13 @@
     {
       "SPDXID": "SPDXRef-2-ai-client",
       "name": "ai_client",
-      "versionInfo": "0.1.0",
+      "versionInfo": "0.2.0",
       "supplier": "Organization: pawprint.vigilis.online",
       "downloadLocation": "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git",
       "filesAnalyzed": false,
       "licenseConcluded": "EUPL-1.2",
       "licenseDeclared": "EUPL-1.2",
-      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit df2d3b0406a42589107c9d3845b4b76f133526d7; package subpath packages/ai_client.",
+      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 9f64c9b3cb05ecb616db7f62e2aae946d9b2277b; package subpath packages/ai_client.",
       "comment": "Source: git."
     },
     {
