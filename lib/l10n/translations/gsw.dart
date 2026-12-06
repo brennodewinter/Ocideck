@@ -1538,6 +1538,29 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya isch nöd erreichbar.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Unerwarteti Antwort bim Sueche nach Ollaya.',
+  'Ongeldige modelnaam': 'Ungültige Modellname',
+  'Ollaya-instellingen opgeslagen.': 'D Ollaya-Iistellige sind gspeicheret.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya mäl’t e lääri Modelllischte.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'S usgwählte Modell fählt i de Lischte.',
+  'Ollaya wordt gezocht…': 'Sueche nach Ollaya…',
+  'Kies een gevonden model': 'Wähl es gfundenigs Modell',
+  'Beoordelen met Laya': 'Mit Laya beurteile',
+  'Ollaya op dit apparaat': 'Ollaya uf däm Grät',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Füeg en churze Täxtusschnitt zum Beurteile ii.',
+  'Onbeslist': 'Unentschide',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Prüef s Resultat am Täxt.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Prüef, öb Ollaya lauft und s usgwählte Modell verfüegbar isch.',
+  'De hoofdboodschap is duidelijk.': 'D Hauptbotschaft isch klar.',
+  'Kans dat de stelling klopt': 'Wahrschinlichkeit, dass d Uussag stimmt',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya het d Uussag nöd chönne beurteile.',
   'Merkstrook': 'Marke-Leiste',
   'Wit op zwart': 'Wiiss uf Schwarz',
   'Groen CRT': 'Grüene Röhremonitor',

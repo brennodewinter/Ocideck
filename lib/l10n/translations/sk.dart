@@ -1541,6 +1541,28 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya nie je dostupný.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Neočakávaná odpoveď pri zisťovaní Ollaya.',
+  'Ongeldige modelnaam': 'Neplatný názov modelu',
+  'Ollaya-instellingen opgeslagen.': 'Nastavenia Ollaya boli uložené.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya vrátil prázdny zoznam modelov.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Vybraný model v zozname chýba.',
+  'Ollaya wordt gezocht…': 'Vyhľadáva sa Ollaya…',
+  'Kies een gevonden model': 'Vyberte zistený model',
+  'Beoordelen met Laya': 'Posúdiť pomocou Laya',
+  'Ollaya op dit apparaat': 'Ollaya na tomto zariadení',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Vložte krátky úryvok na posúdenie.',
+  'Onbeslist': 'Nerozhodnuté',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Overte výsledok podľa textu.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Overte, či Ollaya beží a či je vybraný model dostupný.',
+  'De hoofdboodschap is duidelijk.': 'Hlavné posolstvo je jasné.',
+  'Kans dat de stelling klopt': 'Pravdepodobnosť, že tvrdenie je pravdivé',
+  'Laya kon de stelling niet beoordelen.': 'Laya nedokázala posúdiť tvrdenie.',
   'Merkstrook': 'Pás značky',
   'Wit op zwart': 'Biela na čiernej',
   'Groen CRT': 'Zelená obrazovka CRT',

@@ -65,7 +65,9 @@ class AiSettings {
   /// maakt de schakelaar bestaand werk onbereikbaar. Dat is de vaste regel uit
   /// #648, en zij vraagt een toets die *niet* aan `enabled` hangt.
   bool get hasBackend =>
-      mode != AiBackendMode.none && baseUrl.trim().isNotEmpty;
+      mode != AiBackendMode.none &&
+      mode != AiBackendMode.gateway &&
+      baseUrl.trim().isNotEmpty;
 
   /// Of er een bruikbare backend is gekozen én de module aan staat.
   bool get isConfigured => enabled && hasBackend;
@@ -111,12 +113,12 @@ class AiSettings {
     );
   }
 
-  static AiBackendMode _modeFromName(String? name) {
-    for (final m in AiBackendMode.values) {
-      if (m.name == name) return m;
-    }
-    return AiBackendMode.none;
-  }
+  static AiBackendMode _modeFromName(String? name) => switch (name) {
+    'local' => AiBackendMode.local,
+    'selfHosted' => AiBackendMode.selfHosted,
+    'cloud' => AiBackendMode.cloud,
+    _ => AiBackendMode.none,
+  };
 
   @override
   bool operator ==(Object other) =>

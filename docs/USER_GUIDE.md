@@ -4225,6 +4225,23 @@ the hosted providers all speak it, so **base URL + model name** is the whole mod
 choice. Nothing is baked in, and running the model on your own machine is the
 default the settings screen suggests.
 
+### Review text with Laya
+
+Start the local server with `ollaya serve`. If the `laya:multilingual` model
+is missing, run `ollaya pull laya:multilingual` in a second terminal.
+In the desktop editor, select document text or open a slide. Go to the **⋮**
+menu and choose **Review with Laya**. The dialog tests the local connection
+and lists the installed models. The default address is
+`http://127.0.0.1:11435`. If you change it, select **Test connection** to
+check the new address. Choose an installed model or enter its name. Use
+**Save** to keep the address and model for both editors and future sessions.
+You can save the settings while Ollaya is offline.
+
+Check or edit the excerpt, enter a statement such as “The main message is
+clear” and start the review. The
+percentage expresses how likely the model considers the statement. A long
+selection can be shortened before running it.
+
 ### Switching it on
 
 Two switches, deliberately apart:

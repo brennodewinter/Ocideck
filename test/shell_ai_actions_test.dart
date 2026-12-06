@@ -1,3 +1,4 @@
+import 'package:ai_client/ai_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/widgets/app_shell.dart';
 import 'package:ocideck/widgets/dialogs/command_palette.dart';
+import 'package:ocideck/widgets/dialogs/laya_review_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Het vangnet uit AI_ASSIST §6.4: "Wis AI-alt-teksten"
@@ -61,7 +63,17 @@ void main() {
   Future<TabInfo> pumpShell(WidgetTester tester, Deck deck) async {
     await tester.binding.setSurfaceSize(const Size(1600, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          layaDiscoveryProvider.overrideWithValue(
+            (_) async =>
+                OllayaCatalog(version: '0.12.0', models: const ['laya:dia']),
+          ),
+        ],
+        child: const OciDeckApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(AppShell)),
@@ -95,6 +107,55 @@ void main() {
       s.imageAltText2,
     ],
   ];
+
+  testWidgets('Laya opent de zichtbare tekst van de actieve dia', (
+    tester,
+  ) async {
+    final deck = Deck(
+      title: 'Rapport',
+      slides: [
+        Slide.create(SlideType.title).copyWith(title: 'Eerste dia'),
+        Slide.create(SlideType.bullets).copyWith(
+          title: 'Voortgang',
+          bullets: const ['De proef is afgerond.'],
+          notes: 'Privénotitie voor de spreker',
+        ),
+      ],
+    );
+    final tab = await pumpShell(tester, deck);
+    final before = tab.deckNotifier.currentState.deck;
+    tab.editorNotifier.select(1);
+    await tester.pumpAndSettle();
+    await tester.tap(appBarIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beoordelen met Laya'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(AlertDialog);
+    final fields = tester.widgetList<TextField>(
+      find.descendant(of: dialog, matching: find.byType(TextField)),
+    );
+    final prefill = fields.map((field) => field.controller?.text).join(' ');
+    expect(prefill, contains('Voortgang'));
+    expect(prefill, contains('De proef is afgerond.'));
+    expect(prefill, isNot(contains('Eerste dia')));
+    expect(prefill, isNot(contains('Privénotitie voor de spreker')));
+    expect(find.text('Versie 0.12.0'), findsOneWidget);
+    final model = find.byKey(const Key('laya-review-model'));
+    await tester.enterText(model, 'laya:dia');
+    await tester.tap(find.byKey(const Key('laya-review-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ollaya-instellingen opgeslagen.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('laya-review-close')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(appBarIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beoordelen met Laya'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(model).controller!.text, 'laya:dia');
+    expect(tab.deckNotifier.currentState.deck, before);
+  });
 
   testWidgets('de bevestiging noemt hoeveel alt-teksten eraan gaan', (
     tester,

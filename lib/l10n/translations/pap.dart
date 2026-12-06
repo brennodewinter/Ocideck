@@ -611,6 +611,30 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Ollaya is onbereikbaar.': 'Ollaya no ta alkansabel.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Kontesta ininesperá durante detekshon di Ollaya.',
+  'Ongeldige modelnaam': 'Nòmber di modelo inválido',
+  'Ollaya-instellingen opgeslagen.': 'Konfigurashon di Ollaya warda.',
+  'Ollaya meldt een lege modellijst.':
+      'Ollaya a duna un lista di modelo bashí.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'E modelo skohe ta falta den e lista.',
+  'Ollaya wordt gezocht…': 'Buskando Ollaya…',
+  'Kies een gevonden model': 'Skohe un modelo detektá',
+  'Beoordelen met Laya': 'Evaluá ku Laya',
+  'Ollaya op dit apparaat': 'Ollaya riba e aparato aki',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Plak un fragmento kòrtiku pa evaluá.',
+  'Onbeslist': 'Indesidí',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Kontrolá e resultado ku e teksto.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Kontrolá si Ollaya ta funshonando i si e modelo skohe ta disponibel.',
+  'De hoofdboodschap is duidelijk.': 'E mensahe prinsipal ta kla.',
+  'Kans dat de stelling klopt': 'Probabilidat ku e deklarashon ta korekto',
+  'Laya kon de stelling niet beoordelen.':
+      'Laya no por a evaluá e deklarashon.',
   'Merkstrook': 'Franja di marka',
   'Wit op zwart': 'Blanku riba pretu',
   'Groen CRT': 'Pantaya CRT bèrdè',

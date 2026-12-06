@@ -32,6 +32,9 @@ final class AiSecurityGate {
     required bool cloudConfirmed,
     required bool isWeb,
   }) {
+    if (settings.mode == AiBackendMode.gateway) {
+      return const AiGateDeny(AiGateDenial.notConfigured);
+    }
     // OciDeck's network AI module is desktop-only. Refuse before the shared
     // gate reaches InternetAddress.tryParse, which is unavailable in browsers.
     if (isWeb && settings.enabled && settings.mode != AiBackendMode.none) {

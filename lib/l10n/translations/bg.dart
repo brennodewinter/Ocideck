@@ -1557,6 +1557,28 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Ollaya is onbereikbaar.': 'Ollaya е недостъпен.',
+  'Onverwacht antwoord bij Ollaya-detectie.':
+      'Неочакван отговор при откриване на Ollaya.',
+  'Ongeldige modelnaam': 'Невалидно име на модел',
+  'Ollaya-instellingen opgeslagen.': 'Настройките на Ollaya са запазени.',
+  'Ollaya meldt een lege modellijst.': 'Ollaya върна празен списък с модели.',
+  'Het gekozen model ontbreekt in de modellijst.':
+      'Избраният модел липсва в списъка.',
+  'Ollaya wordt gezocht…': 'Търсене на Ollaya…',
+  'Kies een gevonden model': 'Изберете открит модел',
+  'Beoordelen met Laya': 'Оценка с Laya',
+  'Ollaya op dit apparaat': 'Ollaya на това устройство',
+  'Plak een kort tekstfragment om te beoordelen.':
+      'Поставете кратък откъс за оценка.',
+  'Onbeslist': 'Неопределено',
+  'Controleer de uitkomst aan de hand van de tekst.':
+      'Проверете резултата спрямо текста.',
+  'Controleer of Ollaya draait en het gekozen model beschikbaar is.':
+      'Проверете дали Ollaya работи и избраният модел е наличен.',
+  'De hoofdboodschap is duidelijk.': 'Основното послание е ясно.',
+  'Kans dat de stelling klopt': 'Вероятност твърдението да е вярно',
+  'Laya kon de stelling niet beoordelen.': 'Laya не успя да оцени твърдението.',
   'Merkstrook': 'Фирмена лента',
   'Wit op zwart': 'Бяло върху черно',
   'Groen CRT': 'Зелен кинескоп',

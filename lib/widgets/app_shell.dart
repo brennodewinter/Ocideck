@@ -149,6 +149,7 @@ import '../utils/project_path.dart';
 import '../utils/error_snackbar.dart';
 import '../utils/url_launcher_util.dart';
 import '../utils/user_facing_error.dart';
+import '../utils/visible_markdown_search.dart' show visibleMarkdownText;
 import '../theme/app_theme.dart';
 import '../theme/brand_logo.dart';
 import '../l10n/app_localizations.dart';
@@ -163,6 +164,7 @@ import 'dialogs/duplicate_cleanup_dialog.dart';
 import 'dialogs/marp_compat_dialog.dart';
 import 'dialogs/slide_diff_dialog.dart';
 import 'dialogs/ai_translate_dialog.dart';
+import 'dialogs/laya_review_dialog.dart';
 import 'dialogs/convert_to_document_dialog.dart';
 import 'dialogs/export_dialog.dart';
 import 'dialogs/document_export_dialog.dart';
@@ -226,7 +228,6 @@ import 'slides/slide_preview.dart';
 part 'app_shell_main_layout.dart';
 part 'app_shell_menu.dart';
 
-// ── Shared helpers ──────────────────────────────────────────────────────────
 // Shell sub-widgets and helpers, split into part files for navigability; the parts share this library's imports and private scope.
 part 'shell/provenance_actions.dart';
 part 'shell/shell_actions.dart';
