@@ -1546,6 +1546,7 @@ const _dutchSourceAddId = <String, String>{
   'Geen zichtbare tekst.': 'Tidak ada teks yang terlihat.',
   'Te lang. Kies een kort tekstfragment.':
       'Terlalu panjang. Pilih kutipan teks yang lebih pendek.',
+  'Maak de stelling korter.': 'Persingkat pernyataan.',
   'Inleiding': 'Pendahuluan',
   'Ollaya is onbereikbaar.': 'Ollaya tidak dapat dijangkau.',
   'Onverwacht antwoord bij Ollaya-detectie.':

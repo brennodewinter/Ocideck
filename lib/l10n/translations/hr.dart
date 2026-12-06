@@ -1550,6 +1550,7 @@ const _dutchSourceAddHr = <String, String>{
   'Geen zichtbare tekst.': 'Nema vidljivog teksta.',
   'Te lang. Kies een kort tekstfragment.':
       'Predugo. Odaberite kratak odlomak teksta.',
+  'Maak de stelling korter.': 'Skratite tvrdnju.',
   'Inleiding': 'Uvod',
   'Ollaya is onbereikbaar.': 'Ollaya nije dostupan.',
   'Onverwacht antwoord bij Ollaya-detectie.':

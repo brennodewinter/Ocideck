@@ -1538,6 +1538,7 @@ const _dutchSourceAddEt = <String, String>{
   'Geen zichtbare tekst.': 'Nähtav tekst puudub.',
   'Te lang. Kies een kort tekstfragment.':
       'Liiga pikk. Vali lühike tekstilõik.',
+  'Maak de stelling korter.': 'Lühenda väidet.',
   'Inleiding': 'Sissejuhatus',
   'Ollaya is onbereikbaar.': 'Ollaya pole kättesaadav.',
   'Onverwacht antwoord bij Ollaya-detectie.':

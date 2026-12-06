@@ -1552,6 +1552,7 @@ const _dutchSourceAddLt = <String, String>{
   'Geen zichtbare tekst.': 'Nėra matomo teksto.',
   'Te lang. Kies een kort tekstfragment.':
       'Per ilga. Pasirinkite trumpą teksto ištrauką.',
+  'Maak de stelling korter.': 'Sutrumpinkite teiginį.',
   'Inleiding': 'Įvadas',
   'Ollaya is onbereikbaar.': 'Nepavyksta pasiekti Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':

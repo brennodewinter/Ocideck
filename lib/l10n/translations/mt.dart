@@ -1562,6 +1562,7 @@ const _dutchSourceAddMt = <String, String>{
   'Geen zichtbare tekst.': 'Ma hemmx test viżibbli.',
   'Te lang. Kies een kort tekstfragment.':
       'Twila wisq. Agħżel silta qasira mit-test.',
+  'Maak de stelling korter.': 'Qassar l-istqarrija.',
   'Inleiding': 'Introduzzjoni',
   'Ollaya is onbereikbaar.': 'Ollaya ma tistax tintlaħaq.',
   'Onverwacht antwoord bij Ollaya-detectie.':

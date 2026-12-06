@@ -1547,6 +1547,7 @@ const _dutchSourceAddHu = <String, String>{
   'Geen zichtbare tekst.': 'Nincs látható szöveg.',
   'Te lang. Kies een kort tekstfragment.':
       'Túl hosszú. Válasszon rövid szövegrészletet.',
+  'Maak de stelling korter.': 'Rövidítse le az állítást.',
   'Inleiding': 'Bevezetés',
   'Ollaya is onbereikbaar.': 'Az Ollaya nem érhető el.',
   'Onverwacht antwoord bij Ollaya-detectie.':

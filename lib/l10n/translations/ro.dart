@@ -1560,6 +1560,7 @@ const _dutchSourceAddRo = <String, String>{
   'Geen zichtbare tekst.': 'Nu există text vizibil.',
   'Te lang. Kies een kort tekstfragment.':
       'Prea lung. Alegeți un fragment scurt de text.',
+  'Maak de stelling korter.': 'Scurtați afirmația.',
   'Inleiding': 'Introducere',
   'Ollaya is onbereikbaar.': 'Ollaya nu poate fi accesat.',
   'Onverwacht antwoord bij Ollaya-detectie.':

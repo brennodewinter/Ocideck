@@ -618,6 +618,7 @@ const _dutchSourceAddIt = {
   'Geen zichtbare tekst.': 'Nessun testo visibile.',
   'Te lang. Kies een kort tekstfragment.':
       'Troppo lungo. Scegli un breve estratto di testo.',
+  'Maak de stelling korter.': 'Accorcia l’affermazione.',
   'Inleiding': 'Introduzione',
   'Ollaya is onbereikbaar.': 'Ollaya non è raggiungibile.',
   'Onverwacht antwoord bij Ollaya-detectie.':

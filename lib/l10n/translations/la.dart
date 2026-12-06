@@ -1557,6 +1557,7 @@ const _dutchSourceAddLa = <String, String>{
   'Geen zichtbare tekst.': 'Nullus textus visibilis.',
   'Te lang. Kies een kort tekstfragment.':
       'Nimis longum. Elige breve fragmentum textus.',
+  'Maak de stelling korter.': 'Enuntiationem breviorem fac.',
   'Inleiding': 'Introductio',
   'Ollaya is onbereikbaar.': 'Ollaya adiri non potest.',
   'Onverwacht antwoord bij Ollaya-detectie.':

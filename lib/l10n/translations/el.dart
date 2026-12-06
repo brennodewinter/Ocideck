@@ -1569,6 +1569,7 @@ const _dutchSourceAddEl = <String, String>{
   'Geen zichtbare tekst.': 'Δεν υπάρχει ορατό κείμενο.',
   'Te lang. Kies een kort tekstfragment.':
       'Πολύ μεγάλο. Επιλέξτε ένα σύντομο απόσπασμα κειμένου.',
+  'Maak de stelling korter.': 'Συντομεύστε τη δήλωση.',
   'Inleiding': 'Εισαγωγή',
   'Ollaya is onbereikbaar.': 'Δεν είναι δυνατή η σύνδεση με το Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':

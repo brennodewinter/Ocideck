@@ -1546,6 +1546,7 @@ const _dutchSourceAddFi = <String, String>{
   'Geen zichtbare tekst.': 'Ei näkyvää tekstiä.',
   'Te lang. Kies een kort tekstfragment.':
       'Liian pitkä. Valitse lyhyt tekstikatkelma.',
+  'Maak de stelling korter.': 'Lyhennä väittämää.',
   'Inleiding': 'Johdanto',
   'Ollaya is onbereikbaar.': 'Ollayaa ei tavoiteta.',
   'Onverwacht antwoord bij Ollaya-detectie.':

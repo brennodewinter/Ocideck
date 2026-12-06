@@ -1545,6 +1545,7 @@ const _dutchSourceAddSv = <String, String>{
   'Geen zichtbare tekst.': 'Ingen synlig text.',
   'Te lang. Kies een kort tekstfragment.':
       'För långt. Välj ett kort textutdrag.',
+  'Maak de stelling korter.': 'Förkorta påståendet.',
   'Inleiding': 'Inledning',
   'Ollaya is onbereikbaar.': 'Ollaya kan inte nås.',
   'Onverwacht antwoord bij Ollaya-detectie.':

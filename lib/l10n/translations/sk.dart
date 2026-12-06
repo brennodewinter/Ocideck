@@ -1549,6 +1549,7 @@ const _dutchSourceAddSk = <String, String>{
   'Geen zichtbare tekst.': 'Žiadny viditeľný text.',
   'Te lang. Kies een kort tekstfragment.':
       'Príliš dlhé. Vyberte krátky úryvok textu.',
+  'Maak de stelling korter.': 'Skráťte tvrdenie.',
   'Inleiding': 'Úvod',
   'Ollaya is onbereikbaar.': 'Ollaya nie je dostupný.',
   'Onverwacht antwoord bij Ollaya-detectie.':
