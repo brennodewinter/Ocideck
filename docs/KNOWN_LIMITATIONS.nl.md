@@ -365,12 +365,16 @@ systemen kan een bestand dat een ander programma net heeft geschreven daardoor
 lijken te ontbreken:
 
 - **macOS.** De open- en bewaarvensters van alle apps delen één
-  weergave-instelling. Groepeert die op de datum van laatst openen (Engels: *Date
-  Last Opened*), dan heeft een bestand dat nooit via macOS is geopend die datum
-  niet. Het komt in de onderste groep (*Earlier*), onder bestanden van maanden
-  oud. Zet het groeperen uit in het groepeermenu van het venster (de rasterknop
-  met het pijltje), of sorteer op datum van toevoegen. Dat geldt dan voor alle
-  apps.
+  weergave-instelling. Groepeert het venster op *Openingsdatum* (*Date Last
+  Opened*), dan kan een nieuw bestand dat je nog nooit hebt geopend onderaan
+  in *Eerder* (*Earlier*) belanden, ook als het in Finder bovenaan staat.
+  Open in het systeemvenster dezelfde map als in Finder, bijvoorbeeld
+  *Downloads* in de zijbalk of via **Shift-Command-G** en `~/Downloads`.
+  Kies onder *Groepeer op* (de rasterknop met het pijltje) *Geen* om groepering
+  uit te zetten, of *Toevoegingsdatum* om nieuwe downloads bij elkaar te zien.
+  De instelling geldt ook voor andere apps. Je kunt een `.md`- of
+  `.ocideck`-bestand ook vanuit Finder naar het hoofdvenster van OciDeck
+  slepen om het direct te openen.
 - **Linux.** Het venster komt van de desktopportal. Tot en met
   xdg-desktop-portal 1.16 (Debian 12, Ubuntu 22.04) laat de portal bij het openen
   van een bestand de voorgestelde map weg, zodat een GTK-venster in *Recent*
@@ -379,8 +383,9 @@ lijken te ontbreken:
   het venster zelf naar de bibliotheekmap. Vanaf versie 1.18 opent de voorgestelde
   map wel.
 
-De lijst in het Openen-venster zelf leest de bibliotheekmap en toont het nieuwe
-bestand wel. Volledige toelichting: issue #2561. *(Toegevoegd 2026-10-24.)*
+Voor een bestand in de OciDeck-bibliotheek kun je ook de lijst in het
+Openen-venster zelf gebruiken. Zie [#2561](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/2561)
+en [#3498](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3498).
 
 ## Marp CLI: het thema laadt, met één gedocumenteerde kanttekening
 

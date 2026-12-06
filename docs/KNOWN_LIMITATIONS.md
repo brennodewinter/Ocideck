@@ -342,11 +342,14 @@ and groups that folder is up to the system. On two systems, a file another
 program has just written can seem to be missing:
 
 - **macOS.** The open and save dialogs of every app share one view setting. When
-  it groups by *Date Last Opened*, a file that has never been opened through
-  macOS has no such date. It lands in the *Earlier* group at the bottom, below
-  files that are months old. Switch grouping off in the dialog's grouping menu
-  (the grid button with the arrow), or sort by *Date Added*. The change applies
-  to every app.
+  the dialog groups by *Date Last Opened*, a new file you have never opened can
+  land at the bottom in *Earlier*, even if Finder shows it at the top. Go to the
+  same folder in the dialog as in Finder. For *Downloads*, click it in the
+  sidebar or use **Shift-Command-G** and enter `~/Downloads`. Under *Group By*
+  (the grid button with the arrow), choose *None* to turn grouping off or
+  *Date Added* to see new downloads together. The setting also applies to
+  other apps. You can also drag a `.md` or `.ocideck` file from Finder onto
+  the main OciDeck window to open it directly.
 - **Linux.** The dialog comes from the desktop portal. Up to xdg-desktop-portal
   1.16 (Debian 12, Ubuntu 22.04), the portal drops the suggested folder when
   opening a file, so a GTK dialog starts in *Recent*. That list holds only files
@@ -354,8 +357,9 @@ program has just written can seem to be missing:
   not. Go to the library folder in the dialog yourself. Version 1.18 and later
   open the suggested folder.
 
-The list in the Open dialog itself reads the library folder and does show the
-new file. Full account: issue #2561. *(Added 2026-10-24.)*
+For files in the OciDeck library, you can also use the list in OciDeck's own Open
+dialog. See [#2561](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/2561)
+and [#3498](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/3498).
 
 ## Marp CLI: the theme loads, with one documented caveat
 
