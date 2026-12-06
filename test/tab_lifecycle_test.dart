@@ -1,4 +1,5 @@
-import 'package:app_appearance/app_appearance.dart' show AppChrome;
+import 'package:app_appearance/app_appearance.dart'
+    show AppChrome, contrastRatio;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,6 +96,46 @@ void main() {
       focus.requestFocus();
       await tester.pump();
       expect(focus.hasPrimaryFocus, isTrue);
+
+      final settings = container.read(settingsProvider.notifier);
+      final focusOutline = find.byKey(
+        const ValueKey('tab-keyboard-focus-outline'),
+      );
+      for (final profile in AppAppearanceProfile.builtIns) {
+        await settings.setAppAppearanceProfiles(
+          const [],
+          selectedName: profile.name,
+          shareSelection: false,
+        );
+        await tester.pumpAndSettle();
+        final theme = Theme.of(tester.element(tabLabel));
+        final background = AppChrome.panel(theme);
+        final labelColor = tester.widget<Text>(tabLabel).style!.color!;
+        final tabInk = tester.widget<Ink>(
+          find.ancestor(of: tabLabel, matching: find.byType(Ink)).first,
+        );
+        expect((tabInk.decoration! as BoxDecoration).color, Colors.transparent);
+        final well = tester.widget<InkWell>(
+          find.ancestor(of: tabLabel, matching: find.byType(InkWell)).first,
+        );
+        expect(well.focusColor, Colors.transparent);
+        expect(
+          contrastRatio(Color.alphaBlend(labelColor, background), background),
+          greaterThanOrEqualTo(4.5),
+        );
+        final decoration = tester.widget<DecoratedBox>(focusOutline).decoration;
+        final border = (decoration as BoxDecoration).border! as Border;
+        expect(border.top.width, 2);
+        expect(
+          contrastRatio(
+            Color.alphaBlend(border.top.color, background),
+            background,
+          ),
+          greaterThanOrEqualTo(3),
+        );
+        expect(focus.hasPrimaryFocus, isTrue);
+      }
+
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(container.read(tabsProvider).current!.id, deckTab.id);
@@ -123,7 +164,6 @@ void main() {
         ),
         findsOneWidget,
       );
-      final settings = container.read(settingsProvider.notifier);
       for (final profile in AppAppearanceProfile.builtIns) {
         await settings.setAppAppearanceProfiles(
           const [],
