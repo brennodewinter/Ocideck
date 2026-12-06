@@ -1541,6 +1541,12 @@ const _dutchSourceAddGsw = <String, String>{
   'Voorbeeldstellingen': 'Biispielussage',
   'Vakjargon wordt uitgelegd.': 'Fachusdrück wärded erklärt.',
   'De volgende stap is concreet.': 'De nächscht Schritt isch konkret.',
+  'Tekstfragment': 'Textusschnitt',
+  'Beoordeeld tekstfragment': 'Beurteilter Textusschnitt',
+  'Geen zichtbare tekst.': 'Kei sichtbare Text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Z lang. Wähl en churze Textusschnitt.',
+  'Inleiding': 'Iileitig',
   'Ollaya is onbereikbaar.': 'Ollaya isch nöd erreichbar.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unerwarteti Antwort bim Sueche nach Ollaya.',

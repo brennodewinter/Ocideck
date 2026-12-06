@@ -1552,6 +1552,12 @@ const _dutchSourceAddLa = <String, String>{
   'Voorbeeldstellingen': 'Exempla enuntiatorum',
   'Vakjargon wordt uitgelegd.': 'Vocabula artis explicantur.',
   'De volgende stap is concreet.': 'Gradus proximus definitus est.',
+  'Tekstfragment': 'Fragmentum textus',
+  'Beoordeeld tekstfragment': 'Fragmentum textus aestimatum',
+  'Geen zichtbare tekst.': 'Nullus textus visibilis.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Nimis longum. Elige breve fragmentum textus.',
+  'Inleiding': 'Introductio',
   'Ollaya is onbereikbaar.': 'Ollaya adiri non potest.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Responsum inopinatum dum Ollaya detegitur.',

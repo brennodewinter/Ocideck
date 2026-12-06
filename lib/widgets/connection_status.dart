@@ -1,3 +1,5 @@
+import 'package:app_appearance/app_appearance.dart'
+    show AppStatusDot, AppStatusTone;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,19 +8,16 @@ import '../models/storage_connection.dart';
 import '../state/elearning_provider.dart';
 import '../state/ociserve_provider.dart';
 import '../state/storage_status_provider.dart';
-import '../theme/app_theme.dart';
 
 /// Eén statuskleur, drie betekenissen — dezelfde voor elk lampje:
 /// groen = werkt, oranje = aandacht/actie nodig (of controle loopt),
 /// rood = server niet bereikbaar.
 enum StatusLevel { ok, attention, unreachable }
 
-/// De drie betekeniskleuren — gedeeld door chip en stip, zodat een nieuwe
-/// statuskleur maar één plek heeft.
-Color statusLevelColor(StatusLevel level) => switch (level) {
-  StatusLevel.ok => AppTheme.success700,
-  StatusLevel.attention => AppTheme.amber600,
-  StatusLevel.unreachable => AppTheme.danger600,
+AppStatusTone _statusTone(StatusLevel level) => switch (level) {
+  StatusLevel.ok => AppStatusTone.success,
+  StatusLevel.attention => AppStatusTone.warning,
+  StatusLevel.unreachable => AppStatusTone.danger,
 };
 
 /// Alleen de gekleurde stip — voor rijen waar het icoon er al staat, zoals
@@ -32,13 +31,11 @@ class StatusDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dot = Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(
-        color: statusLevelColor(level),
-        shape: BoxShape.circle,
-      ),
+    final dot = AppStatusDot(
+      tone: _statusTone(level),
+      surface:
+          Material.maybeOf(context)?.color ??
+          Theme.of(context).colorScheme.surface,
     );
     final message = tooltip;
     return message == null ? dot : Tooltip(message: message, child: dot);

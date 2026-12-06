@@ -6,8 +6,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/asr_server_profile.dart';
 import 'package:ocideck/services/transcription/asr_server_engine.dart';
-import 'package:ocideck/services/transcription/asr_transport_io.dart';
 import 'package:ocideck/services/transcription/transcription_engine.dart';
+import 'package:speech_transcription/asr_transport_io.dart';
 
 void main() {
   final base = Platform.environment['OCIDECK_BATCH_ASR_URL'];

@@ -1541,6 +1541,12 @@ const _dutchSourceAddDa = <String, String>{
   'Voorbeeldstellingen': 'Eksempler på udsagn',
   'Vakjargon wordt uitgelegd.': 'Fagudtryk bliver forklaret.',
   'De volgende stap is concreet.': 'Det næste skridt er konkret.',
+  'Tekstfragment': 'Tekstuddrag',
+  'Beoordeeld tekstfragment': 'Vurderet tekstuddrag',
+  'Geen zichtbare tekst.': 'Ingen synlig tekst.',
+  'Te lang. Kies een kort tekstfragment.':
+      'For langt. Vælg et kort tekstuddrag.',
+  'Inleiding': 'Indledning',
   'Ollaya is onbereikbaar.': 'Ollaya kan ikke nås.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Uventet svar under søgning efter Ollaya.',

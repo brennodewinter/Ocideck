@@ -1564,6 +1564,12 @@ const _dutchSourceAddEl = <String, String>{
   'Voorbeeldstellingen': 'Παραδείγματα δηλώσεων',
   'Vakjargon wordt uitgelegd.': 'Η ειδική ορολογία εξηγείται.',
   'De volgende stap is concreet.': 'Το επόμενο βήμα είναι συγκεκριμένο.',
+  'Tekstfragment': 'Απόσπασμα κειμένου',
+  'Beoordeeld tekstfragment': 'Απόσπασμα κειμένου που αξιολογήθηκε',
+  'Geen zichtbare tekst.': 'Δεν υπάρχει ορατό κείμενο.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Πολύ μεγάλο. Επιλέξτε ένα σύντομο απόσπασμα κειμένου.',
+  'Inleiding': 'Εισαγωγή',
   'Ollaya is onbereikbaar.': 'Δεν είναι δυνατή η σύνδεση με το Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Απρόσμενη απόκριση κατά τον εντοπισμό του Ollaya.',

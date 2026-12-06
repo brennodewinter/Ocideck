@@ -1540,6 +1540,12 @@ const _dutchSourceAddSv = <String, String>{
   'Voorbeeldstellingen': 'Exempel på påståenden',
   'Vakjargon wordt uitgelegd.': 'Facktermer förklaras.',
   'De volgende stap is concreet.': 'Nästa steg är konkret.',
+  'Tekstfragment': 'Textutdrag',
+  'Beoordeeld tekstfragment': 'Bedömt textutdrag',
+  'Geen zichtbare tekst.': 'Ingen synlig text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'För långt. Välj ett kort textutdrag.',
+  'Inleiding': 'Inledning',
   'Ollaya is onbereikbaar.': 'Ollaya kan inte nås.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Oväntat svar vid sökning efter Ollaya.',

@@ -104,9 +104,11 @@ same answer `make licenses` and the SBOM give.
 | `flutter`, `flutter_localizations` | The framework and its localisation delegates | BSD-3-Clause (Flutter SDK) |
 | `app_appearance` | Shared product-neutral appearance profiles, Material theme construction and contrast checks from LibreKAT AppFoundation | EUPL-1.2 |
 | `app_localizations` | Shared product-neutral language registry, base translations and language selector from LibreKAT AppFoundation | EUPL-1.2 |
+| `app_settings` | Shared interface preferences, native App Group path and settings controls from LibreKAT AppFoundation | EUPL-1.2 |
 | `secret_storage` | Shared product-neutral secure-storage contract and fail-closed native keychain adapter from LibreKAT AppFoundation | EUPL-1.2 |
 | `network_guard` | Shared product-neutral egress/SSRF gate, socket pinning, AI egress tiers and the OpenAI-compatible transport contract from LibreKAT AppFoundation | EUPL-1.2 |
 | `ai_client` | Shared OpenAI-compatible chat client and local Laya review via Ollaya from LibreKAT AppFoundation | EUPL-1.2 |
+| `speech_transcription` | Shared batch speech transcription protocol, transport and WAV helpers from LibreKAT AppFoundation | EUPL-1.2 |
 | `cupertino_ui` | Standalone Cupertino widgets and localisation delegates | BSD-3-Clause |
 | `material_ui` | Standalone Material Design widget library (decoupled from core Flutter in 3.47) | BSD-3-Clause |
 | `flutter_riverpod` | Application state | MIT |

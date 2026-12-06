@@ -147,6 +147,46 @@ void main() {
     expect(notifier.currentState.document!.source, source);
   });
 
+  testWidgets('Laya toont hoofdstukken naast het korte tekstfragment', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const source =
+        '# Rapport\n\n## Planning\n\nDe **eerste** week.\n\n'
+        '## Planning\n\nDe [tweede](https://example.invalid/intern) week.';
+    final notifier = DocumentNotifier()
+      ..loadDocument(MarkdownDocument.parse(source));
+    await tester.pumpWidget(harness(notifier));
+
+    expect(await openLayaReview(tester), contains('De eerste week.'));
+    await tester.tap(find.byKey(const Key('laya-review-mode-overview')));
+    await tester.pumpAndSettle();
+
+    const labels = ['Inleiding', '1. Planning', '2. Planning'];
+    for (var index = 0; index < labels.length; index++) {
+      final item = tester.widget<CheckboxListTile>(
+        find.byKey(ValueKey('laya-review-part-$index')),
+      );
+      expect((item.title as Text).data, labels[index]);
+      expect(item.value, isFalse);
+    }
+    final preview = find.byKey(const Key('laya-review-preview-2'));
+    await tester.ensureVisible(preview);
+    await tester.tap(preview);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SelectableText>(
+            find.byKey(const Key('laya-review-preview-text-2')),
+          )
+          .data,
+      'Planning\n\nDe tweede week.',
+    );
+    expect(notifier.currentState.document!.source, source);
+    expect(notifier.currentState.isDirty, isFalse);
+  });
+
   testWidgets('standaard Visueel: bewerkbaar oppervlak + moduskeuze', (
     tester,
   ) async {

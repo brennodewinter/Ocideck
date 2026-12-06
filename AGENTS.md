@@ -13,6 +13,13 @@
 - Als toegang tot Pawprint ontbreekt, meld dit dan; maak het issue niet als
   alternatief op GitHub aan.
 
+# Releases
+
+- Publiceer zodra alle verplichte controles en kanaalbewijzen groen zijn.
+  Meet de doorlooptijd en registreer overschrijdingen van het vieruurdoel.
+- Hervat bij een runneronderbreking de getroffen stap op de vastgelegde bron.
+  Gebruik de bewaarde, geverifieerde resultaten van afgeronde stappen.
+
 # Commits en back-up
 
 - Leg wijzigingen altijd vast in kleine, logisch afgebakende commits.

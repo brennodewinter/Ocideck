@@ -614,6 +614,12 @@ const _dutchSourceAddDe = {
   'Voorbeeldstellingen': 'Beispielaussagen',
   'Vakjargon wordt uitgelegd.': 'Fachbegriffe werden erklärt.',
   'De volgende stap is concreet.': 'Der nächste Schritt ist konkret.',
+  'Tekstfragment': 'Textausschnitt',
+  'Beoordeeld tekstfragment': 'Bewerteter Textausschnitt',
+  'Geen zichtbare tekst.': 'Kein sichtbarer Text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Zu lang. Wähle einen kurzen Textausschnitt.',
+  'Inleiding': 'Einleitung',
   'Ollaya is onbereikbaar.': 'Ollaya ist nicht erreichbar.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unerwartete Antwort bei der Ollaya-Erkennung.',

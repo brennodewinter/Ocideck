@@ -1547,6 +1547,12 @@ const _dutchSourceAddLt = <String, String>{
   'Voorbeeldstellingen': 'Teiginių pavyzdžiai',
   'Vakjargon wordt uitgelegd.': 'Specialieji terminai paaiškinami.',
   'De volgende stap is concreet.': 'Kitas žingsnis yra konkretus.',
+  'Tekstfragment': 'Teksto ištrauka',
+  'Beoordeeld tekstfragment': 'Įvertinta teksto ištrauka',
+  'Geen zichtbare tekst.': 'Nėra matomo teksto.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Per ilga. Pasirinkite trumpą teksto ištrauką.',
+  'Inleiding': 'Įvadas',
   'Ollaya is onbereikbaar.': 'Nepavyksta pasiekti Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Ieškant Ollaya gautas netikėtas atsakymas.',

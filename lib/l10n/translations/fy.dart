@@ -615,6 +615,12 @@ const _dutchSourceAddFy = {
   'Voorbeeldstellingen': 'Foarbyldstellings',
   'Vakjargon wordt uitgelegd.': 'Faktaal wurdt útlein.',
   'De volgende stap is concreet.': 'De folgjende stap is konkreet.',
+  'Tekstfragment': 'Tekstfragmint',
+  'Beoordeeld tekstfragment': 'Beoardiele tekstfragmint',
+  'Geen zichtbare tekst.': 'Gjin sichtbere tekst.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Te lang. Kies in koart tekstfragmint.',
+  'Inleiding': 'Ynlieding',
   'Ollaya is onbereikbaar.': 'Ollaya is net berikber.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unferwachte reaksje by it opspoaren fan Ollaya.',

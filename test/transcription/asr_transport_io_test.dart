@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/services/transcription/asr_transport.dart';
-import 'package:ocideck/services/transcription/asr_transport_io.dart';
+import 'package:speech_transcription/asr_transport_io.dart';
 
 void main() {
   HttpServer? server;

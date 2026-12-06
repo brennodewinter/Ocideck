@@ -27,6 +27,7 @@ import 'services/disk_traces.dart';
 import 'services/form/form_intake_context.dart' show intakeInvitationFromWebUrl;
 import 'services/secret_store.dart';
 import 'services/single_instance.dart';
+import 'state/settings_provider.dart';
 import 'utils/json_depth_guard.dart';
 import 'utils/log.dart';
 import 'widgets/presentation/audience_window.dart';
@@ -206,11 +207,22 @@ void main(List<String> args) {
     await lexiconReady;
     logMilestone('privacylexicon');
 
-    runApp(
-      ProviderScope(child: OciDeckApp(intakeInvitation: intakeInvitation)),
-    );
+    _runOciDeck(intakeInvitation);
     _watchSession();
   }, (error, stack) => logError('Uncaught zone error', error, stack));
+}
+
+void _runOciDeck(String? intakeInvitation) {
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedAppSettingsStoreProvider.overrideWith(
+          (_) => platformSharedAppSettings(),
+        ),
+      ],
+      child: OciDeckApp(intakeInvitation: intakeInvitation),
+    ),
+  );
 }
 
 /// Na `runApp`: het eerste frame als mijlpaal, en een nette afsluiting die het

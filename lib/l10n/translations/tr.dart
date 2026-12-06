@@ -2397,6 +2397,12 @@ const _dutchSourceAddTr = <String, String>{
   'Voorbeeldstellingen': 'Örnek ifadeler',
   'Vakjargon wordt uitgelegd.': 'Teknik jargon açıklanıyor.',
   'De volgende stap is concreet.': 'Bir sonraki adım somut.',
+  'Tekstfragment': 'Metin parçası',
+  'Beoordeeld tekstfragment': 'Değerlendirilen metin parçası',
+  'Geen zichtbare tekst.': 'Görünür metin yok.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Çok uzun. Kısa bir metin parçası seçin.',
+  'Inleiding': 'Giriş',
   'Ollaya is onbereikbaar.': 'Ollaya’ya ulaşılamıyor.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Ollaya algılanırken beklenmedik yanıt alındı.',

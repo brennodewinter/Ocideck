@@ -1541,6 +1541,12 @@ const _dutchSourceAddFi = <String, String>{
   'Voorbeeldstellingen': 'Esimerkkiväitteet',
   'Vakjargon wordt uitgelegd.': 'Ammattisanasto selitetään.',
   'De volgende stap is concreet.': 'Seuraava askel on konkreettinen.',
+  'Tekstfragment': 'Tekstikatkelma',
+  'Beoordeeld tekstfragment': 'Arvioitu tekstikatkelma',
+  'Geen zichtbare tekst.': 'Ei näkyvää tekstiä.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Liian pitkä. Valitse lyhyt tekstikatkelma.',
+  'Inleiding': 'Johdanto',
   'Ollaya is onbereikbaar.': 'Ollayaa ei tavoiteta.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Odottamaton vastaus Ollayaa etsittäessä.',

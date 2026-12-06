@@ -612,6 +612,12 @@ const _dutchSourceAddEs = {
   'Voorbeeldstellingen': 'Ejemplos de afirmaciones',
   'Vakjargon wordt uitgelegd.': 'Se explica la jerga técnica.',
   'De volgende stap is concreet.': 'El siguiente paso es concreto.',
+  'Tekstfragment': 'Fragmento de texto',
+  'Beoordeeld tekstfragment': 'Fragmento de texto evaluado',
+  'Geen zichtbare tekst.': 'No hay texto visible.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Demasiado largo. Elige un fragmento de texto breve.',
+  'Inleiding': 'Introducción',
   'Ollaya is onbereikbaar.': 'No se puede acceder a Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Respuesta inesperada al detectar Ollaya.',

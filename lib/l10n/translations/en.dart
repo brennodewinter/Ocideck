@@ -767,6 +767,12 @@ const _dutchSourceAddEn = {
   'Voorbeeldstellingen': 'Example statements',
   'Vakjargon wordt uitgelegd.': 'Technical jargon is explained.',
   'De volgende stap is concreet.': 'The next step is concrete.',
+  'Tekstfragment': 'Text excerpt',
+  'Beoordeeld tekstfragment': 'Reviewed text excerpt',
+  'Geen zichtbare tekst.': 'No visible text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Too long. Choose a short text excerpt.',
+  'Inleiding': 'Introduction',
   'Ollaya is onbereikbaar.': 'Ollaya is unreachable.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unexpected response while detecting Ollaya.',

@@ -1542,6 +1542,12 @@ const _dutchSourceAddHu = <String, String>{
   'Voorbeeldstellingen': 'Példaállítások',
   'Vakjargon wordt uitgelegd.': 'A szakkifejezéseket elmagyarázzák.',
   'De volgende stap is concreet.': 'A következő lépés konkrét.',
+  'Tekstfragment': 'Szövegrészlet',
+  'Beoordeeld tekstfragment': 'Értékelt szövegrészlet',
+  'Geen zichtbare tekst.': 'Nincs látható szöveg.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Túl hosszú. Válasszon rövid szövegrészletet.',
+  'Inleiding': 'Bevezetés',
   'Ollaya is onbereikbaar.': 'Az Ollaya nem érhető el.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Váratlan válasz az Ollaya észlelésekor.',

@@ -1545,6 +1545,12 @@ const _dutchSourceAddHr = <String, String>{
   'Voorbeeldstellingen': 'Primjeri tvrdnji',
   'Vakjargon wordt uitgelegd.': 'Stručni izrazi su objašnjeni.',
   'De volgende stap is concreet.': 'Sljedeći je korak konkretan.',
+  'Tekstfragment': 'Odlomak teksta',
+  'Beoordeeld tekstfragment': 'Ocijenjeni odlomak teksta',
+  'Geen zichtbare tekst.': 'Nema vidljivog teksta.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Predugo. Odaberite kratak odlomak teksta.',
+  'Inleiding': 'Uvod',
   'Ollaya is onbereikbaar.': 'Ollaya nije dostupan.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Neočekivan odgovor pri otkrivanju servisa Ollaya.',

@@ -435,7 +435,7 @@ cmd_status
     );
   }, skip: skipOnWindows);
 
-  test('een actieve release-CI mag na de wachttijd niet stil doorlopen', () {
+  test('een actieve release-CI loopt door tot de eindjob groen is', () {
     final mutations = File(
       '${Directory.systemTemp.path}/ocideck-release-mutations-$pid.log',
     );
@@ -444,10 +444,12 @@ cmd_status
     });
     final result = runReleaseHarness('''
 MUTATIONS=${mutations.path}
-RELEASE_CI_TIMEOUT_MIN=0
+RELEASE_CI_TIMEOUT_SECONDS=0
 section() { :; }
 log() { :; }
-sleep() { :; }
+sleep() { : >"\$MUTATIONS.poll"; }
+trap 'rm -f "\$MUTATIONS.poll"' EXIT
+tag_has_candidate() { return 0; }
 die() { printf '%s\\n' "\$1" >&2; exit 1; }
 api() {
   if [ "\$1" = GET ] && [ "\$2" = '/actions/runs?limit=50&page=1&workflow_id=release.yml' ]; then
@@ -455,7 +457,11 @@ api() {
     return 0
   fi
   if [ "\$1" = GET ] && [ "\$2" = '/actions/runs/900/jobs' ]; then
-    printf '%s\\n' '[{"name":"Publiceren","status":"running","id":1,"attempt":1}]'
+    if [ -e "\$MUTATIONS.poll" ]; then
+      printf '%s\\n' '[{"name":"Release publiceren","status":"success","id":1,"attempt":1}]'
+    else
+      printf '%s\\n' '[{"name":"Release publiceren","status":"running","id":1,"attempt":1}]'
+    fi
     return 0
   fi
   printf '%s %s\\n' "\$1" "\$2" >>"\$MUTATIONS"
@@ -463,28 +469,25 @@ api() {
 follow_ci
 ''');
 
-    expect(
-      result.exitCode,
-      isNot(0),
-      reason:
-          'follow_ci moet bij een blijvend actieve job fail-closed stoppen.',
-    );
+    expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
     expect(
       mutations.existsSync() ? mutations.readAsStringSync() : '',
       isEmpty,
-      reason: 'de timeout-controle mag niets muteren.',
+      reason: 'volgen mag niets muteren.',
     );
   }, skip: skipOnWindows);
 
-  test('follow_ci houdt een wall-clockdeadline aan bij een trage poll', () {
-    final polls = File(
-      '${Directory.systemTemp.path}/ocideck-ci-deadline-$pid.log',
-    );
-    addTearDown(() {
-      if (polls.existsSync()) polls.deleteSync();
-    });
-    final stopwatch = Stopwatch()..start();
-    final result = runReleaseHarness('''
+  test(
+    'follow_ci stopt na de zichtbaarheidstermijn zonder zichtbaar bewijs',
+    () {
+      final polls = File(
+        '${Directory.systemTemp.path}/ocideck-ci-deadline-$pid.log',
+      );
+      addTearDown(() {
+        if (polls.existsSync()) polls.deleteSync();
+      });
+      final stopwatch = Stopwatch()..start();
+      final result = runReleaseHarness('''
 POLLS=${polls.path}
 RELEASE_CI_TIMEOUT_MIN=0
 RELEASE_CI_TIMEOUT_SECONDS=2
@@ -494,31 +497,34 @@ sleep() { :; }
 release_ci_snapshot() {
   printf 'poll\\n' >>"\$POLLS"
   command sleep 3
-  printf '%s\n' 'running|Linux bouwen'
+  return 2
 }
 release_ci_completion_seen() { return 1; }
 die() { printf 'DIE: %s\n' "\$1" >&2; exit 99; }
 follow_ci
 ''');
-    stopwatch.stop();
+      stopwatch.stop();
 
-    expect(result.exitCode, 99, reason: '${result.stdout}\n${result.stderr}');
-    expect(
-      stopwatch.elapsed,
-      lessThan(const Duration(milliseconds: 4500)),
-      reason:
-          'na de ene begrensde poll mag geen tweede poll meer starten; '
-          'dit duurde ${stopwatch.elapsed}.',
-    );
-    expect(
-      stopwatch.elapsed,
-      greaterThan(const Duration(milliseconds: 2500)),
-      reason:
-          'de eerste poll mag zijn eigen begrensde duur afmaken; een directe '
-          'terugkeer betekent dat RELEASE_CI_TIMEOUT_SECONDS is genegeerd.',
-    );
-    expect(polls.readAsLinesSync(), ['poll']);
-  }, skip: skipOnWindows);
+      expect(result.exitCode, 99, reason: '${result.stdout}\n${result.stderr}');
+      expect(result.stderr, contains('bleef onleesbaar'));
+      expect(
+        stopwatch.elapsed,
+        lessThan(const Duration(milliseconds: 4500)),
+        reason:
+            'na de ene begrensde poll mag geen tweede poll meer starten; '
+            'dit duurde ${stopwatch.elapsed}.',
+      );
+      expect(
+        stopwatch.elapsed,
+        greaterThan(const Duration(milliseconds: 2500)),
+        reason:
+            'de eerste poll mag zijn eigen begrensde duur afmaken; een directe '
+            'terugkeer betekent dat RELEASE_CI_TIMEOUT_SECONDS is genegeerd.',
+      );
+      expect(polls.readAsLinesSync(), ['poll']);
+    },
+    skip: skipOnWindows,
+  );
 
   test('follow_ci wacht langer dan een uur zolang de keten zichtbaar draait', () {
     // v0.6.5: na 60 minuten (120 polls) brak de wacht af terwijl "Linux

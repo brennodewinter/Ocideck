@@ -4242,6 +4242,14 @@ message, jargon or the next step. Edit that statement or enter your own before
 you select **Start**. The percentage expresses how likely the model considers
 the statement. Shorten long selections before reviewing them.
 
+To review several chapters or slides, choose **Overview** in the same
+dialog. Select the parts you want to review and expand each part to check its
+text. Enter one statement and choose **Start**. Laya reviews the selected parts
+one at a time. Expand a result to read or copy the exact text that was sent.
+If a part is too long to select, switch to **Text excerpt** and review a
+shorter passage. Closing the dialog clears the results and stops any further
+requests.
+
 ### Switching it on
 
 Two switches, deliberately apart:
@@ -6464,6 +6472,32 @@ Both versions offer the editor, TLP markings and the main export formats.
 Check which recording, import and presentation options your platform offers.
 
 ## Theming and language
+
+### Share language and appearance with Limi and Keiko
+
+Save your interface language and the built-in **Basic**, **Europa** or **Donker**
+profile in Settings. Supported installations read those choices when they start,
+when you return to the window and when you open Settings. You can try another
+language without saving it. **Cancel** discards the preview.
+
+The first launch after upgrading fills in any missing shared value with a
+previously saved choice. If two apps previously saved different choices, the
+first eligible value fills the empty field. Save a new choice in any participating
+app to resolve the difference. Your old local data stays available, including
+custom OciDeck profiles. A selected custom profile stays active in OciDeck until
+you select another profile. Resetting OciDeck clears its local preferences.
+Shared language and appearance can load again when you return to the app.
+
+- Windows desktop installations share through `%LOCALAPPDATA%\LibreKAT` when
+  they can reach the same directory. Native Linux installations use
+  `$XDG_CONFIG_HOME/librekat` or `~/.config/librekat`. Flatpak and Snap builds
+  continue to use their own local preferences.
+- On macOS, participating builds must be signed by the same development team
+  and have the same App Group entitlement. Other builds use local preferences.
+  [Apple App Groups](https://developer.apple.com/documentation/xcode/accessing-app-group-containers)
+- Android, iOS and web builds keep these choices in their own storage. A
+  browser origin can only read its own storage. There is no sync between
+  devices or OS accounts. [Browser storage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 
 **Finding a setting.** Use the **search box** at the top of the settings window. Type a word and you get the
 matching settings, each with the tab and section it lives in; click one and the

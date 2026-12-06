@@ -614,6 +614,12 @@ const _dutchSourceAddPap = {
   'Voorbeeldstellingen': 'Ehèmpel di deklarashon',
   'Vakjargon wordt uitgelegd.': 'Términonan tékniko ta spliká.',
   'De volgende stap is concreet.': 'E siguiente paso ta konkreto.',
+  'Tekstfragment': 'Fragmento di teksto',
+  'Beoordeeld tekstfragment': 'Fragmento di teksto evaluá',
+  'Geen zichtbare tekst.': 'No tin teksto visibel.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Muchu largu. Skohe un fragmento kòrtiku di teksto.',
+  'Inleiding': 'Introdukshon',
   'Ollaya is onbereikbaar.': 'Ollaya no ta alkansabel.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Kontesta ininesperá durante detekshon di Ollaya.',

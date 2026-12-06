@@ -1537,6 +1537,12 @@ const _dutchSourceAddLv = <String, String>{
   'Voorbeeldstellingen': 'Apgalvojumu piemēri',
   'Vakjargon wordt uitgelegd.': 'Profesionālie termini ir izskaidroti.',
   'De volgende stap is concreet.': 'Nākamais solis ir konkrēts.',
+  'Tekstfragment': 'Teksta fragments',
+  'Beoordeeld tekstfragment': 'Novērtētais teksta fragments',
+  'Geen zichtbare tekst.': 'Nav redzama teksta.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Pārāk garš. Izvēlieties īsu teksta fragmentu.',
+  'Inleiding': 'Ievads',
   'Ollaya is onbereikbaar.': 'Ollaya nav sasniedzams.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Negaidīta atbilde, meklējot Ollaya.',
