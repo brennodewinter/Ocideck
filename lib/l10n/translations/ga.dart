@@ -1566,6 +1566,12 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Tekstfragment': 'Sliocht téacs',
+  'Beoordeeld tekstfragment': 'Sliocht téacs a measúnaíodh',
+  'Geen zichtbare tekst.': 'Níl aon téacs infheicthe.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Rófhada. Roghnaigh sliocht gearr téacs.',
+  'Inleiding': 'Réamhrá',
   'Ollaya is onbereikbaar.': 'Ní féidir teacht ar Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Freagra gan choinne agus Ollaya á bhrath.',

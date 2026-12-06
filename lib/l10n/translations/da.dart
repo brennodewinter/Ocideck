@@ -1538,6 +1538,12 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Tekstfragment': 'Tekstuddrag',
+  'Beoordeeld tekstfragment': 'Vurderet tekstuddrag',
+  'Geen zichtbare tekst.': 'Ingen synlig tekst.',
+  'Te lang. Kies een kort tekstfragment.':
+      'For langt. Vælg et kort tekstuddrag.',
+  'Inleiding': 'Indledning',
   'Ollaya is onbereikbaar.': 'Ollaya kan ikke nås.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Uventet svar under søgning efter Ollaya.',

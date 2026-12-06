@@ -1549,6 +1549,12 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Tekstfragment': 'Fragmentum textus',
+  'Beoordeeld tekstfragment': 'Fragmentum textus aestimatum',
+  'Geen zichtbare tekst.': 'Nullus textus visibilis.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Nimis longum. Elige breve fragmentum textus.',
+  'Inleiding': 'Introductio',
   'Ollaya is onbereikbaar.': 'Ollaya adiri non potest.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Responsum inopinatum dum Ollaya detegitur.',

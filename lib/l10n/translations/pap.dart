@@ -611,6 +611,12 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Tekstfragment': 'Fragmento di teksto',
+  'Beoordeeld tekstfragment': 'Fragmento di teksto evaluá',
+  'Geen zichtbare tekst.': 'No tin teksto visibel.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Muchu largu. Skohe un fragmento kòrtiku di teksto.',
+  'Inleiding': 'Introdukshon',
   'Ollaya is onbereikbaar.': 'Ollaya no ta alkansabel.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Kontesta ininesperá durante detekshon di Ollaya.',

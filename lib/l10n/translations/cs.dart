@@ -1538,6 +1538,12 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Tekstfragment': 'Úryvek textu',
+  'Beoordeeld tekstfragment': 'Hodnocený úryvek textu',
+  'Geen zichtbare tekst.': 'Žádný viditelný text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Příliš dlouhé. Vyberte krátký úryvek textu.',
+  'Inleiding': 'Úvod',
   'Ollaya is onbereikbaar.': 'Ollaya není dostupný.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Neočekávaná odpověď při vyhledávání Ollaya.',

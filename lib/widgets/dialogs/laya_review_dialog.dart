@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/laya_review_part.dart';
 import '../../models/laya_settings.dart';
 import '../../platform/platform_features.dart';
 import '../../state/laya_settings_provider.dart';
@@ -25,13 +26,15 @@ final layaDiscoveryProvider = Provider<Future<OllayaCatalog> Function(String)>(
       (baseUrl) => OllayaClient(baseUrl: baseUrl).discover(),
 );
 
-/// Opens the local Laya review for the supplied editor text.
+/// Opens the local Laya review for editor text and optional chapter or slide previews.
 Future<void> showLayaReviewDialog(
   BuildContext context, {
   required String text,
+  List<LayaReviewPart> parts = const [],
   LayaReview? review,
 }) async {
   if (!isDesktopNative) return;
+  final reviewParts = List<LayaReviewPart>.unmodifiable(parts);
   final container = ProviderScope.containerOf(context, listen: false);
   final settings = container.read(layaSettingsProvider.future);
   final save = container.read(layaSettingsProvider.notifier).save;
@@ -56,6 +59,7 @@ Future<void> showLayaReviewDialog(
         }
         return _LayaReviewDialog(
           text: text,
+          parts: reviewParts,
           review: review ?? _review,
           settings: snapshot.data,
           save: save,
@@ -79,6 +83,7 @@ Future<OllayaDecision> _review({
 class _LayaReviewDialog extends StatefulWidget {
   const _LayaReviewDialog({
     required this.text,
+    required this.parts,
     required this.review,
     required this.settings,
     required this.save,
@@ -86,6 +91,7 @@ class _LayaReviewDialog extends StatefulWidget {
   });
 
   final String text;
+  final List<LayaReviewPart> parts;
   final LayaReview review;
   final LayaSettings? settings;
   final Future<void> Function(LayaSettings) save;
@@ -94,6 +100,12 @@ class _LayaReviewDialog extends StatefulWidget {
   @override
   State<_LayaReviewDialog> createState() => _LayaReviewDialogState();
 }
+
+typedef _ReviewResult = ({
+  LayaReviewPart part,
+  OllayaDecision? decision,
+  OllayaDecisionFailure? failure,
+});
 
 class _LayaReviewDialogState extends State<_LayaReviewDialog> {
   late final _needsExcerpt = widget.text.length > OllayaClient.maxStateChars;
@@ -117,8 +129,10 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
   bool _saving = false;
   bool _saved = false;
   LayaSettingsFailure? _saveError;
-  OllayaDecision? _result;
-  OllayaDecisionFailure? _error;
+  bool _overview = false;
+  final _statusAnchor = GlobalKey();
+  final _selected = <int>{};
+  final _results = <_ReviewResult>[];
 
   @override
   void initState() {
@@ -143,13 +157,13 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
 
   bool get _canStart =>
       _canSave &&
-      _text.text.trim().isNotEmpty &&
+      (_overview ? _selected.isNotEmpty : _isReviewable(_text.text)) &&
       _statement.text.trim().isNotEmpty;
 
-  void _clearReview() {
-    _result = null;
-    _error = null;
-  }
+  bool _isReviewable(String text) =>
+      text.length <= OllayaClient.maxStateChars && text.trim().isNotEmpty;
+
+  void _clearReview() => _results.clear();
 
   void _clearSaveStatus() {
     _saved = false;
@@ -170,6 +184,20 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
   void _changeModel(String _) => setState(() {
     _clearReview();
     _clearSaveStatus();
+  });
+
+  void _changeMode(Set<bool> selection) => setState(() {
+    _overview = selection.single;
+    _clearReview();
+  });
+
+  void _setSelected(int index, bool selected) => setState(() {
+    if (selected) {
+      _selected.add(index);
+    } else {
+      _selected.remove(index);
+    }
+    _clearReview();
   });
 
   Future<void> _detect() async {
@@ -218,22 +246,45 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
 
   Future<void> _start() async {
     if (!_canStart) return;
+    final parts = _overview
+        ? [
+            for (var index = 0; index < widget.parts.length; index++)
+              if (_selected.contains(index)) widget.parts[index],
+          ]
+        : [LayaReviewPart(label: '', text: _text.text)];
+    final baseUrl = _server.text.trim();
+    final model = _model.text.trim();
+    final question = _statement.text.trim();
+    final route = ModalRoute.of(context);
     FocusScope.of(context).unfocus();
     setState(() {
       _busy = true;
-      _result = null;
-      _error = null;
+      _clearReview();
     });
+    final statusContext = _statusAnchor.currentContext;
+    if (statusContext != null) {
+      unawaited(Scrollable.ensureVisible(statusContext));
+    }
     try {
-      final result = await widget.review(
-        baseUrl: _server.text.trim(),
-        model: _model.text.trim(),
-        state: _text.text,
-        question: _statement.text.trim(),
-      );
-      if (mounted) setState(() => _result = result);
-    } on OllayaDecisionException catch (error) {
-      if (mounted) setState(() => _error = error.reason);
+      for (final part in parts) {
+        if (!mounted || route?.isCurrent == false) return;
+        OllayaDecision? decision;
+        OllayaDecisionFailure? failure;
+        try {
+          decision = await widget.review(
+            baseUrl: baseUrl,
+            model: model,
+            state: part.text,
+            question: question,
+          );
+        } on OllayaDecisionException catch (error) {
+          failure = error.reason;
+        }
+        if (!mounted || route?.isCurrent == false) return;
+        setState(() {
+          _results.add((part: part, decision: decision, failure: failure));
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -356,11 +407,100 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
     );
   }
 
+  Widget _modePicker(AppLocalizations l10n) => SegmentedButton<bool>(
+    segments: [
+      ButtonSegment(
+        value: false,
+        label: Text(
+          l10n.d('Tekstfragment'),
+          key: const Key('laya-review-mode-short'),
+        ),
+      ),
+      ButtonSegment(
+        value: true,
+        label: Text(
+          l10n.d('Overzicht'),
+          key: const Key('laya-review-mode-overview'),
+        ),
+      ),
+    ],
+    selected: {_overview},
+    onSelectionChanged: _busy ? null : _changeMode,
+  );
+
+  Widget _partPicker(AppLocalizations l10n, int index) {
+    final part = widget.parts[index];
+    final empty = part.text.trim().isEmpty;
+    final tooLong = part.text.length > OllayaClient.maxStateChars;
+    return Card.outlined(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CheckboxListTile(
+            key: ValueKey('laya-review-part-$index'),
+            title: Text(part.label),
+            subtitle: empty
+                ? Text(l10n.d('Geen zichtbare tekst.'))
+                : tooLong
+                ? Text(l10n.d('Te lang. Kies een kort tekstfragment.'))
+                : null,
+            value: _selected.contains(index),
+            onChanged: _busy || empty || tooLong
+                ? null
+                : (value) => _setSelected(index, value == true),
+          ),
+          if (!empty)
+            _TextExcerpt(
+              key: ValueKey('laya-review-preview-$index'),
+              textKey: ValueKey('laya-review-preview-text-$index'),
+              label: l10n.d('Voorbeeld'),
+              text: part.text,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _resultView(BuildContext context, int index) {
+    final l10n = context.l10n;
+    final result = _results[index];
+    final decision = result.decision;
+    return Column(
+      key: ValueKey('laya-review-result-$index'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_overview)
+          Text(
+            result.part.label,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        if (decision != null)
+          _DecisionResult(decision: decision)
+        else
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _errorText(l10n, result.failure!),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        if (decision != null || _overview)
+          _TextExcerpt(
+            key: ValueKey('laya-review-result-excerpt-$index'),
+            textKey: ValueKey('laya-review-result-text-$index'),
+            label: decision == null
+                ? l10n.d('Tekstfragment')
+                : l10n.d('Beoordeeld tekstfragment'),
+            text: result.part.text,
+          ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final result = _result;
-    final error = _error;
     final saveStatus = _saveStatusText(l10n);
     return AlertDialog(
       scrollable: true,
@@ -371,38 +511,39 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (result != null)
-              _DecisionResult(decision: result)
-            else if (error != null)
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _errorText(l10n, error),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              )
-            else if (_busy)
+            SizedBox.shrink(key: _statusAnchor),
+            for (var index = 0; index < _results.length; index++)
+              _resultView(context, index),
+            if (_busy) ...[
               LinearProgressIndicator(
                 semanticsLabel: l10n.d('Bezig met AI-analyse…'),
               ),
-            if (result != null || error != null || _busy)
               const SizedBox(height: 12),
-            TextField(
-              key: const Key('laya-review-text'),
-              controller: _text,
-              enabled: !_busy,
-              onChanged: _edit,
-              minLines: 3,
-              maxLines: 5,
-              maxLength: OllayaClient.maxStateChars,
-              decoration: InputDecoration(
-                labelText: l10n.d('Tekst'),
-                hintText: _needsExcerpt
-                    ? l10n.d('Plak een kort tekstfragment om te beoordelen.')
-                    : null,
-                hintMaxLines: 3,
+            ],
+            if (widget.parts.isNotEmpty) ...[
+              _modePicker(l10n),
+              const SizedBox(height: 12),
+            ],
+            if (_overview)
+              for (var index = 0; index < widget.parts.length; index++)
+                _partPicker(l10n, index)
+            else
+              TextField(
+                key: const Key('laya-review-text'),
+                controller: _text,
+                enabled: !_busy,
+                onChanged: _edit,
+                minLines: 3,
+                maxLines: 5,
+                maxLength: OllayaClient.maxStateChars,
+                decoration: InputDecoration(
+                  labelText: l10n.d('Tekst'),
+                  hintText: _needsExcerpt
+                      ? l10n.d('Plak een kort tekstfragment om te beoordelen.')
+                      : null,
+                  hintMaxLines: 3,
+                ),
               ),
-            ),
             TextField(
               key: const Key('laya-review-statement'),
               controller: _statement,
@@ -472,6 +613,27 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
       ],
     );
   }
+}
+
+class _TextExcerpt extends StatelessWidget {
+  const _TextExcerpt({
+    super.key,
+    required this.textKey,
+    required this.label,
+    required this.text,
+  });
+
+  final Key textKey;
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+    title: Text(label),
+    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+    childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+    children: [SelectableText(text, key: textKey)],
+  );
 }
 
 class _DecisionResult extends StatelessWidget {

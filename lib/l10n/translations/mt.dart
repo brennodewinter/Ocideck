@@ -1554,6 +1554,12 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Tekstfragment': 'Silta mit-test',
+  'Beoordeeld tekstfragment': 'Silta mit-test ivvalutata',
+  'Geen zichtbare tekst.': 'Ma hemmx test viżibbli.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Twila wisq. Agħżel silta qasira mit-test.',
+  'Inleiding': 'Introduzzjoni',
   'Ollaya is onbereikbaar.': 'Ollaya ma tistax tintlaħaq.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Risposta mhux mistennija waqt it-tfittxija għal Ollaya.',

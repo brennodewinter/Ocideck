@@ -1530,6 +1530,12 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Tekstfragment': 'Tekstilõik',
+  'Beoordeeld tekstfragment': 'Hinnatud tekstilõik',
+  'Geen zichtbare tekst.': 'Nähtav tekst puudub.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Liiga pikk. Vali lühike tekstilõik.',
+  'Inleiding': 'Sissejuhatus',
   'Ollaya is onbereikbaar.': 'Ollaya pole kättesaadav.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Ootamatu vastus Ollaya tuvastamisel.',

@@ -1544,6 +1544,12 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Tekstfragment': 'Teksto ištrauka',
+  'Beoordeeld tekstfragment': 'Įvertinta teksto ištrauka',
+  'Geen zichtbare tekst.': 'Nėra matomo teksto.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Per ilga. Pasirinkite trumpą teksto ištrauką.',
+  'Inleiding': 'Įvadas',
   'Ollaya is onbereikbaar.': 'Nepavyksta pasiekti Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Ieškant Ollaya gautas netikėtas atsakymas.',
