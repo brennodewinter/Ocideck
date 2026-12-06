@@ -1552,6 +1552,9 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Voorbeeldstellingen': 'Приклади тверджень',
+  'Vakjargon wordt uitgelegd.': 'Фаховий жаргон пояснюється.',
+  'De volgende stap is concreet.': 'Наступний крок є конкретним.',
   'Ollaya is onbereikbaar.': 'Ollaya недоступний.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Неочікувана відповідь під час виявлення Ollaya.',

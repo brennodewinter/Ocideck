@@ -1541,6 +1541,9 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Voorbeeldstellingen': 'Príklady tvrdení',
+  'Vakjargon wordt uitgelegd.': 'Odborné výrazy sú vysvetlené.',
+  'De volgende stap is concreet.': 'Ďalší krok je konkrétny.',
   'Ollaya is onbereikbaar.': 'Ollaya nie je dostupný.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Neočakávaná odpoveď pri zisťovaní Ollaya.',

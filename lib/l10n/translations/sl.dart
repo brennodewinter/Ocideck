@@ -1538,6 +1538,9 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Voorbeeldstellingen': 'Primeri trditev',
+  'Vakjargon wordt uitgelegd.': 'Strokovni izrazi so pojasnjeni.',
+  'De volgende stap is concreet.': 'Naslednji korak je konkreten.',
   'Ollaya is onbereikbaar.': 'Ollaya ni dosegljiva.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Nepričakovan odgovor pri odkrivanju Ollaye.',

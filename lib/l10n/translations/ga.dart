@@ -1566,6 +1566,9 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Voorbeeldstellingen': 'Ráitis shamplacha',
+  'Vakjargon wordt uitgelegd.': 'Mínítear an béarlagair teicniúil.',
+  'De volgende stap is concreet.': 'Tá an chéad chéim eile sonrach.',
   'Ollaya is onbereikbaar.': 'Ní féidir teacht ar Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Freagra gan choinne agus Ollaya á bhrath.',

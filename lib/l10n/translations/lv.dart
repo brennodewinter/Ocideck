@@ -1534,6 +1534,9 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Voorbeeldstellingen': 'Apgalvojumu piemēri',
+  'Vakjargon wordt uitgelegd.': 'Profesionālie termini ir izskaidroti.',
+  'De volgende stap is concreet.': 'Nākamais solis ir konkrēts.',
   'Ollaya is onbereikbaar.': 'Ollaya nav sasniedzams.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Negaidīta atbilde, meklējot Ollaya.',

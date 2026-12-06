@@ -1557,6 +1557,9 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Voorbeeldstellingen': 'Примерни твърдения',
+  'Vakjargon wordt uitgelegd.': 'Професионалният жаргон е обяснен.',
+  'De volgende stap is concreet.': 'Следващата стъпка е конкретна.',
   'Ollaya is onbereikbaar.': 'Ollaya е недостъпен.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Неочакван отговор при откриване на Ollaya.',

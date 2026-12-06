@@ -611,6 +611,9 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Voorbeeldstellingen': 'Ehèmpel di deklarashon',
+  'Vakjargon wordt uitgelegd.': 'Términonan tékniko ta spliká.',
+  'De volgende stap is concreet.': 'E siguiente paso ta konkreto.',
   'Ollaya is onbereikbaar.': 'Ollaya no ta alkansabel.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Kontesta ininesperá durante detekshon di Ollaya.',

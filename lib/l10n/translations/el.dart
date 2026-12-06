@@ -1561,6 +1561,9 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Voorbeeldstellingen': 'Παραδείγματα δηλώσεων',
+  'Vakjargon wordt uitgelegd.': 'Η ειδική ορολογία εξηγείται.',
+  'De volgende stap is concreet.': 'Το επόμενο βήμα είναι συγκεκριμένο.',
   'Ollaya is onbereikbaar.': 'Δεν είναι δυνατή η σύνδεση με το Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Απρόσμενη απόκριση κατά τον εντοπισμό του Ollaya.',

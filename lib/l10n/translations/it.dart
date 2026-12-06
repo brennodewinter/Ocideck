@@ -610,6 +610,9 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Voorbeeldstellingen': 'Esempi di affermazioni',
+  'Vakjargon wordt uitgelegd.': 'Il gergo tecnico viene spiegato.',
+  'De volgende stap is concreet.': 'Il passo successivo è concreto.',
   'Ollaya is onbereikbaar.': 'Ollaya non è raggiungibile.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Risposta inattesa durante il rilevamento di Ollaya.',

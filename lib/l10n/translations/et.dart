@@ -1530,6 +1530,9 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Voorbeeldstellingen': 'Näidisväited',
+  'Vakjargon wordt uitgelegd.': 'Erialatermineid selgitatakse.',
+  'De volgende stap is concreet.': 'Järgmine samm on konkreetne.',
   'Ollaya is onbereikbaar.': 'Ollaya pole kättesaadav.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Ootamatu vastus Ollaya tuvastamisel.',

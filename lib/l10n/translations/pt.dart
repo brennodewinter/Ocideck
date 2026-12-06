@@ -1563,6 +1563,9 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Voorbeeldstellingen': 'Exemplos de afirmações',
+  'Vakjargon wordt uitgelegd.': 'O jargão técnico é explicado.',
+  'De volgende stap is concreet.': 'O próximo passo é concreto.',
   'Ollaya is onbereikbaar.': 'O Ollaya está inacessível.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Resposta inesperada ao detetar o Ollaya.',

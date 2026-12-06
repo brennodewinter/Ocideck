@@ -1538,6 +1538,9 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Voorbeeldstellingen': 'Biispielussage',
+  'Vakjargon wordt uitgelegd.': 'Fachusdrück wärded erklärt.',
+  'De volgende stap is concreet.': 'De nächscht Schritt isch konkret.',
   'Ollaya is onbereikbaar.': 'Ollaya isch nöd erreichbar.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unerwarteti Antwort bim Sueche nach Ollaya.',

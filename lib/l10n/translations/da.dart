@@ -1538,6 +1538,9 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Voorbeeldstellingen': 'Eksempler på udsagn',
+  'Vakjargon wordt uitgelegd.': 'Fagudtryk bliver forklaret.',
+  'De volgende stap is concreet.': 'Det næste skridt er konkret.',
   'Ollaya is onbereikbaar.': 'Ollaya kan ikke nås.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Uventet svar under søgning efter Ollaya.',

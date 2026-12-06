@@ -612,6 +612,9 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Voorbeeldstellingen': 'Foarbyldstellings',
+  'Vakjargon wordt uitgelegd.': 'Faktaal wurdt útlein.',
+  'De volgende stap is concreet.': 'De folgjende stap is konkreet.',
   'Ollaya is onbereikbaar.': 'Ollaya is net berikber.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unferwachte reaksje by it opspoaren fan Ollaya.',

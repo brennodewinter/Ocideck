@@ -609,6 +609,9 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'Voorbeeldstellingen': 'Ejemplos de afirmaciones',
+  'Vakjargon wordt uitgelegd.': 'Se explica la jerga técnica.',
+  'De volgende stap is concreet.': 'El siguiente paso es concreto.',
   'Ollaya is onbereikbaar.': 'No se puede acceder a Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Respuesta inesperada al detectar Ollaya.',

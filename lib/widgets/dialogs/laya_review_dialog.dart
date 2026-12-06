@@ -101,7 +101,7 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
     text: _needsExcerpt ? '' : widget.text,
   );
   final _statement = TextEditingController(
-    text: AppLocalizations.active.d('De hoofdboodschap is duidelijk.'),
+    text: _statementExamples(AppLocalizations.active).first,
   );
   late final _server = TextEditingController(
     text: widget.settings?.baseUrl ?? OllayaClient.defaultBaseUrl,
@@ -157,6 +157,23 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
   }
 
   void _edit(String _) => setState(_clearReview);
+
+  static List<String> _statementExamples(AppLocalizations l10n) => [
+    l10n.d('De hoofdboodschap is duidelijk.'),
+    l10n.d('Vakjargon wordt uitgelegd.'),
+    l10n.d('De volgende stap is concreet.'),
+  ];
+
+  void _chooseStatement(String statement) {
+    if (_busy) return;
+    setState(() {
+      _statement.value = TextEditingValue(
+        text: statement,
+        selection: TextSelection.collapsed(offset: statement.length),
+      );
+      _clearReview();
+    });
+  }
 
   void _changeAddress(String _) => setState(() {
     _probeId++;
@@ -413,6 +430,24 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
               maxLines: 3,
               decoration: InputDecoration(labelText: l10n.d('Stelling')),
             ),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.d('Voorbeeldstellingen'),
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final statement in _statementExamples(l10n))
+                  ActionChip(
+                    label: Text(statement),
+                    onPressed: _busy ? null : () => _chooseStatement(statement),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
             TextField(
               key: const Key('laya-review-server'),
               controller: _server,

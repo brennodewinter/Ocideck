@@ -1537,6 +1537,9 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Voorbeeldstellingen': 'Exempel på påståenden',
+  'Vakjargon wordt uitgelegd.': 'Facktermer förklaras.',
+  'De volgende stap is concreet.': 'Nästa steg är konkret.',
   'Ollaya is onbereikbaar.': 'Ollaya kan inte nås.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Oväntat svar vid sökning efter Ollaya.',

@@ -1538,6 +1538,9 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Voorbeeldstellingen': 'Contoh pernyataan',
+  'Vakjargon wordt uitgelegd.': 'Istilah teknis dijelaskan.',
+  'De volgende stap is concreet.': 'Langkah selanjutnya bersifat konkret.',
   'Ollaya is onbereikbaar.': 'Ollaya tidak dapat dijangkau.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Respons tak terduga saat mendeteksi Ollaya.',

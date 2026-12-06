@@ -1554,6 +1554,9 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Voorbeeldstellingen': 'Eżempji ta’ stqarrijiet',
+  'Vakjargon wordt uitgelegd.': 'Il-ġargon tekniku jiġi spjegat.',
+  'De volgende stap is concreet.': 'Il-pass li jmiss huwa konkret.',
   'Ollaya is onbereikbaar.': 'Ollaya ma tistax tintlaħaq.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Risposta mhux mistennija waqt it-tfittxija għal Ollaya.',

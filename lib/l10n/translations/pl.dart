@@ -1548,6 +1548,9 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Voorbeeldstellingen': 'Przykładowe stwierdzenia',
+  'Vakjargon wordt uitgelegd.': 'Żargon branżowy jest wyjaśniony.',
+  'De volgende stap is concreet.': 'Następny krok jest konkretny.',
   'Ollaya is onbereikbaar.': 'Nie można połączyć się z Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Nieoczekiwana odpowiedź podczas wykrywania Ollaya.',

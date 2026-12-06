@@ -22,6 +22,8 @@ void main() {
   final close = find.byKey(const Key('laya-review-close'));
   final picker = find.byKey(const Key('laya-review-model-picker'));
   final launch = find.text('Open dialoog');
+  Finder example(String statement) =>
+      find.widgetWithText(ActionChip, statement);
 
   setUp(() {
     AppLocalizations.setActiveLanguageCode('nl');
@@ -128,6 +130,10 @@ void main() {
     await tester.pump();
     expect(calls, 1);
     expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    expect(tester.widget<TextField>(statementField).enabled, isFalse);
+    final chips = tester.widgetList<ActionChip>(find.byType(ActionChip));
+    expect(chips, hasLength(3));
+    expect(chips.map((chip) => chip.onPressed), everyElement(isNull));
     pending.complete(
       const OllayaDecision(model: 'laya:multilingual', probability: 0.875),
     );
@@ -141,6 +147,123 @@ void main() {
     expect(find.text('Juist'), findsNothing);
     expect(calls, 1);
     expect(await savedSettings(tester), isNull);
+  });
+
+  testWidgets('voorbeelden vullen alleen de stelling en wissen een resultaat', (
+    tester,
+  ) async {
+    const saved = LayaSettings(
+      baseUrl: 'http://127.0.0.1:7777',
+      model: 'laya:eigen-model',
+    );
+    final questions = <String>[];
+    await open(tester, ({
+      required baseUrl,
+      required model,
+      required state,
+      required question,
+    }) async {
+      questions.add(question);
+      expect(baseUrl, saved.baseUrl);
+      expect(model, saved.model);
+      expect(state, excerpt);
+      return const OllayaDecision(
+        model: 'laya:eigen-model',
+        probability: 0.875,
+      );
+    });
+    await tester.enterText(address, saved.baseUrl);
+    await tester.enterText(model, saved.model);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voorbeeldstellingen'), findsOneWidget);
+    final labels = tester
+        .widgetList<ActionChip>(find.byType(ActionChip))
+        .map((chip) => (chip.label as Text).data);
+    expect(labels, [
+      'De hoofdboodschap is duidelijk.',
+      'Vakjargon wordt uitgelegd.',
+      'De volgende stap is concreet.',
+    ]);
+    for (final statement in [
+      'Vakjargon wordt uitgelegd.',
+      'De hoofdboodschap is duidelijk.',
+      'De volgende stap is concreet.',
+    ]) {
+      await tester.ensureVisible(example(statement));
+      await tester.tap(example(statement));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(statementField).controller!.text,
+        statement,
+      );
+    }
+    expect(questions, isEmpty);
+
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(find.text('Juist'), findsOneWidget);
+
+    await tester.ensureVisible(example('Vakjargon wordt uitgelegd.'));
+    await tester.tap(example('Vakjargon wordt uitgelegd.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Juist'), findsNothing);
+    expect(find.text('Ollaya-instellingen opgeslagen.'), findsOneWidget);
+    expect(tester.widget<TextField>(textField).controller!.text, excerpt);
+    expect(tester.widget<TextField>(address).controller!.text, saved.baseUrl);
+    expect(tester.widget<TextField>(model).controller!.text, saved.model);
+    expect(await savedSettings(tester), saved);
+    expect(questions, ['De volgende stap is concreet.']);
+
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(questions, [
+      'De volgende stap is concreet.',
+      'Vakjargon wordt uitgelegd.',
+    ]);
+  });
+
+  testWidgets('een vertaald voorbeeld wist een fout en blijft bewerkbaar', (
+    tester,
+  ) async {
+    var calls = 0;
+    await open(tester, ({
+      required baseUrl,
+      required model,
+      required state,
+      required question,
+    }) async {
+      calls++;
+      expect(question, 'The main message is clear.');
+      throw const OllayaDecisionException(OllayaDecisionFailure.unavailable);
+    }, language: 'en');
+    expect(find.text('Example statements'), findsOneWidget);
+    expect(example('The main message is clear.'), findsOneWidget);
+    expect(example('Technical jargon is explained.'), findsOneWidget);
+    expect(example('The next step is concrete.'), findsOneWidget);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    final error = find.text(
+      'Check that Ollaya is running and the selected model is available.',
+    );
+    expect(error, findsOneWidget);
+
+    final jargon = example('Technical jargon is explained.');
+    await tester.ensureVisible(jargon);
+    await tester.tap(jargon);
+    await tester.pumpAndSettle();
+    expect(error, findsNothing);
+    expect(
+      tester.widget<TextField>(statementField).controller!.text,
+      'Technical jargon is explained.',
+    );
+    await tester.enterText(statementField, 'Technical terms are defined.');
+    expect(
+      tester.widget<TextField>(statementField).controller!.text,
+      'Technical terms are defined.',
+    );
+    expect(calls, 1);
   });
 
   testWidgets('een fout bewaart de invoer voor een nieuwe poging', (

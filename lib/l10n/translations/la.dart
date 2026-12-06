@@ -1549,6 +1549,9 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Voorbeeldstellingen': 'Exempla enuntiatorum',
+  'Vakjargon wordt uitgelegd.': 'Vocabula artis explicantur.',
+  'De volgende stap is concreet.': 'Gradus proximus definitus est.',
   'Ollaya is onbereikbaar.': 'Ollaya adiri non potest.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Responsum inopinatum dum Ollaya detegitur.',

@@ -764,6 +764,9 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Voorbeeldstellingen': 'Example statements',
+  'Vakjargon wordt uitgelegd.': 'Technical jargon is explained.',
+  'De volgende stap is concreet.': 'The next step is concrete.',
   'Ollaya is onbereikbaar.': 'Ollaya is unreachable.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unexpected response while detecting Ollaya.',

@@ -1552,6 +1552,9 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Voorbeeldstellingen': 'Exemple de afirmații',
+  'Vakjargon wordt uitgelegd.': 'Jargonul de specialitate este explicat.',
+  'De volgende stap is concreet.': 'Următorul pas este concret.',
   'Ollaya is onbereikbaar.': 'Ollaya nu poate fi accesat.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Răspuns neașteptat la detectarea Ollaya.',

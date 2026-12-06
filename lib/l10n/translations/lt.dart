@@ -1544,6 +1544,9 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Voorbeeldstellingen': 'Teiginių pavyzdžiai',
+  'Vakjargon wordt uitgelegd.': 'Specialieji terminai paaiškinami.',
+  'De volgende stap is concreet.': 'Kitas žingsnis yra konkretus.',
   'Ollaya is onbereikbaar.': 'Nepavyksta pasiekti Ollaya.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Ieškant Ollaya gautas netikėtas atsakymas.',
