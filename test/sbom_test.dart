@@ -88,7 +88,7 @@ void main() {
 
     test('PDFium runtime is separate from its MIT wrapper packages', () {
       final pdfium = cdxComponents.singleWhere(
-        (component) => component['bom-ref'] == 'runtime:pdfium@chromium-7811',
+        (component) => component['bom-ref'] == 'runtime:pdfium@chromium-8125',
       );
       expect(pdfium['name'], 'PDFium');
       expect(pdfium['licenses'].toString(), contains('Apache-2.0'));
@@ -410,7 +410,7 @@ void main() {
       final wrapper = graph.keys.firstWhere(
         (ref) => ref.startsWith('pkg:pub/pdfium_dart@'),
       );
-      expect(graph[wrapper], contains('runtime:pdfium@chromium-7811'));
+      expect(graph[wrapper], contains('runtime:pdfium@chromium-8125'));
     });
 
     test('SPDX carries the same edges as CycloneDX', () {

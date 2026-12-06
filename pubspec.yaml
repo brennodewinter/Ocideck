@@ -48,17 +48,14 @@ dependencies:
   desktop_drop: ^0.8.4
   image: ^4.9.1
   # dartcv4 is de opvolger van het teruggetrokken opencv_core: dat pakket is
-  # retired voor Flutter >= 3.38 (wij draaien 3.50.0). De prebuilt OpenCV-pack
+  # retired voor Flutter >= 3.38. De prebuilt OpenCV-pack
   # van opencv_core -> dartcv4 1.1.8 paste niet meer bij de Windows-toolchain,
   # waardoor `flutter build windows` afbrak op find_package(OpenCV). Alleen
   # gebruikt in lib/services/privacy/image_face_scan_io.dart (YuNet-detectie).
-  # Minimaal 2.3.1: vanaf daar volgt de OpenCV-build de deployment target van
-  # de app (12.0) in plaats van een vaste waarde. Onder Xcode 27 weigert
-  # xcodebuild een MACOSX_DEPLOYMENT_TARGET van 10.15 — de terugval van
-  # native_toolchain_cmake als er geen doelversie binnenkomt — met "the range
-  # of supported deployment target versions is 12.0 to 27.0". Een verouderde
-  # .dart_tool/hooks_runner-cache kan die fout ook laten zien; eerst opruimen.
-  dartcv4: ^2.3.1
+  # Minimaal 2.3.3 voor correcte levensduur van FFI-geheugen en een aparte
+  # linkstap voor het weglaten van ongebruikte symbolen. De OpenCV-build volgt
+  # de deployment target van de app (12.0), vereist door Xcode 27.
+  dartcv4: ^2.3.3
   flutter_math_fork: ^0.7.4
   wakelock_plus: ^1.7.0
   # Taalbewuste getalnotatie in tabelcellen (render-time, opt-in per kolom).
