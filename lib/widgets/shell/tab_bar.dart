@@ -53,9 +53,9 @@ class _AppTabBar extends StatelessWidget {
                       Semantics(
                         button: true,
                         selected: dossierActive,
-                        child: InkWell(
+                        child: _TabFocusInk(
                           onTap: onDossierSelect,
-                          focusColor: panelText.withValues(alpha: 0.24),
+                          selected: dossierActive,
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 200),
                             child: Ink(
@@ -104,9 +104,8 @@ class _AppTabBar extends StatelessWidget {
           ),
           Tooltip(
             message: l10n.t('newTab'),
-            child: InkWell(
+            child: _TabFocusInk(
               onTap: onAdd,
-              focusColor: panelText.withValues(alpha: 0.24),
               child: SizedBox(
                 width: 36,
                 height: 36,
@@ -153,6 +152,59 @@ BoxDecoration _tabDecoration(ThemeData theme, bool selected) {
       bottom: selected
           ? indicator
           : indicator.copyWith(color: Colors.transparent),
+    ),
+  );
+}
+
+class _TabFocusInk extends StatefulWidget {
+  const _TabFocusInk({
+    required this.onTap,
+    required this.child,
+    this.selected = false,
+  });
+
+  final VoidCallback? onTap;
+  final Widget child;
+  final bool selected;
+
+  @override
+  State<_TabFocusInk> createState() => _TabFocusInkState();
+}
+
+class _TabFocusInkState extends State<_TabFocusInk> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: widget.onTap,
+    onFocusChange: (focused) => setState(() => _focused = focused),
+    focusColor: Colors.transparent,
+    child: Stack(
+      fit: StackFit.passthrough,
+      children: [
+        widget.child,
+        if (_focused)
+          Positioned.fill(
+            left: 2,
+            top: 1,
+            right: 2,
+            bottom: 3,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: const ValueKey('tab-keyboard-focus-outline'),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: AppChrome.navigationForeground(
+                      Theme.of(context),
+                      selected: widget.selected,
+                    ),
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     ),
   );
 }
@@ -216,9 +268,9 @@ class _TabChipState extends State<_TabChip> {
     return Semantics(
       button: true,
       selected: isActive,
-      child: InkWell(
+      child: _TabFocusInk(
         onTap: onTap,
-        focusColor: panelText.withValues(alpha: 0.24),
+        selected: isActive,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 80, maxWidth: 200),
           child: Ink(
