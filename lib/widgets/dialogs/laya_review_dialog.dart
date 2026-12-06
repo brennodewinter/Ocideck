@@ -12,12 +12,13 @@ import '../../platform/platform_features.dart';
 import '../../state/laya_settings_provider.dart';
 
 /// Requests a local assessment of a single statement.
-typedef LayaReview = Future<OllayaDecision> Function({
-  required String baseUrl,
-  required String model,
-  required String state,
-  required String question,
-});
+typedef LayaReview =
+    Future<OllayaDecision> Function({
+      required String baseUrl,
+      required String model,
+      required String state,
+      required String question,
+    });
 
 /// Probes the configured server with metadata-only requests.
 final layaDiscoveryProvider = Provider<Future<OllayaCatalog> Function(String)>(
