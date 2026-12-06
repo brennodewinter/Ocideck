@@ -301,7 +301,7 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
-          alignment: AlignmentDirectional.centerStart,
+          alignment: Alignment.centerLeft,
           child: TextButton.icon(
             key: const Key('laya-review-discover'),
             onPressed: _canDetect ? _detect : null,
