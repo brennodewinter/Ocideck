@@ -374,14 +374,16 @@ lijken te ontbreken:
   uit te zetten, of *Toevoegingsdatum* om nieuwe downloads bij elkaar te zien.
   De instelling geldt ook voor andere apps. Je kunt een `.md`- of
   `.ocideck`-bestand ook vanuit Finder naar het hoofdvenster van OciDeck
-  slepen om het direct te openen.
+  slepen om het direct te openen. In OciDeck Web op een Mac kan dezelfde
+  groepering zichtbaar zijn wanneer de browser het macOS-openvenster gebruikt.
 - **Linux.** Het venster komt van de desktopportal. Tot en met
   xdg-desktop-portal 1.16 (Debian 12, Ubuntu 22.04) laat de portal bij het openen
-  van een bestand de voorgestelde map weg, zodat een GTK-venster in *Recent*
-  begint. Die lijst bevat alleen bestanden die de desktop als gebruikt heeft
-  vastgelegd: oudere bestanden staan erin, een net geschreven bestand niet. Ga in
-  het venster zelf naar de bibliotheekmap. Vanaf versie 1.18 opent de voorgestelde
-  map wel.
+  van een bestand de voorgestelde map weg, waardoor een GTK-venster in *Recent*
+  kan beginnen. Die lijst bevat alleen bestanden die de desktop als gebruikt
+  heeft vastgelegd. Ga in het venster zelf naar de map waarin het bestand staat.
+  Vanaf versie 1.18 geeft de portal de voorgestelde map door. De bestandskiezer
+  van je desktop bepaalt of die map wordt geopend.
+  [XDG Desktop Portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.FileChooser.html#org-freedesktop-portal-filechooser-openfile)
 
 Voor een bestand in de OciDeck-bibliotheek kun je ook de lijst in het
 Openen-venster zelf gebruiken. Zie [#2561](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/2561)

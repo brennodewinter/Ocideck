@@ -349,13 +349,15 @@ program has just written can seem to be missing:
   (the grid button with the arrow), choose *None* to turn grouping off or
   *Date Added* to see new downloads together. The setting also applies to
   other apps. You can also drag a `.md` or `.ocideck` file from Finder onto
-  the main OciDeck window to open it directly.
+  the main OciDeck window to open it directly. OciDeck Web on a Mac can show
+  the same grouping when the browser uses the macOS Open dialog.
 - **Linux.** The dialog comes from the desktop portal. Up to xdg-desktop-portal
   1.16 (Debian 12, Ubuntu 22.04), the portal drops the suggested folder when
-  opening a file, so a GTK dialog starts in *Recent*. That list holds only files
-  the desktop has recorded as used: older files appear, a newly written one does
-  not. Go to the library folder in the dialog yourself. Version 1.18 and later
-  open the suggested folder.
+  opening a file, so a GTK dialog can start in *Recent*. That list holds only
+  files the desktop has recorded as used. Go to the folder containing the file
+  in the dialog. Version 1.18 and later forward the suggested folder. Your
+  desktop's file chooser decides whether to open it.
+  [XDG Desktop Portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.FileChooser.html#org-freedesktop-portal-filechooser-openfile)
 
 For files in the OciDeck library, you can also use the list in OciDeck's own Open
 dialog. See [#2561](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues/2561)
