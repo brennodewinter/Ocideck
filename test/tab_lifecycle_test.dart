@@ -1,3 +1,5 @@
+import 'package:app_appearance/app_appearance.dart' show AppChrome;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,10 +8,12 @@ import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/markdown_kind.dart';
 import 'package:ocideck/models/slide.dart';
+import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/services/document_deck_bridge.dart';
 import 'package:ocideck/state/deck_provider.dart';
 import 'package:ocideck/state/editor_provider.dart';
 import 'package:ocideck/state/privacy_provider.dart';
+import 'package:ocideck/state/settings_provider.dart';
 import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/widgets/app_shell.dart';
 import 'package:ocideck/widgets/slides/slide_thumbnail.dart';
@@ -62,6 +66,72 @@ void main() {
     expect(closing.mounted, isFalse, reason: 'closed deck must be disposed');
     expect(survivor.mounted, isTrue, reason: 'surviving deck must stay alive');
   });
+
+  testWidgets(
+    'het toetsenbord kiest een tab die actief blijft bij profielwissels',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AppShell)),
+      );
+      final first = container.read(tabsProvider).current!;
+      first.deckNotifier.loadDeck(
+        Deck(
+          title: 'Eerste tab',
+          slides: [Slide.create(SlideType.title).copyWith(title: 'Eerste dia')],
+        ),
+      );
+      await tester.pump();
+      container.read(tabsProvider.notifier).newEmptyTab();
+      await tester.pumpAndSettle();
+
+      final tabLabel = find.text('Eerste tab');
+      expect(container.read(tabsProvider).current!.id, isNot(first.id));
+      final focus = Focus.of(tester.element(tabLabel));
+      focus.requestFocus();
+      await tester.pump();
+      expect(focus.hasPrimaryFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(container.read(tabsProvider).current!.id, first.id);
+
+      final tabText = find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.selected == true,
+        ),
+        matching: find.text('Eerste tab'),
+      );
+      expect(tabText, findsOneWidget);
+      final settings = container.read(settingsProvider.notifier);
+      for (final profile in AppAppearanceProfile.builtIns) {
+        await settings.setAppAppearanceProfiles(
+          const [],
+          selectedName: profile.name,
+          shareSelection: false,
+        );
+        await tester.pumpAndSettle();
+        final theme = Theme.of(tester.element(tabText));
+        final ink = tester.widget<Ink>(
+          find.ancestor(of: tabText, matching: find.byType(Ink)).first,
+        );
+        final decoration = ink.decoration! as BoxDecoration;
+        expect(decoration.color, AppChrome.navigationHighlight(theme));
+        expect(
+          (decoration.border! as Border).bottom,
+          AppChrome.navigationIndicator(theme),
+        );
+        expect(
+          theme.brightness,
+          profile.isDark ? Brightness.dark : Brightness.light,
+        );
+        expect(container.read(tabsProvider).current!.id, first.id);
+        expect(focus.hasPrimaryFocus, isTrue);
+      }
+    },
+  );
 
   // Regression: while a tab (or the window) is closing, Riverpod can dispose
   // the tab's DeckNotifier one rebuild before the TabInfo leaves the tab bar.

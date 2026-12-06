@@ -27,19 +27,17 @@ class _AppTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final palette = Theme.of(context).extension<AppPalette>()!;
-    return _tabRow(context, l10n, palette);
+    final theme = Theme.of(context);
+    return Material(
+      color: AppChrome.panel(theme),
+      child: _tabRow(theme, context.l10n),
+    );
   }
 
-  Widget _tabRow(
-    BuildContext context,
-    AppLocalizations l10n,
-    AppPalette palette,
-  ) {
-    return Container(
+  Widget _tabRow(ThemeData theme, AppLocalizations l10n) {
+    final panelText = AppChrome.panelText(theme);
+    return SizedBox(
       height: 36,
-      color: palette.panel,
       child: Row(
         children: [
           Expanded(
@@ -54,35 +52,31 @@ class _AppTabBar extends StatelessWidget {
                       label: dossierTitle,
                       child: InkWell(
                         onTap: onDossierSelect,
-                        child: Container(
+                        focusColor: panelText.withValues(alpha: 0.24),
+                        child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 200),
-                          height: 36,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: dossierActive
-                                ? palette.panelText.withValues(alpha: 0.12)
-                                : Colors.transparent,
-                            border: Border(
-                              bottom: BorderSide(
-                                color: dossierActive
-                                    ? Theme.of(context).colorScheme.secondary
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.folder_copy_outlined, size: 15),
-                              const SizedBox(width: 7),
-                              Flexible(
-                                child: Text(
-                                  dossierTitle!,
-                                  overflow: TextOverflow.ellipsis,
+                          child: Ink(
+                            height: 36,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: _tabDecoration(theme, dossierActive),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.folder_copy_outlined,
+                                  size: 15,
+                                  color: panelText,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 7),
+                                Flexible(
+                                  child: Text(
+                                    dossierTitle!,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: panelText),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -93,8 +87,6 @@ class _AppTabBar extends StatelessWidget {
                       isActive: !dossierActive && i == tabsState.clampedIndex,
                       showClose:
                           tabsState.tabs.length > 1 || tabsState.tabs[i].isOpen,
-                      panelText: palette.panelText,
-                      accent: Theme.of(context).colorScheme.secondary,
                       onTap: () => onSelect(i),
                       onClose: () => onClose(i),
                     ),
@@ -106,13 +98,14 @@ class _AppTabBar extends StatelessWidget {
             message: l10n.t('newTab'),
             child: InkWell(
               onTap: onAdd,
+              focusColor: panelText.withValues(alpha: 0.24),
               child: SizedBox(
                 width: 36,
                 height: 36,
                 child: Icon(
                   Icons.add,
                   size: 16,
-                  color: palette.panelText.withValues(alpha: 0.55),
+                  color: panelText.withValues(alpha: 0.55),
                 ),
               ),
             ),
@@ -123,7 +116,7 @@ class _AppTabBar extends StatelessWidget {
               icon: Icon(
                 Icons.folder_copy_outlined,
                 size: 18,
-                color: palette.panelText,
+                color: panelText,
               ),
               onSelected: (value) =>
                   value == 'new' ? onNewDossier?.call() : onOpenDossier?.call(),
@@ -144,14 +137,24 @@ class _AppTabBar extends StatelessWidget {
   }
 }
 
+BoxDecoration _tabDecoration(ThemeData theme, bool selected) {
+  final indicator = AppChrome.navigationIndicator(theme);
+  return BoxDecoration(
+    color: selected ? AppChrome.navigationHighlight(theme) : Colors.transparent,
+    border: Border(
+      bottom: selected
+          ? indicator
+          : indicator.copyWith(color: Colors.transparent),
+    ),
+  );
+}
+
 class _TabChip extends StatefulWidget {
   final TabInfo tab;
   final bool isActive;
   final bool showClose;
   final VoidCallback onTap;
   final VoidCallback onClose;
-  final Color panelText;
-  final Color accent;
 
   const _TabChip({
     required this.tab,
@@ -159,8 +162,6 @@ class _TabChip extends StatefulWidget {
     required this.showClose,
     required this.onTap,
     required this.onClose,
-    required this.panelText,
-    required this.accent,
   });
 
   @override
@@ -171,8 +172,6 @@ class _TabChipState extends State<_TabChip> {
   TabInfo get tab => widget.tab;
   bool get isActive => widget.isActive;
   bool get showClose => widget.showClose;
-  Color get panelText => widget.panelText;
-  Color get accent => widget.accent;
   VoidCallback get onTap => widget.onTap;
   VoidCallback get onClose => widget.onClose;
 
@@ -203,80 +202,84 @@ class _TabChipState extends State<_TabChip> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minWidth: 80, maxWidth: 200),
-        height: 36,
-        decoration: BoxDecoration(
-          color: isActive
-              ? panelText.withValues(alpha: 0.12)
-              : Colors.transparent,
-          border: Border(
-            bottom: BorderSide(
-              color: isActive ? accent : Colors.transparent,
-              width: 2,
+    final theme = Theme.of(context);
+    final panelText = AppChrome.panelText(theme);
+    return Semantics(
+      button: true,
+      selected: isActive,
+      child: InkWell(
+        onTap: onTap,
+        focusColor: panelText.withValues(alpha: 0.24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 80, maxWidth: 200),
+          child: Ink(
+            height: 36,
+            decoration: _tabDecoration(theme, isActive),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Een documenttabblad draagt een klein icoon vooraan, zodat het in
+                // één oogopslag te onderscheiden is van een presentatietabblad. De
+                // soort volgt uit de afwezigheid van `marp: true` (zie MarkdownKind).
+                if (tab.kind.isDocument)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 5),
+                    child: Tooltip(
+                      message: context.l10n.d('Document'),
+                      child: Icon(
+                        Icons.description_outlined,
+                        size: 13,
+                        color: panelText.withValues(
+                          alpha: isActive ? 0.9 : 0.6,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (tab.isDirty)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(right: 5),
+                    decoration: const BoxDecoration(
+                      color: Colors.orangeAccent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                Flexible(
+                  child: Text(
+                    tab.label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppChrome.navigationForeground(
+                        theme,
+                        selected: isActive,
+                      ),
+                      fontWeight: isActive
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (showClose) ...[
+                  const SizedBox(width: 4),
+                  InkWell(
+                    onTap: onClose,
+                    borderRadius: BorderRadius.circular(3),
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: Icon(
+                        Icons.close,
+                        size: 12,
+                        color: panelText.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Een documenttabblad draagt een klein icoon vooraan, zodat het in
-            // één oogopslag te onderscheiden is van een presentatietabblad. De
-            // soort volgt uit de afwezigheid van `marp: true` (zie MarkdownKind).
-            if (tab.kind.isDocument)
-              Padding(
-                padding: const EdgeInsets.only(right: 5),
-                child: Tooltip(
-                  message: context.l10n.d('Document'),
-                  child: Icon(
-                    Icons.description_outlined,
-                    size: 13,
-                    color: panelText.withValues(alpha: isActive ? 0.9 : 0.6),
-                  ),
-                ),
-              ),
-            if (tab.isDirty)
-              Container(
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.only(right: 5),
-                decoration: const BoxDecoration(
-                  color: Colors.orangeAccent,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            Flexible(
-              child: Text(
-                tab.label,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isActive
-                      ? panelText
-                      : panelText.withValues(alpha: 0.72),
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (showClose) ...[
-              const SizedBox(width: 4),
-              InkWell(
-                onTap: onClose,
-                borderRadius: BorderRadius.circular(3),
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: Icon(
-                    Icons.close,
-                    size: 12,
-                    color: panelText.withValues(alpha: 0.55),
-                  ),
-                ),
-              ),
-            ],
-          ],
         ),
       ),
     );
