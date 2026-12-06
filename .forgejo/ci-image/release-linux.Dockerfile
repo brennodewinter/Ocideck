@@ -1,5 +1,5 @@
 # Refresh outside a release. Candidate jobs consume the published digest.
-FROM pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+FROM pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
 ARG SOURCE_REVISION
 LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 RUN apt-get -o APT::Update::Error-Mode=any update \

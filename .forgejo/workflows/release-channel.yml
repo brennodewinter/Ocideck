@@ -45,7 +45,7 @@ jobs:
       completed: ${{ steps.windows.outputs.completed }}
     container:
       options: --cpus 2 --memory ${{ inputs.channel == 'windows' && '4g' || '8g' }}
-      image: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:4350182214df7464bb1cebc7b071f39ed2dee74a654ed688770de75617659341' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' }}
+      image: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:842f6f132961c13449f120357d88b2e9908c9c40db695f4576257622a98432b8' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -57,7 +57,7 @@ jobs:
         env:
           FORGEJO_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ inputs.source_sha }}
-          EXPECTED_IMAGE: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:4350182214df7464bb1cebc7b071f39ed2dee74a654ed688770de75617659341' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841' }}
+          EXPECTED_IMAGE: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:842f6f132961c13449f120357d88b2e9908c9c40db695f4576257622a98432b8' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b' }}
           EXPECTED_MEMORY_GIB: "${{ inputs.channel == 'windows' && '4' || '8' }}"
         run: node controller/tool/enforce_release_cpu.cjs
       - name: Vaste bron controleren voor broncode wordt uitgevoerd
@@ -584,7 +584,7 @@ jobs:
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -595,7 +595,7 @@ jobs:
         env:
           FORGEJO_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ inputs.source_sha }}
-          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.0@sha256:e43e18573ee176a5f19165230e959d559d3f5d0116d9f151619529f99cba2841
+          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
           EXPECTED_MEMORY_GIB: "4"
         run: node tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a
