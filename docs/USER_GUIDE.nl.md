@@ -4318,6 +4318,14 @@ is duidelijk’ en start de beoordeling. Het percentage geeft aan hoe
 waarschijnlijk het model de stelling vindt. Een lange selectie kun je vóór de
 beoordeling inkorten.
 
+Kies **Overzicht** in dezelfde dialoog om meerdere hoofdstukken of
+dia’s te beoordelen. Vink de gewenste onderdelen aan en klap ze uit om de tekst
+te controleren. Vul één stelling in en kies **Starten**. Laya beoordeelt de
+gekozen onderdelen één voor één. Klap een uitkomst uit om de exacte verstuurde
+tekst terug te lezen of te kopiëren. Als een onderdeel te lang is, kies je
+**Tekstfragment** om een kortere tekst te beoordelen. Bij het sluiten verdwijnen
+de uitkomsten en gaan er geen nieuwe verzoeken uit.
+
 ### Inschakelen
 
 Twee schakelaars, bewust uit elkaar:

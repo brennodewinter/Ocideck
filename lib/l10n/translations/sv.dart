@@ -1537,6 +1537,12 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Tekstfragment': 'Textutdrag',
+  'Beoordeeld tekstfragment': 'Bedömt textutdrag',
+  'Geen zichtbare tekst.': 'Ingen synlig text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'För långt. Välj ett kort textutdrag.',
+  'Inleiding': 'Inledning',
   'Ollaya is onbereikbaar.': 'Ollaya kan inte nås.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Oväntat svar vid sökning efter Ollaya.',

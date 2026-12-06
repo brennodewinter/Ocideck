@@ -1542,6 +1542,12 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Tekstfragment': 'Odlomak teksta',
+  'Beoordeeld tekstfragment': 'Ocijenjeni odlomak teksta',
+  'Geen zichtbare tekst.': 'Nema vidljivog teksta.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Predugo. Odaberite kratak odlomak teksta.',
+  'Inleiding': 'Uvod',
   'Ollaya is onbereikbaar.': 'Ollaya nije dostupan.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Neočekivan odgovor pri otkrivanju servisa Ollaya.',

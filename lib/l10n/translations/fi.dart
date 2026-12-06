@@ -1538,6 +1538,12 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Tekstfragment': 'Tekstikatkelma',
+  'Beoordeeld tekstfragment': 'Arvioitu tekstikatkelma',
+  'Geen zichtbare tekst.': 'Ei näkyvää tekstiä.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Liian pitkä. Valitse lyhyt tekstikatkelma.',
+  'Inleiding': 'Johdanto',
   'Ollaya is onbereikbaar.': 'Ollayaa ei tavoiteta.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Odottamaton vastaus Ollayaa etsittäessä.',

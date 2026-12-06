@@ -1557,6 +1557,12 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Tekstfragment': 'Откъс от текста',
+  'Beoordeeld tekstfragment': 'Оценен откъс от текста',
+  'Geen zichtbare tekst.': 'Няма видим текст.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Твърде дълъг. Изберете кратък откъс от текста.',
+  'Inleiding': 'Въведение',
   'Ollaya is onbereikbaar.': 'Ollaya е недостъпен.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Неочакван отговор при откриване на Ollaya.',

@@ -764,6 +764,12 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Tekstfragment': 'Text excerpt',
+  'Beoordeeld tekstfragment': 'Reviewed text excerpt',
+  'Geen zichtbare tekst.': 'No visible text.',
+  'Te lang. Kies een kort tekstfragment.':
+      'Too long. Choose a short text excerpt.',
+  'Inleiding': 'Introduction',
   'Ollaya is onbereikbaar.': 'Ollaya is unreachable.',
   'Onverwacht antwoord bij Ollaya-detectie.':
       'Unexpected response while detecting Ollaya.',
