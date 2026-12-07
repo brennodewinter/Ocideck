@@ -9,6 +9,7 @@ import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart' show SlideType;
 import 'package:ocideck/theme/app_theme.dart';
 import 'package:ocideck/state/settings_provider.dart';
+import 'package:ocideck/state/tabs_provider.dart';
 import 'package:ocideck/state/transcription_provider.dart';
 import 'package:ocideck/widgets/dialogs/settings/chrome_font_size_slider.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
@@ -36,6 +37,7 @@ void main() {
     Size surfaceSize = const Size(1500, 1100),
     Map<String, Object> prefs = const {},
     bool openDocumentStyles = false,
+    void Function(ProviderContainer)? beforeOpen,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     tester.view.devicePixelRatio = 1;
@@ -72,10 +74,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    beforeOpen?.call(container);
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    return ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    return container;
   }
 
   /// De stijlbouwer opent op het algemene vlak — daar staat wat beide vlakken
@@ -355,6 +361,79 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await deleteEnabled(tester), isTrue);
+  });
+
+  testWidgets('een gewiste stijl keert niet terug via een open presentatie', (
+    tester,
+  ) async {
+    const removed = ThemeProfile(name: '191126 Introslides');
+    const active = ThemeProfile(name: 'RET');
+    final container = await openAppearanceTab(
+      tester,
+      prefs: {
+        'themeProfiles': jsonEncode([
+          ThemeProfile.libreKat.toJson(),
+          removed.toJson(),
+          active.toJson(),
+        ]),
+        'selectedThemeProfileName': active.name,
+        'documentDefaultStyle': removed.name,
+        'documentStyleEnforced': true,
+      },
+      beforeOpen: (container) {
+        container
+            .read(tabsProvider.notifier)
+            .newDeckInNewTab('Open presentatie');
+        container
+            .read(tabsProvider)
+            .current!
+            .deckNotifier
+            .updateThemeProfile(removed);
+      },
+    );
+    addTearDown(container.dispose);
+
+    final picker = find.byKey(const Key('style-profile-picker'));
+    DropdownButton<String> dropdown() => tester.widget(picker);
+    final save = find.widgetWithText(ElevatedButton, 'Opslaan');
+    final prefs = await SharedPreferences.getInstance();
+
+    expect(dropdown().value, removed.name);
+    await tester.tap(await openStyleAction(tester, 'Profiel verwijderen'));
+    await tester.pumpAndSettle();
+    expect(dropdown().value, active.name);
+    expect(
+      dropdown().items!.map((item) => item.value),
+      isNot(contains(removed.name)),
+    );
+
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(prefs.getString('themeProfiles'), isNot(contains(removed.name)));
+    expect(prefs.getString('selectedThemeProfileName'), active.name);
+    expect(prefs.getString('documentDefaultStyle'), isNull);
+    expect(prefs.getBool('documentStyleEnforced'), isFalse);
+    expect(
+      container
+          .read(tabsProvider)
+          .current!
+          .deckNotifier
+          .currentState
+          .deck!
+          .themeProfile
+          .name,
+      removed.name,
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(
+      dropdown().items!.map((item) => item.value),
+      isNot(contains(removed.name)),
+    );
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(prefs.getString('themeProfiles'), isNot(contains(removed.name)));
   });
 
   // #2662: met één eigen profiel was de knop klikbaar omdat hij op de

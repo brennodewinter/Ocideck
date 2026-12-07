@@ -42,16 +42,14 @@ extension _SettingsProfile on _SettingsDialogState {
     _adoptProfile(selected);
   }
 
-  void _saveStyleProfiles(SettingsNotifier notifier) {
+  Future<void> _saveStyleProfiles(SettingsNotifier notifier) {
     _commitEditedStyleProfile(this);
-    unawaited(
-      replaceThemeProfiles(
-        notifier,
-        _styleProfiles,
-        selectedName: widget.openDocumentStyles
-            ? _selectedApplicationProfileName
-            : _originalName,
-      ),
+    final saving = replaceThemeProfiles(
+      notifier,
+      _styleProfiles,
+      selectedName: widget.openDocumentStyles
+          ? _selectedApplicationProfileName
+          : _originalName,
     );
     // De documentbeheerder kan profielen bekijken en aanpassen zonder de
     // geselecteerde presentatiestijl te veranderen.
@@ -59,6 +57,7 @@ extension _SettingsProfile on _SettingsDialogState {
       final deck = ref.read(tabsProvider).current?.deckNotifierOrNull;
       deck?.updateThemeProfile(_themeProfile);
     }
+    return saving;
   }
 
   void _notifyDocumentStyleRenamed() {
@@ -85,7 +84,15 @@ extension _SettingsProfile on _SettingsDialogState {
       for (final profile in _styleProfiles)
         if (profile.name != removing) profile,
     ];
-    _adoptProfile(_styleProfiles.first);
+    if (_documentLayout.defaultStyle == removing) {
+      _documentLayout.defaultStyle = null;
+      _documentLayout.styleEnforced = false;
+    }
+    final selected = _styleProfiles.firstWhere(
+      (profile) => profile.name == _selectedApplicationProfileName,
+      orElse: () => _styleProfiles.first,
+    );
+    _adoptProfile(selected, applyToDeck: false);
   }
 
   void _createProfile({bool fromStandard = false}) {
