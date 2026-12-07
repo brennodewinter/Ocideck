@@ -3,6 +3,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 
 import '../../utils/log.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 
 import 'display_info_data.dart';
 export 'display_info_data.dart';
@@ -45,13 +46,18 @@ int? screenIndexContaining(List<DisplayInfo> displays, Offset? point) {
 /// Immutable display enumeration for one placement decision. Indices never
 /// cross the native boundary; a target is identified within this snapshot.
 class DisplaySnapshot {
-  DisplaySnapshot(List<DisplayInfo> displays, this.windowCenter)
-    : displays = List.unmodifiable(displays);
+  DisplaySnapshot(
+    List<DisplayInfo> displays,
+    this.windowCenter, {
+    this.presenterDisplayId,
+  }) : displays = List.unmodifiable(displays);
 
   final List<DisplayInfo> displays;
   final Offset? windowCenter;
+  final String? presenterDisplayId;
 
   DisplayInfo? get presenter {
+    if (presenterDisplayId != null) return find(presenterDisplayId);
     final index = screenIndexContaining(displays, windowCenter);
     return index == null ? null : displays[index];
   }
@@ -83,7 +89,7 @@ class DisplaySnapshot {
 
 /// The sole application access to a display list and window center. Invalid,
 /// ambiguous or failed enumeration is an empty snapshot, never a guessed index.
-DisplaySnapshot captureDisplaySnapshot() {
+Future<DisplaySnapshot> captureDisplaySnapshot() async {
   try {
     final displays = _readDisplays();
     if (displays.isEmpty) return DisplaySnapshot(const [], null);
@@ -97,6 +103,14 @@ DisplaySnapshot captureDisplaySnapshot() {
               !d.hasValidBounds,
         )) {
       throw StateError('Invalid or ambiguous display snapshot');
+    }
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+      // Individually scaled Win32 coordinates can overlap at different DPIs.
+      // Use the monitor of the actual presenter window (#3507).
+      final presenterId = await const MethodChannel(
+        'ocideck/window',
+      ).invokeMethod<String>('getPresentationDisplayId');
+      return DisplaySnapshot(displays, null, presenterDisplayId: presenterId);
     }
     return DisplaySnapshot(displays, _windowCenter());
   } catch (error) {
@@ -134,8 +148,12 @@ Future<DisplayInfo> coverAudienceDisplay(
 Future<void> moveToDisplay(
   DisplayInfo target, {
   required DisplayInfo previous,
+  bool Function()? isCancelled,
 }) async {
-  final live = captureDisplaySnapshot();
+  final live = await captureDisplaySnapshot();
+  if (isCancelled?.call() == true) {
+    throw StateError('Display move cancelled');
+  }
   final display = live.find(target.nativeId);
   if (target.nativeId == previous.nativeId ||
       !live.canPresentAudience ||

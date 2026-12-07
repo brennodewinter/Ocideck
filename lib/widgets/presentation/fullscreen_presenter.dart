@@ -335,7 +335,7 @@ class FullscreenPresenter extends StatefulWidget {
     final costConfig = deck.presentationCosts;
 
     final snapshot = supportsDualScreenPresenter
-        ? captureDisplaySnapshot()
+        ? await captureDisplaySnapshot()
         : null;
     final displayCount = snapshot?.canPresentAudience == true
         ? snapshot!.displays.length
@@ -594,7 +594,7 @@ class FullscreenPresenter extends StatefulWidget {
       audienceHandle = await AudienceWindowHandle.open(argument);
       // `coverScreen` also reveals the window. Showing it first could make the
       // fresh macOS window join the fullscreen Space before becoming borderless.
-      await audienceHandle.cover(captureDisplaySnapshot());
+      await audienceHandle.cover(await captureDisplaySnapshot());
     } catch (e) {
       logError(
         'FullscreenPresenter.showDualScreen: audience window setup failed',

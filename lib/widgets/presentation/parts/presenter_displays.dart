@@ -41,11 +41,15 @@ Future<void> _movePresenterToDisplay(
     if (audience != null) {
       await audience.cover(snapshot, presenter: target);
     }
-    if (!state.mounted) {
+    if (!state.mounted || state._exiting) {
       throw StateError('Presenter closed during display move');
     }
     state._displayGuard.arm();
-    await moveToDisplay(target, previous: previous);
+    await moveToDisplay(
+      target,
+      previous: previous,
+      isCancelled: () => !state.mounted || state._exiting,
+    );
     if (state.mounted) {
       state._rebuild(() {
         state._displays = snapshot.displays;
@@ -55,7 +59,8 @@ Future<void> _movePresenterToDisplay(
     if (state._exiting || !state.mounted) return;
     try {
       if (audience != null) {
-        final live = captureDisplaySnapshot();
+        final live = await captureDisplaySnapshot();
+        if (!state.mounted || state._exiting) return;
         final original = live.find(previous.nativeId);
         final originalAudience = live.find(originalAudienceId);
         if (original == null || originalAudience == null) {
@@ -93,8 +98,8 @@ Future<void> _movePresenterToDisplay(
 extension _PresenterDisplays on _FullscreenPresenterState {
   Future<void> _loadDisplays() async {
     if (!widget.useNativeFullscreen) return;
-    final snapshot = captureDisplaySnapshot();
-    if (!mounted) return;
+    final snapshot = await captureDisplaySnapshot();
+    if (!mounted || _exiting) return;
     _rebuild(
       () => _displays = snapshot.canPresentAudience
           ? snapshot.displays
@@ -104,8 +109,8 @@ extension _PresenterDisplays on _FullscreenPresenterState {
 
   Future<void> _cycleDisplay() async {
     if (!widget.useNativeFullscreen || _displayGuard.switching) return;
-    final snapshot = captureDisplaySnapshot();
-    if (!mounted) return;
+    final snapshot = await captureDisplaySnapshot();
+    if (!mounted || _exiting || _displayGuard.switching) return;
     _rebuild(
       () => _displays = snapshot.canPresentAudience
           ? snapshot.displays
