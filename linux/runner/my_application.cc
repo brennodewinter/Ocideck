@@ -51,6 +51,7 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 }
 
 static void schedule_renderer_rebuild(FlView* view);
+static GtkWidget* find_renderer(FlView* view, const gchar* type_name);
 
 static void window_method_call_cb(FlMethodChannel* channel,
                                   FlMethodCall* method_call,
@@ -71,7 +72,10 @@ static void window_method_call_cb(FlMethodChannel* channel,
     gtk_window_present(window);
     FlView* view = FL_VIEW(
         g_object_get_data(G_OBJECT(window), "ocideck-flutter-view"));
-    if (view != nullptr && was_iconified) {
+    // Only the Wayland subsurface renderer needs rebuilding after restore.
+    // Cycling the X11 renderer can leave its content black.
+    if (view != nullptr && was_iconified &&
+        find_renderer(view, "FlViewRendererSubsurface") != nullptr) {
       schedule_renderer_rebuild(view);
     }
   }
@@ -212,10 +216,10 @@ static GtkWidget* find_renderer(FlView* view, const gchar* type_name) {
   return search.found;
 }
 
-// Recreate Flutter's GTK renderer after a display-scale change or a window
-// restore. This drops stale native surfaces and the renderer schedules a fresh
-// frame when realized. FlView's own "realize" handler would restart the
-// engine, so block that handler while cycling only the renderer.
+// Recreate Flutter's Wayland subsurface renderer after a display-scale change
+// or a window restore. This drops stale native surfaces and the renderer
+// schedules a fresh frame when realized. FlView's own "realize" handler would
+// restart the engine, so block that handler while cycling only the renderer.
 static gboolean rebuild_renderer_cb(gpointer user_data) {
   FlView* view = FL_VIEW(user_data);
   g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending", nullptr);
