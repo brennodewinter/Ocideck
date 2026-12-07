@@ -39,6 +39,27 @@ bool FlutterWindow::OnCreate() {
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
           flutter_controller_->engine()->messenger(), "ocideck/open_file",
           &flutter::StandardMethodCodec::GetInstance());
+  window_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "ocideck/window",
+          &flutter::StandardMethodCodec::GetInstance());
+  window_channel_->SetMethodCallHandler([this](const auto& call, auto result) {
+    if (call.method_name() != "getPresentationDisplayId") {
+      result->NotImplemented();
+      return;
+    }
+
+    const HWND window = GetHandle();
+    const HMONITOR monitor =
+        window ? ::MonitorFromWindow(window, MONITOR_DEFAULTTONULL) : nullptr;
+    if (!monitor) {
+      result->Success();
+      return;
+    }
+    // Use the same HMONITOR identity as the audience window placement.
+    result->Success(flutter::EncodableValue(
+        std::to_string(reinterpret_cast<UINT_PTR>(monitor))));
+  });
   RegisterMicCapture(flutter_controller_->engine()->messenger(), GetHandle());
   RegisterTrashChannel(flutter_controller_->engine()->messenger(), GetHandle());
   RegisterSystemCapture(flutter_controller_->engine()->messenger(), GetHandle());
@@ -64,6 +85,10 @@ bool FlutterWindow::OnCreate() {
 void FlutterWindow::OnDestroy() {
   ShutdownMicCapture();
   ShutdownSystemCapture();
+  if (window_channel_) {
+    window_channel_->SetMethodCallHandler(nullptr);
+    window_channel_.reset();
+  }
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

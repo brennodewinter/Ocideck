@@ -63,7 +63,7 @@ Future<AudienceWindowHandle?> openDocumentAudience({
         chapterBreaks: chapterBreaks,
       ),
     );
-    await handle.cover(captureDisplaySnapshot());
+    await handle.cover(await captureDisplaySnapshot());
     return handle;
   } catch (e) {
     await handle?.close();

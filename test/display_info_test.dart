@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -37,7 +38,7 @@ void main() {
     debugMoveToDisplay = null;
   });
   group('shared display snapshot (#3216)', () {
-    test('one enumeration, immutable list, no center lookup on empty list', () {
+    test('one read, immutable list and no center lookup if empty', () async {
       var reads = 0;
       var centers = 0;
       final source = [laptop, beamer];
@@ -49,7 +50,7 @@ void main() {
         centers++;
         return const Offset(700, 400);
       };
-      final snapshot = captureDisplaySnapshot();
+      final snapshot = await captureDisplaySnapshot();
       expect(reads, 1);
       expect(centers, 1);
       expect(snapshot.presenter, laptop);
@@ -57,14 +58,14 @@ void main() {
       source.clear();
       expect(snapshot.displays, [laptop, beamer]);
       expect(() => snapshot.displays.clear(), throwsUnsupportedError);
-      expect(captureDisplaySnapshot().displays, isEmpty);
+      expect((await captureDisplaySnapshot()).displays, isEmpty);
       expect(centers, 1);
     });
 
-    test('failed, invalid and ambiguous enumerations fail closed', () {
+    test('failed, invalid and ambiguous enumerations fail closed', () async {
       debugGetCurrentWindowCenter = () => const Offset(700, 400);
       debugGetAllDisplays = () => throw StateError('disconnected');
-      expect(captureDisplaySnapshot().displays, isEmpty);
+      expect((await captureDisplaySnapshot()).displays, isEmpty);
       for (final source in <List<DisplayInfo>>[
         [laptop, laptop],
         [const DisplayInfo(x: 0, y: 0, width: 1, height: 1)],
@@ -81,13 +82,13 @@ void main() {
         ],
       ]) {
         debugGetAllDisplays = () => source;
-        expect(captureDisplaySnapshot().displays, isEmpty);
+        expect((await captureDisplaySnapshot()).displays, isEmpty);
       }
       debugGetAllDisplays = () => [laptop, beamer];
       debugGetCurrentWindowCenter = () => null;
-      expect(captureDisplaySnapshot().canPresentAudience, isFalse);
+      expect((await captureDisplaySnapshot()).canPresentAudience, isFalse);
       debugGetCurrentWindowCenter = () => const Offset(99999, 99999);
-      expect(captureDisplaySnapshot().next(), isNull);
+      expect((await captureDisplaySnapshot()).next(), isNull);
       // Mirrored/overlapping geometry does not identify the presenter uniquely.
       debugGetAllDisplays = () => [
         laptop,
@@ -100,19 +101,19 @@ void main() {
         ),
       ];
       debugGetCurrentWindowCenter = () => const Offset(700, 400);
-      expect(captureDisplaySnapshot().canPresentAudience, isFalse);
+      expect((await captureDisplaySnapshot()).canPresentAudience, isFalse);
     });
 
     test(
       'cycling uses the current screen after reorder, never a saved index',
-      () {
+      () async {
         debugGetAllDisplays = () => [beamer, laptop, extra];
         debugGetCurrentWindowCenter = () => const Offset(700, 400);
-        final snapshot = captureDisplaySnapshot();
+        final snapshot = await captureDisplaySnapshot();
         expect(snapshot.presenter, laptop);
         expect(snapshot.next(), extra);
         debugGetCurrentWindowCenter = () => const Offset(2000, 400);
-        expect(captureDisplaySnapshot().next(), laptop);
+        expect((await captureDisplaySnapshot()).next(), laptop);
       },
     );
 
@@ -314,6 +315,109 @@ void main() {
       }
       expect(calls, hasLength(1));
     });
+  });
+
+  group('Windows presenter monitor (#3507)', () {
+    const channel = MethodChannel('ocideck/window');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    });
+    tearDown(() {
+      messenger.setMockMethodCallHandler(channel, null);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    test(
+      'native monitor identity resolves overlapping mixed-DPI bounds',
+      () async {
+        const primary = DisplayInfo(
+          nativeId: 'primary',
+          x: 0,
+          y: 0,
+          width: 1920,
+          height: 1080,
+        );
+        const scaled = DisplayInfo(
+          nativeId: 'scaled',
+          x: 1280,
+          y: 0,
+          width: 1280,
+          height: 720,
+        );
+        const displays = [scaled, primary];
+        expect(
+          screenIndexContaining(displays, const Offset(1500, 400)),
+          isNull,
+        );
+        debugGetAllDisplays = () => displays;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          expect(call.method, 'getPresentationDisplayId');
+          return primary.nativeId;
+        });
+
+        final snapshot = await captureDisplaySnapshot();
+        expect(snapshot.presenter, primary);
+        expect(snapshot.canPresentAudience, isTrue);
+        expect(snapshot.next(), scaled);
+      },
+    );
+
+    test(
+      'unknown and stale native identities leave the presenter unset',
+      () async {
+        debugGetAllDisplays = () => [laptop, beamer];
+        debugGetCurrentWindowCenter = () => const Offset(700, 400);
+        String? monitorId;
+        messenger.setMockMethodCallHandler(channel, (_) async => monitorId);
+
+        for (final id in <String?>[null, 'disconnected']) {
+          monitorId = id;
+          final snapshot = await captureDisplaySnapshot();
+          expect(snapshot.presenter, isNull, reason: 'native monitor ID: $id');
+          expect(snapshot.canPresentAudience, isFalse);
+          expect(snapshot.next(), isNull);
+        }
+      },
+    );
+
+    test('one monitor cannot open a separate audience window', () async {
+      debugGetAllDisplays = () => [laptop];
+      messenger.setMockMethodCallHandler(channel, (_) async => laptop.nativeId);
+
+      final snapshot = await captureDisplaySnapshot();
+      expect(snapshot.canPresentAudience, isFalse);
+      expect(snapshot.next(), isNull);
+    });
+
+    test(
+      'exit while resolving the presenter prevents the native move',
+      () async {
+        debugGetAllDisplays = () => [laptop, beamer];
+        final requestStarted = Completer<void>();
+        final reply = Completer<String>();
+        messenger.setMockMethodCallHandler(channel, (_) {
+          requestStarted.complete();
+          return reply.future;
+        });
+        var cancelled = false;
+        final moves = <int>[];
+        debugMoveToDisplay = (index, _) => moves.add(index);
+
+        final result = expectLater(
+          moveToDisplay(beamer, previous: laptop, isCancelled: () => cancelled),
+          throwsStateError,
+        );
+        await requestStarted.future;
+        cancelled = true;
+        reply.complete(laptop.nativeId!);
+
+        await result;
+        expect(moves, isEmpty);
+      },
+    );
   });
 
   // Laptop (primair, links) en een beamer (extern, rechts) — de standaard

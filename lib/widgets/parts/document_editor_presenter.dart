@@ -28,7 +28,8 @@ Future<void> _presentDocumentSession(_DocumentEditorScreenState s) async {
   // De gedeelde snapshot valt bij mislukte detectie terug op enkelscherm.
   final dualScreen =
       supportsDualScreenPresenter &&
-      captureDisplaySnapshot().canPresentAudience;
+      (await captureDisplaySnapshot()).canPresentAudience;
+  if (!context.mounted) return;
   final result = await presentDocument(
     context,
     body: body,
