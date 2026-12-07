@@ -15,6 +15,7 @@ import 'package:ocideck/widgets/dialogs/open_presentation_dialog.dart';
 import 'package:ocideck/widgets/dialogs/scan_library_dialog.dart';
 import 'package:ocideck/widgets/dialogs/slide_finder_dialog.dart';
 import 'package:ocideck/widgets/slides/slide_preview.dart';
+import 'package:path/path.dart' as p;
 
 import 'support/pump_until.dart';
 
@@ -76,6 +77,13 @@ Future<void> _openAndScan(WidgetTester tester) async {
     reason: 'de mapscan bleef laden',
   );
 }
+
+Finder _presentationRow(Directory dir, String fileName) =>
+    find.byKey(ValueKey('import-presentation-${p.join(dir.path, fileName)}'));
+
+Iterable<String> _previewTitles(WidgetTester tester) => tester
+    .widgetList<SlidePreviewWidget>(find.byType(SlidePreviewWidget))
+    .map((preview) => preview.slide.title);
 
 void main() {
   late Directory dir;
@@ -259,10 +267,92 @@ void main() {
   });
 
   testWidgets(
+    'dia-import zoekt in alle presentaties en selecteert alleen zichtbare dia’s',
+    (tester) async {
+      File(p.join(dir.path, 'demo.md')).writeAsStringSync(
+        '---\nmarp: true\ntitle: Gedeelde titel\n---\n\n'
+        '# Eerste bron\n\n- Zoekterm\n\n---\n\n# Verborgen A\n',
+      );
+      File(p.join(dir.path, 'andere-bron.md')).writeAsStringSync(
+        '---\nmarp: true\ntitle: Gedeelde titel\n---\n\n'
+        '# Tweede bron\n\n- Zoekterm\n\n---\n\n# Verborgen B\n',
+      );
+      List<Slide>? imported;
+      await tester.pumpWidget(
+        _host((context) async {
+          imported = await ImportSlidesDialog.show(
+            context,
+            fileService: _fileService(dir.path),
+            initialDirectory: dir.path,
+          );
+        }),
+      );
+      await _openAndScan(tester);
+
+      final first = _presentationRow(dir, 'demo.md');
+      final second = _presentationRow(dir, 'andere-bron.md');
+      expect(first, findsOneWidget);
+      expect(second, findsOneWidget);
+      expect(find.byType(SlidePreviewWidget), findsNWidgets(2));
+      expect(
+        tester.getRect(first).right,
+        lessThan(tester.getRect(find.byType(SlidePreviewWidget).first).left),
+      );
+
+      final search = find.byType(TextField);
+      await tester.tap(first);
+      await tester.pump();
+      await tester.enterText(search, ' GEDEELDE TITEL ');
+      await tester.pump();
+      expect(_previewTitles(tester), ['Eerste bron', 'Verborgen A']);
+      expect(second, findsOneWidget);
+
+      await tester.enterText(search, 'zoekterm');
+      await tester.pump();
+      expect(_previewTitles(tester), ['Eerste bron']);
+      expect(second, findsOneWidget);
+      await tester.tap(find.text('Selecteer alles'));
+      await tester.pump();
+      expect(find.text('Importeren (1)'), findsOneWidget);
+
+      await tester.tap(second);
+      await tester.pump();
+      expect(_previewTitles(tester), ['Tweede bron']);
+      await tester.tap(find.text('Selecteer alles'));
+      await tester.pump();
+
+      await tester.enterText(search, 'andere-bron.md');
+      await tester.pump();
+      expect(first, findsNothing);
+      expect(_previewTitles(tester), ['Tweede bron', 'Verborgen B']);
+      expect(find.text('Importeren (2)'), findsOneWidget);
+
+      await tester.enterText(search, 'Verborgen A');
+      await tester.pump();
+      expect(second, findsNothing);
+      expect(_previewTitles(tester), ['Verborgen A']);
+      await tester.enterText(search, 'geen overeenkomst');
+      await tester.pump();
+      expect(find.byType(SlidePreviewWidget), findsNothing);
+      expect(find.text('Importeren (2)'), findsOneWidget);
+
+      await tester.tap(find.text('Importeren (2)'));
+      await tester.pumpAndSettle();
+      expect(
+        imported?.map((slide) => slide.title),
+        unorderedEquals(['Eerste bron', 'Tweede bron']),
+      );
+    },
+  );
+
+  testWidgets(
     'dia-import schaalt miniaturen zonder selectie of volgorde te verliezen',
     (tester) async {
       File('${dir.path}/demo.md').writeAsStringSync(
         '---\nmarp: true\ntitle: Demo\n---\n\n# Eerste dia\n\n---\n\n# Tweede dia\n',
+      );
+      File(p.join(dir.path, 'tweede.md')).writeAsStringSync(
+        '---\nmarp: true\ntitle: Tweede presentatie\n---\n\n# Dia uit tweede bron\n',
       );
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(1800, 1200);
@@ -297,6 +387,14 @@ void main() {
       expect(tester.getSize(cards.first).width, greaterThan(originalWidth));
       expect(find.text('Importeren (2)'), findsOneWidget);
 
+      final picker = find.byKey(const Key('import-presentation-picker'));
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      expect(picker, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+
       tester.view.physicalSize = const Size(390, 640);
       await tester.binding.setSurfaceSize(const Size(390, 640));
       await tester.pumpAndSettle();
@@ -307,6 +405,11 @@ void main() {
       );
       expect(tester.takeException(), isNull);
 
+      await tester.tap(picker);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tweede presentatie').last);
+      await tester.pumpAndSettle();
+      expect(_previewTitles(tester), ['Dia uit tweede bron']);
       await tester.tap(find.text('Importeren (2)'));
       await tester.pumpAndSettle();
       expect(imported?.map((slide) => slide.title), [
@@ -316,32 +419,48 @@ void main() {
     },
   );
 
-  testWidgets('Slides importeren ziet een extern aangemaakt deck na verversen', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(
-        (context) => ImportSlidesDialog.show(
-          context,
-          fileService: _fileService(dir.path),
-          initialDirectory: dir.path,
-        ),
-      ),
-    );
-    await _openAndScan(tester);
+  testWidgets(
+    'dia-import ziet nieuwe bestanden en behoudt bestaande dia’s na verversen',
+    (tester) async {
+      final demo = File(p.join(dir.path, 'demo.md'));
+      const demoHeader =
+          '---\nmarp: true\ntheme: ocideck\ntitle: Demo\n---\n\n';
+      demo.writeAsStringSync('$demoHeader# Behouden\n\n---\n\n# Verwijderen\n');
+      List<Slide>? imported;
+      await tester.pumpWidget(
+        _host((context) async {
+          imported = await ImportSlidesDialog.show(
+            context,
+            fileService: _fileService(dir.path),
+            initialDirectory: dir.path,
+          );
+        }),
+      );
+      await _openAndScan(tester);
 
-    File('${dir.path}/vers.md').writeAsStringSync(
-      '---\nmarp: true\ntheme: ocideck\ntitle: Vers deck\n---\n\n# Vers deck\n',
-    );
-    expect(find.text('Vers deck'), findsNothing);
+      await tester.tap(find.text('Selecteer alles'));
+      await tester.pump();
+      expect(find.text('Importeren (2)'), findsOneWidget);
+      demo.writeAsStringSync('$demoHeader# Behouden\n');
+      File(p.join(dir.path, 'vers.md')).writeAsStringSync(
+        '---\nmarp: true\ntitle: A nieuw deck\n---\n\n# Vers deck\n',
+      );
+      final fresh = _presentationRow(dir, 'vers.md');
+      expect(fresh, findsNothing);
 
-    await tester.tap(find.byTooltip('Vernieuwen'));
-    await tester.pump();
-    await pumpUntil(
-      tester,
-      () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
-      reason: 'de vernieuwde mapscan bleef laden',
-    );
-    expect(find.text('Vers deck'), findsWidgets);
-  });
+      await tester.tap(find.byTooltip('Vernieuwen'));
+      await tester.pump();
+      await pumpUntil(
+        tester,
+        () => fresh.evaluate().isNotEmpty,
+        reason: 'de vernieuwde mapscan vond de nieuwe presentatie niet',
+      );
+      expect(_previewTitles(tester), ['Behouden']);
+      expect(find.text('Importeren (1)'), findsOneWidget);
+
+      await tester.tap(find.text('Importeren (1)'));
+      await tester.pumpAndSettle();
+      expect(imported?.map((slide) => slide.title), ['Behouden']);
+    },
+  );
 }
