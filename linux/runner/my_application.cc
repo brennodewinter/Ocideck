@@ -50,6 +50,8 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
   }
 }
 
+static void schedule_renderer_rebuild(FlView* view);
+
 static void window_method_call_cb(FlMethodChannel* channel,
                                   FlMethodCall* method_call,
                                   gpointer user_data) {
@@ -61,7 +63,17 @@ static void window_method_call_cb(FlMethodChannel* channel,
   GtkWindow* window = GTK_WINDOW(user_data);
   // Leave the initial show to the first-frame handler if startup is in progress.
   if (gtk_widget_get_visible(GTK_WIDGET(window))) {
+    GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));
+    const gboolean was_iconified =
+        gdk_window != nullptr &&
+        (gdk_window_get_state(gdk_window) & GDK_WINDOW_STATE_ICONIFIED) != 0;
+    gtk_window_deiconify(window);
     gtk_window_present(window);
+    FlView* view = FL_VIEW(
+        g_object_get_data(G_OBJECT(window), "ocideck-flutter-view"));
+    if (view != nullptr && was_iconified) {
+      schedule_renderer_rebuild(view);
+    }
   }
   fl_method_call_respond_success(method_call, nullptr, nullptr);
 }
@@ -167,17 +179,17 @@ static void clipboard_method_call_cb(FlMethodChannel* channel,
 // later — the window lands on an output with a different scale, or maps at
 // one scale and settles on another — and the stale buffer scale leaves the
 // content at half or double size in a corner with misaligned input. Cycling
-// the renderer through unrealize/map on "notify::scale-factor" recreates the
+// the renderer when FlView's scale changes recreates the
 // subsurface at the current scale. Fails open on X11, the software renderer,
 // and Flutter builds without the subsurface type. Remove once the engine
 // applies scale changes itself.
-struct SubsurfaceSearch {
+struct RendererSearch {
   GType type;
   GtkWidget* found;
 };
 
 static void find_widget_by_type(GtkWidget* widget, gpointer data) {
-  SubsurfaceSearch* search = static_cast<SubsurfaceSearch*>(data);
+  RendererSearch* search = static_cast<RendererSearch*>(data);
   if (search->found != nullptr) {
     return;
   }
@@ -190,23 +202,24 @@ static void find_widget_by_type(GtkWidget* widget, gpointer data) {
   }
 }
 
-static GtkWidget* find_subsurface_renderer(FlView* view) {
-  GType type = g_type_from_name("FlViewRendererSubsurface");
+static GtkWidget* find_renderer(FlView* view, const gchar* type_name) {
+  GType type = g_type_from_name(type_name);
   if (type == 0) {
     return nullptr;
   }
-  SubsurfaceSearch search{type, nullptr};
+  RendererSearch search{type, nullptr};
   find_widget_by_type(GTK_WIDGET(view), &search);
   return search.found;
 }
 
-// Unrealizing the renderer drops its wl_subsurface and EGL surface; mapping
-// it again realizes it at the current scale factor and schedules a fresh
-// frame. FlView's own "realize" handler would restart the engine, so it is
-// blocked for the duration of the cycle.
-static gboolean rebuild_subsurface_cb(gpointer user_data) {
+// Recreate Flutter's GTK renderer after a display-scale change or a window
+// restore. This drops stale native surfaces and the renderer schedules a fresh
+// frame when realized. FlView's own "realize" handler would restart the
+// engine, so block that handler while cycling only the renderer.
+static gboolean rebuild_renderer_cb(gpointer user_data) {
   FlView* view = FL_VIEW(user_data);
-  GtkWidget* renderer = find_subsurface_renderer(view);
+  g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending", nullptr);
+  GtkWidget* renderer = find_renderer(view, "FlViewRenderer");
   if (renderer != nullptr && gtk_widget_get_mapped(renderer)) {
     guint realize = g_signal_lookup("realize", GTK_TYPE_WIDGET);
     GSignalMatchType match = static_cast<GSignalMatchType>(
@@ -214,6 +227,7 @@ static gboolean rebuild_subsurface_cb(gpointer user_data) {
     g_signal_handlers_block_matched(renderer, match, realize, 0, nullptr,
                                     nullptr, view);
     gtk_widget_unrealize(renderer);
+    gtk_widget_realize(renderer);
     gtk_widget_map(renderer);
     g_signal_handlers_unblock_matched(renderer, match, realize, 0, nullptr,
                                       nullptr, view);
@@ -222,17 +236,27 @@ static gboolean rebuild_subsurface_cb(gpointer user_data) {
   return G_SOURCE_REMOVE;
 }
 
+static void schedule_renderer_rebuild(FlView* view) {
+  if (g_object_get_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending") !=
+      nullptr) {
+    return;
+  }
+  g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending",
+                    GINT_TO_POINTER(1));
+  g_idle_add(rebuild_renderer_cb, g_object_ref(view));
+}
+
 // Deferred to the main loop: "notify::scale-factor" can fire deep inside a
 // size-allocation pass, where (un)realizing widgets is unsafe.
 static void follow_subsurface_scale(FlView* view) {
-  GtkWidget* renderer = find_subsurface_renderer(view);
+  GtkWidget* renderer = find_renderer(view, "FlViewRendererSubsurface");
   if (renderer == nullptr) {
     return;
   }
   g_signal_connect_swapped(
-      renderer, "notify::scale-factor",
+      view, "notify::scale-factor",
       G_CALLBACK(+[](FlView* v) {
-        g_idle_add(rebuild_subsurface_cb, g_object_ref(v));
+        schedule_renderer_rebuild(v);
       }),
       view);
 }
@@ -300,6 +324,7 @@ static void my_application_activate(GApplication* application) {
   gtk_overlay_set_overlay_pass_through(GTK_OVERLAY(video_overlay), webview_layer, TRUE);
   gtk_widget_show(webview_layer);
   gtk_widget_show(video_overlay);
+  g_object_set_data(G_OBJECT(window), "ocideck-flutter-view", view);
   g_object_set_data(G_OBJECT(window), "ocideck-webview-container", webview_layer);
   gtk_container_add(GTK_CONTAINER(window), video_overlay);
 
