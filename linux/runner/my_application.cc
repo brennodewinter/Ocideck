@@ -262,6 +262,13 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_default_size(window, 1280, 720);
 
+  // Match minimumWindowSize in native_window_io.dart. Linux skips the
+  // window_manager lookup because its GTK handle is not a GtkWindow.
+  GdkGeometry geometry = {};
+  geometry.min_width = 1000;
+  geometry.min_height = 650;
+  gtk_window_set_geometry_hints(window, nullptr, &geometry, GDK_HINT_MIN_SIZE);
+
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
