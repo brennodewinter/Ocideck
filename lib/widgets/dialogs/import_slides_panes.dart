@@ -57,7 +57,7 @@ class _ImportSlidesPanes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 8),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: Text(
             context.l10n.d('Presentaties'),
             style: theme.textTheme.titleSmall,
@@ -167,7 +167,7 @@ class _ImportSlidesPanes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
-          alignment: AlignmentDirectional.centerEnd,
+          alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () => onToggleAll(!allSelected),
             child: Text(
