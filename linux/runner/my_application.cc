@@ -36,7 +36,18 @@ static void set_window_icon(GtkWindow* window) {
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
-  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+  GtkWidget* top_level = gtk_widget_get_toplevel(GTK_WIDGET(view));
+  gtk_widget_show(top_level);
+
+  // Apply the minimum after the first frame so Wayland has mapped the
+  // Flutter subsurface before it receives window geometry constraints.
+  if (GTK_IS_WINDOW(top_level)) {
+    GdkGeometry geometry = {};
+    geometry.min_width = 1000;
+    geometry.min_height = 650;
+    gtk_window_set_geometry_hints(GTK_WINDOW(top_level), nullptr, &geometry,
+                                  GDK_HINT_MIN_SIZE);
+  }
 }
 
 static void window_method_call_cb(FlMethodChannel* channel,
@@ -261,13 +272,6 @@ static void my_application_activate(GApplication* application) {
   }
 
   gtk_window_set_default_size(window, 1280, 720);
-
-  // Match minimumWindowSize in native_window_io.dart. Linux skips the
-  // window_manager lookup because its GTK handle is not a GtkWindow.
-  GdkGeometry geometry = {};
-  geometry.min_width = 1000;
-  geometry.min_height = 650;
-  gtk_window_set_geometry_hints(window, nullptr, &geometry, GDK_HINT_MIN_SIZE);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
