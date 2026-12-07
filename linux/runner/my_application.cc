@@ -223,7 +223,7 @@ static GtkWidget* find_renderer(FlView* view, const gchar* type_name) {
 static gboolean rebuild_renderer_cb(gpointer user_data) {
   FlView* view = FL_VIEW(user_data);
   g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending", nullptr);
-  GtkWidget* renderer = find_renderer(view, "FlViewRenderer");
+  GtkWidget* renderer = find_renderer(view, "FlViewRendererSubsurface");
   if (renderer != nullptr && gtk_widget_get_mapped(renderer)) {
     guint realize = g_signal_lookup("realize", GTK_TYPE_WIDGET);
     GSignalMatchType match = static_cast<GSignalMatchType>(
@@ -231,12 +231,10 @@ static gboolean rebuild_renderer_cb(gpointer user_data) {
     g_signal_handlers_block_matched(renderer, match, realize, 0, nullptr,
                                     nullptr, view);
     gtk_widget_unrealize(renderer);
-    gtk_widget_realize(renderer);
     gtk_widget_map(renderer);
     g_signal_handlers_unblock_matched(renderer, match, realize, 0, nullptr,
                                       nullptr, view);
   }
-  g_object_unref(view);
   return G_SOURCE_REMOVE;
 }
 
@@ -259,7 +257,7 @@ static void follow_subsurface_scale(FlView* view) {
     return;
   }
   g_signal_connect_swapped(
-      view, "notify::scale-factor",
+      renderer, "notify::scale-factor",
       G_CALLBACK(+[](FlView* v) {
         schedule_renderer_rebuild(v);
       }),
