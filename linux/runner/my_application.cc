@@ -243,7 +243,8 @@ static void schedule_renderer_rebuild(FlView* view) {
   }
   g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending",
                     GINT_TO_POINTER(1));
-  g_idle_add(rebuild_renderer_cb, g_object_ref(view));
+  g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, rebuild_renderer_cb,
+                  g_object_ref(view), g_object_unref);
 }
 
 // Deferred to the main loop: "notify::scale-factor" can fire deep inside a
