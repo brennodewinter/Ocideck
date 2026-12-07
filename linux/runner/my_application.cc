@@ -39,6 +39,22 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
 }
 
+static void window_method_call_cb(FlMethodChannel* channel,
+                                  FlMethodCall* method_call,
+                                  gpointer user_data) {
+  if (strcmp(fl_method_call_get_name(method_call), "activate") != 0) {
+    fl_method_call_respond_not_implemented(method_call, nullptr);
+    return;
+  }
+
+  GtkWindow* window = GTK_WINDOW(user_data);
+  // Leave the initial show to the first-frame handler if startup is in progress.
+  if (gtk_widget_get_visible(GTK_WIDGET(window))) {
+    gtk_window_present(window);
+  }
+  fl_method_call_respond_success(method_call, nullptr, nullptr);
+}
+
 // Puts encoded image bytes (PNG/JPEG/…) on the GTK clipboard as a pixbuf.
 // Returns whether the bytes decoded to an image and were handed to GTK; a
 // false result is what the Dart side reports to the user as a failed copy.
@@ -289,12 +305,27 @@ static void my_application_activate(GApplication* application) {
 
   // The channel lives on the struct so it survives this scope; disposed with
   // the application.
+  FlBinaryMessenger* messenger =
+      fl_engine_get_binary_messenger(fl_view_get_engine(view));
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   self->clipboard_channel = fl_method_channel_new(
-      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
-      "ocideck/clipboard", FL_METHOD_CODEC(codec));
+      messenger, "ocideck/clipboard", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       self->clipboard_channel, clipboard_method_call_cb, self, nullptr);
+
+  // A second launch activates this window, even while the audience window
+  // has focus. Remove the handler as soon as its window is destroyed.
+  g_autoptr(FlMethodChannel) window_channel = fl_method_channel_new(
+      messenger, "ocideck/window", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      window_channel, window_method_call_cb, window, nullptr);
+  g_signal_connect_object(
+      window, "destroy",
+      G_CALLBACK(+[](GtkWidget*, FlMethodChannel* channel) {
+        fl_method_channel_set_method_call_handler(channel, nullptr, nullptr,
+                                                nullptr);
+      }),
+      window_channel, G_CONNECT_DEFAULT);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

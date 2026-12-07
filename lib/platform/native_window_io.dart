@@ -2,7 +2,7 @@ import 'dart:io' show Platform;
 import 'dart:ui' show AppExitResponse, Size;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:flutter/services.dart' show SystemNavigator;
+import 'package:flutter/services.dart' show MethodChannel, SystemNavigator;
 import 'package:nativeapi/nativeapi.dart';
 
 import '../utils/log.dart';
@@ -77,7 +77,10 @@ Future<AppExitResponse> respondToAppExitRequest() async {
 Future<void> configureNativeWindow() async {
   if (!Platform.isMacOS && !Platform.isWindows && !Platform.isLinux) return;
 
-  final window = WindowManager.instance.getCurrent();
+  final manager = WindowManager.instance;
+  // De GTK-runner toont zijn hoofdvenster bij het eerste frame. Nativeapi
+  // kan het onderliggende GdkWindow hier als GtkWidget behandelen (#3505).
+  final window = Platform.isLinux ? null : manager.getCurrent();
 
   // Het eerste GTK-frame kan nog onzichtbaar zijn. De globale bewaking
   // moet al bestaan voordat er een actueel venster te vinden is (#3287).
@@ -86,7 +89,7 @@ Future<void> configureNativeWindow() async {
   // het sluiten, en de shell beslist dan async of er niet-opgeslagen werk
   // is. Wil de shell sluiten, dan roept ze [quitApp]; wil ze afbreken,
   // dan doet ze niets en het venster blijft open.
-  WindowManager.instance.setWillCloseHook((_) {
+  manager.setWillCloseHook((_) {
     _willCloseCallback?.call();
   });
 
@@ -100,10 +103,11 @@ Future<void> configureNativeWindow() async {
 /// bestand heeft geen ander zichtbaar effect (#2679).
 Future<void> focusPrimaryWindow() async {
   if (!Platform.isLinux) return;
-  final window = WindowManager.instance.getCurrent();
-  if (window == null) return;
-  window.show();
-  window.focus();
+  try {
+    await const MethodChannel('ocideck/window').invokeMethod<void>('activate');
+  } catch (e) {
+    logWarning('focusPrimaryWindow: Linux-venster niet beschikbaar', e);
+  }
 }
 
 /// Registreert de callback die bij het sluiten van het venster wordt
