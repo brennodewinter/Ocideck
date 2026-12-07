@@ -336,8 +336,15 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
         ?.currentState
         .deck
         ?.themeProfile;
+    _styleProfiles = [...settings.themeProfiles];
+    final initialProfile = widget.initialStyleProfile ?? deckProfile;
+    // Een open presentatie kan een lokale kopie van een gewist profiel
+    // hebben. Die hoort niet opnieuw in het globale stijlbeheer te belanden.
     _themeProfile =
-        widget.initialStyleProfile ?? deckProfile ?? settings.themeProfile;
+        initialProfile != null &&
+            _profiles.any((profile) => profile.name == initialProfile.name)
+        ? initialProfile
+        : settings.themeProfile;
     _documentProfileName = widget.initialStyleProfile?.name;
     _selectedApplicationProfileName = settings.selectedThemeProfileName;
     _appearanceProfile = settings.appAppearanceProfile;
@@ -349,7 +356,6 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     _originalCockpitName = _cockpitScheme.name;
     _cockpitName = TextEditingController(text: _cockpitScheme.name);
     _cockpitVisualStyle = settings.cockpitVisualStyle;
-    _styleProfiles = [...settings.themeProfiles];
     _documentLayout = DocumentLayoutDraft.from(settings);
     _originalName = _themeProfile.name;
     _profileName = TextEditingController(text: _themeProfile.name);
@@ -714,7 +720,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   /// veldsynchronisatie die kiezen, aanmaken, importeren en verwijderen delen,
   /// en het setState-aanspreekpunt voor de profiel-extensie (zie
   /// parts/settings_dialog_profile.dart).
-  void _adoptProfile(ThemeProfile profile) {
+  void _adoptProfile(ThemeProfile profile, {bool applyToDeck = true}) {
     setState(() {
       _themeProfile = profile;
       _originalName = profile.name;
@@ -722,7 +728,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       _logoSize.text = profile.logoSize.toString();
       _footerText.text = profile.footerText;
       _closingSlideMarkdown.text = profile.closingSlideMarkdown;
-      _profileTouched = true;
+      _profileTouched = applyToDeck;
     });
     rememberStyleEditorMemoryPins(profile);
   }
@@ -742,6 +748,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   }
 
   void _save() {
+    if (_saved) return;
     _saved = true;
     final notifier = ref.read(settingsProvider.notifier);
     notifier.saveLanguagePreview(_initialLanguageCode);
@@ -755,7 +762,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       document: false,
       path: _presentationStartDirectory,
     );
-    _saveStyleProfiles(notifier);
+    final savedStyles = _saveStyleProfiles(notifier);
     _applyDocumentLayout(notifier, _documentLayout);
     _syncAppearanceEdits();
     notifier.setAppAppearanceProfiles(
@@ -812,8 +819,13 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       notifier.deleteLibreplanPassword(lpKey);
     }
 
-    _notifyDocumentStyleRenamed();
-    Navigator.pop(context);
+    unawaited(
+      savedStyles.then((_) {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        _notifyDocumentStyleRenamed();
+        Navigator.pop(context);
+      }),
+    );
   }
 
   @override
