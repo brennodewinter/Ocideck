@@ -72,10 +72,9 @@ static void window_method_call_cb(FlMethodChannel* channel,
     gtk_window_present(window);
     FlView* view = FL_VIEW(
         g_object_get_data(G_OBJECT(window), "ocideck-flutter-view"));
-    // Only the Wayland subsurface renderer needs rebuilding after restore.
-    // Cycling the X11 renderer can leave its content black.
-    if (view != nullptr && was_iconified &&
-        find_renderer(view, "FlViewRendererSubsurface") != nullptr) {
+    // X11 loses its cached GL frame when the window is iconified, while the
+    // Wayland subsurface can remain attached to a stale surface after restore.
+    if (view != nullptr && was_iconified) {
       schedule_renderer_rebuild(view);
     }
   }
@@ -223,7 +222,7 @@ static GtkWidget* find_renderer(FlView* view, const gchar* type_name) {
 static gboolean rebuild_renderer_cb(gpointer user_data) {
   FlView* view = FL_VIEW(user_data);
   g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending", nullptr);
-  GtkWidget* renderer = find_renderer(view, "FlViewRendererSubsurface");
+  GtkWidget* renderer = find_renderer(view, "FlViewRenderer");
   if (renderer != nullptr && gtk_widget_get_mapped(renderer)) {
     guint realize = g_signal_lookup("realize", GTK_TYPE_WIDGET);
     GSignalMatchType match = static_cast<GSignalMatchType>(
