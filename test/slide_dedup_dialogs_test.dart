@@ -91,6 +91,9 @@ Future<void> _openAndSearch(
   await tester.pump();
 }
 
+Finder _presentationRow(Directory dir, String fileName) =>
+    find.byKey(ValueKey('import-presentation-${p.join(dir.path, fileName)}'));
+
 void main() {
   late Directory dir;
 
@@ -235,24 +238,39 @@ void main() {
     expect(find.textContaining('Remote Deck'), findsWidgets);
   });
 
-  testWidgets('Slides importeren ontdubbelt identieke slides over decks heen', (
-    tester,
-  ) async {
-    await _openAndSearch(
-      tester,
-      show: (context) => ImportSlidesDialog.show(
-        context,
-        fileService: _fileService(dir.path),
-        initialDirectory: dir.path,
-      ),
-      query: 'Netwerksegmentatie',
-    );
+  testWidgets(
+    'dia-import houdt een presentatie met alleen kopieën beschikbaar',
+    (tester) async {
+      File(p.join(dir.path, 'deck_c.md')).writeAsStringSync(
+        '---\nmarp: true\ntheme: ocideck\ntitle: Deck C\n---\n\n'
+        '# Netwerksegmentatie\n\n- In scope\n',
+      );
+      await _openAndSearch(
+        tester,
+        show: (context) => ImportSlidesDialog.show(
+          context,
+          fileService: _fileService(dir.path),
+          initialDirectory: dir.path,
+        ),
+        query: 'Netwerksegmentatie',
+      );
 
-    // The identical slide is shown once with a badge; the look-alike variant
-    // offers a compare.
-    expect(find.byIcon(Icons.copy_all_outlined), findsOneWidget);
-    expect(find.text('Verschillen'), findsWidgets);
-  });
+      final duplicateDeck = _presentationRow(dir, 'deck_c.md');
+      expect(duplicateDeck, findsOneWidget);
+      expect(find.byType(SlidePreviewWidget), findsOneWidget);
+      await tester.tap(duplicateDeck);
+      await tester.pump();
+
+      expect(find.byType(SlidePreviewWidget), findsOneWidget);
+      expect(find.byIcon(Icons.copy_all_outlined), findsOneWidget);
+      await tester.tap(find.text('Verschillen'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SlideDiffDialog), findsOneWidget);
+      expect(find.text('Opsomming'), findsOneWidget);
+      expect(find.textContaining('Out of scope'), findsWidgets);
+    },
+  );
 
   // Twee versies van vrijwel hetzelfde deck: welke kopie is de nieuwste? De
   // wijzigingsdatum onder elke kaart — en sorteerbaar — maakt die inschatting
@@ -270,16 +288,27 @@ void main() {
       File('${dir.path}/deck_b.md').setLastModifiedSync(DateTime(2023, 11, 2));
     });
 
-    double topOf(WidgetTester tester, String text) =>
-        tester.getTopLeft(find.textContaining(text).first).dy;
-
     testWidgets('toont de wijzigingsdatum van het bronbestand onder elke dia', (
       tester,
     ) async {
       await _openAndSearch(tester, show: showImporter, query: '');
 
-      expect(find.text('2021-03-15'), findsWidgets);
-      expect(find.text('2023-11-02'), findsWidgets);
+      final first = _presentationRow(dir, 'deck_a.md');
+      final second = _presentationRow(dir, 'deck_b.md');
+      final rowEdge = tester.getRect(first).right;
+      int datesInDetail(String date) {
+        final dates = find.text(date);
+        return Iterable<int>.generate(dates.evaluate().length)
+            .where((index) => tester.getRect(dates.at(index)).left > rowEdge)
+            .length;
+      }
+
+      expect(datesInDetail('2021-03-15'), 2);
+      expect(datesInDetail('2023-11-02'), 0);
+      await tester.tap(second);
+      await tester.pump();
+      expect(datesInDetail('2021-03-15'), 0);
+      expect(datesInDetail('2023-11-02'), 2);
     });
 
     testWidgets('sorteert standaard op naam, en op datum in beide richtingen', (
@@ -287,8 +316,15 @@ void main() {
     ) async {
       await _openAndSearch(tester, show: showImporter, query: '');
 
+      final first = _presentationRow(dir, 'deck_a.md');
+      final second = _presentationRow(dir, 'deck_b.md');
+      double topOf(Finder row) => tester.getTopLeft(row).dy;
+      final previews = find.byType(SlidePreviewWidget);
+      await tester.tap(previews.first);
+      await tester.pump();
+
       // Standaard: naam — Deck A boven Deck B.
-      expect(topOf(tester, 'Deck A'), lessThan(topOf(tester, 'Deck B')));
+      expect(topOf(first), lessThan(topOf(second)));
 
       // Het popup-menu animeert open; wacht tot die uitgespeeld is, anders
       // mist de tap op de menukeuze.
@@ -296,13 +332,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nieuwste eerst'));
       await tester.pumpAndSettle();
-      expect(topOf(tester, 'Deck B'), lessThan(topOf(tester, 'Deck A')));
+      expect(topOf(second), lessThan(topOf(first)));
+      expect(
+        tester.widget<SlidePreviewWidget>(previews.first).slide.title,
+        'Titel A',
+      );
+      expect(find.text('Importeren (1)'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.sort));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Oudste eerst'));
       await tester.pumpAndSettle();
-      expect(topOf(tester, 'Deck A'), lessThan(topOf(tester, 'Deck B')));
+      expect(topOf(first), lessThan(topOf(second)));
     });
   });
 
@@ -359,7 +400,18 @@ void main() {
       );
     });
 
-    testWidgets('Slides importeren maakt het pad absoluut', (tester) async {
+    testWidgets('dia-import gebruikt het pad van de gekozen kopie', (
+      tester,
+    ) async {
+      final original = File(p.join(tekstDir.path, 'deck_tekst.md'));
+      final otherDir = Directory(p.join(tekstDir.path, 'andere-bron'))
+        ..createSync();
+      File(p.join(otherDir.path, 'kopie.md')).writeAsStringSync(
+        original.readAsStringSync().replaceFirst(
+          'title: Tekstdeck',
+          'title: Z tweede bron',
+        ),
+      );
       List<Slide>? geimporteerd;
 
       await _openAndSearch(
@@ -373,11 +425,22 @@ void main() {
         },
         query: 'Sleutelbeheer in tekst',
         then: () async {
-          // De kaart aantikken selecteert de dia; daarna importeren.
-          await tester.tap(find.byType(SlidePreviewWidget).first);
-          // Selecteren is een gewone setState, geen I/O: één frame volstaat.
+          final preview = find.byType(SlidePreviewWidget);
+          await tester.tap(preview);
           await tester.pump();
-          await tester.tap(find.textContaining('Importeren').last);
+          expect(find.text('Importeren (1)'), findsOneWidget);
+
+          await tester.tap(_presentationRow(otherDir, 'kopie.md'));
+          await tester.pump();
+          expect(find.text('Bron: deck_tekst.md'), findsOneWidget);
+          await tester.tap(preview);
+          await tester.pump();
+          await tester.tap(_presentationRow(tekstDir, 'deck_tekst.md'));
+          await tester.pump();
+          expect(find.text('Importeren (1)'), findsOneWidget);
+          expect(find.text('Deselecteer alles'), findsOneWidget);
+          expect(find.text('Bron: kopie.md'), findsOneWidget);
+          await tester.tap(find.text('Importeren (1)'));
           await pumpUntil(
             tester,
             () => find.textContaining('Importeren').evaluate().isEmpty,
@@ -391,7 +454,7 @@ void main() {
         geimporteerd!.single.customMarkdown,
         // Zie hierboven: `p.join` gebruikt de platform-scheiding tussen de map
         // en `images/foto.png` (#926).
-        contains('![de foto](${p.join(tekstDir.path, 'images/foto.png')})'),
+        contains('![de foto](${p.join(otherDir.path, 'images/foto.png')})'),
       );
     });
   });
