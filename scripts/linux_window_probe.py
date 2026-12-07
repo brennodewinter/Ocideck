@@ -568,6 +568,17 @@ def exercise(args, profile):
                         subprocess.run(['timeout', '5s', 'xwininfo', '-root', '-tree'],
                                        stdout=tree, stderr=subprocess.STDOUT, check=False)
                 raise
+            if args.backend == 'x11':
+                # The second launcher must restore the existing editor.
+                run('xdotool', 'windowminimize', '--sync', window[0])
+                subprocess.run(launch_args, env=app_env, stdout=app_log,
+                               stderr=subprocess.STDOUT, check=True, timeout=30)
+                wait_for('the original window after a second launch',
+                         lambda: run('xdotool', 'getactivewindow').decode().strip() == window[0],
+                         app)
+                startup_frame(log, native_log)
+                session['activated_by_second_launch'] = True
+                (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
             sizes = ((1060, 700), (1420, 900), (1060, 700))
             targets = sizes if args.backend == 'x11' else ('HEADLESS-1', 'HEADLESS-2', 'HEADLESS-1')
             results = []

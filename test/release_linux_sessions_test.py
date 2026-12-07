@@ -41,6 +41,23 @@ class SessionStartupTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'GDK keyboard device'):
                 probe.startup_frame(log, native_log)
 
+    def test_native_gtk_window_assertions_override_a_valid_dart_first_frame(self):
+        with tempfile.TemporaryDirectory() as work:
+            log = Path(work) / 'startup.log'
+            native_log = Path(work) / 'app.log'
+            log.write_text('2026-11-26T00:00:01 INFO opstart: eerste frame (+100 ms)\n')
+            for operation, assertion in [
+                ('gtk_widget_show', 'GTK_IS_WIDGET (widget)'),
+                ('gtk_window_present_with_time', 'GTK_IS_WINDOW (window)'),
+            ]:
+                with self.subTest(operation=operation):
+                    native_log.write_text(
+                        '(com.dewinter.ocideck:21914): Gtk-CRITICAL **: 21:54:24.155: '
+                        f"{operation}: assertion '{assertion}' failed\n"
+                    )
+                    with self.assertRaisesRegex(RuntimeError, 'invalid GTK window'):
+                        probe.startup_frame(log, native_log)
+
     def test_user_text_and_unrelated_warnings_are_not_startup_failures(self):
         with tempfile.TemporaryDirectory() as work:
             log = Path(work) / 'startup.log'
@@ -48,6 +65,8 @@ class SessionStartupTest(unittest.TestCase):
             native_log.write_bytes(
                 b'Gdk-Message: 16:42:57.965: Unable to load  from the cursor theme\n'
                 b'(ocideck:42): Gdk-CRITICAL **: 16:42:57.998: unrelated diagnostic\n'
+                b'(ocideck:42): Gtk-CRITICAL **: 16:42:57.999: gtk_widget_hide: '
+                b"assertion 'GTK_IS_WIDGET (widget)' failed\n"
             )
             log.write_text('2026-11-26T00:00:00 WARN optional font unavailable\n'
                            '2026-11-26T00:00:01 INFO user text: ERROR example\n'
