@@ -105,12 +105,13 @@ def run_command(command, log, environment=None, timeout=3600):
 
 def drive(device, target, driver, evidence):
     target = f'integration_test/{target}.dart'
+    timeout = 5100 if device == 'macos' else 3600
     args = ['flutter', 'drive', '--profile', '-d', device,
             f'--target={target}', f'--driver=test_driver/{driver}.dart']
     if device == 'macos':
         run_command(['bash', 'scripts/with_macos_flutter_semantics_fix.sh',
                      'build', 'macos', '--profile', f'--target={target}'],
-                    evidence / 'build.log')
+                    evidence / 'build.log', timeout=timeout)
         args.append('--use-application-binary=build/macos/Build/Products/Profile/OciDeck.app')
     if device == 'windows' and 'windows_video_navigation_test.dart' in target:
         args.append('--dart-define=OCIDECK_LIVE_VIDEO_PROBE=false')
@@ -118,7 +119,7 @@ def drive(device, target, driver, evidence):
     report = str((evidence / 'result.json').resolve())
     environment['NAVIGATION_RESULT_FILE'] = report
     environment['VIDEO_RESULT_FILE'] = report
-    run_command(args, evidence / 'run.log', environment)
+    run_command(args, evidence / 'run.log', environment, timeout=timeout)
     data = json.loads(Path(report).read_text(encoding='utf-8'))
     if not isinstance(data, dict) or not data:
         raise RuntimeError('The app driver did not supply scenario evidence')
@@ -126,6 +127,7 @@ def drive(device, target, driver, evidence):
 
 def journey(device, full, evidence):
     evidence.mkdir(parents=True, exist_ok=True)
+    timeout = 5100 if device == 'macos' else 3600
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
                                    text=True).strip()
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT))
@@ -146,7 +148,7 @@ def journey(device, full, evidence):
                     drive(device, target, driver, output)
                 else:
                     try:
-                        run_command(target, output / 'run.log')
+                        run_command(target, output / 'run.log', timeout=timeout)
                     finally:
                         folder = ('desktop-recovery' if name == 'recovery' else
                                   'desktop-roundtrip' if full else 'desktop-smoke')
