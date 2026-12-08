@@ -60,7 +60,10 @@ void main() {
       '    (Flutter #196476, issue #3106).';
 
   require(
-    RegExp(r'g_type_from_name\s*\(\s*"FlViewRendererSubsurface"\s*\)'),
+    RegExp(
+      r'(?:g_type_from_name\s*\(\s*"FlViewRendererSubsurface"\s*\)|'
+      r'find_renderer\s*\(\s*view\s*,\s*"FlViewRendererSubsurface"\s*\))',
+    ),
     'de opzoek van FlViewRendererSubsurface',
     why,
   );
