@@ -26,7 +26,7 @@ OciDeckiga saad luua esitlusi ja dokumente. Alusta brauseris või paigalda raken
 
 Vali [OciDecki väljalasete lehelt](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest) 64-bitine x86 pakett.
 
-- **Debian, Ubuntu või Linux Mint.** Paigalda `.deb` paketihalduriga. Debian 12 jaoks kasuta eraldi arhiivi.
+- **Debian 13, Ubuntu või Linux Mint.** Paigalda `.deb` paketihalduriga. Debian 13 jaoks kasuta eraldi arhiivi.
 - **Fedora või openSUSE.** Paigalda `.rpm` paketihalduriga.
 - **Muud distributsioonid.** Anna AppImage-failile käivitusõigus ja ava see. Flatpaki ja kaasaskantava arhiivi juhised on väljalaskemärkustes.
 - Uuendamiseks paigalda uus pakett või asenda kaasaskantav fail. Hoia tööd väljaspool rakenduse kausta.

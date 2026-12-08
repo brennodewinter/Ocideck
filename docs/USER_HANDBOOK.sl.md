@@ -26,7 +26,7 @@ Z OciDeckom ustvarjajte predstavitve in dokumente. Začnite v brskalniku ali nam
 
 Izberite 64-bitni paket x86 s strani [izdaj OciDecka](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu ali Linux Mint.** Namestite `.deb` z upravljalnikom paketov. Za Debian 12 uporabite ločeni arhiv.
+- **Debian 13, Ubuntu ali Linux Mint.** Namestite `.deb` z upravljalnikom paketov. Za Debian 13 uporabite ločeni arhiv.
 - **Fedora ali openSUSE.** Namestite `.rpm` z upravljalnikom paketov.
 - **Druge distribucije.** Datoteki AppImage dovolite izvajanje in jo odprite. Navodila za Flatpak in prenosni arhiv so v opombah ob izdaji.
 - Za posodobitev namestite novi paket ali zamenjajte prenosno datoteko. Svoje delo hranite zunaj mape aplikacije.

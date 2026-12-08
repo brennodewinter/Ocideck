@@ -26,7 +26,7 @@ Usa OciDeck pa traha presentashon i dokumento. Kuminsá den bo browser òf insta
 
 Skohe un pakete x86 di 64 bit for di e [vershonnan di OciDeck](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu òf Linux Mint.** Instalá `.deb` ku bo atministradó di pakete. Pa Debian 12 usa e archivo separá.
+- **Debian 13, Ubuntu òf Linux Mint.** Instalá `.deb` ku bo atministradó di pakete. Pa Debian 13 usa e archivo separá.
 - **Fedora òf openSUSE.** Instalá `.rpm` ku bo atministradó di pakete.
 - **Otro distribushon.** Duna e AppImage permiso pa ehekutá i habri’é. E notanan di e vershon ta mustra kon pa usa Flatpak i e archivo portátil.
 - Pa aktualisá, instalá e pakete nobo òf remplasá e archivo portátil. Warda bo trabou pafó di e mapa di e aplikashon.

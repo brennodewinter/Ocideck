@@ -29,7 +29,7 @@ provenance, durably stages candidate bytes before tagging, creates a draft
 release, reads every selected signed asset back, and only then flips the draft
 to public and checks public readback again. The next-version
 baseline requires a public, signed channel and matching tags on both remotes.
-The macOS, Windows and Debian 12 independent build/consumer routes are
+The macOS, Windows and Debian 13 independent build/consumer routes are
 implemented. Every release still needs its own terminal native checks,
 candidate installation checks, signatures and externally observed bytes.
 A durable publisher-worker hand-off is not implemented.
@@ -73,7 +73,7 @@ The hardening requirements are tracked in
 [#2773–#2787](https://pawprint.vigilis.online/LibreKAT/Ocideck/issues):
 credential phases; artifact retention and durable storage; runner queue and
 capacity; cache context; pinned tools; time and network uncertainty; Apple
-signing, Windows and Debian 12 native proof; and web, download and package
+signing, Windows and Debian 13 native proof; and web, download and package
 channels. These dependencies can fail independently. Release acceptance
 requires terminal checks on the exact source and externally observed bytes,
 including signature verification and public readback.

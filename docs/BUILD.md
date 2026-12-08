@@ -394,7 +394,7 @@ make check        # format-check + analyze + conventions + method-length + dead-
 ## Building release apps
 
 Each platform has a `make` target. Native desktop bundles normally build on
-their own OS; the Debian 12 Docker builder provides a Linux environment on a
+their own OS; the Debian 13 Docker builder provides a Linux environment on a
 host with Docker:
 
 ```sh
@@ -402,7 +402,7 @@ make build-release  # verified web bundle + macOS .app
 make build-macos     # flutter build macos --release    → build/macos/Build/Products/Release/*.app
 make build-windows   # flutter build windows --release  → build/windows/x64/runner/Release
 make build-linux     # flutter build linux --release    → build/linux/x64/release/bundle
-make build-linux-debian12  # native Linux app built inside Debian 12 → outputs/ocideck-local-builds/
+make build-linux-debian13  # native Linux app built inside Debian 13 → outputs/ocideck-local-builds/
 make package-linux VERSION=<v>   # AppImage + .deb + .rpm from that bundle → dist/
 make build-web       # hardened web bundle              → build/web
 make build-all       # web + this machine's native desktop target
@@ -424,12 +424,15 @@ ffmpeg helper is outside this Universal startup/Whisper contract.
 prerequisite, so the release job does not build twice) and the packaging tools
 on the machine — see [Linux packaging](#linux-packaging).
 
-`make build-linux-debian12` uses the current checkout and the builder from
-[`scripts/debian12_builder/`](../scripts/debian12_builder/README.md). It writes
-an ordinary Linux app bundle and tarball, not a container image to run. This
-route is useful when the official Ubuntu-built binary needs newer glibc or
-libstdc++ than a Debian 12 host has. The output is x86-64, including when
+`make build-linux-debian13` uses the current checkout and the builder from
+[`scripts/debian13_builder/`](../scripts/debian13_builder/README.md). It writes
+an ordinary Linux app bundle and tarball. The dedicated release archive is built
+on Debian 13 (Trixie) and checked in a separate Debian 13 environment. The
+output is x86-64, including when
 Docker runs on an ARM host through emulation; it does not run on ARM Linux.
+
+Debian 12 no longer has a dedicated release archive. The generic Linux archive
+requires glibc 2.38 or newer. Debian 12 supplies glibc 2.36.
 
 Use `make build-release` for the normal manual release path on macOS. It runs
 `make check-web` first, so the browser bundle is built with
@@ -965,7 +968,7 @@ checks tampering and invalid inputs without building the application.
 
 The manual `release-channel.yml` workflow builds one selected channel from an
 exact frozen candidate ref: web, macOS, Windows or one of six Linux profiles
-(tar, Debian 12, deb, rpm, AppImage and Flatpak). The original dispatch runs from
+(tar, Debian 13, deb, rpm, AppImage and Flatpak). The original dispatch runs from
 trusted main; authenticated continuations use the retained controller claim ref.
 Source identity is checked before candidate code executes. Only a successful
 selected consumer probe can produce its candidate manifest. Artifacts are
@@ -978,7 +981,7 @@ the bundle's source revision, version and file hashes before using it. Each
 format still has its own consumer test and candidate manifest. The build log
 reports the bundle manifest hash and whether the cache was hit, so timings and
 payload identity can be compared between channel runs. These four formats share
-a build queue so the first can fill the cache for the others. Debian 12 and
+a build queue so the first can fill the cache for the others. Debian 13 and
 Flatpak use separate build queues and their own dependency sets. Flatpak checks
 its direct source package versions in the signed APT index before compiling.
 
@@ -1057,7 +1060,7 @@ and a public baseline check (`tool/release_baseline.py`). The baseline reads the
 highest non-abandoned tag from both remotes and requires a public release with a
 valid signed channel manifest and matching source version before allowing the
 next version. It does not repair a failed release. Independent build and
-consumer adapters now exist for macOS and Debian 12 as well. Their presence
+consumer adapters now exist for macOS and Debian 13 as well. Their presence
 does not supply independent per-channel availability proof for a new release.
 Native CI, the full repository gate and an end-to-end release for the new route
 are still pending.
@@ -1203,7 +1206,7 @@ same version with `scripts/release_auto.sh --resume vX.Y.Z`.
 | --- | --- | --- |
 | Web bundle | forge `docker` runner, prebaked `ocideck-ci` image | `make check-web`: hardened build **and** its verification |
 | Linux x64 — tarball, AppImage, `.deb`, `.rpm` | forge `docker` runner, prebaked `ocideck-ci` image | native desktop build on the baked toolchain, then `make package-linux` |
-| Linux x64 — Debian 12 tarball | forge `docker` runner, Debian 12 builder | same source commit compiled against Debian 12, then archived |
+| Linux x64 — Debian 13 tarball | forge `docker` runner, Debian 13 builder | same source commit compiled against Debian 13, then archived |
 | macOS | forge, `macos` runner | Apple licenses macOS for Apple hardware only |
 | Windows x64 | GitHub mirror | no Windows machine on the forge |
 | SBOM | forge, from the repo | committed and kept current by `make sbom-verify` |
@@ -1229,11 +1232,11 @@ source-update job therefore does not yet prove the download page is live. The
 channel controller must separately follow deployment and check the selected
 public rows. Web-demo and Homebrew publication are separate follow-up phases;
 this updater does not implement them.
-Linux format selection includes `linux-debian12`, which invokes the existing
-Debian 12 builder and retains its own Debian 12 extract/link/first-frame
+Linux format selection includes `linux-debian13`, which invokes the existing
+Debian 13 builder and retains its own Debian 13 extract/link/first-frame
 consumer. It does not use Ubuntu native-hook caches. The Linux worker needs
 access to the same Docker builder daemon used by the existing complete-release
-Debian 12 job. Missing daemon access stops that selected channel.
+Debian 13 job. Missing daemon access stops that selected channel.
 
 Consumer image recipes live in `scripts/release_consumers/`. Run the image builder from a clean Git checkout at the requested full revision;
 a bare source archive cannot establish the revision label. Existing published
@@ -1506,7 +1509,7 @@ git commit -am "ocideck-bin <version>" && git push aur master
 
 | Package route | Automated evidence | Check on a fresh consumer system |
 | --- | --- | --- |
-| Debian, Debian 12, RPM, AppImage and Linux tar | The consumer installs or extracts the artifact, checks native links and waits for the desktop first frame. | — |
+| Debian, Debian 13, RPM, AppImage and Linux tar | The consumer installs or extracts the artifact, checks native links and waits for the desktop first frame. | — |
 | Windows setup | The Windows release build installs, upgrades, observes a first frame, opens a presentation through the native picker, and uninstalls. It requires the three app-local VC++ runtime DLLs because the build image has Visual Studio. | On a Windows image without Visual Studio or the VC++ redistributable, run setup, launch from Start, and open a sample deck. This is the direct check for #2630. |
 | macOS ZIP / app | Notarization checks the signature, stapled ticket, Gatekeeper and launch of the app on the signing host. | On a fresh Mac, download the ZIP with a browser, expand it, move the app to Applications, and open it in Finder. Confirm Gatekeeper permits it and the app window appears. The direct binary probe on the signing host cannot exercise Finder's quarantine path. |
 | Flatpak | The consumer installs the bundle and checks its runtime, bundled binaries and file hashes. It runs inside a build container without a consumer desktop session. | Install the GNOME runtime and the `.flatpak` bundle in a clean desktop user account, run `flatpak run com.dewinter.ocideck` and confirm a window appears. That tests the application through the Flatpak sandbox and desktop integration. |
@@ -1947,7 +1950,7 @@ as causes by the available evidence.
 | Poort | Plaats en afhankelijkheid | Bewijsidentiteit / wanneer opnieuw |
 | --- | --- | --- |
 | Bronkwaliteit: static, scans en gekozen platformpoort | Vóór publicatie; macOS ook vóór toegang tot ondertekening | Alle vereiste taken terminaal groen op dezelfde bron-SHA; bronwijziging vereist nieuw bewijs |
-| Actuele SDK | Vóór iedere nieuwe Linux/web-bouw: `make check-toolchain`; Debian 12 controleert de SDK in zijn eigen bouwcontainer; macOS vóór een nieuwe bouw | De werkelijk gebruikte Flutter-installatie moet overeenkomen met de bronpin en officiële stable-toolchain; geen vervanging door een cache-hit of eerdere CI |
+| Actuele SDK | Vóór iedere nieuwe Linux/web-bouw: `make check-toolchain`; Debian 13 controleert de SDK in zijn eigen bouwcontainer; macOS vóór een nieuwe bouw | De werkelijk gebruikte Flutter-installatie moet overeenkomen met de bronpin en officiële stable-toolchain; geen vervanging door een cache-hit of eerdere CI |
 | Gekozen kanaal bouwen | Alleen na bron-/ref-/versiecontrole en SDK-poort; Windows gebruikt de bestaande eigen native route | Vaste kandidaatref, bron-SHA, controller-SHA en operatie; een andere bron/controller geeft nieuw bewijs |
 | Native consument | Na de bouw, uitsluitend het gekozen pakketprofiel; macOS en Windows via hun eigen adapter | Exact gebouwde archiefbytes; een ander archief vereist een nieuwe consumentenproef |
 | Kanaalbewijs en ondertekening | Na succesvolle bouw en alle toepasselijke consumenten | Manifest, SHA256SUMS en handtekening binden bron, controller, kanaal en bestanden |
@@ -1961,7 +1964,7 @@ geen vervanging voor bewijs.
 
 De onafhankelijke Linux/web-workflows delen één wachtrij zonder annulering. Elke
 bouwcontainer krijgt 2 CPU en 8 GiB; de Windows-orchestrator krijgt 2 CPU en 4 GiB.
-Consumenten en bewijsjobs krijgen 2 CPU en 4 GiB. De afzonderlijke Debian 12-daemon
+Consumenten en bewijsjobs krijgen 2 CPU en 4 GiB. De afzonderlijke Debian 13-daemon
 krijgt dezelfde 2 CPU/8 GiB bij zowel imagebouw als containeruitvoering; CMake krijgt
 twee parallelle compilatietaken. Omdat Flutter Ninja rechtstreeks aanroept,
 begrenzen beide Linux-bouwroutes bovendien de echte Ninja-opdracht met `-j2`
@@ -2034,7 +2037,7 @@ python3 scripts/linux_source_bundle.py verify build/linux/x64/release/bundle
 This requires a clean committed source tree and resolved packages. It embeds the
 exact project/package sources, licences, replacement/rebuild instructions and
 binary hashes, and writes `dist/ocideck-linux-sources-$VERSION.tar.gz`. The
-release workflows run this automatically and publish that archive. Debian 12
+release workflows run this automatically and publish that archive. Debian 13
 embeds its own source kit. Native `.deb`/`.rpm` also expose the notices under
 `/usr/share/doc/ocideck`. Packaging rejects missing or stale source kits.
 

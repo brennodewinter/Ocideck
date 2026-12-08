@@ -26,7 +26,7 @@ Cruthaigh láithreoireachtaí agus cáipéisí le OciDeck. Tosaigh sa bhrabhsál
 
 Roghnaigh pacáiste x86 64-giotán ó [eisiúintí OciDeck](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu nó Linux Mint.** Suiteáil `.deb` le bainisteoir na bpacáistí. Úsáid an chartlann ar leith le Debian 12.
+- **Debian 13, Ubuntu nó Linux Mint.** Suiteáil `.deb` le bainisteoir na bpacáistí. Úsáid an chartlann ar leith le Debian 13.
 - **Fedora nó openSUSE.** Suiteáil `.rpm` le bainisteoir na bpacáistí.
 - **Dáiltí eile.** Tabhair cead rite don AppImage agus oscail é. Tá na céimeanna do Flatpak agus don chartlann iniompartha sna nótaí eisiúna.
 - Chun nuashonrú, suiteáil an pacáiste nua nó cuir cóip nua in áit an chomhaid iniompartha. Coinnigh do chuid oibre lasmuigh d’fhillteán na haipe.

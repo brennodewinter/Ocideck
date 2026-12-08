@@ -26,7 +26,7 @@ Praesentationes et documenta in OciDeck confice. In navigatro incipe, aut progra
 
 Fascem x86 64 bitorum e [versionibus OciDeck](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest) elige.
 
-- **Debian, Ubuntu aut Linux Mint.** `.deb` per administratorem fascium institue. Ad Debian 12 archivo proprio utere.
+- **Debian 13, Ubuntu aut Linux Mint.** `.deb` per administratorem fascium institue. Ad Debian 13 archivo proprio utere.
 - **Fedora aut openSUSE.** `.rpm` per administratorem fascium institue.
 - **Aliae distributiones.** Da fasciculo AppImage veniam exsecutionis et eum aperi. Gradus ad Flatpak et archivum portabile in notis editionis inveniuntur.
 - Ad novam versionem, fascem novum institue aut fasciculum portabilem substitue. Opus extra directorium programmatis serva.

@@ -26,7 +26,7 @@ Mit OciDeck machsch Präsentatione und Dokumänt. Fang im Browser aa oder instal
 
 Wähl es 64-Bit-x86-Paket bi de [OciDeck-Release](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu oder Linux Mint.** Installier `.deb` mit de Paketverwaltig. Für Debian 12 gits es separates Archiv.
+- **Debian 13, Ubuntu oder Linux Mint.** Installier `.deb` mit de Paketverwaltig. Für Debian 13 gits es separates Archiv.
 - **Fedora oder openSUSE.** Installier `.rpm` mit de Paketverwaltig.
 - **Anderi Distributione.** Mach d AppImage-Datei uusfüehrbar und öffne si. D Release-Notize erklärid Flatpak und s portable Archiv.
 - Installier zum Aktualisiere s nöie Paket oder ersetz d portable Datei. Speicher dini Arbet usserhalb vom App-Ordner.

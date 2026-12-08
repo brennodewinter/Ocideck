@@ -26,7 +26,7 @@ Izmantojiet OciDeck, lai veidotu prezentācijas un dokumentus. Sāciet pārlūk�
 
 Izvēlieties 64 bitu x86 pakotni no [OciDeck laidieniem](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu vai Linux Mint.** Instalējiet `.deb` ar pakotņu pārvaldnieku. Debian 12 izmantojiet atsevišķo arhīvu.
+- **Debian 13, Ubuntu vai Linux Mint.** Instalējiet `.deb` ar pakotņu pārvaldnieku. Debian 13 izmantojiet atsevišķo arhīvu.
 - **Fedora vai openSUSE.** Instalējiet `.rpm` ar pakotņu pārvaldnieku.
 - **Citas distribūcijas.** Piešķiriet AppImage failam izpildes tiesības un atveriet to. Flatpak un pārnēsājamā arhīva soļi ir laidiena piezīmēs.
 - Atjauniniet, instalējot jauno pakotni vai aizstājot pārnēsājamo failu. Glabājiet darbu ārpus lietotnes mapes.

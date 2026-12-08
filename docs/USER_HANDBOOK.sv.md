@@ -26,7 +26,7 @@ Skapa presentationer och dokument med OciDeck. Börja i webbläsaren eller insta
 
 Välj ett x86-paket för 64 bitar från [OciDecks utgåvor](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu eller Linux Mint.** Installera `.deb` med pakethanteraren. Använd det särskilda arkivet för Debian 12.
+- **Debian 13, Ubuntu eller Linux Mint.** Installera `.deb` med pakethanteraren. Använd det särskilda arkivet för Debian 13.
 - **Fedora eller openSUSE.** Installera `.rpm` med pakethanteraren.
 - **Andra distributioner.** Gör AppImage-filen körbar och öppna den. Versionsinformationen beskriver Flatpak och det portabla arkivet.
 - Installera det nya paketet eller ersätt den portabla filen vid uppdatering. Förvara arbetet utanför appens mapp.

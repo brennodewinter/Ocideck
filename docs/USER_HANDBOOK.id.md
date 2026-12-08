@@ -26,7 +26,7 @@ Gunakan OciDeck untuk membuat presentasi dan dokumen. Mulai di peramban atau ins
 
 Pilih paket x86 64-bit dari [rilis OciDeck](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu, atau Linux Mint.** Instal `.deb` dengan pengelola paket. Untuk Debian 12, gunakan arsip khusus Debian 12.
+- **Debian 13, Ubuntu, atau Linux Mint.** Instal `.deb` dengan pengelola paket. Untuk Debian 13, gunakan arsip khusus Debian 13.
 - **Fedora atau openSUSE.** Instal `.rpm` dengan pengelola paket.
 - **Distribusi lain.** Beri AppImage izin eksekusi lalu buka. Langkah penggunaan Flatpak dan arsip portabel tersedia di catatan rilis.
 - Untuk memperbarui, instal paket baru atau ganti unduhan portabel. Simpan pekerjaan di luar folder aplikasi.

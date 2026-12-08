@@ -26,7 +26,7 @@ Su „OciDeck“ kurkite pateiktis ir dokumentus. Pradėkite naršyklėje arba �
 
 Iš [„OciDeck“ leidimų](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest) pasirinkite x86 64 bitų paketą.
 
-- **Debian, Ubuntu arba Linux Mint.** Įdiekite `.deb` paketų tvarkytuve. „Debian 12“ sistemai naudokite atskirą archyvą.
+- **Debian 13, Ubuntu arba Linux Mint.** Įdiekite `.deb` paketų tvarkytuve. „Debian 13“ sistemai naudokite atskirą archyvą.
 - **Fedora arba openSUSE.** Įdiekite `.rpm` paketų tvarkytuve.
 - **Kiti platinamieji paketai.** Suteikite „AppImage“ vykdymo teisę ir atverkite failą. „Flatpak“ ir nešiojamojo archyvo veiksmai pateikti leidimo pastabose.
 - Norėdami atnaujinti įdiekite naują paketą arba pakeiskite nešiojamąjį failą. Darbą laikykite už programos aplanko ribų.

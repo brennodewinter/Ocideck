@@ -26,7 +26,7 @@ Meitsje presintaasjes en dokuminten mei OciDeck. Begjin yn de browser of ynstall
 
 Kies in 64-bit x86-pakket by de [OciDeck-útjeften](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu of Linux Mint.** Ynstallearje `.deb` mei de pakketbehearder. Brûk foar Debian 12 it aparte argyf.
+- **Debian 13, Ubuntu of Linux Mint.** Ynstallearje `.deb` mei de pakketbehearder. Brûk foar Debian 13 it aparte argyf.
 - **Fedora of openSUSE.** Ynstallearje `.rpm` mei de pakketbehearder.
 - **Oare distribúsjes.** Meitsje it AppImage-bestân útfierber en iepenje it. De útjefte-opmerkingen jouwe de stappen foar Flatpak en it draachbere argyf.
 - Ynstallearje it nije pakket of ferfang it draachbere bestân om by te wurkjen. Bewarje dyn wurk bûten de appmap.

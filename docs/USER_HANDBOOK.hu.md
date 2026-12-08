@@ -26,7 +26,7 @@ Készítsen bemutatókat és dokumentumokat az OciDeckkel. Kezdje a böngészőb
 
 Válasszon 64 bites x86-csomagot az [OciDeck kiadásai közül](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu vagy Linux Mint.** Telepítse a `.deb` fájlt a csomagkezelővel. Debian 12-höz a külön archívumot használja.
+- **Debian 13, Ubuntu vagy Linux Mint.** Telepítse a `.deb` fájlt a csomagkezelővel. Debian 13-höz a külön archívumot használja.
 - **Fedora vagy openSUSE.** Telepítse az `.rpm` fájlt a csomagkezelővel.
 - **Más disztribúció.** Tegye futtathatóvá az AppImage-fájlt, majd nyissa meg. A kiadási jegyzetekben találja a Flatpak és a hordozható archívum lépéseit.
 - Frissítéshez telepítse az új csomagot, vagy cserélje ki a hordozható fájlt. Munkáját az alkalmazás mappáján kívül tárolja.

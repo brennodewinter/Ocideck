@@ -88,7 +88,7 @@ This implements the [Commission's explanation of EUPL compatibility](https://int
 | WebView2 loader 1.0.1661.34 / WIL 1.0.220914.1 | BSD-3-Clause / MIT texts verified against NuGet archives, bundled and registered; versions/hashes in SBOM |
 | libmpv / FFmpeg | Treat the supported distro media combination as GPLv3-or-later, rather than assuming LGPL-only; exact installed versions, source-package versions and copyright evidence recorded at build time |
 | WebKitGTK | Mixed LGPL/BSD; supplied separately by the native OS or the GNOME runtime; its provenance is distinguished from copied libraries |
-| Native tar, AppImage, deb, rpm, Debian 12 | Accompany with the exact project snapshot, resolved package sources, notices, full GNU texts, build instructions and binary/source hashes |
+| Native tar, AppImage, deb, rpm, Debian 13 | Accompany with the exact project snapshot, resolved package sources, notices, full GNU texts, build instructions and binary/source hashes |
 | Flatpak copied distro files | Obtain exact source packages via authenticated APT Sources indexes; include upstream source, distro patches/recipes, binary-to-source mapping, package copyrights and full GNU texts in the bundle |
 | GNOME runtime | Supplied independently; exact OSTree commit recorded in the artifact SBOM, not mislabeled as OciDeck-redistributed code |
 
