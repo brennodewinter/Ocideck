@@ -568,6 +568,33 @@ def exercise(args, profile):
                         subprocess.run(['timeout', '5s', 'xwininfo', '-root', '-tree'],
                                        stdout=tree, stderr=subprocess.STDOUT, check=False)
                 raise
+            if args.backend == 'x11':
+                # The second launcher must restore the existing editor.
+                run('xdotool', 'windowminimize', '--sync', window[0])
+                subprocess.run(launch_args, env=app_env, stdout=app_log,
+                               stderr=subprocess.STDOUT, check=True, timeout=30)
+                wait_for('the original window after a second launch',
+                         lambda: run('xdotool', 'getactivewindow').decode().strip() == window[0],
+                         app)
+                startup_frame(log, native_log)
+                session['activated_by_second_launch'] = True
+                # Skipping the Linux window_manager handle must not drop the
+                # 1000x650 minimum that configureNativeWindow used to apply.
+                driver.resize(window[0], (800, 500))
+
+                def minimum_size_preserved():
+                    state = driver.window(app.pid)
+                    if not state:
+                        return None
+                    rect = state[1]
+                    return rect if rect.width >= 1000 and rect.height >= 650 else None
+
+                minimum = wait_for('GTK minimum window size 1000x650',
+                                   minimum_size_preserved, app)
+                session['minimum_window_size'] = {
+                    'width': minimum.width, 'height': minimum.height,
+                }
+                (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
             sizes = ((1060, 700), (1420, 900), (1060, 700))
             targets = sizes if args.backend == 'x11' else ('HEADLESS-1', 'HEADLESS-2', 'HEADLESS-1')
             results = []

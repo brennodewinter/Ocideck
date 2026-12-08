@@ -137,8 +137,9 @@ fi
 # Een cache die op naam van een andere worktree staat, laat CMake hard falen.
 # Wissen is goedkoop: alleen `CMakeCache.txt` en `CMakeFiles/` gaan eraan, de
 # gedownloade bronnen in `_deps` blijven liggen.
-for cache in "$shared_abs"/*/build/*/CMakeCache.txt; do
-  [ -f "$cache" ] || continue
+find "$shared_abs" -type f -name CMakeCache.txt -print |
+while IFS= read -r cache; do
+  case "$cache" in */build/*/CMakeCache.txt) ;; *) continue ;; esac
   stamped=$(sed -n 's/^CMAKE_CACHEFILE_DIR:INTERNAL=//p' "$cache" 2>/dev/null || true)
   [ -n "$stamped" ] || continue
   build_dir="$(dirname "$cache")"

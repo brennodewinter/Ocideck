@@ -170,6 +170,33 @@ void main() {
     expect(result.stderr, contains('/ergens/anders'));
   }, skip: skipOnWindows);
 
+  test(
+    'een nested OpenCV-subbuildcache van een andere worktree wordt opgeruimd',
+    () async {
+      final build = writeCache('/ergens/anders/dartcv4/build/7ad245dadc');
+      final nested = Directory('${build.path}/_deps/opencv-subbuild')
+        ..createSync(recursive: true);
+      File('${nested.path}/CMakeCache.txt').writeAsStringSync(
+        'CMAKE_CACHEFILE_DIR:INTERNAL=/ergens/anders/dartcv4/build/'
+        '7ad245dadc/_deps/opencv-subbuild\n',
+      );
+      Directory('${nested.path}/CMakeFiles').createSync();
+
+      final result = await run(['sh', '-c', 'echo gedraaid']);
+
+      expect(result.exitCode, 0);
+      expect(File('${nested.path}/CMakeCache.txt').existsSync(), isFalse);
+      expect(Directory('${nested.path}/CMakeFiles').existsSync(), isFalse);
+      expect(
+        Directory('${build.path}/_deps').existsSync(),
+        isTrue,
+        reason: 'zonder _deps volgt een herdownload, en die weigert GitHub',
+      );
+      expect(result.stderr, contains('_deps/opencv-subbuild'));
+    },
+    skip: skipOnWindows,
+  );
+
   test('een cache van deze worktree blijft staan', () async {
     final build = writeCache(
       '${sandbox.path}/.dart_tool/hooks_runner/shared/dartcv4/build/7ad245dadc',
