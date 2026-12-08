@@ -34,6 +34,19 @@ enum _StyleProfileAction {
   website,
 }
 
+ThemeProfile _resolveInitialStyleProfile(
+  ThemeProfile? candidate,
+  List<ThemeProfile> availableProfiles,
+  ThemeProfile fallback,
+) {
+  // An open deck can hold a local copy of a profile removed from settings.
+  if (candidate == null ||
+      !availableProfiles.any((profile) => profile.name == candidate.name)) {
+    return fallback;
+  }
+  return candidate;
+}
+
 extension _SettingsProfile on _SettingsDialogState {
   void _selectProfile(String name) {
     if (name == _originalName) return;
