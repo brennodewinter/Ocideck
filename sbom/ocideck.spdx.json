@@ -2,10 +2,10 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "ocideck-0.7.15+57",
-  "documentNamespace": "https://ocideck.app/spdx/81e1fdb4-12d2-5fec-83cc-7cc70708a535",
+  "name": "ocideck-0.7.27+69",
+  "documentNamespace": "https://ocideck.app/spdx/0d55d9c0-83b4-543f-89f6-a754a58c937b",
   "creationInfo": {
-    "created": "2026-12-06T21:30:14.258108Z",
+    "created": "2026-12-08T07:29:25.247177Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -15,7 +15,7 @@
     {
       "SPDXID": "SPDXRef-0-ocideck",
       "name": "ocideck",
-      "versionInfo": "0.7.15+57",
+      "versionInfo": "0.7.27+69",
       "supplier": "Organization: Stichting LibreKAT",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -25,7 +25,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:generic/ocideck@0.7.15+57"
+          "referenceLocator": "pkg:generic/ocideck@0.7.27+69"
         }
       ],
       "comment": "Marp Presentation Builder for Desktop and Web"

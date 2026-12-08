@@ -8,6 +8,9 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.27] — 2026-12-08
+
+
 ### Changed
 
 - OciDeck, Keiko en Limi gebruiken dezelfde vormgeving voor het gekozen
