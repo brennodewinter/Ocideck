@@ -337,14 +337,11 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
         .deck
         ?.themeProfile;
     _styleProfiles = [...settings.themeProfiles];
-    final initialProfile = widget.initialStyleProfile ?? deckProfile;
-    // Een open presentatie kan een lokale kopie van een gewist profiel
-    // hebben. Die hoort niet opnieuw in het globale stijlbeheer te belanden.
-    _themeProfile =
-        initialProfile != null &&
-            _profiles.any((profile) => profile.name == initialProfile.name)
-        ? initialProfile
-        : settings.themeProfile;
+    _themeProfile = _resolveInitialStyleProfile(
+      widget.initialStyleProfile ?? deckProfile,
+      _profiles,
+      settings.themeProfile,
+    );
     _documentProfileName = widget.initialStyleProfile?.name;
     _selectedApplicationProfileName = settings.selectedThemeProfileName;
     _appearanceProfile = settings.appAppearanceProfile;
