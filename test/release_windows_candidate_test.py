@@ -1,5 +1,6 @@
 """Native Windows evidence orchestration tests, without dispatching workflows."""
 import base64
+from contextlib import redirect_stderr
 import copy
 import hashlib
 import io
@@ -223,6 +224,52 @@ class WindowsCandidateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'existing Windows candidate failed'):
             self.fetch()
         self.assertFalse(any(body is not None for _, body in self.api.calls))
+
+    def test_interrupted_job_preserves_both_runs_and_collects_after_manual_rerun(self):
+        state = Path(self.temp.name) / 'operation.json'
+        self.api.new_run('release.yml', 'op-test')
+        self.api.runs['release.yml'][0].update(status='in_progress', conclusion=None)
+        self.api.new_run('windows-test-check.yml', 'op-test')
+        suite = self.api.runs['windows-test-check.yml'][0]
+        suite['conclusion'] = 'failure'
+        shard = {'id': 42, 'name': 'Test (windows-2022, shard 2)',
+                 'status': 'completed', 'conclusion': 'failure',
+                 'steps': [{'status': 'completed', 'conclusion': 'success'},
+                           {'status': 'in_progress', 'conclusion': None}]}
+        self.api.jobs[10].append(shard)
+        diagnostics = io.StringIO()
+        with redirect_stderr(diagnostics):
+            result = self.fetch()
+        selected = {'release.yml': 20, 'windows-test-check.yml': 10}
+        self.assertEqual({'status': 'pending', 'selected_runs': selected}, result)
+        self.assertEqual('pending', json.loads(state.read_text())['outcome'])
+        self.assertIn('/actions/runs/10/job/42', diagnostics.getvalue())
+        self.assertFalse(self.dist.exists())
+        self.assertFalse(any(path.endswith(('/dispatches', '/cancel')) for path, _ in self.api.calls))
+
+        # A separate, explicit GitHub job rerun updates only the failing shard.
+        suite['conclusion'] = 'success'
+        shard['conclusion'] = 'success'
+        self.api.runs['release.yml'][0].update(status='completed', conclusion='success')
+        self.api.calls.clear()
+        self.assertEqual(selected, windows.fetch(self.api, ROOT, self.dist, TAG, SHA, REF, 'op-test',
+                                                  state, collect=True))
+        self.assertFalse(any(path.endswith(('/dispatches', '/cancel')) for path, _ in self.api.calls))
+        self.assertEqual(selected, windows.verify(self.api, ROOT, self.dist, TAG, SHA, REF))
+
+    def test_completed_step_failure_blocks_even_with_another_interrupted_job(self):
+        self.api.new_run('release.yml', 'op-test')
+        self.api.new_run('windows-test-check.yml', 'op-test')
+        self.api.runs['windows-test-check.yml'][0]['conclusion'] = 'failure'
+        for job_id, status, conclusion in [(42, 'in_progress', None), (43, 'completed', 'failure')]:
+            self.api.jobs[10].append({'id': job_id, 'status': 'completed', 'conclusion': 'failure',
+                                      'steps': [{'status': status, 'conclusion': conclusion}]})
+        with self.assertRaisesRegex(ValueError, 'Windows candidate failed: .*/job/43'):
+            self.fetch()
+        self.assertFalse(self.dist.exists())
+        state = Path(self.temp.name) / 'operation.json'
+        self.assertEqual('failed', json.loads(state.read_text())['outcome'])
+        self.assertFalse(any(path.endswith('/dispatches') for path, _ in self.api.calls))
 
     def test_forged_run_identity_is_refused(self):
         for field, value in [('head_sha', 'b' * 40), ('head_branch', 'main'), ('event', 'push'),
