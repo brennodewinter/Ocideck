@@ -2,7 +2,7 @@
   "images": {
     "appimage": "pawprint.vigilis.online/librekat/ocideck-consumer-deb@sha256:9295c344d01f6f20bdea7b34fe9dbd6d8b2d9e2ed00bb0746c0b98274bf304b9",
     "deb": "pawprint.vigilis.online/librekat/ocideck-consumer-deb@sha256:9295c344d01f6f20bdea7b34fe9dbd6d8b2d9e2ed00bb0746c0b98274bf304b9",
-    "debian12": "pawprint.vigilis.online/librekat/ocideck-consumer-debian12@sha256:49a0879d7afbac18d6a160607de7273d0189c687a1839c8663cfb9c9b74506c1",
+    "debian13": "pawprint.vigilis.online/librekat/ocideck-consumer-debian13@sha256:ab0d8b25cc4f4e29b5ed66e49349db342e500ca6be519d090b8ca0a01715d07a",
     "flatpak": "pawprint.vigilis.online/librekat/ocideck-consumer-flatpak@sha256:5c465f30d5a7019b953b4004c559436a4865bc280d6aef566fcf690f12b70012",
     "rpm": "pawprint.vigilis.online/librekat/ocideck-consumer-rpm@sha256:a949b24f4bf34402979ad783530f8dad6b0dc94360ae2883e22c0899cdb836db",
     "tar": "pawprint.vigilis.online/librekat/ocideck-consumer-tar@sha256:c41fb0a0c49349b08df0d113bbaf0161ebbccd3993fd075252d195be223a2218"
@@ -25,9 +25,23 @@
     "consumer_context_archive_sha256": "6f451f49c0c5a87cc10813d4642e16d07986bdc753885de492bbdd10ca739e3d",
     "finished_at": "2026-11-10T21:55:14Z",
     "helper_sha256": "34d1687f9a21ddf94c43203f3f3c18e4e0c362432dffa13398e5b5d095ff8478",
+    "profile_refreshes": {
+      "debian13": {
+        "checks": [
+          "Debian 13 amd64 identity",
+          "packages.txt present",
+          "Node, sha256sum and Xvfb available",
+          "registry push",
+          "registry pull and exact RepoDigests readback"
+        ],
+        "finished_at": "2026-12-09T00:07:54Z",
+        "source": "1e52e72ce749fb9e147e81c436ac5c44171e1cd4",
+        "started_at": "2026-12-08T23:36:07Z"
+      }
+    },
     "recipes_sha256": {
       "deb": "1de26d6cb085a13d31ebef400f913d14b4e7392a638993fb0454d55ccf5397f8",
-      "debian12": "200c7b8c9c565af1804e251f58ac1fea4bab3aed6c0bc8bf79fc576b8ecf9fa3",
+      "debian13": "de1e67f3274d98c65ab8f7c4bfe3488edae7cd3f67164d398b2d2576a6e1b974",
       "flatpak": "d27cb86da5f07c14c0001e7b0609c2afc06cc93c7a6489d712bdbfa2f493647c",
       "rpm": "e4c35bcd5af0b4141b91f625199cb213c8607554fa4dc9a4ee444266d33efb04",
       "tar": "973f3fbf0d4a82616c9a417dd6e805a53378987885c7441147a15402d4bfe209"

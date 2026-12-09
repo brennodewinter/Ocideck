@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install probe tooling separately from the packaged application's dependencies.
 set -euo pipefail
-mode=${1:?Use appimage, debian12, elf, desktop, or native-sbom}
+mode=${1:?Use appimage, debian13, elf, desktop, or native-sbom}
 if command -v apt-get >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   install=(apt-get install -y --no-install-recommends)
@@ -15,8 +15,12 @@ case "$mode" in
   elf) "${install[@]}" binutils ;;
   native-sbom) command -v python3 >/dev/null || "${install[@]}" python3 ;;
   desktop) "${install[@]}" "${desktop[@]}" ;;
-  debian12)
-    "${install[@]}" libgtk-3-0 libsecret-1-0 liblzma5 libxmu6 libgomp1 libayatana-appindicator3-1 \
+  debian13)
+    if ! (source /etc/os-release; [[ "${ID:-}" == debian && "${VERSION_ID:-}" == 13 ]]); then
+      echo 'The Debian 13 probe requires a Debian 13 container' >&2
+      exit 1
+    fi
+    "${install[@]}" libgtk-3-0t64 libsecret-1-0 liblzma5 libxmu6 libgomp1 libayatana-appindicator3-1 \
       libgles2 libegl1 libgl1-mesa-dri libegl-mesa0 libpulse0 libwebkit2gtk-4.1-0 libmpv2 \
       gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
     ;;

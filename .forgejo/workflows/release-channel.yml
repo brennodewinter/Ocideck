@@ -1,7 +1,7 @@
 # Alleen handmatig; maakt kandidaatbestanden, nooit tags of publieke releases.
 name: Onafhankelijke releasekandidaat
 concurrency:
-  # Eén koude bouw voor tar, deb, RPM en AppImage. Debian 12 en Flatpak
+  # Eén koude bouw voor tar, deb, RPM en AppImage. Debian 13 en Flatpak
   # gebruiken andere afhankelijkheden en kunnen tegelijkertijd bouwen.
   group: release-channel-${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'linux-packages' || inputs.channel }}
   cancel-in-progress: false
@@ -32,7 +32,7 @@ on:
         default: docker
       channel:
         type: choice
-        options: [macos, windows, web, linux-debian12, linux-tar, linux-deb, linux-rpm, linux-appimage, linux-flatpak]
+        options: [macos, windows, web, linux-debian13, linux-tar, linux-deb, linux-rpm, linux-appimage, linux-flatpak]
         required: true
 env:
   RELEASE_TAG: ${{ inputs.tag }}
@@ -105,7 +105,7 @@ jobs:
           python3 controller/tool/release_windows_candidate.py "$mode" --tag "$RELEASE_TAG" --sha "$SOURCE_SHA" --ref "$FROZEN_REF" --root controller --dist source/dist --operation-id "$OPERATION_ID" --state controller/build/windows-operation.json --forge-run-id "${{ github.run_id }}" --controller-sha "${{ github.sha }}" "${continuation[@]}"
           echo "completed=$(python3 -c 'import json; print(str(json.load(open("controller/build/windows-operation.json"))["outcome"] == "completed").lower())')" >> "$GITHUB_OUTPUT"
       - name: Bouwconfiguratie voor de native cache vastleggen
-        if: ${{ inputs.channel != 'windows' && inputs.channel != 'linux-debian12' }}
+        if: ${{ inputs.channel != 'windows' && inputs.channel != 'linux-debian13' }}
         id: native_build
         run: |
           python3 - <<'PY'
@@ -141,7 +141,7 @@ jobs:
                 libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
               pkg-config --print-errors --exists gstreamer-1.0 libpulse libpulse-simple
               ;;
-            linux-debian12)
+            linux-debian13)
               apt-get -o APT::Update::Error-Mode=any update
               apt-get install -y --no-install-recommends docker.io iproute2
               ;;
@@ -173,21 +173,21 @@ jobs:
           path: source/build/linux/x64/release/bundle
           key: ${{ steps.bundle_key.outputs.key }}
       - name: Pub-cache voor de vastgelegde toolchain
-        if: ${{ inputs.channel != 'windows' && inputs.channel != 'linux-debian12' && steps.bundle_cache.outputs.cache-hit != 'true' }}
+        if: ${{ inputs.channel != 'windows' && inputs.channel != 'linux-debian13' && steps.bundle_cache.outputs.cache-hit != 'true' }}
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /root/.pub-cache
           key: channel-pub-linux-x64-${{ hashFiles('source/.tool-versions', 'source/pubspec.lock') }}
       - name: Vastgelegde native hookcache herstellen
-        if: ${{ inputs.channel != 'windows' && inputs.channel != 'linux-debian12' && steps.bundle_cache.outputs.cache-hit != 'true' }}
+        if: ${{ inputs.channel != 'windows' && inputs.channel != 'linux-debian13' && steps.bundle_cache.outputs.cache-hit != 'true' }}
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             source/.dart_tool/hooks_runner
             source/build/native_assets
           key: channel-native-linux-x64-${{ steps.native_build.outputs.fingerprint }}-${{ hashFiles('source/.tool-versions', 'source/Makefile', 'source/pubspec.lock', 'source/packages/**', 'source/third_party/**', 'source/hook/**', 'controller/scripts/build_release_channel.sh', 'controller/scripts/run_release_linux_build.sh') }}
-      - name: Debian 12 builder-daemon vinden
-        if: ${{ inputs.channel == 'linux-debian12' }}
+      - name: Debian 13 builder-daemon vinden
+        if: ${{ inputs.channel == 'linux-debian13' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -350,15 +350,15 @@ jobs:
           path: probe-evidence/
           if-no-files-found: ignore
 
-  consumer-debian12:
-    name: Debian 12-archief proef op een schone Debian 12
+  consumer-debian13:
+    name: Debian 13-archief proef op een schone Debian 13
     needs: build
-    if: ${{ inputs.channel == 'linux-debian12' }}
+    if: ${{ inputs.channel == 'linux-debian13' }}
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
-      image: pawprint.vigilis.online/librekat/ocideck-consumer-debian12@sha256:49a0879d7afbac18d6a160607de7273d0189c687a1839c8663cfb9c9b74506c1
+      image: pawprint.vigilis.online/librekat/ocideck-consumer-debian13@sha256:ab0d8b25cc4f4e29b5ed66e49349db342e500ca6be519d090b8ca0a01715d07a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -370,7 +370,7 @@ jobs:
         env:
           FORGEJO_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ inputs.source_sha }}
-          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-consumer-debian12@sha256:49a0879d7afbac18d6a160607de7273d0189c687a1839c8663cfb9c9b74506c1
+          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-consumer-debian13@sha256:ab0d8b25cc4f4e29b5ed66e49349db342e500ca6be519d090b8ca0a01715d07a
           EXPECTED_MEMORY_GIB: "4"
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
@@ -383,12 +383,12 @@ jobs:
       - name: Pakket installeren of uitpakken, linken en starten
         env:
           NATIVE_SBOM_SOURCE: ${{ github.workspace }}/source-sbom
-        run: bash controller/scripts/probe_linux_package.sh debian12 "./dist/ocideck-linux-debian12-x86_64-${RELEASE_TAG#v}.tar.gz" probe-evidence
+        run: bash controller/scripts/probe_linux_package.sh debian13 "./dist/ocideck-linux-debian13-x86_64-${RELEASE_TAG#v}.tar.gz" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
-          name: linux-probe-debian12
+          name: linux-probe-debian13
           path: probe-evidence/
           if-no-files-found: ignore
 
@@ -579,8 +579,8 @@ jobs:
           if-no-files-found: ignore
 
   evidence:
-    needs: [build, build-macos, consumer-deb, consumer-debian12, consumer-rpm, consumer-appimage, consumer-flatpak, consumer-tar]
-    if: ${{ always() && (needs.build.result == 'success' || needs.build-macos.result == 'success') && ((inputs.channel == 'macos' && needs.build-macos.outputs.completed == 'true') || (inputs.channel == 'windows' && needs.build.outputs.completed == 'true') || inputs.channel == 'web' || needs.consumer-deb.result == 'success' || needs.consumer-debian12.result == 'success' || needs.consumer-rpm.result == 'success' || needs.consumer-appimage.result == 'success' || needs.consumer-flatpak.result == 'success' || needs.consumer-tar.result == 'success') }}
+    needs: [build, build-macos, consumer-deb, consumer-debian13, consumer-rpm, consumer-appimage, consumer-flatpak, consumer-tar]
+    if: ${{ always() && (needs.build.result == 'success' || needs.build-macos.result == 'success') && ((inputs.channel == 'macos' && needs.build-macos.outputs.completed == 'true') || (inputs.channel == 'windows' && needs.build.outputs.completed == 'true') || inputs.channel == 'web' || needs.consumer-deb.result == 'success' || needs.consumer-debian13.result == 'success' || needs.consumer-rpm.result == 'success' || needs.consumer-appimage.result == 'success' || needs.consumer-flatpak.result == 'success' || needs.consumer-tar.result == 'success') }}
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g

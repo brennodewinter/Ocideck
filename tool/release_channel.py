@@ -15,7 +15,7 @@ CHANNELS = {
     'windows': ['ocideck-windows-x64-{v}.zip', 'ocideck-windows-x64-setup-{v}.exe', 'ocideck-windows-cohort-{v}.json'],
     'web': ['ocideck-web-{v}.tar.gz'],
     'linux-tar': ['ocideck-linux-x64-{v}.tar.gz'],
-    'linux-debian12': ['ocideck-linux-debian12-x86_64-{v}.tar.gz'],
+    'linux-debian13': ['ocideck-linux-debian13-x86_64-{v}.tar.gz'],
     'linux-deb': ['ocideck-linux-amd64-{v}.deb'],
     'linux-rpm': ['ocideck-linux-x86_64-{v}.rpm'],
     'linux-appimage': ['ocideck-linux-x86_64-{v}.AppImage'],

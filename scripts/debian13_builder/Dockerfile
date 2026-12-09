@@ -1,4 +1,4 @@
-FROM debian:12-slim@sha256:7ff6ba31527b9e336162fa061746c366c4b2032f4d2cff2078bea43f78efe3f8
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ARG FLUTTER_VERSION
 ARG TARGETARCH
@@ -37,7 +37,7 @@ RUN apt-get update \
         libsecret-1-dev \
         libsqlite3-dev \
         libssl-dev \
-        libstdc++-12-dev \
+        libstdc++-14-dev \
         libunwind-dev \
         libwebkit2gtk-4.1-dev \
         make \

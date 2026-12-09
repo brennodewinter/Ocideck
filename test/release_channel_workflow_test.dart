@@ -23,7 +23,7 @@ void main() {
       expect(workflow, contains('name: channel-candidate-'));
       for (final channel in [
         'deb',
-        'debian12',
+        'debian13',
         'rpm',
         'appimage',
         'flatpak',

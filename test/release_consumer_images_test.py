@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILES = ('deb', 'rpm', 'tar', 'debian12', 'appimage', 'flatpak')
+PROFILES = ('deb', 'rpm', 'tar', 'debian13', 'appimage', 'flatpak')
 IMAGE_PROFILES = tuple(profile for profile in PROFILES if profile != 'appimage')
 
 
@@ -80,15 +80,15 @@ class ConsumerImagesTest(unittest.TestCase):
             self.assertIn('--no-deps --no-related --bundle', probe)
             self.assertIn('FILES.sha256', probe)
 
-    def test_debian12_uses_existing_builder_without_other_format_builds(self):
+    def test_debian13_uses_existing_builder_without_other_format_builds(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             (directory / 'scripts').mkdir()
             (directory / 'bin').mkdir()
             (directory / 'pubspec.yaml').write_text('version: 9.9.9+1\n')
             sha = 'b' * 40
-            builder = directory / 'scripts/build_debian12_release.sh'
-            builder.write_text('#!/bin/sh\nset -eu\nmkdir dist\nprintf "%s" "$1" > dist/debian12-called\n')
+            builder = directory / 'scripts/build_debian13_release.sh'
+            builder.write_text('#!/bin/sh\nset -eu\nmkdir dist\nprintf "%s" "$1" > dist/debian13-called\n')
             builder.chmod(0o700)
             git = directory / 'bin/git'
             git.write_text('#!/bin/sh\ncase "$1" in rev-parse) echo ' + sha
@@ -96,10 +96,10 @@ class ConsumerImagesTest(unittest.TestCase):
             git.chmod(0o700)
             env = dict(os.environ, PATH=str(directory / 'bin') + os.pathsep + os.environ['PATH'])
             command = ['bash', str(ROOT / 'scripts/build_release_channel.sh'), 'v9.9.9', sha,
-                       'codex/release-candidate-v9.9.9-' + sha, 'linux-debian12']
+                       'codex/release-candidate-v9.9.9-' + sha, 'linux-debian13']
             result = subprocess.run(command, cwd=directory, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual((directory / 'dist/debian12-called').read_text(), '9.9.9')
+            self.assertEqual((directory / 'dist/debian13-called').read_text(), '9.9.9')
             repeated = subprocess.run(command, cwd=directory, env=env, capture_output=True, text=True)
             self.assertNotEqual(repeated.returncode, 0)
             self.assertIn('dist moet afwezig', repeated.stderr)

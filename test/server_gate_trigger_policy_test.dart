@@ -64,7 +64,7 @@ void main() {
     });
   }
 
-  for (final name in ['debian12-build', 'linux-build', 'macos-build']) {
+  for (final name in ['debian13-build', 'linux-build', 'macos-build']) {
     test('$name sluit Markdown uit na de relevante bouwpaden', () {
       final workflow =
           loadYaml(File('.forgejo/workflows/$name.yml').readAsStringSync())

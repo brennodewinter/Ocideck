@@ -72,7 +72,7 @@ minisign.key
 # Release-artefacten (lokaal gebouwd; nooit committen — belanden anders in de release-tag)
 dist/
 
-# Local Debian 12 Docker builder sources, cache and build outputs.
+# Local Debian 13 Docker builder sources, cache and build outputs.
 /work/
 /outputs/
 
