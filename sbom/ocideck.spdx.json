@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.27+69",
-  "documentNamespace": "https://ocideck.app/spdx/0d55d9c0-83b4-543f-89f6-a754a58c937b",
+  "documentNamespace": "https://ocideck.app/spdx/56dd7649-f7a9-565c-890e-d763c2d995d4",
   "creationInfo": {
-    "created": "2026-12-08T07:29:25.247177Z",
+    "created": "2026-12-09T23:26:25.170169Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -5744,7 +5744,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "524869be62b38538b771ce02c0464f54e5b76fee1012c1c673909a580ce45a20"
+          "checksumValue": "aff822b8bfd85f54d754eb997ce423f55ab64b17168004dc65a2c3ab6cd681fd"
         }
       ],
       "sourceInfo": "Vendored from https://github.com/MixinNetwork/flutter-plugins/tree/0c9aa50455106503cacfdb54ef1acfd217af2614/packages/desktop_multi_window at commit 0c9aa50455106503cacfdb54ef1acfd217af2614.",
