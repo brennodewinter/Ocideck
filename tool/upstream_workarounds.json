@@ -122,6 +122,31 @@
       "decision": "Keep: upstream #197194 remains open. Flutter 3.50.2 still checks traversalChildIdentifier without a matching traversalParentIdentifier check in SemanticsConfiguration.isCompatibleWith.",
       "reviewed_flutter": "3.50.2",
       "reviewed_at": "2026-12-06"
+    },
+    {
+      "id": "linux-x11-audience",
+      "issue": 3540,
+      "observed_flutter": "3.50.2",
+      "upstream": [
+        {
+          "number": 196708,
+          "state": "open"
+        },
+        {
+          "number": 196709,
+          "state": "open"
+        }
+      ],
+      "pins": [
+        "third_party/desktop_multi_window/linux/multi_window_manager.cc",
+        "lib/widgets/presentation/parts/presenter_beamer_payload.dart",
+        "lib/widgets/presentation/audience_window.dart",
+        "lib/widgets/presentation/audience_protocol.dart"
+      ],
+      "verification": "Verify the pinned stable engine contains Flutter PR #197929 and #193530 or equivalent GLX/EGL desync fixes. On a dual-display X11 session with the gdk_gl_context_clear_current() call removed and the parked-window path reverted to window_close destroy, present a deck: the audience window must show slides (not solid black) and repeated open/close cycles must not end the process with a GLX BadAccess. Remove the fork call, the park/reuse path, the reopen message and this register entry together after native verification.",
+      "decision": "Keep: #196708 and #196709 remain open. The clear-current call is the workaround the upstream repro proves; hide-and-reuse replaces destroy because flutter/flutter#196709 leaves teardown of a secondary FlView unsafe on X11.",
+      "reviewed_flutter": "3.50.2",
+      "reviewed_at": "2026-12-10"
     }
   ]
 }

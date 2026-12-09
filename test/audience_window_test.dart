@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,7 @@ import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/services/markdown_service.dart';
 import 'package:ocideck/widgets/presentation/annotation_overlay.dart';
 import 'package:ocideck/widgets/presentation/audience_window.dart';
+import 'package:ocideck/widgets/presentation/cost_overlay.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
 import 'package:ocideck/widgets/slides/slide_preview.dart';
 import 'package:ocideck/widgets/slides/previews/slide_preview_support.dart';
@@ -967,6 +970,175 @@ void main() {
     expect(getoond.slideBackgroundColor, '#112233');
 
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'reopen vervangt de hele sessie en meldt opnieuw gereed (#3540)',
+    (tester) async {
+      const bridge = MethodChannel('mixin.one/desktop_multi_window/channels');
+      var readyCalls = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(bridge, (
+        call,
+      ) async {
+        if (call.method == 'invokeMethod') {
+          final args = Map<String, dynamic>.from(call.arguments as Map);
+          if (args['method'] == 'ready') readyCalls++;
+        }
+        return null;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          bridge,
+          null,
+        ),
+      );
+
+      await _pumpAudience(tester, <String, dynamic>{
+        'markdown': _twoSlideMarkdown,
+        'index': 0,
+      });
+      await tester.pumpAndSettle();
+      expect(readyCalls, 1);
+
+      // Sessietoestand opbouwen die de heropening moet wissen: een andere dia,
+      // een blank-laag en een lopende kostenregel.
+      await _fromPresenter(tester, 'update', {'index': 1, 'seq': 1});
+      await _fromPresenter(tester, 'costTick', {
+        'minor': 1234,
+        'currency': 'EUR',
+      });
+      await tester.pump();
+      expect(find.text('Tweede dia'), findsOneWidget);
+      expect(find.byType(CostOverlay), findsOneWidget);
+      await _fromPresenter(tester, 'update', {
+        'index': 1,
+        'seq': 2,
+        'blank': 1,
+      });
+      await tester.pump();
+      expect(find.text('Tweede dia'), findsNothing);
+
+      await _fromPresenter(tester, 'reopen', {
+        'envelope': {'markdown': _deckMarkdown, 'index': 0},
+      });
+      await tester.pump();
+
+      // De nieuwe envelop toont meteen: blank, kostenregel en de oude dia's
+      // zijn weg en het venster meldt zich opnieuw gereed.
+      expect(find.text('Welkom'), findsOneWidget);
+      expect(find.text('Tweede dia'), findsNothing);
+      expect(find.byType(CostOverlay), findsNothing);
+      expect(readyCalls, 2);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('Linux-sluiten parkeert het venster, openen hergebruikt het', (
+    tester,
+  ) async {
+    const multiWindow = MethodChannel('mixin.one/desktop_multi_window');
+    final nativeCalls = <MethodCall>[];
+    var reopens = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      multiWindow,
+      (call) async {
+        nativeCalls.add(call);
+        // createWindow op deze host; op Linux zelf is het createLinuxAudience.
+        if (call.method == 'createWindow' ||
+            call.method == 'createLinuxAudience') {
+          return 'audience-1';
+        }
+        return null;
+      },
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_bridge, (
+      call,
+    ) async {
+      if (call.method == 'invokeMethod' &&
+          (call.arguments as Map)['method'] == 'reopen') {
+        reopens++;
+      }
+      return null;
+    });
+    addTearDown(() {
+      AudienceWindowHandle.debugClearParked();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        multiWindow,
+        null,
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        _bridge,
+        null,
+      );
+    });
+
+    final args = jsonEncode({'markdown': _twoSlideMarkdown, 'index': 0});
+    final first = await AudienceWindowHandle.open(args, parkOnClose: true);
+    expect(first.controller.windowId, 'audience-1');
+
+    await first.close();
+    // Verbergen, niet vernietigen: destroy van een tweede FlView kan het
+    // proces op X11 met GLX BadAccess eindigen (flutter/flutter#196709).
+    expect(nativeCalls.map((c) => c.method), contains('window_hide'));
+    expect(nativeCalls.map((c) => c.method), isNot(contains('window_close')));
+
+    final second = await AudienceWindowHandle.open(args, parkOnClose: true);
+    // Zelfde engine, nieuwe envelop — geen tweede aanmaak.
+    expect(second.controller.windowId, 'audience-1');
+    expect(reopens, 1);
+    expect(
+      nativeCalls.where(
+        (c) => c.method == 'createWindow' || c.method == 'createLinuxAudience',
+      ),
+      hasLength(1),
+    );
+    await second.close();
+  });
+
+  testWidgets('een onbereikbaar geparkeerd venster valt terug op aanmaken', (
+    tester,
+  ) async {
+    const multiWindow = MethodChannel('mixin.one/desktop_multi_window');
+    var creates = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      multiWindow,
+      (call) async {
+        if (call.method == 'createWindow' ||
+            call.method == 'createLinuxAudience') {
+          creates++;
+          return 'audience-2';
+        }
+        return null;
+      },
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_bridge, (
+      call,
+    ) async {
+      if (call.method == 'invokeMethod' &&
+          (call.arguments as Map)['method'] == 'reopen') {
+        throw PlatformException(code: 'CHANNEL_UNREGISTERED');
+      }
+      return null;
+    });
+    addTearDown(() {
+      AudienceWindowHandle.debugClearParked();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        multiWindow,
+        null,
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        _bridge,
+        null,
+      );
+    });
+
+    // Zelf zonder geparkeerd venster moet een aanmaak gewoon slagen; met een
+    // geparkeerd-weggevallen venster dekt dit de terugval.
+    final args = jsonEncode({'markdown': _twoSlideMarkdown, 'index': 0});
+    final handle = await AudienceWindowHandle.open(args, parkOnClose: true);
+    expect(handle.controller.windowId, 'audience-2');
+    expect(creates, 1);
   });
 
   test('stale update sequence numbers are rejected, unnumbered accepted', () {

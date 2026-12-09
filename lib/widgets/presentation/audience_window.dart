@@ -88,6 +88,14 @@ class WindowMessageStream<T> {
     if (seq != null) _received = seq;
     return true;
   }
+
+  /// Terug naar onbespeeld — voor een heropend venster dat weer bij nul
+  /// begint (#3540).
+  void reset() {
+    _lastSent = null;
+    _sent = 0;
+    _received = -1;
+  }
 }
 
 bool _permanentChannelFailure(Object error) =>
@@ -202,18 +210,62 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
   @override
   void initState() {
     super.initState();
-    final markdown = widget.args['markdown'] as String? ?? '';
-    _projectPath = widget.args['projectPath'] as String?;
-    _remoteAssetBase = widget.args['remoteAssetBase'] as String?;
-    _index = (widget.args['index'] as num?)?.toInt() ?? 0;
+    _applyEnvelope(widget.args);
+    unawaited(_connectChannels());
+    _chartHover.addListener(_broadcastChartHover);
+  }
+
+  /// Bouwt de hele toestand op uit een openings-envelop — bij de eerste start
+  /// uit [AudienceWindowApp.args], bij 'reopen' uit het meegestuurde bericht
+  /// (#3540). Een geparkeerd venster wordt hergebruikt omdat het vernietigen
+  /// van een tweede FlView op X11 het proces kan eindigen (GLX BadAccess,
+  /// flutter/flutter#196709); hergebruik vraagt dus dat géén restant van de
+  /// vorige sessie meekomt — geen streep, vraag, hover, kostenregel of
+  /// volgnummer.
+  void _applyEnvelope(Map<String, dynamic> args) {
+    _index = 0;
+    _richTextPage = 0;
+    _menuCategory = 0;
+    _stepIndex = 0;
+    _blank = 0;
+    _timedPhase = -1;
+    _countdown = 3;
+    _docMode = false;
+    _docPages = const [];
+    _docLastSeq = -1;
+    _costMinor = null;
+    _costCurrency = 'EUR';
+    _costEurMinor = null;
+    _costRun = 0;
+    _lastUpdateSeq = -1;
+    _snapshotSeq.clear();
+    _ink.clear();
+    _laserIndex = null;
+    _laserPoint = null;
+    _activeIndex = null;
+    _activeStroke = null;
+    _questionView = null;
+    _questionIndex = -1;
+    _styleProfiles = const {};
+    _scheme = CockpitColorScheme.standard;
+    _mermaidView.reset();
+    _timelineView.setFraction(0);
+    _chartHover.setLocal(null);
+    _chartHover.setExternal(null);
+    _chartHoverStream.reset();
+
+    final markdown = args['markdown'] as String? ?? '';
+    _projectPath = args['projectPath'] as String?;
+    _remoteAssetBase = args['remoteAssetBase'] as String?;
+    _index = (args['index'] as num?)?.toInt() ?? 0;
     // De styling komt naast de markdown binnen; zie [beamerStyleProfileKey].
-    final profileJson = widget.args[beamerStyleProfileKey];
+    final profileJson = args[beamerStyleProfileKey];
     _theme = profileJson is Map
         ? ThemeProfile.fromJson(Map<String, Object?>.from(profileJson))
         : const ThemeProfile();
     // De diastijlen van de stijlwissel (#2996); een naam die niet meekwam
     // degradeert per dia op de deckstijl, zoals elders.
-    final stylesJson = widget.args[beamerStyleProfilesKey];
+    final stylesJson = args[beamerStyleProfilesKey];
     if (stylesJson is Map) {
       _styleProfiles = {
         for (final e in stylesJson.entries)
@@ -223,13 +275,13 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
             ),
       };
     }
-    if (widget.args['kind'] == 'document') {
+    if (args['kind'] == 'document') {
       // Documentmodus (#2487): de pagina's staan als regelbereiken in de
       // envelop; updates leveren telkens de volledige pagina, dus een
       // gemiste of herstartte sessie heelt met de volgende snapshot.
       _docMode = true;
       final lines = markdown.split('\n');
-      final ranges = widget.args['pages'];
+      final ranges = args['pages'];
       _docPages = [
         if (ranges is List)
           for (final r in ranges)
@@ -247,11 +299,11 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
     _slides = deck?.slides ?? const [];
     _slideAspect = slideAspectRatio(deck?.slideSize);
     _reportLanguage = deck?.language ?? '';
-    final marpStyleJson = widget.args['marpStyle'];
+    final marpStyleJson = args['marpStyle'];
     _marpStyle = marpStyleJson is Map
         ? MarpStyle.fromJson(Map<String, Object?>.from(marpStyleJson))
         : (deck?.marpStyle ?? const MarpStyle());
-    final schemeJson = widget.args['cockpitColorScheme'];
+    final schemeJson = args['cockpitColorScheme'];
     if (schemeJson is Map) {
       _scheme = CockpitColorScheme.fromJson(
         Map<String, Object?>.from(schemeJson),
@@ -261,18 +313,16 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
     _organization = deck?.organization ?? '';
     _improvementY01 = deck?.improvementY01Metric ?? ImprovementY01Metric.empty;
     _showClassificationWatermark =
-        widget.args['classificationWatermarkEnabled'] as bool? ?? false;
-    _allowRemoteMedia = widget.args['allowRemoteMedia'] as bool? ?? false;
+        args['classificationWatermarkEnabled'] as bool? ?? false;
+    _allowRemoteMedia = args['allowRemoteMedia'] as bool? ?? false;
     // Pre-existing strokes passed at creation, keyed by index.
-    final ink = widget.args['ink'];
+    final ink = args['ink'];
     if (ink is Map) {
       ink.forEach((k, v) {
         final i = int.tryParse('$k');
         if (i != null && v is List) _ink[i] = decodeStrokes(v);
       });
     }
-    unawaited(_connectChannels());
-    _chartHover.addListener(_broadcastChartHover);
   }
 
   /// De tweede engine kan starten voordat zijn native vensterkanaal bestaat.
@@ -293,6 +343,15 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
     }
+    unawaited(_announceReady());
+  }
+
+  /// Meldt dit venster gereed bij de presentator, opnieuw proberend tot de
+  /// andere kant zijn handler heeft. Bij 'reopen' (#3540) is dit dezelfde
+  /// handdruk als bij een vers venster: de presentator registreert pas ná
+  /// `AudienceWindowHandle.open`, dus zonder retry zou het meldingsmoment
+  /// verdwenen zijn voordat er een ontvanger was.
+  Future<void> _announceReady() async {
     while (mounted) {
       try {
         await PresenterMethod.ready.send();
@@ -361,6 +420,15 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
     if (message == null) return null;
     final (:method, arguments: m) = message;
     switch (method) {
+      case AudienceMethod.reopen:
+        // Hergebruik van het geparkeerde venster (#3540): de envelop vervangt
+        // de hele sessietoestand, en de gereed-melding laat de presentator
+        // zijn volledige toestand opnieuw sturen — dezelfde handdruk als bij
+        // een vers venster.
+        setState(() {
+          _applyEnvelope(Map<String, dynamic>.from(m['envelope'] as Map));
+        });
+        unawaited(_announceReady());
       case AudienceMethod.docUpdate:
         _applyDocUpdate(m);
       case AudienceMethod.update:

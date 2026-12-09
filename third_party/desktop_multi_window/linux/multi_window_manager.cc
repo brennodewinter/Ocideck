@@ -3,6 +3,8 @@
 // ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
 // Change: let GTK tear down the FlView with its window on destroy.
 // Change (2026-11-10): prepare a GTK overlay for native video without reparenting FlView.
+// Change (2026-12-10): clear GDK's current GL context before fl_view_new so the
+// second view's compositor can claim an EGL context on X11 (#3540).
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #include "multi_window_manager.h"
@@ -105,7 +107,14 @@ std::string MultiWindowManager::Create(FlValue* args) {
   fl_dart_project_set_dart_entrypoint_arguments(
       project, const_cast<char**>(entrypoint_args));
 
-  // Create Flutter view
+  // Create Flutter view. On X11 GTK keeps its GLX context current on this
+  // thread after painting the main window; the second FlView's compositor can
+  // then never make its EGL platform context current, so the engine runs but
+  // presents nothing — a live, solid black window (#3540,
+  // flutter/flutter#196708). Clearing the current context before creating the
+  // view is the workaround the upstream repro proves; harmless on Wayland,
+  // where GDK draws with EGL and the guard refuses this path anyway.
+  gdk_gl_context_clear_current();
   auto fl_view = fl_view_new(project);
   gtk_widget_show(GTK_WIDGET(fl_view));
   // Keep the Flutter graphics surface in one parent for its entire lifetime.

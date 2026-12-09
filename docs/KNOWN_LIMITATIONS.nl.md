@@ -356,6 +356,24 @@ transcriptievermeldingen hierboven. De tijd-tot-eerste-frame-grens voor
 Windows is eveneens open (#2657): er is nog geen mijlpaallogging of
 baseline-getal. *(Toegevoegd 2026-10-29.)*
 
+## Linux-tweeschermpresentatie steunt op een upstream-workaround
+
+Op Linux opent de presentator een tweede Flutter-engine op de beamer. Onder
+X11/XWayland stapelen twee upstream enginedefecten: GTK houdt zijn GLX-context
+vast op de thread na het tekenen, waardoor de compositor van het
+publieksvenster nooit een EGL-context krijgt en het venster solide zwart maar
+wel interactief blijft (flutter/flutter#196708), en het vernietigen van die
+tweede view kan het proces met een GLX BadAccess eindigen
+(flutter/flutter#196709). De meegeleverde vensterplugin ontkoppelt daarom
+GDK's huidige GL-context vóór het aanmaken van de view, en de presentator
+verbergt en hergebruikt het publieksvenster in plaats van het te vernietigen.
+De reparatie is tegen de upstream-meldingen beoordeeld en de
+parkeer-/hergebruikroute is getest — maar geen machine hier heeft twee
+schermen op X11, dus een eerste melding van zwart of crashen blijft mogelijk.
+Op native Wayland wordt het tweede venster sowieso geweigerd; daar zijn
+éénschermpresentatie en de offline HTML-export de ondersteunde route (#3323).
+*(Toegevoegd 2026-12-10.)*
+
 ## Bladeren… toont wat het systeemvenster toont
 
 Openen → Bladeren… laat het kiezen over aan het bestandsvenster van het

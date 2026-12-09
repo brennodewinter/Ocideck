@@ -24,6 +24,10 @@ enum AudienceMethod {
     {'markdown': _Field.text, 'index': _Field.integer},
     {'ink': _Field.object},
   ),
+  // Vervangt de hele sessie op een geparkeerd venster (#3540): de envelop is
+  // dezelfde map als de openings-argumenten, opnieuw getypeerd als één object
+  // zodat het schema maar op één plek leeft.
+  reopen({'envelope': _Field.object}),
   ink({'index': _Field.integer, 'strokes': _Field.objects}),
   inkLive({'index': _Field.integer, 'stroke': _Field.objectOrNull}),
   laser({'index': _Field.integer, 'point': _Field.pointOrNull}),

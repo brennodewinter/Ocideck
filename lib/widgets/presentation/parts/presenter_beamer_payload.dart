@@ -245,10 +245,53 @@ class AudienceWindowHandle {
   AudienceWindowHandle(
     this.controller, {
     this.displayId,
+    bool? parkOnClose,
     Future<void> Function(WindowController controller)? closeImpl,
-  }) : _closeImpl = closeImpl ?? ((c) => c.close());
+  }) : _closeImpl =
+           closeImpl ??
+           ((c) => (parkOnClose ?? isLinuxDesktop) ? _park(c) : c.close());
 
-  static Future<AudienceWindowHandle> open(String arguments) async {
+  /// Het geparkeerde publieksvenster van deze sessie. Op X11 vernietigt
+  /// sluiten-via-destroy het tweede FlView — met GTK's GLX-context als dader
+  /// kan dat het hele proces eindigen (flutter/flutter#196709). De engine
+  /// blijft daarom bestaan: verbergen bij sluiten, hergebruiken bij de
+  /// volgende presentatie met een verse envelop (#3540).
+  static WindowController? _parked;
+
+  /// Testnaad: het geparkeerde venster is sessie-state; een test begint zonder.
+  @visibleForTesting
+  static void debugClearParked() => _parked = null;
+
+  static Future<void> _park(WindowController c) async {
+    await c.hide();
+    _parked = c;
+  }
+
+  static Future<AudienceWindowHandle> open(
+    String arguments, {
+    bool? parkOnClose,
+  }) async {
+    final park = parkOnClose ?? isLinuxDesktop;
+    final parked = _parked;
+    if (park && parked != null) {
+      try {
+        await AudienceMethod.reopen.send({
+          'envelope': jsonDecode(arguments) as Map<String, Object?>,
+        });
+        return AudienceWindowHandle(
+          WindowController.fromWindowId(parked.windowId),
+          parkOnClose: park,
+        );
+      } catch (e) {
+        // Het geparkeerde venster bleek onbereikbaar — dan is er niets om te
+        // hergebruiken en maken we zoals altijd een verse.
+        _parked = null;
+        logWarning(
+          'AudienceWindowHandle.open: parked audience window unusable',
+          e,
+        );
+      }
+    }
     final configuration = WindowConfiguration(
       arguments: arguments,
       hiddenAtLaunch: true,
@@ -256,7 +299,7 @@ class AudienceWindowHandle {
     final controller = await (isLinuxDesktop
         ? WindowController.createLinuxAudience(configuration)
         : WindowController.create(configuration));
-    return AudienceWindowHandle(controller);
+    return AudienceWindowHandle(controller, parkOnClose: park);
   }
 
   final WindowController controller;

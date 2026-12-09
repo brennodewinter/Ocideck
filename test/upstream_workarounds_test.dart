@@ -153,12 +153,13 @@ void main() {
     expect(() => parseWorkarounds(jsonEncode(data)), throwsFormatException);
   });
 
-  test('register accounts for all six workarounds and current pin', () {
+  test('register accounts for all seven workarounds and current pin', () {
     final rows = parseWorkarounds(File(workaroundRegister).readAsStringSync());
     expect(rows.map((w) => w.id).toSet(), {
       'linux-impeller',
       'linux-wayland-scale',
       'linux-wayland-audience',
+      'linux-x11-audience',
       'macos-impeller',
       'macos-semantics',
       'tooltip-traversal-parent-merge',
@@ -178,6 +179,8 @@ void main() {
       196872,
       193372,
       197194,
+      196708,
+      196709,
     });
   });
 }
