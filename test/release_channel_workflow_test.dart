@@ -15,6 +15,7 @@ void main() {
         '.forgejo/workflows/release-channel.yml',
       ).readAsStringSync();
       expect(workflow, contains('workflow_dispatch:'));
+      expect(workflow, isNot(contains('timeout-minutes:')));
       final legacy = File('.forgejo/workflows/release.yml').readAsStringSync();
       expect(legacy, isNot(contains('  push:')));
       expect(legacy, contains('workflow_dispatch:'));
