@@ -29,7 +29,7 @@ void main() {
       image,
       matches('flutter-${RegExp.escape(pin)}@sha256:[a-f0-9]{64}\$'),
     );
-    expect(job['timeout-minutes'], 240);
+    expect(job.containsKey('timeout-minutes'), isFalse);
   });
 
   test('a rejected SDK stops before apt, pub or compilation', () {

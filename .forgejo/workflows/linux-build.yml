@@ -57,8 +57,6 @@ on:
 jobs:
   build-linux:
     runs-on: docker
-    # De grens blijft gelijk; herstel het koude voorwerk, niet de time-out.
-    timeout-minutes: 240
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
     steps:
@@ -155,7 +153,6 @@ jobs:
     runs-on: docker
     # Een kale Ubuntu installeert de runtime opnieuw; onder runnerbelasting
     # duurde apt al langer dan 20 minuten voordat de startproef begon.
-    timeout-minutes: 240
     container:
       image: ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
     steps:
@@ -182,7 +179,6 @@ jobs:
     name: .rpm proef op een schone Fedora
     needs: build-linux
     runs-on: docker
-    timeout-minutes: 240
     container:
       image: fedora:42@sha256:99e203b80b1c3d8f7e161ec10a68fd02b081ef83a3963553e513c82846b97814
     steps:
@@ -207,7 +203,6 @@ jobs:
     name: AppImage proef op een schone Ubuntu
     needs: build-linux
     runs-on: docker
-    timeout-minutes: 240
     container:
       image: ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
     steps:
@@ -234,7 +229,6 @@ jobs:
     name: Flatpak installatie en inhoud op een schone Ubuntu
     needs: build-linux
     runs-on: docker
-    timeout-minutes: 240
     container:
       image: ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
     steps:

@@ -68,13 +68,28 @@ tijd om het JSON-rapport te bewaren. De andere shard loopt door. De eindpoort
 vereist succes van beide shards en de statische controles. De losse
 native opnameproef blijft WAV en het bronmanifest controleren.
 
-## Bewezen configuratie op 3 november 2026
+## Huidige configuratie op 9 december 2026
 
-Pawprint draait Forgejo 16.0.5 en runner-image `data.forgejo.org/forgejo/runner:13`. De effectieve daemonstart noemt `/data/config.yml`. Algemene runner: capacity 4, timeout 3h; seriële runner: capacity 1, timeout 3h. In de onderzochte `[actions]`-sectie en geselecteerde environment overrides staat geen ENDLESS_TASK_TIMEOUT. Forgejo documenteert daarvoor standaard 3h. De toepassing van deze standaard volgt uit de configuratie; een daadwerkelijke timeout op exact 180 minuten is niet met een verspillende proef uitgelokt.
+De algemene en de seriële Docker-runner op Pawprint hebben een ingestelde
+jobgrens van 12 uur. Forgejo 17.0.2 heeft `ENDLESS_TASK_TIMEOUT` op 14 uur
+staan. De bouw- en pakketproeven, Linux-releasepoort en Linux-opstartproeven
+stellen daar geen kortere workflowgrens bovenop. Bij de opstartproef voor
+Debian 13 liep eerder 111 minuten weg in pakketinstallatie. De toenmalige
+workflowgrens van 120 minuten brak de lopende build af. De buildjob
+installeert proefgereedschap nu alleen voor expliciet gevraagde negatieve
+proeven. De normale X11- en Wayland-jobs blijven de gedeelde bundel testen.
+[Linux-opstartjob 8247](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/8247/jobs/0/attempt/1)
 
-De eerst onderzochte kanaalworkflow vroeg 960 minuten en de Mac-/consumerjobs 240 minuten. De huidige workflow begrenst de Windowsorchestratie op 90 minuten, met maximaal 20 minuten pollen en een afzonderlijk collectbudget van 30 minuten. De overige Docker-builds en Linuxconsumers krijgen 175 minuten, onder de geconfigureerde runnergrens van 180 minuten. Een eerdere volledige Linux-build-/consumercyclus duurde 124m48s; dit onderbouwt de gekozen marge, niet een bewezen maximum voor een koude bouw. Een ruimere workflowwaarde heft een kortere runnergrens niet op. Dit is geen bewijs dat een historische Windows lost-communication fout door deze grens ontstond.
+De tijdmeting van vier uur is een streefwaarde. De Windows- en macOS-helpers
+kunnen tijdens het wachten de lopende externe werkzaamheden vastleggen en
+later met dezelfde run-ID of notarisatie-ID hervatten.
 
-De afzonderlijk gelezen dedicated Macrunnerconfig heeft een timeout van 24h; de Macjob blijft op 240 minuten. De Pawprint-Dockergrens van 3h is geen meting van het Macrunnerbudget. De instancebewaking ENDLESS_TASK_TIMEOUT en eventuele staplimieten zijn afzonderlijke grenzen; een feitelijke Macjob die de instancegrens bereikt is hier niet uitgelokt.
+## Meting op 3 november 2026
+
+Pawprint draaide Forgejo 16.0.5 en runner-image `data.forgejo.org/forgejo/runner:13`. De daemon las `/data/config.yml`. De algemene runner had vier plaatsen en de seriële runner één. Beide hadden een grens van drie uur. De Forgejo-instantie gebruikte ook de standaardgrens van drie uur.
+
+De toen ingevoerde workflowgrenzen van 175 minuten pasten binnen deze
+runnerconfiguratie. Een gemeten Linux-bouw met pakketproef duurde 124m48s.
 
 Bronnen: https://forgejo.org/docs/latest/user/actions/reference/#jobsjob_idtimeout-minutes ; https://forgejo.org/docs/v15.0/admin/config-cheat-sheet/ (actions ENDLESS_TASK_TIMEOUT); https://forgejo.org/docs/latest/admin/actions/configuration/ .
 
@@ -104,7 +119,7 @@ Preparedconsumerbuilds zijn expliciet2CPU/4GB via classicbuilder; werkelijke int
 
 ## Huidige begrenzing en verdere fasekalibratie
 
-De Windowshelper ondersteunt nu een begrensde pending-uitkomst en expliciete collect-only voortzetting met dezelfde GitHub-ID's. Een tijdelijk ontbrekende run in GitHubs lijst wordt binnen dat budget gepolld; er volgt geen nieuwe dispatch of annulering om alleen die zichtbaarheid te herstellen. De kanaalcontroller bindt vervolgpogingen met een duurzame nonce en voorganger aan de oorspronkelijke bron/controller. Macvoortzetting gebruikt dezelfde opgeslagen Apple-inzending en kandidaatbytes en maakt daarna consumercontrole/upload af. Pending is nooit publicatiebewijs. Er zijn geen runner- of instance-timeoutinstellingen verruimd.
+De Windowshelper ondersteunt een pending-uitkomst en expliciete collect-only voortzetting met dezelfde GitHub-ID's. Een tijdelijk ontbrekende run in GitHubs lijst wordt gepolld. De kanaalcontroller bindt vervolgpogingen met een duurzame nonce en voorganger aan de oorspronkelijke bron/controller. Macvoortzetting gebruikt dezelfde opgeslagen Apple-inzending en kandidaatbytes en maakt daarna consumercontrole/upload af. Publicatie vereist afgeronde controles.
 
 Onderstaande verdere fasesplitsing is een richtbegroting, geen beschrijving van reeds gemeten of volledig opgesplitste banen. De Windowsgrenzen van20/30min zijn geïmplementeerd; de Applehelper wacht momenteel maximaal2h per notarytool-wachtfase. De voorgestelde Applepoll van20min is dus geen huidige runtimeclaim:
 
