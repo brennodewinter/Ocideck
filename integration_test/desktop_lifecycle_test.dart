@@ -27,6 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import '../test_driver/desktop_recovery_plan.dart';
+import '../test_driver/desktop_smoke_process.dart';
 import 'support/desktop_recovery_scenario.dart';
 import 'support/desktop_smoke_paths.dart';
 import 'support/desktop_roundtrip_scenario.dart';
@@ -137,6 +138,8 @@ void main() {
     binding.reportData = {
       'phase': phase,
       'pid': pid,
+      if (Platform.isWindows)
+        'process_creation_time': windowsCurrentProcessCreationTime(),
       'platform': Platform.operatingSystem,
       ...result,
       'ready_to_close': true,
