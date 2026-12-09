@@ -97,7 +97,8 @@ if [ "$CHANNEL" = macos ]; then
       curl -fsSL --connect-timeout 10 --max-time 60 -o "$TMPDIR/$name" "$RELEASE_BASE_URL/$name"
     done
   fi
-  minisign -Vm "$TMPDIR/channel-manifest-macos.json" -p "$PUBKEY" -q
+  minisign -Vm "$TMPDIR/channel-manifest-macos.json" \
+    -x "$TMPDIR/channel-manifest-macos.json.minisig" -p "$PUBKEY" -q
   python3 - "$TMPDIR/channel-manifest-macos.json" "$SUMS" "$TAG" "$VERSION" <<'PYCHANNEL'
 import json, re, sys
 from pathlib import Path

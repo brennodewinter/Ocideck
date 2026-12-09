@@ -705,7 +705,7 @@ what vouches for those checksums.
 
 Verify the list before trusting it:
 
-    minisign -Vm SHA256SUMS -p minisign.pub
+    minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -p minisign.pub
 
 The public key lives in the repository root ([`minisign.pub`](minisign.pub)), key
 ID `CF0BCBD82CFD5B85`. That key and the signature travel from the same host as
