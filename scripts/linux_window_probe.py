@@ -18,6 +18,7 @@ import time
 from PIL import Image, ImageGrab, ImageOps, ImageStat
 
 from linux_startup_log import startup_frame
+from linux_wayland_log import close_events, cursor_state
 
 
 @dataclass(frozen=True)
@@ -231,23 +232,8 @@ class Wayland:
 
     def cursor(self):
         # Screencopy need not composite the cursor on a headless output.
-        # GTK sends the actual cursor surface, buffer and hotspot to Wayland.
-        cursor = None
-        buffers = {}
         with self.trace.open() as stream:
-            for line in stream:
-                if match := re.search(
-                    r'wl_pointer@\d+\.set_cursor\(\d+, wl_surface@(\d+), (-?\d+), (-?\d+)\)',
-                    line,
-                ):
-                    cursor = match.groups()
-                if match := re.search(r'wl_surface@(\d+)\.attach\(wl_buffer@(\d+),', line):
-                    surface, buffer = match.groups()
-                    buffers[surface] = buffer
-        if cursor:
-            surface, x, y = cursor
-            return surface, buffers.get(surface), x, y
-        return None
+            return cursor_state(stream)
 
 
 def recognized(image, scale=1, faint=False):
@@ -478,7 +464,7 @@ def exercise_wayland_fallback(driver, app, evidence):
     note('application-quit-normally', driver.windows(app.pid))
     app_log = (evidence / 'app.log').read_text(errors='replace')
     fence_warnings = app_log.count('Failed to create fence')
-    shell_closes = len(re.findall(r'(?<!-> )xdg_toplevel@\d+\.close\(\)', app_log))
+    shell_closes = close_events(app_log)
     (evidence / 'presentation-completion.json').write_text(json.dumps({
         'exit_status': exit_status,
         'egl_fence_warnings': fence_warnings,
