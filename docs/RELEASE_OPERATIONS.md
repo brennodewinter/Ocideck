@@ -55,6 +55,19 @@ delen van de volledige Flutter-testsuite en de benchmarks en pakkettests bij
 als afzonderlijke jobs. De eindcontrole vereist succes van alle onderdelen.
 Herkans bij een runneronderbreking alleen de getroffen job in dezelfde run.
 
+## Waarnemingen bij 0.7.27
+
+| Fase | Bewijs en gevolg |
+| --- | --- |
+| Linux-bronpoort | De eerste suitejob had om 11.41 UTC een live verbinding maar nog geen audiotick. De job bleef daarna nog circa 85 minuten lopen. De rapportupload werd geannuleerd. De gerichte herkansing op dezelfde bron slaagde. De live-proef deed op het kritieke pad ook WAV-schijfwerk. De precieze oorzaak van deze incidentele fout is niet bewezen. [Eerste poging](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/8214/jobs/1/attempt/1) |
+| Linux-bouw en wachtrij | Alle zes bouw- en pakketproeven slaagden bij hun eerste uitvoering. Bij Flatpak duurde de voorbereiding van het bouwgereedschap 44 minuten en de runtime-installatie 4 minuten. De aparte Debian-bouwstap duurde 48 minuten. AppImage, RPM en tar herstelden de gedeelde bundel in 4 tot 7 seconden. [Flatpak](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/8220) · [Debian](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/8219) |
+| Publicatie | De Flatpak-upload van 513.441.848 bytes liep stuk op de uniforme overdrachtslimiet van 240 seconden. De publicatielease hield een tweede schrijver tegen. Met meer tijd zijn dezelfde ondertekende bytes gepubliceerd en teruggelezen. [Release](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/tag/v0.7.27) |
+
+Een falende Linux-releaseshard stopt na de eerste Flutter-fout en krijgt zo
+tijd om het JSON-rapport te bewaren. De andere shard loopt door. De eindpoort
+vereist succes van beide shards en de statische controles. De losse
+native opnameproef blijft WAV en het bronmanifest controleren.
+
 ## Bewezen configuratie op 3 november 2026
 
 Pawprint draait Forgejo 16.0.5 en runner-image `data.forgejo.org/forgejo/runner:13`. De effectieve daemonstart noemt `/data/config.yml`. Algemene runner: capacity 4, timeout 3h; seriële runner: capacity 1, timeout 3h. In de onderzochte `[actions]`-sectie en geselecteerde environment overrides staat geen ENDLESS_TASK_TIMEOUT. Forgejo documenteert daarvoor standaard 3h. De toepassing van deze standaard volgt uit de configuratie; een daadwerkelijke timeout op exact 180 minuten is niet met een verspillende proef uitgelokt.
