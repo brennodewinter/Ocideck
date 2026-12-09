@@ -26,7 +26,7 @@ OciDeck ile sunular ve belgeler oluşturun. Tarayıcıda başlayın veya yerel p
 
 [OciDeck sürümlerinden](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest) 64 bit x86 paketi seçin.
 
-- **Debian, Ubuntu veya Linux Mint.** `.deb` dosyasını paket yöneticisiyle yükleyin. Debian 12 için ayrı arşivi kullanın.
+- **Debian 13, Ubuntu veya Linux Mint.** `.deb` dosyasını paket yöneticisiyle yükleyin. Debian 13 için ayrı arşivi kullanın.
 - **Fedora veya openSUSE.** `.rpm` dosyasını paket yöneticisiyle yükleyin.
 - **Diğer dağıtımlar.** AppImage dosyasına çalıştırma izni verip açın. Flatpak ve taşınabilir arşiv adımları sürüm notlarında bulunur.
 - Güncellemek için yeni paketi yükleyin veya taşınabilir dosyayı değiştirin. Çalışmanızı uygulama klasörünün dışında saklayın.

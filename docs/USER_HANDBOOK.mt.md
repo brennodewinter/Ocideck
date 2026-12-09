@@ -26,7 +26,7 @@ Oħloq preżentazzjonijiet u dokumenti b’OciDeck. Ibda fil-brawżer jew instal
 
 Agħżel pakkett x86 ta’ 64 bit mill-[verżjonijiet ta’ OciDeck](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu jew Linux Mint.** Installa `.deb` bil-maniġer tal-pakketti. Għal Debian 12 uża l-arkivju separat.
+- **Debian 13, Ubuntu jew Linux Mint.** Installa `.deb` bil-maniġer tal-pakketti. Għal Debian 13 uża l-arkivju separat.
 - **Fedora jew openSUSE.** Installa `.rpm` bil-maniġer tal-pakketti.
 - **Distribuzzjonijiet oħra.** Agħti permess biex jitħaddem il-fajl AppImage u iftħu. In-noti tar-rilaxx jispjegaw kif tuża Flatpak u l-arkivju portabbli.
 - Biex taġġorna, installa l-pakkett il-ġdid jew ibdel il-fajl portabbli. Żomm xogħlok barra mill-fowlder tal-app.

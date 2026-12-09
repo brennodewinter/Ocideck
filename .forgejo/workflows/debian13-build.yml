@@ -1,13 +1,13 @@
-name: debian12-build
+name: debian13-build
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - '.forgejo/workflows/debian12-build.yml'
-      - 'scripts/debian12_builder/**'
-      - 'scripts/build_debian12_release.sh'
+      - '.forgejo/workflows/debian13-build.yml'
+      - 'scripts/debian13_builder/**'
+      - 'scripts/build_debian13_release.sh'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.tool-versions'
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Debian 12-archief bouwen op x86-64
+      - name: Debian 13-archief bouwen op x86-64
         run: |
           set -eu
           GW="$(ip -4 route show default | awk '{print $3; exit}')"
@@ -38,9 +38,9 @@ jobs:
           docker -H "$DOCKER_DAEMON" info >/dev/null
           VERSION="$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' pubspec.yaml)"
           test -n "$VERSION"
-          scripts/build_debian12_release.sh "$VERSION"
+          scripts/build_debian13_release.sh "$VERSION"
       - name: Gebouwd archief bewaren
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
-          name: ocideck-linux-debian12
-          path: dist/ocideck-linux-debian12-x86_64-*.tar.gz
+          name: ocideck-linux-debian13
+          path: dist/ocideck-linux-debian13-x86_64-*.tar.gz

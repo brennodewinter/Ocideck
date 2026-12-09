@@ -26,7 +26,7 @@ Crie apresentações e documentos com o OciDeck. Comece no navegador ou instale 
 
 Escolha um pacote x86 de 64 bits nas [versões do OciDeck](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu ou Linux Mint.** Instale o `.deb` com o gestor de pacotes. No Debian 12, use o arquivo próprio.
+- **Debian 13, Ubuntu ou Linux Mint.** Instale o `.deb` com o gestor de pacotes. No Debian 13, use o arquivo próprio.
 - **Fedora ou openSUSE.** Instale o `.rpm` com o gestor de pacotes.
 - **Outras distribuições.** Dê permissão de execução à AppImage e abra-a. As notas da versão explicam o uso de Flatpak e do arquivo portátil.
 - Para atualizar, instale o pacote novo ou substitua o ficheiro portátil. Guarde o seu trabalho fora da pasta da aplicação.

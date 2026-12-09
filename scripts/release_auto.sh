@@ -559,7 +559,7 @@ expected_release_assets() {
     "ocideck-linux-x86_64-$NEW_VERSION.flatpak" \
     "ocideck-linux-x86_64-$NEW_VERSION.flatpak.cdx.json" \
     "ocideck-linux-sources-$NEW_VERSION.tar.gz" \
-    "ocideck-linux-debian12-x86_64-$NEW_VERSION.tar.gz" \
+    "ocideck-linux-debian13-x86_64-$NEW_VERSION.tar.gz" \
     "ocideck-macos-$NEW_VERSION.zip" \
     "ocideck-windows-x64-$NEW_VERSION.zip" \
     "ocideck-windows-x64-setup-$NEW_VERSION.exe" \
@@ -611,7 +611,7 @@ website_html_has_expected_downloads() {
   while IFS= read -r asset; do
     printf '%s' "$html" | grep -F "/releases/download/$TAG/$asset" >/dev/null || return 1
   done < <(expected_release_assets \
-    | grep -E 'linux-amd64.*\.deb$|linux-x86_64.*\.AppImage$|linux-debian12.*\.tar\.gz$|macos-.*\.zip$|windows-x64-setup-.*\.exe$')
+    | grep -E 'linux-amd64.*\.deb$|linux-x86_64.*\.AppImage$|linux-debian13.*\.tar\.gz$|macos-.*\.zip$|windows-x64-setup-.*\.exe$')
 }
 
 website_has_expected_downloads() {

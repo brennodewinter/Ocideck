@@ -17,7 +17,7 @@ version in your browser. Editing runs in your tab. Download your work before clo
 | Linux — Flatpak (x86-64) | `ocideck-linux-x86_64-@VERSIE@.flatpak` |
 | Linux — Flatpak component inventory (CycloneDX) | `ocideck-linux-x86_64-@VERSIE@.flatpak.cdx.json` |
 | Linux — portable tarball | `ocideck-linux-x64-@VERSIE@.tar.gz` |
-| Linux — Debian 12 compatible, x86-64 | `ocideck-linux-debian12-x86_64-@VERSIE@.tar.gz` |
+| Linux — Debian 13 compatible, x86-64 | `ocideck-linux-debian13-x86_64-@VERSIE@.tar.gz` |
 | Linux — accompanying project/package sources | `ocideck-linux-sources-@VERSIE@.tar.gz` |
 | Web bundle (self-hosting) | `ocideck-web-@VERSIE@.tar.gz` |
 
@@ -64,7 +64,7 @@ sandbox; the other packages run as normal desktop applications.
 
 - **AppImage** — `chmod +x ocideck-linux-x86_64-@VERSIE@.AppImage`, then run it. One
   file, no installation, works on most distributions.
-- **Debian / Ubuntu / Mint** — `sudo apt install ./ocideck-linux-amd64-@VERSIE@.deb`.
+- **Debian 13 / Ubuntu / Mint** — `sudo apt install ./ocideck-linux-amd64-@VERSIE@.deb`.
 - **Fedora / openSUSE** — `sudo dnf install ./ocideck-linux-x86_64-@VERSIE@.rpm`
   (or `sudo zypper install ./ocideck-linux-x86_64-@VERSIE@.rpm`).
 - **Flatpak** — install Flatpak through your distribution, then add a remote
@@ -75,14 +75,16 @@ sandbox; the other packages run as normal desktop applications.
   `flatpak run com.dewinter.ocideck`. This direct bundle does not include its
   runtime and is not a Flathub app listing. It grants access to your home files,
   network, audio, display and Secret Service so OciDeck can work there.
-- **Any distribution** — unpack `ocideck-linux-x64-@VERSIE@.tar.gz` and run
+- **Generic x86-64 archive** — unpack `ocideck-linux-x64-@VERSIE@.tar.gz` and run
   `./ocideck`.
 
-If an older distribution rejects that bundle because of glibc or libstdc++, use
-`ocideck-linux-debian12-x86_64-@VERSIE@.tar.gz` instead. It is the same source
-commit compiled inside Debian 12 using the pinned Flutter SDK, and runs as a
-normal Linux desktop app after extraction. It is x86-64 only. You can also
-[build it yourself with Docker](https://pawprint.vigilis.online/LibreKAT/Ocideck/src/tag/@TAG@/scripts/debian12_builder/README.md).
+On **Debian 13 (Trixie)**, use
+`ocideck-linux-debian13-x86_64-@VERSIE@.tar.gz`. The app is built and tested on
+Debian 13 for x86-64. Unpack it and run `./ocideck`. You can also
+[build it yourself with Docker](https://pawprint.vigilis.online/LibreKAT/Ocideck/src/tag/@TAG@/scripts/debian13_builder/README.md).
+
+Debian 12 no longer has a dedicated OciDeck build. The generic archive requires
+glibc 2.38 or newer.
 
 The non-Flatpak builds need GTK 3, `libsecret-1` and `liblzma5`; the `.deb` and `.rpm` pull
 them in, and any GTK desktop already has them. For the AppImage or tarball on a

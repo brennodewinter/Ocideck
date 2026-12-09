@@ -15,7 +15,7 @@ if not re.fullmatch(r'v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)',
     raise ValueError('invalid tag')
 if not re.fullmatch(r'[0-9a-f]{40}', sha) or sha == '0' * 40:
     raise ValueError('source must be a nonzero full lowercase commit SHA')
-if channel not in (*shared, 'web', 'linux-debian12', 'linux-flatpak'):
+if channel not in (*shared, 'web', 'linux-debian13', 'linux-flatpak'):
     raise ValueError('unsupported independent channel')
 if phase != 'full' and (channel not in shared or phase not in ('bundle', 'package')):
     raise ValueError('unsupported channel build phase')
@@ -42,7 +42,7 @@ done
 [[ ! -e dist ]] || { echo 'dist moet afwezig zijn' >&2; exit 1; }
 # Twee compilatietaken binnen de containerquota; Debian controleert zijn eigen SDK.
 export CMAKE_BUILD_PARALLEL_LEVEL=2
-if [[ "$CHANNEL" != linux-debian12 && "$PHASE" != package ]]; then
+if [[ "$CHANNEL" != linux-debian13 && "$PHASE" != package ]]; then
   make check-toolchain
 fi
 case "$CHANNEL" in
@@ -51,8 +51,8 @@ case "$CHANNEL" in
     mkdir dist
     tar -C build/web -czf "dist/ocideck-web-${TAG#v}.tar.gz" .
     ;;
-  linux-debian12)
-    scripts/build_debian12_release.sh "${TAG#v}"
+  linux-debian13)
+    scripts/build_debian13_release.sh "${TAG#v}"
     ;;
   linux-tar|linux-deb|linux-rpm|linux-appimage|linux-flatpak)
     bundle=build/linux/x64/release/bundle

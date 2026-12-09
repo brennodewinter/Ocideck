@@ -81,15 +81,15 @@ void main() {
       );
     });
 
-    test('the Debian 12 smoke test installs the linked PulseAudio runtime', () {
+    test('the Debian 13 smoke test installs the linked PulseAudio runtime', () {
       final job = releaseYaml
-          .split('  consumer-debian12:')[1]
+          .split('  consumer-debian13:')[1]
           .split('  consumer-rpm:')[0];
-      expect(job, contains('probe_linux_package.sh debian12'));
+      expect(job, contains('probe_linux_package.sh debian13'));
       final preparation = File(
         'scripts/prepare_linux_probe.sh',
       ).readAsStringSync();
-      final profile = preparation.split('  debian12)')[1].split('    ;;')[0];
+      final profile = preparation.split('  debian13)')[1].split('    ;;')[0];
       expect(profile, contains('libpulse0'));
       expect(preparation, contains('xvfb xauth'));
     });
@@ -148,7 +148,7 @@ void main() {
       'publication inventory includes both Linux variants and Flatpak inventory',
       () {
         for (final asset in [
-          r'"ocideck-linux-debian12-x86_64-$VERSIE.tar.gz"',
+          r'"ocideck-linux-debian13-x86_64-$VERSIE.tar.gz"',
           r'"ocideck-linux-x86_64-$VERSIE.flatpak"',
           r'"ocideck-linux-x86_64-$VERSIE.flatpak.cdx.json"',
         ]) {
@@ -304,7 +304,7 @@ void main() {
         expect(workflow, contains('probe_linux_package.sh rpm'));
         expect(workflow, contains('probe_linux_package.sh appimage'));
       }
-      expect(releaseYaml, contains('probe_linux_package.sh debian12'));
+      expect(releaseYaml, contains('probe_linux_package.sh debian13'));
     });
 
     test(

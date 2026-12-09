@@ -2324,8 +2324,8 @@ release candidates follow their own workflows and triggers.
 | [`ci-image.yml`](../.forgejo/workflows/ci-image.yml) | `workflow_dispatch` | On demand |
 | [`ci-image.yml`](../.forgejo/workflows/ci-image.yml) | `push` · `branches` `main` · `paths` `.forgejo/ci-image/Dockerfile`, `.forgejo/workflows/ci-image.yml`, `.tool-versions` | Automatic on push to main |
 | [`ci.yml`](../.forgejo/workflows/ci.yml) | `workflow_dispatch` | On demand |
-| [`debian12-build.yml`](../.forgejo/workflows/debian12-build.yml) | `workflow_dispatch` | On demand |
-| [`debian12-build.yml`](../.forgejo/workflows/debian12-build.yml) | `push` · `branches` `main` · `paths` `.forgejo/workflows/debian12-build.yml`, `scripts/debian12_builder/**`, `scripts/build_debian12_release.sh`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `!**/*.md` | Automatic on push to main |
+| [`debian13-build.yml`](../.forgejo/workflows/debian13-build.yml) | `workflow_dispatch` | On demand |
+| [`debian13-build.yml`](../.forgejo/workflows/debian13-build.yml) | `push` · `branches` `main` · `paths` `.forgejo/workflows/debian13-build.yml`, `scripts/debian13_builder/**`, `scripts/build_debian13_release.sh`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `!**/*.md` | Automatic on push to main |
 | [`linux-build.yml`](../.forgejo/workflows/linux-build.yml) | `workflow_dispatch` | On demand |
 | [`linux-build.yml`](../.forgejo/workflows/linux-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `linux/**`, `third_party/**`, `native/audio_tools/**`, `.tool-versions`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-build.yml`, `scripts/package_linux.sh`, `scripts/flatpak*.py`, `scripts/linux_source_bundle.py`, `scripts/apt_source_download.py`, `packaging/linux/**`, `!**/*.md` | Automatic on push to main |
 | [`linux-gate.yml`](../.forgejo/workflows/linux-gate.yml) | `workflow_dispatch` | On demand |
@@ -2841,7 +2841,7 @@ every list because a *bare* pin bump touches neither pubspec file.
 The release script dispatches `mode=candidate` on `main` with the future version
 and exact merge commit. The Mac gate checks the canonical version, runs
 `make check-no-coverage` and `make test-golden`, then the workflow builds and
-checks web, Linux, Debian 12, macOS and Windows artifacts and runs consumer
+checks web, Linux, Debian 13, macOS and Windows artifacts and runs consumer
 tests. It stores the 13 release assets, `SHA256SUMS` and a manifest as one
 candidate archive. A failed build or check leaves the version untagged.
 

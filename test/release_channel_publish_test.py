@@ -181,16 +181,16 @@ class PublishTests(unittest.TestCase):
         self.assertNotIn('secret-test-token', result.stdout + result.stderr)
         return result
 
-    def test_debian12_requires_its_own_successful_consumer(self):
-        self.channel = 'linux-debian12'
+    def test_debian13_requires_its_own_successful_consumer(self):
+        self.channel = 'linux-debian13'
         for path in [*self.dist.iterdir(), *self.proof.iterdir()]:
             path.unlink()
-        (self.dist / 'ocideck-linux-debian12-x86_64-0.7.7.tar.gz').write_bytes(b'Debian 12 native archive')
+        (self.dist / 'ocideck-linux-debian13-x86_64-0.7.7.tar.gz').write_bytes(b'Debian 13 native archive')
         subprocess.run(['python3', str(ROOT / 'tool/release_channel.py'), 'create', '--tag', 'v0.7.7',
                         '--sha', SHA, '--controller-sha', CONTROLLER, '--channel', self.channel, '--run-id', '9',
-                        '--dist', str(self.dist), '--output', str(self.proof / 'channel-manifest-linux-debian12.json')],
+                        '--dist', str(self.dist), '--output', str(self.proof / 'channel-manifest-linux-debian13.json')],
                        check=True, capture_output=True)
-        for name in ('channel-manifest-linux-debian12.json', 'SHA256SUMS.linux-debian12'):
+        for name in ('channel-manifest-linux-debian13.json', 'SHA256SUMS.linux-debian13'):
             (self.proof / (name + '.minisig')).write_bytes(b'signature')
         gate = {'name': 'gate-linux', 'status': 'success'}
         profile = {'name': 'pagination-profile', 'status': 'skipped'}
@@ -200,7 +200,7 @@ class PublishTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('selected consumer proof missing', result.stderr)
         self.assertFalse(self.state['assets'])
-        self.state['jobs'].append({'name': 'Debian 12-archief proef op een schone Debian 12', 'status': 'success'})
+        self.state['jobs'].append({'name': 'Debian 13-archief proef op een schone Debian 13', 'status': 'success'})
         linux_gate = self.state['quality_runs'].pop('linux-gate.yml')
         result = self.run_publish()
         self.assertNotEqual(result.returncode, 0)

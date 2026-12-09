@@ -26,7 +26,7 @@ V OciDecku můžete vytvářet prezentace i dokumenty. Začněte v prohlížeči
 
 Vyberte 64bitový balíček x86 ze stránky [vydání OciDecku](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu nebo Linux Mint.** Nainstalujte `.deb` pomocí správce balíčků. Pro Debian 12 použijte samostatný archiv.
+- **Debian 13, Ubuntu nebo Linux Mint.** Nainstalujte `.deb` pomocí správce balíčků. Pro Debian 13 použijte samostatný archiv.
 - **Fedora nebo openSUSE.** Nainstalujte `.rpm` pomocí správce balíčků.
 - **Jiné distribuce.** Nastavte soubor AppImage jako spustitelný a otevřete ho. Postup pro Flatpak a přenosný archiv je v poznámkách k vydání.
 - Při aktualizaci nainstalujte nový balíček nebo vyměňte přenosný soubor. Svou práci ukládejte mimo složku aplikace.

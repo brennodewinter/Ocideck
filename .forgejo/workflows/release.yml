@@ -13,7 +13,7 @@
 #
 #   web      → geharde bundel
 #   linux    → x64-bundel als tar.gz
-#   linux-debian12 → native x86-64-bundel gebouwd in Debian 12
+#   linux-debian13 → native x86-64-bundel gebouwd in Debian 13
 #   macos    → .app als zip (op de Mac-runner)
 #   windows  → opgehaald van de spiegel
 # Pas na een groene kandidaat maakt release_auto.sh een geannoteerde tag met
@@ -352,8 +352,8 @@ jobs:
             dist/ocideck-linux-x86_64-${{ env.VERSIE }}.flatpak.cdx.json
             dist/ocideck-linux-sources-${{ env.VERSIE }}.tar.gz
 
-  linux-debian12:
-    name: Linux bouwen op Debian 12
+  linux-debian13:
+    name: Linux bouwen op Debian 13
     needs: release-source
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: docker
@@ -374,7 +374,7 @@ jobs:
           GW="$(ip -4 route show default | awk '{print $3; exit}')"
           test -n "$GW"
           echo "host=tcp://$GW:2375" >> "$GITHUB_OUTPUT"
-      - name: Native Debian 12-app bouwen
+      - name: Native Debian 13-app bouwen
         env:
           DOCKER_DAEMON: ${{ steps.dockerd.outputs.host }}
         run: |
@@ -384,12 +384,12 @@ jobs:
             sleep 2
           done
           docker -H "$DOCKER_DAEMON" info >/dev/null
-          scripts/build_debian12_release.sh "${RELEASE_TAG#v}"
+          scripts/build_debian13_release.sh "${RELEASE_TAG#v}"
       - name: Artifact bewaren
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
-          name: ocideck-linux-debian12
-          path: dist/ocideck-linux-debian12-x86_64-*.tar.gz
+          name: ocideck-linux-debian13
+          path: dist/ocideck-linux-debian13-x86_64-*.tar.gz
 
   macos:
     name: macOS bouwen
@@ -744,14 +744,14 @@ jobs:
           path: probe-evidence/
           if-no-files-found: ignore
 
-  consumer-debian12:
-    name: Debian 12-archief proef op een schone Debian 12
-    needs: linux-debian12
+  consumer-debian13:
+    name: Debian 13-archief proef op een schone Debian 13
+    needs: linux-debian13
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: docker
     timeout-minutes: 240
     container:
-      image: debian:12-slim@sha256:7ff6ba31527b9e336162fa061746c366c4b2032f4d2cff2078bea43f78efe3f8
+      image: debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
     steps:
       - name: Node voor de artefactactie
         run: |
@@ -763,16 +763,16 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.commit_sha || github.sha }}
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
-        with: { name: ocideck-linux-debian12, path: dist }
+        with: { name: ocideck-linux-debian13, path: dist }
       - name: Pakket installeren of uitpakken, linken en starten
         env:
           NATIVE_SBOM_SOURCE: ${{ github.workspace }}
-        run: bash scripts/probe_linux_package.sh debian12 "./dist/ocideck-linux-debian12-x86_64-${RELEASE_TAG#v}.tar.gz" probe-evidence
+        run: bash scripts/probe_linux_package.sh debian13 "./dist/ocideck-linux-debian13-x86_64-${RELEASE_TAG#v}.tar.gz" probe-evidence
       - name: Bewijs van de pakketproef bewaren
         if: failure()
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
-          name: linux-probe-debian12
+          name: linux-probe-debian13
           path: probe-evidence/
           if-no-files-found: ignore
 
@@ -882,7 +882,7 @@ jobs:
 
   candidate:
     name: Kandidaat volledig verpakken
-    needs: [gate, web, linux, linux-debian12, macos, windows-ophalen, consumer-deb, consumer-debian12, consumer-rpm, consumer-appimage, consumer-flatpak]
+    needs: [gate, web, linux, linux-debian13, macos, windows-ophalen, consumer-deb, consumer-debian13, consumer-rpm, consumer-appimage, consumer-flatpak]
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: docker
     container:
@@ -897,7 +897,7 @@ jobs:
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: ocideck-linux, path: dist }
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
-        with: { name: ocideck-linux-debian12, path: dist }
+        with: { name: ocideck-linux-debian13, path: dist }
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: ocideck-macos, path: dist }
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
@@ -927,7 +927,7 @@ jobs:
           printf '%s\n' \
             "ocideck-$VERSIE.cdx.json" "ocideck-$VERSIE.spdx.json" \
             "ocideck-web-$VERSIE.tar.gz" "ocideck-linux-x64-$VERSIE.tar.gz" \
-            "ocideck-linux-debian12-x86_64-$VERSIE.tar.gz" \
+            "ocideck-linux-debian13-x86_64-$VERSIE.tar.gz" \
             "ocideck-linux-amd64-$VERSIE.deb" "ocideck-linux-x86_64-$VERSIE.rpm" \
             "ocideck-linux-x86_64-$VERSIE.AppImage" \
             "ocideck-linux-x86_64-$VERSIE.flatpak" \
@@ -1116,7 +1116,7 @@ jobs:
             "ocideck-$VERSIE.spdx.json" \
             "ocideck-web-$VERSIE.tar.gz" \
             "ocideck-linux-x64-$VERSIE.tar.gz" \
-            "ocideck-linux-debian12-x86_64-$VERSIE.tar.gz" \
+            "ocideck-linux-debian13-x86_64-$VERSIE.tar.gz" \
             "ocideck-linux-amd64-$VERSIE.deb" \
             "ocideck-linux-x86_64-$VERSIE.rpm" \
             "ocideck-linux-x86_64-$VERSIE.AppImage" \

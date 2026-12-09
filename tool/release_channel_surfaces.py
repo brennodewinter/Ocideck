@@ -160,7 +160,7 @@ def website_receipt(api, run_id, nonce, tag, channel):
 
 
 ROW_KEYS = {'macos': ('macos',), 'windows': ('windows', 'windows_installer'),
-            'linux-tar': ('linux_tar',), 'linux-debian12': ('linux_debian12',),
+            'linux-tar': ('linux_tar',), 'linux-debian13': ('linux_debian13',),
             'linux-deb': ('linux_deb',), 'linux-rpm': ('linux_rpm',),
             'linux-appimage': ('linux_appimage',), 'linux-flatpak': ('linux_flatpak',)}
 

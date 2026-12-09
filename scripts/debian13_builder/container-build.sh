@@ -14,7 +14,7 @@ if [[ -z "${version}" ]]; then
   version="unknown"
 fi
 safe_version="${version//+/-}"
-destination="/out/ocideck-linux-debian12-${safe_version}"
+destination="/out/ocideck-linux-debian13-${safe_version}"
 
 if [[ -e "${destination}" || -e "${destination}.tar.gz" ]]; then
   echo "Fout: uitvoer bestaat al: ${destination}" >&2
@@ -47,7 +47,7 @@ cp -a "${bundle}/." "${destination}/"
 
 report="${destination}/BUILD-COMPATIBILITY.txt"
 {
-  echo "OciDeck lokaal gecompileerd in Debian 12 (bookworm)"
+  echo "OciDeck lokaal gecompileerd in Debian 13 (trixie)"
   echo "Projectversie: ${version}"
   echo "Flutter: $(flutter --version --machine | python3 -c 'import json,sys; print(json.load(sys.stdin)["frameworkVersion"])')"
   echo "Buildtijd (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"

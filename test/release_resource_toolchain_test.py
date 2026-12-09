@@ -143,7 +143,7 @@ if sys.argv[1]=='check-toolchain': sys.exit(1)
 
     def test_both_linux_routes_limit_actual_direct_ninja_invocation(self):
         for nested in (False, True):
-            with self.subTest(debian12=nested), tempfile.TemporaryDirectory() as temporary:
+            with self.subTest(debian13=nested), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 (root / 'bin').mkdir()
                 (root / 'pubspec.yaml').write_text('version: 1.2.3+1\n')
@@ -186,7 +186,7 @@ exit 17
                 environment = dict(os.environ, PATH=str(root / 'bin') + ':' + os.environ['PATH'],
                                    HOME=str(root), CALLS=str(calls))
                 if nested:
-                    command = ['bash', str(ROOT / 'scripts/debian12_builder/container-build.sh')]
+                    command = ['bash', str(ROOT / 'scripts/debian13_builder/container-build.sh')]
                 else:
                     command = ['bash', str(ROOT / 'scripts/build_release_channel.sh'), 'v1.2.3',
                                SHA, 'codex/release-candidate-v1.2.3-' + SHA, 'linux-tar']
@@ -293,7 +293,7 @@ exit 17
                                text, flags=re.M | re.S))
         containers = {name: job for name, job in jobs.items() if '    container:\n' in job}
         self.assertEqual(set(containers), {'build', 'evidence', 'consumer-deb',
-                         'consumer-debian12', 'consumer-rpm', 'consumer-appimage',
+                         'consumer-debian13', 'consumer-rpm', 'consumer-appimage',
                          'consumer-flatpak', 'consumer-tar'})
         for name, job in containers.items():
             with self.subTest(job=name):
@@ -391,11 +391,11 @@ exit 17
         self.assertLess(helper_sign, app_seal)
 
     def test_debian_daemon_build_and_execution_are_bounded(self):
-        text = (ROOT / 'scripts/build_debian12_release.sh').read_text()
+        text = (ROOT / 'scripts/build_debian13_release.sh').read_text()
         self.assertIn('build --platform linux/amd64 --cpu-quota 200000 --cpu-period 100000 --memory 8g', text)
         self.assertIn('create --platform linux/amd64 --cpus 2 --memory 8g', text)
         self.assertIn('--env CMAKE_BUILD_PARALLEL_LEVEL=2', text)
-        entry = (ROOT / 'scripts/debian12_builder/container-build.sh').read_text()
+        entry = (ROOT / 'scripts/debian13_builder/container-build.sh').read_text()
         # #2799: analytics uit op het runtime-HOME vóór de strikte versieprobe,
         # en de controle standalone — `dart run` zou pub-resolutie/hooks
         # starten vóór de poort die juist vroeg moet zijn.
