@@ -60,3 +60,33 @@ extension _MainLayoutMenuCommands on _MainLayoutState {
     });
   }
 }
+
+/// De menubalk-handelingen van de werkruimte, of null zolang er geen
+/// presentatie open is — dan staan ze uitgeschakeld in het menu in plaats van
+/// te verdwijnen. Top-level zodat `app_shell.dart` onder zijn plafond blijft;
+/// hier past hij bij [shellDeckCommandsProvider] die dit bestand publiceert.
+AppDeckMenuActions? _deckMenuActions(WidgetRef ref) {
+  // Documenttabblad: geen deck-menu. `shellDeckCommandsProvider` blijft na een
+  // deck-tab 'stale', dus zonder poort routeert Cmd+S daarheen i.p.v. het document.
+  if (ref.watch(tabsProvider).current?.documentNotifier != null) return null;
+  // `deckProvider` is per tabblad overschreven en op dit niveau dus leeg; de
+  // werkruimte publiceert zelf wat ze kan zodra ze er is.
+  final commands = ref.watch(shellDeckCommandsProvider);
+  if (commands == null) return null;
+
+  return AppDeckMenuActions(
+    save: commands.save,
+    export: commands.export,
+    present: commands.present,
+    fullDeckPreview: commands.fullDeckPreview,
+    properties: commands.properties,
+    find: commands.find,
+    findReplace: commands.findReplace,
+    commandPalette: commands.commandPalette,
+    undo: commands.undo,
+    redo: commands.redo,
+    canExport: commands.canExport,
+    canUndo: commands.canUndo,
+    canRedo: commands.canRedo,
+  );
+}

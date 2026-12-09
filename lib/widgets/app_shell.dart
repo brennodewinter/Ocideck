@@ -981,7 +981,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return AppPlatformMenuBar(
       actions: _menuActions(context.l10n),
-      deckActions: _deckMenuActions(),
+      deckActions: _deckMenuActions(ref),
       child: CallbackShortcuts(
         bindings: _appWideShortcuts(),
         child: FocusScope(
@@ -1049,33 +1049,4 @@ class _AppShellState extends ConsumerState<AppShell> {
       assetBase: 'docs/SHORTCUTS.md',
     ),
   );
-
-  /// De menubalk-handelingen van de werkruimte, of null zolang er geen
-  /// presentatie open is — dan staan ze uitgeschakeld in het menu in plaats van
-  /// te verdwijnen.
-  AppDeckMenuActions? _deckMenuActions() {
-    // Documenttabblad: geen deck-menu. `shellDeckCommandsProvider` blijft na een
-    // deck-tab 'stale', dus zonder poort routeert Cmd+S daarheen i.p.v. het document.
-    if (ref.watch(tabsProvider).current?.documentNotifier != null) return null;
-    // `deckProvider` is per tabblad overschreven en op dit niveau dus leeg; de
-    // werkruimte publiceert zelf wat ze kan zodra ze er is.
-    final commands = ref.watch(shellDeckCommandsProvider);
-    if (commands == null) return null;
-
-    return AppDeckMenuActions(
-      save: commands.save,
-      export: commands.export,
-      present: commands.present,
-      fullDeckPreview: commands.fullDeckPreview,
-      properties: commands.properties,
-      find: commands.find,
-      findReplace: commands.findReplace,
-      commandPalette: commands.commandPalette,
-      undo: commands.undo,
-      redo: commands.redo,
-      canExport: commands.canExport,
-      canUndo: commands.canUndo,
-      canRedo: commands.canRedo,
-    );
-  }
 }
