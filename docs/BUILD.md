@@ -1285,7 +1285,7 @@ loss or SIGKILL may require explicit reconciliation; no automatic redispatch is
 performed after a lost response. Previously running work owned by another
 operation is never cancelled by this operation.
 
-When a GitHub job ends while its last step is still marked running, the worker
+When a Windows suite job ends while its last step is still marked running, the worker
 reports the exact job URL and leaves the operation pending with both original
 run IDs. The other workflow can finish. Check the job annotation on GitHub.
 For a confirmed runner disconnect, rerun the affected job on the original run

@@ -457,8 +457,12 @@ def fetch_locked(api, root, dist, tag, sha, ref, operation_id, state, saved, sbo
             failed = [run for run in runs.values() if run and run.get('status') == 'completed'
                       and run.get('conclusion') != 'success']
             if failed and set(saved['selected_runs']) == set(WORKFLOWS):
-                jobs = [job for run in failed for job in interrupted_jobs(api, run)]
-                for job in jobs:
+                # The build writes named artifacts that may already exist
+                # after an interruption. This recovery applies to suite jobs.
+                build = runs['release.yml']
+                if build in failed:
+                    raise ValueError(f'Windows candidate build failed: https://github.com/{REPO}/actions/runs/{build["id"]}')
+                for job in interrupted_jobs(api, runs['windows-test-check.yml']):
                     print(f'Windows job stopped before its step reported a result: {job}. '
                           'Check the GitHub annotation before explicitly rerunning this job.', file=sys.stderr)
                 return None

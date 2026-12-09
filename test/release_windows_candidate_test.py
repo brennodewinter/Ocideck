@@ -271,6 +271,18 @@ class WindowsCandidateTest(unittest.TestCase):
         self.assertEqual('failed', json.loads(state.read_text())['outcome'])
         self.assertFalse(any(path.endswith('/dispatches') for path, _ in self.api.calls))
 
+    def test_interrupted_build_still_requires_build_artifact_reconciliation(self):
+        self.api.new_run('release.yml', 'op-test')
+        self.api.new_run('windows-test-check.yml', 'op-test')
+        self.api.runs['release.yml'][0]['conclusion'] = 'failure'
+        self.api.jobs[20][0].update(id=42, conclusion='failure',
+                                    steps=[{'status': 'in_progress', 'conclusion': None}])
+        with self.assertRaisesRegex(ValueError, 'Windows candidate build failed: .*/runs/20'):
+            self.fetch()
+        self.assertFalse(self.dist.exists())
+        state = Path(self.temp.name) / 'operation.json'
+        self.assertEqual('failed', json.loads(state.read_text())['outcome'])
+
     def test_forged_run_identity_is_refused(self):
         for field, value in [('head_sha', 'b' * 40), ('head_branch', 'main'), ('event', 'push'),
                              ('path', '.github/workflows/other.yml'), ('display_title', 'Windows release v0.7.7 [operation:op-test]')]:
