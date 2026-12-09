@@ -32,6 +32,7 @@ on:
       - 'scripts/linux_window_probe.py'
       - 'scripts/linux_start_probe.sh'
       - 'scripts/linux_startup_log.py'
+      - 'scripts/linux_wayland_log.py'
       - 'scripts/run_release_linux_build.sh'
       - 'scripts/wayland_probe_pointer.c'
       - 'tool/check_toolchain.dart'

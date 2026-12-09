@@ -9,6 +9,38 @@ spec = importlib.util.spec_from_file_location(
 probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
 
+cursor_spec = importlib.util.spec_from_file_location(
+    'linux_wayland_log', Path(__file__).resolve().parents[1] / 'scripts/linux_wayland_log.py')
+wayland = importlib.util.module_from_spec(cursor_spec)
+cursor_spec.loader.exec_module(wayland)
+
+
+class WaylandEvidenceTest(unittest.TestCase):
+    def test_cursor_tracks_legacy_surface_and_modern_shape(self):
+        events = [
+            '[10.20]  -> wl_pointer@26.set_cursor(7, wl_surface@36, 4, 5)',
+            '[10.21]  -> wl_surface@36.attach(wl_buffer@37, 0, 0)',
+        ]
+        self.assertEqual(wayland.cursor_state(events), ('surface', '36', '37', '4', '5'))
+        events.append('[10.22] {Default Queue}  -> wp_cursor_shape_device_v1#34.set_shape(8, 1)')
+        default = wayland.cursor_state(events)
+        self.assertEqual(default, ('shape', '1'))
+        events.append('[10.23] {Default Queue}  -> wp_cursor_shape_device_v1#34.set_shape(9, 1)')
+        self.assertEqual(wayland.cursor_state(events), default)
+        events.append('[10.24] {Default Queue}  -> wp_cursor_shape_device_v1#34.set_shape(10, 9)')
+        self.assertEqual(wayland.cursor_state(events), ('shape', '9'))
+
+    def test_compositor_close_is_counted_once_in_either_trace_format(self):
+        for marker in '@#':
+            with self.subTest(marker=marker):
+                trace = (
+                    f'[17.2] {{Default Queue}}  -> xdg_toplevel{marker}50.destroy()\n'
+                    f'[17.3] {{Default Queue}} xdg_toplevel{marker}50.close()\n'
+                )
+                self.assertEqual(wayland.close_events(trace), 1)
+                self.assertEqual(
+                    wayland.close_events(f'[17.4]  -> xdg_toplevel{marker}50.close()'), 0)
+
 
 class SessionStartupTest(unittest.TestCase):
     def test_first_frame_is_required_and_fatal_errors_win_even_after_it(self):
