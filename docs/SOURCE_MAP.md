@@ -1346,6 +1346,7 @@ OciDeck's own XMPP-over-WebSocket client (no fork — own code over a dependency
 - `markdown_transfer.dart` — `message`-luisteraar van de postMessage-browserkoppeling (#2827): levert data, origin en `sourceIsParent` aan de bridge en antwoordt naar `event.origin`, nooit `'*'`; de `_io`-helft is een no-op.
 - `native_window.dart` — Export selector for platform-specific window configuration.
 - `native_shortcut_channel.dart` — Ontvangt sneltoetsen zoals Ctrl+H die het macOS-venster vóór de tekstinvoer heeft onderschept.
+- `reporting_file_picker.dart` — `ReportingFilePicker`: omhulsel om `FilePickerPlatform.instance` die één enkele melding maakt wanneer de systeemkiezer zelf faalt (geen bereikbare bus of portaal — de root-casus uit #3541), in plaats van stil als "niets gekozen" terug te komen; de fout loopt daarna gewoon door naar de aanroeper. De shell installeert hem bij het opstarten en toont `filePickerFailureProvider` als snackbar.
 - `native_window_io.dart` — Initialises native desktop window options (size, title, focus).
 - `native_window_stub.dart` — No-op window stub for web (part of `native_window`).
 - `platform_features.dart` — Feature detection: desktop, dual-screen, local projects.

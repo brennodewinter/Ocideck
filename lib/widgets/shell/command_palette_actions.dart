@@ -430,6 +430,23 @@ void _listenImportHomeUnavailable(BuildContext context, WidgetRef ref) {
   });
 }
 
+/// De systeembestandskiezer kon niet opkomen — dat is geen annulering.
+/// De aanroep zelf telt al als "niets gekozen" (#2878); deze melding zegt
+/// waarom er geen venster verscheen (#3541) — zelfde luister-patroon als
+/// [_listenImportHomeUnavailable].
+void _listenFilePickerFailure(BuildContext context, WidgetRef ref) {
+  ref.listen(filePickerFailureProvider, (_, next) {
+    if (!next.hasValue) return;
+    showErrorSnackBar(
+      ScaffoldMessenger.of(context),
+      context.l10n,
+      context.l10n.d(
+        'De bestandskiezer kan in deze sessie niet worden geopend.',
+      ),
+    );
+  });
+}
+
 /// De OpenKAT-importbronnen als keuze-opties voor de bronkiezer achter
 /// "Importeren…". Top-level zodat `_MainLayoutState` onder het klasseplafond
 /// blijft; zelfde reveal- en desktop-poort als het opdrachtenpalet hieronder.

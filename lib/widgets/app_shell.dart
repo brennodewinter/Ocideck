@@ -28,6 +28,7 @@ import '../platform/markdown_transfer.dart';
 import '../platform/native_shortcut_channel.dart';
 import '../platform/native_window.dart'
     show quitApp, setAppExitHandler, setWillCloseCallback;
+import '../platform/reporting_file_picker.dart';
 import '../platform/platform_features.dart';
 import '../platform/unsaved_work_guard.dart';
 import 'shell/macos_exit_guard.dart';
@@ -289,6 +290,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     logMilestone('shell');
+    // De rapportagelaag om de bestandskiezer: pas hier is de plugin-
+    // registratie gegarandeerd klaar. Zonder hem eindigt een kiezer die niet
+    // kan opkomen (geen bereikbare sessiebus, geen portaal) als stille
+    // "niets gekozen" (#3541).
+    installFilePickerFailureReporting();
     setWillCloseCallback(_onWillClose);
     _macosExitListener = installMacosExitGuard(_onWillClose);
     _nativeShortcuts = NativeShortcutChannel(
@@ -976,6 +982,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     _listenUnsavedWork(context, ref);
 
     // Top-level naast [_listenChartDataWarning]: dit bestand zit op zijn plafond.
+    _listenFilePickerFailure(context, ref);
     _listenDuplicateCopyNotice(context, ref);
     _listenImportHomeUnavailable(context, ref);
 
