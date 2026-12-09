@@ -119,7 +119,7 @@ published them. The list itself is therefore signed. Verify that signature with
 ([`minisign.pub`](https://pawprint.vigilis.online/LibreKAT/Ocideck/src/tag/@TAG@/minisign.pub)):
 
 ```
-minisign -Vm SHA256SUMS -p minisign.pub
+minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -p minisign.pub
 ```
 
 The key's ID is `CF0BCBD82CFD5B85`. Since the key and the signature come from the

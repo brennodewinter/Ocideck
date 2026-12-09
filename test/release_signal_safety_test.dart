@@ -266,7 +266,8 @@ IFS= read -r _
 #!/usr/bin/env bash
 case "\$1" in
   -Sm)
-    printf 'sig\\n' >"\$2.minisig"
+    [[ "\$3" == -x && "\$4" == "\$2.minisig" ]] || exit 2
+    printf 'sig\\n' >"\$4"
     printf 'test-ready:%s\\n' "\$\$"
     IFS= read -r _
     ;;

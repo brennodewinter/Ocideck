@@ -1743,7 +1743,7 @@ Per release, after the candidate has been tagged and its draft release is comple
    byte-for-byte the one just signed, and run the recipient command below. Do not
    call the release signed until this public verification succeeds.
 
-A recipient verifies with `minisign -Vm SHA256SUMS -p minisign.pub`.
+A recipient verifies with `minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -p minisign.pub`.
 `OCIDECK_RELEASE_KEY` overrides the key path for a different signer.
 
 The Homebrew, AUR and WinGet metadata generators apply this same check before
