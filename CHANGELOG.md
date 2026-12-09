@@ -20,6 +20,16 @@ All notable changes to OciDeck are documented in this file.
 - De officiële Debian-build is voortaan voor Debian 13 (Trixie), met een
   installatieproef op Debian 13. De aparte Debian 12-build vervalt (#3521).
 
+### Fixed
+
+- Linux/X11: het publieksvenster op het tweede scherm bleef solide zwart terwijl
+  het wel reageerde — GTK's GLX-context hield de EGL-context van de tweede
+  engine bezet (flutter/flutter#196708). De meegeleverde vensterplugin
+  ontkoppelt die context voor het aanmaken van de view, en het venster wordt
+  bij sluiten verborgen en hergebruikt in plaats van vernietigd, omdat die
+  destroy het proces met een GLX BadAccess kan eindigen
+  (flutter/flutter#196709). (#3540)
+
 ## [0.7.27] — 2026-12-08
 
 

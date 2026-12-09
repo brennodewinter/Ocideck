@@ -334,6 +334,22 @@ entries above. The time-to-first-frame ceiling for Windows is likewise open
 (#2657): no milestone logging or baseline figure exists yet. *(Added
 2026-10-29.)*
 
+## Linux dual-screen presenting rests on an upstream workaround
+
+On Linux the presenter opens a second Flutter engine on the beamer. Under
+X11/XWayland two upstream engine defects stack up: GTK keeps its GLX context
+current after painting, so the audience window's compositor never gets an EGL
+context and renders solid black while staying interactive
+(flutter/flutter#196708), and destroying that secondary view can end the
+process with a GLX BadAccess (flutter/flutter#196709). The vendored window
+plugin therefore clears GDK's current GL context before creating the view,
+and the presenter hides and reuses the audience window instead of destroying
+it. The repair is reviewed against the upstream reports and the park/reuse
+path is covered by tests — but no machine here has two displays on X11, so
+treat the first black-or-crash report as still possible; on native Wayland
+the second window is refused entirely and the single-screen or offline-HTML
+routes remain the supported path there (#3323). *(Added 2026-12-10.)*
+
 ## Browse… shows what the system file dialog shows
 
 Open → Browse… hands the choice to the operating system's own file dialog.
