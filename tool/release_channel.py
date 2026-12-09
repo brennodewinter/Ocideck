@@ -23,6 +23,14 @@ CHANNELS = {
 }
 
 
+def asset_transfer_seconds(size):
+    # Allow 60 seconds of overhead and budget for 512 KiB/s. Keep small
+    # transfers within the existing limit and cap any one file at 20 minutes.
+    bytes_per_second = 512 * 1024
+    transfer = (size + bytes_per_second - 1) // bytes_per_second
+    return min(1200, max(240, 60 + transfer))
+
+
 def identity(tag, sha, channel):
     if not re.fullmatch(r'v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', tag):
         raise ValueError('tag must be vMAJOR.MINOR.PATCH')

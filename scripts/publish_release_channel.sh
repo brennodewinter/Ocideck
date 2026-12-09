@@ -179,8 +179,13 @@ def main():
         raise ValueError('invalid HTTPS API URL')
     config = f'header = "Authorization: token {token}"\n'
 
-    def request(path, upload=None, output=None, payload=None, missing=False, method=None, expected=None):
-        command = ['curl', '--config', '-', '--silent', '--show-error', '--max-time', '240', '--proto', '=https']
+    def request(path, upload=None, output=None, payload=None, missing=False, method=None,
+                expected=None, download_size=None):
+        size = upload.stat().st_size if upload is not None else download_size
+        seconds = channel.asset_transfer_seconds(size) if size is not None else 240
+        command = ['curl', '--config', '-', '--silent', '--show-error', '--max-time', str(seconds), '--proto', '=https']
+        if size is not None:
+            command += ['--connect-timeout', '30']
         if upload is not None:
             if any(c in str(upload) for c in '\r\n"\\'):
                 raise ValueError('unsupported upload path')
@@ -198,10 +203,15 @@ def main():
             command += ['--output', str(destination)]
             if output is None:
                 command += ['--max-filesize', '2097152']
+            elif download_size is not None:
+                command += ['--max-filesize', str(download_size)]
             command += ['--write-out', '%{http_code}', url]
             result = subprocess.run(command, input=config.encode(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             if missing and result.returncode == 0 and result.stdout == b'404':
                 return None
+            if result.returncode == 28 and size is not None:
+                direction = 'upload' if upload is not None else 'readback'
+                raise ValueError(f'Forgejo asset {direction} timed out within its {seconds}s budget')
             if result.returncode or (result.stdout != expected.encode() if expected else not re.fullmatch(rb'2[0-9][0-9]', result.stdout)):
                 raise ValueError('Forgejo request failed; reconcile release before retry')
             return bounded_read(destination, 2097152) if output is None else None
@@ -334,14 +344,14 @@ def main():
     def listing():
         return asset_listing(argparse.Namespace(data=data), int(args.release_id))
 
-    def readback(asset, output):
+    def readback(asset, output, size):
         asset_id = str(asset.get('id', ''))
         if not re.fullmatch(r'[1-9][0-9]*', asset_id):
             raise ValueError('invalid asset ID')
         url = asset.get('browser_download_url', '')
         if not isinstance(url, str) or not url.startswith('https://'):
             raise ValueError('missing HTTPS asset download URL')
-        return request(url, output=output)
+        return request(url, output=output, download_size=size)
 
     lock_name = 'codex/release-publish-lock-' + args.tag
     lock_path = '/branches/' + quote(lock_name, safe='')
@@ -400,7 +410,7 @@ def main():
             for file in snapshots:
                 if file.name not in current:
                     raise ValueError('public asset missing')
-                readback(current[file.name], Path(temp) / 'status-download')
+                readback(current[file.name], Path(temp) / 'status-download', file.stat().st_size)
                 if channel.file_hash(Path(temp) / 'status-download') != channel.file_hash(file):
                     raise ValueError('public asset readback differs')
             print(json.dumps({'status': 'verified', 'release_id': args.release_id,
@@ -460,16 +470,19 @@ def main():
                 raise ValueError('upload is not regular')
             local_hash = channel.file_hash(file)
             current = listing()
+            upload_error = None
             if file.name not in current:
                 try:
                     request(release_path + '/assets?name=' + quote(file.name, safe=''), file)
-                except ValueError:
+                except ValueError as error:
                     # A timed-out POST may already have committed. Never POST twice.
-                    pass
+                    upload_error = error
                 current = listing()
             download = Path(temp) / 'download'
             if file.name in current:
-                readback(current[file.name], download)
+                readback(current[file.name], download, file.stat().st_size)
+            elif upload_error is not None:
+                raise ValueError(f'{file.name}: {upload_error}; reconcile release before retry') from None
             if file.name not in current or channel.file_hash(download) != local_hash:
                 raise ValueError('missing or conflicting immutable asset: ' + file.name)
         if remote_tag('origin') != args.sha:
@@ -496,7 +509,7 @@ def main():
         for file in snapshots:
             if file.name not in current:
                 raise ValueError('public asset missing')
-            readback(current[file.name], Path(temp) / 'public-download')
+            readback(current[file.name], Path(temp) / 'public-download', file.stat().st_size)
             if channel.file_hash(Path(temp) / 'public-download') != channel.file_hash(file):
                 raise ValueError('public asset readback differs')
         receipt = {'schema': 1, 'release_id': args.release_id, 'run_id': args.run_id,

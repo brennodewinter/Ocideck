@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from tool.release_channel import asset_transfer_seconds
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = '1' * 40
@@ -71,6 +72,9 @@ if '--request' in args and '--form' not in args:
     print('201',end='');sys.exit()
 if '--request' in args:
     part=args[args.index('--form')+1]; f=Path(part[len('attachment=@"'):-1])
+    s.setdefault('upload_attempts', []).append(f.name)
+    if s.get('upload_timeout'):
+        state_path.write_text(json.dumps(s));sys.exit(28)
     s['assets'].append({'id':len(s['assets'])+1,'name':f.name,'bytes':base64.b64encode(f.read_bytes()).decode(),'browser_download_url':'https://forge.test/download/'+f.name})
     state_path.write_text(json.dumps(s))
     if s.get('lost_post'): sys.exit(28)
@@ -84,6 +88,7 @@ elif '/branches/' in u: out=json.dumps({'commit':{'id':s.get('branch_sha',s['tag
 elif '/releases/tags/' in u: out=json.dumps({'id':7,'tag_name':'v0.7.7','draft':s.get('draft',False)}).encode()
 elif '/download/' in u:
     name=u.rsplit('/',1)[1]; out=base64.b64decode(next(a['bytes'] for a in s['assets'] if a['name']==name))
+    s.setdefault('download_limits', {})[name]=int(args[args.index('--max-filesize')+1])
 elif '/tags/' in u: out=json.dumps({'commit':{'sha':s['tag_sha']}}).encode()
 elif '/actions/runs?' in u:
     query=parse_qs(urlsplit(u).query);workflow=query['workflow_id'][0]
@@ -344,6 +349,26 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(receipt['controller_sha'], CONTROLLER)
         self.assertEqual(self.run_publish().returncode, 0)
         self.assertEqual(len(self.state['assets']), 5)
+
+    def test_asset_timeouts_allow_a_realistic_flatpak_and_remain_bounded(self):
+        self.assertEqual(asset_transfer_seconds(1024), 240)
+        self.assertEqual(asset_transfer_seconds(513_441_848), 1040)
+        self.assertEqual(asset_transfer_seconds(2 * 1024**3), 1200)
+
+    def test_asset_upload_timeout_without_readback_does_not_repeat_the_post(self):
+        self.state['upload_timeout'] = True
+        result = self.run_publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('ocideck-web-0.7.7.tar.gz: Forgejo asset upload timed out', result.stderr)
+        self.assertEqual(self.state['upload_attempts'], ['ocideck-web-0.7.7.tar.gz'])
+        self.assertFalse(self.state['assets'])
+        self.assertTrue(self.state['locked'])
+        self.assertFalse((self.path / 'receipt.json').exists())
+
+    def test_public_readback_is_bounded_by_the_sealed_byte_count(self):
+        result = self.run_publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.state['download_limits']['ocideck-web-0.7.7.tar.gz'], len(b'archive bytes'))
 
     def test_pending_jobs_rejected_before_upload(self):
         self.state['jobs'][0]['status'] = 'running'

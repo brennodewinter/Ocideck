@@ -71,8 +71,7 @@ class _Profile extends AsrServerProfileNotifier {
   AsrServerProfile build() => profile;
 }
 
-/// Een loopback-WS die elk inkomend frame bevestigt met een partial —
-/// het `vosk-ws-1`-protocol in het klein.
+/// Een loopback-WS met herkenbare antwoorden op configuratie en audio.
 class LiveStubServer {
   final frames = <dynamic>[];
   final firstBinaryFrame = Completer<void>();
@@ -90,12 +89,12 @@ class LiveStubServer {
           wsConnections.add(ws);
           ws.listen((frame) {
             frames.add(frame);
-            if (frame is List<int> &&
-                frame.isNotEmpty &&
-                !firstBinaryFrame.isCompleted) {
-              firstBinaryFrame.complete();
+            if (frame is List<int> && frame.isNotEmpty) {
+              if (!firstBinaryFrame.isCompleted) firstBinaryFrame.complete();
+              ws.add('{"partial":"hal"}');
+            } else {
+              ws.add('{"partial":"verbonden"}');
             }
-            ws.add('{"partial":"hal"}');
           });
         }
       }),
@@ -194,7 +193,7 @@ CallAudioChunk _callChunk({DateTime? at}) => CallAudioChunk(
   role: CallAudioRole.remote,
   trackId: 'zij-audio',
   at: at ?? DateTime.now().add(Duration(seconds: _callSeq++)),
-  pcm: Uint8List(callAudioTickBytes),
+  pcm: Uint8List(callAudioTickBytes)..[0] = 42,
   sampleRateHz: 16000,
 );
 
@@ -216,6 +215,15 @@ Future<void> _firstCallTick(ProviderContainer container) {
       if (ticks > 0 && !seen.isCompleted) seen.complete();
     },
   );
+  addTearDown(subscription.close);
+  return seen.future;
+}
+
+Future<void> _partialText(ProviderContainer container, String expected) {
+  final seen = Completer<void>();
+  final subscription = container.listen(provisionalCaptionProvider, (_, next) {
+    if (next.text == expected && !seen.isCompleted) seen.complete();
+  });
   addTearDown(subscription.close);
   return seen.future;
 }
@@ -269,14 +277,15 @@ void main() {
     expect(server.frames, isNotEmpty);
 
     // De capture levert een blok — het verlaat als binair frame en de
-    // partial komt als voorlopige tekst terug. Wacht op het frame zelf:
-    // de config-echo zette de tekst namelijk al.
+    // partial komt als voorlopige tekst terug, apart van de config-echo.
+    final audioPartial = _partialText(c, 'hal');
     source.lastSession!.emitChunk([1, 2, 3], const Duration(seconds: 1));
     await until(
       () => server.frames.any(
         (f) => f is List<int> && f.length == 3 && f[0] == 1,
       ),
     );
+    await audioPartial.timeout(const Duration(seconds: 30));
     expect(c.read(provisionalCaptionProvider).text, 'hal');
     expect(
       c.read(recordingSessionProvider.notifier).liveSessionHost,
@@ -296,7 +305,9 @@ void main() {
     addTearDown(server.close);
     final c = ProviderContainer(
       overrides: [
-        recordingStagingProvider.overrideWithValue(_DirStaging()),
+        // Deze proef toetst live transport. De afzonderlijke WAV-proef
+        // hieronder controleert de native opslag en het bronmanifest.
+        recordingStagingProvider.overrideWithValue(const _NullStaging()),
         asrServerProfileProvider.overrideWith(
           () => _Profile(liveProfile(server.port)),
         ),
@@ -316,13 +327,6 @@ void main() {
       }
     });
     addTearDown(statusSubscription.close);
-    final partialReady = Completer<void>();
-    final partialSubscription = c.listen(provisionalCaptionProvider, (_, next) {
-      if (next.text.isNotEmpty && !partialReady.isCompleted) {
-        partialReady.complete();
-      }
-    });
-    addTearDown(partialSubscription.close);
     await notifier.start(
       liveConsent: const ServerConsent.liveSession('127.0.0.1'),
     );
@@ -334,15 +338,18 @@ void main() {
       ),
     );
     expect(session.captureStarts, 1);
+    expect(c.read(provisionalCaptionProvider).text, 'verbonden');
 
     // Eén remote brok → de mixer emiteert een 20 ms-tick → die gaat als
     // binair frame de socket op, zijn echo komt als voorlopige tekst terug.
     final tickSeen = _firstCallTick(c);
-    session.captureController!.add(_callChunk());
+    final audioPartial = _partialText(c, 'hal');
+    final audio = _callChunk();
+    session.captureController!.add(audio);
     await Future.wait([
       server.firstBinaryFrame.future,
       tickSeen,
-      partialReady.future,
+      audioPartial,
     ]).timeout(
       const Duration(seconds: 30),
       onTimeout: () => throw TestFailure(
@@ -353,6 +360,7 @@ void main() {
         'live=${c.read(liveServerStatusProvider)}',
       ),
     );
+    expect(server.frames.whereType<List<int>>().first, audio.pcm);
     expect(c.read(provisionalCaptionProvider).text, 'hal');
 
     await notifier.stop();

@@ -223,7 +223,9 @@ jobs:
             full) set -- "$@" check-no-coverage ;;
             static) set -- "$@" check-static ;;
             suite-0|suite-1)
-              set -- "$@" test-unit-suite "TEST_SHARD_FLAGS=--total-shards=2 --shard-index=${RELEASE_GATE_PART#suite-}" ;;
+              # Na de eerste fout is deze shard al rood. Laat Flutter het
+              # rapport afronden zolang de runner nog tijd heeft voor upload.
+              set -- "$@" test-unit-suite "TEST_SHARD_FLAGS=--total-shards=2 --shard-index=${RELEASE_GATE_PART#suite-} --fail-fast" ;;
             finishing) set -- "$@" test-benchmarks test-packages ;;
             *) echo "Onbekend onderdeel van de Linux-poort: $RELEASE_GATE_PART" >&2; exit 1 ;;
           esac
