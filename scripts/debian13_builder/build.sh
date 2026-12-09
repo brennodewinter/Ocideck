@@ -23,7 +23,7 @@ fi
 
 if [[ ! -e "${source_dir}/.git" ]]; then
   mkdir -p "$(dirname -- "${source_dir}")"
-  git clone https://github.com/brennodewinter/Ocideck.git "${source_dir}"
+  git clone https://pawprint.vigilis.online/LibreKAT/Ocideck.git "${source_dir}"
 elif [[ "${UPDATE_SOURCE:-0}" == "1" ]]; then
   git -C "${source_dir}" pull --ff-only
 fi
@@ -39,7 +39,7 @@ fi
 target_arch="amd64"
 
 mkdir -p "${result_dir}" "${pub_cache_dir}"
-image="ocideck-debian12-builder:flutter-${flutter_version}"
+image="ocideck-debian13-builder:flutter-${flutter_version}"
 mkdir -p "${workspace_dir}/work"
 snapshot_dir="$(mktemp -d "${workspace_dir}/work/ocideck-snapshot.XXXXXX")"
 trap 'rm -rf -- "${snapshot_dir}"' EXIT

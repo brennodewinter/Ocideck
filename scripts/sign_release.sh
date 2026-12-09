@@ -39,6 +39,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KEY="${OCIDECK_RELEASE_KEY:-$HOME/.minisign/ocideck-release.key}"
 PUBKEY="${OCIDECK_RELEASE_PUBKEY:-$ROOT_DIR/minisign.pub}"
 SUMS="${1:-dist/SHA256SUMS}"
+SIGNATURE="$SUMS.minisig"
 
 command -v minisign >/dev/null 2>&1 || {
   echo "minisign ontbreekt — installeer het (macOS: brew install minisign; Debian/Ubuntu: sudo apt install minisign)." >&2
@@ -66,7 +67,7 @@ command -v minisign >/dev/null 2>&1 || {
 # commandofout en bereikt de ERR-trap niet — Ctrl-C liet die .minisig liggen
 # (#2298).
 sig_cleanup() {
-  rm -f "$SUMS.minisig"
+  rm -f "$SIGNATURE"
   printf 'onderbroken (SIG%s) — de nog niet geverifieerde handtekening is verwijderd; draai het script opnieuw.\n' "$1" >&2
   case "$1" in
     INT)  exit 130;;
@@ -76,19 +77,19 @@ sig_cleanup() {
 }
 trap 'sig_cleanup INT' INT
 trap 'sig_cleanup TERM' TERM
-trap 'rm -f "$SUMS.minisig"' ERR
+trap 'rm -f "$SIGNATURE"' ERR
 
 echo "== OciDeck: minisign detached signature over $SUMS =="
-minisign -Sm "$SUMS" -s "$KEY"
+minisign -Sm "$SUMS" -x "$SIGNATURE" -s "$KEY"
 
 echo "-- verifiëren tegen $PUBKEY --"
 # Een release die je niet meteen kunt verifiëren, teken je niet uit: dit vangt
 # een verwisselde sleutel of een corrupte handtekening vóór publicatie.
-minisign -Vm "$SUMS" -p "$PUBKEY"
+minisign -Vm "$SUMS" -x "$SIGNATURE" -p "$PUBKEY"
 
 trap - ERR INT TERM  # geslaagd én geverifieerd: de handtekening mag blijven staan
 
 echo
-echo "Klaar: $SUMS.minisig"
+echo "Klaar: $SIGNATURE"
 echo "Hang zowel SHA256SUMS als SHA256SUMS.minisig aan de release."
-echo "Verifiëren doet een ontvanger met: minisign -Vm SHA256SUMS -p minisign.pub"
+echo "Verifiëren doet een ontvanger met: minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -p minisign.pub"

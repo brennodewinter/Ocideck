@@ -26,7 +26,7 @@ OciDeckillä voit tehdä esityksiä ja asiakirjoja. Aloita selaimessa tai asenna
 
 Valitse 64-bittinen x86-paketti [OciDeckin julkaisuista](https://pawprint.vigilis.online/LibreKAT/Ocideck/releases/latest).
 
-- **Debian, Ubuntu tai Linux Mint.** Asenna `.deb` paketinhallinnalla. Käytä Debian 12:lle tarkoitettua erillistä arkistoa.
+- **Debian 13, Ubuntu tai Linux Mint.** Asenna `.deb` paketinhallinnalla. Käytä Debian 13:lle tarkoitettua erillistä arkistoa.
 - **Fedora tai openSUSE.** Asenna `.rpm` paketinhallinnalla.
 - **Muut jakelut.** Anna AppImage-tiedostolle suoritusoikeus ja avaa se. Julkaisutiedoissa on ohjeet Flatpakille ja siirrettävälle arkistolle.
 - Päivitä asentamalla uusi paketti tai korvaamalla siirrettävä tiedosto. Säilytä työsi sovelluskansion ulkopuolella.

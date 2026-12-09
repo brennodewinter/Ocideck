@@ -47,7 +47,7 @@ jobs:
           [[ -z "$OPERATION_ID" || "$OPERATION_ID" =~ ^[A-Za-z0-9_-]{1,100}$ ]] || exit 2
           [[ -z "$OCIDECK_EXPECTED_CURRENT_TAG" || "$OCIDECK_EXPECTED_CURRENT_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 2
           [[ -z "$OCIDECK_EXPECTED_CURRENT_TAG" || -n "$OPERATION_ID" ]] || exit 2
-          case "$CHANNEL" in all|macos|windows|web|linux-tar|linux-debian12|linux-deb|linux-rpm|linux-appimage|linux-flatpak) ;; *) exit 2;; esac
+          case "$CHANNEL" in all|macos|windows|web|linux-tar|linux-debian13|linux-deb|linux-rpm|linux-appimage|linux-flatpak) ;; *) exit 2;; esac
       - name: Install pinned website tools
         env:
           HUGO_SHA256: 787f100057328824f38c6ad7c87ff10d6451ae0a7bc39cedaad0dd2bcde17e53

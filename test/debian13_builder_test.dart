@@ -7,22 +7,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
-  test('Debian 12 archive gates publication and joins the signed release', () {
+  test('Debian 13 archive gates publication and joins the signed release', () {
     final workflow = File('.forgejo/workflows/release.yml').readAsStringSync();
     final buildWorkflow = File(
-      '.forgejo/workflows/debian12-build.yml',
+      '.forgejo/workflows/debian13-build.yml',
     ).readAsStringSync();
     final release = File('scripts/release_auto.sh').readAsStringSync();
     final dockerfile = File(
-      'scripts/debian12_builder/Dockerfile',
+      'scripts/debian13_builder/Dockerfile',
     ).readAsStringSync();
     final jobs = (loadYaml(workflow) as YamlMap)['jobs'] as YamlMap;
-    expect(jobs['linux-debian12'], isA<YamlMap>());
+    expect(jobs['linux-debian13'], isA<YamlMap>());
     expect(workflow, contains('ca-certificates nodejs git docker.io'));
     expect(buildWorkflow, contains('ca-certificates nodejs git docker.io'));
-    expect(workflow, contains('scripts/build_debian12_release.sh'));
-    final consumer = jobs['consumer-debian12'] as YamlMap;
-    expect(consumer['needs'], 'linux-debian12');
+    expect(workflow, contains('scripts/build_debian13_release.sh'));
+    final consumer = jobs['consumer-debian13'] as YamlMap;
+    expect(consumer['needs'], 'linux-debian13');
     final candidate = jobs['candidate'] as YamlMap;
     expect(
       candidate['needs'],
@@ -30,21 +30,21 @@ void main() {
         'gate',
         'web',
         'linux',
-        'linux-debian12',
+        'linux-debian13',
         'consumer-deb',
-        'consumer-debian12',
+        'consumer-debian13',
         'consumer-rpm',
       ]),
     );
-    expect(workflow, contains('name: ocideck-linux-debian12, path: dist'));
+    expect(workflow, contains('name: ocideck-linux-debian13, path: dist'));
     expect(
       release,
-      contains('ocideck-linux-debian12-x86_64-\$NEW_VERSION.tar.gz'),
+      contains('ocideck-linux-debian13-x86_64-\$NEW_VERSION.tar.gz'),
     );
     expect(dockerfile, contains('sha256sum -c -'));
   });
 
-  test('Debian 12 builder accepts a Git worktree as its source', () async {
+  test('Debian 13 builder accepts a Git worktree as its source', () async {
     final temp = await Directory.systemTemp.createTemp('ocideck-builder-');
     addTearDown(() => temp.delete(recursive: true));
     final base = Directory('${temp.path}/base')..createSync();
@@ -82,7 +82,7 @@ void main() {
 
     final result = await Process.run(
       'bash',
-      ['scripts/debian12_builder/build.sh'],
+      ['scripts/debian13_builder/build.sh'],
       environment: {
         'OCIDECK_SOURCE_DIR': source.path,
         'OCIDECK_OUTPUT_DIR': '${temp.path}/out',
@@ -97,17 +97,17 @@ void main() {
     expect(log.readAsStringSync(), contains('--platform linux/amd64'));
   }, skip: Platform.isWindows);
 
-  test('release builder exports the tagged Debian 12 archive', () async {
+  test('release builder exports the tagged Debian 13 archive', () async {
     final temp = await Directory.systemTemp.createTemp('ocideck-release-');
     addTearDown(() => temp.delete(recursive: true));
     final scripts = Directory('${temp.path}/scripts')..createSync();
-    Directory('${scripts.path}/debian12_builder').createSync();
+    Directory('${scripts.path}/debian13_builder').createSync();
     File('${temp.path}/pubspec.yaml').writeAsStringSync('version: 9.9.9+42\n');
     File(
       '${temp.path}/.tool-versions',
     ).writeAsStringSync('flutter 3.47.7-stable\n');
-    final releaseScript = File('${scripts.path}/build_debian12_release.sh');
-    File('scripts/build_debian12_release.sh').copySync(releaseScript.path);
+    final releaseScript = File('${scripts.path}/build_debian13_release.sh');
+    File('scripts/build_debian13_release.sh').copySync(releaseScript.path);
     await Process.run('git', ['init', '-q', temp.path]);
     await Process.run('git', ['-C', temp.path, 'add', '.']);
     await Process.run('git', [
@@ -142,7 +142,7 @@ esac
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
     expect(
       File(
-        '${temp.path}/dist/ocideck-linux-debian12-x86_64-9.9.9.tar.gz',
+        '${temp.path}/dist/ocideck-linux-debian13-x86_64-9.9.9.tar.gz',
       ).existsSync(),
       isTrue,
     );

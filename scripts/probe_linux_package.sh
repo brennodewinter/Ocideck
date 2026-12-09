@@ -33,8 +33,8 @@ case "$profile" in
     root="$work/squashfs-root"
     launch=("$root/AppRun")
     ;;
-  tar|debian12)
-    if [[ "$profile" = debian12 ]]; then "$helpers/prepare_linux_probe.sh" debian12; fi
+  tar|debian13)
+    if [[ "$profile" = debian13 ]]; then "$helpers/prepare_linux_probe.sh" debian13; fi
     tar -xzf "$artifact" -C "$work"
     shopt -s nullglob
     roots=("$work"/ocideck-*/)

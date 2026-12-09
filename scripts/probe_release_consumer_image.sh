@@ -8,7 +8,7 @@ ARTIFACT="${4:?existing artifact required}"
 EXPECTED_SHA="${5:?verified artifact SHA256 required}"
 SBOM="${6:-}"
 SBOM_SHA="${7:-}"
-[[ "$PROFILE" =~ ^(deb|rpm|tar|debian12|appimage|flatpak)$ ]] || exit 2
+[[ "$PROFILE" =~ ^(deb|rpm|tar|debian13|appimage|flatpak)$ ]] || exit 2
 [[ "$IMAGE" =~ ^[a-z0-9][a-z0-9./:_-]*@sha256:[0-9a-f]{64}$ ]] || exit 2
 [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 2
 [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{64}$ ]] || exit 2
@@ -61,7 +61,7 @@ case "$profile" in
     cp /dist/artifact "/tmp/ocideck.$profile"
     /dist/scripts/probe_linux_package.sh "$profile" "/tmp/ocideck.$profile" /tmp/probe-evidence
     ;;
-  tar|debian12|appimage)
+  tar|debian13|appimage)
     /dist/scripts/probe_linux_package.sh "$profile" /dist/artifact /tmp/probe-evidence
     ;;
   flatpak)

@@ -1,7 +1,7 @@
-# OciDeck lokaal bouwen voor Debian 12
+# OciDeck lokaal bouwen voor Debian 13
 
-Deze omgeving compileert OciDeck **binnen Debian 12**. Daardoor linkt de
-gegenereerde applicatie tegen de glibc en libstdc++ van Debian 12, in plaats van
+Deze omgeving compileert OciDeck **binnen Debian 13**. Daardoor linkt de
+gegenereerde applicatie tegen de glibc en libstdc++ van Debian 13, in plaats van
 tegen de nieuwere bibliotheken uit de officiële OciDeck-release.
 
 Het script leest OciDecks Flutter-pin uit `.tool-versions`. Een pin zoals
@@ -22,7 +22,7 @@ emulatie; dat duurt langer en levert geen ARM-app op.
 Vanuit de root van een OciDeck-checkout bouw je de **huidige commit** met:
 
 ```bash
-make build-linux-debian12
+make build-linux-debian13
 ```
 
 Dit werkt ook vanuit een Git-worktree (waar `.git` een bestand is). De uitvoer
@@ -75,5 +75,5 @@ build zijn aangetroffen.
 ## Waarom geen Python-venv?
 
 Een Python-venv isoleert alleen Python-pakketten. OciDeck gebruikt Flutter,
-CMake, GTK en native C/C++-plugins. Een Debian 12-container is daarvoor de
+CMake, GTK en native C/C++-plugins. Een Debian 13-container is daarvoor de
 passende reproduceerbare buildomgeving.

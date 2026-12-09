@@ -8,6 +8,11 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- De officiële Debian-build is voortaan voor Debian 13 (Trixie), met een
+  installatieproef op Debian 13. De aparte Debian 12-build vervalt (#3521).
+
 ## [0.7.27] — 2026-12-08
 
 
