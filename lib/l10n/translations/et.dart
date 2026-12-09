@@ -1530,6 +1530,8 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Failivalijat ei saa selles seansis avada.',
   'Voorbeeldstellingen': 'Näidisväited',
   'Vakjargon wordt uitgelegd.': 'Erialatermineid selgitatakse.',
   'De volgende stap is concreet.': 'Järgmine samm on konkreetne.',

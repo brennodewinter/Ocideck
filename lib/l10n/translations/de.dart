@@ -611,6 +611,8 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Die Dateiauswahl kann in dieser Sitzung nicht geöffnet werden.',
   'Voorbeeldstellingen': 'Beispielaussagen',
   'Vakjargon wordt uitgelegd.': 'Fachbegriffe werden erklärt.',
   'De volgende stap is concreet.': 'Der nächste Schritt ist konkret.',

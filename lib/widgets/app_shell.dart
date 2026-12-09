@@ -28,6 +28,7 @@ import '../platform/markdown_transfer.dart';
 import '../platform/native_shortcut_channel.dart';
 import '../platform/native_window.dart'
     show quitApp, setAppExitHandler, setWillCloseCallback;
+import '../platform/reporting_file_picker.dart';
 import '../platform/platform_features.dart';
 import '../platform/unsaved_work_guard.dart';
 import 'shell/macos_exit_guard.dart';
@@ -289,6 +290,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     logMilestone('shell');
+    // De rapportagelaag om de bestandskiezer: pas hier is de plugin-
+    // registratie gegarandeerd klaar. Zonder hem eindigt een kiezer die niet
+    // kan opkomen (geen bereikbare sessiebus, geen portaal) als stille
+    // "niets gekozen" (#3541).
+    installFilePickerFailureReporting();
     setWillCloseCallback(_onWillClose);
     _macosExitListener = installMacosExitGuard(_onWillClose);
     _nativeShortcuts = NativeShortcutChannel(
@@ -976,12 +982,13 @@ class _AppShellState extends ConsumerState<AppShell> {
     _listenUnsavedWork(context, ref);
 
     // Top-level naast [_listenChartDataWarning]: dit bestand zit op zijn plafond.
+    _listenFilePickerFailure(context, ref);
     _listenDuplicateCopyNotice(context, ref);
     _listenImportHomeUnavailable(context, ref);
 
     return AppPlatformMenuBar(
       actions: _menuActions(context.l10n),
-      deckActions: _deckMenuActions(),
+      deckActions: _deckMenuActions(ref),
       child: CallbackShortcuts(
         bindings: _appWideShortcuts(),
         child: FocusScope(
@@ -1049,33 +1056,4 @@ class _AppShellState extends ConsumerState<AppShell> {
       assetBase: 'docs/SHORTCUTS.md',
     ),
   );
-
-  /// De menubalk-handelingen van de werkruimte, of null zolang er geen
-  /// presentatie open is — dan staan ze uitgeschakeld in het menu in plaats van
-  /// te verdwijnen.
-  AppDeckMenuActions? _deckMenuActions() {
-    // Documenttabblad: geen deck-menu. `shellDeckCommandsProvider` blijft na een
-    // deck-tab 'stale', dus zonder poort routeert Cmd+S daarheen i.p.v. het document.
-    if (ref.watch(tabsProvider).current?.documentNotifier != null) return null;
-    // `deckProvider` is per tabblad overschreven en op dit niveau dus leeg; de
-    // werkruimte publiceert zelf wat ze kan zodra ze er is.
-    final commands = ref.watch(shellDeckCommandsProvider);
-    if (commands == null) return null;
-
-    return AppDeckMenuActions(
-      save: commands.save,
-      export: commands.export,
-      present: commands.present,
-      fullDeckPreview: commands.fullDeckPreview,
-      properties: commands.properties,
-      find: commands.find,
-      findReplace: commands.findReplace,
-      commandPalette: commands.commandPalette,
-      undo: commands.undo,
-      redo: commands.redo,
-      canExport: commands.canExport,
-      canUndo: commands.canUndo,
-      canRedo: commands.canRedo,
-    );
-  }
 }

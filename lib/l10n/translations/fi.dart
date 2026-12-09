@@ -1538,6 +1538,8 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Tiedostonvalitsinta ei voi avata tässä istunnossa.',
   'Voorbeeldstellingen': 'Esimerkkiväitteet',
   'Vakjargon wordt uitgelegd.': 'Ammattisanasto selitetään.',
   'De volgende stap is concreet.': 'Seuraava askel on konkreettinen.',

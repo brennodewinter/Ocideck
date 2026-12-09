@@ -764,6 +764,8 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'The file picker cannot be opened in this session.',
   'Voorbeeldstellingen': 'Example statements',
   'Vakjargon wordt uitgelegd.': 'Technical jargon is explained.',
   'De volgende stap is concreet.': 'The next step is concrete.',

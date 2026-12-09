@@ -1538,6 +1538,8 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'D Dateiauswahl cha i dere Sitzig nöd ufgmacht wärde.',
   'Voorbeeldstellingen': 'Biispielussage',
   'Vakjargon wordt uitgelegd.': 'Fachusdrück wärded erklärt.',
   'De volgende stap is concreet.': 'De nächscht Schritt isch konkret.',

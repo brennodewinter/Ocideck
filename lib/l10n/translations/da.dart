@@ -1538,6 +1538,8 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Filvælgeren kan ikke åbnes i denne session.',
   'Voorbeeldstellingen': 'Eksempler på udsagn',
   'Vakjargon wordt uitgelegd.': 'Fagudtryk bliver forklaret.',
   'De volgende stap is concreet.': 'Det næste skridt er konkret.',

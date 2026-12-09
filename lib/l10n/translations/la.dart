@@ -1549,6 +1549,8 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Selector fasciculorum in hac sessione aperiri non potest.',
   'Voorbeeldstellingen': 'Exempla enuntiatorum',
   'Vakjargon wordt uitgelegd.': 'Vocabula artis explicantur.',
   'De volgende stap is concreet.': 'Gradus proximus definitus est.',

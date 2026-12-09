@@ -8,6 +8,13 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+### Fixed
+
+- Faalt de systeembestandskiezer zelf — bijvoorbeeld op Linux zonder
+  bereikbare sessiebus, zoals OciDeck gestart als root — dan meldt OciDeck
+  dat nu in plaats van stil niets te openen. Geldt voor elke kiezer in de
+  app: openen, importeren, opslaan en map kiezen (#3541).
+
 ### Changed
 
 - De officiële Debian-build is voortaan voor Debian 13 (Trixie), met een

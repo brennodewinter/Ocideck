@@ -1548,6 +1548,8 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Selektora plików nie można otworzyć w tej sesji.',
   'Voorbeeldstellingen': 'Przykładowe stwierdzenia',
   'Vakjargon wordt uitgelegd.': 'Żargon branżowy jest wyjaśniony.',
   'De volgende stap is concreet.': 'Następny krok jest konkretny.',

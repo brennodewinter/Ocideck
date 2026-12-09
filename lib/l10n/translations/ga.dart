@@ -1566,6 +1566,8 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Ní féidir an roghnóir comhad a oscailt sa seisiún seo.',
   'Voorbeeldstellingen': 'Ráitis shamplacha',
   'Vakjargon wordt uitgelegd.': 'Mínítear an béarlagair teicniúil.',
   'De volgende stap is concreet.': 'Tá an chéad chéim eile sonrach.',

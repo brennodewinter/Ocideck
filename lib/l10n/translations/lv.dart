@@ -1534,6 +1534,8 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Failu atlasītāju šajā sesijā nevar atvērt.',
   'Voorbeeldstellingen': 'Apgalvojumu piemēri',
   'Vakjargon wordt uitgelegd.': 'Profesionālie termini ir izskaidroti.',
   'De volgende stap is concreet.': 'Nākamais solis ir konkrēts.',

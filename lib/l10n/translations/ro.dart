@@ -1552,6 +1552,8 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Selectorul de fișiere nu poate fi deschis în această sesiune.',
   'Voorbeeldstellingen': 'Exemple de afirmații',
   'Vakjargon wordt uitgelegd.': 'Jargonul de specialitate este explicat.',
   'De volgende stap is concreet.': 'Următorul pas este concret.',

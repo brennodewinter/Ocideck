@@ -1544,6 +1544,8 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Failų parinkiklio šioje sesijoje atidaryti negalima.',
   'Voorbeeldstellingen': 'Teiginių pavyzdžiai',
   'Vakjargon wordt uitgelegd.': 'Specialieji terminai paaiškinami.',
   'De volgende stap is concreet.': 'Kitas žingsnis yra konkretus.',

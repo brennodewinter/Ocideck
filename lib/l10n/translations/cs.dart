@@ -1538,6 +1538,8 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Výběr souborů nelze v této relaci otevřít.',
   'Voorbeeldstellingen': 'Příklady tvrzení',
   'Vakjargon wordt uitgelegd.': 'Odborné výrazy jsou vysvětleny.',
   'De volgende stap is concreet.': 'Další krok je konkrétní.',

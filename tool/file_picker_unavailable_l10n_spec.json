@@ -1,0 +1,36 @@
+{
+  "additions": {
+    "De bestandskiezer kan in deze sessie niet worden geopend.": {
+      "en": "The file picker cannot be opened in this session.",
+      "it": "Il selettore di file non può essere aperto in questa sessione.",
+      "de": "Die Dateiauswahl kann in dieser Sitzung nicht geöffnet werden.",
+      "fr": "Le sélecteur de fichiers ne peut pas être ouvert dans cette session.",
+      "es": "El selector de archivos no se puede abrir en esta sesión.",
+      "fy": "De bestânskiezer kin yn dizze sesje net iepene wurde.",
+      "pap": "E selektor di archivo no por habri den e sesion aki.",
+      "la": "Selector fasciculorum in hac sessione aperiri non potest.",
+      "id": "Pemilih berkas tidak dapat dibuka dalam sesi ini.",
+      "pl": "Selektora plików nie można otworzyć w tej sesji.",
+      "uk": "Засіб вибору файлів не вдається відкрити в цій сесії.",
+      "gsw": "D Dateiauswahl cha i dere Sitzig nöd ufgmacht wärde.",
+      "el": "Ο επιλογέας αρχείων δεν μπορεί να ανοίξει σε αυτή τη συνεδρία.",
+      "da": "Filvælgeren kan ikke åbnes i denne session.",
+      "sv": "Filväljaren kan inte öppnas i den här sessionen.",
+      "hr": "Odabir datoteka ne može se otvoriti u ovoj sesiji.",
+      "cs": "Výběr souborů nelze v této relaci otevřít.",
+      "fi": "Tiedostonvalitsinta ei voi avata tässä istunnossa.",
+      "bg": "Инструментът за избор на файлове не може да бъде отворен в тази сесия.",
+      "lv": "Failu atlasītāju šajā sesijā nevar atvērt.",
+      "lt": "Failų parinkiklio šioje sesijoje atidaryti negalima.",
+      "mt": "Is-selettur tal-fajls ma jistax jinfetaħ f'din is-sessjoni.",
+      "et": "Failivalijat ei saa selles seansis avada.",
+      "hu": "A fájlválasztó nem nyitható meg ebben a munkamenetben.",
+      "ga": "Ní féidir an roghnóir comhad a oscailt sa seisiún seo.",
+      "pt": "O seletor de ficheiros não pode ser aberto nesta sessão.",
+      "ro": "Selectorul de fișiere nu poate fi deschis în această sesiune.",
+      "sl": "Izbirnika datotek v tej seji ni mogoče odpreti.",
+      "sk": "Výber súborov sa v tejto relácii nedá otvoriť.",
+      "tr": "Dosya seçici bu oturumda açılamıyor."
+    }
+  }
+}
