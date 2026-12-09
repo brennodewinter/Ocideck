@@ -45,7 +45,7 @@ jobs:
       completed: ${{ steps.windows.outputs.completed }}
     container:
       options: --cpus 2 --memory ${{ inputs.channel == 'windows' && '4g' || '8g' }}
-      image: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:842f6f132961c13449f120357d88b2e9908c9c40db695f4576257622a98432b8' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b' }}
+      image: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage","linux-flatpak"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:842f6f132961c13449f120357d88b2e9908c9c40db695f4576257622a98432b8' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -57,7 +57,7 @@ jobs:
         env:
           FORGEJO_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ inputs.source_sha }}
-          EXPECTED_IMAGE: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:842f6f132961c13449f120357d88b2e9908c9c40db695f4576257622a98432b8' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b' }}
+          EXPECTED_IMAGE: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage","linux-flatpak"]'), inputs.channel) && 'pawprint.vigilis.online/librekat/ocideck-release-linux@sha256:842f6f132961c13449f120357d88b2e9908c9c40db695f4576257622a98432b8' || 'pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b' }}
           EXPECTED_MEMORY_GIB: "${{ inputs.channel == 'windows' && '4' || '8' }}"
         run: node controller/tool/enforce_release_cpu.cjs
       - name: Vaste bron controleren voor broncode wordt uitgevoerd
@@ -133,6 +133,7 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           case "$CHANNEL" in
             linux-flatpak)
+              # De native bouwpakketten zitten al in het gepinde Ubuntu-image.
               apt-get -o APT::Update::Error-Mode=any update
               # Het Flatpak-bronarchief gebruikt de exacte versies van indirecte Ubuntu-bibliotheken.
               apt-get -o APT::Get::Always-Include-Phased-Updates=true upgrade -y --with-new-pkgs --no-install-recommends
