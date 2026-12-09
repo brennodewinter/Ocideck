@@ -18,6 +18,32 @@ SCRIPT_TIMEOUT_S = 90
 
 
 class ResourceToolchainTest(unittest.TestCase):
+    def test_only_release_shards_stop_after_the_first_flutter_failure(self):
+        workflow = (ROOT / '.forgejo/workflows/linux-gate.yml').read_text()
+        gate = dedent(workflow.split('- name: De poort\n        run: |\n', 1)[1].split('\n\n', 1)[0])
+        with tempfile.TemporaryDirectory() as temporary:
+            binaries = Path(temporary)
+            commands = {'chown': 'exit 0', 'runuser': "printf '%s\\n' \"$@\""}
+            for name, body in commands.items():
+                command = binaries / name
+                command.write_text('#!/bin/sh\n' + body + '\n')
+                command.chmod(0o700)
+            for part in ('full', 'static', 'suite-0', 'suite-1', 'finishing'):
+                with self.subTest(part=part):
+                    result = subprocess.run(['bash', '-c', gate], check=True,
+                        env=dict(os.environ, PATH=str(binaries) + os.pathsep + os.environ['PATH'],
+                                 PUB_CACHE=temporary, GITHUB_WORKSPACE=temporary,
+                                 RELEASE_GATE_PART=part,
+                                 RELEASE_CANDIDATE='false' if part == 'full' else 'true'),
+                        capture_output=True, text=True, timeout=SCRIPT_TIMEOUT_S)
+                    flags = [arg for arg in result.stdout.splitlines() if arg.startswith('TEST_SHARD_FLAGS=')]
+                    if part.startswith('suite-'):
+                        self.assertEqual(flags, [f'TEST_SHARD_FLAGS=--total-shards=2 --shard-index={part[-1]} --fail-fast'])
+                    else:
+                        self.assertEqual(flags, [])
+                    self.assertIn('--file-reporter json:build/test-report.json', result.stdout)
+        self.assertIn('fail-fast: false', workflow)
+
     def test_macos_clean_restores_locked_packages_before_build_checks(self):
         for reject_packages in (False, True):
             with self.subTest(reject_packages=reject_packages), tempfile.TemporaryDirectory() as temporary:
