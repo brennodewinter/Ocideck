@@ -14,6 +14,17 @@ IMAGE_PROFILES = tuple(profile for profile in PROFILES if profile != 'appimage')
 
 
 class ConsumerImagesTest(unittest.TestCase):
+    def test_flatpak_reuses_the_prepared_image_without_sharing_the_linux_bundle(self):
+        workflow = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
+        build = workflow.split('\n  build:\n', 1)[1]
+        image = re.search(r'^      image: (.+)$', build, re.M).group(1)
+        self.assertIn('"linux-flatpak"', image)
+        self.assertRegex(image, r'/ocideck-release-linux@sha256:[0-9a-f]{64}')
+        self.assertIn('EXPECTED_IMAGE: ' + image, build)
+        bundle = build.split('- name: Exacte gedeelde Linux-bundelsleutel bepalen', 1)[1]
+        self.assertNotIn('linux-flatpak', bundle.split('env:', 1)[0])
+        self.assertIn('package_linux.sh --check-flatpak-sources', build)
+
     def test_published_image_receipt_matches_workflow_and_recipes(self):
         import hashlib
         receipt = json.loads((ROOT / 'scripts/release_consumers/images.json').read_text())
