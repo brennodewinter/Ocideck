@@ -1552,6 +1552,8 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Засіб вибору файлів не вдається відкрити в цій сесії.',
   'Voorbeeldstellingen': 'Приклади тверджень',
   'Vakjargon wordt uitgelegd.': 'Фаховий жаргон пояснюється.',
   'De volgende stap is concreet.': 'Наступний крок є конкретним.',

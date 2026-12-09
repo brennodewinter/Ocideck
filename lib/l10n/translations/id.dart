@@ -1538,6 +1538,8 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Pemilih berkas tidak dapat dibuka dalam sesi ini.',
   'Voorbeeldstellingen': 'Contoh pernyataan',
   'Vakjargon wordt uitgelegd.': 'Istilah teknis dijelaskan.',
   'De volgende stap is concreet.': 'Langkah selanjutnya bersifat konkret.',

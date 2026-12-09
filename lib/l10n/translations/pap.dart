@@ -611,6 +611,8 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'E selektor di archivo no por habri den e sesion aki.',
   'Voorbeeldstellingen': 'Ehèmpel di deklarashon',
   'Vakjargon wordt uitgelegd.': 'Términonan tékniko ta spliká.',
   'De volgende stap is concreet.': 'E siguiente paso ta konkreto.',

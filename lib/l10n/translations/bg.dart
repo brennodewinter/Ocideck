@@ -1557,6 +1557,8 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Инструментът за избор на файлове не може да бъде отворен в тази сесия.',
   'Voorbeeldstellingen': 'Примерни твърдения',
   'Vakjargon wordt uitgelegd.': 'Професионалният жаргон е обяснен.',
   'De volgende stap is concreet.': 'Следващата стъпка е конкретна.',

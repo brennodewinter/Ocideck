@@ -1554,6 +1554,8 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Is-selettur tal-fajls ma jistax jinfetaħ f\'din is-sessjoni.',
   'Voorbeeldstellingen': 'Eżempji ta’ stqarrijiet',
   'Vakjargon wordt uitgelegd.': 'Il-ġargon tekniku jiġi spjegat.',
   'De volgende stap is concreet.': 'Il-pass li jmiss huwa konkret.',

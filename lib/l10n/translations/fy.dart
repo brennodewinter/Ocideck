@@ -612,6 +612,8 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'De bestânskiezer kin yn dizze sesje net iepene wurde.',
   'Voorbeeldstellingen': 'Foarbyldstellings',
   'Vakjargon wordt uitgelegd.': 'Faktaal wurdt útlein.',
   'De volgende stap is concreet.': 'De folgjende stap is konkreet.',

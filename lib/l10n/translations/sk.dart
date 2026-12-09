@@ -1541,6 +1541,8 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Výber súborov sa v tejto relácii nedá otvoriť.',
   'Voorbeeldstellingen': 'Príklady tvrdení',
   'Vakjargon wordt uitgelegd.': 'Odborné výrazy sú vysvetlené.',
   'De volgende stap is concreet.': 'Ďalší krok je konkrétny.',

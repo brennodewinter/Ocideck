@@ -1537,6 +1537,8 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Filväljaren kan inte öppnas i den här sessionen.',
   'Voorbeeldstellingen': 'Exempel på påståenden',
   'Vakjargon wordt uitgelegd.': 'Facktermer förklaras.',
   'De volgende stap is concreet.': 'Nästa steg är konkret.',

@@ -1539,6 +1539,8 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'A fájlválasztó nem nyitható meg ebben a munkamenetben.',
   'Voorbeeldstellingen': 'Példaállítások',
   'Vakjargon wordt uitgelegd.': 'A szakkifejezéseket elmagyarázzák.',
   'De volgende stap is concreet.': 'A következő lépés konkrét.',

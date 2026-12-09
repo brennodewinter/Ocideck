@@ -2394,6 +2394,8 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Dosya seçici bu oturumda açılamıyor.',
   'Voorbeeldstellingen': 'Örnek ifadeler',
   'Vakjargon wordt uitgelegd.': 'Teknik jargon açıklanıyor.',
   'De volgende stap is concreet.': 'Bir sonraki adım somut.',

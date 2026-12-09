@@ -1561,6 +1561,8 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Ο επιλογέας αρχείων δεν μπορεί να ανοίξει σε αυτή τη συνεδρία.',
   'Voorbeeldstellingen': 'Παραδείγματα δηλώσεων',
   'Vakjargon wordt uitgelegd.': 'Η ειδική ορολογία εξηγείται.',
   'De volgende stap is concreet.': 'Το επόμενο βήμα είναι συγκεκριμένο.',

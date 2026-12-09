@@ -1538,6 +1538,8 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Izbirnika datotek v tej seji ni mogoče odpreti.',
   'Voorbeeldstellingen': 'Primeri trditev',
   'Vakjargon wordt uitgelegd.': 'Strokovni izrazi so pojasnjeni.',
   'De volgende stap is concreet.': 'Naslednji korak je konkreten.',

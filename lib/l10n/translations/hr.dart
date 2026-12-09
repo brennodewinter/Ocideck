@@ -1542,6 +1542,8 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'De bestandskiezer kan in deze sessie niet worden geopend.':
+      'Odabir datoteka ne može se otvoriti u ovoj sesiji.',
   'Voorbeeldstellingen': 'Primjeri tvrdnji',
   'Vakjargon wordt uitgelegd.': 'Stručni izrazi su objašnjeni.',
   'De volgende stap is concreet.': 'Sljedeći je korak konkretan.',
