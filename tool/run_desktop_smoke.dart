@@ -80,6 +80,7 @@ title: Native lifecycle
       ]);
     }
     final results = <String, Map<String, dynamic>>{};
+    final processes = <DesktopProcess>{};
     final phases = recovery
         ? nativeRecoveryPhases
         : roundtrip
@@ -129,7 +130,16 @@ title: Native lifecycle
           result['cmd_q_guard'] != true) {
         throw StateError('Cmd+Q guard was not tested');
       }
-      await waitForDesktopExit(result['pid'] as int);
+      final process = desktopProcessFromReport(
+        result,
+        windows: device == 'windows',
+      );
+      await waitForDesktopExit(process);
+      if (!processes.add(process)) {
+        throw StateError(
+          'Reopen must use a new app process: $phase reused $process',
+        );
+      }
       if (device == 'macos' &&
           !isForcedExitPhase(phase) &&
           result['clean_exit'] != true) {
@@ -161,10 +171,6 @@ title: Native lifecycle
         );
       }
       results[phase] = result;
-    }
-    if (results.values.map((result) => result['pid']).toSet().length !=
-        results.length) {
-      throw StateError('Reopen must use a new app process');
     }
     if (roundtrip) {
       final authored =

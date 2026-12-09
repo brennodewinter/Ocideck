@@ -179,6 +179,33 @@ def successful(api, run):
         raise ValueError('Windows native/build/suite jobs are not terminal successful')
 
 
+def interrupted_jobs(api, run):
+    """Distinguish an unfinished GitHub step from a reported step failure."""
+    run_path = f'/actions/runs/{run["id"]}'
+    run_url = f'https://github.com/{REPO}{run_path}'
+    if run.get('conclusion') != 'failure':
+        raise ValueError(f'Windows candidate ended with {run.get("conclusion")}: {run_url}')
+    jobs = pages(api, run_path + '/jobs?filter=latest', 'jobs')
+    interrupted = []
+    for job in jobs:
+        if job.get('status') == 'completed' and job.get('conclusion') in ('success', 'skipped'):
+            continue
+        job_id = job.get('id')
+        job_url = f'{run_url}/job/{job_id}' if type(job_id) is int and job_id > 0 else run_url
+        steps = job.get('steps')
+        if (job_url != run_url and job.get('status') == 'completed'
+                and job.get('conclusion') == 'failure' and isinstance(steps, list)
+                and all(isinstance(step, dict) and step.get('conclusion') in (None, 'success', 'skipped')
+                        for step in steps)
+                and any(step.get('status') == 'in_progress' and step.get('conclusion') is None for step in steps)):
+            interrupted.append(job_url)
+        else:
+            raise ValueError(f'Windows candidate failed: {job_url}')
+    if not interrupted:
+        raise ValueError(f'Windows candidate failed without identifiable interrupted job: {run_url}')
+    return interrupted
+
+
 def verify_cohort(dist, tag, sha, run_id):
     version = tag[1:]
     cohort = json.loads((dist / f'ocideck-windows-cohort-{version}.json').read_text(), object_pairs_hook=no_duplicates)
@@ -401,24 +428,25 @@ def selected_runs(api, sha, ref, saved, allow_missing=False):
 
 
 def fetch_locked(api, root, dist, tag, sha, ref, operation_id, state, saved, sboms, collect=False):
-    for workflow in WORKFLOWS:
-        if collect:
-            if workflow not in saved['selected_runs']:
-                raise ValueError('collect requires exact existing Windows IDs')
-            continue
-        # A fresh operation owns its marker, while a continuation owns its exact saved IDs.
-        run = selected_runs(api, sha, ref, saved, allow_missing=True)[workflow]
-        if run is not None and run.get('status') == 'completed' and run.get('conclusion') != 'success':
-            raise ValueError('existing Windows candidate failed; diagnose and explicitly rerun its GitHub run')
-        if run is None:
-            if workflow in saved['dispatch_intents']:
-                raise ValueError('Windows dispatch outcome unknown; reconcile operation ID before any new dispatch')
-            saved['dispatch_intents'].append(workflow)
-            atomic_write(state, saved)
-            inputs = {'mode': 'candidate', 'version': tag, 'commit_sha': sha} if workflow == 'release.yml' else {}
-            inputs['operation_id'] = operation_id
-            api.data('/actions/workflows/' + workflow + '/dispatches', {'ref': ref, 'inputs': inputs})
-        if run is not None:
+    if collect:
+        if set(saved['selected_runs']) != set(WORKFLOWS):
+            raise ValueError('collect requires exact existing Windows IDs')
+    else:
+        existing = selected_runs(api, sha, ref, saved, allow_missing=True)
+        if any(run is None for run in existing.values()) and any(
+                run and run.get('status') == 'completed' and run.get('conclusion') != 'success'
+                for run in existing.values()):
+            raise ValueError('existing Windows candidate failed before both exact run IDs were known')
+        for workflow, run in existing.items():
+            if run is None:
+                if workflow in saved['dispatch_intents']:
+                    raise ValueError('Windows dispatch outcome unknown; reconcile operation ID before any new dispatch')
+                saved['dispatch_intents'].append(workflow)
+                atomic_write(state, saved)
+                inputs = {'mode': 'candidate', 'version': tag, 'commit_sha': sha} if workflow == 'release.yml' else {}
+                inputs['operation_id'] = operation_id
+                api.data('/actions/workflows/' + workflow + '/dispatches', {'ref': ref, 'inputs': inputs})
+                continue
             saved['selected_runs'][workflow] = run['id']
             atomic_write(state, saved)
     try:
@@ -426,8 +454,18 @@ def fetch_locked(api, root, dist, tag, sha, ref, operation_id, state, saved, sbo
             runs = selected_runs(api, sha, ref, saved, allow_missing=True)
             saved['selected_runs'].update({workflow: run['id'] for workflow, run in runs.items() if run is not None})
             atomic_write(state, saved)
-            if any(run and run.get('status') == 'completed' and run.get('conclusion') != 'success' for run in runs.values()):
-                raise ValueError('Windows candidate failed; no automatic rerun')
+            failed = [run for run in runs.values() if run and run.get('status') == 'completed'
+                      and run.get('conclusion') != 'success']
+            if failed and set(saved['selected_runs']) == set(WORKFLOWS):
+                # The build writes named artifacts that may already exist
+                # after an interruption. This recovery applies to suite jobs.
+                build = runs['release.yml']
+                if build in failed:
+                    raise ValueError(f'Windows candidate build failed: https://github.com/{REPO}/actions/runs/{build["id"]}')
+                for job in interrupted_jobs(api, runs['windows-test-check.yml']):
+                    print(f'Windows job stopped before its step reported a result: {job}. '
+                          'Check the GitHub annotation before explicitly rerunning this job.', file=sys.stderr)
+                return None
             if all(run and run.get('status') == 'completed' for run in runs.values()):
                 break
             remaining = api.deadline - time.monotonic()

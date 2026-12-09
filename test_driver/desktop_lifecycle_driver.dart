@@ -30,19 +30,19 @@ Future<void> main() => integrationDriver(
         }.contains(phase)) {
           throw StateError('Invalid phase');
         }
-        final pid = data['pid'] as int;
+        final process = desktopProcessFromReport(
+          data,
+          windows: Platform.isWindows,
+        );
         if (isForcedExitPhase(phase)) {
-          if (pid <= 0 || !Process.killPid(pid, ProcessSignal.sigkill)) {
-            throw StateError('Could not forcibly terminate the fixture app');
-          }
-          await waitForDesktopExit(pid);
+          await waitForDesktopExit(process, force: true);
           data['force_killed'] = true;
           data['process_exited'] = true;
           return;
         }
         await File(p.join(root, 'close-$phase.request')).writeAsString('close');
         try {
-          await waitForDesktopExit(pid);
+          await waitForDesktopExit(process);
         } on StateError {
           if (Platform.isLinux) {
             for (final name in ['stat', 'status', 'wchan']) {

@@ -1288,6 +1288,16 @@ loss or SIGKILL may require explicit reconciliation; no automatic redispatch is
 performed after a lost response. Previously running work owned by another
 operation is never cancelled by this operation.
 
+When a Windows suite job ends while its last step is still marked running, the worker
+reports the exact job URL and leaves the operation pending with both original
+run IDs. The other workflow can finish. Check the job annotation on GitHub.
+For a confirmed runner disconnect, rerun the affected job on the original run
+with `gh run rerun <run-id> --job <job-id> --repo brennodewinter/Ocideck`.
+After GitHub accepts that rerun, resume collection with the existing Windows
+operation's `hervat` command. The worker still requires terminal success for
+the native build and suite jobs. A reported step failure needs investigation
+and blocks collection.
+
 The Windows cohort travels back as an authenticated **GitHub Actions build
 artifact** from the exact successful Windows run. The mirror also keeps a draft
 GitHub release, but only the complete, canonical Forge release is published.
