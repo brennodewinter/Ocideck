@@ -117,7 +117,6 @@ jobs:
       fail-fast: false
       matrix:
         part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '["static","suite-0","suite-1"]' || '["full"]') }}
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && 175 || 300 }}
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
       RELEASE_CANDIDATE: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') }}
@@ -251,7 +250,6 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
     needs: gate-linux
     runs-on: ${{ inputs.release_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
-    timeout-minutes: 175
     container:
       options: --cpus 4 --memory 8g
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b

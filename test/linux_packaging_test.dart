@@ -177,7 +177,7 @@ void main() {
   });
 
   group('the consumer probes gate publication (#2315)', () {
-    test('every package probe retains a generous installation budget', () {
+    test('package probes have no separate workflow job deadline', () {
       for (final workflow in [releaseYaml, preTagYaml]) {
         final jobs = (loadYaml(workflow) as YamlMap)['jobs'] as YamlMap;
         final probes = jobs.entries.where(
@@ -186,11 +186,11 @@ void main() {
         expect(probes, isNotEmpty);
         for (final probe in probes) {
           expect(
-            (probe.value as YamlMap)['timeout-minutes'],
-            greaterThanOrEqualTo(240),
+            (probe.value as YamlMap).containsKey('timeout-minutes'),
+            isFalse,
             reason:
-                '${probe.key} must allow cold runtime installation, artifact '
-                'transfer and validation under runner load.',
+                '${probe.key} uses the runner budget for runtime installation, '
+                'artifact transfer and validation.',
           );
         }
       }
@@ -221,14 +221,6 @@ void main() {
 
     test('the pre-tag workflow builds and runs all consumer probes', () {
       expect(preTagYaml, contains('make package-linux VERSION='));
-      expect(
-        preTagYaml,
-        matches(
-          RegExp(r'  build-linux:\n(?:.*\n){0,4}?    timeout-minutes: 240'),
-        ),
-        reason:
-            'A stuck pre-tag build must not occupy the release indefinitely.',
-      );
       for (final job in [
         'consumer-deb',
         'consumer-rpm',

@@ -21,12 +21,28 @@ void main() {
     final jobs = workflow['jobs'] as YamlMap;
     final build = jobs['linux-start'] as YamlMap;
     final session = jobs['desktop-session'] as YamlMap;
+    expect(build.containsKey('timeout-minutes'), isFalse);
+    expect(session.containsKey('timeout-minutes'), isFalse);
     expect(session.containsKey('if'), isFalse);
     expect(session['needs'], 'linux-start');
     expect(session['strategy']['matrix']['backend'], ['x11', 'wayland']);
     expect(session['strategy']['fail-fast'], isFalse);
     final buildSteps = (build['steps'] as YamlList).cast<YamlMap>();
     final steps = (session['steps'] as YamlList).cast<YamlMap>();
+    final diagnosticTools = buildSteps.singleWhere(
+      (s) => s['run'] == 'bash scripts/prepare_linux_probe.sh desktop',
+    );
+    expect(diagnosticTools['if'], contains('inputs.wayland_regression'));
+    expect(diagnosticTools['if'], contains('inputs.startup_regression'));
+    final buildBundle = buildSteps.singleWhere(
+      (s) =>
+          '${s['run']}'.contains('flutter build linux --release --no-pub') &&
+          !s.containsKey('if'),
+    );
+    expect(
+      buildSteps.indexOf(diagnosticTools),
+      greaterThan(buildSteps.indexOf(buildBundle)),
+    );
     final uploaded = buildSteps.singleWhere(
       (s) =>
           '${s['uses']}'.contains('upload-artifact') &&

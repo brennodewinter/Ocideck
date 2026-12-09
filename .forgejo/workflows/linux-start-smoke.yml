@@ -59,8 +59,6 @@ concurrency:
 jobs:
   linux-start:
     runs-on: docker
-    # Een koude native build kan op een drukke runner langer dan een uur duren.
-    timeout-minutes: 120
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
     steps:
@@ -115,9 +113,6 @@ jobs:
           restore-keys: |
             dartcv-linux-${{ steps.dartcv.outputs.versie }}
 
-      - name: Proefgereedschap installeren
-        run: bash scripts/prepare_linux_probe.sh desktop
-
       - name: Linux-releasebundel bouwen
         run: bash scripts/run_release_linux_build.sh flutter build linux --release --no-pub
 
@@ -129,6 +124,10 @@ jobs:
           name: linux-desktop-bundle
           path: linux-desktop-bundle.tar.gz
           retention-days: 2
+
+      - name: Proefgereedschap installeren
+        if: ${{ inputs.wayland_regression == true || inputs.wayland_regression == 'true' || inputs.startup_regression == true || inputs.startup_regression == 'true' }}
+        run: bash scripts/prepare_linux_probe.sh desktop
 
       - name: Gereedschap voor de optionele schaalregressie installeren
         if: ${{ inputs.wayland_regression == true || inputs.wayland_regression == 'true' }}
@@ -183,7 +182,6 @@ jobs:
     needs: linux-start
     runs-on: docker
     # De pakketinstallatie kan op een drukke Docker-runner langer dan 30 min duren.
-    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

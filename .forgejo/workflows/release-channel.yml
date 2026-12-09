@@ -40,7 +40,6 @@ jobs:
   build:
     if: ${{ inputs.channel != 'macos' && ((github.ref == 'refs/heads/main' && inputs.attempt_id == '') || (inputs.channel == 'windows' && inputs.attempt_id != '' && inputs.previous_run_id != '' && github.ref == format('refs/heads/codex/release-build-lock-{0}-{1}', inputs.tag, inputs.channel))) }}
     runs-on: ${{ inputs.channel == 'windows' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
-    timeout-minutes: ${{ inputs.channel == 'windows' && 90 || 175 }}
     outputs:
       completed: ${{ steps.windows.outputs.completed }}
     container:
@@ -259,7 +258,6 @@ jobs:
     name: build-macos
     if: ${{ inputs.channel == 'macos' && ((github.ref == 'refs/heads/main' && inputs.attempt_id == '') || (inputs.attempt_id != '' && inputs.previous_run_id != '' && github.ref == format('refs/heads/codex/release-build-lock-{0}-{1}', inputs.tag, inputs.channel))) }}
     runs-on: ocideck-macos-release-local
-    timeout-minutes: 240
     outputs:
       completed: ${{ steps.macos.outputs.completed }}
     steps:
@@ -314,7 +312,6 @@ jobs:
     if: ${{ inputs.channel == 'linux-deb' }}
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     # Het image bevat alleen testgereedschap; pakketdependencies blijven een echte proef.
-    timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-deb@sha256:9295c344d01f6f20bdea7b34fe9dbd6d8b2d9e2ed00bb0746c0b98274bf304b9
@@ -356,7 +353,6 @@ jobs:
     needs: build
     if: ${{ inputs.channel == 'linux-debian13' }}
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
-    timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-debian13@sha256:ab0d8b25cc4f4e29b5ed66e49349db342e500ca6be519d090b8ca0a01715d07a
@@ -398,7 +394,6 @@ jobs:
     needs: build
     if: ${{ inputs.channel == 'linux-rpm' }}
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
-    timeout-minutes: 175
     # Alleen testgereedschap vooraf: de .rpm-Requires zijn sonames, dus dnf moet de libs zelf
     # uit de gewone repo's kunnen trekken — als een consument dat ook kan.
     container:
@@ -442,7 +437,6 @@ jobs:
     needs: build
     if: ${{ inputs.channel == 'linux-appimage' }}
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
-    timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-deb@sha256:9295c344d01f6f20bdea7b34fe9dbd6d8b2d9e2ed00bb0746c0b98274bf304b9
@@ -484,7 +478,6 @@ jobs:
     needs: build
     if: ${{ inputs.channel == 'linux-flatpak' }}
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
-    timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-flatpak@sha256:5c465f30d5a7019b953b4004c559436a4865bc280d6aef566fcf690f12b70012
@@ -542,7 +535,6 @@ jobs:
     needs: build
     if: ${{ inputs.channel == 'linux-tar' }}
     runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
-    timeout-minutes: 175
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-tar@sha256:c41fb0a0c49349b08df0d113bbaf0161ebbccd3993fd075252d195be223a2218
