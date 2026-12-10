@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include <epoxy/egl.h>
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -215,6 +216,25 @@ static GtkWidget* find_renderer(FlView* view, const gchar* type_name) {
   return search.found;
 }
 
+static void realize_wayland_renderer(GtkWidget* renderer) {
+  const EGLContext context = eglGetCurrentContext();
+  const EGLDisplay display = eglGetCurrentDisplay();
+  const EGLSurface draw = eglGetCurrentSurface(EGL_DRAW);
+  const EGLSurface read = eglGetCurrentSurface(EGL_READ);
+  gtk_widget_realize(renderer);
+
+  // Flutter 3.50 makes the engine's raster context current while realizing a
+  // subsurface compositor. If GTK keeps it bound, the raster thread cannot
+  // present to the new surface. Restore GTK's binding before mapping.
+  const EGLDisplay restore_display =
+      display != EGL_NO_DISPLAY ? display : eglGetCurrentDisplay();
+  if (restore_display != EGL_NO_DISPLAY &&
+      !eglMakeCurrent(restore_display, draw, read, context)) {
+    g_warning(
+        "Could not restore the GTK thread's EGL binding after realizing Flutter");
+  }
+}
+
 // Recreate Flutter's Wayland subsurface renderer after a display-scale change
 // or a window restore. This drops stale native surfaces and the renderer
 // schedules a fresh frame when realized. FlView's own "realize" handler would
@@ -222,7 +242,9 @@ static GtkWidget* find_renderer(FlView* view, const gchar* type_name) {
 static gboolean rebuild_renderer_cb(gpointer user_data) {
   FlView* view = FL_VIEW(user_data);
   g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending", nullptr);
-  GtkWidget* renderer = find_renderer(view, "FlViewRenderer");
+  GtkWidget* subsurface = find_renderer(view, "FlViewRendererSubsurface");
+  GtkWidget* renderer =
+      subsurface != nullptr ? subsurface : find_renderer(view, "FlViewRenderer");
   if (renderer != nullptr && gtk_widget_get_mapped(renderer)) {
     guint realize = g_signal_lookup("realize", GTK_TYPE_WIDGET);
     GSignalMatchType match = static_cast<GSignalMatchType>(
@@ -230,9 +252,17 @@ static gboolean rebuild_renderer_cb(gpointer user_data) {
     g_signal_handlers_block_matched(renderer, match, realize, 0, nullptr,
                                     nullptr, view);
     gtk_widget_unrealize(renderer);
+    if (subsurface != nullptr) {
+      realize_wayland_renderer(renderer);
+    }
     gtk_widget_map(renderer);
     g_signal_handlers_unblock_matched(renderer, match, realize, 0, nullptr,
                                       nullptr, view);
+    if (subsurface != nullptr) {
+      // Send fresh window metrics after the raster context is available again.
+      // A frame scheduled inside realize may have arrived before its release.
+      gtk_widget_queue_resize(renderer);
+    }
   }
   return G_SOURCE_REMOVE;
 }

@@ -35,9 +35,9 @@
         "linux/runner/my_application.cc"
       ],
       "verification": "Without follow_subsurface_scale, move a Linux/Wayland window between 100% and 200% monitors in both directions and change a monitor scale while running. Content must fill the window and pointer coordinates must match.",
-      "decision": "Keep: #196476 closed on 2026-12-03. Flutter 3.50.2 still assigns subsurface_scale when creating the subsurface. The mixed-scale compositor verification is required before removal.",
+      "decision": "Keep on Flutter 3.50.2. Flutter PR #197763 fixes scaling on the raster thread. The runner rebuilds the subsurface and restores GTK's EGL binding before requesting new window metrics (#3546). Verify both scale transitions before removing the workaround.",
       "reviewed_flutter": "3.50.2",
-      "reviewed_at": "2026-12-06"
+      "reviewed_at": "2026-12-10"
     },
     {
       "id": "linux-wayland-audience",

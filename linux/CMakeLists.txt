@@ -53,6 +53,7 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # System-level dependencies.
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+pkg_check_modules(OCIDECK_EPOXY REQUIRED IMPORTED_TARGET epoxy)
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
@@ -76,7 +77,6 @@ set_target_properties(${BINARY_NAME}
 # package declarations in sync so a missing library fails before compilation.
 pkg_check_modules(OCIDECK_MPV REQUIRED IMPORTED_TARGET mpv)
 pkg_check_modules(OCIDECK_WEBKIT REQUIRED IMPORTED_TARGET webkit2gtk-4.1)
-pkg_check_modules(OCIDECK_EPOXY REQUIRED IMPORTED_TARGET epoxy)
 
 include(flutter/generated_plugins.cmake)
 
