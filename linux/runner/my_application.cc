@@ -73,10 +73,15 @@ static void window_method_call_cb(FlMethodChannel* channel,
     gtk_window_present(window);
     FlView* view = FL_VIEW(
         g_object_get_data(G_OBJECT(window), "ocideck-flutter-view"));
-    // X11 loses its cached GL frame when the window is iconified, while the
-    // Wayland subsurface can remain attached to a stale surface after restore.
     if (view != nullptr && was_iconified) {
-      schedule_renderer_rebuild(view);
+      if (find_renderer(view, "FlViewRendererSubsurface") != nullptr) {
+        schedule_renderer_rebuild(view);
+      } else if (GtkWidget* renderer = find_renderer(view, "FlViewRenderer")) {
+        // Request new window metrics and a draw after X11 restore. Re-realizing
+        // the OpenGL renderer here can leave the compositor without a context.
+        gtk_widget_queue_resize(renderer);
+        gtk_widget_queue_draw(renderer);
+      }
     }
   }
   fl_method_call_respond_success(method_call, nullptr, nullptr);
@@ -242,9 +247,7 @@ static void realize_wayland_renderer(GtkWidget* renderer) {
 static gboolean rebuild_renderer_cb(gpointer user_data) {
   FlView* view = FL_VIEW(user_data);
   g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending", nullptr);
-  GtkWidget* subsurface = find_renderer(view, "FlViewRendererSubsurface");
-  GtkWidget* renderer =
-      subsurface != nullptr ? subsurface : find_renderer(view, "FlViewRenderer");
+  GtkWidget* renderer = find_renderer(view, "FlViewRendererSubsurface");
   if (renderer != nullptr && gtk_widget_get_mapped(renderer)) {
     guint realize = g_signal_lookup("realize", GTK_TYPE_WIDGET);
     GSignalMatchType match = static_cast<GSignalMatchType>(
@@ -252,17 +255,13 @@ static gboolean rebuild_renderer_cb(gpointer user_data) {
     g_signal_handlers_block_matched(renderer, match, realize, 0, nullptr,
                                     nullptr, view);
     gtk_widget_unrealize(renderer);
-    if (subsurface != nullptr) {
-      realize_wayland_renderer(renderer);
-    }
+    realize_wayland_renderer(renderer);
     gtk_widget_map(renderer);
     g_signal_handlers_unblock_matched(renderer, match, realize, 0, nullptr,
                                       nullptr, view);
-    if (subsurface != nullptr) {
-      // Send fresh window metrics after the raster context is available again.
-      // A frame scheduled inside realize may have arrived before its release.
-      gtk_widget_queue_resize(renderer);
-    }
+    // Send fresh window metrics after the raster context is available again.
+    // A frame scheduled inside realize may have arrived before its release.
+    gtk_widget_queue_resize(renderer);
   }
   return G_SOURCE_REMOVE;
 }
