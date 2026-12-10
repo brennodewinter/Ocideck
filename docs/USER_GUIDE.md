@@ -5457,15 +5457,14 @@ profile, the same profiles the slide side uses (*LibreKAT*, *Standaard*, *Securi
 surface and the live document preview as you type, so a memo can look like your house
 style rather than the default. The **Source** editor deliberately stays neutral,
 monospaced Markdown: the source remains readable as text instead of pretending to be
-the finished document. Choosing a style writes a small `theme:` line into the file's front matter,
-and nothing else; **Geen (platte tekst)** ("None") takes that line back out. A
-document you never style — and never pin a
-[page setup](#letting-the-page-setup-travel-with-the-document) on — stays a plain
-`.md` with no front matter at all; opening and saving it again is byte-for-byte
-the same file, and setting a style and then choosing *Geen* returns you to the
-original bytes. A style is only styling: it never
-turns a document into a presentation, and if it names a profile that no longer exists
-the document falls back to the default rather than failing. *(Added 2026-08-08.)*
+the finished document. Choosing a style writes a small `theme:` line into the
+file's front matter. **Geen (platte tekst)** ("None") removes that line. A new
+or existing document without a `theme:` uses the neutral view unless you enforce
+a house style in Settings. A document without other metadata, such as a
+[page setup](#letting-the-page-setup-travel-with-the-document), stays a plain
+`.md` without front matter. Setting a style and then choosing *Geen* returns
+the original bytes. If the document names a profile that no longer exists,
+OciDeck can use the configured default style. *(Added 2026-08-08.)*
 
 ### Building a document style
 

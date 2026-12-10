@@ -5337,8 +5337,8 @@ const _dutchSourceAddSv = <String, String>{
   'Deze stijl afdwingen': 'Framtvinga den här stilen',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Dokumentets stil framtvingas via inställningarna.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Standardstilen för dokument som inte själva väljer en stil. Endast visning och export — inget skrivs till en fil.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Standardstilen används för dokument som hänvisar till en profil som saknas.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignorera ett dokuments egen stil och använd standardstilen (grafisk profil) överallt.',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

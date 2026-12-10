@@ -5381,8 +5381,8 @@ const _dutchSourceAddBg = <String, String>{
   'Deze stijl afdwingen': 'Наложи този стил',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Стилът на документа се налага чрез настройките.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Стандартният стил за документи, които сами не избират стил. Само показване и експортиране — нищо не се записва във файл.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Стилът по подразбиране се прилага за документи, които се позовават на липсващ профил.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Игнорирайте собствения стил на документа и използвайте навсякъде стандартния стил (фирмен стил).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

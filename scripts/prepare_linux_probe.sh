@@ -16,7 +16,12 @@ case "$mode" in
   native-sbom) command -v python3 >/dev/null || "${install[@]}" python3 ;;
   desktop) "${install[@]}" "${desktop[@]}" ;;
   debian13)
-    if ! (source /etc/os-release; [[ "${ID:-}" == debian && "${VERSION_ID:-}" == 13 ]]); then
+    if ! (
+      # The probe container provides its own release metadata.
+      # shellcheck source=/dev/null
+      source /etc/os-release &&
+        [[ "${ID:-}" == debian && "${VERSION_ID:-}" == 13 ]]
+    ); then
       echo 'The Debian 13 probe requires a Debian 13 container' >&2
       exit 1
     fi

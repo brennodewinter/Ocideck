@@ -5344,8 +5344,8 @@ const _dutchSourceAddLt = <String, String>{
   'Deze stijl afdwingen': 'Priverstinai taikyti šį stilių',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Dokumento stilius priverstinai taikomas per nustatymus.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Numatytasis stilius dokumentams, kurie patys nepasirenka stiliaus. Tik rodymas ir eksportas — į failą nieko nerašoma.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Numatytasis stilius taikomas dokumentams, kurie nurodo trūkstamą profilį.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Nepaisykite paties dokumento stiliaus ir visur naudokite numatytąjį stilių (įmonės stilių).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

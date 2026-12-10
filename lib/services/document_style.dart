@@ -9,13 +9,9 @@ import '../models/settings.dart';
 /// 1. **Enforced house style** — when [AppSettings.documentStyleEnforced] is on
 ///    and a default is set, it wins and the per-document `theme:` is ignored.
 /// 2. **The document's own style** ([docStyleName]) when set.
-/// 3. **The settings default** document style.
-/// 4. `null` — no document style; the caller keeps its own default (the app
-///    theme in the editor, the active profile on export), so a plain `.md`
-///    behaves exactly as it did before this feature.
-///
-/// A name that matches no known profile falls through to the next step rather
-/// than erroring, so an unknown or since-removed profile never breaks a document.
+/// 3. **The settings default** document style, for an unknown or removed name.
+/// 4. `null` — no document style. Documents without a `theme:` reach this
+///    step unless a house style is enforced.
 ThemeProfile? resolveDocumentStyleProfile(
   AppSettings settings,
   String? docStyleName,
@@ -32,6 +28,7 @@ ThemeProfile? resolveDocumentStyleProfile(
     final enforced = byName(settings.documentDefaultStyle);
     if (enforced != null) return enforced;
   }
+  if (docStyleName == null || docStyleName.isEmpty) return null;
   return byName(docStyleName) ?? byName(settings.documentDefaultStyle);
 }
 

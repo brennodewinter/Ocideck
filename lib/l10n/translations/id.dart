@@ -5340,8 +5340,8 @@ const _dutchSourceAddId = <String, String>{
   'Deze stijl afdwingen': 'Paksakan gaya ini',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Gaya dokumen dipaksakan melalui pengaturan.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Gaya default untuk dokumen yang tidak memilih gaya sendiri. Hanya tampilan dan ekspor — tidak menulis apa pun ke berkas.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Gaya bawaan diterapkan pada dokumen yang merujuk ke profil yang tidak tersedia.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Abaikan gaya dokumen sendiri dan gunakan gaya default (gaya perusahaan) di mana-mana.',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

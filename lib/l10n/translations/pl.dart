@@ -5369,8 +5369,8 @@ const _dutchSourceAddPl = <String, String>{
   'Deze stijl afdwingen': 'Wymuś ten styl',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Styl dokumentu jest wymuszany przez ustawienia.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Domyślny styl dla dokumentów, które same nie wybierają stylu. Tylko wyświetlanie i eksport — nic nie zapisuje w pliku.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Styl domyślny jest stosowany w dokumentach, które odwołują się do brakującego profilu.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignoruj własny styl dokumentu i wszędzie używaj stylu domyślnego (stylu firmowego).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

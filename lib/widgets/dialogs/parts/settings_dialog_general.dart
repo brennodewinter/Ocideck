@@ -546,11 +546,8 @@ extension _SettingsGeneralTab on _SettingsDialogState {
   }
 }
 
-/// Documentmodus-stijl: de standaardstijl voor documenten zonder eigen
-/// `theme:`, en of die als huisstijl wordt afgedwongen. Puur weergave en
-/// export — deze keuze raakt geen enkel `.md`-bestand (alleen een per-document
-/// keuze in de editor doet dat, byte-chirurgisch). Top-level zodat de sectie
-/// niet meetelt voor het regelplafond van [_SettingsDialogState].
+/// De terugvalstijl voor ontbrekende profielen en de optie om deze stijl als
+/// huisstijl af te dwingen. Beide instellingen wijzigen de Markdown-bron niet.
 List<Widget> _documentStyleSection(
   _SettingsDialogState owner,
   AppLocalizations l10n,
@@ -564,7 +561,7 @@ List<Widget> _documentStyleSection(
     SettingsSectionTitle(l10n.d('Uiterlijk van documenten')),
     Text(
       l10n.d(
-        'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.',
+        'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.',
       ),
       style: TextStyle(fontSize: 11, color: AppTheme.slate400),
     ),

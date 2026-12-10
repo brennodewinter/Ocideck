@@ -5332,8 +5332,8 @@ const _dutchSourceAddSk = <String, String>{
   'Deze stijl afdwingen': 'Vynútiť tento štýl',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Štýl dokumentu je vynútený cez nastavenia.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Predvolený štýl pre dokumenty, ktoré si samy nevyberú štýl. Iba zobrazenie a export — do súboru nič nezapisuje.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Predvolený štýl sa použije v dokumentoch, ktoré odkazujú na chýbajúci profil.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignoruj vlastný štýl dokumentu a všade použi predvolený štýl (firemný štýl).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

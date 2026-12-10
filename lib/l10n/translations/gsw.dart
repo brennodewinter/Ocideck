@@ -5363,8 +5363,8 @@ const _dutchSourceAddGsw = <String, String>{
   'Deze stijl afdwingen': 'Dää Stil erzwinge',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Dr Dokumäntstil wird über d Iistellige erzwunge.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Dr Standardstil für Dokumänt wo sälber kei Stil uswähle. Nume Aazeig und Export — s wird nüt in e Datei gschribe.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'De Standardstil gilt für Dokumänt, wo uf es fehlends Profil verwiised.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignorier dr eige Stil vom ene Dokumänt und bruuch überall dr Standardstil (Huusstil).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

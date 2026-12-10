@@ -913,23 +913,19 @@ document reads exactly as before.
    on *and* the settings default `documentDefaultStyle` resolves to a profile, it
    wins and the per-document `theme:` is ignored.
 2. **The document's own `theme:`**, when it names a profile that exists.
-3. **The settings default** document style.
-4. **`null`** — no document style; the caller keeps its own default (the app font
-   in the editor; on export, the project's active profile), so a plain `.md`
-   behaves exactly as it did before this feature.
+3. **The settings default** document style, when the document names an unknown
+   or removed profile.
+4. **`null`** — no document style. A document without a `theme:` goes directly
+   to this step unless a house style is enforced. The editor uses the app theme.
 
-A name that matches **no** known profile (an unknown or since-removed style) falls
-through to the next step rather than erroring — an absent profile never breaks a
-document. Export drives the same resolution:
-`resolveDocumentStyleProfile(settings, styleName) ?? activeProfileFor(project)`,
-so enforce → per-document `theme:` → settings default → project profile, and a
-document with no style changes nothing about export.
+Export uses the same resolution and falls back to the project's active
+profile when the resolver returns `null`.
 
 ### 12.5 Settings and conversion
 
 - **Settings → General → Document style** carries the two fields:
-  `documentDefaultStyle` (the default for documents without their own `theme:`,
-  or "Geen") and `documentStyleEnforced` (use the default everywhere as a house
+  `documentDefaultStyle` (the fallback for missing named profiles, or "Geen")
+  and `documentStyleEnforced` (use the default everywhere as a house
   style, ignoring each document's `theme:`). Both are display-and-export choices
   only — they write **nothing** into any `.md`; only the per-document picker does
   that. Enforce can be turned on only once a default is set.

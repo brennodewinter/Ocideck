@@ -5357,8 +5357,8 @@ const _dutchSourceAddLa = <String, String>{
   'Deze stijl afdwingen': 'Hunc stilum imponere',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Stilus documenti per optiones imponitur.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Stilus praedefinitus documentis quae ipsa nullum stilum eligunt. Tantum ostensio et exportatio — nihil in plicam scribitur.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Stilus praedefinitus adhibetur in documentis quae ad profilum absens referunt.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Neglege stilum proprium documenti et ubique stilo praedefinito (stilo domestico) utere.',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

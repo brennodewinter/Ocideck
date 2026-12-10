@@ -4567,8 +4567,8 @@ const _dutchSourceAddEn = {
   'Deze stijl afdwingen': 'Enforce this style',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'The document style is enforced via the settings.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'The default style for documents that don\'t choose a style themselves. Purely display and export — it writes nothing to a file.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'The default style applies to documents that reference a missing profile.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignore a document\'s own style and use the default style (house style) everywhere.',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

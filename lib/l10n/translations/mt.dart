@@ -5405,8 +5405,8 @@ const _dutchSourceAddMt = <String, String>{
   'Deze stijl afdwingen': 'Infurza dan l-istil',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'L-istil tad-dokument huwa infurzat permezz tas-settings.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'L-istil awtomatiku għal dokumenti li ma jagħżlux stil huma stess. Wiri u esportazzjoni biss — ma jikteb xejn f\'fajl.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'L-istil prestabbilit jintuża għad-dokumenti li jirreferu għal profil nieqes.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Injora l-istil proprju ta\' dokument u uża kullimkien l-istil awtomatiku (l-istil tad-dar).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

@@ -16,24 +16,26 @@ void main() {
     });
 
     test("the document's own style wins by name", () {
-      final p = resolveDocumentStyleProfile(settingsWith(), 'Security');
+      final p = resolveDocumentStyleProfile(
+        settingsWith(defaultStyle: 'LibreKAT'),
+        'Security',
+      );
       expect(p?.name, 'Security');
     });
 
-    test('the settings default applies when the document has none', () {
-      final p = resolveDocumentStyleProfile(
-        settingsWith(defaultStyle: 'LibreKAT'),
-        null,
-      );
-      expect(p?.name, 'LibreKAT');
+    test('a document without a style stays plain with a default set', () {
+      final settings = settingsWith(defaultStyle: 'LibreKAT');
+      expect(resolveDocumentStyleProfile(settings, null), isNull);
+      expect(resolveDocumentStyleProfile(settings, ''), isNull);
     });
 
-    test('an enforced house style overrides the per-document choice', () {
-      final p = resolveDocumentStyleProfile(
-        settingsWith(defaultStyle: 'LibreKAT', enforced: true),
-        'Security',
+    test('an enforced house style applies to all documents', () {
+      final settings = settingsWith(defaultStyle: 'LibreKAT', enforced: true);
+      expect(
+        resolveDocumentStyleProfile(settings, 'Security')?.name,
+        'LibreKAT',
       );
-      expect(p?.name, 'LibreKAT');
+      expect(resolveDocumentStyleProfile(settings, null)?.name, 'LibreKAT');
     });
 
     test('enforce with no default falls back to the document style', () {

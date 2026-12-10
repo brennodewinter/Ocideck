@@ -5397,8 +5397,8 @@ const _dutchSourceAddRo = <String, String>{
   'Deze stijl afdwingen': 'Impune acest stil',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Stilul documentului este impus prin setări.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Stilul implicit pentru documentele care nu își aleg singure un stil. Doar afișare și export — nu scrie nimic într-un fișier.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Stilul implicit se aplică documentelor care fac trimitere la un profil lipsă.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignoră stilul propriu al unui document și folosește peste tot stilul implicit (stilul instituțional).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':
