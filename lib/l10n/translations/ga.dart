@@ -5424,8 +5424,8 @@ const _dutchSourceAddGa = <String, String>{
   'Deze stijl afdwingen': 'Forfheidhmigh an stíl seo',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Cuirtear stíl na cáipéise i bhfeidhm go héigeantach trí na socruithe.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'An stíl réamhshocraithe do cháipéisí nach roghnaíonn stíl iad féin. Taispeáint agus easpórtáil amháin — ní scríobhtar aon rud i gcomhad.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Úsáidtear an stíl réamhshocraithe i ndoiciméid a thagraíonn do phróifíl atá ar iarraidh.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Déan neamhaird de stíl féin cáipéise agus úsáid an stíl réamhshocraithe (stíl an chomhlachta) i ngach áit.',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

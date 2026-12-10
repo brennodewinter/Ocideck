@@ -4425,8 +4425,8 @@ const _dutchSourceAddPap = {
   'Deze stijl afdwingen': 'Fòrsa e stil aki',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'E stil di dokumento ta ser fòrsá via e konfigurashon.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'E stil standard pa dokumentonan ku no ta skohe un stil nan mes. Solamente mustrá i eksportá — e no ta skirbi nada den un archivo.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'E estilo predeterminá ta apliká na dokumentonan ku ta referí na un perfil ku ta falta.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignorá e stil propio di un dokumento i usa tur kaminda e stil standard (stil di kas).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

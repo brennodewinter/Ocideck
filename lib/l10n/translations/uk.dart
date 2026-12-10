@@ -5351,8 +5351,8 @@ const _dutchSourceAddUk = <String, String>{
   'Deze stijl afdwingen': 'Примусово застосувати цей стиль',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Стиль документа примусово застосовано через налаштування.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Стандартний стиль для документів, які самі не обирають стиль. Лише відображення та експорт — нічого не записується у файл.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Стиль за замовчуванням застосовується до документів, які посилаються на відсутній профіль.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ігноруйте власний стиль документа й усюди використовуйте стандартний стиль (фірмовий стиль).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

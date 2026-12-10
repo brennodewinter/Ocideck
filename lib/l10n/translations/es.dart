@@ -4461,8 +4461,8 @@ const _dutchSourceAddEs = {
   'Deze stijl afdwingen': 'Forzar este estilo',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'El estilo del documento se aplica de forma forzada desde la configuración.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'El estilo predeterminado para los documentos que no eligen un estilo propio. Solo visualización y exportación — no escribe nada en un archivo.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'El estilo predeterminado se aplica a los documentos que hacen referencia a un perfil que falta.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignora el estilo propio de un documento y usa en todas partes el estilo predeterminado (estilo corporativo).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

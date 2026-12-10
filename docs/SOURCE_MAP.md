@@ -185,8 +185,8 @@ a file under the app's `lib/`. Rules in
   `CockpitColorScheme` and `CockpitVisualStyle` config. The effective
   cockpit scheme combines the selected palette with the separately persisted
   global look. Also the document-mode style fields `documentDefaultStyle` (the
-  default style profile name for documents without their own `theme:`, `null` =
-  plain text), `documentStyleEnforced` (use that default everywhere as a house
+  fallback profile name for missing named styles, `null` = plain text),
+  `documentStyleEnforced` (use that default everywhere as a house
   style) and `documentChapterPageBreak` (start every `H1` chapter on a new sheet
   on export/print, default off, DOCUMENT_MODE.md §13.5); all three are
   display/export choices that write nothing into any `.md` (DOCUMENT_MODE.md §12).

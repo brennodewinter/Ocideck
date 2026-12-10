@@ -410,9 +410,7 @@ class _DocumentEditorScreenState extends ConsumerState<DocumentEditorScreen> {
       }
     });
     final source = _controller.text;
-    // De actieve documentstijl: de per-document `theme:` (of de afgedwongen/
-    // standaardstijl uit de instellingen). Stuurt het lettertype van het
-    // schrijfoppervlak; de kiezer toont hem en laat wisselen.
+    // De documentstijl bepaalt de typografie van het schrijfoppervlak.
     final settings = ref.watch(settingsProvider);
     final docStyleName = ref.watch(
       documentProvider.select((s) => s.document?.styleName),

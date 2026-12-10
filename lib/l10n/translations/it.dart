@@ -4470,8 +4470,8 @@ const _dutchSourceAddIt = {
   'Deze stijl afdwingen': 'Imponi questo stile',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Lo stile del documento è imposto tramite le impostazioni.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Lo stile predefinito per i documenti che non scelgono uno stile proprio. Solo visualizzazione ed esportazione — non scrive nulla in un file.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Lo stile predefinito si applica ai documenti che fanno riferimento a un profilo mancante.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignora lo stile proprio di un documento e usa ovunque lo stile predefinito (stile aziendale).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

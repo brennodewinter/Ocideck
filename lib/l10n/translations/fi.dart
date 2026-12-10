@@ -5343,8 +5343,8 @@ const _dutchSourceAddFi = <String, String>{
   'Deze stijl afdwingen': 'Pakota tämä tyyli',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Asiakirjan tyyli pakotetaan asetusten kautta.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Oletustyyli asiakirjoille, jotka eivät itse valitse tyyliä. Vain näyttö ja vienti — mitään ei kirjoiteta tiedostoon.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Oletustyyliä käytetään asiakirjoissa, jotka viittaavat puuttuvaan profiiliin.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ohita asiakirjan oma tyyli ja käytä kaikkialla oletustyyliä (talotyyliä).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

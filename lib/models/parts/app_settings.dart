@@ -103,10 +103,9 @@ class AppSettings {
       _appAppearanceProfiles ?? AppAppearanceProfile.builtIns;
   final String selectedAppAppearanceProfileName;
 
-  /// Documentmodus: de standaard stijl (naam van een [ThemeProfile]) voor
-  /// documenten die zelf geen `theme:` in hun frontmatter dragen. `null` = geen
-  /// (platte tekst). Puur een weergave- en exportkeuze; het schrijft niets in de
-  /// `.md` — alleen een per-document keuze doet dat, byte-chirurgisch.
+  /// Documentmodus: de naam van het [ThemeProfile] voor een ontbrekend profiel
+  /// waar een document naar verwijst, of voor een afgedwongen huisstijl.
+  /// `null` = geen profiel. Deze instelling wijzigt de Markdown-bron niet.
   final String? documentDefaultStyle;
 
   /// Documentmodus: dwing [documentDefaultStyle] af als huisstijl — negeer de

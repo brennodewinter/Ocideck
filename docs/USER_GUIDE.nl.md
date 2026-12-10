@@ -5387,10 +5387,11 @@ het visuele schrijfoppervlak en de live documentweergave mee terwijl je werkt. D
 leesbare tekst en doet niet alsof hij het einddocument is.
 
 De keuze schrijft alleen een kleine `theme:`-regel in de front matter. **Geen
-(platte tekst)** haalt die regel weer weg. Een document zonder stijl blijft dus een
-gewone `.md` zonder front matter; een stijl maakt er nooit een presentatie van. Bestaat
-een genoemde profielnaam niet meer, dan valt OciDeck terug op de standaard in plaats
-van het document niet meer te openen.
+(platte tekst)** haalt die regel weer weg. Een nieuw of bestaand document zonder
+`theme:` gebruikt de neutrale weergave, tenzij je in de instellingen een huisstijl
+afdwingt. Een bestand zonder verdere metadata blijft gewone Markdown zonder
+front matter. Als het document een profiel noemt dat niet meer bestaat, kan
+OciDeck de ingestelde standaardstijl gebruiken.
 
 Een document kan ook één **TLP-classificatie** voor het hele bestand dragen. Kies
 die met de knop **TLP** in de documentwerkbalk. Anders dan bij een presentatie is

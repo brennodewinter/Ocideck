@@ -5324,8 +5324,8 @@ const _dutchSourceAddEt = <String, String>{
   'Deze stijl afdwingen': 'Jõusta see stiil',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Dokumendi stiil jõustatakse seadete kaudu.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Vaikestiil dokumentidele, mis ise stiili ei vali. Ainult kuvamine ja eksport — faili ei kirjutata midagi.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Vaikestiili kasutatakse dokumentides, mis viitavad puuduvale profiilile.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Eira dokumendi enda stiili ja kasuta kõikjal vaikestiili (majastiili).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

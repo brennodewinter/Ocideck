@@ -5319,8 +5319,8 @@ const _dutchSourceAddCs = <String, String>{
   'Deze stijl afdwingen': 'Vynutit tento styl',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Styl dokumentu je vynucen prostřednictvím nastavení.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Výchozí styl pro dokumenty, které si samy nevyberou styl. Pouze zobrazení a export — do souboru se nic nezapisuje.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Výchozí styl se použije u dokumentů, které odkazují na chybějící profil.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignoruj vlastní styl dokumentu a všude použij výchozí styl (firemní styl).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

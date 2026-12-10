@@ -4488,8 +4488,8 @@ const _dutchSourceAddFr = {
   'Deze stijl afdwingen': 'Imposer ce style',
   'De documentstijl wordt afgedwongen via de instellingen.':
       'Le style du document est imposé via les paramètres.',
-  'De standaardstijl voor documenten die zelf geen stijl kiezen. Puur weergave en export — het schrijft niets in een bestand.':
-      'Le style par défaut pour les documents qui ne choisissent pas eux-mêmes de style. Uniquement l\'affichage et l\'export — rien n\'est écrit dans un fichier.',
+  'De standaardstijl geldt voor documenten die naar een ontbrekend profiel verwijzen.':
+      'Le style par défaut s’applique aux documents qui font référence à un profil manquant.',
   'Negeer de eigen stijl van een document en gebruik overal de standaardstijl (huisstijl).':
       'Ignorer le style propre d\'un document et utiliser partout le style par défaut (charte graphique).',
   'De doelschijf heeft onvoldoende ruimte. Maak ruimte vrij en probeer het opnieuw.':

@@ -200,6 +200,7 @@ void main() {
     );
     SharedPreferences.setMockInitialValues({
       'themeProfiles': jsonEncode([profile.toJson()]),
+      'documentDefaultStyle': profile.name,
     });
     const body = '- Gewoon punt\n  - Genest punt\n\n1. Nummer\n\n- [x] Taak';
     final n = DocumentNotifier()..loadDocument(MarkdownDocument.parse(body));
@@ -220,7 +221,12 @@ void main() {
     await tapToolbar(tester, find.text("Pagina's"));
     await tester.pumpAndSettle();
     expect(paw, findsAtLeastNWidgets(2));
+
+    await pickStyle(tester, 'Geen (platte tekst)');
+    await tester.pumpAndSettle();
+    expect(paw, findsNothing);
     expect(n.currentState.document!.body, body);
+    expect(n.currentState.document!.toMarkdown(), body);
   });
 
   testWidgets("'Geen' kiezen haalt de stijl er byte-getrouw weer uit", (
