@@ -1,5 +1,6 @@
 """Regression fixtures for the Linux package and startup probes."""
 
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -7,9 +8,35 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / 'scripts'
+
+
+@unittest.skipUnless(importlib.util.find_spec('PIL'), 'requires Pillow')
+class WindowProbeTest(unittest.TestCase):
+    def test_move_during_capture_uses_the_new_window_position(self):
+        from PIL import Image
+        with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
+            import linux_window_probe as probe
+
+        before = probe.Rect(800, 700, 1060, 700)
+        after = probe.Rect(200, 125, 1060, 700)
+        locate = mock.Mock(side_effect=[before, after, after, after])
+        driver = mock.Mock()
+        driver.capture.side_effect = [
+            Image.new('RGB', (1060, 700), 'black'),
+            Image.new('RGB', (1060, 700), 'white'),
+        ]
+        with (
+            tempfile.TemporaryDirectory() as work,
+            mock.patch.object(probe, 'settings_button', return_value=(40, 650)),
+            mock.patch.object(probe.time, 'sleep'),
+        ):
+            self.assertEqual(probe.check_content(driver, locate, Path(work), 'window-0'),
+                             (after, (240, 775)))
+        self.assertEqual(driver.capture.call_args_list, [mock.call(before), mock.call(after)])
 
 
 @unittest.skipUnless(sys.platform.startswith('linux') and shutil.which('c++')

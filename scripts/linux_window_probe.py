@@ -280,13 +280,29 @@ def settings_search(image):
     return None
 
 
-def check_content(driver, rect, evidence, label):
-    # A compositor can report the new size before Flutter paints at that size.
-    # Poll the visible content, keeping the last frame as evidence on failure.
+def capture_window(driver, locate):
+    rect = locate()
+    if rect is None:
+        return None
+    image = driver.capture(rect)
+    if locate() != rect:
+        return None
+    return rect, image
+
+
+def check_content(driver, locate, evidence, label):
+    # The window manager may move the window after reporting the new size.
+    # Read its position around each capture so a crop never uses stale bounds.
     deadline = time.monotonic() + 12
-    reason = 'Flutter content stops before a window edge'
+    reason = 'Window geometry did not settle during capture'
+    last_rect = None
     while time.monotonic() < deadline:
-        image = driver.capture(rect)
+        captured = capture_window(driver, locate)
+        if captured is None:
+            time.sleep(0.35)
+            continue
+        rect, image = captured
+        last_rect = rect
         image.save(evidence / f'{label}.png')
         width, height = image.size
         probes = (
@@ -297,11 +313,11 @@ def check_content(driver, rect, evidence, label):
             reason = 'Settings is not visible in the Flutter footer'
             button = settings_button(image)
             if button:
-                return rect.x + button[0], rect.y + button[1]
+                return rect, (rect.x + button[0], rect.y + button[1])
         else:
             reason = 'Flutter content stops before a window edge'
         time.sleep(0.35)
-    raise RuntimeError(f'{label}: {reason}')
+    raise RuntimeError(f'{label}: {reason} (last captured bounds: {last_rect})')
 
 
 def presentation_deck(profile):
@@ -581,6 +597,8 @@ def exercise(args, profile):
                     'width': minimum.width, 'height': minimum.height,
                 }
                 (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
+                # Leave room for the wide test size on the private Xvfb screen.
+                run('xdotool', 'windowmove', window[0], '32', '32')
             sizes = ((1060, 700), (1420, 900), (1060, 700))
             targets = sizes if args.backend == 'x11' else ('HEADLESS-1', 'HEADLESS-2', 'HEADLESS-1')
             results = []
@@ -600,9 +618,9 @@ def exercise(args, profile):
                     return None
 
                 startup_frame(log, native_log)
-                rect = wait_for(f'logical geometry {target}', configured, app)
+                wait_for(f'logical geometry {target}', configured, app)
                 time.sleep(0.75)
-                point = check_content(driver, rect, args.evidence, f'window-{index}')
+                rect, point = check_content(driver, configured, args.evidence, f'window-{index}')
                 results.append({'target': target, 'scale': (2 if target == 'HEADLESS-2' else 1), **asdict(rect)})
                 print(f'{args.backend} {target}: {rect.width}x{rect.height} with visible Flutter content', flush=True)
                 if index != 1:
@@ -613,12 +631,18 @@ def exercise(args, profile):
                 driver.click()
 
                 def search_after_click():
-                    image = driver.capture(rect)
+                    captured = capture_window(driver, configured)
+                    if captured is None:
+                        return None
+                    current, image = captured
                     image.save(args.evidence / 'settings-after-click.png')
-                    return settings_search(image)
+                    search = settings_search(image)
+                    if search:
+                        return current.x + search[0], current.y + search[1]
+                    return None
 
-                search = wait_for('Settings search after a native mouse click', search_after_click, app)
-                search_point = rect.x + search[0], rect.y + search[1]
+                search_point = wait_for('Settings search after a native mouse click',
+                                        search_after_click, app)
                 empty = search_point[0], search_point[1] - 35
                 driver.motion(*empty)
                 time.sleep(0.30)
@@ -638,7 +662,10 @@ def exercise(args, profile):
                     driver.motion(rect.x + 25, rect.y + 90)
                     driver.click()
                 def welcome_again():
-                    image = driver.capture(rect)
+                    captured = capture_window(driver, configured)
+                    if captured is None:
+                        return None
+                    _, image = captured
                     return settings_button(image) if not settings_search(image) else None
 
                 wait_for('welcome screen after Settings closes', welcome_again, app)
