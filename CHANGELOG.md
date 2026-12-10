@@ -8,8 +8,12 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.28] — 2026-12-10
+
 ### Fixed
 
+- Markdown-documenten kunnen zonder documentstijl worden bewerkt en bekeken (#3544).
+- Linux/Wayland: herstel de weergave na een wijziging van de beeldschermschaal (#3546).
 - Faalt de systeembestandskiezer zelf — bijvoorbeeld op Linux zonder
   bereikbare sessiebus, zoals OciDeck gestart als root — dan meldt OciDeck
   dat nu in plaats van stil niets te openen. Geldt voor elke kiezer in de
