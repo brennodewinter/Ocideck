@@ -458,8 +458,10 @@ void main() {
   );
 
   testWidgets(
-    'document audience setup closes hidden window after display loss',
+    'document audience setup releases the hidden window after display loss',
     (tester) async {
+      AudienceWindowHandle.debugClearParked();
+      addTearDown(AudienceWindowHandle.debugClearParked);
       debugGetAllDisplays = () => [];
       addTearDown(() => debugGetAllDisplays = null);
       const channel = MethodChannel('mixin.one/desktop_multi_window');
@@ -486,8 +488,12 @@ void main() {
         themeProfile: null,
       );
       expect(audience, isNull);
-      expect(methods, contains('window_close'));
-      expect(methods, isNot(contains('window_coverScreen')));
+      expect(
+        methods,
+        Platform.isLinux
+            ? ['createLinuxAudience', 'window_hide']
+            : ['createWindow', 'window_close'],
+      );
     },
   );
 
