@@ -8,6 +8,11 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.29] — 2026-12-11
+
+- De Linux-releasecontrole toetst dat OciDeck bij schermverlies het
+  publieksvenster verbergt en geen nieuw scherm kiest (#3551).
+
 ## [0.7.28] — 2026-12-10
 
 ### Fixed
