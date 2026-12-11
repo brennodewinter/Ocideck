@@ -180,10 +180,8 @@ class TableEditScaffold extends StatelessWidget {
               release,
             );
           },
-          // Wrap en geen Row: de werkbalk hoort bij de tabel waar hij boven
-          // staat, en een smalle tabel liet de knoppen over de rand lopen
-          // (14px, zichtbaar als de rood-gele streep). Nu vouwt hij naar een
-          // tweede regel en houdt hij zich aan de breedte die er is.
+          // Zet invoegen vooraan: in een smal documentpaneel zijn
+          // verderop liggende acties alleen via horizontaal scrollen bereikbaar.
           child: _toolbarLayout([
             _button(
               context,
@@ -199,6 +197,21 @@ class TableEditScaffold extends StatelessWidget {
               l10n.d('Rij eronder'),
               () => editor.insertRowAt(at.row + 1),
             ),
+            if (allowColumnEdits) ...[
+              _button(
+                context,
+                Icons.keyboard_arrow_left,
+                l10n.d('Kolom links'),
+                () => editor.insertColumnAt(at.col),
+              ),
+              _button(
+                context,
+                Icons.keyboard_arrow_right,
+                l10n.d('Kolom rechts'),
+                () => editor.insertColumnAt(at.col + 1),
+              ),
+              _divider(theme),
+            ],
             _button(
               context,
               Icons.remove,
@@ -285,18 +298,6 @@ class TableEditScaffold extends StatelessWidget {
     final theme = Theme.of(context);
     return [
       _divider(theme),
-      _button(
-        context,
-        Icons.keyboard_arrow_left,
-        l10n.d('Kolom links'),
-        () => editor.insertColumnAt(at.col),
-      ),
-      _button(
-        context,
-        Icons.keyboard_arrow_right,
-        l10n.d('Kolom rechts'),
-        () => editor.insertColumnAt(at.col + 1),
-      ),
       _button(
         context,
         Icons.remove,
