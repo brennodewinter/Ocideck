@@ -197,19 +197,8 @@ class TableEditScaffold extends StatelessWidget {
               l10n.d('Rij eronder'),
               () => editor.insertRowAt(at.row + 1),
             ),
-            if (allowColumnEdits) ...[
-              _button(
-                context,
-                Icons.keyboard_arrow_left,
-                l10n.d('Kolom links'),
-                () => editor.insertColumnAt(at.col),
-              ),
-              _button(
-                context,
-                Icons.keyboard_arrow_right,
-                l10n.d('Kolom rechts'),
-                () => editor.insertColumnAt(at.col + 1),
-              ),
+            if (stationaryToolbar && allowColumnEdits) ...[
+              ..._columnInsertButtons(context, at.col),
               _divider(theme),
             ],
             _button(
@@ -293,11 +282,30 @@ class TableEditScaffold extends StatelessWidget {
           children: buttons,
         );
 
+  List<Widget> _columnInsertButtons(BuildContext context, int column) {
+    final l10n = context.l10n;
+    return [
+      _button(
+        context,
+        Icons.keyboard_arrow_left,
+        l10n.d('Kolom links'),
+        () => editor.insertColumnAt(column),
+      ),
+      _button(
+        context,
+        Icons.keyboard_arrow_right,
+        l10n.d('Kolom rechts'),
+        () => editor.insertColumnAt(column + 1),
+      ),
+    ];
+  }
+
   List<Widget> _columnButtons(BuildContext context, ({int row, int col}) at) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return [
       _divider(theme),
+      if (!stationaryToolbar) ..._columnInsertButtons(context, at.col),
       _button(
         context,
         Icons.remove,
