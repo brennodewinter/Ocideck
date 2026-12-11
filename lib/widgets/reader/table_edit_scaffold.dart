@@ -180,10 +180,8 @@ class TableEditScaffold extends StatelessWidget {
               release,
             );
           },
-          // Wrap en geen Row: de werkbalk hoort bij de tabel waar hij boven
-          // staat, en een smalle tabel liet de knoppen over de rand lopen
-          // (14px, zichtbaar als de rood-gele streep). Nu vouwt hij naar een
-          // tweede regel en houdt hij zich aan de breedte die er is.
+          // Zet invoegen vooraan: in een smal documentpaneel zijn
+          // verderop liggende acties alleen via horizontaal scrollen bereikbaar.
           child: _toolbarLayout([
             _button(
               context,
@@ -199,6 +197,10 @@ class TableEditScaffold extends StatelessWidget {
               l10n.d('Rij eronder'),
               () => editor.insertRowAt(at.row + 1),
             ),
+            if (stationaryToolbar && allowColumnEdits) ...[
+              ..._columnInsertButtons(context, at.col),
+              _divider(theme),
+            ],
             _button(
               context,
               Icons.remove,
@@ -280,23 +282,30 @@ class TableEditScaffold extends StatelessWidget {
           children: buttons,
         );
 
-  List<Widget> _columnButtons(BuildContext context, ({int row, int col}) at) {
+  List<Widget> _columnInsertButtons(BuildContext context, int column) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     return [
-      _divider(theme),
       _button(
         context,
         Icons.keyboard_arrow_left,
         l10n.d('Kolom links'),
-        () => editor.insertColumnAt(at.col),
+        () => editor.insertColumnAt(column),
       ),
       _button(
         context,
         Icons.keyboard_arrow_right,
         l10n.d('Kolom rechts'),
-        () => editor.insertColumnAt(at.col + 1),
+        () => editor.insertColumnAt(column + 1),
       ),
+    ];
+  }
+
+  List<Widget> _columnButtons(BuildContext context, ({int row, int col}) at) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return [
+      _divider(theme),
+      if (!stationaryToolbar) ..._columnInsertButtons(context, at.col),
       _button(
         context,
         Icons.remove,

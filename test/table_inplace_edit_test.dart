@@ -155,6 +155,43 @@ void main() {
     expect(find.byType(TextField), findsNWidgets(9));
   });
 
+  testWidgets('kolommen invoegen kan in een smal documentpaneel', (
+    tester,
+  ) async {
+    editor.setAlignment(1, TableAlign.right);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 200,
+            child: DocumentMarkdownView(
+              markdown,
+              tableEditController: editor,
+              stationaryTableToolbar: true,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.widgetWithText(TextField, 'Aap'));
+    await tester.pumpAndSettle();
+    for (final tooltip in ['Kolom links', 'Kolom rechts']) {
+      final button = find.byTooltip(tooltip).hitTestable();
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    expect(editor.rows[1], ['', 'Aap', '', 'Tester']);
+    expect(editor.alignments, [
+      TableAlign.left,
+      TableAlign.left,
+      TableAlign.left,
+      TableAlign.right,
+    ]);
+  });
+
   testWidgets(
     'kolom-rechts blijft werken als de cel daarbij unfocust (#2090)',
     (tester) async {

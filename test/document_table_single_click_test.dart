@@ -237,6 +237,44 @@ Onder de tabel.
     expect(source(), contains('| Peer | Banaan |'));
   });
 
+  testWidgets('Visueel bewaart een extra kolom in een nieuwe tabel', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await tester.binding.setSurfaceSize(const Size(1300, 850));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    AppLocalizations.setActiveLanguageCode('nl');
+    await pumpEditor(tester, 'Rapport.\n');
+
+    await tester.tap(find.text('Invoegen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tabel'));
+    await tester.pumpAndSettle();
+
+    final cells = find.descendant(
+      of: find.byType(Table),
+      matching: find.byType(TextField),
+    );
+    expect(cells, findsNWidgets(4));
+    await tester.enterText(cells.at(2), 'Appel');
+    await tester.pump();
+
+    final insertColumn = find.byTooltip('Kolom rechts').hitTestable();
+    expect(insertColumn, findsOneWidget);
+    await realClick(tester, tester.getCenter(insertColumn));
+    expect(cells, findsNWidgets(6));
+    await tester.enterText(cells.at(4), 'Peer');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final state = ProviderScope.containerOf(
+      tester.element(find.byType(DocumentEditorScreen)),
+    ).read(documentProvider);
+    expect(state.document!.body, contains('| --- | --- | --- |'));
+    expect(state.document!.body, contains('| Appel | Peer |  |'));
+  });
+
   testWidgets('tabel aan het documenteinde: één klik heen en terug', (
     tester,
   ) async {
