@@ -243,12 +243,17 @@ class GitRepoLayout {
   /// refnaam).
   static final RegExp _deckName = RegExp(r'^[A-Za-z0-9_][A-Za-z0-9._-]*$');
 
+  static final _windowsDeviceName = RegExp(
+    r'^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)',
+    caseSensitive: false,
+  );
+
   static bool isValidDeckName(String name) {
     final n = name.trim();
     if (n.isEmpty || n.length > 100) return false;
     if (n.endsWith('.') || n.endsWith('.lock')) return false;
     if (n.contains('..')) return false;
-    return _deckName.hasMatch(n);
+    return _deckName.hasMatch(n) && !_windowsDeviceName.hasMatch(n);
   }
 
   /// Pad van de deckmap, of null wanneer [name] geen geldige deknaam is.

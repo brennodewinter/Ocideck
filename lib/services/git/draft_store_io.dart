@@ -169,10 +169,14 @@ class FileDraftStore implements DraftStore {
     // Eerst alle paden oplossen, dan pas schrijven: een deck half wegschrijven
     // en dan stranden op één slecht pad is erger dan niets schrijven.
     final targets = <String, Uint8List>{};
+    final paths = <String>{};
     for (final entry in files.entries) {
       final abs = await _absolute(entry.key);
       if (abs == null) {
         throw DraftStoreUnsupported('Onveilig pad: ${entry.key}');
+      }
+      if (!paths.add(abs.toLowerCase())) {
+        throw DraftStoreUnsupported('Dubbel bestandspad: ${entry.key}');
       }
       targets[abs] = entry.value;
     }
@@ -191,7 +195,10 @@ class FileDraftStore implements DraftStore {
       await file.parent.create(recursive: true);
       await writeBytesAtomic(file, entry.value);
     }
-    await _removeStrayMembers(deckDir, targets.keys.toSet());
+    await _removeStrayMembers(
+      deckDir,
+      Platform.isWindows ? paths : targets.keys.toSet(),
+    );
   }
 
   /// Ruimt op wat er nog in de deckmap ligt maar niet in [keep] staat.
@@ -201,7 +208,8 @@ class FileDraftStore implements DraftStore {
   Future<void> _removeStrayMembers(String deckDir, Set<String> keep) async {
     for (final entry in await _deckEntries(deckDir)) {
       if (entry is! File) continue;
-      if (keep.contains(entry.path)) continue;
+      final path = Platform.isWindows ? entry.path.toLowerCase() : entry.path;
+      if (keep.contains(path)) continue;
       // Een tijdelijk bestand van een schrijfbeurt die nog loopt, laten staan.
       if (entry.path.endsWith('.tmp')) continue;
       try {
