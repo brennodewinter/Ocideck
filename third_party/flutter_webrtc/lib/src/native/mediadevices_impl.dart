@@ -7,6 +7,7 @@ import 'package:webrtc_interface/webrtc_interface.dart';
 import '../helper.dart';
 import 'event_channel.dart';
 import 'media_stream_impl.dart';
+import 'media_stream_track_impl.dart';
 import 'utils.dart';
 
 class MediaDeviceNative extends MediaDevices {
@@ -20,10 +21,26 @@ class MediaDeviceNative extends MediaDevices {
 
   static final MediaDeviceNative instance = MediaDeviceNative._internal();
 
+  final _displayTracks = <String, WeakReference<MediaStreamTrackNative>>{};
+  final _pendingDisplayEnds = <String>{};
+
   void handleEvent(String event, final Map<dynamic, dynamic> map) async {
     switch (map['event']) {
       case 'onDeviceChange':
         ondevicechange?.call(null);
+        break;
+      case 'onDisplayCaptureEnded':
+        final id = map['trackId'];
+        if (id is! String) break;
+        final track = _displayTracks.remove(id)?.target;
+        if (track != null) {
+          track.reportEnded();
+        } else {
+          if (_pendingDisplayEnds.length >= 32) {
+            _pendingDisplayEnds.remove(_pendingDisplayEnds.first);
+          }
+          _pendingDisplayEnds.add(id);
+        }
         break;
     }
   }
@@ -89,9 +106,18 @@ class MediaDeviceNative extends MediaDevices {
       String streamId = response['streamId'];
       var stream = MediaStreamNative(streamId, 'local');
       stream.setMediaTracks(response['audioTracks'], response['videoTracks']);
+      _displayTracks.removeWhere((_, reference) => reference.target == null);
+      for (final track
+          in stream.getVideoTracks().whereType<MediaStreamTrackNative>()) {
+        if (_pendingDisplayEnds.remove(track.id)) {
+          track.reportEnded();
+        } else {
+          _displayTracks[track.id] = WeakReference(track);
+        }
+      }
       return stream;
     } on PlatformException catch (e) {
-      throw 'Unable to getDisplayMedia: ${e.message}';
+      throw Exception('Unable to getDisplayMedia: ${e.message ?? e.code}');
     }
   }
 

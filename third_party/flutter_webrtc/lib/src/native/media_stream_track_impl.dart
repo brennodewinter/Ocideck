@@ -28,6 +28,29 @@ class MediaStreamTrackNative extends MediaStreamTrack {
 
   bool _muted = false;
 
+  bool _ended = false;
+  StreamTrackCallback? _onEnded;
+
+  @override
+  StreamTrackCallback? get onEnded => _onEnded;
+
+  @override
+  set onEnded(StreamTrackCallback? callback) {
+    _onEnded = callback;
+    if (_ended && callback != null) {
+      scheduleMicrotask(() {
+        if (_onEnded == callback) callback();
+      });
+    }
+  }
+
+  /// Called when native screen capture ends independently of the caller.
+  void reportEnded() {
+    if (_ended) return;
+    _ended = true;
+    _onEnded?.call();
+  }
+
   String get peerConnectionId => _peerConnectionId;
 
   @override

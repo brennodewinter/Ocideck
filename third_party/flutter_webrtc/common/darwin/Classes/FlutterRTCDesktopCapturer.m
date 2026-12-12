@@ -11,12 +11,14 @@
 #import "LocalVideoTrack.h"
 #if TARGET_OS_OSX
 #import "FlutterScreenCaptureKitCapturer.h"
+#import <objc/runtime.h>
 #endif
 
 #if TARGET_OS_OSX
 RTCDesktopMediaList* _screen = nil;
 RTCDesktopMediaList* _window = nil;
 NSArray<RTCDesktopSource*>* _captureSources;
+static char DesktopCaptureTrackKey;
 #endif
 
 @implementation FlutterWebRTCPlugin (DesktopCapturer)
@@ -156,16 +158,6 @@ NSArray<RTCDesktopSource*>* _captureSources;
     if (@available(macOS 13.0, *)) {
       screenCaptureKitCapturer =
           [[FlutterScreenCaptureKitCapturer alloc] initWithDelegate:videoProcessingAdapter];
-      [screenCaptureKitCapturer startCaptureWithFPS:fps
-                                           sourceId:sourceId
-                                          onStarted:^(NSError * _Nullable error) {
-                                            if (error != nil) {
-                                              NSLog(@"ScreenCaptureKit start failed: %@", error);
-                                            } else {
-                                              NSLog(@"start screencapturekit capture: for  sourceId: %@, fps: %lu",
-                                                    sourceId, fps);
-                                            }
-                                          }];
     } else {
       NSLog(@"ScreenCaptureKit unavailable or unsupported, falling back to RTCDesktopCapturer");
       desktopCapturer = source
@@ -178,10 +170,8 @@ NSArray<RTCDesktopSource*>* _captureSources;
   }
 
   if (screenCaptureKitCapturer == nil) {
-    [desktopCapturer startCaptureWithFPS:fps];
-    NSLog(@"start desktop capture: sourceId: %@, type: %@, fps: %lu", sourceId,
-          source.sourceType == RTCDesktopSourceTypeScreen ? @"screen" : @"window", fps);
-
+    objc_setAssociatedObject(desktopCapturer, &DesktopCaptureTrackKey,
+                             trackUUID, OBJC_ASSOCIATION_COPY_NONATOMIC);
     self.videoCapturerStopHandlers[trackUUID] = ^(CompletionHandler handler) {
       NSLog(@"stop desktop capture: sourceId: %@, type: %@, trackID %@", sourceId,
             source.sourceType == RTCDesktopSourceTypeScreen ? @"screen" : @"window", trackUUID);
@@ -219,8 +209,36 @@ NSArray<RTCDesktopSource*>* _captureSources;
   }
 
   self.localStreams[mediaStreamId] = mediaStream;
-  result(
-      @{@"streamId" : mediaStreamId, @"audioTracks" : audioTracks, @"videoTracks" : videoTracks});
+  NSDictionary *response =
+      @{@"streamId" : mediaStreamId, @"audioTracks" : audioTracks, @"videoTracks" : videoTracks};
+#if TARGET_OS_OSX
+  if (screenCaptureKitCapturer != nil) {
+    __weak FlutterWebRTCPlugin *weakPlugin = self;
+    __block BOOL started = NO;
+    screenCaptureKitCapturer.onStoppedWithError = ^(NSError *error) {
+      if (started) [weakPlugin reportDesktopCaptureEnd:trackUUID error:error.localizedDescription];
+    };
+    [screenCaptureKitCapturer startCaptureWithFPS:fps
+                                          sourceId:sourceId
+                                         onStarted:^(NSError *error) {
+      FlutterWebRTCPlugin *plugin = weakPlugin;
+      if (error != nil || plugin == nil) {
+        [plugin.videoCapturerStopHandlers removeObjectForKey:trackUUID];
+        [plugin.localTracks removeObjectForKey:trackUUID];
+        [plugin.localStreams removeObjectForKey:mediaStreamId];
+        result([FlutterError errorWithCode:@"DisplayCaptureFailed"
+                                   message:error.localizedDescription
+                                   details:nil]);
+      } else {
+        started = YES;
+        result(response);
+      }
+    }];
+    return;
+  }
+  [desktopCapturer startCaptureWithFPS:fps];
+#endif
+  result(response);
 }
 
 - (void)getDesktopSources:(NSDictionary*)argsMap result:(FlutterResult)result {
@@ -479,7 +497,19 @@ NSArray<RTCDesktopSource*>* _captureSources;
 }
 
 - (void)didSourceCaptureError:(RTCDesktopCapturer*)capturer {
-  NSLog(@"didSourceCaptureError");
+  NSString *trackId = objc_getAssociatedObject(capturer, &DesktopCaptureTrackKey);
+  if (trackId == nil) return;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [self reportDesktopCaptureEnd:trackId error:@"Desktop capture stopped"];
+  });
+}
+
+- (void)reportDesktopCaptureEnd:(NSString *)trackId error:(NSString *)error {
+  if (!self.videoCapturerStopHandlers[trackId] || !self.eventSink) return;
+  postEvent(self.eventSink, @{
+    @"event": @"onDisplayCaptureEnded", @"trackId": trackId,
+    @"reason": error ?: @"Desktop capture stopped"
+  });
 }
 
 #endif

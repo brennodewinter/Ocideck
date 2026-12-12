@@ -5,6 +5,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface FlutterScreenCaptureKitCapturer : NSObject
 
+@property(nonatomic, copy, nullable) void (^onStoppedWithError)(NSError *);
+
 - (instancetype)initWithDelegate:(id<RTCVideoCapturerDelegate>)delegate;
 
 - (void)startCaptureWithFPS:(NSInteger)fps

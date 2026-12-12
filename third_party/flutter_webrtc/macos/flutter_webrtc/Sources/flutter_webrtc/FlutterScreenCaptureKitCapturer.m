@@ -9,13 +9,14 @@
 
 @interface FlutterScreenCaptureKitCapturer ()
 #if __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
-<SCStreamOutput>
+<SCStreamOutput, SCStreamDelegate>
 #endif
 @property(nonatomic, strong) RTCVideoCapturer *capturer;
 @property(nonatomic, weak) id<RTCVideoCapturerDelegate> delegate;
 @property(nonatomic, strong) dispatch_queue_t captureQueue;
+@property(nonatomic) BOOL stopped;
 #if __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
-@property(nonatomic, strong) SCStream *stream API_AVAILABLE(macos(12.3));
+@property(atomic, strong) SCStream *stream API_AVAILABLE(macos(12.3));
 #endif
 @end
 
@@ -37,44 +38,53 @@
 #if __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
   if (@available(macOS 12.3, *)) {
     [SCShareableContent getShareableContentWithCompletionHandler:^(SCShareableContent *content, NSError *error) {
-      if (error != nil) {
-        onStarted(error);
-        return;
-      }
+      dispatch_async(dispatch_get_main_queue(), ^{
+        if (self.stopped || error != nil) {
+          onStarted(error ?: [self cancelledError]);
+          return;
+        }
 
-      SCDisplay *display = [self selectDisplayFromContent:content sourceId:sourceId];
-      if (display == nil) {
-        NSError *noDisplay = [NSError errorWithDomain:@"FlutterScreenCaptureKit"
-                                                 code:-1
-                                             userInfo:@{NSLocalizedDescriptionKey: @"No matching display"}];
-        onStarted(noDisplay);
-        return;
-      }
+        SCDisplay *display = [self selectDisplayFromContent:content sourceId:sourceId];
+        if (display == nil) {
+          onStarted([NSError errorWithDomain:@"FlutterScreenCaptureKit"
+                                        code:-1
+                                    userInfo:@{NSLocalizedDescriptionKey: @"No matching display"}]);
+          return;
+        }
 
-      SCContentFilter *filter = [[SCContentFilter alloc] initWithDisplay:display excludingWindows:@[]];
-      SCStreamConfiguration *config = [SCStreamConfiguration new];
-      config.width = display.width;
-      config.height = display.height;
-      config.minimumFrameInterval = CMTimeMake(1, (int32_t)MAX(1, fps));
-      config.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange;
-      if (@available(macOS 13.0, *)) {
-        config.showsCursor = YES;
-      }
+        SCContentFilter *filter = [[SCContentFilter alloc] initWithDisplay:display excludingWindows:@[]];
+        SCStreamConfiguration *config = [SCStreamConfiguration new];
+        config.width = display.width;
+        config.height = display.height;
+        config.minimumFrameInterval = CMTimeMake(1, (int32_t)MAX(1, fps));
+        config.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange;
+        if (@available(macOS 13.0, *)) {
+          config.showsCursor = YES;
+        }
 
-      self.stream = [[SCStream alloc] initWithFilter:filter configuration:config delegate:nil];
-      NSError *addOutputError = nil;
-      [self.stream addStreamOutput:self
-                              type:SCStreamOutputTypeScreen
-               sampleHandlerQueue:self.captureQueue
-                            error:&addOutputError];
-      if (addOutputError != nil) {
-        onStarted(addOutputError);
-        return;
-      }
+        SCStream *stream = [[SCStream alloc] initWithFilter:filter configuration:config delegate:self];
+        NSError *addOutputError = nil;
+        if (![stream addStreamOutput:self
+                               type:SCStreamOutputTypeScreen
+                 sampleHandlerQueue:self.captureQueue
+                              error:&addOutputError]) {
+          onStarted(addOutputError ?: [self cancelledError]);
+          return;
+        }
 
-      [self.stream startCaptureWithCompletionHandler:^(NSError * _Nullable startError) {
-        onStarted(startError);
-      }];
+        self.stream = stream;
+        [stream startCaptureWithCompletionHandler:^(NSError * _Nullable startError) {
+          dispatch_async(dispatch_get_main_queue(), ^{
+            if (self.stopped || self.stream != stream) {
+              if (startError == nil) [stream stopCaptureWithCompletionHandler:nil];
+              onStarted(startError ?: [self cancelledError]);
+              return;
+            }
+            if (startError != nil) self.stream = nil;
+            onStarted(startError);
+          });
+        }];
+      });
     }];
     return;
   }
@@ -86,7 +96,14 @@
   onStarted(unavailable);
 }
 
+- (NSError *)cancelledError {
+  return [NSError errorWithDomain:@"FlutterScreenCaptureKit"
+                             code:NSUserCancelledError
+                         userInfo:@{NSLocalizedDescriptionKey: @"Screen capture stopped"}];
+}
+
 - (void)stopCaptureWithCompletion:(void (^)(void))completion {
+  self.stopped = YES;
 #if __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
   if (@available(macOS 12.3, *)) {
     if (self.stream == nil) {
@@ -96,7 +113,7 @@
     SCStream *stream = self.stream;
     self.stream = nil;
     [stream stopCaptureWithCompletionHandler:^(__unused NSError * _Nullable error) {
-      completion();
+      dispatch_async(dispatch_get_main_queue(), completion);
     }];
     return;
   }
@@ -105,6 +122,14 @@
 }
 
 #if __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
+- (void)stream:(SCStream *)stream didStopWithError:(NSError *)error API_AVAILABLE(macos(12.3)) {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    if (self.stream != stream || self.stopped) return;
+    self.stream = nil;
+    if (self.onStoppedWithError) self.onStoppedWithError(error);
+  });
+}
+
 - (SCDisplay *)selectDisplayFromContent:(SCShareableContent *)content
                                sourceId:(NSString *)sourceId API_AVAILABLE(macos(12.3)) {
   if (content.displays.count == 0) {
@@ -138,7 +163,7 @@
 - (void)stream:(SCStream *)stream
 didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         ofType:(SCStreamOutputType)type API_AVAILABLE(macos(12.3)) {
-  if (type != SCStreamOutputTypeScreen) {
+  if (type != SCStreamOutputTypeScreen || self.stream != stream) {
     return;
   }
 
