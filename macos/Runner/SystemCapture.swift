@@ -15,6 +15,7 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
   private var eventSink: FlutterEventSink?
   private var stream: SCStream?
   private var running = false
+  private var startup: Task<Void, Never>?
   private let queue = DispatchQueue(label: "ocideck.system-capture")
 
   func register(messenger: FlutterBinaryMessenger) {
@@ -52,6 +53,7 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
 
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
     eventSink = nil
+    stopCapture()
     return nil
   }
 
@@ -63,7 +65,7 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
   }
 
   private func open(result: @escaping FlutterResult) {
-    if running {
+    if running || startup != nil {
       result(
         FlutterError(
           code: "sourceUnavailable",
@@ -81,7 +83,8 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
           details: nil))
       return
     }
-    Task { @MainActor in
+    startup = Task { @MainActor in
+      defer { self.startup = nil }
       do {
         try await self.begin(result: result)
       } catch {
@@ -98,6 +101,7 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
   private func begin(result: @escaping FlutterResult) async throws {
     let content = try await SCShareableContent.excludingDesktopWindows(
       false, onScreenWindowsOnly: true)
+    try Task.checkCancellation()
     guard let display = content.displays.first else {
       throw CocoaError(.fileNoSuchFile)
     }
@@ -114,8 +118,12 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
     let stream = SCStream(filter: filter, configuration: config, delegate: self)
     try stream.addStreamOutput(self, type: .audio, sampleHandlerQueue: queue)
     try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
-    try await stream.startCapture()
     self.stream = stream
+    try await stream.startCapture()
+    if Task.isCancelled {
+      try? await stream.stopCapture()
+      throw CancellationError()
+    }
     running = true
     result(["sampleRate": 48000, "channels": 2])
   }
@@ -125,19 +133,24 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
     didOutputSampleBuffer sample: CMSampleBuffer,
     of type: SCStreamOutputType
   ) {
-    guard type == .audio, running, CMSampleBufferDataIsReady(sample) else {
+    guard type == .audio, CMSampleBufferDataIsReady(sample) else {
       return
     }
     guard let pcm = interleavedS16(sample) else { return }
     DispatchQueue.main.async { [weak self] in
-      guard let self, self.running else { return }
+      guard let self, self.running, self.stream === stream else { return }
       self.eventSink?(FlutterStandardTypedData(bytes: pcm))
     }
   }
 
   func stream(_ stream: SCStream, didStopWithError error: Error) {
     DispatchQueue.main.async { [weak self] in
-      self?.end(cause: "sourceLost")
+      guard let self, self.stream === stream else { return }
+      if self.running {
+        self.end(cause: "sourceLost")
+      } else {
+        self.stopCapture()
+      }
     }
   }
 
@@ -148,6 +161,7 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
   }
 
   private func stopCapture() {
+    startup?.cancel()
     let stream = self.stream
     self.stream = nil
     running = false

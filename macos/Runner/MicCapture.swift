@@ -17,6 +17,7 @@ final class MicCapture: NSObject, FlutterStreamHandler {
   private var aliveBlock: AudioObjectPropertyListenerBlock?
   private var observeChanges = false
   private var running = false
+  private var generation = 0
 
   func register(messenger: FlutterBinaryMessenger) {
     let methods = FlutterMethodChannel(
@@ -54,6 +55,7 @@ final class MicCapture: NSObject, FlutterStreamHandler {
 
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
     eventSink = nil
+    stopEngine()
     return nil
   }
 
@@ -91,8 +93,14 @@ final class MicCapture: NSObject, FlutterStreamHandler {
     case .authorized:
       startEngine(deviceId: deviceId, result: result)
     case .notDetermined:
+      generation += 1
+      let request = generation
       AVCaptureDevice.requestAccess(for: .audio) { granted in
         DispatchQueue.main.async {
+          guard self.generation == request else {
+            result(FlutterError(code: "sourceUnavailable", message: "microfoonstart geannuleerd", details: nil))
+            return
+          }
           if granted {
             self.startEngine(deviceId: deviceId, result: result)
           } else {
@@ -201,6 +209,7 @@ final class MicCapture: NSObject, FlutterStreamHandler {
   }
 
   private func stopEngine() {
+    generation += 1
     observeChanges = false
     if let configObserver {
       NotificationCenter.default.removeObserver(configObserver)
