@@ -7451,7 +7451,7 @@ const _dutchSourceAddEs = {
   'renderen…': 'renderizando…',
   'resultaat': 'resultado',
   'resultaten': 'resultados',
-  'slide': 'slide',
+  'slide': 'diapositiva',
   'slide(s) gekopieerd naar': 'diapositiva(s) copiada(s) a',
   'slides geïmporteerd.': 'diapositivas importadas.',
   'slides kopiëren naar…': 'diapositivas a copiar a…',
