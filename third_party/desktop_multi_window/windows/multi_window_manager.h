@@ -33,12 +33,14 @@ class MultiWindowManager {
  private:
   void NotifyWindowsChanged();
 
+  static void CALLBACK CleanupTimer(HWND, UINT, UINT_PTR, DWORD);
   void CleanupRemovedWindows();
 
   std::map<std::string, std::unique_ptr<FlutterWindowWrapper>> windows_;
   std::map<std::string, std::unique_ptr<FlutterWindow>>
       managed_flutter_windows_;
   std::vector<std::string> pending_remove_ids_;
+  UINT_PTR cleanup_timer_ = 0;
 };
 
 #endif  // DESKTOP_MULTI_WINDOW_WINDOWS_MULTI_WINDOW_MANAGER_H_

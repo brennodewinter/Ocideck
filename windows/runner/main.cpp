@@ -139,33 +139,29 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
 
-  // Eén exemplaar (#2627): elke dubbelklik op een `.md`/`.ocideck` en elke
-  // klik op de snelkoppeling zou anders een tweede proces starten dat de
-  // herstelmap en het instellingenbestand van het draaiende deelt. Het
-  // beamervenster (`multi_window`) is bewust een tweede proces en gaat hier
-  // altijd doorheen.
-  const bool is_beamer_child = !command_line_arguments.empty() &&
-                               command_line_arguments[0] == "multi_window";
-  HANDLE single_instance_mutex = nullptr;
-  if (!is_beamer_child) {
-    single_instance_mutex =
-        ::CreateMutexW(nullptr, TRUE, kSingleInstanceMutexName);
-    if (single_instance_mutex != nullptr &&
-        ::GetLastError() == ERROR_ALREADY_EXISTS) {
-      for (;;) {
-        HWND primary = PollPrimaryWindow();
-        if (primary != nullptr &&
-            HandoffToPrimary(primary, command_line_arguments)) {
-          break;
-        }
-        const wchar_t* why = primary == nullptr
-                                 ? L"geen primair venster na het wachten"
-                                 : L"het primaire venster antwoordde niet";
-        if (!UserWantsRetry(why)) break;
+  // The audience engine starts inside the existing runner.
+  if (!command_line_arguments.empty() &&
+      command_line_arguments[0] == "multi_window") {
+    return EXIT_FAILURE;
+  }
+
+  HANDLE single_instance_mutex =
+      ::CreateMutexW(nullptr, TRUE, kSingleInstanceMutexName);
+  if (single_instance_mutex != nullptr &&
+      ::GetLastError() == ERROR_ALREADY_EXISTS) {
+    for (;;) {
+      HWND primary = PollPrimaryWindow();
+      if (primary != nullptr &&
+          HandoffToPrimary(primary, command_line_arguments)) {
+        break;
       }
-      ::CloseHandle(single_instance_mutex);
-      return EXIT_SUCCESS;
+      const wchar_t* why = primary == nullptr
+                               ? L"geen primair venster na het wachten"
+                               : L"het primaire venster antwoordde niet";
+      if (!UserWantsRetry(why)) break;
     }
+    ::CloseHandle(single_instance_mutex);
+    return EXIT_SUCCESS;
   }
 
   // Initialize COM, so that it is available for use in the library and/or
