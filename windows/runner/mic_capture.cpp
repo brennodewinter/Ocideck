@@ -252,6 +252,9 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
     hr = client->GetService(__uuidof(IAudioCaptureClient),
                             reinterpret_cast<void**>(&capture));
   }
+  if (SUCCEEDED(hr) && WaitForSingleObject(g_stop, 0) == WAIT_OBJECT_0) {
+    hr = E_ABORT;
+  }
   if (SUCCEEDED(hr)) hr = client->Start();
   const int rate = SUCCEEDED(hr) && mix != nullptr ? mix->nSamplesPerSec : 0;
   const int channels = SUCCEEDED(hr) && mix != nullptr ? mix->nChannels : 0;
@@ -400,8 +403,8 @@ void FinishPendingStartup() {
   g_start_args.reset();
 }
 
-void CALLBACK CheckStartup(HWND, UINT, UINT_PTR, DWORD) {
-  if (!g_start_args || !g_open_result) return;
+void CALLBACK CheckStartup(HWND, UINT, UINT_PTR timer, DWORD) {
+  if (timer != g_start_timer || !g_start_args || !g_open_result) return;
   const auto started = g_start_args->startup.WaitFor(std::chrono::milliseconds(0));
   if (!started && std::chrono::steady_clock::now() < g_start_deadline) return;
   FinishPendingStartup();

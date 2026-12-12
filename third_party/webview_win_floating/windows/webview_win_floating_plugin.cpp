@@ -436,10 +436,10 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     result->Success();
 
   } else if (method_call.method_name().compare("setBackgroundColor") == 0) {
-    const auto* colorArg = GetArgument<int64_t>(arguments, "color");
-    if (!colorArg) return result->Error("invalid_arguments", "Invalid color");
-    const auto& color = *colorArg;
-    webview->setBackgroundColor((int32_t)color);
+    const auto* wide = GetArgument<int64_t>(arguments, "color");
+    const auto* narrow = GetArgument<int>(arguments, "color");
+    if (!wide && !narrow) return result->Error("invalid_arguments", "Invalid color");
+    webview->setBackgroundColor(wide ? static_cast<int32_t>(*wide) : *narrow);
     result->Success();
 
   } else if (method_call.method_name().compare("suspend") == 0) {

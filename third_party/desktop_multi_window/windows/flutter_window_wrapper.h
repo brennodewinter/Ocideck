@@ -12,6 +12,8 @@
 #include <flutter/encodable_value.h>
 #include <flutter/method_channel.h>
 #include <flutter/method_result.h>
+#include <cmath>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -116,10 +118,23 @@ class FlutterWindowWrapper {
         auto hIt = arguments->find(flutter::EncodableValue("height"));
         if (xIt != arguments->end() && yIt != arguments->end() &&
             wIt != arguments->end() && hIt != arguments->end()) {
-          const double x = std::get<double>(xIt->second);
-          const double y = std::get<double>(yIt->second);
-          const double width = std::get<double>(wIt->second);
-          const double height = std::get<double>(hIt->second);
+          const auto* xValue = std::get_if<double>(&xIt->second);
+          const auto* yValue = std::get_if<double>(&yIt->second);
+          const auto* widthValue = std::get_if<double>(&wIt->second);
+          const auto* heightValue = std::get_if<double>(&hIt->second);
+          const auto fitsInt = [](const double* value) {
+            return value && std::isfinite(*value) &&
+                   *value >= (std::numeric_limits<int>::min)() &&
+                   *value <= (std::numeric_limits<int>::max)();
+          };
+          if (!fitsInt(xValue) || !fitsInt(yValue) || !fitsInt(widthValue) ||
+              !fitsInt(heightValue) || *widthValue <= 0 || *heightValue <= 0) {
+            return result->Error("invalid_arguments", "Invalid window geometry");
+          }
+          const double x = *xValue;
+          const double y = *yValue;
+          const double width = *widthValue;
+          const double height = *heightValue;
           ::SetWindowPos(hwnd_, nullptr, static_cast<int>(x),
                          static_cast<int>(y), static_cast<int>(width),
                          static_cast<int>(height),
