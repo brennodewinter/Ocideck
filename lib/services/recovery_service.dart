@@ -177,7 +177,13 @@ class RecoveryService {
     try {
       final data = jsonDecodeGuarded(lock.readAsStringSync());
       final owner = data is Map ? data['pid'] : null;
-      return owner is int ? recoveryProcessIsAlive(owner) ?? true : true;
+      final creationTime = data is Map ? data['processCreationTime'] : null;
+      if (owner is! int) return true;
+      return recoveryProcessIsAlive(
+            owner,
+            creationTime: creationTime is int ? creationTime : null,
+          ) ??
+          true;
     } catch (e) {
       logWarning('RecoveryService: status van sessie-eigenaar onbekend', e);
       return true;
@@ -237,6 +243,8 @@ class RecoveryService {
           jsonEncode({
             'pid': pid,
             'startedAt': DateTime.now().toIso8601String(),
+            if (recoveryProcessCreationTime() case final creationTime?)
+              'processCreationTime': creationTime,
           }),
         );
         _heartbeat ??= Timer.periodic(_heartbeatInterval, (_) {
