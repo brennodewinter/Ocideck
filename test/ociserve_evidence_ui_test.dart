@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/learning_session.dart';
+import 'package:ocideck/models/ociserve_certificate.dart';
 import 'package:ocideck/models/ociserve_evidence.dart';
 import 'package:ocideck/models/ociserve_evidence_item.dart';
 import 'package:ocideck/models/ociserve_models.dart';
@@ -33,6 +34,7 @@ void main() {
       List<OciServeQualification> qualifications = const [],
       List<EvidenceUpload> evidenceUploads = const [],
       List<OciServeEvidenceItem> evidenceItems = const [],
+      List<OciServeCertificate> certificates = const [],
     }) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -51,6 +53,7 @@ void main() {
                 evidenceUploads: evidenceUploads,
                 evidenceItems: evidenceItems,
                 evidenceTypes: _bhvTypes,
+                certificates: certificates,
                 organizationId: 'org',
                 onRefresh: () {},
               ),
@@ -68,6 +71,44 @@ void main() {
       expect(find.text('U hebt nog geen badges.'), findsOneWidget);
       expect(find.text('Nog geen bewijsstukken aangeleverd.'), findsOneWidget);
       expect(find.text('Bewijs aanleveren'), findsOneWidget);
+    });
+
+    testWidgets('een certificaat biedt bekijken en bewaren zonder delen', (
+      tester,
+    ) async {
+      await pumpEvidence(
+        tester,
+        certificates: [
+          OciServeCertificate(
+            id: 'cert-1',
+            title: 'BHV behaald',
+            certificateNumber: 'BHV-1',
+            status: 'issued',
+            issuedAt: DateTime.utc(2026, 9, 2),
+          ),
+        ],
+      );
+      final card = find.ancestor(
+        of: find.text('BHV behaald'),
+        matching: find.byType(Card),
+      );
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('Bekijken')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('Bewaren')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('Delen')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: card, matching: find.byIcon(Icons.share)),
+        findsNothing,
+      );
     });
 
     testWidgets('shows badge cards and upload cards with data', (tester) async {

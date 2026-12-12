@@ -248,6 +248,52 @@ void main() {
     );
 
     testWidgets(
+      'na een mislukte aanmelding herhaalt de wizard alleen het aanmelden',
+      (tester) async {
+        api.handlers[#invitationRegistrationPreview] = (_) async =>
+            'sam@example.org';
+        api.handlers[#invitationRegister] = (_) async =>
+            const OciServeInvitationResult(
+              organizationId: 'org',
+              role: 'member',
+            );
+        api.handlers[#me] = (_) async =>
+            throw const OciServeException('network');
+        await openWizard(tester);
+        await fillCodes(tester);
+        await tester.tap(find.text('Doorgaan'));
+        await tester.pumpAndSettle();
+        await tester.enterText(field('Uw naam'), 'Sam');
+        await tester.enterText(field('Wachtwoord'), 'een-lang-wachtwoord');
+        await tester.enterText(
+          field('Wachtwoord herhalen'),
+          'een-lang-wachtwoord',
+        );
+        await tester.tap(find.text('Registreren en aanmelden'));
+        await tester.pumpAndSettle();
+
+        expect(
+          api.calls.where((call) => call == #invitationRegister),
+          hasLength(1),
+        );
+        expect(find.textContaining('Aanmelden is niet gelukt'), findsOneWidget);
+        expect(field('Wachtwoord'), findsNothing);
+
+        api.handlers[#me] = (_) async => ociserveTestAccount;
+        await tester.tap(find.text('Aanmelden'));
+        await tester.pumpAndSettle();
+
+        expect(
+          api.calls.where((call) => call == #invitationRegister),
+          hasLength(1),
+        );
+        expect(api.calls.where((call) => call == #me), hasLength(2));
+        expect(find.textContaining('Welkom'), findsOneWidget);
+        expect(container.read(ociServeProvider).authenticated, isTrue);
+      },
+    );
+
+    testWidgets(
       'aangemeld: accepteren met het bestaande account, zonder server of wachtwoord',
       (tester) async {
         api.handlers[#invitationAccept] = (_) async =>
@@ -433,6 +479,32 @@ void main() {
       await settle(tester);
       expect(api.arg(#updateTheme, #ifMatch), '"e1"');
     });
+
+    testWidgets(
+      'zonder ETag verstuurt het dialoog geen update van een bestaand thema',
+      (tester) async {
+        serve([theme('a', 'Huisstijl')]);
+        api.handlers[#createTheme] = (_) async =>
+            throw const OciServeException('bestaat', statusCode: 409);
+        api.handlers[#theme] = (_) async =>
+            (theme: theme('a', 'Huisstijl'), etag: null);
+        await signIn();
+        await openThemes(tester);
+        await tester.tap(find.textContaining('delen met de organisatie'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delen'));
+        await settle(tester);
+        await tester.tap(find.text('Bijwerken'));
+        await settle(tester);
+
+        expect(api.calls, contains(#theme));
+        expect(api.calls, isNot(contains(#updateTheme)));
+        expect(
+          find.text('Bijwerken is niet gelukt. Probeer het opnieuw.'),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
       'nee zeggen op het bijwerk-voorstel laat de serverversie staan',
