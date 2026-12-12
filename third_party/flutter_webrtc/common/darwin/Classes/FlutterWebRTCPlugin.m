@@ -859,6 +859,7 @@ static void FlutterWebRTCApplyFieldTrials(void) {
         }
       }
       for (RTCAudioTrack* track in stream.audioTracks) {
+        [self stopAudioCapturesForTrack:track.trackId peerConnection:nil];
         [_localTracks removeObjectForKey:track.trackId];
       }
       [self.localStreams removeObjectForKey:streamId];
@@ -957,6 +958,7 @@ static void FlutterWebRTCApplyFieldTrials(void) {
         }
       }
     }
+    [self stopAudioCapturesForTrack:trackId peerConnection:nil];
     [_localTracks removeObjectForKey:trackId];
     if (audioTrack) {
       [self ensureAudioSession];
@@ -990,6 +992,7 @@ static void FlutterWebRTCApplyFieldTrials(void) {
       [peerConnection close];
       peerConnection.closedByPlugin = YES;
 
+      [self stopAudioCapturesForTrack:nil peerConnection:peerConnectionId];
       // Clean up peerConnection's streams and tracks
       [peerConnection.remoteStreams removeAllObjects];
       [peerConnection.remoteTracks removeAllObjects];
@@ -1804,6 +1807,9 @@ static void FlutterWebRTCApplyFieldTrials(void) {
                 initWithLocalAudioTrack:(LocalAudioTrack*)localTrack]
           : [[FlutterRTCAudioTrackCapture alloc]
                 initWithAudioTrack:(RTCAudioTrack*)track];
+      [self.audioCaptures[captureId] close];
+      capture.trackId = trackId;
+      capture.peerConnectionId = peerConnectionId;
       self.audioCaptures[captureId] = capture;
       FlutterEventChannel* channel = [FlutterEventChannel
           eventChannelWithName:[NSString stringWithFormat:@"FlutterWebRTC/audioTrackCapture%@",
@@ -1970,7 +1976,30 @@ static void FlutterWebRTCApplyFieldTrials(void) {
     }
 }
 
+- (void)stopAudioCapturesForTrack:(NSString*)trackId
+                 peerConnection:(NSString*)peerConnectionId {
+  if (![NSThread isMainThread]) {
+    __weak FlutterWebRTCPlugin* owner = self;
+    dispatch_async(dispatch_get_main_queue(), ^{
+      [owner stopAudioCapturesForTrack:trackId peerConnection:peerConnectionId];
+    });
+    return;
+  }
+  for (NSNumber* captureId in self.audioCaptures.allKeys) {
+    FlutterRTCAudioTrackCapture* capture = self.audioCaptures[captureId];
+    if ((!trackId || [capture.trackId isEqualToString:trackId]) &&
+        (!peerConnectionId || [capture.peerConnectionId isEqualToString:peerConnectionId])) {
+      [capture close];
+      [self.audioCaptures removeObjectForKey:captureId];
+    }
+  }
+}
+
 - (void)dealloc {
+  for (FlutterRTCAudioTrackCapture* capture in _audioCaptures.allValues) {
+    [capture onCancelWithArguments:nil];
+  }
+  [_audioCaptures removeAllObjects];
   [_localTracks removeAllObjects];
   _localTracks = nil;
   [_localStreams removeAllObjects];

@@ -6,42 +6,54 @@
   RTCAudioTrack* _track;
   LocalAudioTrack* _localTrack;
   FlutterEventSink _eventSink;
+  BOOL _attached;
 }
 
 - (instancetype)initWithAudioTrack:(RTCAudioTrack*)track {
   self = [super init];
   _track = track;
-  [_track addRenderer:self];
   return self;
 }
 
 - (instancetype)initWithLocalAudioTrack:(LocalAudioTrack*)track {
   self = [super init];
   _localTrack = track;
-  [_localTrack addRenderer:self];
   return self;
 }
 
-- (void)close {
-  if (_track != nil) {
-    [_track removeRenderer:self];
-    _track = nil;
-  }
-  if (_localTrack != nil) {
-    [_localTrack removeRenderer:self];
-    _localTrack = nil;
-  }
+- (void)detach {
   _eventSink = nil;
+  if (!_attached) return;
+  _attached = NO;
+  [_track removeRenderer:self];
+  [_localTrack removeRenderer:self];
+}
+
+- (void)close {
+  FlutterEventSink reply = _eventSink;
+  [self detach];
+  _track = nil;
+  _localTrack = nil;
+  if (reply != nil) reply(FlutterEndOfEventStream);
 }
 
 - (FlutterError*)onListenWithArguments:(id)arguments
                            eventSink:(FlutterEventSink)events {
+  if (!_track && !_localTrack) {
+    events(FlutterEndOfEventStream);
+    return nil;
+  }
   _eventSink = events;
+  if (!_attached) {
+    _attached = YES;
+    [_track addRenderer:self];
+    [_localTrack addRenderer:self];
+  }
   return nil;
 }
 
 - (FlutterError*)onCancelWithArguments:(id)arguments {
-  _eventSink = nil;
+  [self detach];
   return nil;
 }
 
@@ -54,7 +66,7 @@
   if (frames == 0) return;
   const AVAudioFormat* fmt = pcmBuffer.format;
   const int channels = (int)fmt.channelCount;
-  if (channels <= 0) return;
+  if (channels <= 0 || (!pcmBuffer.floatChannelData && !pcmBuffer.int16ChannelData)) return;
 
   // The remote renderer path delivers non-interleaved float32; the local
   // APM adapter delivers non-interleaved int16. Downmix either to mono
@@ -80,8 +92,6 @@
     out[i] = (int16_t)(v > 32767 ? 32767 : (v < -32768 ? -32768 : v));
   }
 
-  FlutterEventSink sink = _eventSink;
-  if (sink == nil) return;
   FlutterStandardTypedData* pcm =
       [FlutterStandardTypedData typedDataWithBytes:data];
   NSDictionary* frame = @{
@@ -89,8 +99,11 @@
     @"sampleRate" : @((int)fmt.sampleRate),
     @"channels" : @1,
   };
+  __weak FlutterRTCAudioTrackCapture* owner = self;
   dispatch_async(dispatch_get_main_queue(), ^{
-    FlutterEventSink s = _eventSink;
+    FlutterRTCAudioTrackCapture* capture = owner;
+    if (!capture) return;
+    FlutterEventSink s = capture->_eventSink;
     if (s != nil) s(frame);
   });
 }

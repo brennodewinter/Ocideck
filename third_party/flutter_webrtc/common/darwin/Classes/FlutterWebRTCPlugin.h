@@ -104,6 +104,9 @@ typedef void (^CapturerStopHandler)(CompletionHandler _Nonnull handler);
 
 - (RTCMediaStreamTrack* _Nullable)remoteTrackForId:(NSString* _Nonnull)trackId;
 
+- (void)stopAudioCapturesForTrack:(NSString* _Nullable)trackId
+                 peerConnection:(NSString* _Nullable)peerConnectionId;
+
 - (BOOL)hasLocalAudioTrack;
 - (void)ensureAudioSession;
 - (void)deactiveRtcAudioSession;
