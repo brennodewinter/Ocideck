@@ -29,6 +29,7 @@ class CustomWindow: NSWindow {
             defer: false)
 
         self.isReleasedWhenClosed = false
+        self.isRestorable = false
     }
 }
 
@@ -203,9 +204,12 @@ class FlutterWindow: NSObject {
         let args = arguments as? [String: Any?]
         switch method {
         case "window_show":
-            window.makeKeyAndOrderFront(nil)
-            window.setIsVisible(true)
-            NSApp.activate(ignoringOtherApps: true)
+            if window is CustomWindow {
+                window.orderFrontRegardless()
+            } else {
+                window.makeKeyAndOrderFront(nil)
+                NSApp.activate(ignoringOtherApps: true)
+            }
             result(nil)
         case "window_hide":
             coveredDisplay = nil

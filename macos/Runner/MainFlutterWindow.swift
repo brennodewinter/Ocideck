@@ -8,6 +8,7 @@ class MainFlutterWindow: NSWindow {
 
   override func awakeFromNib() {
     pointDartcvAtBundledFramework()
+    isRestorable = false
 
     let flutterViewController = FlutterViewController()
     // Keep hover events flowing while this window is not key (e.g. when a
