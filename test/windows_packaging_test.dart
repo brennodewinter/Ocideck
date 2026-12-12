@@ -312,15 +312,23 @@ void main() {
       }
     });
 
-    test('it runs no custom code at all', () {
-      // No [Code] section means there is no place for an update check to hide.
+    test('custom code checks only the scope and directory of an upgrade', () {
+      final code = iss.split('[Code]').last;
+      final functions = RegExp(
+        r'^function (\w+)',
+        multiLine: true,
+      ).allMatches(code).map((match) => match[1]);
+      expect(functions, ['InitializeSetup', 'IsExistingInstallDirectory']);
+      expect(code, contains('RegKeyExists(HKLM64, UninstallKey)'));
+      expect(code, contains('RegKeyExists(HKCU, UninstallKey)'));
       expect(
-        RegExp(r'^\[Code\]', multiLine: true).hasMatch(iss),
-        isFalse,
-        reason:
-            'The installer grew a [Code] section. That is where a version check '
-            'or a phone-home would live; keep it a declarative script.',
+        code,
+        contains("RegQueryStringValue(HKA, UninstallKey, 'InstallLocation'"),
       );
+      expect(RegExp(r'\b(Exec|ShellExec|external)\b').hasMatch(code), isFalse);
+      expect(iss, contains('CloseApplications=no'));
+      expect(iss, contains(r'AppMutex=Local\OciDeckSingleInstance'));
+      expect(mirrorYaml, contains('Upgrade retained an obsolete runtime DLL.'));
     });
   });
 
