@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Check both supported Mac CPUs and the bundled Whisper deployment target.
+"""Check both supported Mac CPUs and native helper deployment targets.
 
 Read Mach-O headers directly, so fixtures exercise the same gate on Linux and
 Windows. Signing/notarization still establish executable validity separately.
-The existing host-specific ffmpeg helper is outside this startup/Whisper gate;
-it was already arm64-only in the published 0.7.14 bundle.
 """
 
 import argparse
@@ -72,16 +70,16 @@ def check_deployment_target(stream, header, offset, size, layout, cpu, maximum):
             raise ArchitectureError("invalid or duplicate Mach-O deployment command")
         first, second = struct.unpack(endian + "II", stream.read(8))
         if command == LC_BUILD_VERSION and first != PLATFORM_MACOS:
-            raise ArchitectureError("Whisper deployment platform is not macOS")
+            raise ArchitectureError("Helper deployment platform is not macOS")
         raw_version = second if command == LC_BUILD_VERSION else first
     cpu_name = CPUS.get(cpu, hex(cpu))
     if not raw_version:
-        raise ArchitectureError(f"Whisper {cpu_name} has no macOS deployment target")
+        raise ArchitectureError(f"Helper {cpu_name} has no macOS deployment target")
     version = (raw_version >> 16, raw_version >> 8 & 255, raw_version & 255)
     if version > maximum:
         actual = ".".join(map(str, version))
         limit = ".".join(map(str, maximum))
-        raise ArchitectureError(f"Whisper {cpu_name} targets macOS {actual}; "
+        raise ArchitectureError(f"Helper {cpu_name} targets macOS {actual}; "
                                 f"the app supports macOS {limit}")
 
 
@@ -139,25 +137,27 @@ def check_bundle(app):
         raise ArchitectureError("missing or invalid LSMinimumSystemVersion")
     version = tuple(map(int, minimum.split(".")))
     maximum_macos = version + (0,) * (3 - len(version))
-    whisper = app / "Contents/Helpers/whisper-cli"
+    helpers = app / "Contents/Helpers"
+    whisper = helpers / "whisper-cli"
     required = {
         app / "Contents/MacOS" / executable,
         app / "Contents/Frameworks/App.framework/App",
         app / "Contents/Frameworks/FlutterMacOS.framework/FlutterMacOS",
         whisper,
+        helpers / "ffmpeg",
     }
     files = set(required)
-    for directory in [app / "Contents/MacOS", app / "Contents/Frameworks"]:
+    for directory in [app / "Contents/MacOS", app / "Contents/Frameworks", helpers]:
         files.update(p for p in directory.rglob("*") if p.is_file())
     checked, seen = [], set()
     for path in sorted(files):
         real = path.resolve(strict=True)
         if not real.is_relative_to(app):
             raise ArchitectureError(f"code points outside bundle: {path}")
-        if real in seen and path != whisper:
+        if real in seen and not path.is_relative_to(helpers):
             continue
         seen.add(real)
-        cpus = architectures(real, maximum_macos=maximum_macos if path == whisper else None)
+        cpus = architectures(real, maximum_macos=maximum_macos if path.is_relative_to(helpers) else None)
         if cpus is None and path not in required:
             continue
         if cpus is None or not REQUIRED.issubset(cpus):

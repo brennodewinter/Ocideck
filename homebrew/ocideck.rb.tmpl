@@ -7,7 +7,7 @@ cask "ocideck" do
   desc "Open-source presentation app for decks, notes, and collaborative sessions"
   homepage "https://ocideck.librekat.nl"
 
-  depends_on arch: :arm64
+  depends_on macos: ">= :monterey"
 
   app "OciDeck.app"
 
@@ -15,4 +15,10 @@ cask "ocideck" do
   # draait. Dat levert half vervangen frameworks op en een app die pas bij
   # de volgende start met een dyld-fout stukloopt.
   uninstall quit: "com.dewinter.ocideck"
+
+  zap trash: [
+    "~/Library/Application Support/com.dewinter.ocideck",
+    "~/Library/Caches/com.dewinter.ocideck",
+    "~/Library/Preferences/com.dewinter.ocideck.plist",
+  ]
 end

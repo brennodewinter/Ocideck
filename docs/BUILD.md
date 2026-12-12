@@ -413,12 +413,11 @@ The Flutter project configuration pins `enable-macos-arm64-only: false`, which
 takes precedence over host preferences and environment variables. The
 Release/Profile Xcode configuration selects both CPUs.
 The release gate requires both architectures in the main executable, startup
-frameworks, and Whisper helper. It also checks that both Whisper slices target
+frameworks, and the bundled helpers. It also checks that both slices of each helper target
 the app's minimum macOS version or earlier. CI checks the packaged app again
 before upload. When changing the Whisper build, run local transcription of a
 short WAV file from the packaged app on the minimum supported macOS version.
-Debug builds keep their normal host-only setting. The existing host-specific
-ffmpeg helper is outside this Universal startup/Whisper contract.
+Debug builds keep their normal host-only setting.
 
 `make package-linux` needs a bundle from `make build-linux` first (it is not a
 prerequisite, so the release job does not build twice) and the packaging tools
