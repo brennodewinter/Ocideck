@@ -417,7 +417,7 @@ extension _FileServiceScan on FileService {
       candidates.add(p.dirname(f));
     }
 
-    final normalized = <String>[];
+    final normalized = <({String path, String canonical})>[];
     for (final candidate in candidates.map(p.normalize).toSet()) {
       var real = candidate;
       if (Platform.isMacOS) {
@@ -427,18 +427,20 @@ extension _FileServiceScan on FileService {
           // A configured location can be missing or inaccessible.
         }
       }
-      if (!normalized.contains(real) &&
-          (!Platform.isMacOS ||
-              !normalized.any((root) => sameFilesystemEntry(root, real)))) {
-        normalized.add(real);
+      if (!normalized.any(
+        (root) =>
+            root.canonical == real ||
+            (Platform.isMacOS && sameFilesystemEntry(root.canonical, real)),
+      )) {
+        normalized.add((path: candidate, canonical: real));
       }
     }
     final roots = <String>[];
     for (final c in normalized) {
       final nested = normalized.any(
-        (other) => other != c && p.isWithin(other, c),
+        (other) => p.isWithin(other.canonical, c.canonical),
       );
-      if (!nested) roots.add(c);
+      if (!nested) roots.add(c.path);
     }
     return roots;
   }
