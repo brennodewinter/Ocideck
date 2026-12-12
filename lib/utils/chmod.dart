@@ -16,15 +16,14 @@ final RegExp _mode = RegExp(r'^[0-7]{3,4}$');
 /// beslist of dat een stille mislukking is (een map die best effort wordt beperkt) of een
 /// weigering (een geheim dat niet met wijde rechten mag blijven staan).
 ///
-/// Alleen een octale modus komt door, en `--` staat voor de modus: [mode] en [path] kunnen
-/// nooit een optie van `chmod` worden. Vaste argv, geen schil, geen invoer van buiten dat
-/// niet eerst is gecontroleerd.
+/// De octale modus en het absolute pad kunnen niet als optie worden gelezen.
+/// Dit werkt ook met BSD-chmod op macOS-versies zonder de `--`-marker.
 Future<bool> chmodPath(String mode, String path) async {
   if (!_mode.hasMatch(mode)) throw ArgumentError.value(mode, 'mode');
   // De SAST-regel bewaakt netwerkverkeer dat NetGuard niet ziet. `chmod` is niet
   // netwerkvaardig. De uitzondering staat bewust op déze regel en niet op dit bestand: een
   // tweede subproces hier moet wél alarm geven (zie #521).
   // nosemgrep: ocideck-subproces-buiten-de-gitlaag
-  final result = await Process.run('chmod', ['--', mode, path]);
+  final result = await Process.run('chmod', [mode, File(path).absolute.path]);
   return result.exitCode == 0;
 }
