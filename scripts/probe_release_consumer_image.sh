@@ -69,6 +69,7 @@ case "$profile" in
     flatpak --system install -y --noninteractive --no-deps --no-related --bundle /dist/artifact
     app="$(flatpak --system info --show-location com.dewinter.ocideck)"
     flatpak --system info --show-metadata com.dewinter.ocideck | grep -Fx 'runtime=org.gnome.Platform/x86_64/50'
+    test -s "$app/files/share/metainfo/com.dewinter.ocideck.metainfo.xml"
     test -x "$app/files/bin/ocideck"
     test -x "$app/files/bin/git"
     test -x "$app/files/lib/ocideck/ocideck"

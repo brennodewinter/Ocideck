@@ -389,12 +389,16 @@ EOF
   # build-finish's icon validator starts bubblewrap, which nested CI containers
   # cannot use; the same checked files are exported directly instead.
   flatpak build-finish --no-exports "$root" \
-    --share=ipc --share=network --socket=x11 --socket=wayland \
+    --share=ipc --share=network --socket=fallback-x11 --socket=wayland \
     --socket=pulseaudio --device=dri --filesystem=home \
     --talk-name=org.freedesktop.secrets >/dev/null
   install -Dm0644 "$DESKTOP" "$root/export/share/applications/$APP_ID.desktop"
   install -Dm0644 "$ICON_SRC" \
     "$root/export/share/icons/hicolor/512x512/apps/$APP_ID.png"
+  for prefix in "$root/files" "$root/export"; do
+    install -Dm0644 "$REPO_ROOT/packaging/linux/$APP_ID.metainfo.xml" \
+      "$prefix/share/metainfo/$APP_ID.metainfo.xml"
+  done
   # Only the icon validator runs without bubblewrap; the shipped app retains
   # the permissions above. Forgejo's Docker runner cannot nest namespaces.
   flatpak build-export --disable-sandbox "$repo" "$root" stable >/dev/null
