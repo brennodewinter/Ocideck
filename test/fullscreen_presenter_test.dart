@@ -876,9 +876,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a failed blackout update is retried for the audience', (
-    tester,
-  ) async {
+  testWidgets('a blackout update without an answer is retried', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -896,10 +894,7 @@ void main() {
       final update = Map<String, dynamic>.from(args['arguments'] as Map);
       if (update['blank'] == 1 && failBlackoutOnce) {
         failBlackoutOnce = false;
-        throw PlatformException(
-          code: 'CHANNEL_UNREGISTERED',
-          message: 'audience bridge was briefly unavailable',
-        );
+        return Completer<Object?>().future;
       }
       delivered.add(update);
       return null;
@@ -934,6 +929,8 @@ void main() {
 
     // De eerste B-update raakte onderweg kwijt. Zonder automatische herkansing
     // blijft de beamer de dia tonen terwijl de laptop al zwart is.
+    await tester.pump(const Duration(seconds: 2));
+    expect(delivered.last['blank'], 0);
     await tester.pump(const Duration(milliseconds: 200));
     expect(delivered.last['blank'], 1);
 
