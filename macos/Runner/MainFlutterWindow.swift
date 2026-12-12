@@ -31,6 +31,24 @@ class MainFlutterWindow: NSWindow {
     }
     ClipboardHtmlHandler.shared.register(
       messenger: flutterViewController.engine.binaryMessenger)
+    let windowChannel = FlutterMethodChannel(
+      name: "ocideck/window", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    windowChannel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "getPresentationDisplays" else {
+        return result(FlutterMethodNotImplemented)
+      }
+      let screens = NSScreen.screens
+      let screenNumber = NSDeviceDescriptionKey("NSScreenNumber")
+      let top = screens.first?.frame.maxY ?? 0
+      let displays: [[String: Any]] = screens.compactMap { screen in
+        guard let id = screen.deviceDescription[screenNumber] as? NSNumber else { return nil }
+        let frame = screen.frame
+        return ["id": id.stringValue, "x": frame.minX, "y": top - frame.maxY,
+                "width": frame.width, "height": frame.height]
+      }
+      let presenter = self?.screen?.deviceDescription[screenNumber] as? NSNumber
+      result(["displays": displays, "presenter": presenter?.stringValue as Any? ?? NSNull()])
+    }
     let trashChannel = FlutterMethodChannel(
       name: "ocideck/trash", binaryMessenger: flutterViewController.engine.binaryMessenger)
     trashChannel.setMethodCallHandler { call, result in

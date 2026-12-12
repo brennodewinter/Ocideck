@@ -41,6 +41,8 @@ class FlutterWindow: NSObject {
     private var willBecomeActiveObserver: NSObjectProtocol?
     private var didResignActiveObserver: NSObjectProtocol?
     private var closeObserver: NSObjectProtocol?
+    private var screenObserver: NSObjectProtocol?
+    private var coveredDisplay: CGDirectDisplayID?
     private var pendingDisplayMove: (() -> Void)?
 
     init(windowId: WindowId, windowArgument: String, window: NSWindow) {
@@ -65,6 +67,20 @@ class FlutterWindow: NSObject {
             self?.didChangeOcclusionState(notification)
         }
 
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self, let display = self.coveredDisplay else { return }
+            if CGDisplayIsOnline(display) == 0 || !NSScreen.screens.contains(where: {
+                ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")]
+                    as? NSNumber)?.uint32Value == display
+            }) {
+                self.window.orderOut(nil)
+                self.coveredDisplay = nil
+            }
+        }
+
         closeObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.willCloseNotification, object: window, queue: .main
         ) { [weak self, windowId] _ in
@@ -79,6 +95,9 @@ class FlutterWindow: NSObject {
         }
         if let didResignActiveObserver = didResignActiveObserver {
             NotificationCenter.default.removeObserver(didResignActiveObserver)
+        }
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
         }
         if let closeObserver = closeObserver {
             NotificationCenter.default.removeObserver(closeObserver)
@@ -113,7 +132,8 @@ class FlutterWindow: NSObject {
         cancelPendingDisplayMove()
         let screens = NSScreen.screens
         let identities = screens.map {
-            String(UInt(bitPattern: Unmanaged.passUnretained($0).toOpaque()))
+            ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?
+                .stringValue ?? ""
         }
         guard let presenter = args?["presenterDisplay"] as? String,
             let target = args?["targetDisplay"] as? String,
@@ -188,6 +208,7 @@ class FlutterWindow: NSObject {
             NSApp.activate(ignoringOtherApps: true)
             result(nil)
         case "window_hide":
+            coveredDisplay = nil
             window.orderOut(nil)
             result(nil)
         case "window_close":
@@ -232,7 +253,8 @@ class FlutterWindow: NSObject {
             let targetID = args?["targetDisplay"] as? String
             if presenterID != nil || targetID != nil {
                 let identities = screens.map {
-                    String(UInt(bitPattern: Unmanaged.passUnretained($0).toOpaque()))
+                    ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?
+                .stringValue ?? ""
                 }
                 guard let presenterID = presenterID, let targetID = targetID,
                     let index = audienceDisplayIndex(identities, presenter: presenterID, target: targetID)
@@ -306,6 +328,7 @@ class FlutterWindow: NSObject {
                 // stealing keyboard focus from the presenter window.
                 window.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
                 window.isOpaque = true
+                coveredDisplay = displayID
                 window.setFrame(frame, display: true)
                 window.orderFrontRegardless()
                 window.setIsVisible(true)
