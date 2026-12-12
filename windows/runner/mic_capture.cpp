@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <atomic>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -35,7 +36,8 @@ HWND g_window = nullptr;
 std::unique_ptr<flutter::EventSink<EncodableValue>> g_sink;
 std::thread g_thread;
 HANDLE g_stop = nullptr;
-bool g_running = false;
+std::atomic<bool> g_running{false};
+bool g_deliver_events = false;
 
 std::string WideToUtf8(const std::wstring& wide) {
   if (wide.empty()) return {};
@@ -128,15 +130,15 @@ void AppendS16(const BYTE* data, UINT32 frames, const WAVEFORMATEX* format,
 void PostEnded(const char* cause) {
   if (g_window == nullptr) return;
   auto* text = new std::string(cause);
-  PostMessage(g_window, kMicCaptureMessage, kEndedMessage,
-              reinterpret_cast<LPARAM>(text));
+  if (!PostMessage(g_window, kMicCaptureMessage, kEndedMessage,
+                   reinterpret_cast<LPARAM>(text))) delete text;
 }
 
 void PostPcm(std::vector<uint8_t> bytes) {
   if (g_window == nullptr || bytes.empty()) return;
   auto* owned = new std::vector<uint8_t>(std::move(bytes));
-  PostMessage(g_window, kMicCaptureMessage, kPcmMessage,
-              reinterpret_cast<LPARAM>(owned));
+  if (!PostMessage(g_window, kMicCaptureMessage, kPcmMessage,
+                   reinterpret_cast<LPARAM>(owned))) delete owned;
 }
 
 struct CaptureArgs {
@@ -209,7 +211,7 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
       SetEvent(g_stop);
       PostEnded("sourceLost");
     }
-    ULONG references_ = 1;
+    volatile LONG references_ = 1;
     std::mutex callback_mutex_;
     bool active_ = true;
     std::wstring id_;
@@ -259,21 +261,31 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
     const size_t flush_at =
         static_cast<size_t>(std::max(rate, 1)) * channels;
     while (WaitForSingleObject(g_stop, 0) != WAIT_OBJECT_0) {
-      WaitForSingleObject(audio_event, 200);
+      const auto waited = WaitForSingleObject(audio_event, 200);
       if (WaitForSingleObject(g_stop, 0) == WAIT_OBJECT_0) break;
-      UINT32 packet = 0;
-      while (SUCCEEDED(capture->GetNextPacketSize(&packet)) && packet > 0) {
-        BYTE* data = nullptr;
-        UINT32 frames = 0;
-        DWORD flags = 0;
-        const HRESULT got =
-            capture->GetBuffer(&data, &frames, &flags, nullptr, nullptr);
-        if (got == AUDCLNT_E_DEVICE_INVALIDATED) {
+      if (waited == WAIT_TIMEOUT) continue;
+      if (waited != WAIT_OBJECT_0) {
+        PostEnded("sourceLost");
+        break;
+      }
+      while (WaitForSingleObject(g_stop, 0) != WAIT_OBJECT_0) {
+        UINT32 packet = 0;
+        HRESULT status = capture->GetNextPacketSize(&packet);
+        if (FAILED(status)) {
           PostEnded("sourceLost");
           SetEvent(g_stop);
           break;
         }
-        if (FAILED(got)) break;
+        if (packet == 0) break;
+        BYTE* data = nullptr;
+        UINT32 frames = 0;
+        DWORD flags = 0;
+        status = capture->GetBuffer(&data, &frames, &flags, nullptr, nullptr);
+        if (FAILED(status)) {
+          PostEnded("sourceLost");
+          SetEvent(g_stop);
+          break;
+        }
         if ((flags & AUDCLNT_BUFFERFLAGS_SILENT) != 0 || data == nullptr) {
           std::vector<BYTE> zeros(static_cast<size_t>(frames) * mix->nBlockAlign,
                                   0);
@@ -281,12 +293,15 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
         } else {
           AppendS16(data, frames, mix, &pending);
         }
-        capture->ReleaseBuffer(frames);
+        if (FAILED(capture->ReleaseBuffer(frames))) {
+          PostEnded("sourceLost");
+          SetEvent(g_stop);
+          break;
+        }
         if (pending.size() >= flush_at) {
           PostPcm(std::move(pending));
           pending.clear();
         }
-        capture->GetNextPacketSize(&packet);
       }
     }
     if (!pending.empty()) PostPcm(std::move(pending));
@@ -295,7 +310,7 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
   if (notify != nullptr && enumerator != nullptr) {
     notify->Deactivate();
     const auto unregistered = enumerator->UnregisterEndpointNotificationCallback(notify);
-    if (SUCCEEDED(unregistered) || unregistered == E_NOTFOUND) {
+    if (SUCCEEDED(unregistered) || unregistered == HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) {
       notify->Release();
     }
   }
@@ -306,6 +321,7 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
   if (enumerator != nullptr) enumerator->Release();
   if (audio_event != nullptr) CloseHandle(audio_event);
   if (SUCCEEDED(init)) CoUninitialize();
+  g_running = false;
 }
 
 EncodableList ListInputs() {
@@ -373,9 +389,53 @@ void Fail(std::unique_ptr<flutter::MethodResult<EncodableValue>> result,
   result->Error(code, message);
 }
 
+std::unique_ptr<flutter::MethodResult<EncodableValue>> g_open_result;
+std::shared_ptr<CaptureArgs> g_start_args;
+UINT_PTR g_start_timer = 0;
+std::chrono::steady_clock::time_point g_start_deadline;
+
+void FinishPendingStartup() {
+  KillTimer(nullptr, g_start_timer);
+  g_start_timer = 0;
+  g_start_args.reset();
+}
+
+void CALLBACK CheckStartup(HWND, UINT, UINT_PTR, DWORD) {
+  if (!g_start_args || !g_open_result) return;
+  const auto started = g_start_args->startup.WaitFor(std::chrono::milliseconds(0));
+  if (!started && std::chrono::steady_clock::now() < g_start_deadline) return;
+  FinishPendingStartup();
+  auto result = std::move(g_open_result);
+  const HRESULT hr = started ? static_cast<HRESULT>(started->status)
+                             : HRESULT_FROM_WIN32(ERROR_TIMEOUT);
+  if (!started || FAILED(hr) || !g_running ||
+      started->sample_rate <= 0 || started->channels <= 0) {
+    SetEvent(g_stop);
+    const char* code = hr == E_ACCESSDENIED ? "permissionDenied" : "sourceUnavailable";
+    Fail(std::move(result), code, "microfoon openen mislukt");
+    return;
+  }
+  g_deliver_events = true;
+  EncodableMap ok;
+  ok[EncodableValue("sampleRate")] = EncodableValue(started->sample_rate);
+  ok[EncodableValue("channels")] = EncodableValue(started->channels);
+  result->Success(EncodableValue(ok));
+}
+
+void DiscardQueuedCaptureMessages() {
+  MSG message;
+  while (PeekMessage(&message, g_window, kMicCaptureMessage, kMicCaptureMessage, PM_REMOVE)) {
+    if (message.wParam == kPcmMessage) {
+      delete reinterpret_cast<std::vector<uint8_t>*>(message.lParam);
+    } else if (message.wParam == kEndedMessage) {
+      delete reinterpret_cast<std::string*>(message.lParam);
+    }
+  }
+}
+
 void HandleOpen(const EncodableValue* arguments,
                 std::unique_ptr<flutter::MethodResult<EncodableValue>> result) {
-  if (g_running) {
+  if (g_running || g_open_result) {
     Fail(std::move(result), "sourceUnavailable", "microfoon is al open");
     return;
   }
@@ -387,36 +447,37 @@ void HandleOpen(const EncodableValue* arguments,
       device_id = std::get<std::string>(it->second);
     }
   }
+  if (g_thread.joinable()) g_thread.join();
+  g_deliver_events = false;
+  DiscardQueuedCaptureMessages();
   if (g_stop == nullptr) g_stop = CreateEvent(nullptr, TRUE, FALSE, nullptr);
+  if (!g_stop) {
+    Fail(std::move(result), "sourceUnavailable", "microfoon openen mislukt");
+    return;
+  }
   ResetEvent(g_stop);
   auto args = std::make_shared<CaptureArgs>();
   args->device_id = Utf8ToWide(device_id);
   args->use_default = device_id.empty();
-  g_thread = std::thread(CaptureMain, args);
-  const auto started = args->startup.WaitFor(std::chrono::seconds(5));
-  const HRESULT hr = started ? static_cast<HRESULT>(started->status)
-                             : HRESULT_FROM_WIN32(ERROR_TIMEOUT);
-  const int rate = started ? started->sample_rate : 0;
-  const int channels = started ? started->channels : 0;
-  if (FAILED(hr) || rate <= 0 || channels <= 0) {
-    SetEvent(g_stop);
-    if (g_thread.joinable()) g_thread.join();
-    const char* code =
-        hr == E_ACCESSDENIED ? "permissionDenied" : "sourceUnavailable";
-    Fail(std::move(result), code, "microfoon openen mislukt");
+  g_start_timer = SetTimer(nullptr, 0, 20, CheckStartup);
+  if (!g_start_timer) {
+    Fail(std::move(result), "sourceUnavailable", "microfoon openen mislukt");
     return;
   }
+  g_open_result = std::move(result);
+  g_start_args = args;
+  g_start_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
   g_running = true;
-  EncodableMap ok;
-  ok[EncodableValue("sampleRate")] = EncodableValue(rate);
-  ok[EncodableValue("channels")] = EncodableValue(channels);
-  result->Success(EncodableValue(ok));
+  g_thread = std::thread(CaptureMain, args);
 }
 
 void HandleStop() {
+  g_deliver_events = false;
   if (g_stop != nullptr) SetEvent(g_stop);
-  if (g_thread.joinable()) g_thread.join();
-  g_running = false;
+  if (g_open_result) {
+    FinishPendingStartup();
+    Fail(std::move(g_open_result), "sourceUnavailable", "microfoon openen geannuleerd");
+  }
 }
 
 class MicEvents : public flutter::StreamHandler<EncodableValue> {
@@ -491,6 +552,8 @@ void RegisterMicCapture(flutter::BinaryMessenger* messenger, HWND window) {
 
 void ShutdownMicCapture() {
   HandleStop();
+  if (g_thread.joinable()) g_thread.join();
+  DiscardQueuedCaptureMessages();
   g_sink.reset();
   g_methods.reset();
   g_channel.reset();
@@ -504,7 +567,7 @@ void ShutdownMicCapture() {
 void HandleMicCaptureMessage(WPARAM wparam, LPARAM lparam) {
   if (wparam == kPcmMessage) {
     auto* bytes = reinterpret_cast<std::vector<uint8_t>*>(lparam);
-    if (g_sink != nullptr && bytes != nullptr) {
+    if (g_deliver_events && g_sink != nullptr && bytes != nullptr) {
       g_sink->Success(EncodableValue(*bytes));
     }
     delete bytes;
@@ -512,7 +575,8 @@ void HandleMicCaptureMessage(WPARAM wparam, LPARAM lparam) {
   }
   if (wparam == kEndedMessage) {
     auto* cause = reinterpret_cast<std::string*>(lparam);
-    if (g_sink != nullptr && cause != nullptr) {
+    if (g_deliver_events && g_sink != nullptr && cause != nullptr) {
+      g_deliver_events = false;
       EncodableMap event;
       event[EncodableValue("event")] = EncodableValue("ended");
       event[EncodableValue("cause")] = EncodableValue(*cause);

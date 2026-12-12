@@ -114,7 +114,7 @@ class ActivationCompletionHandler
   }
 
  private:
-  volatile ULONG ref_ = 1;
+  volatile LONG ref_ = 1;
 };
 
 // ---------------------------------------------------------------------------
@@ -505,16 +505,23 @@ void ApplicationLoopbackCapturer::CaptureThread() {
     if (wait_result == WAIT_TIMEOUT) continue;
     if (wait_result != WAIT_OBJECT_0) break;
 
-    UINT32 packet_size = 0;
-    while (SUCCEEDED(capture_client_->GetNextPacketSize(&packet_size)) &&
-           packet_size > 0) {
+    while (running_ && TargetStillRunning()) {
+      UINT32 packet_size = 0;
+      if (FAILED(capture_client_->GetNextPacketSize(&packet_size))) {
+        running_ = false;
+        break;
+      }
+      if (packet_size == 0) break;
       BYTE*  data       = nullptr;
       UINT32 num_frames = 0;
       DWORD  flags      = 0;
 
       HRESULT hr = capture_client_->GetBuffer(&data, &num_frames, &flags,
                                               nullptr, nullptr);
-      if (FAILED(hr)) break;
+      if (FAILED(hr)) {
+        running_ = false;
+        break;
+      }
 
       if (num_frames > 0) {
         // For silent packets write zeros; for real packets convert to int16.
@@ -561,11 +568,15 @@ void ApplicationLoopbackCapturer::CaptureThread() {
           }
         }
       }
-      capture_client_->ReleaseBuffer(num_frames);
+      if (FAILED(capture_client_->ReleaseBuffer(num_frames))) {
+        running_ = false;
+        break;
+      }
     }
   }
 
   running_ = false;
+  audio_client_->Stop();
   if (task) AvRevertMmThreadCharacteristics(task);
   CoUninitialize();
 }
