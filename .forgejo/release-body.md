@@ -40,6 +40,8 @@ Verify the download below before opening it.
   administrator rights, choose the per-user install when it asks. To upgrade,
   close OciDeck and run the new installer: it reuses the existing installation
   folder and replaces the app while keeping your settings and presentations.
+  The winget package upgrades machine-wide installations. For a per-user
+  installation, use the downloaded installer in per-user mode.
 - **Portable zip** (`ocideck-windows-x64-@VERSIE@.zip`) — unpack and run
   `OciDeck/ocideck.exe`. Extract future versions into the same parent folder
   and confirm replacement of existing files. Older downloads used a versioned
