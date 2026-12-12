@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../utils/executable_path.dart';
 import '../../utils/log.dart';
 import 'git_cli.dart';
 
@@ -428,10 +429,10 @@ class NativeGitCli implements GitCli {
 }
 
 @visibleForTesting
-String safeGitPath(String path) => path
-    .split(Platform.isWindows ? ';' : ':')
-    .where((part) => part.isNotEmpty && p.isAbsolute(part))
-    .join(Platform.isWindows ? ';' : ':');
+String safeGitPath(String path, {bool? windows}) => executablePathDirectories(
+  path,
+  windows: windows,
+).join((windows ?? Platform.isWindows) ? ';' : ':');
 
 /// Only app-owned helper paths may cross the Git environment boundary.
 @visibleForTesting
@@ -452,7 +453,7 @@ String gitPathFromEnvironment(
   final isWindows = windows ?? Platform.isWindows;
   for (final entry in environment.entries) {
     if (isWindows ? entry.key.toUpperCase() == 'PATH' : entry.key == 'PATH') {
-      return safeGitPath(entry.value);
+      return safeGitPath(entry.value, windows: isWindows);
     }
   }
   return '';

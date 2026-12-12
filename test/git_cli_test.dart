@@ -173,9 +173,9 @@ void main() {
     });
 
     test('Windows leest ook Path met andere hoofdletters', () {
-      final absolute = Platform.isWindows ? r'C:\Windows' : '/usr/bin';
+      const absolute = r'C:\Program Files\Git\cmd';
       expect(
-        gitPathFromEnvironment({'Path': absolute}, windows: true),
+        gitPathFromEnvironment({'Path': '"$absolute";.'}, windows: true),
         absolute,
       );
       expect(gitPathFromEnvironment({'Path': absolute}, windows: false), '');
