@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../utils/asset_destination.dart';
 import '../utils/atomic_file.dart';
 import '../utils/log.dart';
+import '../utils/linux_private_directory.dart';
 import 'recovery_service.dart';
 
 /// De stagingmap: waar media landt van een deck dat nog geen eigen map op
@@ -53,6 +54,20 @@ class AssetStaging {
           ? await getApplicationSupportDirectory()
           : await getTemporaryDirectory();
       final root = p.join(base.path, rootDirName);
+      if (Platform.isLinux && !await Directory(root).exists()) {
+        // Recovery files saved by older versions name the old staging paths.
+        // Reuse a verified user-owned directory so those files still resolve.
+        final legacy = p.join(
+          (await getTemporaryDirectory()).path,
+          rootDirName,
+        );
+        if (isLinuxOwnerWritableDirectory(legacy) &&
+            await restrictLinuxDirectory(Directory(legacy)) &&
+            isLinuxPrivateDirectory(legacy)) {
+          _rootPath = legacy;
+          return;
+        }
+      }
       final type = await FileSystemEntity.type(root, followLinks: false);
       if (type != FileSystemEntityType.notFound &&
           type != FileSystemEntityType.directory) {
@@ -234,6 +249,7 @@ class AssetStaging {
     if (root == null) return null;
     final base = Directory(root);
     await base.create(recursive: true);
+    if (Platform.isLinux && !await restrictLinuxDirectory(base)) return null;
     final dir = await base.createTemp('deck_');
     _sessionDir = dir;
     return dir;
