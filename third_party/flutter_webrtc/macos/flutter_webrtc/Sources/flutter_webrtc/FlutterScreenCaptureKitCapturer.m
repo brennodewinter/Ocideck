@@ -111,12 +111,18 @@
     return nil;
   }
 
-  if (sourceId != nil && sourceId.length > 0) {
+  if (sourceId != nil) {
+    NSString *displayId = sourceId;
+    NSArray<NSString *> *parts = [sourceId componentsSeparatedByString:@":"];
+    if (parts.count == 3 && [parts[0] isEqualToString:@"screen"]) {
+      displayId = parts[1];
+    }
     for (SCDisplay *display in content.displays) {
-      if ([[NSString stringWithFormat:@"%u", display.displayID] isEqualToString:sourceId]) {
+      if ([[NSString stringWithFormat:@"%u", display.displayID] isEqualToString:displayId]) {
         return display;
       }
     }
+    return nil;
   }
 
   CGDirectDisplayID mainDisplay = CGMainDisplayID();

@@ -107,13 +107,14 @@ NSArray<RTCDesktopSource*>* _captureSources;
   } else if ([videoConstraints isKindOfClass:[NSDictionary class]]) {
     NSDictionary* deviceId = videoConstraints[@"deviceId"];
     if (deviceId != nil && [deviceId isKindOfClass:[NSDictionary class]]) {
-      if (deviceId[@"exact"] != nil) {
-        sourceId = deviceId[@"exact"];
-        if (sourceId == nil) {
-          result(@{@"error" : @"No deviceId.exact found"});
-          return;
-        }
+      id exact = deviceId[@"exact"];
+      if (![exact isKindOfClass:[NSString class]] || [exact length] == 0) {
+        result([FlutterError errorWithCode:@"InvalidDisplaySource"
+                                   message:@"Expected a screen source ID"
+                                   details:nil]);
+        return;
       }
+      sourceId = exact;
     } else {
       // fall back to default screen if no deviceId is specified
       useDefaultScreen = YES;
@@ -136,7 +137,9 @@ NSArray<RTCDesktopSource*>* _captureSources;
   } else {
     source = [self getSourceById:sourceId];
     if (source == nil) {
-      result(@{@"error" : [NSString stringWithFormat:@"No source found for id: %@", sourceId]});
+      result([FlutterError errorWithCode:@"DisplaySourceUnavailable"
+                                 message:@"The selected screen source no longer exists"
+                                 details:nil]);
       return;
     }
     if (source.sourceType == RTCDesktopSourceTypeScreen) {
@@ -165,8 +168,12 @@ NSArray<RTCDesktopSource*>* _captureSources;
                                           }];
     } else {
       NSLog(@"ScreenCaptureKit unavailable or unsupported, falling back to RTCDesktopCapturer");
-      desktopCapturer = [[RTCDesktopCapturer alloc] initWithDefaultScreen:self
-                                                          captureDelegate:videoProcessingAdapter];
+      desktopCapturer = source
+          ? [[RTCDesktopCapturer alloc] initWithSource:source
+                                             delegate:self
+                                      captureDelegate:videoProcessingAdapter]
+          : [[RTCDesktopCapturer alloc] initWithDefaultScreen:self
+                                              captureDelegate:videoProcessingAdapter];
     }
   }
 
