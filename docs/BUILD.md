@@ -1497,6 +1497,11 @@ design and the remaining phases (an rpm repo; Snap) are in
   a native Linux desktop launch remains a manual release check. `publiceren`
   needs all four jobs. `test/linux_packaging_test.dart` pins the wiring.
 
+The Linux file picker uses the [FileChooser portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.FileChooser.html).
+A document path returned by this portal keeps its access grant across sessions.
+Keep the returned path in Flatpak project settings. If access is revoked or the
+folder moves, reopen the folder through the picker.
+
 ### AUR package
 
 `packaging/aur/PKGBUILD` is `ocideck-bin`: it installs the release tarball on

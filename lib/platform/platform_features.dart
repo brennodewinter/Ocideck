@@ -49,6 +49,8 @@ bool get supportsNetworkDeckSources => impl.supportsNetworkDeckSources;
 /// Zet de URI van een desktop-mapkiezer om naar het bestaande padformaat.
 /// Uri.directory voegt een afsluitende scheiding toe; normalisatie voorkomt
 /// dubbele bibliotheken en zoekmappen na de overstap naar de URI-API.
+/// De Linux FileChooser-portal bewaart de toestemming voor de gekozen URI
+/// over sessies heen. Laat een documentportalpad dus binnen de portal.
 String? localDirectoryPath(Uri? directory) =>
     directory == null || directory.scheme != 'file'
     ? null
