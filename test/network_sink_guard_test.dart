@@ -260,11 +260,6 @@ void main() {
     // dichtgetimmerde omgeving (includeParentEnvironment: false) zodat een
     // GIT_TRACE_* uit de schil van de gebruiker het token niet wegschrijft.
     'lib/services/git/git_cli_io.dart': 1,
-    // De ene `chmod`: de datamappen op Linux (700) en een bestand met een geheim erin (600),
-    // beide via `lib/utils/chmod.dart`. Vaste argv, geen schil, een octale modus met `--`
-    // ervoor, en het pad komt van `path_provider` of is dat van een bestand dat de aanroeper
-    // zojuist zelf maakte. Dart heeft geen permissie-API.
-    'lib/utils/chmod.dart': 1,
     // De whisper-cli-helper (#2512). Dezelfde §10.2-vorm als de git-laag:
     // argv-array zonder schil, includeParentEnvironment: false met een
     // toelatingslijst-omgeving, begrensde uitvoer en een SIGKILL-tijdslimiet.
@@ -275,20 +270,13 @@ void main() {
     // met argv-array, geen schil, lege omgeving, tijdslimiet en kill.
     // De decoder heeft geen netwerkcode — lokaal systeemsubproces.
     'lib/services/transcription/file_capture_source_io.dart': 1,
-    // Linux-opname (#2516, #2520). Vier starts, allemaal argv zonder
-    // schil en zonder geërfde omgeving: parecord (de opname), pactl
-    // (de bronnenlijst), which (het pad van die twee) en df (vrije
-    // ruimte). PATH staat op de toelatingslijst omdat which en df bij
-    // naam heten; de rest van de omgeving gaat niet mee.
-    // Extra bronlijst via de geïnstalleerde helper: vast argv, geen shell,
-    // omgevingstoelatingslijst, Dart-time-out en native deadline van 2 s.
-    'lib/services/transcription/linux_mic_recorder_io.dart': 5,
-    // Linux IPC: stat leest alleen uid en modus voor de privémappencheck.
-    // Vast pad, argumenten zonder shell, lege omgeving en korte kill-deadline.
-    'lib/services/single_instance.dart': 1,
+    // Linux-opname. Vier starts met vaste argumenten, zonder shell en zonder
+    // geërfde omgeving: opname, pactl, vrije ruimte en de native bronlijst.
+    // De native bronlijst heeft een Dart-time-out en een native deadline.
+    'lib/services/transcription/linux_mic_recorder_io.dart': 4,
   };
 
-  test('een subproces blijft binnen de twee plekken die het mogen', () {
+  test('subprocessen blijven op de toegelaten plekken', () {
     scan(
       sink: RegExp(r'\bProcess\.(start|run|runSync|startSync)\('),
       allowedFiles: subprocessCount.keys.toSet(),
