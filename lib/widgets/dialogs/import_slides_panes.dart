@@ -140,7 +140,7 @@ class _ImportSlidesPanes extends StatelessWidget {
     final fileName = presentation.fileName;
     final date = formatModifiedDate(presentation.modified);
     final count = result.slides.length;
-    final slideLabel = count == 1 ? l10n.d('slide') : l10n.d('dia’s');
+    final slideLabel = count == 1 ? l10n.d('slide') : l10n.d('slides');
     final details = [
       '$count $slideLabel',
       if (date.isNotEmpty) date,

@@ -293,6 +293,8 @@ void main() {
       final second = _presentationRow(dir, 'andere-bron.md');
       expect(first, findsOneWidget);
       expect(second, findsOneWidget);
+      // Het telwoord volgt de rest van de dialoog: slide/slides, niet dia’s (#3584).
+      expect(find.textContaining(RegExp(r'^2 slides\b')), findsNWidgets(2));
       expect(find.byType(SlidePreviewWidget), findsNWidgets(2));
       expect(
         tester.getRect(first).right,
@@ -311,6 +313,7 @@ void main() {
       await tester.pump();
       expect(_previewTitles(tester), ['Eerste bron']);
       expect(second, findsOneWidget);
+      expect(find.textContaining(RegExp(r'^1 slide\b')), findsNWidgets(2));
       await tester.tap(find.text('Selecteer alles'));
       await tester.pump();
       expect(find.text('Importeren (1)'), findsOneWidget);
