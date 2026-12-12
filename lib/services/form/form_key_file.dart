@@ -34,7 +34,7 @@ Future<void> writeSecretFile(String path, String text) async {
     } else {
       await temp.create(exclusive: true);
       created = true;
-      if (!await _restrict(temp.path)) {
+      if (!await chmodPath('600', temp.path)) {
         throw FileSystemException('rechten niet te beperken', path);
       }
       final out = await temp.open(mode: FileMode.write);
@@ -61,15 +61,5 @@ Future<void> _replace(File temp, File target) async {
     if (!await target.exists()) rethrow;
     await target.delete();
     await temp.rename(target.path);
-  }
-}
-
-/// `chmod 600`; een systeem zonder `chmod` is een weigering, geen reden om het geheim dan maar
-/// met de standaardrechten te schrijven.
-Future<bool> _restrict(String path) async {
-  try {
-    return await chmodPath('600', path);
-  } on ProcessException {
-    return false;
   }
 }

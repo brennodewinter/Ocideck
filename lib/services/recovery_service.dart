@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 
 import '../models/markdown_kind.dart';
 import '../utils/atomic_file.dart';
-import '../utils/chmod.dart';
+import '../utils/linux_private_directory.dart';
 import '../utils/json_depth_guard.dart';
 import '../utils/log.dart';
 import 'recovery_process_stub.dart'
@@ -211,7 +211,7 @@ class RecoveryService {
     final dir = await _resolveDir();
     if (!dir.existsSync()) await dir.create(recursive: true);
     if (!kIsWeb && Platform.isLinux) {
-      final hardened = await chmodPath('700', dir.path);
+      final hardened = await restrictLinuxDirectory(dir);
       if (!hardened) {
         throw FileSystemException(
           'Recovery directory could not be restricted to its owner',
