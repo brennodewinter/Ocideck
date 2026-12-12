@@ -76,7 +76,12 @@ bool checkAssuranceInventory({
 
 bool _check(String path, String name, Iterable<String> entries, bool write) {
   final sorted = entries.toList()..sort();
-  final hash = sha256.convert(utf8.encode(sorted.join('\n')));
+  final digest = sha256.convert(utf8.encode(sorted.join('\n'))).toString();
+  // Groepeer de hextekens zodat een reeks cijfers geen persoonsnummer lijkt.
+  final hash = [
+    for (var start = 0; start < digest.length; start += 8)
+      digest.substring(start, start + 8),
+  ].join(':');
   final expected = '<!-- assurance-inventory $name: ${sorted.length} $hash -->';
   final pattern = RegExp(
     '^<!-- assurance-inventory $name: .* -->\$',
