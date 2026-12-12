@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cstring>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -159,17 +160,27 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
     STDMETHODIMP QueryInterface(REFIID riid, void** object) override {
       if (riid == __uuidof(IUnknown) || riid == __uuidof(IMMNotificationClient)) {
         *object = this;
+        AddRef();
         return S_OK;
       }
       *object = nullptr;
       return E_NOINTERFACE;
     }
-    STDMETHODIMP_(ULONG) AddRef() override { return 1; }
-    STDMETHODIMP_(ULONG) Release() override { return 1; }
+    STDMETHODIMP_(ULONG) AddRef() override {
+      return InterlockedIncrement(&references_);
+    }
+    STDMETHODIMP_(ULONG) Release() override {
+      const auto remaining = InterlockedDecrement(&references_);
+      if (remaining == 0) delete this;
+      return remaining;
+    }
+    void Deactivate() {
+      std::lock_guard<std::mutex> lock(callback_mutex_);
+      active_ = false;
+    }
     STDMETHODIMP OnDeviceStateChanged(LPCWSTR id, DWORD state) override {
       if (id != nullptr && id_ == id && state != DEVICE_STATE_ACTIVE) {
-        PostEnded("sourceLost");
-        SetEvent(g_stop);
+        HandleSourceLoss();
       }
       return S_OK;
     }
@@ -182,8 +193,7 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
       // A new default while we were on the default is a device switch.
       // Stop. Do not reopen on the new endpoint.
       if (use_default_ && flow == eCapture) {
-        PostEnded("sourceLost");
-        SetEvent(g_stop);
+        HandleSourceLoss();
       }
       return S_OK;
     }
@@ -192,6 +202,16 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
     }
 
    private:
+    void HandleSourceLoss() {
+      std::lock_guard<std::mutex> lock(callback_mutex_);
+      if (!active_) return;
+      active_ = false;
+      SetEvent(g_stop);
+      PostEnded("sourceLost");
+    }
+    ULONG references_ = 1;
+    std::mutex callback_mutex_;
+    bool active_ = true;
     std::wstring id_;
     bool use_default_;
   };
@@ -273,8 +293,11 @@ void CaptureMain(std::shared_ptr<CaptureArgs> args) {
     client->Stop();
   }
   if (notify != nullptr && enumerator != nullptr) {
-    enumerator->UnregisterEndpointNotificationCallback(notify);
-    delete notify;
+    notify->Deactivate();
+    const auto unregistered = enumerator->UnregisterEndpointNotificationCallback(notify);
+    if (SUCCEEDED(unregistered) || unregistered == E_NOTFOUND) {
+      notify->Release();
+    }
   }
   if (mix != nullptr) CoTaskMemFree(mix);
   if (capture != nullptr) capture->Release();

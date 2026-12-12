@@ -9,6 +9,7 @@
 #include <mmdeviceapi.h>
 #include <roapi.h>
 #include <timeapi.h>
+#include <utility>
 
 // ---------------------------------------------------------------------------
 // ApplicationLoopbackAudio API types
@@ -65,13 +66,20 @@ class ActivationCompletionHandler
   IAudioClient* client_ = nullptr;
   HRESULT activation_result_ = E_FAIL;
 
+  ~ActivationCompletionHandler() {
+    if (client_) client_->Release();
+  }
+
   // IActivateAudioInterfaceCompletionHandler
   HRESULT STDMETHODCALLTYPE ActivateCompleted(
       IActivateAudioInterfaceAsyncOperation* op) override {
     IUnknown* unk = nullptr;
-    op->GetActivateResult(&activation_result_, &unk);
-    if (SUCCEEDED(activation_result_) && unk) {
-      unk->QueryInterface(IID_PPV_ARGS(&client_));
+    const HRESULT retrieved = op->GetActivateResult(&activation_result_, &unk);
+    if (FAILED(retrieved)) activation_result_ = retrieved;
+    if (unk) {
+      if (SUCCEEDED(activation_result_)) {
+        activation_result_ = unk->QueryInterface(IID_PPV_ARGS(&client_));
+      }
       unk->Release();
     }
     if (event_) SetEvent(event_.get());
@@ -288,6 +296,13 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
 
     auto* handler = new ActivationCompletionHandler();
 
+    if (!handler->event_) {
+      handler->Release();
+      RoUninitialize();
+      SetEvent(done_event);
+      return;
+    }
+
     AUDIOCLIENT_ACTIVATION_PARAMS ap = {};
     ap.ActivationType = AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK;
     if (target_pid_ != 0) {
@@ -328,20 +343,16 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
     }
 
 
-    // Failed to create the event in the handler — can't continue.
-    // Abort the activation attempt and clean up, which will cause the callback to never fire.
-    if (!handler->event_) {
-      std::cerr << "[LoopbackCapturer] CreateEvent failed for activation handler.\n";
+    // Windows retains its own handler reference until the completion callback.
+    // Read the result only once the callback has published it via the event.
+    const DWORD waited = WaitForSingleObject(handler->event_.get(), 5000);
+    if (async_op) async_op->Release();
+    if (waited != WAIT_OBJECT_0) {
       handler->Release();
       RoUninitialize();
       SetEvent(done_event);
       return;
     }
-    // MTA: the callback fires on a threadpool thread — no message pump needed.
-    // wait for the callback to signal completion (or timeout after 5 seconds, which
-    // should never happen under normal circumstances).
-    WaitForSingleObject(handler->event_.get(), 5000);
-    if (async_op) async_op->Release();
 
     if (FAILED(handler->activation_result_) || !handler->client_) {
       std::cerr << "[LoopbackCapturer] Activation completed with error: 0x"
@@ -352,7 +363,7 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
       return;
     }
 
-    IAudioClient* client = handler->client_;
+    IAudioClient* client = std::exchange(handler->client_, nullptr);
     handler->Release();
 
     // GetMixFormat is not supported on the loopback IAudioClient (E_NOTIMPL).
@@ -432,8 +443,8 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
   });
 
   WaitForSingleObject(done_event, 7000);
-  CloseHandle(done_event);
   worker.join();
+  CloseHandle(done_event);
 
   if (!result.client) return nullptr;
   mix_format_ = result.fmt;
