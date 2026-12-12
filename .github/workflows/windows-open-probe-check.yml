@@ -55,6 +55,11 @@ jobs:
             $installer = Start-Process -FilePath $installers[0].FullName -PassThru -Wait -ArgumentList `
               '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', "/DIR=`"$destination`""
             if ($installer.ExitCode -ne 0) { throw "Install failed: $($installer.ExitCode)" }
+            $deadline = (Get-Date).AddSeconds(120)
+            while ((Get-Date) -lt $deadline -and -not (Test-Path "$destination\unins000.exe")) {
+              Start-Sleep -Seconds 2
+            }
+            if (-not (Test-Path "$destination\unins000.exe")) { throw 'Installation did not finish.' }
             & powershell.exe -NoProfile -File ./test/release_windows_open_probe_supervisor_test.ps1
             if ($LASTEXITCODE -ne 0) { throw 'Supervisor checks failed.' }
             & ./scripts/windows_open_probe.ps1 -Executable "$destination\ocideck.exe" `

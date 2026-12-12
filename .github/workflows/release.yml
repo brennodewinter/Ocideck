@@ -348,17 +348,28 @@ jobs:
           #    venster pas bij het eerste frame, dus voor de gebruiker is dat
           #    "de app start niet". Het logbestand (#2618) zegt welke mijlpaal
           #    er wel kwam; bij een fout staat het hieronder in het releaselog.
-          $app = Start-Process -FilePath "$doel\ocideck.exe" -PassThru
+          $probe = [guid]::NewGuid().ToString('N')
+          $env:OCIDECK_FIRST_FRAME_PROBE = $probe
+          try {
+            $app = Start-Process -FilePath "$doel\ocideck.exe" -PassThru
+          } finally {
+            Remove-Item Env:\OCIDECK_FIRST_FRAME_PROBE
+          }
           $log = $null; $frame = $false; $wacht = 0
           while (-not $frame -and $wacht -lt 60) {
             Start-Sleep -Seconds 2; $wacht += 2
             $app.Refresh()
             if ($app.HasExited) { break }
-            if (-not $log) {
-              $log = Get-ChildItem -Path $env:APPDATA -Filter 'ocideck.log' -Recurse -ErrorAction SilentlyContinue |
-                Where-Object { $_.Directory.Name -eq 'logs' } | Select-Object -First 1
+            $logs = Get-ChildItem -Path $env:APPDATA -Filter 'ocideck.log' -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.Directory.Name -eq 'logs' }
+            foreach ($candidate in $logs) {
+              if (Select-String -Path $candidate.FullName -Pattern "opstart: eerste frame [$probe]" -SimpleMatch -Quiet) {
+                $log = $candidate
+                $frame = $true
+                break
+              }
             }
-            if ($log) { $frame = Select-String -Path $log.FullName -Pattern 'opstart: eerste frame' -Quiet }
+            if (-not $log) { $log = $logs | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1 }
           }
           $app.Refresh()
           if ($log) {

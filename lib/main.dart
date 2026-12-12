@@ -230,7 +230,14 @@ void _runOciDeck(String? intakeInvitation) {
 void _watchSession() {
   unawaited(
     WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
-      logMilestone('eerste frame');
+      final probe = !kIsWeb && Platform.isWindows
+          ? Platform.environment['OCIDECK_FIRST_FRAME_PROBE']
+          : null;
+      logMilestone(
+        probe != null && RegExp(r'^[0-9a-f]{32}$').hasMatch(probe)
+            ? 'eerste frame [$probe]'
+            : 'eerste frame',
+      );
       Diagnostics.firstFrameShown();
     }),
   );
