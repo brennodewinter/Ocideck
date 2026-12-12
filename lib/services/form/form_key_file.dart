@@ -11,10 +11,12 @@
 //   bestand); dat helper kan hier niet, want zijn tijdelijke bestand krijgt de standaardrechten.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import '../../utils/atomic_file.dart';
 import '../../utils/chmod.dart';
+import '../../utils/windows_private_file.dart';
 
 /// Schrijft [text] naar [path] in een bestand dat alleen de eigenaar mag lezen (op systemen
 /// met bestandsrechten). Een bestaand bestand wordt vervangen door een nieuw, niet
@@ -26,20 +28,22 @@ Future<void> writeSecretFile(String path, String text) async {
   final temp = atomicWriteTempFile(target);
   var created = false;
   try {
-    await temp.create(exclusive: true);
-    created = true;
-    if (!Platform.isWindows) {
-      final restricted = await _restrict(temp.path);
-      if (!restricted) {
+    if (Platform.isWindows) {
+      writeWindowsPrivateFile(temp, utf8.encode(text));
+      created = true;
+    } else {
+      await temp.create(exclusive: true);
+      created = true;
+      if (!await _restrict(temp.path)) {
         throw FileSystemException('rechten niet te beperken', path);
       }
-    }
-    final out = await temp.open(mode: FileMode.write);
-    try {
-      await out.writeString(text);
-      await out.flush();
-    } finally {
-      await out.close();
+      final out = await temp.open(mode: FileMode.write);
+      try {
+        await out.writeString(text);
+        await out.flush();
+      } finally {
+        await out.close();
+      }
     }
     await _replace(temp, target);
   } on FileSystemException {
