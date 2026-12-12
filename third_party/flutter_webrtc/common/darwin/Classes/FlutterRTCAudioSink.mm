@@ -4,29 +4,55 @@
 #include "media_stream_interface.h"
 #include "audio_sink_bridge.cpp"
 
+namespace {
+struct SinkContext {
+    __weak FlutterRTCAudioSink* sink;
+};
+}
+
 @implementation FlutterRTCAudioSink {
     AudioSinkBridge *_bridge;
-    webrtc::AudioSourceInterface* _audioSource;
+    rtc::scoped_refptr<webrtc::AudioSourceInterface> _audioSource;
+    std::unique_ptr<SinkContext> _context;
+    std::mutex _closeMutex;
 }
 
 - (instancetype) initWithAudioTrack:(RTCAudioTrack* )audio {
     self = [super init];
-    rtc::scoped_refptr<webrtc::AudioSourceInterface> audioSourcePtr = audio.source.nativeAudioSource;
-    _audioSource = audioSourcePtr.get();
-    _bridge = new AudioSinkBridge((void*)CFBridgingRetain(self));
-    _audioSource->AddSink(_bridge);
+    if (self) {
+        _audioSource = audio.source.nativeAudioSource;
+        if (_audioSource) {
+            _context = std::make_unique<SinkContext>();
+            _context->sink = self;
+            _bridge = new AudioSinkBridge(_context.get());
+            _audioSource->AddSink(_bridge);
+        }
+    }
     return self;
 }
 
 - (void) close {
+    std::lock_guard<std::mutex> lock(_closeMutex);
+    if (!_bridge) return;
+    _bridge->Stop();
     _audioSource->RemoveSink(_bridge);
     delete _bridge;
-    _bridge = nil;
-    _audioSource = nil;
+    _bridge = nullptr;
+    _context.reset();
+    _audioSource = nullptr;
 }
 
-void RTCAudioSinkCallback (void *object, const void *audio_data, int bits_per_sample, int sample_rate, size_t number_of_channels, size_t number_of_frames)
-{
+- (void)dealloc {
+    [self close];
+    if (_format) CFRelease(_format);
+}
+
+void RTCAudioSinkCallback(void *object, const void *audio_data, int bits_per_sample,
+                          int sample_rate, size_t number_of_channels, size_t number_of_frames,
+                          int64_t sample_offset) {
+    FlutterRTCAudioSink* sink = static_cast<SinkContext*>(object)->sink;
+    if (!sink || !audio_data || sample_rate <= 0 || !number_of_frames ||
+        !number_of_channels || bits_per_sample != 16) return;
     AudioBufferList audioBufferList;
     AudioBuffer audioBuffer;
     audioBuffer.mData = (void*) audio_data;
@@ -44,24 +70,28 @@ void RTCAudioSinkCallback (void *object, const void *audio_data, int bits_per_sa
     audioDescription.mFramesPerPacket = 1;
     audioDescription.mReserved = 0;
     audioDescription.mSampleRate = sample_rate;
-    CMAudioFormatDescriptionRef formatDesc;
-    CMAudioFormatDescriptionCreate(kCFAllocatorDefault, &audioDescription, 0, nil, 0, nil, nil, &formatDesc);
-    CMSampleBufferRef buffer;
+    CMAudioFormatDescriptionRef formatDesc = nullptr;
+    if (CMAudioFormatDescriptionCreate(kCFAllocatorDefault, &audioDescription,
+                                      0, nil, 0, nil, nil, &formatDesc) != noErr) return;
+    CMSampleBufferRef buffer = nullptr;
     CMSampleTimingInfo timing;
     timing.decodeTimeStamp = kCMTimeInvalid;
-    timing.presentationTimeStamp = CMTimeMake(0, sample_rate);
+    timing.presentationTimeStamp = CMTimeMake(sample_offset, sample_rate);
     timing.duration = CMTimeMake(1, sample_rate);
-    CMSampleBufferCreate(kCFAllocatorDefault, nil, false, nil, nil, formatDesc, number_of_frames * number_of_channels, 1, &timing, 0, nil, &buffer);
-    CMSampleBufferSetDataBufferFromAudioBufferList(buffer, kCFAllocatorDefault, kCFAllocatorDefault, 0, &audioBufferList);
     @autoreleasepool {
-        FlutterRTCAudioSink* sink = (__bridge FlutterRTCAudioSink*)(object);
-        sink.format = formatDesc;
-        if (sink.bufferCallback != nil) {
-            sink.bufferCallback(buffer);
-        } else {
-            NSLog(@"Buffer callback is nil");
+        if (sink.format == nullptr) {
+            sink.format = (CMAudioFormatDescriptionRef)CFRetain(formatDesc);
+        }
+        auto callback = sink.bufferCallback;
+        if (callback && CMSampleBufferCreate(kCFAllocatorDefault, nil, false, nil, nil,
+                    formatDesc, number_of_frames, 1, &timing, 0, nil, &buffer) == noErr &&
+            CMSampleBufferSetDataBufferFromAudioBufferList(buffer, kCFAllocatorDefault,
+                    kCFAllocatorDefault, 0, &audioBufferList) == noErr) {
+            callback(buffer);
         }
     }
+    if (buffer) CFRelease(buffer);
+    CFRelease(formatDesc);
 }
 
 @end

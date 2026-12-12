@@ -4,7 +4,7 @@
 
 @interface FlutterRTCAudioSink : NSObject
 
-@property (nonatomic, copy) void (^bufferCallback)(CMSampleBufferRef);
+@property (atomic, copy) void (^bufferCallback)(CMSampleBufferRef);
 @property (nonatomic) CMAudioFormatDescriptionRef format;
 
 - (instancetype) initWithAudioTrack:(RTCAudioTrack*)audio;
