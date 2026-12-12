@@ -16,9 +16,6 @@
 // Jacky {
 #include "my_webview.h"
 
-// toWideString(): convert utf8 to utf16, without calling MultiByteToWideChar()
-#define toWideString(str) std::wstring(str.begin(), str.end()).c_str()
-
 // utf8ToUtf16(): convert utf8 to utf16, with MultiByteToWideChar()
 std::wstring utf8ToUtf16(const std::string& utf8Str) {
   if (utf8Str.empty()) return std::wstring();
@@ -85,7 +82,7 @@ void WebviewWinFloatingPlugin::createWebview(const flutter::MethodCall<flutter::
     if (webview != NULL) {
       m_webviewMap[webviewId] = webview;
       std::cout << "[webview] native create: id = " << webviewId << std::endl;
-      if (!url.empty()) webview->loadUrl(toWideString(url));
+      if (!url.empty()) webview->loadUrl(utf8ToUtf16(url).c_str());
       shared_result->Success(flutter::EncodableValue(true));
     } else {
       std::cerr << "[webview] native create failed. result = " << hr << std::endl;
@@ -202,7 +199,7 @@ void WebviewWinFloatingPlugin::createWebview(const flutter::MethodCall<flutter::
     m_MethodChannel->InvokeMethod("onAskPermission", std::make_unique<flutter::EncodableValue>(arguments));
   };
 
-  MyWebView::Create(m_nativeHWND, params, utf8ToUtf16(userDataFolder).c_str(), toWideString(profileName));
+  MyWebView::Create(m_nativeHWND, params, utf8ToUtf16(userDataFolder).c_str(), utf8ToUtf16(profileName).c_str());
 }
 
 void WebviewWinFloatingPlugin::destroyAllWebViews() {
@@ -260,11 +257,11 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("loadUrl") == 0) {
     auto url = std::get<std::string>(arguments[flutter::EncodableValue("url")]);
-    auto hr = webview->loadUrl(toWideString(url));
+    auto hr = webview->loadUrl(utf8ToUtf16(url).c_str());
     result->Success(flutter::EncodableValue(SUCCEEDED(hr)));
   } else if (method_call.method_name().compare("loadHtmlString") == 0) {
     auto html = std::get<std::string>(arguments[flutter::EncodableValue("html")]);
-    auto hr = webview->loadHtmlString(toWideString(html));
+    auto hr = webview->loadHtmlString(utf8ToUtf16(html).c_str());
     result->Success(flutter::EncodableValue(SUCCEEDED(hr)));
 
     if (!arguments[flutter::EncodableValue("baseUrl")].IsNull()) {
@@ -290,14 +287,14 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
   } else if (method_call.method_name().compare("addScriptChannelByName") == 0) {
     auto channelName = std::get<std::string>(arguments[flutter::EncodableValue("channelName")]);
     std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>> completion = std::move(result);
-    auto hr = webview->addScriptChannelByName(toWideString(channelName), [completion](HRESULT error) {
+    auto hr = webview->addScriptChannelByName(utf8ToUtf16(channelName).c_str(), [completion](HRESULT error) {
       if (SUCCEEDED(error)) completion->Success();
       else completion->Error("script_channel_registration_failed");
     });
     if (FAILED(hr)) completion->Error("script_channel_registration_failed");
   } else if (method_call.method_name().compare("removeScriptChannelByName") == 0) {
     auto channelName = std::get<std::string>(arguments[flutter::EncodableValue("channelName")]);
-    webview->removeScriptChannelByName(toWideString(channelName));
+    webview->removeScriptChannelByName(utf8ToUtf16(channelName).c_str());
     result->Success();
   } else if (method_call.method_name().compare("setFullScreen") == 0) {
     auto isFullScreen = std::get<bool>(arguments[flutter::EncodableValue("isFullScreen")]);
@@ -325,7 +322,7 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
          result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("setUserAgent") == 0) {
     auto userAgent = std::get<std::string>(arguments[flutter::EncodableValue("userAgent")]);
-    HRESULT hr = webview->setUserAgent(toWideString(userAgent));
+    HRESULT hr = webview->setUserAgent(utf8ToUtf16(userAgent).c_str());
     result->Success(flutter::EncodableValue(SUCCEEDED(hr) ? true : false));
   } else if (method_call.method_name().compare("canGoBack") == 0) {
     bool allow = webview->canGoBack();
