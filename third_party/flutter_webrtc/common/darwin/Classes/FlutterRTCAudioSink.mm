@@ -2,6 +2,8 @@
 #import "FlutterRTCAudioSink.h"
 #import "RTCAudioSource+Private.h"
 #include "media_stream_interface.h"
+#include <memory>
+#include <utility>
 #include "audio_sink_bridge.cpp"
 
 namespace {
@@ -43,7 +45,19 @@ struct SinkContext {
 }
 
 - (void)dealloc {
-    [self close];
+    if (_bridge) {
+        // The last strong reference can be released inside a WebRTC audio
+        // callback. Move the native detach to the platform thread.
+        auto* bridge = _bridge;
+        auto* context = _context.release();
+        auto source = std::move(_audioSource);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            bridge->Stop();
+            source->RemoveSink(bridge);
+            delete bridge;
+            delete context;
+        });
+    }
     if (_format) CFRelease(_format);
 }
 
@@ -86,7 +100,8 @@ void RTCAudioSinkCallback(void *object, const void *audio_data, int bits_per_sam
         if (callback && CMSampleBufferCreate(kCFAllocatorDefault, nil, false, nil, nil,
                     formatDesc, number_of_frames, 1, &timing, 0, nil, &buffer) == noErr &&
             CMSampleBufferSetDataBufferFromAudioBufferList(buffer, kCFAllocatorDefault,
-                    kCFAllocatorDefault, 0, &audioBufferList) == noErr) {
+                    kCFAllocatorDefault, 0, &audioBufferList) == noErr &&
+            CMSampleBufferSetDataReady(buffer) == noErr) {
             callback(buffer);
         }
     }

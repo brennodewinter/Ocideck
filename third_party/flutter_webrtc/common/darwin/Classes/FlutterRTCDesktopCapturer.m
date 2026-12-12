@@ -12,6 +12,7 @@
 #if TARGET_OS_OSX
 #import "FlutterScreenCaptureKitCapturer.h"
 #import <objc/runtime.h>
+#import <CoreGraphics/CoreGraphics.h>
 #endif
 
 #if TARGET_OS_OSX
@@ -19,6 +20,8 @@ RTCDesktopMediaList* _screen = nil;
 RTCDesktopMediaList* _window = nil;
 NSArray<RTCDesktopSource*>* _captureSources;
 static char DesktopCaptureTrackKey;
+static char DesktopCaptureStartupKey;
+typedef void (^DesktopCaptureStartup)(NSString* error);
 #endif
 
 @implementation FlutterWebRTCPlugin (DesktopCapturer)
@@ -170,6 +173,12 @@ static char DesktopCaptureTrackKey;
   }
 
   if (screenCaptureKitCapturer == nil) {
+    if (!CGPreflightScreenCaptureAccess() && !CGRequestScreenCaptureAccess()) {
+      result([FlutterError errorWithCode:@"DisplayCapturePermissionDenied"
+                                 message:@"Screen recording access was denied"
+                                 details:nil]);
+      return;
+    }
     objc_setAssociatedObject(desktopCapturer, &DesktopCaptureTrackKey,
                              trackUUID, OBJC_ASSOCIATION_COPY_NONATOMIC);
     self.videoCapturerStopHandlers[trackUUID] = ^(CompletionHandler handler) {
@@ -236,9 +245,43 @@ static char DesktopCaptureTrackKey;
     }];
     return;
   }
+  if (!desktopCapturer) {
+    [self.videoCapturerStopHandlers removeObjectForKey:trackUUID];
+    [self.localTracks removeObjectForKey:trackUUID];
+    [self.localStreams removeObjectForKey:mediaStreamId];
+    result([FlutterError errorWithCode:@"DisplayCaptureFailed"
+                               message:@"Could not create the screen capturer"
+                               details:nil]);
+    return;
+  }
+  __weak FlutterWebRTCPlugin* owner = self;
+  __weak RTCDesktopCapturer* weakCapturer = desktopCapturer;
+  DesktopCaptureStartup complete = ^(NSString* error) {
+    FlutterWebRTCPlugin* plugin = owner;
+    if (error == nil && plugin != nil) {
+      result(response);
+      return;
+    }
+    [plugin.videoCapturerStopHandlers removeObjectForKey:trackUUID];
+    [plugin.localTracks removeObjectForKey:trackUUID];
+    [plugin.localStreams removeObjectForKey:mediaStreamId];
+    [weakCapturer stopCapture];
+    result([FlutterError errorWithCode:@"DisplayCaptureFailed" message:error details:nil]);
+  };
+  objc_setAssociatedObject(desktopCapturer, &DesktopCaptureStartupKey, complete,
+                           OBJC_ASSOCIATION_COPY_NONATOMIC);
   [desktopCapturer startCaptureWithFPS:fps];
-#endif
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC),
+                 dispatch_get_main_queue(), ^{
+    DesktopCaptureStartup pending = objc_getAssociatedObject(desktopCapturer, &DesktopCaptureStartupKey);
+    if (!pending) return;
+    objc_setAssociatedObject(desktopCapturer, &DesktopCaptureStartupKey, nil,
+                             OBJC_ASSOCIATION_COPY_NONATOMIC);
+    pending(@"Screen capture did not start");
+  });
+#else
   result(response);
+#endif
 }
 
 - (void)getDesktopSources:(NSDictionary*)argsMap result:(FlutterResult)result {
@@ -485,7 +528,13 @@ static char DesktopCaptureTrackKey;
 #pragma mark - RTCDesktopCapturerDelegate delegate
 
 - (void)didSourceCaptureStart:(RTCDesktopCapturer*)capturer {
-  NSLog(@"didSourceCaptureStart");
+  dispatch_async(dispatch_get_main_queue(), ^{
+    DesktopCaptureStartup pending = objc_getAssociatedObject(capturer, &DesktopCaptureStartupKey);
+    if (!pending) return;
+    objc_setAssociatedObject(capturer, &DesktopCaptureStartupKey, nil,
+                             OBJC_ASSOCIATION_COPY_NONATOMIC);
+    pending(nil);
+  });
 }
 
 - (void)didSourceCapturePaused:(RTCDesktopCapturer*)capturer {
@@ -500,6 +549,13 @@ static char DesktopCaptureTrackKey;
   NSString *trackId = objc_getAssociatedObject(capturer, &DesktopCaptureTrackKey);
   if (trackId == nil) return;
   dispatch_async(dispatch_get_main_queue(), ^{
+    DesktopCaptureStartup pending = objc_getAssociatedObject(capturer, &DesktopCaptureStartupKey);
+    if (pending) {
+      objc_setAssociatedObject(capturer, &DesktopCaptureStartupKey, nil,
+                               OBJC_ASSOCIATION_COPY_NONATOMIC);
+      pending(@"Desktop capture failed to start");
+      return;
+    }
     [self reportDesktopCaptureEnd:trackId error:@"Desktop capture stopped"];
   });
 }

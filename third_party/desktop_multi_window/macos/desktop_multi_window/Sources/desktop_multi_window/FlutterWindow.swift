@@ -25,7 +25,7 @@ class CustomWindow: NSWindow {
     init(configuration: WindowConfiguration) {
         super.init(
             contentRect: NSRect(x: 10, y: 10, width: 800, height: 600),
-            styleMask: [.miniaturizable, .closable, .titled, .resizable], backing: .buffered,
+            styleMask: [.titled, .resizable], backing: .buffered,
             defer: false)
 
         self.isReleasedWhenClosed = false
