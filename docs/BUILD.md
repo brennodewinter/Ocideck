@@ -459,6 +459,13 @@ release](#cutting-a-release)). Artifacts land under `build/<platform>/`.
   automated — run `make notarize-macos`. See [Signing and notarising the macOS
   app](#signing-and-notarising-the-macos-app) below for the one-time setup.
 
+The pinned AppFoundation settings plugin checks the running app's signing team
+and application group before opening the shared settings container through
+`FileManager`. The Developer ID release gate checks both Mach-O signatures for
+team `AMT83P4B3L` and the LibreKAT settings group. Development and ad-hoc builds
+use OciDeck's own settings file. Apple documents group sharing between sandboxed
+and unsandboxed macOS apps. [Apple App Groups](https://developer.apple.com/documentation/xcode/configuring-app-groups)
+
 ### Signing and notarising the macOS app
 
 `make build-macos` signs the app **ad-hoc** (`CODE_SIGN_IDENTITY = "-"`), which

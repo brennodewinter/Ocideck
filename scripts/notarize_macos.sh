@@ -470,6 +470,7 @@ if [[ $AD_HOC -eq 1 ]]; then
   echo "Ad-hoc ondertekende en lokaal geverifieerde oefenbuild → $APP"
   exit 0
 fi
+python3 "$ROOT_DIR/tool/check_macos_capture_entitlements.py" --require-app-group "$APP"
 
 # Bewaar de oorspronkelijke inzendzip; expliciet hervatten bouwt/tekent/zipt niets opnieuw.
 section "Inzendzip vastleggen"
