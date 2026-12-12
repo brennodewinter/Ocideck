@@ -13,6 +13,7 @@ library;
 
 import 'dart:io';
 
+import '../../utils/atomic_file.dart';
 import '../../utils/chmod.dart';
 
 /// Schrijft [text] naar [path] in een bestand dat alleen de eigenaar mag lezen (op systemen
@@ -22,9 +23,11 @@ import '../../utils/chmod.dart';
 /// met het geheim achter.
 Future<void> writeSecretFile(String path, String text) async {
   final target = File(path);
-  final temp = File('$path.${DateTime.now().microsecondsSinceEpoch}.tmp');
+  final temp = atomicWriteTempFile(target);
+  var created = false;
   try {
     await temp.create(exclusive: true);
+    created = true;
     if (!Platform.isWindows) {
       final restricted = await _restrict(temp.path);
       if (!restricted) {
@@ -40,7 +43,7 @@ Future<void> writeSecretFile(String path, String text) async {
     }
     await _replace(temp, target);
   } on FileSystemException {
-    if (await temp.exists()) await temp.delete();
+    if (created && await temp.exists()) await temp.delete();
     rethrow;
   }
 }
