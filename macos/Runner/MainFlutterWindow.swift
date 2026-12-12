@@ -94,6 +94,9 @@ class MainFlutterWindow: NSWindow {
       self.shortcutMonitor = nil
     }
     super.close()
+    DispatchQueue.main.async {
+      NSApp.terminate(nil)
+    }
   }
 
   /// Tells `dartcv4` (behind `opencv_core`) where the OpenCV binary actually is.

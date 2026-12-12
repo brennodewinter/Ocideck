@@ -132,7 +132,8 @@ final class OpenFileHandler {
     dialog.canCreateDirectories = true
     dialog.nameFieldStringValue = fileName ?? ""
     dialog.allowsOtherFileTypes = true
-    dialog.canSelectHiddenExtension = true
+    dialog.canSelectHiddenExtension = false
+    dialog.isExtensionHidden = false
     // Lege allowedContentTypes = alle typen (Apple). De
     // EnableAllFilesDelegate forceert shouldEnable=true.
     dialog.allowedContentTypes = []
