@@ -2,6 +2,7 @@
 
 #include <string>
 #include <functional>
+#include <memory>
 
 #include <windows.h>
 
@@ -18,7 +19,8 @@ public:
     bool offscreen = false;
     bool allowMediaAutoplay = false;
     std::function<void(int key, bool control, bool shift, bool alt, bool meta)> onPresentationKey;
-	std::function<void(HRESULT, MyWebView*)> onCreated;
+	std::function<void(HRESULT, std::shared_ptr<MyWebView>)> onCreated;
+    std::function<bool()> creationCancelled;
     std::function<void(int requestId, std::string url, bool isNewWindow)> onNavigationRequest;
 	std::function<void(std::string url)> onPageStarted;
 	std::function<void(std::string url)> onPageFinished;
@@ -37,7 +39,7 @@ public:
 class MyWebView
 {
 public:
-	static MyWebView* Create(HWND hWnd,
+	static void Create(HWND hWnd,
 		MyWebViewCreateParams params,
 		PCWSTR pwUserDataFolder = NULL,
 		PCWSTR pwProfileName = NULL);

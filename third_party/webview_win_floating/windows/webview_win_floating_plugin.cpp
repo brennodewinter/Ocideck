@@ -71,14 +71,15 @@ WebviewWinFloatingPlugin::WebviewWinFloatingPlugin() {}
 
 WebviewWinFloatingPlugin::~WebviewWinFloatingPlugin() {
   std::cout << "[webview_win_floating] ~WebviewWinFloatingPlugin(): plugin disposing now" << std::endl;
-  destroyAllWebViews();
+  destroyAllWebViews(false);
 }
 
 void WebviewWinFloatingPlugin::createWebview(const flutter::MethodCall<flutter::EncodableValue> &method_call,
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> &result,
     int webviewId, std::string url, std::string userDataFolder, std::string profileName) {
 
-  std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>> shared_result = std::move(result);
+  m_pendingCreations[webviewId] = std::move(result);
+  std::weak_ptr<CreationResult> pending = m_pendingCreations.at(webviewId);
   MyWebViewCreateParams params;
   const auto& creation = std::get<flutter::EncodableMap>(*method_call.arguments());
   const auto* hidden = GetArgument<bool>(creation, "offscreen");
@@ -86,15 +87,20 @@ void WebviewWinFloatingPlugin::createWebview(const flutter::MethodCall<flutter::
   const auto* autoplay = GetArgument<bool>(creation, "allowMediaAutoplay");
   params.allowMediaAutoplay = autoplay && *autoplay;
 
-  params.onCreated = [=](HRESULT hr, MyWebView *webview) -> void {
-    if (webview != NULL) {
+  params.creationCancelled = [pending] { return pending.expired(); };
+  params.onCreated = [this, pending, webviewId, url](
+      HRESULT hr, std::shared_ptr<MyWebView> webview) {
+    const auto reply = pending.lock();
+    if (!reply) return;
+    m_pendingCreations.erase(webviewId);
+    if (webview != nullptr && SUCCEEDED(hr)) {
       m_webviewMap[webviewId] = webview;
       std::cout << "[webview] native create: id = " << webviewId << std::endl;
       if (!url.empty()) webview->loadUrl(utf8ToUtf16(url).c_str());
-      shared_result->Success(flutter::EncodableValue(true));
+      reply->Success(flutter::EncodableValue(true));
     } else {
       std::cerr << "[webview] native create failed. result = " << hr << std::endl;
-      shared_result->Error("[webview] native create failed.");
+      reply->Error("[webview] native create failed.");
     }
   };
 
@@ -210,12 +216,13 @@ void WebviewWinFloatingPlugin::createWebview(const flutter::MethodCall<flutter::
   MyWebView::Create(m_nativeHWND, params, utf8ToUtf16(userDataFolder).c_str(), utf8ToUtf16(profileName).c_str());
 }
 
-void WebviewWinFloatingPlugin::destroyAllWebViews() {
-  for(auto iter = m_webviewMap.begin(); iter != m_webviewMap.end(); iter++) {
-    std::cout << "[webview_win_floating] old webview found, deleting id = " << iter->first << std::endl;
-    delete iter->second;
-  }
+void WebviewWinFloatingPlugin::destroyAllWebViews(bool notify) {
+  auto pending = std::move(m_pendingCreations);
+  m_pendingCreations.clear();
   m_webviewMap.clear();
+  if (notify) {
+    for (const auto& entry : pending) entry.second->Error("creation_cancelled");
+  }
 }
 
 void WebviewWinFloatingPlugin::HandleMethodCall(
@@ -226,7 +233,7 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
 
   if (method_call.method_name().compare("init") == 0) {
     // called when hot-restart in debug mode, and clear all the old webviews which created before hot-restart
-    destroyAllWebViews();
+    destroyAllWebViews(true);
     result->Success();
     return;
   }
@@ -238,14 +245,28 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
   if (!id) return result->Error("invalid_arguments", "Expected an integer webviewId");
   const int webviewId = *id;
 
-  bool isCreateCall = method_call.method_name().compare("create") == 0;
-  auto webview = m_webviewMap[webviewId];
-  if (webview == NULL && !isCreateCall) {
+  const auto& method = method_call.method_name();
+  if (method == "dispose") {
+    const auto pending = m_pendingCreations.find(webviewId);
+    if (pending != m_pendingCreations.end()) {
+      pending->second->Error("creation_cancelled");
+      m_pendingCreations.erase(pending);
+    }
+    m_webviewMap.erase(webviewId);
+    return result->Success(flutter::EncodableValue(true));
+  }
+  const bool isCreateCall = method == "create";
+  const auto existing = m_webviewMap.find(webviewId);
+  auto webview = existing == m_webviewMap.end() ? nullptr : existing->second;
+  if (webview == nullptr && !isCreateCall) {
     result->Error("webview hasn't created");
     return;
   }
 
   if (isCreateCall) {
+    if (webview || m_pendingCreations.count(webviewId)) {
+      return result->Error("webview_exists");
+    }
     const auto* urlArg = GetArgument<std::string>(arguments, "url");
     if (!urlArg) return result->Error("invalid_arguments", "Invalid url");
     const auto& url = *urlArg;
@@ -430,13 +451,6 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     webview->setVisible(true);
     result->Success();
 
-  } else if (method_call.method_name().compare("dispose") == 0) {
-    if (webview != NULL) {
-      delete webview; //TODO:...
-      m_webviewMap.erase(webviewId);
-      std::cout << "[webview] native dispose: id = " << webviewId << std::endl;
-    }
-    result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("grantPermission") == 0) {
     const auto* deferralIdArg = GetArgument<int>(arguments, "deferralId");
     if (!deferralIdArg) return result->Error("invalid_arguments", "Invalid deferralId");
