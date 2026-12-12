@@ -1,3 +1,4 @@
+import CoreAudio
 import CoreMedia
 import FlutterMacOS
 import ScreenCaptureKit
@@ -136,10 +137,15 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
     guard type == .audio, CMSampleBufferDataIsReady(sample) else {
       return
     }
-    guard let pcm = interleavedS16(sample) else { return }
+    guard CMSampleBufferGetNumSamples(sample) > 0 else { return }
+    let pcm = interleavedS16(sample)
     DispatchQueue.main.async { [weak self] in
       guard let self, self.running, self.stream === stream else { return }
-      self.eventSink?(FlutterStandardTypedData(bytes: pcm))
+      if let pcm {
+        self.eventSink?(FlutterStandardTypedData(bytes: pcm))
+      } else {
+        self.end(cause: "sourceLost")
+      }
     }
   }
 
@@ -184,42 +190,50 @@ final class SystemCapture: NSObject, FlutterStreamHandler, SCStreamOutput,
       let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(format)
     else { return nil }
     let desc = asbd.pointee
-    guard let block = CMSampleBufferGetDataBuffer(sample) else { return nil }
-    var length = 0
-    var pointer: UnsafeMutablePointer<Int8>?
-    guard
-      CMBlockBufferGetDataPointer(
-        block,
-        atOffset: 0,
-        lengthAtOffsetOut: nil,
-        totalLengthOut: &length,
-        dataPointerOut: &pointer) == noErr,
-      let pointer
-    else { return nil }
     let frames = CMSampleBufferGetNumSamples(sample)
     let channels = Int(desc.mChannelsPerFrame)
-    if frames <= 0 || channels <= 0 { return nil }
-    let floats = (desc.mFormatFlags & kAudioFormatFlagIsFloat) != 0
+    guard frames > 0, channels == 2, desc.mSampleRate == 48_000,
+      desc.mFormatID == kAudioFormatLinearPCM,
+      desc.mFormatFlags & kAudioFormatFlagIsBigEndian == 0
+    else { return nil }
+    let flags = desc.mFormatFlags
+    let planar = flags & kAudioFormatFlagIsNonInterleaved != 0
+    let floats = flags & kAudioFormatFlagIsFloat != 0
     let bits = Int(desc.mBitsPerChannel)
-    let count = frames * channels
-    var pcm = Data(count: count * 2)
-    pcm.withUnsafeMutableBytes { raw in
-      let dst = raw.bindMemory(to: Int16.self)
-      if floats && bits == 32 {
-        let src = UnsafeRawPointer(pointer).bindMemory(to: Float.self, capacity: count)
-        for i in 0..<count {
-          var s = src[i]
-          if s > 1 { s = 1 }
-          if s < -1 { s = -1 }
-          dst[i] = Int16(s * 32767)
+    guard (floats && bits == 32)
+      || (!floats && bits == 16 && flags & kAudioFormatFlagIsSignedInteger != 0)
+    else { return nil }
+    let stride = planar ? 1 : channels
+    guard Int(desc.mBytesPerFrame) == stride * (bits / 8) else { return nil }
+
+    return try? sample.withAudioBufferList { buffers, _ -> Data? in
+      guard buffers.count == (planar ? channels : 1) else { return nil }
+      var pcm = Data(count: frames * channels * MemoryLayout<Int16>.size)
+      let valid = pcm.withUnsafeMutableBytes { raw -> Bool in
+        let dst = raw.bindMemory(to: Int16.self)
+        for channel in 0..<channels {
+          let buffer = buffers[planar ? channel : 0]
+          guard Int(buffer.mNumberChannels) == stride,
+            Int(buffer.mDataByteSize) >= frames * Int(desc.mBytesPerFrame),
+            let data = buffer.mData
+          else { return false }
+          let src = UnsafeRawPointer(data)
+          let offset = planar ? 0 : channel
+          for frame in 0..<frames {
+            let index = frame * stride + offset
+            if floats {
+              let value = src.loadUnaligned(fromByteOffset: index * 4, as: Float.self)
+              dst[frame * channels + channel] =
+                value.isFinite ? Int16(max(-1, min(1, value)) * 32767) : 0
+            } else {
+              dst[frame * channels + channel] =
+                src.loadUnaligned(fromByteOffset: index * 2, as: Int16.self)
+            }
+          }
         }
-      } else if !floats && bits == 16 {
-        let src = UnsafeRawPointer(pointer).bindMemory(to: Int16.self, capacity: count)
-        for i in 0..<count { dst[i] = src[i] }
-      } else {
-        for i in 0..<count { dst[i] = 0 }
+        return true
       }
+      return valid ? pcm : nil
     }
-    return pcm
   }
 }

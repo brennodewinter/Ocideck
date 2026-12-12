@@ -154,12 +154,18 @@ final class MicCapture: NSObject, FlutterStreamHandler {
           details: nil))
       return
     }
+    let session = generation
     input.installTap(onBus: 0, bufferSize: 4096, format: format) {
       [weak self] buffer, _ in
-      guard let self, let data = self.interleavedS16(buffer) else { return }
+      guard let self, buffer.frameLength > 0 else { return }
+      let data = self.interleavedS16(buffer)
       DispatchQueue.main.async {
-        guard self.running else { return }
-        self.eventSink?(FlutterStandardTypedData(bytes: data))
+        guard self.running, self.generation == session else { return }
+        if let data {
+          self.eventSink?(FlutterStandardTypedData(bytes: data))
+        } else {
+          self.end(cause: "sourceLost")
+        }
       }
     }
     do {
@@ -226,6 +232,8 @@ final class MicCapture: NSObject, FlutterStreamHandler {
     let frames = Int(buffer.frameLength)
     let channels = Int(buffer.format.channelCount)
     if frames == 0 || channels == 0 { return nil }
+    let interleaved = buffer.format.isInterleaved
+    let stride = interleaved ? channels : 1
     var out = Data(count: frames * channels * 2)
     let wrote: Bool = out.withUnsafeMutableBytes { raw in
       guard let dst = raw.baseAddress?.assumingMemoryBound(to: Int16.self) else {
@@ -233,17 +241,22 @@ final class MicCapture: NSObject, FlutterStreamHandler {
       }
       if let ints = buffer.int16ChannelData {
         for channel in 0..<channels {
+          let plane = ints[interleaved ? 0 : channel]
+          let offset = interleaved ? channel : 0
           for frame in 0..<frames {
-            dst[frame * channels + channel] = ints[channel][frame]
+            dst[frame * channels + channel] = plane[frame * stride + offset]
           }
         }
         return true
       }
       if let floats = buffer.floatChannelData {
         for channel in 0..<channels {
+          let plane = floats[interleaved ? 0 : channel]
+          let offset = interleaved ? channel : 0
           for frame in 0..<frames {
-            let sample = max(-1, min(1, floats[channel][frame]))
-            dst[frame * channels + channel] = Int16(sample * 32767)
+            let sample = plane[frame * stride + offset]
+            dst[frame * channels + channel] =
+              sample.isFinite ? Int16(max(-1, min(1, sample)) * 32767) : 0
           }
         }
         return true
