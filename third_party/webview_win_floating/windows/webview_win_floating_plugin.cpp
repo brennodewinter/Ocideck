@@ -342,7 +342,9 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     const auto& isFullScreen = *isFullScreenArg;
     if (isFullScreen) {
       RECT bounds;
-      GetWindowRect(GetDesktopWindow(), &bounds);
+      if (!GetClientRect(m_nativeHWND, &bounds)) {
+        return result->Error("invalid_bounds", "Could not read the WebView parent bounds");
+      }
       webview->updateBounds(bounds);
     }
     result->Success(flutter::EncodableValue(true));

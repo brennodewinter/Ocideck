@@ -228,29 +228,35 @@ class FlutterWindowWrapper {
         return;
       }
 
-      const RECT bounds = monitor_info.rcMonitor;
+      const RECT bounds = moving ? monitor_info.rcWork : monitor_info.rcMonitor;
       if (bounds.right <= bounds.left || bounds.bottom <= bounds.top) {
         result->Error("-1", "invalid display bounds");
         return;
       }
-      if (moving) {
-        if (!::SetWindowPos(hwnd_, nullptr, bounds.left, bounds.top,
-                           bounds.right - bounds.left, bounds.bottom - bounds.top,
-                           SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW)) {
-          result->Error("-1", "unable to move presenter window");
-          return;
-        }
-        result->Success();
+      // WM_DPICHANGED is sent synchronously during SetWindowPos. Both the
+      // runner and the managed window must keep the requested monitor bounds.
+      constexpr wchar_t placement[] = L"OciDeckExplicitMonitorPlacement";
+      if (!::SetPropW(hwnd_, placement, reinterpret_cast<HANDLE>(1))) {
+        result->Error("-1", "unable to set monitor placement state");
         return;
       }
-      ::SetWindowLongPtr(hwnd_, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-      ::SetWindowLongPtr(hwnd_, GWL_EXSTYLE,
-                         (::GetWindowLongPtr(hwnd_, GWL_EXSTYLE) &
-                          ~WS_EX_WINDOWEDGE) |
-                             WS_EX_TOPMOST);
-      ::SetWindowPos(hwnd_, HWND_TOPMOST, bounds.left, bounds.top,
-                     bounds.right - bounds.left, bounds.bottom - bounds.top,
-                     SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+      if (!moving) {
+        ::SetWindowLongPtr(hwnd_, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        ::SetWindowLongPtr(hwnd_, GWL_EXSTYLE,
+                           (::GetWindowLongPtr(hwnd_, GWL_EXSTYLE) &
+                            ~WS_EX_WINDOWEDGE) |
+                               WS_EX_TOPMOST);
+      }
+      const BOOL placed = ::SetWindowPos(
+          hwnd_, moving ? nullptr : HWND_TOPMOST, bounds.left, bounds.top,
+          bounds.right - bounds.left, bounds.bottom - bounds.top,
+          SWP_NOACTIVATE | SWP_SHOWWINDOW |
+              (moving ? SWP_NOZORDER : SWP_FRAMECHANGED));
+      ::RemovePropW(hwnd_, placement);
+      if (!placed) {
+        result->Error("-1", "unable to position window on display");
+        return;
+      }
       result->Success();
     } else {
       result->Error("-1", "unknown method: " + method);
