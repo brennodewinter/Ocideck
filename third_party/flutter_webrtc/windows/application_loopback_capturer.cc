@@ -117,15 +117,43 @@ ApplicationLoopbackCapturer::ApplicationLoopbackCapturer() = default;
 
 ApplicationLoopbackCapturer::~ApplicationLoopbackCapturer() {
   Stop();
+  if (target_process_) CloseHandle(target_process_);
+}
+
+bool ApplicationLoopbackCapturer::SetTargetWindow(HWND window) {
+  DWORD pid = 0;
+  if (!GetWindowThreadProcessId(window, &pid) || pid == 0) return false;
+  auto process = OpenProcess(SYNCHRONIZE, FALSE, pid);
+  if (!process) return false;
+  DWORD current_pid = 0;
+  if (!GetWindowThreadProcessId(window, &current_pid) || current_pid != pid ||
+      WaitForSingleObject(process, 0) != WAIT_TIMEOUT) {
+    CloseHandle(process);
+    return false;
+  }
+  if (target_process_) CloseHandle(target_process_);
+  target_process_ = process;
+  target_pid_ = pid;
+  return true;
+}
+
+bool ApplicationLoopbackCapturer::TargetStillRunning() const {
+  return !target_process_ ||
+         WaitForSingleObject(target_process_, 0) == WAIT_TIMEOUT;
 }
 
 bool ApplicationLoopbackCapturer::Start(
     scoped_refptr<RTCAudioSource> source) {
   if (running_) return true;
+  if (!TargetStillRunning()) return false;
 
     source_ = source;
 
   audio_client_ = TryInitApplicationLoopback();
+  if (audio_client_ && !TargetStillRunning()) {
+    Stop();
+    return false;
+  }
   if (!audio_client_) {
     std::cerr << "[LoopbackCapturer] ApplicationLoopback init failed.\n";
     return false;
@@ -200,7 +228,6 @@ bool ApplicationLoopbackCapturer::Start(
 }
 
 void ApplicationLoopbackCapturer::Stop() {
-  if (!running_) return;
   running_ = false;
 
   // Wake the capture thread so it can exit the WaitForSingleObject loop.
@@ -460,7 +487,7 @@ void ApplicationLoopbackCapturer::CaptureThread() {
   // Temporary conversion buffer (reused across packets).
   std::vector<int16_t> conv;
 
-  while (running_) {
+  while (running_ && TargetStillRunning()) {
     DWORD wait_result =
         WaitForSingleObject(buffer_ready_event_, /*dwMilliseconds=*/200);
     if (!running_) break;
@@ -527,6 +554,7 @@ void ApplicationLoopbackCapturer::CaptureThread() {
     }
   }
 
+  running_ = false;
   if (task) AvRevertMmThreadCharacteristics(task);
   CoUninitialize();
 }

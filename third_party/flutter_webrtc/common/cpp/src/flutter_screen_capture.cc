@@ -263,6 +263,13 @@ void FlutterScreenCapture::GetDisplayMedia(
 
     loopback_capturer_ = CreateLoopbackCapturer(source_id);
 
+#ifdef _WIN32
+    if (!loopback_capturer_) {
+      loopback_audio_source_ = nullptr;
+      result->Error("AudioSourceUnavailable", "The selected audio source no longer exists");
+      return;
+    }
+#endif
     if (loopback_capturer_ && loopback_capturer_->Start(loopback_audio_source_)) {
       EncodableMap audio_info;
       audio_info[EncodableValue("id")] =
