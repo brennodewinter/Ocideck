@@ -485,7 +485,7 @@ const _dutchSourceSl = {
   'toegevoegd': 'dodano',
   'Eerste': 'Prvih',
   'treffer(s)': 'zadetkov',
-  'slide': 'diapozitiv',
+  'slide': 'prosojnica',
   'Zoeken en vervangen': 'Poišči in zamenjaj',
   'Zoeken naar': 'Poišči',
   'Vervangen door': 'Zamenjaj z',
