@@ -14,6 +14,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../utils/executable_path.dart';
 import 'capture_source.dart';
 import 'bundled_audio_helper_io.dart';
 import 'mic_capture_port.dart';
@@ -153,7 +154,7 @@ MicTransport _bus(String? bus) => switch (bus) {
 
 /// De variabelen die een gebruikerssessie-audiodaemon nodig heeft, en
 /// niets daarbuiten.
-Map<String, String> linuxRecorderEnvironment() {
+Map<String, String> linuxRecorderEnvironment({String? executable}) {
   const allow = {
     'HOME',
     'USER',
@@ -165,14 +166,14 @@ Map<String, String> linuxRecorderEnvironment() {
     'DBUS_SESSION_BUS_ADDRESS',
     'PIPEWIRE_RUNTIME_DIR',
     'LANG',
-    // which en df heten bij naam. Zonder PATH vinden ze zichzelf niet,
-    // en de rest van de omgeving erven we bewust niet.
+    // df en de systeemrecorders gebruiken de gebruikelijke systeempaden.
     'PATH',
   };
   final helper = bundledAudioHelper();
   final env = <String, String>{
     'LC_ALL': 'C',
-    if (helper != null) 'LD_LIBRARY_PATH': '${File(helper).parent.path}/lib',
+    if (helper != null && executable == helper)
+      'LD_LIBRARY_PATH': '${File(helper).parent.path}/lib',
   };
   for (final key in allow) {
     final value = Platform.environment[key];
@@ -320,7 +321,7 @@ class _LinuxLive implements MicCaptureLive {
       final process = await Process.start(
         _plan.executable,
         _plan.args,
-        environment: linuxRecorderEnvironment(),
+        environment: linuxRecorderEnvironment(executable: _plan.executable),
         includeParentEnvironment: false,
         runInShell: false,
         mode: ProcessStartMode.normal,
@@ -369,7 +370,7 @@ Future<LinuxMicTools> _defaultLookup() async {
       final result = await Process.run(
         helper,
         ['--list-sources'],
-        environment: linuxRecorderEnvironment(),
+        environment: linuxRecorderEnvironment(executable: helper),
         includeParentEnvironment: false,
         runInShell: false,
       ).timeout(const Duration(seconds: 3));
@@ -410,23 +411,15 @@ Future<LinuxMicTools> _defaultLookup() async {
 }
 
 Future<String?> _which(String name) async {
-  try {
-    final result = await Process.run(
-      'which',
-      [name],
-      environment: linuxRecorderEnvironment(),
-      includeParentEnvironment: false,
-      runInShell: false,
-    );
-    if (result.exitCode != 0) return null;
-    final path = (result.stdout as String).trim();
-    if (path.isEmpty || path.contains('\n') || path.contains('\r')) {
-      return null;
+  final path = Platform.environment['PATH'] ?? '/usr/bin:/bin';
+  for (final directory in executablePathDirectories(path)) {
+    final candidate = '$directory/$name';
+    final stat = await File(candidate).stat();
+    if (stat.type == FileSystemEntityType.file && stat.mode & 0x49 != 0) {
+      return candidate;
     }
-    return path;
-  } on ProcessException {
-    return null;
   }
+  return null;
 }
 
 /// Vrije kilobytes volgens POSIX `df -P`. Null als het antwoord niet

@@ -48,8 +48,8 @@ Future<void> openExternalUrl(String url, {UrlHostGate? hostGate}) async {
     }
   }
   try {
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      logWarning('openExternalUrl: no application could open the link');
     }
   } catch (e) {
     logWarning('openExternalUrl: launching external URL failed', e);
