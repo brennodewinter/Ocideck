@@ -31,6 +31,23 @@ class MainFlutterWindow: NSWindow {
     }
     ClipboardHtmlHandler.shared.register(
       messenger: flutterViewController.engine.binaryMessenger)
+    let trashChannel = FlutterMethodChannel(
+      name: "ocideck/trash", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    trashChannel.setMethodCallHandler { call, result in
+      guard call.method == "recycle" else {
+        return result(FlutterMethodNotImplemented)
+      }
+      guard let path = (call.arguments as? [String: Any])?["path"] as? String,
+        path.hasPrefix("/"), !path.contains("\0")
+      else {
+        return result(FlutterError(code: "invalid_path", message: nil, details: nil))
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let url = URL(fileURLWithPath: path)
+        let moved = (try? FileManager.default.trashItem(at: url, resultingItemURL: nil)) != nil
+        DispatchQueue.main.async { result(moved) }
+      }
+    }
     let buildChannel = FlutterMethodChannel(
       name: "ocideck/build", binaryMessenger: flutterViewController.engine.binaryMessenger)
     buildChannel.setMethodCallHandler { call, result in
