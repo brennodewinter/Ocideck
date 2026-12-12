@@ -243,8 +243,7 @@ class RecoveryService {
           jsonEncode({
             'pid': pid,
             'startedAt': DateTime.now().toIso8601String(),
-            if (recoveryProcessCreationTime() case final creationTime?)
-              'processCreationTime': creationTime,
+            'processCreationTime': ?recoveryProcessCreationTime(),
           }),
         );
         _heartbeat ??= Timer.periodic(_heartbeatInterval, (_) {
