@@ -117,6 +117,8 @@ jobs:
     needs: release-source
     if: ${{ inputs.mode == 'candidate' }}
     runs-on: ocideck-macos-release-local
+    outputs:
+      signed: ${{ steps.macos-build.outputs.signed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -411,6 +413,7 @@ jobs:
         run: flutter pub get --enforce-lockfile
 
       - name: macOS-release bouwen, tekenen en notariseren
+        id: macos-build
         # Een stabiele release mag nooit terugvallen op ongetekende bytes:
         # identiteit, notary-profiel en Apple-verbinding worden eerst read-only
         # getoetst. Alleen een prerelease is een oefenroute die bij ontbrekende
@@ -426,14 +429,16 @@ jobs:
             echo "Signing-preflight geslaagd — tekenen en notariseren."
             scripts/notarize_macos.sh --no-package
             echo "MACOS_SIGNED=true" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
           elif [ "$STABIEL" = true ]; then
             echo "Stabiele macOS-release geweigerd: Developer ID of notary-profiel ontbreekt/werkt niet." >&2
             echo "Herstel de runner volgens docs/BUILD.md; publiceer nooit een ongetekende stabiele build." >&2
             exit 1
           else
             echo "::warning title=Ongetekende macOS-prerelease::Signing-preflight faalde; alleen omdat dit een prerelease is, wordt een ONGETEKENDE oefenbuild gepubliceerd."
-            make build-macos
+            scripts/notarize_macos.sh --ad-hoc --no-package
             echo "MACOS_SIGNED=false" >> "$GITHUB_ENV"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: macOS-publicatie verifiëren
@@ -446,8 +451,9 @@ jobs:
           test -n "$APP" || { echo "Geen gebouwde macOS-app gevonden." >&2; exit 1; }
           python3 tool/check_macos_architectures.py "$APP"
           if [ "${MACOS_SIGNED:-false}" != true ]; then
+            codesign --verify --deep --strict --verbose=2 "$APP"
             case "$RELEASE_TAG" in
-              *-*) echo "Ongetekende prerelease: signingcontroles niet van toepassing." ;;
+              *-*) echo "Ad-hoc ondertekende prerelease zonder notarisatie." ;;
               *) echo "Stabiele macOS-build is niet als getekend gemarkeerd." >&2; exit 1 ;;
             esac
           else
@@ -897,6 +903,8 @@ jobs:
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
         with: { name: ocideck-windows, path: dist }
       - name: Cohort, bestanden en checksums controleren
+        env:
+          MACOS_SIGNED: ${{ needs.macos.outputs.signed }}
         run: |
           set -eu
           VERSIE="${RELEASE_TAG#v}"
@@ -908,9 +916,11 @@ jobs:
             --arg exe "$(sha256sum "dist/ocideck-windows-x64-setup-$VERSIE.exe" | cut -d' ' -f1)" \
             '.tag_commit == $sha and .sha256.zip == $zip and .sha256.installer == $exe and (.run_id | type == "number")' \
             "$COHORT" >/dev/null
+          case "$MACOS_SIGNED" in true|false) ;; *) exit 1 ;; esac
           jq -n --arg version "$RELEASE_TAG" --arg commit "$RELEASE_SHA" \
+            --argjson macos_signed "$MACOS_SIGNED" \
             --argjson windows_run_id "$(jq -r .run_id "$COHORT")" \
-            '{version:$version, commit:$commit, windows_run_id:$windows_run_id}' \
+            '{version:$version, commit:$commit, windows_run_id:$windows_run_id, macos_signed:$macos_signed}' \
             > candidate-manifest.json
           rm "$COHORT"
           python3 tool/check_native_release_sbom.py windows-x64 "dist/ocideck-windows-x64-$VERSIE.zip"
@@ -997,6 +1007,10 @@ jobs:
           jq -e --arg version "$GITHUB_REF_NAME" --arg commit "$(git rev-parse HEAD)" \
             '.version == $version and .commit == $commit and (.windows_run_id | type == "number")' \
             candidate-manifest.json >/dev/null
+          case "$GITHUB_REF_NAME" in
+            *-*) jq -e '(.macos_signed | type) == "boolean"' candidate-manifest.json >/dev/null ;;
+            *) jq -e '.macos_signed == true' candidate-manifest.json >/dev/null ;;
+          esac
           (cd dist && sha256sum -c SHA256SUMS)
           VERSIE="${GITHUB_REF_NAME#v}"
           cmp sbom/ocideck.cdx.json "dist/ocideck-$VERSIE.cdx.json"
@@ -1010,8 +1024,13 @@ jobs:
         run: |
           set -eu
           VERSIE="${GITHUB_REF_NAME#v}"
+          if jq -e '.macos_signed' candidate-manifest.json >/dev/null; then
+            MACOS_OPENING='Signed with a Developer ID and notarised by Apple. Verify with `spctl -a -t exec OciDeck.app`.'
+          else
+            MACOS_OPENING='This prerelease is an ad-hoc signed test build. Gatekeeper may block opening it.'
+          fi
           sed -e "s/@VERSIE@/$VERSIE/g" -e "s/@TAG@/$GITHUB_REF_NAME/g" \
-            .forgejo/release-body.md > /tmp/body.md
+            -e "s|@MACOS_OPENING@|$MACOS_OPENING|g" .forgejo/release-body.md > /tmp/body.md
           cat /tmp/body.md
 
       - name: Release aanmaken en bestanden eraan hangen
