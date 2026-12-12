@@ -580,6 +580,7 @@ class IoFileCaptureSession extends FileCaptureSession {
     var t = stderr.replaceAll(_info.path, '<bron>');
     if (stagedInput != null) t = t.replaceAll(stagedInput, '<invoer>');
     t = t
+        .replaceAll(RegExp(r'\b[a-zA-Z]:[\/][^\r\n]*|\\\\[^\r\n]*'), '<pad>')
         .replaceAll(RegExp(r'(/[\w.\-]+){2,}/?'), '<pad>')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
