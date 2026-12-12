@@ -11,14 +11,19 @@ namespace flutter_webrtc_plugin {
 class TaskRunnerLinux : public TaskRunner {
  public:
   TaskRunnerLinux() = default;
-  ~TaskRunnerLinux() override = default;
+  ~TaskRunnerLinux() override;
 
   // TaskRunner implementation.
   void EnqueueTask(TaskClosure task) override;
 
  private:
-  std::mutex tasks_mutex_;
-  std::queue<TaskClosure> tasks_;
+  struct State {
+    std::mutex mutex;
+    std::queue<TaskClosure> tasks;
+    bool scheduled = false;
+    bool stopped = false;
+  };
+  const std::shared_ptr<State> state_ = std::make_shared<State>();
 };
 
 }  // namespace flutter_webrtc_plugin
