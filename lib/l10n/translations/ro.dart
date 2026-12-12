@@ -487,7 +487,7 @@ const _dutchSourceRo = {
   'toegevoegd': 'adăugat',
   'Eerste': 'Primele',
   'treffer(s)': 'potrivire/potriviri',
-  'slide': 'slide',
+  'slide': 'diapozitiv',
   'Zoeken en vervangen': 'Caută și înlocuiește',
   'Zoeken naar': 'Caută',
   'Vervangen door': 'Înlocuiește cu',

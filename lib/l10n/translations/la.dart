@@ -487,7 +487,7 @@ const _dutchSourceLa = {
   'toegevoegd': 'additum',
   'Eerste': 'Prima',
   'treffer(s)': 'congruentiae',
-  'slide': 'pagina',
+  'slide': 'diapositiva',
   'Zoeken en vervangen': 'Quaerere et substituere',
   'Zoeken naar': 'Quaerere',
   'Vervangen door': 'Substituere per',
