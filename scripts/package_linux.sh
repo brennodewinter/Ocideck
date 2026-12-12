@@ -131,7 +131,7 @@ Version: $VERSION
 Architecture: amd64
 Maintainer: $MAINTAINER
 Installed-Size: $size_kb
-Depends: libgtk-3-0t64 | libgtk-3-0, libsecret-1-0 | libsecret-1-0t64, liblzma5, libxmu6, libgomp1, libayatana-appindicator3-1, libgles2, libegl1, libpulse0, libgstreamer1.0-0, gstreamer1.0-plugins-base, libmpv2 | libmpv1, libwebkit2gtk-4.1-0, gstreamer1.0-plugins-good, gstreamer1.0-libav
+Depends: libc6 (>= 2.39), libgtk-3-0t64 | libgtk-3-0, libsecret-1-0 | libsecret-1-0t64, liblzma5, libxmu6, libgomp1, libayatana-appindicator3-1, libgles2, libegl1, libpulse0, libgstreamer1.0-0, gstreamer1.0-plugins-base, libmpv2 | libmpv1, libwebkit2gtk-4.1-0, gstreamer1.0-plugins-good, gstreamer1.0-libav
 Section: office
 Priority: optional
 Homepage: $HOMEPAGE
