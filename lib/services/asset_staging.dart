@@ -26,7 +26,8 @@ import 'recovery_service.dart';
 /// `copyMediaToProject`) hem vanzelf naar zijn definitieve plek — de layout is
 /// immers al dezelfde.
 ///
-/// De stagingmap leeft onder de tijdelijke map van het OS. Bij het opstarten
+/// Op Linux staat de stagingmap in de app-supportmap. Elders gebruikt zij
+/// de tijdelijke map van het OS. Bij het opstarten
 /// ruimt [pruneStale] sessiemappen op die niemand meer kan gebruiken, zodat
 /// zwaar gebruik zonder opslaan zich niet stilletjes opstapelt.
 class AssetStaging {
@@ -48,10 +49,18 @@ class AssetStaging {
   static Future<void> initialize() async {
     if (kIsWeb || _rootPath != null) return;
     try {
-      final temp = await getTemporaryDirectory();
-      _rootPath = p.join(temp.path, rootDirName);
+      final base = Platform.isLinux
+          ? await getApplicationSupportDirectory()
+          : await getTemporaryDirectory();
+      final root = p.join(base.path, rootDirName);
+      final type = await FileSystemEntity.type(root, followLinks: false);
+      if (type != FileSystemEntityType.notFound &&
+          type != FileSystemEntityType.directory) {
+        throw FileSystemException('Ongeldige stagingmap', root);
+      }
+      _rootPath = root;
     } catch (e) {
-      logWarning('AssetStaging.initialize: geen tijdelijke map beschikbaar', e);
+      logWarning('AssetStaging.initialize: geen stagingmap beschikbaar', e);
     }
   }
 
@@ -101,7 +110,7 @@ class AssetStaging {
       // Huishouding als deze mag nooit tussen de gebruiker en het eerste
       // frame staan; async schijftoegang laat de event loop tussendoor
       // tekenen.
-      await for (final entry in dir.list()) {
+      await for (final entry in dir.list(followLinks: false)) {
         if (entry is! Directory) continue;
         if (keep != null && p.equals(entry.path, keep)) continue;
         try {
