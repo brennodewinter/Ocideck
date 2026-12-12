@@ -62,7 +62,7 @@ Future<List<ScanHit>> _scanKnownLocations(
   int maxFilesVisited = 20000,
   int maxMatches = 2000,
 }) async {
-  final roots = service._knownScanRoots(recentFiles);
+  final roots = await service._knownScanRoots(recentFiles);
   final hits = <ScanHit>[];
   final seen = <String>{};
   final seenDirs = <String>{};
@@ -376,7 +376,7 @@ extension _FileServiceScan on FileService {
   /// The deduplicated set of root folders the broad scan walks. Parent folders
   /// of recent files plus the standard user locations; a root nested inside
   /// another is dropped so the tree isn't walked twice.
-  List<String> _knownScanRoots(List<String> recentFiles) {
+  Future<List<String>> _knownScanRoots(List<String> recentFiles) async {
     final home = _homeDirectory() ?? Platform.environment['HOME'];
     final candidates = <String>[];
     if (home != null && home.trim().isNotEmpty) {
@@ -399,10 +399,22 @@ extension _FileServiceScan on FileService {
       candidates.add(p.dirname(f));
     }
 
-    // Normalise, dedupe, then drop any root that lives inside another root.
-    final normalized = <String>{
-      for (final c in candidates) p.normalize(c),
-    }.toList();
+    final normalized = <String>[];
+    for (final candidate in candidates.map(p.normalize).toSet()) {
+      var real = candidate;
+      if (Platform.isMacOS) {
+        try {
+          real = await Directory(candidate).resolveSymbolicLinks();
+        } on FileSystemException {
+          // A configured location can be missing or inaccessible.
+        }
+      }
+      if (!normalized.contains(real) &&
+          (!Platform.isMacOS ||
+              !normalized.any((root) => sameFilesystemEntry(root, real)))) {
+        normalized.add(real);
+      }
+    }
     final roots = <String>[];
     for (final c in normalized) {
       final nested = normalized.any(
