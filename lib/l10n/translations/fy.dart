@@ -612,6 +612,10 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS hat tagong ta ien of mear mappen wegere.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Download dit iCloud-bestân yn Finder en iepenje it dêrnei opnij.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'De bestânskiezer kin yn dizze sesje net iepene wurde.',
   'Voorbeeldstellingen': 'Foarbyldstellings',

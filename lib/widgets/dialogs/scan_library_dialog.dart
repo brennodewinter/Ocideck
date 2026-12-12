@@ -262,7 +262,7 @@ class _ScanLibraryDialogState extends State<ScanLibraryDialog> {
               _status(l10n),
               if (_mapAccessDenied)
                 Text(
-                  l10n.d('macOS weigerde toegang tot een of meer zoekmappen.'),
+                  l10n.d('macOS weigerde toegang tot een of meer mappen.'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               const SizedBox(height: 8),

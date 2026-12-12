@@ -1566,6 +1566,10 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'Dhiúltaigh macOS rochtain ar fhillteán amháin nó níos mó.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Íoslódáil an comhad iCloud seo in Finder agus oscail arís é.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Ní féidir an roghnóir comhad a oscailt sa seisiún seo.',
   'Voorbeeldstellingen': 'Ráitis shamplacha',

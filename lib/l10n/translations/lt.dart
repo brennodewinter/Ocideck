@@ -1544,6 +1544,10 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      '„macOS“ neleido pasiekti vieno ar kelių aplankų.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Atsisiųskite šį „iCloud“ failą per „Finder“ ir atidarykite jį dar kartą.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Failų parinkiklio šioje sesijoje atidaryti negalima.',
   'Voorbeeldstellingen': 'Teiginių pavyzdžiai',

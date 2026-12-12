@@ -1541,6 +1541,10 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS odmietol prístup k jednému alebo viacerým priečinkom.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Stiahnite tento súbor z iCloudu vo Finderi a potom ho znova otvorte.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Výber súborov sa v tejto relácii nedá otvoriť.',
   'Voorbeeldstellingen': 'Príklady tvrdení',

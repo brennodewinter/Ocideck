@@ -1542,6 +1542,10 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS je odbio pristup jednoj ili više mapa.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Preuzmite ovu iCloud datoteku u Finderu, a zatim je ponovno otvorite.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Odabir datoteka ne može se otvoriti u ovoj sesiji.',
   'Voorbeeldstellingen': 'Primjeri tvrdnji',

@@ -1537,6 +1537,10 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS nekade åtkomst till en eller flera mappar.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Hämta den här iCloud-filen i Finder och öppna den sedan igen.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Filväljaren kan inte öppnas i den här sessionen.',
   'Voorbeeldstellingen': 'Exempel på påståenden',

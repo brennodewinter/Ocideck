@@ -1561,6 +1561,10 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'Το macOS αρνήθηκε την πρόσβαση σε έναν ή περισσότερους φακέλους.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Κατεβάστε αυτό το αρχείο iCloud στο Finder και ανοίξτε το ξανά.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Ο επιλογέας αρχείων δεν μπορεί να ανοίξει σε αυτή τη συνεδρία.',
   'Voorbeeldstellingen': 'Παραδείγματα δηλώσεων',

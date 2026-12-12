@@ -221,7 +221,7 @@ class _ModelRow extends ConsumerWidget {
             ),
           if (!installed && status.candidateAccessDenied)
             Text(
-              l10n.d('macOS weigerde toegang tot een of meer modelmappen.'),
+              l10n.d('macOS weigerde toegang tot een of meer mappen.'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           if (status.downloading)

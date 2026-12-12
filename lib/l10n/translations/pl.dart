@@ -1548,6 +1548,10 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS odmówił dostępu do co najmniej jednego folderu.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Pobierz ten plik iCloud w Finderze, a następnie otwórz go ponownie.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Selektora plików nie można otworzyć w tej sesji.',
   'Voorbeeldstellingen': 'Przykładowe stwierdzenia',

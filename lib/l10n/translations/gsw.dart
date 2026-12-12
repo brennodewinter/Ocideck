@@ -1538,6 +1538,10 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS hät de Zuegriff uf eini oder meh Ordner verweigeret.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Lad die iCloud-Datei im Finder abe und mach sie denn nomal uf.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'D Dateiauswahl cha i dere Sitzig nöd ufgmacht wärde.',
   'Voorbeeldstellingen': 'Biispielussage',

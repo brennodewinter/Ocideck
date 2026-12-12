@@ -1538,6 +1538,10 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS nægtede adgang til en eller flere mapper.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Hent denne iCloud-fil i Finder, og åbn den derefter igen.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Filvælgeren kan ikke åbnes i denne session.',
   'Voorbeeldstellingen': 'Eksempler på udsagn',

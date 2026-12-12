@@ -1552,6 +1552,10 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS відмовила в доступі до однієї чи кількох папок.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Завантажте цей файл iCloud у Finder і відкрийте його знову.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Засіб вибору файлів не вдається відкрити в цій сесії.',
   'Voorbeeldstellingen': 'Приклади тверджень',
