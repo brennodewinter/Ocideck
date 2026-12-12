@@ -28,17 +28,11 @@ void writeWindowsPrivateFile(File file, Uint8List bytes) {
         ..length = sizeOf<_SecurityAttributes>()
         ..descriptor = descriptor.value
         ..inheritHandle = 0;
-      final path = p.windows.normalize(file.absolute.path);
-      final extended = path.startsWith(r'\\?\')
-          ? path
-          : path.startsWith(r'\\')
-          ? r'\\?\UNC\' + path.substring(2)
-          : r'\\?\' + path;
       const genericWrite = 0x40000000;
       const createNew = 1;
       const normalFile = 0x80;
       final handle = _createFile(
-        extended.toNativeUtf16(allocator: arena),
+        _extendedPath(file).toNativeUtf16(allocator: arena),
         genericWrite,
         0,
         security,
@@ -46,12 +40,31 @@ void writeWindowsPrivateFile(File file, Uint8List bytes) {
         normalFile,
         nullptr,
       );
-      if (handle.address == -1) {
+      if (handle == Pointer<Void>.fromAddress(-1)) {
         throw _fileError(file, 'Cannot create private key file');
       }
       var complete = false;
       try {
-        final data = arena<Uint8>(bytes.length);
+        final flags = arena<Uint32>();
+        const persistentAcls = 0x00000008;
+        if (_volumeInfo(
+                  handle,
+                  nullptr,
+                  0,
+                  nullptr,
+                  nullptr,
+                  flags,
+                  nullptr,
+                  0,
+                ) ==
+                0 ||
+            flags.value & persistentAcls == 0) {
+          throw FileSystemException(
+            'Destination does not support private ACLs',
+            file.path,
+          );
+        }
+        final data = arena<Uint8>(bytes.isEmpty ? 1 : bytes.length);
         data.asTypedList(bytes.length).setAll(0, bytes);
         final written = arena<Uint32>();
         if (_writeFile(handle, data, bytes.length, written, nullptr) == 0 ||
@@ -68,6 +81,31 @@ void writeWindowsPrivateFile(File file, Uint8List bytes) {
       _localFree(descriptor.value);
     }
   });
+}
+
+/// Rename a private temporary file, replacing the old version in one operation.
+void replaceWindowsPrivateFile(File temp, File target) {
+  using((arena) {
+    const replaceExisting = 0x1;
+    const writeThrough = 0x8;
+    if (_moveFile(
+          _extendedPath(temp).toNativeUtf16(allocator: arena),
+          _extendedPath(target).toNativeUtf16(allocator: arena),
+          replaceExisting | writeThrough,
+        ) ==
+        0) {
+      throw _fileError(target, 'Cannot replace private key file');
+    }
+  });
+}
+
+String _extendedPath(File file) {
+  final path = p.windows.normalize(file.absolute.path);
+  return path.startsWith(r'\\?\')
+      ? path
+      : path.startsWith(r'\\')
+      ? r'\\?\UNC\' + path.substring(2)
+      : r'\\?\' + path;
 }
 
 FileSystemException _fileError(File file, String reason) =>
@@ -148,3 +186,32 @@ final _lastError = _kernel.lookupFunction<Uint32 Function(), int Function()>(
   'GetLastError',
   isLeaf: true,
 );
+
+final _volumeInfo = _kernel
+    .lookupFunction<
+      Int32 Function(
+        Pointer<Void>,
+        Pointer<Utf16>,
+        Uint32,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+        Pointer<Utf16>,
+        Uint32,
+      ),
+      int Function(
+        Pointer<Void>,
+        Pointer<Utf16>,
+        int,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+        Pointer<Utf16>,
+        int,
+      )
+    >('GetVolumeInformationByHandleW');
+final _moveFile = _kernel
+    .lookupFunction<
+      Int32 Function(Pointer<Utf16>, Pointer<Utf16>, Uint32),
+      int Function(Pointer<Utf16>, Pointer<Utf16>, int)
+    >('MoveFileExW');

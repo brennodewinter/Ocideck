@@ -45,21 +45,13 @@ Future<void> writeSecretFile(String path, String text) async {
         await out.close();
       }
     }
-    await _replace(temp, target);
+    if (Platform.isWindows) {
+      replaceWindowsPrivateFile(temp, target);
+    } else {
+      await temp.rename(target.path);
+    }
   } on FileSystemException {
     if (created && await temp.exists()) await temp.delete();
     rethrow;
-  }
-}
-
-/// Verplaatst [temp] op [target]. Op Windows weigert `rename` een bestaand doel: dan eerst
-/// het doel weg, zoals `writeBytesAtomic`.
-Future<void> _replace(File temp, File target) async {
-  try {
-    await temp.rename(target.path);
-  } on FileSystemException {
-    if (!await target.exists()) rethrow;
-    await target.delete();
-    await temp.rename(target.path);
   }
 }
