@@ -47,7 +47,8 @@ gboolean texture_sw_copy_pixels(FlPixelBufferTexture* texture,
   VideoOutput* video_output = self->video_output;
   gint32 required_width = (guint32)video_output_get_width(video_output);
   gint32 required_height = (guint32)video_output_get_height(video_output);
-  if (required_width > 0 && required_height > 0) {
+  if (required_width <= 0 || required_height <= 0) return FALSE;
+  {
     guint8* pixel_buffer = video_output_get_pixel_buffer(video_output);
     if (self->current_width != required_width ||
         self->current_height != required_height) {

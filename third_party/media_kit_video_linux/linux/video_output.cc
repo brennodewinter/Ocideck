@@ -35,14 +35,68 @@ struct _VideoOutput {
   gpointer texture_update_callback_context;
   FlTextureRegistrar* texture_registrar;
   gboolean destroyed;
+  GMutex update_mutex;
+  guint update_source;
 };
 
 G_DEFINE_TYPE(VideoOutput, video_output, G_TYPE_OBJECT)
 
+static void schedule_frame(void* data) {
+  auto* self = VIDEO_OUTPUT(data);
+  g_mutex_lock(&self->update_mutex);
+  if (!self->destroyed && !self->update_source) {
+    self->update_source = g_idle_add(
+        [](gpointer data) -> gboolean {
+          auto* self = VIDEO_OUTPUT(data);
+          g_mutex_lock(&self->update_mutex);
+          self->update_source = 0;
+          g_mutex_unlock(&self->update_mutex);
+
+          if (self->texture_gl) {
+            fl_texture_registrar_mark_texture_frame_available(
+                self->texture_registrar, FL_TEXTURE(self->texture_gl));
+          } else if (self->texture_sw) {
+#ifdef MPV_RENDER_API_TYPE_SW
+            g_mutex_lock(&self->mutex);
+            const auto width = video_output_get_width(self);
+            const auto height = video_output_get_height(self);
+            if (width > 0 && height > 0) {
+              gint32 size[]{static_cast<gint32>(width), static_cast<gint32>(height)};
+              size_t pitch = 4 * width;
+              mpv_render_param params[]{
+                  {MPV_RENDER_PARAM_SW_SIZE, size},
+                  {MPV_RENDER_PARAM_SW_FORMAT, (void*)"rgb0"},
+                  {MPV_RENDER_PARAM_SW_STRIDE, &pitch},
+                  {MPV_RENDER_PARAM_SW_POINTER, self->pixel_buffer},
+                  {MPV_RENDER_PARAM_INVALID, nullptr},
+              };
+              mpv_api().render(self->render_context, params);
+              fl_texture_registrar_mark_texture_frame_available(
+                  self->texture_registrar, FL_TEXTURE(self->texture_sw));
+            }
+            g_mutex_unlock(&self->mutex);
+#endif
+          }
+          return G_SOURCE_REMOVE;
+        },
+        self);
+  }
+  g_mutex_unlock(&self->update_mutex);
+}
+
 static void video_output_dispose(GObject* object) {
   VideoOutput* self = VIDEO_OUTPUT(object);
+  g_mutex_lock(&self->update_mutex);
+  if (self->destroyed) {
+    g_mutex_unlock(&self->update_mutex);
+    return;
+  }
   self->destroyed = TRUE;
-  
+  const guint pending = self->update_source;
+  self->update_source = 0;
+  g_mutex_unlock(&self->update_mutex);
+  if (pending) g_source_remove(pending);
+
   // Make sure that no more callbacks are invoked from mpv.
   if (self->render_context) {
     mpv_api().set_update_callback(self->render_context, NULL, NULL);
@@ -93,12 +147,19 @@ static void video_output_dispose(GObject* object) {
     }
   }
   
-  g_mutex_clear(&self->mutex);
   G_OBJECT_CLASS(video_output_parent_class)->dispose(object);
+}
+
+static void video_output_finalize(GObject* object) {
+  auto* self = VIDEO_OUTPUT(object);
+  g_mutex_clear(&self->mutex);
+  g_mutex_clear(&self->update_mutex);
+  G_OBJECT_CLASS(video_output_parent_class)->finalize(object);
 }
 
 static void video_output_class_init(VideoOutputClass* klass) {
   G_OBJECT_CLASS(klass)->dispose = video_output_dispose;
+  G_OBJECT_CLASS(klass)->finalize = video_output_finalize;
 }
 
 static void video_output_init(VideoOutput* self) {
@@ -118,6 +179,8 @@ static void video_output_init(VideoOutput* self) {
   self->texture_registrar = NULL;
   self->destroyed = FALSE;
   g_mutex_init(&self->mutex);
+  g_mutex_init(&self->update_mutex);
+  self->update_source = 0;
 }
 
 VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
@@ -148,7 +211,8 @@ VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
     EGLSurface flutter_draw_surface = eglGetCurrentSurface(EGL_DRAW);
     EGLSurface flutter_read_surface = eglGetCurrentSurface(EGL_READ);
     
-    if (flutter_display != EGL_NO_DISPLAY && flutter_context != EGL_NO_CONTEXT) {
+    if (flutter_display != EGL_NO_DISPLAY && flutter_context != EGL_NO_CONTEXT &&
+        texture_gl_egl_images_supported(flutter_display)) {
       self->egl_display = flutter_display;
       
       // Bind OpenGL ES API (Flutter uses OpenGL ES on Linux)
@@ -221,17 +285,7 @@ VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
               
               if (mpv_api().render_context_create(&self->render_context,
                                                   self->handle, params) == 0) {
-                mpv_api().set_update_callback(
-                    self->render_context,
-                    [](void* data) {
-                      VideoOutput* self = (VideoOutput*)data;
-                      if (self->destroyed) {
-                        return;
-                      }
-                      fl_texture_registrar_mark_texture_frame_available(
-                          self->texture_registrar, FL_TEXTURE(self->texture_gl));
-                    },
-                    self);
+                mpv_api().set_update_callback(self->render_context, schedule_frame, self);
                 hardware_acceleration_supported = TRUE;
                 g_print("media_kit: VideoOutput: H/W rendering with isolated EGL context.\n");
               } else {
@@ -261,7 +315,14 @@ VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
     g_printerr("media_kit: VideoOutput: S/W rendering.\n");
     // H/W rendering failed. Fallback to S/W rendering.
     self->pixel_buffer = g_new0(guint8, SW_RENDERING_PIXEL_BUFFER_SIZE);
-    self->texture_gl = NULL;
+    if (self->texture_gl) {
+      fl_texture_registrar_unregister_texture(texture_registrar, FL_TEXTURE(self->texture_gl));
+      g_clear_object(&self->texture_gl);
+    }
+    if (self->egl_context != EGL_NO_CONTEXT) {
+      eglDestroyContext(self->egl_display, self->egl_context);
+      self->egl_context = EGL_NO_CONTEXT;
+    }
     self->texture_sw = texture_sw_new(self);
     if (fl_texture_registrar_register_texture(texture_registrar,
                                               FL_TEXTURE(self->texture_sw))) {
@@ -271,39 +332,7 @@ VideoOutput* video_output_new(FlTextureRegistrar* texture_registrar,
       };
       if (mpv_api().render_context_create(&self->render_context, self->handle,
                                           params) == 0) {
-        mpv_api().set_update_callback(
-            self->render_context,
-            [](void* data) {
-              gdk_threads_add_idle(
-                  [](gpointer data) -> gboolean {
-                    VideoOutput* self = (VideoOutput*)data;
-                    if (self->destroyed) {
-                      return FALSE;
-                    }
-                    g_mutex_lock(&self->mutex);
-                    gint64 width = video_output_get_width(self);
-                    gint64 height = video_output_get_height(self);
-                    if (width > 0 && height > 0) {
-                      gint32 size[]{(gint32)width, (gint32)height};
-                      gint32 pitch = 4 * (gint32)width;
-                      mpv_render_param params[]{
-                          {MPV_RENDER_PARAM_SW_SIZE, size},
-                          {MPV_RENDER_PARAM_SW_FORMAT, (void*)"rgb0"},
-                          {MPV_RENDER_PARAM_SW_STRIDE, &pitch},
-                          {MPV_RENDER_PARAM_SW_POINTER, self->pixel_buffer},
-                          {MPV_RENDER_PARAM_INVALID, (void*)0},
-                      };
-                      mpv_api().render(self->render_context, params);
-                      fl_texture_registrar_mark_texture_frame_available(
-                          self->texture_registrar,
-                          FL_TEXTURE(self->texture_sw));
-                    }
-                    g_mutex_unlock(&self->mutex);
-                    return FALSE;
-                  },
-                  data);
-            },
-            self);
+        mpv_api().set_update_callback(self->render_context, schedule_frame, self);
       }
     }
   }
@@ -381,7 +410,7 @@ gint64 video_output_get_width(VideoOutput* self) {
   gint64 width = 0;
   gint64 height = 0;
 
-  mpv_node params;
+  mpv_node params{};
   mpv_api().get_property(self->handle, "video-out-params", MPV_FORMAT_NODE, &params);
 
   int64_t dw = 0, dh = 0, rotate = 0;
@@ -431,7 +460,7 @@ gint64 video_output_get_height(VideoOutput* self) {
   gint64 width = 0;
   gint64 height = 0;
 
-  mpv_node params;
+  mpv_node params{};
   mpv_api().get_property(self->handle, "video-out-params", MPV_FORMAT_NODE, &params);
 
   int64_t dw = 0, dh = 0, rotate = 0;
