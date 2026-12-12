@@ -318,6 +318,14 @@ _readAndScanMarkdown(String filePath, String? content) async {
         safetyFindings: null,
       );
     }
+    if (await _macFileNeedsDownload(filePath)) {
+      return (
+        raw: null,
+        failure: OpenFailure.cloudDownloadRequired,
+        hasUtf8Bom: false,
+        safetyFindings: null,
+      );
+    }
     // Plain text (images/media are sidecar files), so a huge .md is
     // pathological. Cap it to avoid loading/parsing an attacker-sized file.
     try {
@@ -827,3 +835,17 @@ extension _FileServiceOpen on FileService {
 
 bool _isStaleChartAsset(String path, Set<String> referenced, String dir) =>
     !referenced.contains(path) && resolveContainedRealPath(path, dir) != null;
+
+Future<bool> _macFileNeedsDownload(String path) async {
+  if (kIsWeb || !Platform.isMacOS) return false;
+  try {
+    return await const MethodChannel(
+          'ocideck/open_file',
+        ).invokeMethod<bool>('needsLocalDownload', path) ??
+        false;
+  } on MissingPluginException {
+    return false;
+  } on PlatformException {
+    return false;
+  }
+}

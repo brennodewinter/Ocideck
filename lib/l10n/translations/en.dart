@@ -6998,6 +6998,8 @@ const _dutchSourceAddEn = {
   'Vernieuwen': 'Refresh',
   'Deze map is leeg': 'This folder is empty',
   'Kon dit bestand niet openen.': 'Could not open this file.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Download this iCloud file in Finder, then open it again.',
   'Kon dit bestand niet openen: geen toegang, of de locatie is weggevallen.':
       'Could not open this file: access denied or the location is no longer available.',
   'Kon dit bestand niet lezen — geen toegang of het bestand is weggevallen':

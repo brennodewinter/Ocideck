@@ -262,6 +262,21 @@ class IoModelStore implements TranscriptionModelStore {
       final support = await getApplicationSupportDirectory();
       return Directory(p.join(support.path, 'transcription', 'models'));
     } on Object catch (e) {
+      if (Platform.isMacOS) {
+        final home = Platform.environment['HOME'];
+        if (home != null && p.isAbsolute(home)) {
+          return Directory(
+            p.join(
+              home,
+              'Library',
+              'Application Support',
+              'com.dewinter.ocideck',
+              'transcription',
+              'models',
+            ),
+          );
+        }
+      }
       logWarning(
         'ModelStore: geen app-support-map, tijdelijke privémap als modelmap',
         e,

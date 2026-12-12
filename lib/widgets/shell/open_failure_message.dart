@@ -25,6 +25,9 @@ String openFailureMessage(
   OpenFailure.unreadable => l10n.d(
     'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.',
   ),
+  OpenFailure.cloudDownloadRequired => l10n.d(
+    'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.',
+  ),
   OpenFailure.inaccessible => l10n.d(
     'Kon dit bestand niet openen: geen toegang, of de locatie is weggevallen.',
   ),

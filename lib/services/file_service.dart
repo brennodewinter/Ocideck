@@ -12,7 +12,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/services.dart' show MissingPluginException, rootBundle;
+import 'package:flutter/services.dart'
+    show MethodChannel, MissingPluginException, PlatformException, rootBundle;
 import '../models/deck.dart';
 import '../l10n/app_localizations.dart';
 import '../models/markdown_document.dart';
@@ -266,6 +267,9 @@ enum OpenFailure {
   /// "geen leesbare tekst" stuurt de gebruiker naar het bestand terwijl de
   /// toegang of de locatie het probleem is (#2876).
   inaccessible,
+
+  /// iCloud still needs to download a local copy.
+  cloudDownloadRequired,
 
   /// De doelschijf had geen ruimte (spiegelt [ImportFailure.diskFull]).
   diskFull,

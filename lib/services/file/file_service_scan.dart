@@ -338,6 +338,10 @@ extension _FileServiceScan on FileService {
     File file, {
     bool includeDocuments = true,
   }) async {
+    if (file.path.contains('/Library/Mobile Documents/') &&
+        await _macFileNeedsDownload(file.path)) {
+      return null;
+    }
     try {
       final length = await file.length();
       if (length > FileService.maxDeckMarkdownBytes) return null;
