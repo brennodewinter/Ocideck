@@ -37,6 +37,14 @@ std::wstring utf8ToUtf16(const std::string& utf8Str) {
 
 namespace webview_win_floating {
 
+namespace {
+template <typename T>
+const T* GetArgument(const flutter::EncodableMap& arguments, const char* key) {
+  const auto it = arguments.find(flutter::EncodableValue(key));
+  return it == arguments.end() ? nullptr : std::get_if<T>(&it->second);
+}
+}  // namespace
+
 void WebviewWinFloatingPlugin::RegisterWithRegistrar(
     flutter::PluginRegistrarWindows *registrar) {
   auto channel =
@@ -73,10 +81,10 @@ void WebviewWinFloatingPlugin::createWebview(const flutter::MethodCall<flutter::
   std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>> shared_result = std::move(result);
   MyWebViewCreateParams params;
   const auto& creation = std::get<flutter::EncodableMap>(*method_call.arguments());
-  const auto hidden = creation.find(flutter::EncodableValue("offscreen"));
-  params.offscreen = hidden != creation.end() && std::get<bool>(hidden->second);
-  const auto autoplay = creation.find(flutter::EncodableValue("allowMediaAutoplay"));
-  params.allowMediaAutoplay = autoplay != creation.end() && std::get<bool>(autoplay->second);
+  const auto* hidden = GetArgument<bool>(creation, "offscreen");
+  params.offscreen = hidden && *hidden;
+  const auto* autoplay = GetArgument<bool>(creation, "allowMediaAutoplay");
+  params.allowMediaAutoplay = autoplay && *autoplay;
 
   params.onCreated = [=](HRESULT hr, MyWebView *webview) -> void {
     if (webview != NULL) {
@@ -223,8 +231,12 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     return;
   }
 
-  flutter::EncodableMap arguments = std::get<flutter::EncodableMap>(*method_call.arguments());
-  auto webviewId = std::get<int>(arguments[flutter::EncodableValue("webviewId")]);
+  const auto* values = std::get_if<flutter::EncodableMap>(method_call.arguments());
+  if (!values) return result->Error("invalid_arguments", "Expected an argument map");
+  const auto& arguments = *values;
+  const auto* id = GetArgument<int>(arguments, "webviewId");
+  if (!id) return result->Error("invalid_arguments", "Expected an integer webviewId");
+  const int webviewId = *id;
 
   bool isCreateCall = method_call.method_name().compare("create") == 0;
   auto webview = m_webviewMap[webviewId];
@@ -234,37 +246,57 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
   }
 
   if (isCreateCall) {
-    auto url = std::get<std::string>(arguments[flutter::EncodableValue("url")]);
-    auto userDataFolder = std::get<std::string>(arguments[flutter::EncodableValue("userDataFolder")]);
-    auto profileName = std::get<std::string>(arguments[flutter::EncodableValue("profileName")]);
+    const auto* urlArg = GetArgument<std::string>(arguments, "url");
+    if (!urlArg) return result->Error("invalid_arguments", "Invalid url");
+    const auto& url = *urlArg;
+    const auto* userDataFolderArg = GetArgument<std::string>(arguments, "userDataFolder");
+    if (!userDataFolderArg) return result->Error("invalid_arguments", "Invalid userDataFolder");
+    const auto& userDataFolder = *userDataFolderArg;
+    const auto* profileNameArg = GetArgument<std::string>(arguments, "profileName");
+    if (!profileNameArg) return result->Error("invalid_arguments", "Invalid profileName");
+    const auto& profileName = *profileNameArg;
     createWebview(method_call, result, webviewId, url, userDataFolder, profileName);
   } else if (method_call.method_name().compare("setHasNavigationDecision") == 0) {
-    auto hasNavigationDecision = std::get<bool>(arguments[flutter::EncodableValue("hasNavigationDecision")]);
+    const auto* hasNavigationDecisionArg = GetArgument<bool>(arguments, "hasNavigationDecision");
+    if (!hasNavigationDecisionArg) return result->Error("invalid_arguments", "Invalid hasNavigationDecision");
+    const auto& hasNavigationDecision = *hasNavigationDecisionArg;
     webview->setHasNavigationDecision(hasNavigationDecision);
     result->Success();
   } else if (method_call.method_name().compare("allowNavigationRequest") == 0) {
-    auto requestId = std::get<int>(arguments[flutter::EncodableValue("requestId")]);
-    auto isAllowed = std::get<bool>(arguments[flutter::EncodableValue("isAllowed")]);
+    const auto* requestIdArg = GetArgument<int>(arguments, "requestId");
+    if (!requestIdArg) return result->Error("invalid_arguments", "Invalid requestId");
+    const auto& requestId = *requestIdArg;
+    const auto* isAllowedArg = GetArgument<bool>(arguments, "isAllowed");
+    if (!isAllowedArg) return result->Error("invalid_arguments", "Invalid isAllowed");
+    const auto& isAllowed = *isAllowedArg;
     webview->allowNavigationRequest(requestId, isAllowed);
     result->Success();
   } else if (method_call.method_name().compare("updateBounds") == 0) {
-    RECT bounds;
-    bounds.left = std::get<int>(arguments[flutter::EncodableValue("left")]);
-    bounds.top = std::get<int>(arguments[flutter::EncodableValue("top")]);
-    bounds.right = std::get<int>(arguments[flutter::EncodableValue("right")]);
-    bounds.bottom = std::get<int>(arguments[flutter::EncodableValue("bottom")]);
+    const auto* left = GetArgument<int>(arguments, "left");
+    const auto* top = GetArgument<int>(arguments, "top");
+    const auto* right = GetArgument<int>(arguments, "right");
+    const auto* bottom = GetArgument<int>(arguments, "bottom");
+    if (!left || !top || !right || !bottom) {
+      return result->Error("invalid_arguments", "Invalid bounds");
+    }
+    RECT bounds{*left, *top, *right, *bottom};
     webview->updateBounds(bounds);
     result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("loadUrl") == 0) {
-    auto url = std::get<std::string>(arguments[flutter::EncodableValue("url")]);
+    const auto* urlArg = GetArgument<std::string>(arguments, "url");
+    if (!urlArg) return result->Error("invalid_arguments", "Invalid url");
+    const auto& url = *urlArg;
     auto hr = webview->loadUrl(utf8ToUtf16(url).c_str());
     result->Success(flutter::EncodableValue(SUCCEEDED(hr)));
   } else if (method_call.method_name().compare("loadHtmlString") == 0) {
-    auto html = std::get<std::string>(arguments[flutter::EncodableValue("html")]);
+    const auto* htmlArg = GetArgument<std::string>(arguments, "html");
+    if (!htmlArg) return result->Error("invalid_arguments", "Invalid html");
+    const auto& html = *htmlArg;
     auto hr = webview->loadHtmlString(utf8ToUtf16(html).c_str());
     result->Success(flutter::EncodableValue(SUCCEEDED(hr)));
 
-    if (!arguments[flutter::EncodableValue("baseUrl")].IsNull()) {
+    const auto baseUrl = arguments.find(flutter::EncodableValue("baseUrl"));
+    if (baseUrl != arguments.end() && !baseUrl->second.IsNull()) {
       static bool g_isPrompted_baseUrl = false;
       if (!g_isPrompted_baseUrl) {
         std::cout << "[win_webview_floating] loadHtmlString() ignore 'baseUrl' parameter in Windows. WebView2 doesn't support. ref: https://github.com/MicrosoftEdge/WebView2Feedback/issues/530" << std::endl;
@@ -273,9 +305,13 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     }
 
   } else if (method_call.method_name().compare("runJavascript") == 0) {
+    const auto* javaScriptStringArg = GetArgument<std::string>(arguments, "javaScriptString");
+    if (!javaScriptStringArg) return result->Error("invalid_arguments", "Invalid javaScriptString");
+    const auto& javaScriptString = *javaScriptStringArg;
+    const auto* ignoreResultArg = GetArgument<bool>(arguments, "ignoreResult");
+    if (!ignoreResultArg) return result->Error("invalid_arguments", "Invalid ignoreResult");
+    const auto& ignoreResult = *ignoreResultArg;
     std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>> shared_result = std::move(result);
-    auto javaScriptString = std::get<std::string>(arguments[flutter::EncodableValue("javaScriptString")]);
-    auto ignoreResult = std::get<bool>(arguments[flutter::EncodableValue("ignoreResult")]);
     auto hr = webview->runJavascript(utf8ToUtf16(javaScriptString).c_str(), ignoreResult, [shared_result, ignoreResult](std::string result) -> void {
       if (ignoreResult) {
         shared_result->Success();
@@ -285,7 +321,9 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     });
     if (FAILED(hr)) shared_result->Error("runJavascript() error");
   } else if (method_call.method_name().compare("addScriptChannelByName") == 0) {
-    auto channelName = std::get<std::string>(arguments[flutter::EncodableValue("channelName")]);
+    const auto* channelNameArg = GetArgument<std::string>(arguments, "channelName");
+    if (!channelNameArg) return result->Error("invalid_arguments", "Invalid channelName");
+    const auto& channelName = *channelNameArg;
     std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>> completion = std::move(result);
     auto hr = webview->addScriptChannelByName(utf8ToUtf16(channelName).c_str(), [completion](HRESULT error) {
       if (SUCCEEDED(error)) completion->Success();
@@ -293,11 +331,15 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     });
     if (FAILED(hr)) completion->Error("script_channel_registration_failed");
   } else if (method_call.method_name().compare("removeScriptChannelByName") == 0) {
-    auto channelName = std::get<std::string>(arguments[flutter::EncodableValue("channelName")]);
+    const auto* channelNameArg = GetArgument<std::string>(arguments, "channelName");
+    if (!channelNameArg) return result->Error("invalid_arguments", "Invalid channelName");
+    const auto& channelName = *channelNameArg;
     webview->removeScriptChannelByName(utf8ToUtf16(channelName).c_str());
     result->Success();
   } else if (method_call.method_name().compare("setFullScreen") == 0) {
-    auto isFullScreen = std::get<bool>(arguments[flutter::EncodableValue("isFullScreen")]);
+    const auto* isFullScreenArg = GetArgument<bool>(arguments, "isFullScreen");
+    if (!isFullScreenArg) return result->Error("invalid_arguments", "Invalid isFullScreen");
+    const auto& isFullScreen = *isFullScreenArg;
     if (isFullScreen) {
       RECT bounds;
       GetWindowRect(GetDesktopWindow(), &bounds);
@@ -305,23 +347,33 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     }
     result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("setVisibility") == 0) {
-    auto isVisible = std::get<bool>(arguments[flutter::EncodableValue("isVisible")]);
+    const auto* isVisibleArg = GetArgument<bool>(arguments, "isVisible");
+    if (!isVisibleArg) return result->Error("invalid_arguments", "Invalid isVisible");
+    const auto& isVisible = *isVisibleArg;
     webview->setVisible(isVisible);
     result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("enableJavascript") == 0) {
-    auto isEnable = std::get<bool>(arguments[flutter::EncodableValue("isEnable")]);
+    const auto* isEnableArg = GetArgument<bool>(arguments, "isEnable");
+    if (!isEnableArg) return result->Error("invalid_arguments", "Invalid isEnable");
+    const auto& isEnable = *isEnableArg;
     webview->enableJavascript(isEnable);
     result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("enableStatusBar") == 0) {
-       auto isEnable = std::get<bool>(arguments[flutter::EncodableValue("isEnable")]);
+       const auto* isEnableArg = GetArgument<bool>(arguments, "isEnable");
+       if (!isEnableArg) return result->Error("invalid_arguments", "Invalid isEnable");
+       const auto& isEnable = *isEnableArg;
        webview->enableStatusBar(isEnable);
        result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("enableIsZoomControl") == 0) {
-         auto isEnable = std::get<bool>(arguments[flutter::EncodableValue("isEnable")]);
+         const auto* isEnableArg = GetArgument<bool>(arguments, "isEnable");
+         if (!isEnableArg) return result->Error("invalid_arguments", "Invalid isEnable");
+         const auto& isEnable = *isEnableArg;
          webview->enableIsZoomControl(isEnable);
          result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("setUserAgent") == 0) {
-    auto userAgent = std::get<std::string>(arguments[flutter::EncodableValue("userAgent")]);
+    const auto* userAgentArg = GetArgument<std::string>(arguments, "userAgent");
+    if (!userAgentArg) return result->Error("invalid_arguments", "Invalid userAgent");
+    const auto& userAgent = *userAgentArg;
     HRESULT hr = webview->setUserAgent(utf8ToUtf16(userAgent).c_str());
     result->Success(flutter::EncodableValue(SUCCEEDED(hr) ? true : false));
   } else if (method_call.method_name().compare("canGoBack") == 0) {
@@ -351,7 +403,9 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     result->Success(flutter::EncodableValue(SUCCEEDED(hr)));
 
   } else if (method_call.method_name().compare("setPresentationKeys") == 0) {
-    webview->setPresentationKeys(std::get<bool>(arguments[flutter::EncodableValue("enabled")]));
+    const auto* enabled = GetArgument<bool>(arguments, "enabled");
+    if (!enabled) return result->Error("invalid_arguments", "Invalid enabled");
+    webview->setPresentationKeys(*enabled);
     result->Success();
 
   } else if (method_call.method_name().compare("requestFocus") == 0) {
@@ -359,7 +413,9 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     result->Success();
 
   } else if (method_call.method_name().compare("setBackgroundColor") == 0) {
-    auto color = std::get<int64_t>(arguments[flutter::EncodableValue("color")]);
+    const auto* colorArg = GetArgument<int64_t>(arguments, "color");
+    if (!colorArg) return result->Error("invalid_arguments", "Invalid color");
+    const auto& color = *colorArg;
     webview->setBackgroundColor((int32_t)color);
     result->Success();
 
@@ -380,8 +436,12 @@ void WebviewWinFloatingPlugin::HandleMethodCall(
     }
     result->Success(flutter::EncodableValue(true));
   } else if (method_call.method_name().compare("grantPermission") == 0) {
-    auto deferralId = std::get<int>(arguments[flutter::EncodableValue("deferralId")]);
-    auto isGranted = std::get<bool>(arguments[flutter::EncodableValue("isGranted")]);
+    const auto* deferralIdArg = GetArgument<int>(arguments, "deferralId");
+    if (!deferralIdArg) return result->Error("invalid_arguments", "Invalid deferralId");
+    const auto& deferralId = *deferralIdArg;
+    const auto* isGrantedArg = GetArgument<bool>(arguments, "isGranted");
+    if (!isGrantedArg) return result->Error("invalid_arguments", "Invalid isGranted");
+    const auto& isGranted = *isGrantedArg;
     webview->grantPermission(deferralId, isGranted);
     result->Success();    
   } else if (method_call.method_name().compare("openDevTools") == 0) {

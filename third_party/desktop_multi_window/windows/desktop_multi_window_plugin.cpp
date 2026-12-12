@@ -60,12 +60,16 @@ void DesktopMultiWindowPlugin::HandleMethodCall(
   if (method.rfind("window_", 0) == 0) {
     auto* arguments =
         std::get_if<flutter::EncodableMap>(method_call.arguments());
-    auto window_id = std::get<std::string>(
-        arguments->at(flutter::EncodableValue("windowId")));
+    if (!arguments) return result->Error("invalid_arguments", "Expected a map");
+    const auto id = arguments->find(flutter::EncodableValue("windowId"));
+    const auto* window_id = id == arguments->end()
+                                ? nullptr
+                                : std::get_if<std::string>(&id->second);
+    if (!window_id) return result->Error("invalid_arguments", "Invalid windowId");
 
-    auto window = MultiWindowManager::Instance()->GetWindow(window_id);
+    auto window = MultiWindowManager::Instance()->GetWindow(*window_id);
     if (!window) {
-      result->Error("-1", "failed to find target window: " + window_id);
+      result->Error("-1", "failed to find target window: " + *window_id);
       return;
     }
 
