@@ -351,6 +351,11 @@ class IoLocalWhisperEngine implements LocalWhisperEngine {
       // Parseerbare uitvoer: de meldingen en --help van de helper zijn
       // in C-locale voorspelbaar.
       'LC_ALL': 'C',
+      if (Platform.isLinux)
+        'LD_LIBRARY_PATH': p.join(
+          p.dirname(Platform.resolvedExecutable),
+          'lib',
+        ),
       // Een HOME die de helper nooit zou moeten gebruiken — maar schrijft
       // hij toch ergens naartoe, dan is het de werkmap en niet het huis
       // van de gebruiker.
