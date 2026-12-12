@@ -7,6 +7,7 @@
 #include <map>
 #include <utility> // std::pair
 #include <regex>
+#include <vector>
 
 #include <windows.h>
 #include <WebView2.h>
