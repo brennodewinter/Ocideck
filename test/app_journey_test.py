@@ -104,9 +104,24 @@ class AppJourneyTest(unittest.TestCase):
                       'import subprocess,sys,time; '
                       f'subprocess.Popen([sys.executable,{str(child)!r}]); '
                       'print("parent started",flush=True); time.sleep(30)']
+            log = root / 'run.log'
+            real_wait = subprocess.Popen.wait
+            ready_by = time.monotonic() + 30
+
+            def wait_once_running(process, timeout=None):
+                # Start the timeout only once both interpreters run: on a loaded
+                # runner their start-up alone can outlast it, and the descendant
+                # never exists to be killed (#3621).
+                while time.monotonic() < ready_by and not (
+                        log.exists() and 'parent started' in log.read_text()
+                        and 'descendant started' in log.read_text()):
+                    time.sleep(0.05)
+                return real_wait(process, timeout)
+
             try:
-                with self.assertRaises(subprocess.TimeoutExpired):
-                    journey.run_command(parent, root / 'run.log', timeout=1)
+                with patch.object(subprocess.Popen, 'wait', wait_once_running), \
+                        self.assertRaises(subprocess.TimeoutExpired):
+                    journey.run_command(parent, log, timeout=1)
                 self.assertTrue(pidfile.exists())
                 pid = int(pidfile.read_text())
                 state = subprocess.run(['ps', '-p', str(pid), '-o', 'stat='],
