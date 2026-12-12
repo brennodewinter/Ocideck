@@ -109,6 +109,7 @@ class IoModelStore implements TranscriptionModelStore {
   Future<List<ModelStorePath>> externalCandidates(WhisperModel model) async {
     final modelDir = (await directory()).path;
     final found = <ModelStorePath>[];
+    var accessDenied = false;
     for (final root in await _candidateRoots()) {
       try {
         await for (final entry in root.list(followLinks: false)) {
@@ -130,12 +131,12 @@ class IoModelStore implements TranscriptionModelStore {
           found.add(ModelStorePath(entry.path, true));
         }
       } on FileSystemException catch (e) {
-        // Een ontbrekende of geweigerde plek is geen kandidaat én geen
-        // fout: op macOS kan de systeemvraag om maptoegang afgewezen
-        // zijn — dan zwijgt de scan net zo goed als bij "niets gevonden".
+        accessDenied |=
+            Platform.isMacOS && const {1, 13}.contains(e.osError?.errorCode);
         logWarning('ModelStore: kandidaatplek ${root.path} niet leesbaar', e);
       }
     }
+    if (found.isEmpty && accessDenied) throw const ModelCandidateAccessDenied();
     return found;
   }
 

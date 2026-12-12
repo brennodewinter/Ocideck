@@ -20,6 +20,11 @@ import 'model_store_stub.dart'
 
 import 'whisper_model.dart';
 
+/// macOS denied access to a location scanned for existing models.
+class ModelCandidateAccessDenied implements Exception {
+  const ModelCandidateAccessDenied();
+}
+
 /// De toestand van één catalogusitem op dit apparaat.
 enum ModelInstallState {
   /// Niet aanwezig (of alleen een `.part`-rest — dat telt niet).

@@ -219,6 +219,11 @@ class _ModelRow extends ConsumerWidget {
               style: TextStyle(fontSize: 11, color: AppTheme.slate600),
               overflow: TextOverflow.ellipsis,
             ),
+          if (!installed && status.candidateAccessDenied)
+            Text(
+              l10n.d('macOS weigerde toegang tot een of meer modelmappen.'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           if (status.downloading)
             Padding(
               padding: const EdgeInsets.only(top: 4),

@@ -57,6 +57,7 @@ Future<List<ScanHit>> _scanKnownLocations(
   List<String> recentFiles = const [],
   void Function(String phase, int found)? onProgress,
   bool Function()? isCancelled,
+  void Function()? onPermissionDenied,
   bool includeDocuments = true,
   int maxDepth = 8,
   int maxFilesVisited = 20000,
@@ -70,6 +71,14 @@ Future<List<ScanHit>> _scanKnownLocations(
   var capped = false;
   bool cancelled() => isCancelled?.call() ?? false;
 
+  void reportPermissionDenied(Object error) {
+    if (Platform.isMacOS &&
+        error is FileSystemException &&
+        const {1, 13}.contains(error.osError?.errorCode)) {
+      onPermissionDenied?.call();
+    }
+  }
+
   Future<void> walk(Directory dir, int depth) async {
     if (cancelled() || hits.length >= maxMatches || capped) return;
     onProgress?.call(p.basename(dir.path), hits.length);
@@ -77,6 +86,7 @@ Future<List<ScanHit>> _scanKnownLocations(
     try {
       entries = await dir.list(followLinks: false).toList();
     } catch (e) {
+      reportPermissionDenied(e);
       logWarning('FileService.scanKnownLocations: directory not readable', e);
       return;
     }
@@ -100,6 +110,7 @@ Future<List<ScanHit>> _scanKnownLocations(
         final hit = await service._probeMarkdown(
           effective,
           includeDocuments: includeDocuments,
+          onError: reportPermissionDenied,
         );
         if (hit != null) hits.add(hit);
       } else if (effective is Directory && depth < maxDepth) {
@@ -124,6 +135,7 @@ Future<List<ScanHit>> _scanKnownLocations(
     } on FileSystemException catch (e) {
       // Zoals walk() bij een ondermap: een onleesbare wortel slaat de
       // zoekopdracht niet over — meld hem en ga door met de volgende.
+      reportPermissionDenied(e);
       logWarning('FileService: zoekwortel niet leesbaar', e);
       continue;
     }
@@ -337,6 +349,7 @@ extension _FileServiceScan on FileService {
   Future<ScanHit?> _probeMarkdown(
     File file, {
     bool includeDocuments = true,
+    void Function(Object error)? onError,
   }) async {
     if (file.path.contains('/Library/Mobile Documents/') &&
         await _macFileNeedsDownload(file.path)) {
@@ -372,6 +385,7 @@ extension _FileServiceScan on FileService {
         modified: stat.modified,
       );
     } catch (e) {
+      onError?.call(e);
       logWarning('FileService.scanKnownLocations: file probe failed', e);
       return null;
     }

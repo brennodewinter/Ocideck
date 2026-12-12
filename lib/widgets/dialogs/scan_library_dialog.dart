@@ -98,10 +98,14 @@ class _ScanLibraryDialogState extends State<ScanLibraryDialog> {
     super.dispose();
   }
 
+  bool _mapAccessDenied = false;
+
   Future<void> _scan() async {
+    var accessDenied = false;
     final results = await widget.fileService.scanKnownLocations(
       recentFiles: widget.recentFiles,
       isCancelled: () => _cancelled,
+      onPermissionDenied: () => accessDenied = true,
       onProgress: (phase, _) {
         if (mounted) setState(() => _phase = phase);
       },
@@ -110,6 +114,7 @@ class _ScanLibraryDialogState extends State<ScanLibraryDialog> {
     final groups = await DuplicateService().groupScanHits(results);
     if (!mounted) return;
     setState(() {
+      _mapAccessDenied = accessDenied;
       _hits = results;
       _groups = groups;
       _scanning = false;
@@ -255,6 +260,11 @@ class _ScanLibraryDialogState extends State<ScanLibraryDialog> {
               ),
               const SizedBox(height: 8),
               _status(l10n),
+              if (_mapAccessDenied)
+                Text(
+                  l10n.d('macOS weigerde toegang tot een of meer zoekmappen.'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               const SizedBox(height: 8),
               Expanded(
                 child: _withPreview(

@@ -6998,6 +6998,10 @@ const _dutchSourceAddEn = {
   'Vernieuwen': 'Refresh',
   'Deze map is leeg': 'This folder is empty',
   'Kon dit bestand niet openen.': 'Could not open this file.',
+  'macOS weigerde toegang tot een of meer zoekmappen.':
+      'macOS denied access to one or more search folders.',
+  'macOS weigerde toegang tot een of meer modelmappen.':
+      'macOS denied access to one or more model folders.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
       'Download this iCloud file in Finder, then open it again.',
   'Kon dit bestand niet openen: geen toegang, of de locatie is weggevallen.':
