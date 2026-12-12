@@ -125,6 +125,7 @@ void _syncPresenterAudience(
         'timedPhase': snapshot.timedPhase,
         'countdown': snapshot.countdown,
       })
+      .timeout(const Duration(seconds: 2))
       .then<void>((_) => state._audienceSync.delivered())
       .catchError((Object error) {
         logWarning('FullscreenPresenter: audience window sync failed', error);
@@ -186,11 +187,12 @@ class _AudienceSyncTracker {
     if (_last != snapshot) return;
     _last = null;
     final retryable =
-        error is WindowChannelException &&
-        const {
-          'CHANNEL_UNREGISTERED',
-          'CHANNEL_NOT_FOUND',
-        }.contains(error.code);
+        error is TimeoutException ||
+        (error is WindowChannelException &&
+            const {
+              'CHANNEL_UNREGISTERED',
+              'CHANNEL_NOT_FOUND',
+            }.contains(error.code));
     if (!retryable || _retrying) return;
     _retrying = true;
     _retry?.cancel();
