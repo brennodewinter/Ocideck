@@ -179,8 +179,8 @@ Requires:       libXmu.so.6()(64bit)
 # debuginfo split (nothing to attach) and the strip/brp post-install scripts that
 # would rewrite the shipped .so files. rpmbuild still scans the ELF and bundled
 # libraries and emits soname Requires (libgtk-3.so.0, libsecret-1.so.0,
-# liblzma.so.5, ...) that Fedora and openSUSE both provide — distro-agnostic,
-# unlike hardcoded package names. The bundled libraries become Provides in the
+# liblzma.so.5, ...). Fedora requires RPM Fusion Free for libmpv.so.2.
+# The bundled libraries become Provides in the
 # same package, so their Requires resolve internally.
 %global debug_package %{nil}
 %global __os_install_post %{nil}

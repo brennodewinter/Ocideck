@@ -847,5 +847,7 @@ Future<bool> _macFileNeedsDownload(String path) async {
     return false;
   } on PlatformException {
     return false;
+  } on FlutterError {
+    return false;
   }
 }

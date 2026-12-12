@@ -1471,7 +1471,8 @@ design and the remaining phases (an rpm repo; Snap) are in
   bundled Git, HTTPS and tray libraries under `/app/share/doc/ocideck-flatpak`.
 - **Tools.** `dpkg-deb` (base system), `rpmbuild` (the `rpm` package, added by
   the job) and `appimagetool`. The `.rpm` lets rpmbuild derive soname `Requires`
-  so it resolves on Fedora and openSUSE alike; the `.deb` declares
+  and needs RPM Fusion Free on Fedora for libmpv. The Debian package declares
+  a glibc 2.39 floor and dependencies including
   `libgtk-3-0t64 | libgtk-3-0, libsecret-1-0, liblzma5, libpulse0`.
 - **System video libraries on openSUSE.** RPM and tar use the host's libmpv.
   If video fails with `ass_configure_prune`, use `rpm -q libmpv2 libass9` and
