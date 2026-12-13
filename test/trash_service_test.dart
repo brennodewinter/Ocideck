@@ -15,6 +15,28 @@ final Object _geenPrullenbakOpWindows = Platform.isWindows
     : false;
 
 void main() {
+  test('permanente verwijderactie is uitsluitend voor UNC-deckbestanden', () {
+    final service = TrashService(windows: true);
+    for (final path in [
+      r'\\server\share\demo.md',
+      r'\\?\UNC\server\share\demo.md',
+      '//server/share/map/deck.MARKDOWN',
+    ]) {
+      expect(service.canPermanentlyDelete(path), isTrue, reason: path);
+    }
+    for (final path in [
+      r'C:\decks\demo.md',
+      r'\\?\C:\decks\demo.md',
+      r'\\.\share\demo.md',
+      r'\\server\share\..\demo.md',
+      r'\\server\share\demo.md:stream',
+      r'\\server\share.md',
+      r'\\server\share\demo.png',
+    ]) {
+      expect(service.canPermanentlyDelete(path), isFalse, reason: path);
+    }
+  });
+
   late Directory temp;
   late TrashService trash;
 

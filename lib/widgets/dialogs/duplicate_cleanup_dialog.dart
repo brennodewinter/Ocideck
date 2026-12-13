@@ -24,9 +24,9 @@ class CleanupGroup {
 }
 
 /// Zet groepen identieke kopieën naast elkaar (vindplaats + wijzigingsdatum)
-/// en verplaatst overbodige naar de prullenbak van het OS — nadrukkelijk de
-/// prullenbak, nooit hard verwijderen. De laatste kopie van een groep en
-/// bestanden die nog in een tabblad openstaan zijn niet te verwijderen.
+/// en verplaatst overbodige naar de prullenbak. Voor Windows-netwerkpaden
+/// bevestigt de gebruiker de bestanden die permanent worden verwijderd.
+/// De laatste kopie en bestanden in open tabbladen blijven beschermd.
 ///
 /// Geeft true terug wanneer er iets is verplaatst (de aanroeper kan dan
 /// bijvoorbeeld opnieuw scannen).
@@ -98,11 +98,75 @@ class _DuplicateCleanupDialogState
     return {for (final tab in ref.read(tabsProvider).tabs) ?tab.openFilePath};
   }
 
-  Future<void> _moveToTrash(String path) async {
+  Future<List<String>?> _confirmNetworkDeletion(String path) async {
+    final targets = _trash.permanentDeleteTargets(path);
+    if (targets.isEmpty) return null;
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.d('Verwijderen')),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(path),
+              for (final sidecar in targets.skip(1))
+                Text(p.windows.basename(sidecar)),
+              const SizedBox(height: 12),
+              Text(
+                l10n.d(
+                  'Het bestand wordt permanent van schijf verwijderd. Deze actie kan niet ongedaan worden gemaakt.',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.d('Verwijderen')),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true ? targets : null;
+  }
+
+  bool _samePath(String path, String other) {
+    if (path == other) return true;
+    if (!_trash.canPermanentlyDelete(path)) return false;
+    final key = TrashService.networkDeckKey(path);
+    return key != null && key == TrashService.networkDeckKey(other);
+  }
+
+  bool _isOpen(String path, Set<String> openPaths) =>
+      openPaths.any((other) => _samePath(path, other));
+
+  bool _hasOtherCopy(String path, List<String> groupPaths) => groupPaths.any(
+    (other) =>
+        !_samePath(path, other) &&
+        !_removed.any((removed) => _samePath(other, removed)) &&
+        !_busy.any((busy) => _samePath(other, busy)),
+  );
+
+  Future<void> _remove(String path, List<String> groupPaths) async {
+    final permanent = _trash.canPermanentlyDelete(path);
+    final targets = permanent ? await _confirmNetworkDeletion(path) : null;
+    if (!mounted || (permanent && targets == null)) return;
+    if (_isOpen(path, _openPaths()) || !_hasOtherCopy(path, groupPaths)) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy.add(path));
-    final ok = await _trash.moveToTrash(path);
+    final ok = targets == null
+        ? await _trash.moveToTrash(path)
+        : await _trash.permanentlyDeleteNetworkDeck(path, targets);
     if (!mounted) return;
     setState(() {
       _busy.remove(path);
@@ -113,6 +177,7 @@ class _DuplicateCleanupDialogState
     });
     if (ok) {
       await ref.read(settingsProvider.notifier).removeRecentFile(path);
+      if (!mounted || permanent) return;
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -124,7 +189,11 @@ class _DuplicateCleanupDialogState
     } else {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.d('Kon niet naar de prullenbak verplaatsen.')),
+          content: Text(
+            permanent
+                ? l10n.d('Verwijderen is niet gelukt. Probeer het opnieuw.')
+                : l10n.d('Kon niet naar de prullenbak verplaatsen.'),
+          ),
         ),
       );
     }
@@ -235,8 +304,8 @@ class _DuplicateCleanupDialogState
     List<String> groupPaths,
     Set<String> openPaths,
   ) {
-    final isLast = groupPaths.length == 1;
-    final isOpen = openPaths.contains(path);
+    final isLast = !_hasOtherCopy(path, groupPaths);
+    final isOpen = _isOpen(path, openPaths);
     final date = formatModifiedDate(_modified[path]);
     final String? blockReason = isLast
         ? l10n.d('Laatste kopie blijft behouden')
@@ -267,13 +336,19 @@ class _DuplicateCleanupDialogState
             )
           else
             IconButton(
-              tooltip: blockReason ?? l10n.d('Naar prullenbak'),
+              tooltip:
+                  blockReason ??
+                  (_trash.canPermanentlyDelete(path)
+                      ? l10n.d('Verwijderen')
+                      : l10n.d('Naar prullenbak')),
               icon: const Icon(Icons.delete_outline, size: 18),
               visualDensity: VisualDensity.compact,
               color: blockReason == null
                   ? AppTheme.slate600
                   : AppTheme.slate200,
-              onPressed: blockReason == null ? () => _moveToTrash(path) : null,
+              onPressed: blockReason == null
+                  ? () => _remove(path, groupPaths)
+                  : null,
             ),
         ],
       ),
