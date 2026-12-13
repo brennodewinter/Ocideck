@@ -8,6 +8,15 @@ struct WebKitProbe {
   GMainLoop* loop;
   guint deadline;
   bool rendered = false;
+  bool finished = false;
+
+  void CompleteIfReady(WebKitWebView* view) {
+    if (finished && g_strcmp0(webkit_web_view_get_title(view),
+                             "OciDeck WebKit probe") == 0) {
+      rendered = true;
+      g_main_loop_quit(loop);
+    }
+  }
 };
 
 int RunWebKitProbe() {
@@ -21,9 +30,13 @@ int RunWebKitProbe() {
       G_CALLBACK(+[](WebKitWebView* web_view, WebKitLoadEvent event, gpointer data) {
         auto* probe = static_cast<WebKitProbe*>(data);
         if (event != WEBKIT_LOAD_FINISHED) return;
-        probe->rendered = g_strcmp0(webkit_web_view_get_title(web_view),
-                                    "OciDeck WebKit probe") == 0;
-        g_main_loop_quit(probe->loop);
+        probe->finished = true;
+        probe->CompleteIfReady(web_view);
+      }), &probe);
+  // The Web process can deliver the title after the load-finished signal.
+  g_signal_connect(view, "notify::title",
+      G_CALLBACK(+[](WebKitWebView* web_view, GParamSpec*, gpointer data) {
+        static_cast<WebKitProbe*>(data)->CompleteIfReady(web_view);
       }), &probe);
   g_signal_connect(view, "web-process-terminated",
       G_CALLBACK(+[](WebKitWebView*, WebKitWebProcessTerminationReason, gpointer data) {
