@@ -160,81 +160,21 @@ bool ApplicationLoopbackCapturer::Start(
   source_ = source;
   on_source_lost_ = std::move(on_source_lost);
 
-  audio_client_ = TryInitApplicationLoopback();
-  if (audio_client_ && !TargetStillRunning()) {
+  buffer_ready_event_ = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+  if (!buffer_ready_event_) {
     Stop();
     return false;
   }
-  if (!audio_client_) {
-    std::cerr << "[LoopbackCapturer] ApplicationLoopback init failed.\n";
+
+  std::promise<bool> started;
+  auto result = started.get_future();
+  capture_thread_ = std::thread(&ApplicationLoopbackCapturer::CaptureThread,
+                               this, std::move(started));
+  if (!result.get()) {
+    Stop();
     return false;
   }
-
-  buffer_ready_event_ = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-  if (buffer_ready_event_ == nullptr) {
-    audio_client_->Release();
-    audio_client_ = nullptr;
-    return false;
-  }
-
-  HRESULT hr = audio_client_->SetEventHandle(buffer_ready_event_);
-  if (FAILED(hr)) {
-    std::cerr << "[LoopbackCapturer] SetEventHandle failed: 0x" << std::hex
-              << hr << "\n";
-    audio_client_->Release();
-    audio_client_ = nullptr;
-    CloseHandle(buffer_ready_event_);
-    buffer_ready_event_ = nullptr;
-    return false;
-  }
-
-  hr = audio_client_->GetService(IID_PPV_ARGS(&capture_client_));
-  if (FAILED(hr)) {
-    std::cerr << "[LoopbackCapturer] GetService(IAudioCaptureClient) failed: 0x"
-              << std::hex << hr << "\n";
-    audio_client_->Release();
-    audio_client_ = nullptr;
-    CloseHandle(buffer_ready_event_);
-    buffer_ready_event_ = nullptr;
-    return false;
-  }
-
-  hr = audio_client_->Start();
-  if (FAILED(hr)) {
-    std::cerr << "[LoopbackCapturer] IAudioClient::Start failed: 0x"
-              << std::hex << hr << "\n";
-    capture_client_->Release();
-    capture_client_ = nullptr;
-    audio_client_->Release();
-    audio_client_ = nullptr;
-    CloseHandle(buffer_ready_event_);
-    buffer_ready_event_ = nullptr;
-    return false;
-  }
-
-  running_ = true;
-
-  // Cache audio format for FeederThread (mix_format_ lives on this thread).
-  cached_sample_rate_  = static_cast<int>(mix_format_->nSamplesPerSec);
-  cached_out_channels_ = 1;
-  // Initialise ring buffer: 500 ms of mono int16 samples.
-  {
-    const size_t frames_per_20ms =
-        static_cast<size_t>(cached_sample_rate_) / 50;
-    ring_capacity_frames_ = 25 * frames_per_20ms;   // 500 ms headroom
-    ring_buf_.assign(ring_capacity_frames_ * cached_out_channels_, int16_t{0});
-    ring_write_frame_ = 0;
-    ring_read_frame_  = 0;
-    ring_frames_avail_ = 0;
-  }
-
-  capture_thread_ = std::thread(&ApplicationLoopbackCapturer::CaptureThread, this);
-  feeder_thread_  = std::thread(&ApplicationLoopbackCapturer::FeederThread,  this);
-  // std::cout << "[LoopbackCapturer] Capture started ("
-  //           << mix_format_->nSamplesPerSec << " Hz, "
-  //           << cached_out_channels_ << " ch out"
-  //           << " [" << mix_format_->nChannels << " ch in], "
-  //           << mix_format_->wBitsPerSample << "-bit).\n";
+  feeder_thread_ = std::thread(&ApplicationLoopbackCapturer::FeederThread, this);
   return true;
 }
 
@@ -252,15 +192,6 @@ void ApplicationLoopbackCapturer::Stop() {
     feeder_thread_.join();
   }
 
-  if (audio_client_) {
-    audio_client_->Stop();
-    audio_client_->Release();
-    audio_client_ = nullptr;
-  }
-  if (capture_client_) {
-    capture_client_->Release();
-    capture_client_ = nullptr;
-  }
   if (mix_format_) {
     CoTaskMemFree(mix_format_);
     mix_format_ = nullptr;
@@ -278,181 +209,134 @@ void ApplicationLoopbackCapturer::Stop() {
 // TryInitApplicationLoopback
 // ---------------------------------------------------------------------------
 IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
-  struct Result {
-    IAudioClient* client = nullptr;
-    WAVEFORMATEX* fmt    = nullptr;
-  };
-  Result result;
-  HANDLE done_event = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+  auto* handler = new ActivationCompletionHandler();
 
-  std::thread worker([&result, done_event, this]() {
-    // RoInitialize(MTA) — the real requirement is that the completion handler
-    // supports IAgileObject (see QueryInterface above).  Without that,
-    // ActivateAudioInterfaceAsync returns RO_E_WRONG_THREAD regardless of
-    // the apartment type.
-    HRESULT init_hr = RoInitialize(RO_INIT_MULTITHREADED);
-    if (FAILED(init_hr)) {
-      std::cerr << "[LoopbackCapturer] RoInitialize failed: 0x"
-                << std::hex << init_hr << "\n";
-      SetEvent(done_event);
-      return;
-    }
-
-    auto* handler = new ActivationCompletionHandler();
-
-    if (!handler->event_) {
-      handler->Release();
-      RoUninitialize();
-      SetEvent(done_event);
-      return;
-    }
-
-    AUDIOCLIENT_ACTIVATION_PARAMS ap = {};
-    ap.ActivationType = AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK;
-    if (target_pid_ != 0) {
-      // Isolate audio from a specific application.
-      ap.ProcessLoopbackParams.TargetProcessId   = target_pid_;
-      ap.ProcessLoopbackParams.ProcessLoopbackMode =
-          PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE;
-    } else {
-      // Capture all system audio (exclude only our own process).
-      // TargetProcessId=0 returns E_INVALIDARG; use self PID instead.
-      ap.ProcessLoopbackParams.TargetProcessId   = GetCurrentProcessId();
-      ap.ProcessLoopbackParams.ProcessLoopbackMode =
-          PROCESS_LOOPBACK_MODE_EXCLUDE_TARGET_PROCESS_TREE;
-    }
-
-    PROPVARIANT pv;
-    PropVariantInit(&pv);
-    pv.vt             = VT_BLOB;
-    pv.blob.cbSize    = sizeof(ap);
-    pv.blob.pBlobData = reinterpret_cast<BYTE*>(&ap);
-
-    IActivateAudioInterfaceAsyncOperation* async_op = nullptr;
-    HRESULT hr = ActivateAudioInterfaceAsync(
-        VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK,
-        __uuidof(IAudioClient), 
-        &pv, 
-        handler,
-        &async_op
-      );
-
-    if (FAILED(hr)) {
-      std::cerr << "[LoopbackCapturer] ActivateAudioInterfaceAsync failed: 0x"
-                << std::hex << hr << "\n";
-      handler->Release();
-      RoUninitialize();
-      SetEvent(done_event);
-      return;
-    }
-
-
-    // Windows retains its own handler reference until the completion callback.
-    // Read the result only once the callback has published it via the event.
-    const DWORD waited = WaitForSingleObject(handler->event_.get(), 5000);
-    if (async_op) async_op->Release();
-    if (waited != WAIT_OBJECT_0) {
-      handler->Release();
-      RoUninitialize();
-      SetEvent(done_event);
-      return;
-    }
-
-    if (FAILED(handler->activation_result_) || !handler->client_) {
-      std::cerr << "[LoopbackCapturer] Activation completed with error: 0x"
-                << std::hex << handler->activation_result_ << "\n";
-      handler->Release();
-      RoUninitialize();
-      SetEvent(done_event);
-      return;
-    }
-
-    IAudioClient* client = std::exchange(handler->client_, nullptr);
+  if (!handler->event_) {
     handler->Release();
+    return nullptr;
+  }
 
-    // GetMixFormat is not supported on the loopback IAudioClient (E_NOTIMPL).
-    // Instead, get the system mix format from the default render endpoint.
-    WAVEFORMATEX* fmt = nullptr;
-    {
-      IMMDeviceEnumerator* enumerator = nullptr;
-      IMMDevice*           device     = nullptr;
-      IAudioClient*        rc         = nullptr;
-      HRESULT fmt_hr = CoCreateInstance(
-          __uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL,
-          IID_PPV_ARGS(&enumerator));
-      if (SUCCEEDED(fmt_hr))
-        fmt_hr = enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device);
-      if (SUCCEEDED(fmt_hr))
-        fmt_hr = device->Activate(__uuidof(IAudioClient), CLSCTX_ALL,
-                                  nullptr, reinterpret_cast<void**>(&rc));
-      if (SUCCEEDED(fmt_hr))
-        fmt_hr = rc->GetMixFormat(&fmt);
-      if (rc)        rc->Release();
-      if (device)    device->Release();
-      if (enumerator) enumerator->Release();
-      if (FAILED(fmt_hr) || !fmt) {
-        std::cerr << "[LoopbackCapturer] GetMixFormat (render endpoint) failed: 0x"
-                  << std::hex << fmt_hr << "\n";
-        client->Release();
-        RoUninitialize();
-        SetEvent(done_event);
-        return;
-      }
-    }
+  AUDIOCLIENT_ACTIVATION_PARAMS ap = {};
+  ap.ActivationType = AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK;
+  if (target_pid_ != 0) {
+    // Isolate audio from a specific application.
+    ap.ProcessLoopbackParams.TargetProcessId   = target_pid_;
+    ap.ProcessLoopbackParams.ProcessLoopbackMode =
+        PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE;
+  } else {
+    // Capture all system audio (exclude only our own process).
+    // TargetProcessId=0 returns E_INVALIDARG; use self PID instead.
+    ap.ProcessLoopbackParams.TargetProcessId   = GetCurrentProcessId();
+    ap.ProcessLoopbackParams.ProcessLoopbackMode =
+        PROCESS_LOOPBACK_MODE_EXCLUDE_TARGET_PROCESS_TREE;
+  }
 
-    // Try IAudioClient3 to query the minimum engine period and use it as the
-    // buffer-duration hint.  This reduces capture latency without the risk of
-    // InitializeSharedAudioStream (which does not support loopback flags).
-    // Falls back gracefully to hnsBufferDuration=0 if IAudioClient3 is
-    // unavailable or the query fails.
-    REFERENCE_TIME buffer_duration = 0;
-    {
-      IAudioClient3* client3 = nullptr;
-      if (SUCCEEDED(client->QueryInterface(IID_PPV_ARGS(&client3)))) {
-        UINT32 default_period = 0, fundamental_period = 0,
-               min_period = 0,     max_period = 0;
-        if (SUCCEEDED(client3->GetSharedModeEnginePeriod(
-                fmt, &default_period, &fundamental_period,
-                &min_period, &max_period))) {
-          // Convert frames -> 100-ns units.
-          buffer_duration = static_cast<REFERENCE_TIME>(
-              10000000LL * min_period / fmt->nSamplesPerSec);
-          // std::cout << "[LoopbackCapturer] IAudioClient3 min period: "
-          //           << min_period << " frames ("
-          //           << buffer_duration / 10000 << " ms).\n";
-        }
-        client3->Release();
-      }
-    }
+  PROPVARIANT pv;
+  PropVariantInit(&pv);
+  pv.vt             = VT_BLOB;
+  pv.blob.cbSize    = sizeof(ap);
+  pv.blob.pBlobData = reinterpret_cast<BYTE*>(&ap);
 
-    hr = client->Initialize(
-        AUDCLNT_SHAREMODE_SHARED,
-        AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
-        buffer_duration, 0, fmt, nullptr);
-    if (FAILED(hr)) {
-      std::cerr << "[LoopbackCapturer] IAudioClient::Initialize failed: 0x"
-                << std::hex << hr << "\n";
-      CoTaskMemFree(fmt);
+  IActivateAudioInterfaceAsyncOperation* async_op = nullptr;
+  HRESULT hr = ActivateAudioInterfaceAsync(
+      VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK,
+      __uuidof(IAudioClient),
+      &pv,
+      handler,
+      &async_op);
+
+  if (FAILED(hr)) {
+    std::cerr << "[LoopbackCapturer] ActivateAudioInterfaceAsync failed: 0x"
+              << std::hex << hr << "\n";
+    handler->Release();
+    return nullptr;
+  }
+
+  // Windows retains its own handler reference until the completion callback.
+  // Read the result only once the callback has published it via the event.
+  const DWORD waited = WaitForSingleObject(handler->event_.get(), 5000);
+  if (async_op) async_op->Release();
+  if (waited != WAIT_OBJECT_0) {
+    handler->Release();
+    return nullptr;
+  }
+
+  if (FAILED(handler->activation_result_) || !handler->client_) {
+    std::cerr << "[LoopbackCapturer] Activation completed with error: 0x"
+              << std::hex << handler->activation_result_ << "\n";
+    handler->Release();
+    return nullptr;
+  }
+
+  IAudioClient* client = std::exchange(handler->client_, nullptr);
+  handler->Release();
+  // GetMixFormat is not supported on the loopback IAudioClient (E_NOTIMPL).
+  // Instead, get the system mix format from the default render endpoint.
+  WAVEFORMATEX* fmt = nullptr;
+  {
+    IMMDeviceEnumerator* enumerator = nullptr;
+    IMMDevice*           device     = nullptr;
+    IAudioClient*        rc         = nullptr;
+    HRESULT fmt_hr = CoCreateInstance(
+        __uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL,
+        IID_PPV_ARGS(&enumerator));
+    if (SUCCEEDED(fmt_hr))
+      fmt_hr = enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device);
+    if (SUCCEEDED(fmt_hr))
+      fmt_hr = device->Activate(__uuidof(IAudioClient), CLSCTX_ALL,
+                                nullptr, reinterpret_cast<void**>(&rc));
+    if (SUCCEEDED(fmt_hr))
+      fmt_hr = rc->GetMixFormat(&fmt);
+    if (rc)        rc->Release();
+    if (device)    device->Release();
+    if (enumerator) enumerator->Release();
+    if (FAILED(fmt_hr) || !fmt) {
+      std::cerr << "[LoopbackCapturer] GetMixFormat (render endpoint) failed: 0x"
+                << std::hex << fmt_hr << "\n";
       client->Release();
-      RoUninitialize();
-      SetEvent(done_event);
-      return;
+      return nullptr;
     }
+  }
 
-    result.client = client;
-    result.fmt    = fmt;
-    // std::cout << "[LoopbackCapturer] ApplicationLoopback active.\n";
-    RoUninitialize();
-    SetEvent(done_event);
-  });
+  // Try IAudioClient3 to query the minimum engine period and use it as the
+  // buffer-duration hint.  This reduces capture latency without the risk of
+  // InitializeSharedAudioStream (which does not support loopback flags).
+  // Falls back gracefully to hnsBufferDuration=0 if IAudioClient3 is
+  // unavailable or the query fails.
+  REFERENCE_TIME buffer_duration = 0;
+  {
+    IAudioClient3* client3 = nullptr;
+    if (SUCCEEDED(client->QueryInterface(IID_PPV_ARGS(&client3)))) {
+      UINT32 default_period = 0, fundamental_period = 0,
+             min_period = 0,     max_period = 0;
+      if (SUCCEEDED(client3->GetSharedModeEnginePeriod(
+              fmt, &default_period, &fundamental_period,
+              &min_period, &max_period))) {
+        // Convert frames -> 100-ns units.
+        buffer_duration = static_cast<REFERENCE_TIME>(
+            10000000LL * min_period / fmt->nSamplesPerSec);
+        // std::cout << "[LoopbackCapturer] IAudioClient3 min period: "
+        //           << min_period << " frames ("
+        //           << buffer_duration / 10000 << " ms).\n";
+      }
+      client3->Release();
+    }
+  }
 
-  WaitForSingleObject(done_event, 7000);
-  worker.join();
-  CloseHandle(done_event);
+  hr = client->Initialize(
+      AUDCLNT_SHAREMODE_SHARED,
+      AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
+      buffer_duration, 0, fmt, nullptr);
+  if (FAILED(hr)) {
+    std::cerr << "[LoopbackCapturer] IAudioClient::Initialize failed: 0x"
+              << std::hex << hr << "\n";
+    CoTaskMemFree(fmt);
+    client->Release();
+    return nullptr;
+  }
 
-  if (!result.client) return nullptr;
-  mix_format_ = result.fmt;
-  return result.client;
+  mix_format_ = fmt;
+  return client;
 }
 
 // ---------------------------------------------------------------------------
@@ -462,9 +346,49 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
 // This decouples the WASAPI callback timing from the WebRTC audio thread,
 // preventing the AudioSendStream race-checker crash.
 // ---------------------------------------------------------------------------
-void ApplicationLoopbackCapturer::CaptureThread() {
-  CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+void ApplicationLoopbackCapturer::CaptureThread(std::promise<bool> started) {
+  const HRESULT initialized = RoInitialize(RO_INIT_MULTITHREADED);
+  if (FAILED(initialized)) {
+    started.set_value(false);
+    return;
+  }
 
+  // Keep the endpoint and its capture service on this thread. WASAPI requires
+  // releasing the capture service on the thread that called GetService.
+  IAudioClient* client = TryInitApplicationLoopback();
+  IAudioCaptureClient* capture = nullptr;
+  HRESULT hr = client && TargetStillRunning()
+                   ? client->SetEventHandle(buffer_ready_event_)
+                   : E_FAIL;
+  if (SUCCEEDED(hr)) hr = client->GetService(IID_PPV_ARGS(&capture));
+  if (SUCCEEDED(hr)) hr = client->Start();
+  if (SUCCEEDED(hr)) {
+    cached_sample_rate_ = static_cast<int>(mix_format_->nSamplesPerSec);
+    cached_out_channels_ = 1;
+    const size_t frames_per_20_ms = static_cast<size_t>(cached_sample_rate_) / 50;
+    ring_capacity_frames_ = 25 * frames_per_20_ms;
+    ring_buf_.assign(ring_capacity_frames_ * cached_out_channels_, 0);
+    ring_write_frame_ = 0;
+    ring_read_frame_ = 0;
+    ring_frames_avail_ = 0;
+
+    running_ = true;
+    started.set_value(true);
+    CapturePackets(capture);
+    SignalSourceLost();
+    client->Stop();
+  } else {
+    std::cerr << "[LoopbackCapturer] WASAPI startup failed: 0x"
+              << std::hex << hr << "\n";
+  }
+
+  if (capture) capture->Release();
+  if (client) client->Release();
+  RoUninitialize();
+  if (FAILED(hr)) started.set_value(false);
+}
+
+void ApplicationLoopbackCapturer::CapturePackets(IAudioCaptureClient* capture) {
   DWORD task_index = 0;
   HANDLE task = AvSetMmThreadCharacteristicsW(L"Audio", &task_index);
 
@@ -511,7 +435,7 @@ void ApplicationLoopbackCapturer::CaptureThread() {
 
     while (running_ && TargetStillRunning()) {
       UINT32 packet_size = 0;
-      if (FAILED(capture_client_->GetNextPacketSize(&packet_size))) {
+      if (FAILED(capture->GetNextPacketSize(&packet_size))) {
         SignalSourceLost();
         break;
       }
@@ -520,7 +444,7 @@ void ApplicationLoopbackCapturer::CaptureThread() {
       UINT32 num_frames = 0;
       DWORD  flags      = 0;
 
-      HRESULT hr = capture_client_->GetBuffer(&data, &num_frames, &flags,
+      HRESULT hr = capture->GetBuffer(&data, &num_frames, &flags,
                                               nullptr, nullptr);
       if (FAILED(hr)) {
         SignalSourceLost();
@@ -572,21 +496,14 @@ void ApplicationLoopbackCapturer::CaptureThread() {
           }
         }
       }
-      if (FAILED(capture_client_->ReleaseBuffer(num_frames))) {
+      if (FAILED(capture->ReleaseBuffer(num_frames))) {
         SignalSourceLost();
         break;
       }
     }
   }
 
-  SignalSourceLost();
-  audio_client_->Stop();
-  capture_client_->Release();
-  capture_client_ = nullptr;
-  audio_client_->Release();
-  audio_client_ = nullptr;
   if (task) AvRevertMmThreadCharacteristics(task);
-  CoUninitialize();
 }
 
 void ApplicationLoopbackCapturer::SignalSourceLost() {

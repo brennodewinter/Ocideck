@@ -4,6 +4,7 @@
 #ifdef _WIN32
 
 #include <atomic>
+#include <future>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -37,7 +38,8 @@ class ApplicationLoopbackCapturer : public LoopbackCapturer {
   // Also populates mix_format_.
   IAudioClient* TryInitApplicationLoopback();
 
-  void CaptureThread();
+  void CaptureThread(std::promise<bool> started);
+  void CapturePackets(IAudioCaptureClient* capture);
   void FeederThread();
   void SignalSourceLost();
 
@@ -47,8 +49,6 @@ class ApplicationLoopbackCapturer : public LoopbackCapturer {
   std::thread capture_thread_;
   std::thread feeder_thread_;
 
-  IAudioClient* audio_client_ = nullptr;
-  IAudioCaptureClient* capture_client_ = nullptr;
   WAVEFORMATEX* mix_format_ = nullptr;
 
   // Event signalled by WASAPI when a buffer period has elapsed.

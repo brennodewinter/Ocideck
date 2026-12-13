@@ -50,3 +50,7 @@ Windows loopback capture reports unexpected worker exits on the display audio
 track. The worker schedules delivery on the owning engine's platform thread.
 An intentional stop invalidates pending delivery and joins the workers before
 the runner is released.
+
+The Windows capture thread owns WASAPI activation, capture-service access and
+release for the entire endpoint lifetime. The caller waits for the startup
+result before starting the WebRTC feeder.
