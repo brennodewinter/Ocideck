@@ -1556,8 +1556,8 @@ const _dutchSourceMt = {
 const _dutchSourceAddMt = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Pakkett ta’ dokument editabbli (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Is-sors kollu tad-dokument bl-istampi lokali.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Is-sors kollu tad-dokument bl-istampi lokali u l-annessi.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS ċaħad l-aċċess għal fowlder wieħed jew aktar.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

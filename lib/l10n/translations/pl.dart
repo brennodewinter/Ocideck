@@ -1550,8 +1550,8 @@ const _dutchSourcePl = {
 const _dutchSourceAddPl = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Pakiet edytowalnego dokumentu (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Pełne źródło dokumentu z lokalnymi obrazami.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Pełne źródło dokumentu z lokalnymi obrazami i załącznikami.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS odmówił dostępu do co najmniej jednego folderu.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

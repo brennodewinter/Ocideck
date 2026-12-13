@@ -1568,8 +1568,8 @@ const _dutchSourceGa = {
 const _dutchSourceAddGa = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Pacáiste doiciméid ineagarthóireachta (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Foinse iomlán an doiciméid leis na híomhánna áitiúla.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Foinse iomlán an doiciméid leis na híomhánna áitiúla agus na ceangaltáin.',
   'macOS weigerde toegang tot een of meer mappen.':
       'Dhiúltaigh macOS rochtain ar fhillteán amháin nó níos mó.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

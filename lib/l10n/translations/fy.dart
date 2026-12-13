@@ -614,8 +614,8 @@ const _dutchSourceFy = {
 const _dutchSourceAddFy = {
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Bewurkber dokumintpakket (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Folsleine dokumintboarne mei lokale ôfbyldingen.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Folsleine dokumintboarne mei lokale ôfbyldingen en taheakken.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS hat tagong ta ien of mear mappen wegere.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

@@ -1551,8 +1551,8 @@ const _dutchSourceLa = {
 const _dutchSourceAddLa = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Fasciculus documenti emendabilis (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Fons integer documenti cum imaginibus localibus.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Fons integer documenti cum imaginibus localibus et adnexis.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS aditum ad unum pluresve directorios negavit.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

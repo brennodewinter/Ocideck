@@ -1541,8 +1541,8 @@ const _dutchSourceHu = {
 const _dutchSourceAddHu = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Szerkeszthető dokumentumcsomag (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'A dokumentum teljes forrása a helyi képekkel.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'A dokumentum teljes forrása a helyi képekkel és mellékletekkel.',
   'macOS weigerde toegang tot een of meer mappen.':
       'A macOS megtagadta a hozzáférést egy vagy több mappához.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

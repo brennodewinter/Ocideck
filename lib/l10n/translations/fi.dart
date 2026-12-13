@@ -1540,8 +1540,8 @@ const _dutchSourceFi = {
 const _dutchSourceAddFi = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Muokattava asiakirjapaketti (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Asiakirjan koko lähde paikallisine kuvineen.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Asiakirjan koko lähde paikallisine kuvineen ja liitteineen.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS esti pääsyn yhteen tai useampaan kansioon.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

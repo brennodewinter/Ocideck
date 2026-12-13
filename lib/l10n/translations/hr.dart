@@ -1544,8 +1544,8 @@ const _dutchSourceHr = {
 const _dutchSourceAddHr = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Paket dokumenta za uređivanje (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Potpuni izvor dokumenta s lokalnim slikama.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Potpuni izvor dokumenta s lokalnim slikama i privicima.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS je odbio pristup jednoj ili više mapa.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

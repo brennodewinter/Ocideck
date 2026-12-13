@@ -93,7 +93,7 @@ void main() {
     final package = find.text('Bewerkbaar documentpakket (.ocideckdoc)');
     expect(package, findsOneWidget);
     expect(
-      find.text('Volledige documentbron met lokale afbeeldingen.'),
+      find.text('Volledige documentbron met lokale afbeeldingen en bijlagen.'),
       findsOneWidget,
     );
     await tester.tap(package);

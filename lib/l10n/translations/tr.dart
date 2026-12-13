@@ -2396,8 +2396,8 @@ const _dutchSourceTr = {
 const _dutchSourceAddTr = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Düzenlenebilir belge paketi (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Yerel görsellerle birlikte belgenin tam kaynağı.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Yerel görseller ve eklerle birlikte belgenin tam kaynağı.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS bir veya daha fazla klasöre erişimi reddetti.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

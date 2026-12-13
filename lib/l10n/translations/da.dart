@@ -1540,8 +1540,8 @@ const _dutchSourceDa = {
 const _dutchSourceAddDa = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Redigerbar dokumentpakke (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Hele dokumentets kilde med lokale billeder.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Hele dokumentets kilde med lokale billeder og vedhæftede filer.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS nægtede adgang til en eller flere mapper.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

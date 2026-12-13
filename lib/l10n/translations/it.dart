@@ -612,8 +612,8 @@ const _dutchSourceIt = {
 const _dutchSourceAddIt = {
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Pacchetto di documento modificabile (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Sorgente completa del documento con immagini locali.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Sorgente completa del documento con immagini locali e allegati.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS ha negato l’accesso a una o più cartelle.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

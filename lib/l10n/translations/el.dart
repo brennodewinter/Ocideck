@@ -1563,8 +1563,8 @@ const _dutchSourceEl = {
 const _dutchSourceAddEl = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Πακέτο επεξεργάσιμου εγγράφου (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Πλήρης πηγή του εγγράφου με τις τοπικές εικόνες.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Πλήρης πηγή του εγγράφου με τις τοπικές εικόνες και τα συνημμένα.',
   'macOS weigerde toegang tot een of meer mappen.':
       'Το macOS αρνήθηκε την πρόσβαση σε έναν ή περισσότερους φακέλους.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

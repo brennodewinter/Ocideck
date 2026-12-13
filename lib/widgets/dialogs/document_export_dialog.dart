@@ -360,7 +360,9 @@ class _DocumentExportDialogState extends State<DocumentExportDialog> {
             leading: const Icon(Icons.inventory_2_outlined),
             title: Text(l10n.d('Bewerkbaar documentpakket (.ocideckdoc)')),
             subtitle: Text(
-              l10n.d('Volledige documentbron met lokale afbeeldingen.'),
+              l10n.d(
+                'Volledige documentbron met lokale afbeeldingen en bijlagen.',
+              ),
             ),
             onTap: _busy ? null : () => _run(package: true),
           ),

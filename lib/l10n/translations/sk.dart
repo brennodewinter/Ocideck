@@ -1543,8 +1543,8 @@ const _dutchSourceSk = {
 const _dutchSourceAddSk = <String, String>{
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Balík upraviteľného dokumentu (.ocideckdoc)',
-  'Volledige documentbron met lokale afbeeldingen.':
-      'Úplný zdroj dokumentu s lokálnymi obrázkami.',
+  'Volledige documentbron met lokale afbeeldingen en bijlagen.':
+      'Úplný zdroj dokumentu s lokálnymi obrázkami a prílohami.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS odmietol prístup k jednému alebo viacerým priečinkom.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
