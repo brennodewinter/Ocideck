@@ -387,6 +387,13 @@ Why this satisfies the goal:
   On the native path this is what git does anyway; on the REST path it is an
   explicit tree check that saves an upload.
 
+If two existing deck directories differ only in letter case, repair the branch
+from a case-sensitive checkout. Rename one directory to a distinct valid name
+with `git mv`, commit the move and land it through the repository's normal
+review process. Move the whole directory so the deck and its sidecars stay
+together. The shared asset pool stays in place. Reopen the affected deck from
+the updated branch after the rename.
+
 ### 6.1 The `repo:` reference scheme
 
 Assets are referenced with a new logical scheme alongside the existing

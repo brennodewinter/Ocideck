@@ -233,6 +233,10 @@ class SyncEngine {
         if (await _sidecarNietVanOns(path, remote)) continue;
         deletes.add(path);
       }
+      await forge.checkDeckNameForCommit(
+        baseSha.isEmpty ? commit.branch : baseSha,
+        commit.deckDir,
+      );
       final result = await forge.commitFiles(
         branch: commit.branch,
         message: commit.message,

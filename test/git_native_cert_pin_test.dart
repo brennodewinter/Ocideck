@@ -29,6 +29,7 @@ import 'support/git_test_env.dart';
 
 class _CapturingGitCli implements GitCli {
   final List<List<GitConfigOverride>> calls = [];
+  String? _origin;
 
   @override
   bool get isSupported => true;
@@ -46,6 +47,20 @@ class _CapturingGitCli implements GitCli {
     String? allowedProtocol,
   }) async {
     calls.add(config);
+    if (args.first == 'clone') {
+      _origin = operands.first;
+      Directory('${operands.last}/.git').createSync(recursive: true);
+    }
+    if (args.first == 'remote') {
+      return GitResult(
+        exitCode: 0,
+        stdout: args.length == 1 ? 'origin' : _origin!,
+        stderr: '',
+      );
+    }
+    if (args.first == 'rev-parse') {
+      throw const GitCliException('Tree ontbreekt', exitCode: 1);
+    }
     return const GitResult(exitCode: 0, stdout: '', stderr: '');
   }
 }

@@ -97,6 +97,16 @@ class DraftMirror implements DeckMirror {
   @override
   Future<void> writeDeck(String deckDir, Map<String, Uint8List> files) async {
     _requireDeckDir(deckDir);
+    final duplicate = (await _store.deckDirs()).where(
+      (dir) => dir != deckDir && dir.toLowerCase() == deckDir.toLowerCase(),
+    );
+    if (duplicate.isNotEmpty) {
+      throw GitForgeException(
+        GitForgeError.malformed,
+        'Deckmappen ${duplicate.first} en $deckDir verschillen alleen in '
+        'hoofdletters. Kies een andere decknaam.',
+      );
+    }
     for (final path in files.keys) {
       // Elk lid moet ónder de deckmap vallen. De set komt uit
       // buildPackageMembers, dus dit is geen vijandige invoer — maar een bug

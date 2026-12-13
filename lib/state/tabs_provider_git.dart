@@ -395,6 +395,10 @@ extension TabsNotifierGit on TabsNotifier {
         );
       }
 
+      await forge.checkDeckNameForCommit(
+        baseSha.isEmpty ? workBranch : baseSha,
+        deckDir,
+      );
       final result = await forge.commitFiles(
         branch: workBranch,
         message: message,
