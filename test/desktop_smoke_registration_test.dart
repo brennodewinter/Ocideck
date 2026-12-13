@@ -72,6 +72,10 @@ void main() {
       steps(forge['jobs']['linux'] as YamlMap),
       contains('scripts/run_linux_wayland_session.sh'),
     );
+    expect(
+      File('scripts/run_linux_wayland_session.sh').readAsStringSync(),
+      contains('export FLUTTER_LINUX_RENDERER=software'),
+    );
     final macosSteps = steps(forge['jobs']['macos'] as YamlMap);
     expect(macosSteps, contains('prepare_macos_app_journey_sdk.sh'));
     expect(macosSteps, contains('flutter-app-journey.*'));

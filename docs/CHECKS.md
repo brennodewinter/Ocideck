@@ -1299,12 +1299,13 @@ failure path. The run should fail on the labelled negative-control warning.
 - **Linux final exit:** after the saved-work guard and cleanup, `quitApp` uses
   Flutter's GTK application-exit platform call. The lifecycle driver checks
   the app's exit status from its parent process before opening another instance.
-  The journey runs in a private headless Wayland session. During Xvfb teardown,
-  llvmpipe crashed in LLVM, and softpipe exposed a raster-thread crash in the
-  Flutter GTK library (#3628). The separate start and window checks still
-  exercise Wayland and X11. The native close guard
-  is registered before GTK shows the first frame, and the real app probe
-  asserts that the hook exists at that point (#3287).
+  The journey runs in a private headless Wayland session using Flutter's Skia
+  software renderer. OpenGL teardown in the headless sessions reproduced
+  an LLVM raster-thread crash with llvmpipe on Xvfb and Wayland, and a crash
+  in the Flutter GTK library with softpipe on Xvfb (#3628). The separate start
+  and window checks exercise the default renderers on Wayland and X11. The
+  native close guard is registered before GTK shows the first frame, and the
+  real app probe asserts that the hook exists at that point (#3287).
 - **Scope:** this builds and drives real app engines, so it is a separate native
   gate, not part of the widget-only `make check-full`. Run it locally before
   merging changes to desktop lifecycle behavior. A successful unit suite or

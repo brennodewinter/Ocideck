@@ -16,6 +16,9 @@ trap 'exit 143' TERM
 
 export XDG_RUNTIME_DIR="$runtime" XDG_SESSION_TYPE=wayland
 export GDK_BACKEND=wayland LIBGL_ALWAYS_SOFTWARE=1
+# The lifecycle journey checks process shutdown. Flutter's OpenGL paths on
+# this virtual display can crash in Mesa or the GTK embedder during teardown.
+export FLUTTER_LINUX_RENDERER=software
 unset DISPLAY WAYLAND_DISPLAY
 cat > "$runtime/sway.conf" <<'EOF'
 output HEADLESS-1 mode --custom 1600x1000
