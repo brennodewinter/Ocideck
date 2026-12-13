@@ -8,6 +8,24 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.30] — 2026-12-13
+
+### Added
+
+- Wissel OciDeck-documenten uit als bewerkbaar pakket met bijlagen en
+  transcriptieaudio. Open de export via het menu Meer in de documenteditor (#3624).
+
+### Fixed
+
+- Maak het invoegen van kolommen zichtbaar bij het bewerken van documenttabellen
+  en gebruik het juiste enkelvoud en meervoud bij dia-import (#3553, #3584).
+- Linux toont heropende publieksvensters weer op volledig scherm onder X11 en
+  verbetert het afsluiten van de app onder Wayland.
+- macOS verbetert schermherkenning en schermdeling en geeft duidelijker aan
+  wanneer bestanden lokaal moeten worden gedownload of maptoegang is geweigerd.
+- Windows verbetert presentaties op schermen met verschillende schalen en meldt
+  het wegvallen van de gekozen bron tijdens een audio-opname.
+
 ## [0.7.29] — 2026-12-11
 
 - De Linux-releasecontrole toetst dat OciDeck bij schermverlies het
