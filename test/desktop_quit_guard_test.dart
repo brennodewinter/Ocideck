@@ -28,8 +28,11 @@ void main() {
 
   tearDown(debugResetAppExitForTest);
 
-  Future<ProviderContainer> pumpShell(WidgetTester tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+  Future<ProviderContainer> pumpShell(
+    WidgetTester tester,
+    TargetPlatform platform,
+  ) async {
+    debugDefaultTargetPlatformOverride = platform;
     await tester.binding.setSurfaceSize(const Size(1600, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const ProviderScope(child: OciDeckApp()));
@@ -37,12 +40,13 @@ void main() {
     return ProviderScope.containerOf(tester.element(find.byType(AppShell)));
   }
 
-  Future<void> onMacos(
+  Future<void> onDesktop(
     WidgetTester tester,
+    TargetPlatform platform,
     Future<void> Function(ProviderContainer container) body,
   ) async {
-    final container = await pumpShell(tester);
     try {
+      final container = await pumpShell(tester, platform);
       await body(container);
     } finally {
       // De binding controleert deze vlag ná de testcallback en vóór
@@ -54,7 +58,7 @@ void main() {
   testWidgets(
     'vuil tabblad: een afsluitverzoek annuleert en toont de opslaan-dialoog (#2678)',
     (tester) async {
-      await onMacos(tester, (container) async {
+      await onDesktop(tester, TargetPlatform.macOS, (container) async {
         final tab = container.read(tabsProvider).current!;
         tab.deckNotifier.loadDeck(
           Deck(title: 'Concept', slides: [Slide.create(SlideType.title)]),
@@ -81,7 +85,7 @@ void main() {
   testWidgets(
     'schoon tabblad: een afsluitverzoek annuleert en loopt door naar quitApp (#2678)',
     (tester) async {
-      await onMacos(tester, (_) async {
+      await onDesktop(tester, TargetPlatform.macOS, (_) async {
         expect(
           hasAppExitHandler,
           isTrue,
@@ -109,6 +113,31 @@ void main() {
         final followUp = await tester.binding.handleRequestAppExit();
         expect(followUp, AppExitResponse.exit);
         expect(debugQuitAppCalls, 1);
+      });
+    },
+  );
+
+  testWidgets(
+    'Linux: een venstersluitverzoek toont de opslaan-dialoog bij onopgeslagen werk',
+    (tester) async {
+      await onDesktop(tester, TargetPlatform.linux, (container) async {
+        container
+            .read(tabsProvider)
+            .current!
+            .deckNotifier
+            .loadDeck(
+              Deck(title: 'Concept', slides: [Slide.create(SlideType.title)]),
+              isDirty: true,
+            );
+        await tester.pump();
+
+        expect(
+          await tester.binding.handleRequestAppExit(),
+          AppExitResponse.cancel,
+        );
+        await tester.pump();
+        expect(find.text('Niet-opgeslagen wijzigingen'), findsOneWidget);
+        expect(debugQuitAppCalls, 0);
       });
     },
   );
