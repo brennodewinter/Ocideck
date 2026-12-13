@@ -2,6 +2,7 @@ import '../services/document_page_setup.dart';
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show File;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +57,7 @@ import '../state/settings_provider.dart'
 import '../state/tabs_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/heading_anchors.dart';
+import '../utils/atomic_file.dart';
 import '../utils/document_front_matter.dart';
 import '../utils/file_extension.dart';
 import '../utils/image_search_paths.dart';
@@ -118,6 +120,7 @@ part 'parts/document_editor_chrome_coordinator.dart';
 part 'parts/document_fields_dialog.dart';
 part 'parts/document_editor_form.dart';
 part 'parts/document_editor_layouts.dart';
+part 'parts/document_editor_package.dart';
 part 'parts/document_editor_pages.dart';
 part 'parts/document_editor_search.dart';
 part 'parts/document_info_strip.dart';

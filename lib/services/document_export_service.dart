@@ -615,7 +615,7 @@ Future<DocumentExportOutcome> writeDocumentExport(
 }) async {
   if (!deliversByDownload) {
     if (outputPath == null) return const DocumentExportCancelled();
-    if (await _sameFile(sourcePath, outputPath)) {
+    if (await sameDocumentExportFile(sourcePath, outputPath)) {
       return const DocumentExportRefused(DocumentExportRefusal.sourceIsTarget);
     }
   }
@@ -678,7 +678,10 @@ Future<DocumentExportOutcome> writeDocumentExport(
   return DocumentExportWritten(outputPath, warnings: warnings);
 }
 
-Future<bool> _sameFile(String? sourcePath, String outputPath) async {
+Future<bool> sameDocumentExportFile(
+  String? sourcePath,
+  String outputPath,
+) async {
   if (sourcePath == null) return false;
   final source = p.normalize(p.absolute(sourcePath));
   final output = p.normalize(p.absolute(outputPath));

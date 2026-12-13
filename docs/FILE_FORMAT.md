@@ -3332,12 +3332,12 @@ yet.
 └── ocideck-styles.json       # additional slide styles keyed by name, if present
 ```
 
-A package may also carry a **document** instead of a deck: when the main
-markdown lacks `marp: true` (§14.1), opening the package places it as a document
-— on disk after extraction, and in memory (web, drag-drop, URL) with the image
-members attached as `mem:` assets after the same magic-byte validation (§7,
-#2913). The encryption/password route is unchanged because it wraps the whole
-archive before its contents are read.
+For compatibility, a legacy `.ocideck` whose main Markdown lacks `marp: true`
+(§14.1) opens as a document. On desktop OciDeck extracts it to disk. In memory,
+the image members become `mem:` assets after image validation (#2913). Legacy
+packages can use the archive encryption described in §7.1. Use the
+[editable document package](#1418-editable-document-package-ocideckdoc) to
+exchange newly packaged documents.
 
 The package carries the same `.marprc.yml` at its root as a saved project folder
 (§1.1), so extracting it and running `marp <title>.md` from the extracted folder
@@ -3794,6 +3794,7 @@ whole, with a reason, and nothing partial is ever read into a deck.
 | Deck | `.md` | 32 MiB | `FileService.maxDeckMarkdownBytes` |
 | Package | `.ocideck` (`.zip` also accepted on import) | 512 MiB, 10 000 entries, path ≤ 512 chars | `maxPackageBytes`, `maxPackageEntries`, `maxZipEntryPathLength` |
 | Package, **unpacked** | — | 512 MiB total across all entries | same `maxPackageBytes`, applied to the running total |
+| Editable document package (§14.18) | `.ocideckdoc` | 512 MiB packed and unpacked, 10,000 entries | `maxPackageBytes`, `maxPackageEntries` |
 | Style profile | `.ocideckstyle` | 16 MiB | `maxStyleProfileBytes` |
 | Logo embedded in a style profile | PNG/JPEG/GIF/BMP/WebP by magic bytes | 8 MiB | `maxStyleProfileLogoBytes` |
 
@@ -3942,26 +3943,14 @@ unchanged.
 
 ### 14.4 Export is a derived, projected artefact — on a new file
 
-Exporting a document is **not** saving it. Export writes a **derived, redacted
-copy for a recipient** onto a **new** file and never touches the source, so it
-falls **outside** the byte-faithful guarantee of §14.3. **Three** output forms
-exist (`DocumentExportFormat` in
-[`lib/services/document_export_service.dart`](../lib/services/document_export_service.dart)):
-a projected `.md` (a redacted copy of the plain text), one **continuous**
-self-contained HTML document, and a LaTeX `article` (`.tex`). A portable
-`.ocideck` export is deliberately not offered here — but since #2913 a `.ocideck`
-package whose main markdown is a document (no `marp: true`) **opens** as a
-document again, assets and all (§7, §14.18). All three
-forms carry the privacy-projected (OciWacht) content rather than
-the raw source, along the same audience boundary as a deck export; the chosen
-privacy profile is written into the export's filename. There is still no built-in
-PDF *writer*: a PDF comes either from printing the exported HTML from the
-browser, or from compiling the `.tex` — and only that second route can carry a
-bleed with crop marks (§14.7). See the [User Guide](USER_GUIDE.md#documents).
+Document output formats (`DocumentExportFormat`) write a new, privacy-projected
+copy for a recipient. The options are Markdown, HTML, LaTeX, PDF, EPUB, ODT and
+DOCX. The selected privacy profile appears in the export filename.
 
-*(Corrected 2026-08-19: this said there were two output forms and no PDF route at
-all. The LaTeX export had landed on 2026-08-07; a presentation package was
-briefly and incorrectly shown as a document format and is no longer offered.)*
+For editing the original source on another installation, choose the
+[editable document package](#1418-editable-document-package-ocideckdoc).
+It carries the full document Markdown with its local illustrations. See the
+[User Guide](USER_GUIDE.md#exchange-an-editable-document).
 
 **What travels into the projected `.md`, and what does not** *(settled
 2026-08-17)*. The export is a copy for someone else's machine, so the question
@@ -4828,17 +4817,57 @@ recognition: the file is still a document by the *absence* of `marp: true`
 (§14.1), and any other Markdown reader simply ignores an unknown front-matter
 key and shows the text.
 
-### 14.18 A `.ocideck` package containing a document *(added 2026-11-16)*
+### 14.18 Editable document package (`.ocideckdoc`)
 
-The portable package format (§7) is not deck-only in content: a `.ocideck`
-whose main markdown lacks `marp: true` opens **as a document** on every route —
-extracted onto disk (images resolve next to the file) and fully in memory
-(web picker, drag-drop, URL), where the image members land in the in-memory
-asset store under `mem:` paths and the references are rewritten accordingly,
-under the same magic-byte validation and the same `../` confinement as deck
-assets. Encryption and password protection apply unchanged: they wrap the
-archive, not its kind. What does not exist is a *write* route — the document
-export menu deliberately does not offer `.ocideck` (§14.4).
+A `.ocideckdoc` is a ZIP archive containing one continuous Markdown document
+and its local images. **Export → Editable document package (.ocideckdoc)**
+copies the complete source, including document fields, TLP, page settings and
+the named style reference. The package uses the document classification and
+privacy export gates. The package carries the full source after those gates
+allow export. Share it with recipients who may see that full source.
+
+Version 1 uses the following members.
+
+| Member | Contents |
+|---|---|
+| `ocideck-document.json` | Required UTF-8 JSON object at the archive root, at most 4 KiB |
+| Root Markdown member | Required UTF-8 Markdown named by the manifest's `document` field, at most 32 MiB |
+| `images/image-<n>.<ext>` | Local image bytes, with a decimal number starting at 1 and an extension of `png`, `jpg`, `gif`, `bmp`, `webp` or `svg`. Each image is at most 64 MiB |
+
+```json
+{"format":"ocideck-document","version":1,"document":"Quarterly_report.md"}
+```
+
+The Markdown filename has a stem of 1–60 Unicode letters, numbers,
+underscores or hyphens, followed by `.md`. Windows device names are reserved.
+Member names are case-sensitive. The reader rejects unknown versions,
+duplicate or unrecognised members, directory and symbolic-link entries, an
+absent main Markdown member, and a document declaring `marp: true`. ZIP
+compression supports store and DEFLATE for interoperability. Version 1 uses
+an unencrypted ZIP. The archive is limited to 10,000 members and 512 MiB both
+before and after decompression.
+
+The exporter resolves OciDeck's inline Markdown images and HTML `<img src>`
+against the document project directory or the browser's image store. It
+writes project-relative `images/…` references and includes a repeated reference
+once. Raster types are validated by their signatures and SVG is sanitised.
+HTTP(S) URLs, data URIs and built-in `asset:` references travel as text.
+External data for OciDeck chart blocks is embedded in the block. The export
+stops if a local image or required chart data cannot be read. The
+rest of the document source retains its text, front matter, line endings and
+optional UTF-8 BOM. Installed style profiles, custom fonts, transcript audio
+and files merely linked in the text are outside this version's package scope.
+A referenced custom style can be exchanged separately as a `.ocideckstyle`.
+
+On desktop, **Open** unpacks a new working copy with a normal `.md` and an
+`images/` directory. Edits are saved to that Markdown file. In the browser,
+**Open** loads the document and its images into memory. Export a fresh
+`.ocideckdoc` to carry later edits and images to another installation.
+
+Section 7 specifies the separate `.ocideck` presentation package for Marp
+slides and presentation resources. For compatibility, a legacy `.ocideck` or
+`.zip` with document Markdown as its main source still opens as a document.
+The new format identifies its document source explicitly through the manifest.
 
 ### 14.19 Plain document tables
 

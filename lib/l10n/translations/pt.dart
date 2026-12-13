@@ -1563,6 +1563,10 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Bewerkbaar documentpakket (.ocideckdoc)':
+      'Pacote de documento editável (.ocideckdoc)',
+  'Volledige documentbron met lokale afbeeldingen.':
+      'Fonte completa do documento com imagens locais.',
   'macOS weigerde toegang tot een of meer mappen.':
       'O macOS negou o acesso a uma ou mais pastas.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

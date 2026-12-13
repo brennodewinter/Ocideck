@@ -268,6 +268,10 @@ Future<OpenResult> _openPackageFromBytes(
   String? suppliedPassword,
 }) async {
   // Versleuteld pakket: vraag (met retry) het wachtwoord vóór het decoderen.
+  final requireDocumentPackage = isDocumentPackagePath(name);
+  if (requireDocumentPackage && FileService.isEncryptedPackage(bytes)) {
+    return _failOpen(notifier._ref, notifier.mounted, OpenFailure.corrupt);
+  }
   String? password = suppliedPassword;
   final maxBytes = learningSession == null
       ? FileService.maxPackageBytes
@@ -296,9 +300,38 @@ Future<OpenResult> _openPackageFromBytes(
     // 32 MiB. De algemene lokale pakketroute blijft ruimer.
     maxBytes: maxBytes,
     password: password,
-    strictIntegrity: strictIntegrity,
+    strictIntegrity: strictIntegrity || requireDocumentPackage,
   );
-  if (entries == null) return OpenResult.unreadable;
+  if (entries == null) {
+    return requireDocumentPackage
+        ? _failOpen(notifier._ref, notifier.mounted, OpenFailure.corrupt)
+        : OpenResult.unreadable;
+  }
+  if (requireDocumentPackage ||
+      entries.any((entry) => entry.name == documentPackageManifest)) {
+    if (learningSession != null || password != null) {
+      return _failOpen(notifier._ref, notifier.mounted, OpenFailure.corrupt);
+    }
+    return _openDocumentPackageInMemory(notifier, bytes, entries, name);
+  }
+  return _openLegacyPackageFromEntries(
+    notifier,
+    entries,
+    name,
+    learningSession: learningSession,
+    initialAnchor: initialAnchor,
+    remoteOrigin: remoteOrigin,
+  );
+}
+
+Future<OpenResult> _openLegacyPackageFromEntries(
+  TabsNotifier notifier,
+  List<PackageEntry> entries,
+  String name, {
+  required LearningSessionRef? learningSession,
+  required String? initialAnchor,
+  required String? remoteOrigin,
+}) async {
   final mdEntry = FileService.mainMarkdownEntry(entries);
   if (mdEntry == null) return OpenResult.notAPresentation;
   final DecodedUtf8 decoded;
@@ -402,4 +435,49 @@ Future<OpenResult> _openPackageFromBytes(
     preserveThemeProfile: carriesPackagedProfile,
   );
   return OpenResult.opened;
+}
+
+OpenResult _openDocumentPackageInMemory(
+  TabsNotifier notifier,
+  Uint8List bytes,
+  List<PackageEntry> entries,
+  String name,
+) {
+  final package = readDocumentPackage(
+    entries,
+    entryCount: readZipEntryCount(bytes),
+  );
+  if (package == null) {
+    return _failOpen(notifier._ref, notifier.mounted, OpenFailure.corrupt);
+  }
+  if (!notifier.mounted) return OpenResult.unreadable;
+  final document = package.document;
+  final findings = MarkdownSafetyScanner.scan(document.source);
+  if (findings.isNotEmpty) {
+    notifier._ref.read(importSecurityAlarmProvider.notifier).state =
+        ImportSecurityAlarm(path: name, findings: findings);
+    return OpenResult.blocked;
+  }
+  try {
+    final body = WebAssetStore.atomic(
+      () => rewriteDocumentImageTargets(document.body, (path) {
+        final bytes = package.images[path];
+        return bytes == null
+            ? null
+            : WebAssetStore.put(bytes, name: p.posix.basename(path));
+      }),
+    );
+    _placeDocumentTab(
+      notifier,
+      document.withBody(body),
+      suggestedName: p.posix.basenameWithoutExtension(package.markdown.name),
+    );
+    return OpenResult.opened;
+  } on WebAssetBudgetExceeded {
+    return _failOpen(
+      notifier._ref,
+      notifier.mounted,
+      OpenFailure.memoryBudgetExceeded,
+    );
+  }
 }

@@ -717,7 +717,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               onRecover: () => recoverDeckCopy(context, ref, path),
             );
           }
-        } else if (ext == '.ocideck' || ext == '.zip') {
+        } else if (droppedKind(path) == DroppedKind.deck) {
           final failure = await tabs.importPackageFile(path, homeDir: homeDir);
           if (failure != null && mounted) {
             showErrorSnackBar(

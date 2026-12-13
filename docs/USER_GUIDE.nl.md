@@ -5026,6 +5026,19 @@ Het ontwerp achter deze modus — het schijfcontract, wat wel en niet een rondga
 overleeft, en waarom conversie bewust verliesgevend is — staat beschreven in
 [`docs/design/DOCUMENT_MODE.md`](design/DOCUMENT_MODE.md).
 
+### Een bewerkbaar document uitwisselen
+
+Kies in de documenteditor **Exporteren → Bewerkbaar documentpakket
+(.ocideckdoc)**. Geef de ontvanger dat ene bestand. Via **Openen** in OciDeck
+ziet de ontvanger het document met zijn lokale afbeeldingen. Op desktop opent
+OciDeck een Markdown-werkkopie in een nieuwe map. Maak een nieuw pakket om
+bewerkingen terug te sturen.
+
+Het pakket bevat de volledige documentbron. Voor een privacygeprojecteerde
+uitvoer kies je een formaat en een privacyprofiel in hetzelfde exportvenster.
+De archiefstructuur en de ondersteunde bijlagen staan beschreven in het
+[documentpakketformaat](FILE_FORMAT.nl.md#1418-bewerkbaar-documentpakket-ocideckdoc).
+
 ### Een document maken, openen en opslaan
 
 - **Nieuw document** vanuit de menubalk of het welkomstscherm begint een leeg

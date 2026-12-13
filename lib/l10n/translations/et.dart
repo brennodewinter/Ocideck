@@ -1530,6 +1530,10 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Bewerkbaar documentpakket (.ocideckdoc)':
+      'Muudetav dokumendipakett (.ocideckdoc)',
+  'Volledige documentbron met lokale afbeeldingen.':
+      'Dokumendi täielik lähtetekst koos kohalike piltidega.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS keelas juurdepääsu ühele või mitmele kaustale.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

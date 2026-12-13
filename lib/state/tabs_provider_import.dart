@@ -53,6 +53,7 @@ extension TabsImport on TabsNotifier {
       bytes,
       dest,
       onPassword: packagePasswordResolver,
+      requireDocumentPackage: isDocumentPackagePath(zipPath),
     );
     final mdPath = outcome.mdPath;
     // Afbreken van de wachtwoordvraag is geen fout: geen melding tonen.

@@ -1538,6 +1538,10 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Bewerkbaar documentpakket (.ocideckdoc)':
+      'Bearbeitbars Dokumäntpaket (.ocideckdoc)',
+  'Volledige documentbron met lokale afbeeldingen.':
+      'Vollständige Dokumäntquelltext mit lokale Bilder.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS hät de Zuegriff uf eini oder meh Ordner verweigeret.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

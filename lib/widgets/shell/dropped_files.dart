@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext;
 import 'package:path/path.dart' as p;
 
+import '../../services/file_service.dart' show isDocumentPackagePath;
 import '../../services/import/document_import_service.dart'
     show isImportableDocumentName;
 import '../../services/transcription/media_sniff.dart';
@@ -39,7 +40,7 @@ const droppedImageExtensions = {
 
 /// Wat de drop met een bestand doet.
 enum DroppedKind {
-  /// Een deck of pakket: opent in een tabblad.
+  /// Markdown of een OciDeck-pakket dat direct opent in een tabblad.
   deck,
 
   /// Een presentatie van elders (.pptx/.odp/.key): gaat de import in.
@@ -62,7 +63,10 @@ enum DroppedKind {
 /// laten liggen mag geen megabytes door het geheugen trekken.
 DroppedKind? droppedKind(String name) {
   final ext = p.extension(name.toLowerCase());
-  if (ext == '.md' || ext == '.ocideck' || ext == '.zip') {
+  if (ext == '.md' ||
+      ext == '.ocideck' ||
+      ext == '.zip' ||
+      isDocumentPackagePath(name)) {
     return DroppedKind.deck;
   }
   if (isImportablePresentationName(name)) return DroppedKind.presentation;

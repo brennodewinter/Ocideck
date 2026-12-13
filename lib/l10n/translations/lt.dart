@@ -1544,6 +1544,10 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Bewerkbaar documentpakket (.ocideckdoc)':
+      'Redaguojamas dokumento paketas (.ocideckdoc)',
+  'Volledige documentbron met lokale afbeeldingen.':
+      'Visas dokumento šaltinis su vietiniais vaizdais.',
   'macOS weigerde toegang tot een of meer mappen.':
       '„macOS“ neleido pasiekti vieno ar kelių aplankų.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

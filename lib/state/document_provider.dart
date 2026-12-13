@@ -374,7 +374,10 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
   void collectLiveMemoryAssetPaths(Set<String> live) {
     void scan(MarkdownDocument? doc) {
       if (doc == null) return;
-      for (final path in inlineImagePaths(doc.source)) {
+      for (final path in [
+        ...inlineImagePaths(doc.source),
+        ...htmlImagePaths(doc.source),
+      ]) {
         if (WebAssetStore.isMemPath(path)) live.add(path);
       }
     }

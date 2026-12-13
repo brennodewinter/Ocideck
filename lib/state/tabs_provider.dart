@@ -22,6 +22,8 @@ import '../models/storage_origin.dart';
 import '../services/annotation_codec.dart';
 import '../services/classification_enforcement_policy.dart';
 import '../services/document_deck_bridge.dart';
+import '../services/document_image_targets.dart';
+import '../services/import/utils/archive_utils.dart' show readZipEntryCount;
 import '../services/duplicate_service.dart';
 import '../services/document_integrity.dart';
 import '../services/file_service.dart';
@@ -664,6 +666,9 @@ class TabsNotifier extends StateNotifier<TabsState> {
         remoteOrigin: remoteOrigin,
       );
     }
+    if (isDocumentPackagePath(name)) {
+      return _failOpen(_ref, mounted, OpenFailure.corrupt);
+    }
     if (bytes.length > FileService.maxDeckMarkdownBytes) {
       return _failOpen(_ref, mounted, OpenFailure.tooLarge);
     }
@@ -915,7 +920,9 @@ void _clearOpenFailure(Ref ref, bool alive) {
 /// en web hetzelfde pakket op dezelfde manier behandelen.
 bool _isPackagePath(String path) {
   final ext = p.extension(path).toLowerCase();
-  return ext == '.${FileService.packageExtension}' || ext == '.zip';
+  return ext == '.${FileService.packageExtension}' ||
+      ext == '.zip' ||
+      isDocumentPackagePath(path);
 }
 
 /// Een zojuist geopend bestand blijkt elders een byte-identieke kopie te

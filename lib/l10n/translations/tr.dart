@@ -2394,6 +2394,10 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Bewerkbaar documentpakket (.ocideckdoc)':
+      'Düzenlenebilir belge paketi (.ocideckdoc)',
+  'Volledige documentbron met lokale afbeeldingen.':
+      'Yerel görsellerle birlikte belgenin tam kaynağı.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS bir veya daha fazla klasöre erişimi reddetti.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

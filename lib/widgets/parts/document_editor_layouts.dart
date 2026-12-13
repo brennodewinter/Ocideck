@@ -605,6 +605,8 @@ Future<void> _exportDocument(
     pdfFontPath: settings.documentPdfFontPath,
     onPdfFontPathChanged: (path) =>
         s.ref.read(settingsProvider.notifier).setDocumentPdfFontPath(path),
+    onExportPackage: ({required isCancelled}) =>
+        _writeDocumentPackage(s, isCancelled: isCancelled),
     onExport: (profile, format, {required isCancelled}) => _writeDocumentExport(
       s.ref,
       s.context,

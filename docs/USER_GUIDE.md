@@ -5556,6 +5556,19 @@ For an HTML export, OciDeck passes the resolved effective style (enforced style,
 document choice, then default) to the renderer. A Markdown export remains Markdown
 content rather than a style carrier.
 
+### Exchange an editable document
+
+In the document editor, choose **Export → Editable document package
+(.ocideckdoc)**. Give the recipient that one file. They can select it using
+**Open** in OciDeck and see the document with its local images. On desktop
+OciDeck opens a Markdown working copy in a new folder. To send changes back,
+export an updated package.
+
+The package includes the full document source. For a privacy-projected
+output, choose a format and privacy profile in the same export dialog. For the
+archive structure and which resources travel, see the
+[document package format](FILE_FORMAT.md#1418-editable-document-package-ocideckdoc).
+
 ### Exporting a document
 
 **Export is not Save.** Save writes your byte-faithful original; **Export** makes

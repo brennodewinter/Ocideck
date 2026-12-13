@@ -11,6 +11,9 @@ import '../../services/classification_policy.dart';
 import '../../services/privacy/privacy_export_policy.dart';
 import '../../services/risk_quality.dart';
 import '../../services/document_export_service.dart';
+import '../../services/file_service.dart'
+    show DocumentPackageAssetUnavailable, isDocumentPackagePath;
+import '../../utils/user_facing_error.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/error_snackbar.dart';
 import '../../utils/log.dart';
@@ -163,6 +166,11 @@ class DocumentExportDialog extends StatefulWidget {
   })
   onExport;
 
+  final Future<DocumentExportOutcome> Function({
+    required bool Function() isCancelled,
+  })?
+  onExportPackage;
+
   /// Of de privacycontrole tijdens het bewerken aanstaat. Documentexport
   /// controleert de inhoud alsnog tegen de exportregel.
   final bool privacyChecksEnabled;
@@ -179,6 +187,7 @@ class DocumentExportDialog extends StatefulWidget {
     super.key,
     required this.onExport,
     required this.privacyChecksEnabled,
+    this.onExportPackage,
     this.initialFormat = DocumentExportFormat.md,
     this.pdfFontPath,
     this.onPdfFontPathChanged,
@@ -193,6 +202,10 @@ class DocumentExportDialog extends StatefulWidget {
     })
     onExport,
     required bool privacyChecksEnabled,
+    Future<DocumentExportOutcome> Function({
+      required bool Function() isCancelled,
+    })?
+    onExportPackage,
     DocumentExportFormat initialFormat = DocumentExportFormat.md,
     String? pdfFontPath,
     ValueChanged<String?>? onPdfFontPathChanged,
@@ -200,6 +213,7 @@ class DocumentExportDialog extends StatefulWidget {
     context: context,
     builder: (_) => DocumentExportDialog(
       onExport: onExport,
+      onExportPackage: onExportPackage,
       privacyChecksEnabled: privacyChecksEnabled,
       initialFormat: initialFormat,
       pdfFontPath: pdfFontPath,
@@ -222,20 +236,26 @@ class _DocumentExportDialogState extends State<DocumentExportDialog> {
   DocumentExportOutcome? _outcome;
   String? _failure;
 
-  Future<void> _run() async {
+  Future<void> _run({bool package = false}) async {
     setState(() {
       _busy = true;
       _cancelRequested = false;
       _failure = null;
     });
+    final l10n = context.l10n;
     DocumentExportOutcome? outcome;
     String? failure;
     try {
-      outcome = await widget.onExport(
-        _profile,
-        _format,
-        isCancelled: () => _cancelRequested,
-      );
+      outcome = package
+          ? await widget.onExportPackage!(isCancelled: () => _cancelRequested)
+          : await widget.onExport(
+              _profile,
+              _format,
+              isCancelled: () => _cancelRequested,
+            );
+    } on DocumentPackageAssetUnavailable catch (error) {
+      failure =
+          '${l10n.d('niet elk gekoppeld bestand kon mee (onleesbaar of buiten het project)')}\n${error.path}';
     } catch (error) {
       // Benoemd en niet kaal, en breder dan `on Exception`: de bestandskiezer
       // op web gooit een `ArgumentError`, en dat is een `Error` — een vangst op
@@ -245,7 +265,7 @@ class _DocumentExportDialogState extends State<DocumentExportDialog> {
       // te hebben en gooit een `ArgumentError`, en dan komt `setState` hieronder
       // nooit. Een export die niet lukt hoort dat te zeggen, niet te blijven
       // hangen.
-      failure = error.toString();
+      failure = package ? userFacingError(l10n, error) : error.toString();
       logError('DocumentExport: export mislukt', error);
     }
     if (!mounted) return;
@@ -276,7 +296,10 @@ class _DocumentExportDialogState extends State<DocumentExportDialog> {
         ),
         actions: _outcome is DocumentExportWritten
             ? [
-                if (!deliversByDownload)
+                if (!deliversByDownload &&
+                    !isDocumentPackagePath(
+                      (_outcome as DocumentExportWritten).path,
+                    ))
                   TextButton.icon(
                     onPressed: _openWritten,
                     icon: const Icon(Icons.open_in_new, size: 16),
@@ -331,6 +354,18 @@ class _DocumentExportDialogState extends State<DocumentExportDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.onExportPackage != null) ...[
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.inventory_2_outlined),
+            title: Text(l10n.d('Bewerkbaar documentpakket (.ocideckdoc)')),
+            subtitle: Text(
+              l10n.d('Volledige documentbron met lokale afbeeldingen.'),
+            ),
+            onTap: _busy ? null : () => _run(package: true),
+          ),
+          const Divider(),
+        ],
         // Eerlijke bewoording (§11.5, eis 6): dit is een kopie voor een
         // ontvanger, niet de meester. Alleen Opslaan schrijft die.
         _honestNote(l10n),

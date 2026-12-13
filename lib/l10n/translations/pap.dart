@@ -611,6 +611,10 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Bewerkbaar documentpakket (.ocideckdoc)':
+      'Pakete di dokumento editabel (.ocideckdoc)',
+  'Volledige documentbron met lokale afbeeldingen.':
+      'Fuente kompleto di e dokumento ku e imágennan lokal.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS a nenga akseso na un òf mas folder.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

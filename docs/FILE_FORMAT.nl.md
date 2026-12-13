@@ -3219,12 +3219,11 @@ nog niet is opgeslagen.
 └── themes/<theme>.css        # gegenereerde thema-CSS voor Marp
 ```
 
-Een pakket kan ook een **document** dragen in plaats van een deck: mist de
-hoofd-markdown `marp: true` (§14.1), dan plaatst openen hem als document —
-op schijf na uitpakken, en in het geheugen (web, drag-drop, URL) met de
-afbeeldingsleden als `mem:`-assets na dezelfde magic-byte-validatie (#2913).
-De versleutel-/wachtwoordroute is onveranderd: die zit om het hele archief,
-vóór er naar de inhoud wordt gekeken.
+Een ouder `.ocideck`-pakket waarvan de hoofd-Markdown `marp: true` mist
+(§14.1) blijft als document openen. Op desktop pakt OciDeck het uit. In het
+geheugen krijgen de gevalideerde afbeeldingsleden een `mem:`-pad (#2913).
+Voor zulke oudere pakketten geldt de archiefversleuteling in §7.1. Gebruik
+voor nieuwe uitwisseling het [bewerkbare documentpakket](#1418-bewerkbaar-documentpakket-ocideckdoc).
 
 Het pakket draagt dezelfde `.marprc.yml` aan zijn root mee als een opgeslagen
 projectmap (§1.1), dus uitpakken en `marp <title>.md` draaien vanuit de
@@ -3689,6 +3688,7 @@ in een deck ingelezen.
 | Deck | `.md` | 32 MiB | `FileService.maxDeckMarkdownBytes` |
 | Pakket | `.ocideck` (`.zip` wordt bij importeren ook geaccepteerd) | 512 MiB, 10 000 regels, pad ≤ 512 tekens | `maxPackageBytes`, `maxPackageEntries`, `maxZipEntryPathLength` |
 | Pakket, **uitgepakt** | — | 512 MiB totaal over alle regels | zelfde `maxPackageBytes`, toegepast op het lopende totaal |
+| Bewerkbaar documentpakket (§14.18) | `.ocideckdoc` | 512 MiB ingepakt en uitgepakt, 10.000 leden | `maxPackageBytes`, `maxPackageEntries` |
 | Stijlprofiel | `.ocideckstyle` | 16 MiB | `maxStyleProfileBytes` |
 | Logo ingebed in een stijlprofiel | PNG/JPEG/GIF/BMP/WebP op magic bytes | 8 MiB | `maxStyleProfileLogoBytes` |
 
@@ -3846,27 +3846,15 @@ geen front matter, dus de byte-identiteit hierboven blijft onveranderd gelden.
 
 ### 14.4 Export is een afgeleid, geprojecteerd artefact — op een nieuw bestand
 
-Een document exporteren is **niet** het opslaan ervan. Export schrijft een
-**afgeleide, geredigeerde kopie voor een ontvanger** naar een **nieuw** bestand en
-raakt het origineel nooit aan, en valt dus **buiten** de byte-getrouwe garantie van
-§14.3. Er bestaan **drie** uitvoervormen (`DocumentExportFormat` in
-[`lib/services/document_export_service.dart`](../lib/services/document_export_service.dart)):
-een geprojecteerd `.md` (een geredigeerde kopie van de platte tekst), één
-**doorlopend** zelfstandig HTML-document en een LaTeX-`article` (`.tex`). Een
-`.ocideck`-export wordt bewust niet aangeboden — maar sinds #2913 **opent** een
-`.ocideck`-pakket waarvan de hoofd-markdown een document is (geen `marp: true`)
-weer als document, assets en al (§7, §14.18). Alle drie dragen de privacygeprojecteerde
-(OciWacht) inhoud in plaats van de ruwe bron, langs dezelfde publieksgrens als een
-deckexport; het gekozen privacyprofiel wordt in de bestandsnaam van de export
-geschreven. Een ingebouwde PDF-*schrijver* is er nog steeds niet: een PDF komt
-ofwel uit het afdrukken van de geëxporteerde HTML vanuit de browser, ofwel uit het
-compileren van de `.tex` — en alleen die tweede route kan een afloop met
-snijtekens dragen (§14.7). Zie de
-[Gebruikershandleiding](USER_GUIDE.md#documents).
+De uitvoervormen voor documenten (`DocumentExportFormat`) schrijven een
+nieuwe, privacygeprojecteerde kopie voor een ontvanger. De keuze bestaat uit
+Markdown, HTML, LaTeX, PDF, EPUB, ODT en DOCX. Het gekozen privacyprofiel staat
+in de bestandsnaam van de export.
 
-*(Gecorrigeerd 2026-08-19: hier stond dat er twee uitvoervormen waren en helemaal
-geen PDF-route. De LaTeX- en pakketexport landden op 2026-08-07 en deze alinea is
-nooit meegegaan.)*
+Kies het [bewerkbare documentpakket](#1418-bewerkbaar-documentpakket-ocideckdoc)
+om de bron op een andere installatie verder te bewerken. Het pakket bevat de
+volledige document-Markdown met de lokale illustraties. Zie de
+[Gebruikershandleiding](USER_GUIDE.nl.md#een-bewerkbaar-document-uitwisselen).
 
 **Wat er in het geprojecteerde `.md` meereist en wat niet** *(vastgesteld
 2026-08-17)*. De export is een kopie voor de machine van iemand anders, dus de
@@ -4736,18 +4724,58 @@ verandert niets aan de herkenning: het bestand is nog steeds een document door
 de *afwezigheid* van `marp: true` (§14.1), en elke andere Markdown-lezer ziet
 een onbekende front-matter-sleutel over het hoofd en toont gewoon de tekst.
 
-### 14.18 Een `.ocideck`-pakket met een document *(toegevoegd 2026-11-16)*
+### 14.18 Bewerkbaar documentpakket (`.ocideckdoc`)
 
-Het draagbare pakketformaat (§7) is qua inhoud niet deck-only: een `.ocideck`
-waarvan de hoofd-markdown `marp: true` mist opent **als document** op elke
-route — uitgepakt op schijf (afbeeldingen lossen naast het bestand op) en
-volledig in het geheugen (webkiezer, drag-drop, URL), waar de afbeeldingsleden
-in de in-memory assetstore onder `mem:`-paden landen en de verwijzingen
-dienaangaande worden herschreven — onder dezelfde magic-byte-validatie en dezelfde
-`../`-insluiting als deckassets. Versleuteling en wachtwoordbescherming gelden
-onveranderd: die zitten om het archief, niet om de soort. Wat er niet bestaat is
-een *schrijfroute* — het exportmenu van het document biedt bewust geen
-`.ocideck` aan (§14.4).
+Een `.ocideckdoc` is een ZIP-archief met één doorlopend Markdown-document
+en zijn lokale afbeeldingen. **Exporteren → Bewerkbaar documentpakket
+(.ocideckdoc)** kopieert de volledige bron, met documentvelden, TLP, paginaopmaak
+en de naam van de documentstijl. De classificatie- en privacyregels van
+documentexport gelden ook voor dit pakket. Na toestemming bevat het pakket de
+volledige bron. Deel het met ontvangers die die bron mogen inzien.
+
+Versie 1 gebruikt de volgende leden.
+
+| Lid | Inhoud |
+|---|---|
+| `ocideck-document.json` | Verplicht UTF-8 JSON-object in de archiefwortel van maximaal 4 KiB |
+| Markdown-lid in de wortel | Verplicht UTF-8 Markdown-bestand dat het veld `document` in het manifest aanwijst, maximaal 32 MiB |
+| `images/image-<n>.<ext>` | Lokale afbeeldingsbytes met een decimaal volgnummer vanaf 1 en extensie `png`, `jpg`, `gif`, `bmp`, `webp` of `svg`. Maximaal 64 MiB per afbeelding |
+
+```json
+{"format":"ocideck-document","version":1,"document":"Kwartaalrapport.md"}
+```
+
+De naamstam van het Markdown-lid bestaat uit 1–60 Unicode-letters, cijfers,
+underscores of koppeltekens, gevolgd door `.md`. Windows-apparaatnamen zijn
+gereserveerd. Lidnamen zijn hoofdlettergevoelig. De lezer weigert onbekende
+versies, dubbele of onbekende leden, mapvermeldingen en symbolische koppelingen,
+een ontbrekend Markdown-hoofdlid en een document met `marp: true`. Gebruik voor
+uitwisseling de ZIP-methoden store of DEFLATE. Versie 1 gebruikt een
+onversleutelde ZIP. De grenzen zijn 10.000 leden en 512 MiB vóór en na uitpakken.
+
+De schrijver zoekt OciDecks inline Markdown-afbeeldingen en HTML `<img src>`
+in de werkmap van het document of in de afbeeldingsopslag van de browser. Hij
+schrijft relatieve `images/…`-verwijzingen en verpakt herhaalde verwijzingen
+één keer. Rastertypen worden op hun bestandssignatuur gecontroleerd. De
+SVG-reiniger verwerkt SVG-afbeeldingen. HTTP(S)-URL's, data-URI's en ingebouwde
+`asset:`-verwijzingen reizen als tekst mee. Externe data voor OciDeck-grafiekblokken
+wordt in het blok opgenomen. De uitvoer stopt als een lokale afbeelding of
+benodigde grafiekdata onleesbaar is. De overige
+tekst, front matter, regeleindes en eventuele UTF-8-BOM blijven behouden.
+Geïnstalleerde stijlprofielen, eigen lettertypen, transcriptieaudio en bestanden
+waarnaar de tekst alleen linkt vallen buiten deze versie. Een eigen stijl kan
+apart als `.ocideckstyle` worden uitgewisseld.
+
+Op desktop pakt **Openen** een nieuwe werkkopie uit met een gewone `.md` en een
+map `images/`. Bewerkingen worden opgeslagen in dat Markdown-bestand. In de
+browser opent **Openen** het document met zijn afbeeldingen in het geheugen.
+Maak een nieuw `.ocideckdoc` om latere wijzigingen met afbeeldingen uit te
+wisselen.
+
+§7 beschrijft het afzonderlijke presentatiepakket `.ocideck` voor Marp-dia's
+en presentatiemateriaal. Een ouder `.ocideck`- of `.zip`-archief waarvan de
+hoofd-Markdown een document is blijft als document openen. Het nieuwe formaat
+wijst zijn documentbron expliciet aan in het manifest.
 
 ### 14.19 Blanco documenttabellen
 

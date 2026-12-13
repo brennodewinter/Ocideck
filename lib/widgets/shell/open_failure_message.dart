@@ -19,9 +19,7 @@ String openFailureMessage(
   OpenFailure.notFound => l10n.d('Dit bestand bestaat niet meer op deze plek.'),
   OpenFailure.tooLarge => l10n.d('Dit bestand is te groot om te openen.'),
   OpenFailure.memoryBudgetExceeded => webAssetBudgetMessage(l10n),
-  OpenFailure.corrupt => l10n.d(
-    'Deze presentatie is beschadigd of half opgeslagen.',
-  ),
+  OpenFailure.corrupt => importFailureMessage(l10n, ImportFailure.corrupt),
   OpenFailure.unreadable => l10n.d(
     'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.',
   ),

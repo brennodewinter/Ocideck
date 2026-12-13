@@ -1552,6 +1552,10 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Bewerkbaar documentpakket (.ocideckdoc)':
+      'Pachet de document editabil (.ocideckdoc)',
+  'Volledige documentbron met lokale afbeeldingen.':
+      'Sursa completă a documentului cu imaginile locale.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS a refuzat accesul la unul sau mai multe dosare.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':

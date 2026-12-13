@@ -97,9 +97,7 @@ Future<bool> saveDocumentWithDestination(
   // round-trip — niet byte-getrouw aan wat op schijf stond. We patchen de
   // echte bewerkingen op de originele bron (savedSource) in plaats van de
   // hele genormaliseerde bron weg te schrijven (#1613).
-  final documentToSave = state.visualEdited && state.savedSource != null
-      ? _patchVisualSave(document, state.savedSource!)
-      : document;
+  final documentToSave = documentSourceForCopy(document, state);
 
   final path = state.filePath;
   if (path != null) {
@@ -260,6 +258,15 @@ Future<void> _adoptSavedDocument(
       .read(settingsProvider.notifier)
       .addRecentFile(path, kind: MarkdownKind.document);
 }
+
+/// Maak een bronkopie met de huidige bewerkingen en de oorspronkelijke
+/// Markdown-opmaak die de visuele editor niet zelf bijhoudt.
+MarkdownDocument documentSourceForCopy(
+  MarkdownDocument document,
+  DocumentState state,
+) => state.visualEdited && state.savedSource != null
+    ? _patchVisualSave(document, state.savedSource!)
+    : document;
 
 /// Patcht de bewerkingen uit de visuele editor op de originele bron.
 ///

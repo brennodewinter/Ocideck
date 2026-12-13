@@ -73,6 +73,28 @@ void main() {
         .text;
   }
 
+  testWidgets('documentexport biedt een eigen bewerkbaar pakket aan', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1500, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final notifier = DocumentNotifier()
+      ..loadDocument(MarkdownDocument.parse('# Een document'));
+    await tester.pumpWidget(harness(notifier));
+
+    await tester.tap(find.text('Exporteren…'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Bewerkbaar documentpakket (.ocideckdoc)'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Volledige documentbron met lokale afbeeldingen.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Laya krijgt alleen de selectie uit Visueel mee', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1200, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));

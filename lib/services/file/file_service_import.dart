@@ -178,6 +178,7 @@ extension FileServiceImport on FileService {
     String destParentDir, {
     int maxBytes = FileService.maxPackageBytes,
     PackagePasswordResolver? onPassword,
+    bool requireDocumentPackage = false,
   }) async {
     if (zipBytes.length > maxBytes) {
       return const ImportOutcome.failed(ImportFailure.tooLarge);
@@ -187,6 +188,9 @@ extension FileServiceImport on FileService {
     // Zonder resolver kan er niet gevraagd worden; de gebruiker kan afbreken.
     String? password;
     if (FileService.isEncryptedPackage(zipBytes)) {
+      if (requireDocumentPackage) {
+        return const ImportOutcome.failed(ImportFailure.corrupt);
+      }
       if (onPassword == null) {
         return const ImportOutcome.failed(ImportFailure.needsPassword);
       }
@@ -230,62 +234,14 @@ extension FileServiceImport on FileService {
       }
     }
 
-    // Alleen voor de weiger-reden: decodeBytes leest de zip-inhoudsopgave
-    // (goedkoop, nog geen inflatie) zodat "kapot" en "te veel leden" een
-    // eigen melding krijgen vóór de echte begrensde decode hieronder.
-    final Archive archive;
-    try {
-      final entryCount = readZipEntryCount(
-        zipBytes,
-        stopAfter: FileService.maxPackageEntries + 1,
-      );
-      if (entryCount == null) {
-        return const ImportOutcome.failed(ImportFailure.unsupported);
-      }
-      if (entryCount > FileService.maxPackageEntries) {
-        return const ImportOutcome.failed(ImportFailure.limitExceeded);
-      }
-      if (zipContainsSymlinkMetadata(zipBytes)) {
-        return const ImportOutcome.failed(ImportFailure.corrupt);
-      }
-      archive = _decodePackageZip(zipBytes, password);
-    } catch (e, s) {
-      logError('FileService.importPackageBytes: ZIP decode failed', e, s);
-      return const ImportOutcome.failed(ImportFailure.corrupt);
-    }
-    if (archive.files.length > FileService.maxPackageEntries) {
-      logWarning(
-        'FileService.importPackageBytes: too many archive entries '
-        '(${archive.files.length})',
-      );
-      return const ImportOutcome.failed(ImportFailure.limitExceeded);
-    }
-
-    // De echte verdediging: begrensde inflater die een zip-bom
-    // mid-decompressie stopt (gedeeld met de in-memory web-open).
-    final entries = decodePackageEntries(
+    return _unpackPackage(
+      this,
       zipBytes,
+      destParentDir,
       maxBytes: maxBytes,
       password: password,
+      requireDocumentPackage: requireDocumentPackage,
     );
-    if (entries == null) {
-      return const ImportOutcome.failed(ImportFailure.limitExceeded);
-    }
-    final mdEntry = FileService.mainMarkdownEntry(entries);
-    if (mdEntry == null) {
-      return const ImportOutcome.failed(ImportFailure.unsupported);
-    }
-
-    final folderName = p.basenameWithoutExtension(mdEntry.name);
-    for (final existing in _importDirCandidates(destParentDir, folderName)) {
-      final resolvedMd = p.normalize(p.join(existing.path, mdEntry.name));
-      if (!p.isWithin(existing.path, resolvedMd)) break;
-      if (await _dirMatchesEntries(existing, entries)) {
-        return ImportOutcome.ok(resolvedMd);
-      }
-    }
-    final destDir = _uniqueDir(destParentDir, folderName);
-    return _extractPackageToDir(destDir, entries, mdEntry);
   }
 
   /// SSRF host/address guards live in [NetGuard] so the URL-import path and the
@@ -403,7 +359,11 @@ extension FileServiceImport on FileService {
         bytes,
         destParentDir,
         onPassword: onPassword,
+        requireDocumentPackage: isDocumentPackagePath(uri.path),
       );
+    }
+    if (isDocumentPackagePath(uri.path)) {
+      return const ImportOutcome.failed(ImportFailure.corrupt);
     }
 
     // Platte markdown.
@@ -505,6 +465,99 @@ Future<ImportOutcome> _writeFlatMarkdownDeck(
     return ImportOutcome.failed(failure);
   }
   return ImportOutcome.ok(mdPath);
+}
+
+Future<ImportOutcome> _unpackPackage(
+  FileService service,
+  List<int> zipBytes,
+  String destParentDir, {
+  required int maxBytes,
+  required String? password,
+  required bool requireDocumentPackage,
+}) async {
+  // Alleen voor de weiger-reden: decodeBytes leest de zip-inhoudsopgave
+  // (goedkoop, nog geen inflatie) zodat "kapot" en "te veel leden" een
+  // eigen melding krijgen vóór de echte begrensde decode hieronder.
+  final Archive archive;
+  final int? entryCount;
+  try {
+    entryCount = readZipEntryCount(
+      zipBytes,
+      stopAfter: FileService.maxPackageEntries + 1,
+    );
+    if (entryCount == null) {
+      return ImportOutcome.failed(
+        requireDocumentPackage
+            ? ImportFailure.corrupt
+            : ImportFailure.unsupported,
+      );
+    }
+    if (entryCount > FileService.maxPackageEntries) {
+      return const ImportOutcome.failed(ImportFailure.limitExceeded);
+    }
+    if (zipContainsSymlinkMetadata(zipBytes)) {
+      return const ImportOutcome.failed(ImportFailure.corrupt);
+    }
+    archive = _decodePackageZip(zipBytes, password);
+  } catch (e, s) {
+    logError('FileService.importPackageBytes: ZIP decode failed', e, s);
+    return const ImportOutcome.failed(ImportFailure.corrupt);
+  }
+  if (archive.files.length > FileService.maxPackageEntries) {
+    logWarning(
+      'FileService.importPackageBytes: too many archive entries '
+      '(${archive.files.length})',
+    );
+    return const ImportOutcome.failed(ImportFailure.limitExceeded);
+  }
+
+  // De echte verdediging: begrensde inflater die een zip-bom
+  // mid-decompressie stopt (gedeeld met de in-memory web-open).
+  final isDocumentPackage =
+      requireDocumentPackage ||
+      archive.files.any((entry) => entry.name == documentPackageManifest);
+  final entries = service.decodePackageEntries(
+    zipBytes,
+    maxBytes: maxBytes,
+    password: password,
+    strictIntegrity: isDocumentPackage,
+  );
+  if (entries == null) {
+    return ImportOutcome.failed(
+      isDocumentPackage ? ImportFailure.corrupt : ImportFailure.limitExceeded,
+    );
+  }
+  if (isDocumentPackage) {
+    final document = password == null
+        ? readDocumentPackage(entries, entryCount: entryCount)
+        : null;
+    if (document == null) {
+      return const ImportOutcome.failed(ImportFailure.corrupt);
+    }
+    return _extractDocumentPackage(
+      destParentDir,
+      document.markdown,
+      document.images,
+    );
+  }
+  final mdEntry = FileService.mainMarkdownEntry(entries);
+  if (mdEntry == null) {
+    return const ImportOutcome.failed(ImportFailure.unsupported);
+  }
+
+  final folderName = p.basenameWithoutExtension(mdEntry.name);
+  for (final existing in service._importDirCandidates(
+    destParentDir,
+    folderName,
+  )) {
+    final resolvedMd = p.normalize(p.join(existing.path, mdEntry.name));
+    if (!p.isWithin(existing.path, resolvedMd)) break;
+    if (await service._dirMatchesEntries(existing, entries)) {
+      return ImportOutcome.ok(resolvedMd);
+    }
+  }
+  final destDir = service._uniqueDir(destParentDir, folderName);
+  return _extractPackageToDir(destDir, entries, mdEntry);
 }
 
 /// Pakt de gedecodeerde [entries] uit in [destDir] (elk lid zip-slip-veilig) en

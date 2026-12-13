@@ -32,6 +32,49 @@ MarkdownFence? markdownFenceOpen(String trimmed) {
   return MarkdownFence(run[0], run.length, match.group(2)!.toLowerCase());
 }
 
+/// Bronbereiken van fenced codeblokken. `contentEnd` ontbreekt als het
+/// sluithek ontbreekt. `end` bevat zo mogelijk de regelafbreking erna.
+Iterable<
+  ({int start, int end, int contentStart, int? contentEnd, String language})
+>
+markdownFenceRanges(String body) sync* {
+  final marker = RegExp(r'^ {0,3}(?=[`~])');
+  MarkdownFence? fence;
+  var start = 0;
+  var contentStart = 0;
+  var offset = 0;
+  for (final line in body.split('\n')) {
+    final next = (offset + line.length + 1).clamp(0, body.length);
+    if (marker.hasMatch(line)) {
+      final trimmed = line.trim();
+      if (fence == null) {
+        fence = markdownFenceOpen(trimmed);
+        start = offset;
+        contentStart = next;
+      } else if (fence.closes(trimmed)) {
+        yield (
+          start: start,
+          end: next,
+          contentStart: contentStart,
+          contentEnd: offset,
+          language: fence.language,
+        );
+        fence = null;
+      }
+    }
+    offset = next;
+  }
+  if (fence != null) {
+    yield (
+      start: start,
+      end: body.length,
+      contentStart: contentStart,
+      contentEnd: null,
+      language: fence.language,
+    );
+  }
+}
+
 /// De fence van één ` ```chart `-blok; de kale spec-tekst staat in groep 1.
 /// Dezelfde vorm die de editor vervangt, de export omzet en de hydratie invult —
 /// zodat ze naar exact dezelfde blokken wijzen.

@@ -1537,6 +1537,10 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Bewerkbaar documentpakket (.ocideckdoc)':
+      'Redigerbart dokumentpaket (.ocideckdoc)',
+  'Volledige documentbron met lokale afbeeldingen.':
+      'Hela dokumentkällan med lokala bilder.',
   'macOS weigerde toegang tot een of meer mappen.':
       'macOS nekade åtkomst till en eller flera mappar.',
   'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
