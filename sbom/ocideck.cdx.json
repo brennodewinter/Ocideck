@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:8767c59a-cc60-5766-845c-78ddffe9e121",
+  "serialNumber": "urn:uuid:7621ad27-45d6-5bb0-8cf1-7d49a67256f5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T11:23:28.780687Z",
+    "timestamp": "2026-12-13T16:20:29.659845Z",
     "tools": {
       "components": [
         {
@@ -11120,7 +11120,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "39867d61807afa917bd4d925fa5d60b4dfd85c33d9b30d68c0354e45615f01f5"
+          "content": "077e4ff3815b8fa500eeef6b9c11a882be07c6455583e8a734a4d8085c82eb1f"
         }
       ],
       "externalReferences": [
@@ -11167,7 +11167,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f50516624ac33ea4383823af9a8edb560952f93d72634deb5d3ab03facf79c20"
+          "content": "3f9749d7c171099f6c667961c23ecd6ab9e410e78f4b8674f3263db7b4a67429"
         }
       ],
       "externalReferences": [
