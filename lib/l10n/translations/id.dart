@@ -6658,8 +6658,6 @@ const _dutchSourceAddId = <String, String>{
       'Berkas ini tidak ada lagi di lokasi ini.',
   'Dit bestand is te groot om te openen.':
       'Berkas ini terlalu besar untuk dibuka.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Presentasi ini rusak atau hanya tersimpan sebagian.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Berkas ini bukan teks yang terbaca. OciDeck membuka Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

@@ -6651,8 +6651,6 @@ const _dutchSourceAddHr = <String, String>{
       'Ova datoteka više se ne nalazi na ovoj lokaciji.',
   'Dit bestand is te groot om te openen.':
       'Ova datoteka prevelika je za otvaranje.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Ova prezentacija oštećena je ili je spremljena samo djelomično.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Ova datoteka nije čitljiv tekst. OciDeck otvara Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

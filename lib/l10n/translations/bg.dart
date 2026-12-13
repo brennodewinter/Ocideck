@@ -6703,8 +6703,6 @@ const _dutchSourceAddBg = <String, String>{
       'Този файл вече не е на това място.',
   'Dit bestand is te groot om te openen.':
       'Този файл е твърде голям, за да бъде отворен.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Тази презентация е повредена или е запазена само наполовина.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Този файл не е четим текст. OciDeck отваря Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

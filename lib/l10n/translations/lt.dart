@@ -6660,8 +6660,6 @@ const _dutchSourceAddLt = <String, String>{
       'Šio failo šioje vietoje nebėra.',
   'Dit bestand is te groot om te openen.':
       'Šis failas per didelis, kad būtų atvertas.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Šis pristatymas sugadintas arba įrašytas tik iš dalies.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Šis failas nėra skaitomas tekstas. OciDeck atveria Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

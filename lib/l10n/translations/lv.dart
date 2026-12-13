@@ -6640,8 +6640,6 @@ const _dutchSourceAddLv = <String, String>{
       'Šī faila šajā vietā vairs nav.',
   'Dit bestand is te groot om te openen.':
       'Šis fails ir pārāk liels, lai to atvērtu.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Šī prezentācija ir bojāta vai saglabāta tikai daļēji.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Šis fails nav lasāms teksts. OciDeck atver Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

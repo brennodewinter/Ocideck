@@ -6718,8 +6718,6 @@ const _dutchSourceAddRo = <String, String>{
       'Acest fișier nu mai există în această locație.',
   'Dit bestand is te groot om te openen.':
       'Acest fișier este prea mare pentru a fi deschis.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Această prezentare este deteriorată sau a fost salvată doar parțial.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Acest fișier nu este text lizibil. OciDeck deschide Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

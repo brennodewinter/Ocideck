@@ -6640,8 +6640,6 @@ const _dutchSourceAddSk = <String, String>{
       'Tento súbor sa už na tomto mieste nenachádza.',
   'Dit bestand is te groot om te openen.':
       'Tento súbor je príliš veľký na otvorenie.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Táto prezentácia je poškodená alebo uložená len sčasti.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Tento súbor nie je čitateľný text. OciDeck otvára Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

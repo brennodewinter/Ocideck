@@ -6670,8 +6670,6 @@ const _dutchSourceAddLa = <String, String>{
       'Hic fasciculus hoc loco iam non est.',
   'Dit bestand is te groot om te openen.':
       'Hic fasciculus nimis magnus est ut aperiatur.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Haec praesentatio corrupta est aut ex parte tantum servata.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Hic fasciculus textus legibilis non est. OciDeck Markdown aperit.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

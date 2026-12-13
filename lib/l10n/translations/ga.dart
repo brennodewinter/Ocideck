@@ -6755,8 +6755,6 @@ const _dutchSourceAddGa = <String, String>{
       'Níl an comhad seo san áit seo a thuilleadh.',
   'Dit bestand is te groot om te openen.':
       'Tá an comhad seo rómhór le hoscailt.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Tá an láithreoireacht seo damáiste nó níor sábháladh í ach go páirteach.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Ní téacs inléite é an comhad seo. Osclaíonn OciDeck Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

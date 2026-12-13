@@ -5788,8 +5788,6 @@ const _dutchSourceAddEs = {
       'Este archivo ya no está en esta ubicación.',
   'Dit bestand is te groot om te openen.':
       'Este archivo es demasiado grande para abrirlo.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Esta presentación está dañada o se guardó a medias.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Este archivo no es texto legible. OciDeck abre Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

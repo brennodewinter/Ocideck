@@ -5744,8 +5744,6 @@ const _dutchSourceAddPap = {
       'E archivo aki no ta na e lugá aki mas.',
   'Dit bestand is te groot om te openen.':
       'E archivo aki ta muchu grandi pa habri.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'E presentashon aki ta daña òf guardá pa mitar.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'E archivo aki no ta teksto legibel. OciDeck ta habri Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

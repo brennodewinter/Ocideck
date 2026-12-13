@@ -5739,8 +5739,6 @@ const _dutchSourceAddFy = {
       'Dit bestân stiet net mear op dit plak.',
   'Dit bestand is te groot om te openen.':
       'Dit bestân is te grut om te iepenjen.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Dizze presintaasje is skansearre of mar heal bewarre.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Dit bestân is gjin lêsbere tekst. OciDeck iepenet Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

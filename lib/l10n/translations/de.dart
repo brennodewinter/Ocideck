@@ -5795,8 +5795,6 @@ const _dutchSourceAddDe = {
       'Diese Datei liegt nicht mehr an diesem Ort.',
   'Dit bestand is te groot om te openen.':
       'Diese Datei ist zu groß zum Öffnen.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Diese Präsentation ist beschädigt oder nur halb gespeichert.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Diese Datei ist kein lesbarer Text. OciDeck öffnet Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

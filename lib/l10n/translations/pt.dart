@@ -6725,8 +6725,6 @@ const _dutchSourceAddPt = <String, String>{
       'Este ficheiro já não se encontra neste local.',
   'Dit bestand is te groot om te openen.':
       'Este ficheiro é demasiado grande para abrir.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Esta apresentação está danificada ou foi guardada apenas em parte.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Este ficheiro não é texto legível. O OciDeck abre Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

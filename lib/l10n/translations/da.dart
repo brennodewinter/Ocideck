@@ -6645,8 +6645,6 @@ const _dutchSourceAddDa = <String, String>{
   'Dit bestand bestaat niet meer op deze plek.':
       'Denne fil findes ikke længere på denne placering.',
   'Dit bestand is te groot om te openen.': 'Denne fil er for stor til at åbne.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Denne præsentation er beskadiget eller kun halvt gemt.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Denne fil er ikke læsbar tekst. OciDeck åbner Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

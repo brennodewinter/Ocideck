@@ -6631,8 +6631,6 @@ const _dutchSourceAddEt = <String, String>{
   'Dit bestand bestaat niet meer op deze plek.':
       'Seda faili pole selles asukohas enam.',
   'Dit bestand is te groot om te openen.': 'See fail on avamiseks liiga suur.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'See esitlus on kahjustatud või salvestus jäi pooleli.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'See fail ei ole loetav tekst. OciDeck avab Markdowni.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

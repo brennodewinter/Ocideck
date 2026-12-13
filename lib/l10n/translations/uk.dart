@@ -6664,8 +6664,6 @@ const _dutchSourceAddUk = <String, String>{
       'Цього файлу вже немає за цим шляхом.',
   'Dit bestand is te groot om te openen.':
       'Цей файл завеликий, щоб його відкрити.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Ця презентація пошкоджена або збережена лише наполовину.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Цей файл не є читабельним текстом. OciDeck відкриває Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

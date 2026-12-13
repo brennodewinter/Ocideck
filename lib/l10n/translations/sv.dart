@@ -6646,8 +6646,6 @@ const _dutchSourceAddSv = <String, String>{
       'Den här filen finns inte längre på den här platsen.',
   'Dit bestand is te groot om te openen.':
       'Den här filen är för stor för att öppna.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Den här presentationen är skadad eller bara till hälften sparad.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Den här filen är inte läsbar text. OciDeck öppnar Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

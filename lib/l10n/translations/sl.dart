@@ -6644,8 +6644,6 @@ const _dutchSourceAddSl = <String, String>{
       'Te datoteke na tem mestu ni več.',
   'Dit bestand is te groot om te openen.':
       'Ta datoteka je prevelika za odpiranje.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Ta predstavitev je poškodovana ali shranjena le delno.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Ta datoteka ni berljivo besedilo. OciDeck odpira Markdown.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':

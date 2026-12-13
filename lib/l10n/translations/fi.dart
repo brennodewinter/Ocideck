@@ -6650,8 +6650,6 @@ const _dutchSourceAddFi = <String, String>{
       'Tätä tiedostoa ei enää ole tässä sijainnissa.',
   'Dit bestand is te groot om te openen.':
       'Tämä tiedosto on liian suuri avattavaksi.',
-  'Deze presentatie is beschadigd of half opgeslagen.':
-      'Tämä esitys on vaurioitunut tai tallentui vain osittain.',
   'Dit bestand is geen leesbare tekst. OciDeck opent Markdown.':
       'Tämä tiedosto ei ole luettavaa tekstiä. OciDeck avaa Markdownia.',
   'Deze dia is leeg: hij toont niets op het scherm en in de export.':
