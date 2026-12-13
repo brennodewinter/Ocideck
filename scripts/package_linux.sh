@@ -388,8 +388,8 @@ EOF
   # This wraps the already-built Flutter bundle; no Flatpak SDK build is needed.
   # build-finish's icon validator starts bubblewrap, which nested CI containers
   # cannot use; the same checked files are exported directly instead.
-  # WebKit's child processes use the built-in Flatpak portal. ScreenCast
-  # supplies an approved PipeWire connection through the desktop portal.
+  # WebKit's child processes use Flatpak's built-in sandbox portal.
+  # The app's screen sharing currently uses X11.
   flatpak build-finish --no-exports "$root" \
     --share=ipc --share=network --socket=fallback-x11 --socket=wayland \
     --socket=pulseaudio --device=dri --filesystem=home \
