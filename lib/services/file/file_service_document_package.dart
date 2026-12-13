@@ -2,7 +2,7 @@ part of '../file_service.dart';
 
 const documentPackageExtension = 'ocideckdoc';
 const documentPackageManifest = 'ocideck-document.json';
-const _documentPackageVersion = 1;
+const _documentPackageVersion = 2;
 const _documentPackageFormat = 'ocideck-document';
 
 bool isDocumentPackagePath(String path) =>
@@ -10,6 +10,9 @@ bool isDocumentPackagePath(String path) =>
 
 final _documentPackageImageName = RegExp(
   r'^images/image-[1-9][0-9]*\.(?:png|jpg|gif|bmp|webp|svg)$',
+);
+final _documentPackageAttachmentName = RegExp(
+  r'^attachments/[1-9][0-9]*-[A-Za-z0-9_-]{1,60}(?:\.[A-Za-z0-9]{1,12})?$',
 );
 final _documentPackageMdName = RegExp(
   r'^[\p{L}\p{N}_-]{1,60}\.md$',
@@ -124,7 +127,16 @@ Future<Uint8List> buildDocumentPackageBytes(
     document.body,
     (path) => packed[path],
   );
-  final source = await _inlinePackageDocumentCharts(body, projectPath);
+  final withAttachments = await _packDocumentAttachments(
+    body,
+    projectPath,
+    budget,
+    add,
+  );
+  final source = await _inlinePackageDocumentCharts(
+    withAttachments,
+    projectPath,
+  );
   final markdown = document.withBody(source).toBytes();
   if (markdown.length > FileService.maxDeckMarkdownBytes) {
     throw const PackageBudgetExceeded(
@@ -150,6 +162,7 @@ Future<Uint8List> buildDocumentPackageBytes(
   PackageEntry markdown,
   MarkdownDocument document,
   Map<String, Uint8List> images,
+  Map<String, Uint8List> attachments,
 })?
 readDocumentPackage(List<PackageEntry> entries, {required int? entryCount}) {
   if (entries.length != entryCount) return null;
@@ -162,7 +175,8 @@ readDocumentPackage(List<PackageEntry> entries, {required int? entryCount}) {
     if (decoded is! Map<String, dynamic> ||
         decoded['format'] != _documentPackageFormat ||
         decoded['version'] is! int ||
-        decoded['version'] != _documentPackageVersion) {
+        (decoded['version'] != 1 &&
+            decoded['version'] != _documentPackageVersion)) {
       return null;
     }
     final name = decoded['document'];
@@ -179,8 +193,14 @@ readDocumentPackage(List<PackageEntry> entries, {required int? entryCount}) {
     final source = decodeUtf8KeepingBomFlag(markdown.bytes);
     if (MarkdownService().sniffFrontmatter(source.text).marp) return null;
     final images = <String, Uint8List>{};
+    final attachments = <String, Uint8List>{};
     for (final entry in entries) {
       if (entry.name == documentPackageManifest || entry.name == name) {
+        continue;
+      }
+      if (decoded['version'] == _documentPackageVersion &&
+          _documentPackageAttachmentName.hasMatch(entry.name)) {
+        attachments[entry.name] = entry.bytes;
         continue;
       }
       if (!_documentPackageImageName.hasMatch(entry.name)) return null;
@@ -199,11 +219,126 @@ readDocumentPackage(List<PackageEntry> entries, {required int? entryCount}) {
       }
       return null;
     });
+    if (decoded['version'] == _documentPackageVersion) {
+      final referenced = <String>{};
+      rewriteDocumentAttachmentTargets(document.body, (target) {
+        final path = _localDocumentAttachmentPath(target);
+        if (path != null) referenced.add(path);
+        return null;
+      });
+      if (referenced.length != attachments.length ||
+          !referenced.every(attachments.containsKey)) {
+        return null;
+      }
+    }
     if (!referencesValid) return null;
-    return (markdown: markdown, document: document, images: images);
+    return (
+      markdown: markdown,
+      document: document,
+      images: images,
+      attachments: attachments,
+    );
   } on FormatException {
     return null;
   }
+}
+
+/// A relative file link or one backed by the browser asset store.
+String? _localDocumentAttachmentPath(String target) {
+  if (WebAssetStore.isMemPath(target)) return target;
+  final uri = Uri.tryParse(target);
+  if (uri == null || uri.hasScheme || uri.hasAuthority || uri.path.isEmpty) {
+    return null;
+  }
+  return Uri.decodeComponent(uri.path);
+}
+
+Future<String> _packDocumentAttachments(
+  String body,
+  String? projectPath,
+  _PackageBudget budget,
+  void Function(String, List<int>) add,
+) async {
+  final references = <String, String>{};
+  rewriteDocumentAttachmentTargets(body, (target) {
+    final path = _localDocumentAttachmentPath(target);
+    if (path != null) references[target] = path;
+    return null;
+  });
+  final packed = <String, String>{};
+  final assets = ImageService();
+  for (final path in references.values.toSet()) {
+    final inMemory = WebAssetStore.isMemPath(path);
+    final bytes = inMemory
+        ? WebAssetStore.bytesFor(path)
+        : await assets.readSlideAssetBytes(
+            path,
+            projectPath: projectPath,
+            maxBytes: budget.limitBytes - budget._used,
+          );
+    if (bytes == null) throw DocumentPackageAssetUnavailable(path);
+    final assetName = inMemory ? WebAssetStore.nameFor(path) ?? path : path;
+    final basename = _documentAttachmentBasename(assetName);
+    final stem = p
+        .basenameWithoutExtension(basename)
+        .replaceAll(RegExp('[^A-Za-z0-9_-]+'), '_');
+    final shortStem = stem.isEmpty
+        ? 'bestand'
+        : stem.substring(0, min(60, stem.length));
+    final extension = p.extension(basename);
+    final safeExtension = RegExp(r'^\.[A-Za-z0-9]{1,12}$').hasMatch(extension)
+        ? extension
+        : '';
+    final name = 'attachments/${packed.length + 1}-$shortStem$safeExtension';
+    add(name, bytes);
+    packed[path] = name;
+  }
+  return rewriteDocumentAttachmentTargets(
+    body,
+    (target) => packed[references[target]],
+  );
+}
+
+String _documentAttachmentBasename(String path) {
+  final basename = p.posix.basename(path.replaceAll('\\', '/'));
+  if (!_documentPackageAttachmentName.hasMatch(path)) return basename;
+  return basename.substring(basename.indexOf('-') + 1);
+}
+
+/// Bied een aangeklikte pakketbijlage als bestand aan. Het bestand wordt pas
+/// op verzoek gekopieerd of gedownload, zodat openen geen extern proces start.
+Future<bool> offerDocumentPackageAttachment(
+  String href, {
+  String? projectPath,
+}) async {
+  final target = href.replaceFirst(RegExp(r"""\s+(?:"[^"]*"|'[^']*')$"""), '');
+  final uri = Uri.tryParse(target);
+  if (uri == null) return false;
+  final path = uri.removeFragment().toString();
+  final inMemory = WebAssetStore.isMemPath(path);
+  if (!inMemory && !_documentPackageAttachmentName.hasMatch(path)) return false;
+  final bytes = inMemory
+      ? WebAssetStore.bytesFor(path)
+      : await ImageService().readSlideAssetBytes(
+          path,
+          projectPath: projectPath,
+          maxBytes: FileService.maxPackageBytes,
+        );
+  if (bytes == null) return true;
+  final name = _documentAttachmentBasename(
+    inMemory ? WebAssetStore.nameFor(path) ?? path : path,
+  );
+  if (deliversByDownload) {
+    deliverAsDownload([(name: name, bytes: bytes)], bundleName: name);
+    return true;
+  }
+  try {
+    final location = await getSaveLocation(suggestedName: name);
+    if (location != null) await writeBytesAtomic(File(location.path), bytes);
+  } on FileSystemException catch (error, stack) {
+    logError('Saving a document attachment failed', error, stack);
+  }
+  return true;
 }
 
 bool _portableImageTarget(String path) =>
@@ -261,6 +396,7 @@ Future<ImportOutcome> _extractDocumentPackage(
   String parent,
   PackageEntry markdown,
   Map<String, Uint8List> images,
+  Map<String, Uint8List> attachments,
 ) async {
   final Directory directory;
   try {
@@ -272,8 +408,9 @@ Future<ImportOutcome> _extractDocumentPackage(
   } on FileSystemException catch (error) {
     return ImportOutcome.failed(_classifyWriteFailure(error));
   }
+  final assets = {...images, ...attachments};
   return _extractPackageToDir(directory, [
     markdown,
-    for (final image in images.entries) (name: image.key, bytes: image.value),
+    for (final asset in assets.entries) (name: asset.key, bytes: asset.value),
   ], markdown);
 }

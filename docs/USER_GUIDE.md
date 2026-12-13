@@ -5560,9 +5560,9 @@ content rather than a style carrier.
 
 In the document editor, choose **More → Export → Editable document package
 (.ocideckdoc)**. Give the recipient that one file. They can select it using
-**Open** in OciDeck and see the document with its local images. On desktop
-OciDeck opens a Markdown working copy in a new folder. To send changes back,
-export an updated package.
+**Open** in OciDeck to see the document with its images and attachments.
+Click an attachment link to save a copy. On desktop OciDeck opens a Markdown
+working copy in a new folder. To send changes back, export an updated package.
 
 The package includes the full document source. For a privacy-projected
 output, choose a format and privacy profile in the same export dialog. For the

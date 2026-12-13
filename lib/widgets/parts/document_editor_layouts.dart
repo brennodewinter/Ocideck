@@ -689,10 +689,19 @@ Future<void> _followEditorDocumentLink(
   String href, {
   required String source,
   required ValueChanged<MarkdownOutlineEntry> onAnchor,
+  required String? projectPath,
 }) async {
   final target = href.trim();
   if (target.isEmpty) return;
-  if (!target.startsWith('#')) return openExternalUrl(target);
+  if (!target.startsWith('#')) {
+    if (!await offerDocumentPackageAttachment(
+      target,
+      projectPath: projectPath,
+    )) {
+      await openExternalUrl(target);
+    }
+    return;
+  }
   String slug;
   try {
     slug = Uri.decodeComponent(target.substring(1));
@@ -715,6 +724,7 @@ extension on _DocumentEditorScreenState {
     // (#2465).
     source: _controller.text,
     onAnchor: _scrollToHeading,
+    projectPath: _documentProjectPath(ref),
   );
 }
 

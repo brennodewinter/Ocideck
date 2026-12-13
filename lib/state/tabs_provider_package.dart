@@ -459,14 +459,27 @@ OpenResult _openDocumentPackageInMemory(
     return OpenResult.blocked;
   }
   try {
-    final body = WebAssetStore.atomic(
-      () => rewriteDocumentImageTargets(document.body, (path) {
-        final bytes = package.images[path];
+    final body = WebAssetStore.atomic(() {
+      final paths = <String, String>{};
+      String? store(String path, Map<String, Uint8List> assets) {
+        final bytes = assets[path];
         return bytes == null
             ? null
-            : WebAssetStore.put(bytes, name: p.posix.basename(path));
-      }),
-    );
+            : paths.putIfAbsent(
+                path,
+                () => WebAssetStore.put(bytes, name: path),
+              );
+      }
+
+      final withImages = rewriteDocumentImageTargets(
+        document.body,
+        (path) => store(path, package.images),
+      );
+      return rewriteDocumentAttachmentTargets(
+        withImages,
+        (path) => store(path, package.attachments),
+      );
+    });
     _placeDocumentTab(
       notifier,
       document.withBody(body),

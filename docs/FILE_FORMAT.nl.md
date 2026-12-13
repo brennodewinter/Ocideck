@@ -4727,22 +4727,23 @@ een onbekende front-matter-sleutel over het hoofd en toont gewoon de tekst.
 ### 14.18 Bewerkbaar documentpakket (`.ocideckdoc`)
 
 Een `.ocideckdoc` is een ZIP-archief met één doorlopend Markdown-document
-en zijn lokale afbeeldingen. **Meer → Exporteren → Bewerkbaar documentpakket
+en zijn lokale afbeeldingen en bijlagen. **Meer → Exporteren → Bewerkbaar documentpakket
 (.ocideckdoc)** kopieert de volledige bron, met documentvelden, TLP, paginaopmaak
 en de naam van de documentstijl. De classificatie- en privacyregels van
 documentexport gelden ook voor dit pakket. Na toestemming bevat het pakket de
 volledige bron. Deel het met ontvangers die die bron mogen inzien.
 
-Versie 1 gebruikt de volgende leden.
+Versie 2 gebruikt de volgende leden.
 
 | Lid | Inhoud |
 |---|---|
 | `ocideck-document.json` | Verplicht UTF-8 JSON-object in de archiefwortel van maximaal 4 KiB |
 | Markdown-lid in de wortel | Verplicht UTF-8 Markdown-bestand dat het veld `document` in het manifest aanwijst, maximaal 32 MiB |
 | `images/image-<n>.<ext>` | Lokale afbeeldingsbytes met een decimaal volgnummer vanaf 1 en extensie `png`, `jpg`, `gif`, `bmp`, `webp` of `svg`. Maximaal 64 MiB per afbeelding |
+| `attachments/<n>-<naam>` | Bytes van een bestand waar de Markdown naar linkt, met een decimaal volgnummer vanaf 1 en een draagbare bestandsnaam |
 
 ```json
-{"format":"ocideck-document","version":1,"document":"Kwartaalrapport.md"}
+{"format":"ocideck-document","version":2,"document":"Kwartaalrapport.md"}
 ```
 
 De naamstam van het Markdown-lid bestaat uit 1–60 Unicode-letters, cijfers,
@@ -4750,27 +4751,31 @@ underscores of koppeltekens, gevolgd door `.md`. Windows-apparaatnamen zijn
 gereserveerd. Lidnamen zijn hoofdlettergevoelig. De lezer weigert onbekende
 versies, dubbele of onbekende leden, mapvermeldingen en symbolische koppelingen,
 een ontbrekend Markdown-hoofdlid en een document met `marp: true`. Gebruik voor
-uitwisseling de ZIP-methoden store of DEFLATE. Versie 1 gebruikt een
+uitwisseling de ZIP-methoden store of DEFLATE. Versie 2 gebruikt een
 onversleutelde ZIP. De grenzen zijn 10.000 leden en 512 MiB vóór en na uitpakken.
 
-De schrijver zoekt OciDecks inline Markdown-afbeeldingen en HTML `<img src>`
-in de werkmap van het document of in de afbeeldingsopslag van de browser. Hij
-schrijft relatieve `images/…`-verwijzingen en verpakt herhaalde verwijzingen
-één keer. Rastertypen worden op hun bestandssignatuur gecontroleerd. De
-SVG-reiniger verwerkt SVG-afbeeldingen. HTTP(S)-URL's, data-URI's en ingebouwde
-`asset:`-verwijzingen reizen als tekst mee. Externe data voor OciDeck-grafiekblokken
-wordt in het blok opgenomen. De uitvoer stopt als een lokale afbeelding of
-benodigde grafiekdata onleesbaar is. De overige
-tekst, front matter, regeleindes en eventuele UTF-8-BOM blijven behouden.
-Geïnstalleerde stijlprofielen, eigen lettertypen, transcriptieaudio en bestanden
-waarnaar de tekst alleen linkt vallen buiten deze versie. Een eigen stijl kan
-apart als `.ocideckstyle` worden uitgewisseld.
+De schrijver zoekt inline Markdown-afbeeldingen, HTML `<img src>` en bestanden
+waarnaar inline Markdown-links verwijzen in de documentmap of in de
+browseropslag. Hij schrijft relatieve paden onder `images/` en `attachments/`
+en verpakt elk herhaald pad één keer. Relatieve bijlagepaden mogen als URL
+gecodeerd zijn en mogen punthaken gebruiken bij spaties. De lezer vereist
+dat de bijlageleden overeenkomen met de lokale bestandslinks in het document.
+Externe URL's en ankers binnen het document blijven links. Rastertypen worden
+op hun bestandssignatuur gecontroleerd. De SVG-reiniger verwerkt SVG.
+Externe data voor OciDeck-grafiekblokken wordt in het blok opgenomen.
+De uitvoer stopt als een lokaal bestand of benodigde grafiekdata onleesbaar
+is. De overige tekst, front matter, regeleindes en eventuele UTF-8-BOM blijven
+behouden. Geïnstalleerde stijlprofielen, eigen lettertypen en audio waar alleen
+een transcriptiemarkering naar verwijst vallen buiten deze versie. Een eigen
+stijl kan apart als `.ocideckstyle` worden uitgewisseld.
 
-Op desktop pakt **Openen** een nieuwe werkkopie uit met een gewone `.md` en een
-map `images/`. Bewerkingen worden opgeslagen in dat Markdown-bestand. In de
-browser opent **Openen** het document met zijn afbeeldingen in het geheugen.
-Maak een nieuw `.ocideckdoc` om latere wijzigingen met afbeeldingen uit te
-wisselen.
+Op desktop pakt **Openen** een nieuwe werkkopie uit met een gewone `.md` en
+mappen voor de meegeleverde bestanden. Klik in OciDeck op een bestandslink om
+een kopie van die bijlage op te slaan. In de browser laadt **Openen** de
+bestanden in het geheugen. Een klik op een bijlagelink biedt een download aan.
+Maak een nieuw `.ocideckdoc` om latere wijzigingen met hun afbeeldingen en
+bijlagen uit te wisselen. Pakketten uit versie 1 blijven openen met hun
+oorspronkelijke bestandslinks.
 
 §7 beschrijft het afzonderlijke presentatiepakket `.ocideck` voor Marp-dia's
 en presentatiemateriaal. Een ouder `.ocideck`- of `.zip`-archief waarvan de

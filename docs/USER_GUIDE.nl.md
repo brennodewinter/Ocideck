@@ -5030,9 +5030,9 @@ overleeft, en waarom conversie bewust verliesgevend is — staat beschreven in
 
 Kies in de documenteditor **Meer → Exporteren → Bewerkbaar documentpakket
 (.ocideckdoc)**. Geef de ontvanger dat ene bestand. Via **Openen** in OciDeck
-ziet de ontvanger het document met zijn lokale afbeeldingen. Op desktop opent
-OciDeck een Markdown-werkkopie in een nieuwe map. Maak een nieuw pakket om
-bewerkingen terug te sturen.
+ziet de ontvanger het document met zijn afbeeldingen en bijlagen. Klik op een
+bijlagelink om een kopie op te slaan. Op desktop opent OciDeck een Markdown-
+werkkopie in een nieuwe map. Maak een nieuw pakket om bewerkingen terug te sturen.
 
 Het pakket bevat de volledige documentbron. Voor een privacygeprojecteerde
 uitvoer kies je een formaat en een privacyprofiel in hetzelfde exportvenster.

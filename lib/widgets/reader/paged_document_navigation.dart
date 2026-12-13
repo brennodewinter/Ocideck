@@ -3,11 +3,16 @@ part of 'paged_document_view.dart';
 /// Gebruik de bestaande blokmeting: een ankersprong hoeft het document niet
 /// opnieuw op te bouwen, te meten of van een GlobalKey per kop te voorzien.
 extension _PagedDocumentNavigation on _PagedDocumentViewState {
-  void _followPageLink(String href) {
+  Future<void> _followPageLink(String href) async {
     final target = href.trim();
     if (target.isEmpty) return;
     if (!target.startsWith('#')) {
-      openExternalUrl(target);
+      if (!await offerDocumentPackageAttachment(
+        target,
+        projectPath: widget.projectPath,
+      )) {
+        await openExternalUrl(target);
+      }
       return;
     }
     final String slug;

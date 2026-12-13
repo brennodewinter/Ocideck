@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/markdown_document.dart';
 import 'package:ocideck/models/markdown_kind.dart';
+import 'package:ocideck/services/download_delivery.dart';
 import 'package:ocideck/services/file_service.dart';
 import 'package:ocideck/services/web_asset_store.dart';
 import 'package:ocideck/state/deck_provider.dart';
@@ -65,6 +66,8 @@ void main() {
       final otherImage = Uint8List.fromList([..._image, 4]);
       add('a/foto met spaties.png', _image);
       add('b/foto met spaties.png', otherImage);
+      final attachment = utf8.encode('%PDF-1.7 testbijlage');
+      add('bijlagen/jaar verslag.pdf', attachment);
       add('data/jaar.csv', utf8.encode('Jaar,Verkoop\n2026,12\n'));
       const frontMatter =
           '---\r\ntheme: eigen-stijl\r\npapersize: a5\r\n'
@@ -73,6 +76,11 @@ void main() {
           '$frontMatter# Rapport\r\n\r\n![w:40%](<a/foto met spaties.png>)\r\n'
           '![dezelfde](a/foto met spaties.png)\r\n'
           '<img src="b/foto met spaties.png">\r\n'
+          '[bijlage](<bijlagen/jaar verslag.pdf#page=2> "Jaarverslag")\r\n'
+          '[opnieuw](bijlagen/jaar%20verslag.pdf)\r\n'
+          '[website](https://example.org/verslag.pdf)\r\n'
+          '[kop](#rapport)\r\n'
+          '`[voorbeeld](ontbreekt.pdf)`\r\n'
           '![op afstand](https://example.org/foto.png)\r\n'
           '`![voorbeeld](geen-bestand.png)`\r\n\r\n'
           '```md\r\n![voorbeeld](ook-geen-bestand.png)\r\n```\r\n'
@@ -105,7 +113,29 @@ void main() {
       expect(document.body, contains('"Verkoop"'));
       expect(document.body, isNot(contains('data/jaar.csv')));
       expect(document.body.endsWith('```'), isTrue);
+      expect(
+        document.body,
+        contains(
+          '[bijlage](attachments/1-jaar_verslag.pdf#page=2 "Jaarverslag")',
+        ),
+      );
+      expect(
+        document.body,
+        contains('[opnieuw](attachments/1-jaar_verslag.pdf)'),
+      );
+      expect(
+        document.body,
+        contains('[website](https://example.org/verslag.pdf)'),
+      );
+      expect(document.body, contains('[kop](#rapport)'));
+      expect(document.body, contains('`[voorbeeld](ontbreekt.pdf)`'));
       final received = p.dirname(state.filePath!);
+      expect(
+        File(
+          p.join(received, 'attachments', '1-jaar_verslag.pdf'),
+        ).readAsBytesSync(),
+        attachment,
+      );
       expect(
         File(p.join(received, 'images', 'image-1.png')).readAsBytesSync(),
         _image,
@@ -121,8 +151,13 @@ void main() {
     'pakket uit browsergeheugen opent en kan opnieuw worden verpakt',
     () async {
       final image = WebAssetStore.put(_image, name: 'voorbeeld.png');
+      final attachmentBytes = Uint8List.fromList(utf8.encode('%PDF-1.7 test'));
+      final attachment = WebAssetStore.put(
+        attachmentBytes,
+        name: 'verslag.pdf',
+      );
       final bytes = await buildDocumentPackageBytes(
-        MarkdownDocument.parse('![foto]($image)'),
+        MarkdownDocument.parse('![foto]($image)\n\n[Verslag]($attachment)'),
         title: 'Afbeelding',
       );
       WebAssetStore.clear();
@@ -137,6 +172,24 @@ void main() {
       expect(state.filePath, isNull);
       final document = state.document!;
       expect(document.source, startsWith('![foto](mem:'));
+      final attachmentLink = RegExp(
+        r'\[Verslag\]\((mem:[^)]+)\)',
+      ).firstMatch(document.source)![1]!;
+      WebAssetStore.collectGarbage();
+      expect(WebAssetStore.bytesFor(attachmentLink), attachmentBytes);
+      debugDeliversByDownload = true;
+      String? offeredName;
+      debugDownloadSink = (name, bytes, mimeType) {
+        offeredName = name;
+        expect(bytes, attachmentBytes);
+        return true;
+      };
+      addTearDown(() {
+        debugDeliversByDownload = null;
+        debugDownloadSink = null;
+      });
+      expect(await offerDocumentPackageAttachment(attachmentLink), isTrue);
+      expect(offeredName, 'verslag.pdf');
       final reopened = await buildDocumentPackageBytes(
         document,
         title: 'Afbeelding',
@@ -145,6 +198,10 @@ void main() {
           .decodePackageEntries(reopened)!
           .singleWhere((entry) => entry.name == 'images/image-1.png');
       expect(imageEntry.bytes, _image);
+      final attachmentEntry = files
+          .decodePackageEntries(reopened)!
+          .singleWhere((entry) => entry.name == 'attachments/1-verslag.pdf');
+      expect(attachmentEntry.bytes, attachmentBytes);
     },
   );
 
@@ -166,7 +223,8 @@ void main() {
     'weigert een onjuiste pakketversie, presentatiebron of ontbrekend beeld',
     () async {
       for (final (version, source) in [
-        (2, '# Document'),
+        (3, '# Document'),
+        (2, '[bijlage](attachments/1-ontbreekt.pdf)'),
         (1, '---\nmarp: true\n---\n# Presentatie'),
         (1, '![foto](images/image-1.png)'),
       ]) {
@@ -194,6 +252,28 @@ void main() {
       expect(tabs.currentState.current!.isOpen, isFalse);
     },
   );
+
+  test('een pakket uit versie 1 behoudt gewone relatieve links', () async {
+    const source = '[geen ingepakte bijlage](bijlage.pdf)';
+    final bytes = _archive({
+      documentPackageManifest: utf8.encode(
+        jsonEncode({
+          'format': 'ocideck-document',
+          'version': 1,
+          'document': 'rapport.md',
+        }),
+      ),
+      'rapport.md': utf8.encode(source),
+    });
+    expect(
+      await tabs.openDeckFromBytes(bytes, 'Rapport.ocideckdoc'),
+      OpenResult.opened,
+    );
+    expect(
+      tabs.currentState.current!.documentNotifier!.currentState.document!.body,
+      source,
+    );
+  });
 
   test('een documentextensie dwingt herkenning van het manifest af', () async {
     final legacy = _archive({'rapport.md': utf8.encode('# Rapport')});

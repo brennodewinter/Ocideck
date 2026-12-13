@@ -3949,7 +3949,7 @@ DOCX. The selected privacy profile appears in the export filename.
 
 For editing the original source on another installation, choose the
 [editable document package](#1418-editable-document-package-ocideckdoc).
-It carries the full document Markdown with its local illustrations. See the
+It carries the full document Markdown with its local images and attachments. See the
 [User Guide](USER_GUIDE.md#exchange-an-editable-document).
 
 **What travels into the projected `.md`, and what does not** *(settled
@@ -4820,22 +4820,23 @@ key and shows the text.
 ### 14.18 Editable document package (`.ocideckdoc`)
 
 A `.ocideckdoc` is a ZIP archive containing one continuous Markdown document
-and its local images. **More → Export → Editable document package (.ocideckdoc)**
-copies the complete source, including document fields, TLP, page settings and
+and its local images and attachments. **More → Export → Editable document
+package (.ocideckdoc)** copies the complete source, including document fields, TLP, page settings and
 the named style reference. The package uses the document classification and
 privacy export gates. The package carries the full source after those gates
 allow export. Share it with recipients who may see that full source.
 
-Version 1 uses the following members.
+Version 2 uses the following members.
 
 | Member | Contents |
 |---|---|
 | `ocideck-document.json` | Required UTF-8 JSON object at the archive root, at most 4 KiB |
 | Root Markdown member | Required UTF-8 Markdown named by the manifest's `document` field, at most 32 MiB |
 | `images/image-<n>.<ext>` | Local image bytes, with a decimal number starting at 1 and an extension of `png`, `jpg`, `gif`, `bmp`, `webp` or `svg`. Each image is at most 64 MiB |
+| `attachments/<n>-<name>` | Bytes of a file linked from the Markdown document, with a decimal number starting at 1 and a portable filename |
 
 ```json
-{"format":"ocideck-document","version":1,"document":"Quarterly_report.md"}
+{"format":"ocideck-document","version":2,"document":"Quarterly_report.md"}
 ```
 
 The Markdown filename has a stem of 1–60 Unicode letters, numbers,
@@ -4843,26 +4844,30 @@ underscores or hyphens, followed by `.md`. Windows device names are reserved.
 Member names are case-sensitive. The reader rejects unknown versions,
 duplicate or unrecognised members, directory and symbolic-link entries, an
 absent main Markdown member, and a document declaring `marp: true`. ZIP
-compression supports store and DEFLATE for interoperability. Version 1 uses
+compression supports store and DEFLATE for interoperability. Version 2 uses
 an unencrypted ZIP. The archive is limited to 10,000 members and 512 MiB both
 before and after decompression.
 
-The exporter resolves OciDeck's inline Markdown images and HTML `<img src>`
-against the document project directory or the browser's image store. It
-writes project-relative `images/…` references and includes a repeated reference
-once. Raster types are validated by their signatures and SVG is sanitised.
-HTTP(S) URLs, data URIs and built-in `asset:` references travel as text.
-External data for OciDeck chart blocks is embedded in the block. The export
-stops if a local image or required chart data cannot be read. The
-rest of the document source retains its text, front matter, line endings and
-optional UTF-8 BOM. Installed style profiles, custom fonts, transcript audio
-and files merely linked in the text are outside this version's package scope.
+The exporter resolves inline Markdown images, HTML `<img src>` and files
+linked with inline Markdown against the document directory or browser storage.
+It writes relative paths under `images/` and `attachments/` and includes each
+repeated path once. Relative attachment paths can be URL-encoded and may use
+angle brackets for spaces. The reader requires the attachment members and
+the document's local file links to match. External URLs and same-document
+anchors remain links. Raster types are validated by their signatures and SVG
+is sanitised. External data for OciDeck chart blocks is embedded in the block.
+Export stops if a referenced local file or required chart data cannot be read.
+The rest of the source retains its text, front matter, line endings and
+optional UTF-8 BOM. Installed style profiles, custom fonts and audio referenced
+only by a transcript marker are outside this version's package scope.
 A referenced custom style can be exchanged separately as a `.ocideckstyle`.
 
-On desktop, **Open** unpacks a new working copy with a normal `.md` and an
-`images/` directory. Edits are saved to that Markdown file. In the browser,
-**Open** loads the document and its images into memory. Export a fresh
-`.ocideckdoc` to carry later edits and images to another installation.
+On desktop, **Open** unpacks a new working copy with an ordinary `.md` file and
+directories for the bundled files. Click a file link in OciDeck to save a copy
+of that attachment. In the browser, **Open** loads the resources into memory
+and clicking an attachment link offers it as a download. Export a fresh
+`.ocideckdoc` to exchange later edits with their images and attachments.
+Version 1 archives still open and retain their original file links.
 
 Section 7 specifies the separate `.ocideck` presentation package for Marp
 slides and presentation resources. For compatibility, a legacy `.ocideck` or

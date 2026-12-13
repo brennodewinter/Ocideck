@@ -538,6 +538,7 @@ Future<ImportOutcome> _unpackPackage(
       destParentDir,
       document.markdown,
       document.images,
+      document.attachments,
     );
   }
   final mdEntry = FileService.mainMarkdownEntry(entries);

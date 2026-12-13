@@ -12,6 +12,7 @@ import '../../models/settings.dart'
         ThemeProfile,
         documentBodyFontSizeToCssPx,
         kDocumentDefaultBodyFontSize;
+import '../../services/file_service.dart' show offerDocumentPackageAttachment;
 import '../../services/document_footnote_setup.dart';
 import '../../state/settings_provider.dart'
     show kDocumentEditorZoomMax, kDocumentEditorZoomMin;
