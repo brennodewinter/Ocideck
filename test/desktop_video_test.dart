@@ -6,7 +6,7 @@ import 'package:ocideck/platform/desktop_video.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Linux video registration reports an incompatible libmpv', () async {
+  test('Linux video registration retries an incompatible libmpv', () async {
     const channel = MethodChannel('com.alexmercerind/media_kit_video');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -34,8 +34,13 @@ void main() {
           'message',
           contains('ass_configure_prune'),
         );
-    await expectLater(registerDesktopVideo(), throwsA(failure));
-    await expectLater(registerDesktopVideo(), throwsA(failure));
+    await Future.wait([
+      expectLater(registerDesktopVideo(), throwsA(failure)),
+      expectLater(registerDesktopVideo(), throwsA(failure)),
+    ]);
     expect(probes, 1);
+
+    await expectLater(registerDesktopVideo(), throwsA(failure));
+    expect(probes, 2);
   });
 }
