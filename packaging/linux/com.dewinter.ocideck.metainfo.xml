@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.dewinter.ocideck</id>
+  <name>OciDeck</name>
+  <summary>Edit and present Markdown slide decks</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>EUPL-1.2</project_license>
+  <description>
+    <p>Write presentations in Marp Markdown, present them on a second screen, and export them to PDF, HTML or PowerPoint.</p>
+  </description>
+  <url type="homepage">https://ocideck.librekat.nl</url>
+  <launchable type="desktop-id">com.dewinter.ocideck.desktop</launchable>
+</component>

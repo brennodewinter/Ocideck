@@ -9,24 +9,18 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 class _FakeLauncher extends UrlLauncherPlatform
     with MockPlatformInterfaceMixin {
   final List<String> launched = [];
-  bool canLaunchResult = true;
-  bool throwOnCanLaunch = false;
+  bool launchResult = true;
+  bool throwOnLaunch = false;
 
-  // The return type (LinkDelegate?) is not exported; let Dart infer it from the
-  // overridden abstract getter rather than naming the type.
+  // LinkDelegate is internal to the platform interface.
   @override
   get linkDelegate => null;
 
   @override
-  Future<bool> canLaunch(String url) async {
-    if (throwOnCanLaunch) throw Exception('canLaunch exploded');
-    return canLaunchResult;
-  }
-
-  @override
   Future<bool> launchUrl(String url, LaunchOptions options) async {
+    if (throwOnLaunch) throw Exception('launch failed');
     launched.add(url);
-    return true;
+    return launchResult;
   }
 }
 
@@ -137,14 +131,14 @@ void main() {
     expect(fake.launched, isEmpty);
   });
 
-  test('does nothing when the platform cannot launch the URL', () async {
-    fake.canLaunchResult = false;
+  test('attempts the launch once when the system has no handler', () async {
+    fake.launchResult = false;
     await open('https://example.com');
-    expect(fake.launched, isEmpty);
+    expect(fake.launched, ['https://example.com']);
   });
 
   test('swallows a launcher exception without rethrowing', () async {
-    fake.throwOnCanLaunch = true;
+    fake.throwOnLaunch = true;
     // Must complete normally — a broken link never crashes the presentation.
     await open('https://example.com');
     expect(fake.launched, isEmpty);

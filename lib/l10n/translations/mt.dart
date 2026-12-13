@@ -1554,6 +1554,10 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS ċaħad l-aċċess għal fowlder wieħed jew aktar.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Niżżel dan il-fajl tal-iCloud fil-Finder u erġa’ iftħu.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Is-selettur tal-fajls ma jistax jinfetaħ f\'din is-sessjoni.',
   'Voorbeeldstellingen': 'Eżempji ta’ stqarrijiet',

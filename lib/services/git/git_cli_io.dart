@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../utils/executable_path.dart';
 import '../../utils/log.dart';
 import 'git_cli.dart';
 
@@ -33,6 +34,7 @@ class NativeGitCli implements GitCli {
   final ProcessRunner _runner;
   final Directory? _sandboxOverride;
   Directory? _sandboxCache;
+  String? _probedExecutable;
 
   static const Duration _probeTimeout = Duration(seconds: 10);
 
@@ -59,7 +61,9 @@ class NativeGitCli implements GitCli {
     // De macOS-val (§8.4): op een Mac zonder Xcode Command Line Tools is
     // `/usr/bin/git` een shim die géén fout geeft maar een installatiedialoog
     // opent. Dus eerst `xcode-select -p` (exit 0 = tools aanwezig) vóórdat we
-    // git ook maar aanraken.
+    // de shim aanraken. Homebrew en andere Git-installaties hebben de tools
+    // niet nodig.
+    var allowAppleShim = true;
     if (Platform.isMacOS) {
       try {
         final xc = await _runner(
@@ -68,15 +72,16 @@ class NativeGitCli implements GitCli {
           environment: await _hardenedEnv(),
           timeout: _probeTimeout,
         );
-        if (!xc.ok) return null;
+        allowAppleShim = xc.ok;
       } on GitCliException {
-        return null;
+        allowAppleShim = false;
       }
     }
 
     try {
+      final executable = _gitExecutable(allowAppleShim: allowAppleShim);
       final res = await _runner(
-        _gitExecutable(),
+        executable,
         const ['--version'],
         environment: await _hardenedEnv(),
         timeout: _probeTimeout,
@@ -84,6 +89,7 @@ class NativeGitCli implements GitCli {
       if (!res.ok) return null;
       final version = GitVersion.parse(res.stdout);
       if (version == null || !(version >= kMinGitVersion)) return null;
+      _probedExecutable = executable;
       return version;
     } on GitCliException {
       return null;
@@ -142,7 +148,7 @@ class NativeGitCli implements GitCli {
     ];
 
     final result = await _runner(
-      _gitExecutable(),
+      _probedExecutable ?? _gitExecutable(),
       argv,
       workingDirectory: workingDirectory,
       environment: await _hardenedEnv(
@@ -265,14 +271,23 @@ class NativeGitCli implements GitCli {
     return env;
   }
 
-  String _gitExecutable() {
+  String _gitExecutable({bool allowAppleShim = true}) {
     final name = Platform.isWindows ? 'git.exe' : 'git';
-    for (final dir in gitPathFromEnvironment(
-      Platform.environment,
-    ).split(Platform.isWindows ? ';' : ':')) {
-      if (dir.isEmpty) continue;
+    final dirs = {
+      ...gitPathFromEnvironment(
+        Platform.environment,
+      ).split(Platform.isWindows ? ';' : ':').where((dir) => dir.isNotEmpty),
+      if (Platform.isMacOS) ...['/opt/homebrew/bin', '/usr/local/bin'],
+    };
+    for (final dir in dirs) {
       final candidate = File(p.join(dir, name));
-      if (candidate.existsSync()) return candidate.path;
+      if (!candidate.existsSync()) continue;
+      if (!allowAppleShim &&
+          (candidate.path == '/usr/bin/git' ||
+              candidate.resolveSymbolicLinksSync() == '/usr/bin/git')) {
+        continue;
+      }
+      return candidate.path;
     }
     throw const GitCliException('Git niet gevonden op een absoluut PATH');
   }
@@ -428,10 +443,10 @@ class NativeGitCli implements GitCli {
 }
 
 @visibleForTesting
-String safeGitPath(String path) => path
-    .split(Platform.isWindows ? ';' : ':')
-    .where((part) => part.isNotEmpty && p.isAbsolute(part))
-    .join(Platform.isWindows ? ';' : ':');
+String safeGitPath(String path, {bool? windows}) => executablePathDirectories(
+  path,
+  windows: windows,
+).join((windows ?? Platform.isWindows) ? ';' : ':');
 
 /// Only app-owned helper paths may cross the Git environment boundary.
 @visibleForTesting
@@ -452,7 +467,7 @@ String gitPathFromEnvironment(
   final isWindows = windows ?? Platform.isWindows;
   for (final entry in environment.entries) {
     if (isWindows ? entry.key.toUpperCase() == 'PATH' : entry.key == 'PATH') {
-      return safeGitPath(entry.value);
+      return safeGitPath(entry.value, windows: isWindows);
     }
   }
   return '';

@@ -57,18 +57,27 @@ Future<List<ScanHit>> _scanKnownLocations(
   List<String> recentFiles = const [],
   void Function(String phase, int found)? onProgress,
   bool Function()? isCancelled,
+  void Function()? onPermissionDenied,
   bool includeDocuments = true,
   int maxDepth = 8,
   int maxFilesVisited = 20000,
   int maxMatches = 2000,
 }) async {
-  final roots = service._knownScanRoots(recentFiles);
+  final roots = await service._knownScanRoots(recentFiles);
   final hits = <ScanHit>[];
   final seen = <String>{};
   final seenDirs = <String>{};
   var visited = 0;
   var capped = false;
   bool cancelled() => isCancelled?.call() ?? false;
+
+  void reportPermissionDenied(Object error) {
+    if (Platform.isMacOS &&
+        error is FileSystemException &&
+        const {1, 13}.contains(error.osError?.errorCode)) {
+      onPermissionDenied?.call();
+    }
+  }
 
   Future<void> walk(Directory dir, int depth) async {
     if (cancelled() || hits.length >= maxMatches || capped) return;
@@ -77,6 +86,7 @@ Future<List<ScanHit>> _scanKnownLocations(
     try {
       entries = await dir.list(followLinks: false).toList();
     } catch (e) {
+      reportPermissionDenied(e);
       logWarning('FileService.scanKnownLocations: directory not readable', e);
       return;
     }
@@ -100,6 +110,7 @@ Future<List<ScanHit>> _scanKnownLocations(
         final hit = await service._probeMarkdown(
           effective,
           includeDocuments: includeDocuments,
+          onError: reportPermissionDenied,
         );
         if (hit != null) hits.add(hit);
       } else if (effective is Directory && depth < maxDepth) {
@@ -124,6 +135,7 @@ Future<List<ScanHit>> _scanKnownLocations(
     } on FileSystemException catch (e) {
       // Zoals walk() bij een ondermap: een onleesbare wortel slaat de
       // zoekopdracht niet over — meld hem en ga door met de volgende.
+      reportPermissionDenied(e);
       logWarning('FileService: zoekwortel niet leesbaar', e);
       continue;
     }
@@ -337,7 +349,12 @@ extension _FileServiceScan on FileService {
   Future<ScanHit?> _probeMarkdown(
     File file, {
     bool includeDocuments = true,
+    void Function(Object error)? onError,
   }) async {
+    if (file.path.contains('/Library/Mobile Documents/') &&
+        await _macFileNeedsDownload(file.path)) {
+      return null;
+    }
     try {
       final length = await file.length();
       if (length > FileService.maxDeckMarkdownBytes) return null;
@@ -368,6 +385,7 @@ extension _FileServiceScan on FileService {
         modified: stat.modified,
       );
     } catch (e) {
+      onError?.call(e);
       logWarning('FileService.scanKnownLocations: file probe failed', e);
       return null;
     }
@@ -376,7 +394,7 @@ extension _FileServiceScan on FileService {
   /// The deduplicated set of root folders the broad scan walks. Parent folders
   /// of recent files plus the standard user locations; a root nested inside
   /// another is dropped so the tree isn't walked twice.
-  List<String> _knownScanRoots(List<String> recentFiles) {
+  Future<List<String>> _knownScanRoots(List<String> recentFiles) async {
     final home = _homeDirectory() ?? Platform.environment['HOME'];
     final candidates = <String>[];
     if (home != null && home.trim().isNotEmpty) {
@@ -399,16 +417,30 @@ extension _FileServiceScan on FileService {
       candidates.add(p.dirname(f));
     }
 
-    // Normalise, dedupe, then drop any root that lives inside another root.
-    final normalized = <String>{
-      for (final c in candidates) p.normalize(c),
-    }.toList();
+    final normalized = <({String path, String canonical})>[];
+    for (final candidate in candidates.map(p.normalize).toSet()) {
+      var real = candidate;
+      if (Platform.isMacOS) {
+        try {
+          real = await Directory(candidate).resolveSymbolicLinks();
+        } on FileSystemException {
+          // A configured location can be missing or inaccessible.
+        }
+      }
+      if (!normalized.any(
+        (root) =>
+            root.canonical == real ||
+            (Platform.isMacOS && sameFilesystemEntry(root.canonical, real)),
+      )) {
+        normalized.add((path: candidate, canonical: real));
+      }
+    }
     final roots = <String>[];
     for (final c in normalized) {
       final nested = normalized.any(
-        (other) => other != c && p.isWithin(other, c),
+        (other) => p.isWithin(other.canonical, c.canonical),
       );
-      if (!nested) roots.add(c);
+      if (!nested) roots.add(c.path);
     }
     return roots;
   }

@@ -9,22 +9,30 @@ import '../utils/atomic_file.dart';
 import '../utils/log.dart';
 
 /// Verplaatst presentatiebestanden naar de prullenbak van het OS — nooit hard
-/// verwijderen, in lijn met de fail-safe-lijn van de app. macOS: `~/.Trash`;
-/// Linux: de XDG-prullenbak (`Trash/files` + `.trashinfo`). Windows: de Shell-prullenbak via een native kanaal dat permanent
-/// verwijderen weigert. Web heeft geen toegang tot de systeemprullenbak.
+/// verwijderen. De desktoprunner kiest de prullenbak op het volume waar het
+/// bestand staat. Web heeft geen toegang tot de systeemprullenbak.
 class TrashService {
   final String? Function() _osHome;
   final bool _windows;
+  final bool _useNativeTrash;
   final MethodChannel _channel = const MethodChannel('ocideck/trash');
 
   TrashService({String? Function()? osHome, bool? windows})
     : _osHome = osHome ?? _defaultHome,
-      _windows = windows ?? (!kIsWeb && Platform.isWindows);
+      _windows = windows ?? (!kIsWeb && Platform.isWindows),
+      _useNativeTrash =
+          !kIsWeb &&
+          (windows ??
+              (osHome == null &&
+                  (Platform.isWindows ||
+                      Platform.isMacOS ||
+                      Platform.isLinux)));
 
   static String? _defaultHome() =>
       Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
 
-  bool get isSupported => !kIsWeb && (_windows || _trashFilesDir() != null);
+  bool get isSupported =>
+      !kIsWeb && (_useNativeTrash || _trashFilesDir() != null);
 
   /// De map waarin verwijderde items belanden, of null op een platform
   /// zonder ondersteunde prullenbak.
@@ -74,24 +82,24 @@ class TrashService {
   /// wanneer alles is verplaatst.
   Future<bool> moveToTrash(String mdPath) async {
     if (kIsWeb) return false;
-    if (_windows) {
-      var complete = true;
-      for (final target in trashTargetsFor(mdPath)) {
+    if (_useNativeTrash) {
+      final targets = trashTargetsFor(mdPath);
+      for (final target in _windows ? targets.reversed : targets) {
         if (FileSystemEntity.typeSync(target, followLinks: false) ==
             FileSystemEntityType.notFound) {
           continue;
         }
         try {
           final moved = await _channel.invokeMethod<bool>('recycle', {
-            'path': target,
+            'path': p.absolute(target),
           });
-          if (moved != true) complete = false;
+          if (moved != true) return false;
         } catch (error, stack) {
-          logError('TrashService: Windows recycle failed', error, stack);
-          complete = false;
+          logError('TrashService: native recycle failed', error, stack);
+          return false;
         }
       }
-      return complete;
+      return true;
     }
     final trashDir = _trashFilesDir();
     if (trashDir == null) return false;
@@ -174,7 +182,7 @@ class TrashService {
       await writeStringAtomic(
         File(p.join(infoDir, '${p.basename(dest)}.trashinfo')),
         '[Trash Info]\n'
-        'Path=${Uri.encodeFull(originalPath)}\n'
+        'Path=${originalPath.split('/').map(Uri.encodeComponent).join('/').replaceAll("'", '%27').replaceAll('(', '%28').replaceAll(')', '%29').replaceAll('!', '%21').replaceAll('*', '%2A')}\n'
         'DeletionDate=$stamp\n',
       );
     } catch (e) {

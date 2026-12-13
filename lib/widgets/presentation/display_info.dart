@@ -91,7 +91,27 @@ class DisplaySnapshot {
 /// ambiguous or failed enumeration is an empty snapshot, never a guessed index.
 Future<DisplaySnapshot> captureDisplaySnapshot() async {
   try {
-    final displays = _readDisplays();
+    final useMacSnapshot =
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.macOS &&
+        debugGetAllDisplays == null;
+    final macSnapshot = useMacSnapshot
+        ? await const MethodChannel(
+            'ocideck/window',
+          ).invokeMapMethod<String, Object?>('getPresentationDisplays')
+        : null;
+    final displays = useMacSnapshot
+        ? (macSnapshot?['displays'] as List<Object?>? ?? const []).map((value) {
+            final screen = value as Map;
+            return DisplayInfo(
+              nativeId: screen['id'] as String,
+              x: (screen['x'] as num).toDouble(),
+              y: (screen['y'] as num).toDouble(),
+              width: (screen['width'] as num).toDouble(),
+              height: (screen['height'] as num).toDouble(),
+            );
+          }).toList()
+        : _readDisplays();
     if (displays.isEmpty) return DisplaySnapshot(const [], null);
     final ids = displays.map((d) => d.nativeId).toSet();
     if (ids.length != displays.length ||
@@ -103,6 +123,13 @@ Future<DisplaySnapshot> captureDisplaySnapshot() async {
               !d.hasValidBounds,
         )) {
       throw StateError('Invalid or ambiguous display snapshot');
+    }
+    if (useMacSnapshot) {
+      return DisplaySnapshot(
+        displays,
+        null,
+        presenterDisplayId: macSnapshot?['presenter'] as String?,
+      );
     }
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
       // Individually scaled Win32 coordinates can overlap at different DPIs.

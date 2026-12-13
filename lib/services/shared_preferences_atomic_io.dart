@@ -70,7 +70,7 @@ class AtomicFilePreferencesStore extends SharedPreferencesStorePlatform {
 
   Future<Map<String, Object>> _read() async {
     final cached = _cache;
-    if (cached != null) return cached;
+    if (cached != null && !Platform.isWindows) return cached;
     var prefs = <String, Object>{};
     final file = await _dataFile();
     if (file != null && await file.exists()) {
@@ -84,7 +84,19 @@ class AtomicFilePreferencesStore extends SharedPreferencesStorePlatform {
         }
       }
     }
-    return _cache ??= prefs;
+    return _cache = prefs;
+  }
+
+  Future<T> _withFileLock<T>(File? file, Future<T> Function() body) async {
+    if (!Platform.isWindows || file == null) return body();
+    await file.parent.create(recursive: true);
+    final lock = await File('${file.path}.lock').open(mode: FileMode.append);
+    try {
+      await lock.lock(FileLock.blockingExclusive);
+      return await body();
+    } finally {
+      await lock.close();
+    }
   }
 
   /// Geen verwijderen maar verplaatsen: het corrupte bestand bevat misschien
@@ -113,12 +125,14 @@ class AtomicFilePreferencesStore extends SharedPreferencesStorePlatform {
       try {
         final file = await _dataFile();
         if (file == null) return false;
-        final next = Map<String, Object>.from(await _read());
-        change(next);
-        await file.parent.create(recursive: true);
-        await writeStringAtomic(file, json.encode(next));
-        _cache = next;
-        return true;
+        return await _withFileLock(file, () async {
+          final next = Map<String, Object>.from(await _read());
+          change(next);
+          await file.parent.create(recursive: true);
+          await writeStringAtomic(file, json.encode(next));
+          _cache = next;
+          return true;
+        });
       } on Object catch (e) {
         logWarning('instellingenbestand schrijven mislukt', e);
         return false;
@@ -173,7 +187,8 @@ class AtomicFilePreferencesStore extends SharedPreferencesStorePlatform {
     GetAllParameters parameters,
   ) async {
     final filter = parameters.filter;
-    final withPrefix = Map<String, Object>.from(await _read());
+    final values = await _withFileLock(await _dataFile(), _read);
+    final withPrefix = Map<String, Object>.from(values);
     withPrefix.removeWhere(
       (key, _) =>
           !(key.startsWith(filter.prefix) &&

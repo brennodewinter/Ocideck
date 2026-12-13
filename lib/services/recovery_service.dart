@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 
 import '../models/markdown_kind.dart';
 import '../utils/atomic_file.dart';
-import '../utils/chmod.dart';
+import '../utils/private_file_system.dart';
 import '../utils/json_depth_guard.dart';
 import '../utils/log.dart';
 import 'recovery_process_stub.dart'
@@ -177,7 +177,13 @@ class RecoveryService {
     try {
       final data = jsonDecodeGuarded(lock.readAsStringSync());
       final owner = data is Map ? data['pid'] : null;
-      return owner is int ? recoveryProcessIsAlive(owner) ?? true : true;
+      final creationTime = data is Map ? data['processCreationTime'] : null;
+      if (owner is! int) return true;
+      return recoveryProcessIsAlive(
+            owner,
+            creationTime: creationTime is int ? creationTime : null,
+          ) ??
+          true;
     } catch (e) {
       logWarning('RecoveryService: status van sessie-eigenaar onbekend', e);
       return true;
@@ -205,7 +211,7 @@ class RecoveryService {
     final dir = await _resolveDir();
     if (!dir.existsSync()) await dir.create(recursive: true);
     if (!kIsWeb && Platform.isLinux) {
-      final hardened = await chmodPath('700', dir.path);
+      final hardened = await restrictLinuxDirectory(dir);
       if (!hardened) {
         throw FileSystemException(
           'Recovery directory could not be restricted to its owner',
@@ -237,6 +243,7 @@ class RecoveryService {
           jsonEncode({
             'pid': pid,
             'startedAt': DateTime.now().toIso8601String(),
+            'processCreationTime': ?recoveryProcessCreationTime(),
           }),
         );
         _heartbeat ??= Timer.periodic(_heartbeatInterval, (_) {

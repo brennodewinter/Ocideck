@@ -166,6 +166,8 @@ static void media_kit_video_plugin_handle_method_call(
 }
 
 static void media_kit_video_plugin_dispose(GObject* object) {
+  auto* self = MEDIA_KIT_VIDEO_PLUGIN(object);
+  g_clear_object(&self->video_output_manager);
   G_OBJECT_CLASS(media_kit_video_plugin_parent_class)->dispose(object);
 }
 

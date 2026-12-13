@@ -1538,6 +1538,10 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS menolak akses ke satu atau beberapa folder.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Unduh berkas iCloud ini di Finder, lalu buka kembali.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Pemilih berkas tidak dapat dibuka dalam sesi ini.',
   'Voorbeeldstellingen': 'Contoh pernyataan',

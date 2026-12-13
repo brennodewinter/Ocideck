@@ -26,6 +26,16 @@
     _path = path;
     _result = result;
     [track addRenderer:self];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC),
+                   dispatch_get_main_queue(), ^{
+      @synchronized(self) {
+        if (self->_gotFrame) return;
+        self->_gotFrame = true;
+      }
+      [self finish:[FlutterError errorWithCode:@"CaptureFrameTimeout"
+                                       message:@"No video frame received"
+                                       details:nil]];
+    });
   }
   return self;
 }
@@ -34,9 +44,11 @@
 }
 
 - (void)renderFrame:(nullable RTCVideoFrame*)frame {
-  if (_gotFrame || frame == nil)
-    return;
-  _gotFrame = true;
+  if (frame == nil) return;
+  @synchronized(self) {
+    if (_gotFrame) return;
+    _gotFrame = true;
+  }
   id<RTCVideoFrameBuffer> buffer = frame.buffer;
   CVPixelBufferRef pixelBufferRef;
   bool shouldRelease;
@@ -46,6 +58,12 @@
   } else {
     pixelBufferRef = ((RTCCVPixelBuffer*)buffer).pixelBuffer;
     shouldRelease = false;
+  }
+  if (pixelBufferRef == NULL) {
+    [self finish:[FlutterError errorWithCode:@"CaptureFrameFailed"
+                                     message:@"Could not allocate a frame buffer"
+                                     details:nil]];
+    return;
   }
   CIImage* ciImage = [CIImage imageWithCVPixelBuffer:pixelBufferRef];
   CGRect outputSize;
@@ -72,6 +90,13 @@
   }
   CIContext* tempContext = [CIContext contextWithOptions:nil];
   CGImageRef cgImage = [tempContext createCGImage:ciImage fromRect:outputSize];
+  if (cgImage == NULL) {
+    if (shouldRelease) CVPixelBufferRelease(pixelBufferRef);
+    [self finish:[FlutterError errorWithCode:@"CaptureFrameFailed"
+                                     message:@"Could not convert the video frame"
+                                     details:nil]];
+    return;
+  }
   NSData* imageData;
 #if TARGET_OS_IPHONE
   UIImage* uiImage = [UIImage imageWithCGImage:cgImage];
@@ -109,80 +134,49 @@
   }
 
   if (imageData && [imageData writeToFile:_path atomically:NO]) {
-    _result(nil);
+    [self finish:nil];
   } else {
-    NSLog(@"[CaptureFrame] Failed to write file - imageData=%@, path=%@",
-          imageData ? @"not nil" : @"nil", _path);
-    _result([FlutterError errorWithCode:@"CaptureFrameFailed"
-                                message:@"Failed to write image data to file"
-                                details:nil]);
+    [self finish:[FlutterError errorWithCode:@"CaptureFrameFailed"
+                                     message:@"Failed to write image data to file"
+                                     details:nil]];
   }
+}
+
+- (void)finish:(id)value {
   dispatch_async(dispatch_get_main_queue(), ^{
     [self->_track removeRenderer:self];
     self->_track = nil;
+    FlutterResult reply = self->_result;
+    self->_result = nil;
+    if (reply) reply(value);
   });
 }
 
 + (CVPixelBufferRef)convertToCVPixelBuffer:(RTCVideoFrame*)frame {
   id<RTCI420Buffer> i420Buffer = [frame.buffer toI420];
-  CVPixelBufferRef outputPixelBuffer;
+  CVPixelBufferRef outputPixelBuffer = NULL;
   size_t w = (size_t)roundf(i420Buffer.width);
   size_t h = (size_t)roundf(i420Buffer.height);
   NSDictionary* pixelAttributes = @{(id)kCVPixelBufferIOSurfacePropertiesKey : @{}};
-  CVPixelBufferCreate(kCFAllocatorDefault, w, h, kCVPixelFormatType_32BGRA,
-                      (__bridge CFDictionaryRef)(pixelAttributes), &outputPixelBuffer);
-  CVPixelBufferLockBaseAddress(outputPixelBuffer, 0);
-  const OSType pixelFormat = CVPixelBufferGetPixelFormatType(outputPixelBuffer);
-  if (pixelFormat == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange ||
-      pixelFormat == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange) {
-    // NV12
-    uint8_t* dstY = CVPixelBufferGetBaseAddressOfPlane(outputPixelBuffer, 0);
-    const size_t dstYStride = CVPixelBufferGetBytesPerRowOfPlane(outputPixelBuffer, 0);
-    uint8_t* dstUV = CVPixelBufferGetBaseAddressOfPlane(outputPixelBuffer, 1);
-    const size_t dstUVStride = CVPixelBufferGetBytesPerRowOfPlane(outputPixelBuffer, 1);
-
-    [RTCYUVHelper I420ToNV12:i420Buffer.dataY
-                  srcStrideY:i420Buffer.strideY
-                        srcU:i420Buffer.dataU
-                  srcStrideU:i420Buffer.strideU
-                        srcV:i420Buffer.dataV
-                  srcStrideV:i420Buffer.strideV
-                        dstY:dstY
-                  dstStrideY:(int)dstYStride
-                       dstUV:dstUV
-                 dstStrideUV:(int)dstUVStride
-                       width:i420Buffer.width
-                      height:i420Buffer.height];
-  } else {
-    uint8_t* dst = CVPixelBufferGetBaseAddress(outputPixelBuffer);
-    const size_t bytesPerRow = CVPixelBufferGetBytesPerRow(outputPixelBuffer);
-
-    if (pixelFormat == kCVPixelFormatType_32BGRA) {
-      // Corresponds to libyuv::FOURCC_ARGB
-      [RTCYUVHelper I420ToARGB:i420Buffer.dataY
-                    srcStrideY:i420Buffer.strideY
-                          srcU:i420Buffer.dataU
-                    srcStrideU:i420Buffer.strideU
-                          srcV:i420Buffer.dataV
-                    srcStrideV:i420Buffer.strideV
-                       dstARGB:dst
-                 dstStrideARGB:(int)bytesPerRow
-                         width:i420Buffer.width
-                        height:i420Buffer.height];
-    } else if (pixelFormat == kCVPixelFormatType_32ARGB) {
-      // Corresponds to libyuv::FOURCC_BGRA
-      [RTCYUVHelper I420ToBGRA:i420Buffer.dataY
-                    srcStrideY:i420Buffer.strideY
-                          srcU:i420Buffer.dataU
-                    srcStrideU:i420Buffer.strideU
-                          srcV:i420Buffer.dataV
-                    srcStrideV:i420Buffer.strideV
-                       dstBGRA:dst
-                 dstStrideBGRA:(int)bytesPerRow
-                         width:i420Buffer.width
-                        height:i420Buffer.height];
-    }
+  if (CVPixelBufferCreate(kCFAllocatorDefault, w, h, kCVPixelFormatType_32BGRA,
+                         (__bridge CFDictionaryRef)(pixelAttributes),
+                         &outputPixelBuffer) != kCVReturnSuccess) {
+    return NULL;
   }
+  if (CVPixelBufferLockBaseAddress(outputPixelBuffer, 0) != kCVReturnSuccess) {
+    CVPixelBufferRelease(outputPixelBuffer);
+    return NULL;
+  }
+  [RTCYUVHelper I420ToARGB:i420Buffer.dataY
+                srcStrideY:i420Buffer.strideY
+                      srcU:i420Buffer.dataU
+                srcStrideU:i420Buffer.strideU
+                      srcV:i420Buffer.dataV
+                srcStrideV:i420Buffer.strideV
+                   dstARGB:CVPixelBufferGetBaseAddress(outputPixelBuffer)
+             dstStrideARGB:(int)CVPixelBufferGetBytesPerRow(outputPixelBuffer)
+                     width:i420Buffer.width
+                    height:i420Buffer.height];
   CVPixelBufferUnlockBaseAddress(outputPixelBuffer, 0);
   return outputPixelBuffer;
 }

@@ -113,30 +113,20 @@ void _syncPresenterAudience(
   );
   final indexChanged = state._audienceSync.indexChanged(snapshot);
   if (!state._audienceSync.begin(snapshot, force: force)) return;
-  AudienceMethod.update
-      .send({
-        'seq': state._audienceSync.nextSequence,
-        'index': snapshot.index,
-        'blank': snapshot.blank,
-        'richTextPage': snapshot.richTextPage,
-        'stepIndex': snapshot.stepIndex,
-        'menuCategory': snapshot.menuCategory,
-        'timelineView': snapshot.timelineView,
-        'timedPhase': snapshot.timedPhase,
-        'countdown': snapshot.countdown,
-      })
-      .then<void>((_) => state._audienceSync.delivered())
-      .catchError((Object error) {
-        logWarning('FullscreenPresenter: audience window sync failed', error);
-        if (state.mounted) {
-          state._audienceSync.failed(
-            snapshot,
-            error,
-            () => state._syncAudience(),
-          );
-        }
-        return null;
-      });
+  state._audienceSync.waitForDelivery(
+    AudienceMethod.update.send({
+      'seq': state._audienceSync.nextSequence,
+      'index': snapshot.index,
+      'blank': snapshot.blank,
+      'richTextPage': snapshot.richTextPage,
+      'stepIndex': snapshot.stepIndex,
+      'menuCategory': snapshot.menuCategory,
+      'timelineView': snapshot.timelineView,
+      'timedPhase': snapshot.timedPhase,
+      'countdown': snapshot.countdown,
+    }),
+    () => state._syncAudience(),
+  );
   if (!indexChanged) return;
   state._chartHover.setLocal(null);
   state._chartHover.setExternal(null);
@@ -149,6 +139,7 @@ void _syncPresenterAudience(
 /// toestand. Transportboekhouding hoort niet in die al grote widget state.
 class _AudienceSyncTracker {
   _AudienceSyncSnapshot? _last;
+  Timer? _deadline;
   Timer? _retry;
   bool _retrying = false;
   int _sequence = 0;
@@ -172,32 +163,63 @@ class _AudienceSyncTracker {
     return true;
   }
 
-  void delivered() => _retrying = false;
+  void waitForDelivery(Future<Object?> response, VoidCallback retry) {
+    _deadline?.cancel();
+    _retry?.cancel();
+    const timeout = Duration(seconds: 2);
+    final deadline = Timer(timeout, () {
+      _deadline = null;
+      _failed(
+        TimeoutException('Audience window did not respond', timeout),
+        retry,
+      );
+    });
+    _deadline = deadline;
+    unawaited(
+      response.then<void>(
+        (_) {
+          if (_deadline != deadline) return;
+          deadline.cancel();
+          _deadline = null;
+          _retrying = false;
+        },
+        onError: (Object error, StackTrace _) {
+          if (_deadline != deadline) return;
+          deadline.cancel();
+          _deadline = null;
+          _failed(error, retry);
+        },
+      ),
+    );
+  }
 
-  void invalidate() => _last = null;
+  void invalidate() {
+    dispose();
+    _last = null;
+    _retrying = false;
+  }
 
-  void failed(
-    _AudienceSyncSnapshot snapshot,
-    Object error,
-    VoidCallback retry,
-  ) {
-    // Trek alleen deze mislukte snapshot terug. Een nieuwere toestand kan
-    // intussen al onderweg of afgeleverd zijn.
-    if (_last != snapshot) return;
+  void _failed(Object error, VoidCallback retry) {
+    logWarning('FullscreenPresenter: audience window sync failed', error);
     _last = null;
     final retryable =
-        error is WindowChannelException &&
-        const {
-          'CHANNEL_UNREGISTERED',
-          'CHANNEL_NOT_FOUND',
-        }.contains(error.code);
+        error is TimeoutException ||
+        (error is WindowChannelException &&
+            const {
+              'CHANNEL_UNREGISTERED',
+              'CHANNEL_NOT_FOUND',
+            }.contains(error.code));
     if (!retryable || _retrying) return;
     _retrying = true;
     _retry?.cancel();
     _retry = Timer(const Duration(milliseconds: 100), retry);
   }
 
-  void dispose() => _retry?.cancel();
+  void dispose() {
+    _deadline?.cancel();
+    _deadline = null;
+    _retry?.cancel();
+  }
 }
 
 /// Owns the timeline viewport and its throttled audience transport.

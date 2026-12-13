@@ -44,6 +44,7 @@ class TranscriptionModelStatus {
     this.progress = 0.0,
     this.failure,
     this.externalCandidate,
+    this.candidateAccessDenied = false,
   });
 
   final ModelInstallState install;
@@ -64,6 +65,7 @@ class TranscriptionModelStatus {
   /// terwijl [install] `absent` is; de store toetst zijn echte identiteit
   /// pas bij adoptie.
   final ModelStorePath? externalCandidate;
+  final bool candidateAccessDenied;
 
   TranscriptionModelStatus copyWith({
     ModelInstallState? install,
@@ -72,6 +74,7 @@ class TranscriptionModelStatus {
     double? progress,
     ModelDownloadFailure? failure,
     ModelStorePath? externalCandidate,
+    bool? candidateAccessDenied,
     bool clearFailure = false,
     bool clearCandidate = false,
   }) => TranscriptionModelStatus(
@@ -80,6 +83,7 @@ class TranscriptionModelStatus {
     installing: installing ?? this.installing,
     progress: progress ?? this.progress,
     failure: clearFailure ? null : (failure ?? this.failure),
+    candidateAccessDenied: candidateAccessDenied ?? this.candidateAccessDenied,
     externalCandidate: clearCandidate
         ? null
         : (externalCandidate ?? this.externalCandidate),
@@ -186,14 +190,15 @@ class TranscriptionModelManager
       // de spiegel.
       final candidate = install == ModelInstallState.absent
           ? await _externalCandidate(model)
-          : null;
+          : (path: null, accessDenied: false);
       if (!ref.mounted) return;
       _set(
         model.id,
         _statusOf(model.id).copyWith(
           install: install,
-          externalCandidate: candidate,
-          clearCandidate: candidate == null,
+          externalCandidate: candidate.path,
+          clearCandidate: candidate.path == null,
+          candidateAccessDenied: candidate.accessDenied,
         ),
       );
     }
@@ -212,15 +217,19 @@ class TranscriptionModelManager
   /// en de eerste volstaat: de hash bij `adopt` maakt de echte toets, de
   /// volgorde van de kandidaatlijst (Downloads vóór caches) is al de
   /// meest waarschijnlijke.
-  Future<ModelStorePath?> _externalCandidate(WhisperModel model) async {
+  Future<({ModelStorePath? path, bool accessDenied})> _externalCandidate(
+    WhisperModel model,
+  ) async {
     try {
       final found = await ref
           .read(transcriptionModelStoreProvider)
           .externalCandidates(model);
-      return found.firstOrNull;
+      return (path: found.firstOrNull, accessDenied: false);
+    } on ModelCandidateAccessDenied {
+      return (path: null, accessDenied: true);
     } catch (e, s) {
       logError('ModelManager: schijfkandidaten van ${model.id}', e, s);
-      return null;
+      return (path: null, accessDenied: false);
     }
   }
 

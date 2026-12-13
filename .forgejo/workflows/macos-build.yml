@@ -42,6 +42,11 @@ on:
       - '.tool-versions'
       - '.forgejo/workflows/macos-build.yml'
       - 'scripts/macos_window_probe.swift'
+      - 'scripts/notarize_macos.sh'
+      - 'scripts/bundle_media_decoder.sh'
+      - 'scripts/build_media_decoder.sh'
+      - 'tool/check_macos_architectures.py'
+      - 'Makefile'
       - '!**/*.md'
 
 jobs:
@@ -53,24 +58,8 @@ jobs:
       - name: Afhankelijkheden ophalen
         run: flutter pub get
 
-      - name: macOS-release bouwen
-        run: flutter build macos --release
-
-      # De lokale transcriptie-helper (whisper-cli, #2512) wordt uit de
-      # gepinde bron gebouwd en in Contents/Helpers gezet — dezelfde stap
-      # als `make build-macos`, hier los omdat de workflow flutter direct
-      # aanroept.
-      - name: whisper-cli-helper in de bundel
-        run: scripts/bundle_whisper_cli.sh macos
-
-      - name: Bundle source-pinned audio decoder and corresponding sources
-        run: scripts/bundle_media_decoder.sh
-
-      # Deze runner is persistent (build/ blijft staan tussen runs), dus een
-      # incrementele build zou verouderde doc-assets kunnen meenemen. Toets dat
-      # de docs in de .app byte-voor-byte gelijk zijn aan docs/ op schijf.
-      - name: Gebundelde documentatie vers?
-        run: dart run tool/check_bundled_docs_fresh.dart build/macos
+      - name: macOS-release bouwen en controleren
+        run: scripts/notarize_macos.sh --ad-hoc --no-package
 
       - name: Native macOS-vensterproef
         if: ${{ inputs.desktop_window == true || inputs.desktop_window == 'true' }}

@@ -8,6 +8,7 @@ class MainFlutterWindow: NSWindow {
 
   override func awakeFromNib() {
     pointDartcvAtBundledFramework()
+    isRestorable = false
 
     let flutterViewController = FlutterViewController()
     // Keep hover events flowing while this window is not key (e.g. when a
@@ -31,6 +32,41 @@ class MainFlutterWindow: NSWindow {
     }
     ClipboardHtmlHandler.shared.register(
       messenger: flutterViewController.engine.binaryMessenger)
+    let windowChannel = FlutterMethodChannel(
+      name: "ocideck/window", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    windowChannel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "getPresentationDisplays" else {
+        return result(FlutterMethodNotImplemented)
+      }
+      let screens = NSScreen.screens
+      let screenNumber = NSDeviceDescriptionKey("NSScreenNumber")
+      let top = screens.first?.frame.maxY ?? 0
+      let displays: [[String: Any]] = screens.compactMap { screen in
+        guard let id = screen.deviceDescription[screenNumber] as? NSNumber else { return nil }
+        let frame = screen.frame
+        return ["id": id.stringValue, "x": frame.minX, "y": top - frame.maxY,
+                "width": frame.width, "height": frame.height]
+      }
+      let presenter = self?.screen?.deviceDescription[screenNumber] as? NSNumber
+      result(["displays": displays, "presenter": presenter?.stringValue as Any? ?? NSNull()])
+    }
+    let trashChannel = FlutterMethodChannel(
+      name: "ocideck/trash", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    trashChannel.setMethodCallHandler { call, result in
+      guard call.method == "recycle" else {
+        return result(FlutterMethodNotImplemented)
+      }
+      guard let path = (call.arguments as? [String: Any])?["path"] as? String,
+        path.hasPrefix("/"), !path.contains("\0")
+      else {
+        return result(FlutterError(code: "invalid_path", message: nil, details: nil))
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let url = URL(fileURLWithPath: path)
+        let moved = (try? FileManager.default.trashItem(at: url, resultingItemURL: nil)) != nil
+        DispatchQueue.main.async { result(moved) }
+      }
+    }
     let buildChannel = FlutterMethodChannel(
       name: "ocideck/build", binaryMessenger: flutterViewController.engine.binaryMessenger)
     buildChannel.setMethodCallHandler { call, result in
@@ -77,6 +113,9 @@ class MainFlutterWindow: NSWindow {
       self.shortcutMonitor = nil
     }
     super.close()
+    DispatchQueue.main.async {
+      NSApp.terminate(nil)
+    }
   }
 
   /// Tells `dartcv4` (behind `opencv_core`) where the OpenCV binary actually is.

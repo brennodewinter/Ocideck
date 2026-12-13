@@ -13,7 +13,7 @@ pkgdesc="Presentation tool where the content, not the canvas, is the document (M
 arch=('x86_64')
 url="https://pawprint.vigilis.online/LibreKAT/Ocideck"
 license=('EUPL-1.2')
-depends=('gtk3' 'libsecret' 'xz' 'libayatana-appindicator' 'libglvnd' 'libpulse' 'gstreamer' 'gst-plugins-base' 'mpv' 'webkit2gtk-4.1' 'gst-plugins-good' 'gst-libav' 'hicolor-icon-theme')
+depends=('libxmu' 'gcc-libs' 'gtk3' 'libsecret' 'xz' 'libayatana-appindicator' 'libglvnd' 'libpulse' 'gstreamer' 'gst-plugins-base' 'mpv' 'webkit2gtk-4.1' 'gst-plugins-good' 'gst-libav' 'hicolor-icon-theme')
 provides=('ocideck')
 conflicts=('ocideck')
 # The payload is a prebuilt Flutter bundle: no debug symbols to keep, and its
@@ -45,13 +45,14 @@ Version=1.0
 Name=OciDeck
 GenericName=Presentation Editor
 Comment=Write presentations in Marp Markdown, where the content is the document
-Exec=ocideck
+Exec=ocideck %f
+MimeType=text/markdown;text/x-markdown;
 Icon=com.dewinter.ocideck
 Terminal=false
 Categories=Office;Presentation;
 Keywords=presentation;slides;markdown;marp;deck;
 StartupNotify=true
-StartupWMClass=ocideck
+StartupWMClass=com.dewinter.ocideck
 EOF
 
   install -Dm0644 "${srcdir}/ocideck-${pkgver}/data/icons/app_icon.png" \

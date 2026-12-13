@@ -36,9 +36,14 @@ import 'log.dart';
 // Git can contain a link at a predictable sibling name: never write through it.
 final _tempRandom = Random.secure();
 
-File _newTemp(File target) => File(
-  '${target.path}.${List.generate(4, (_) => _tempRandom.nextInt(1 << 32).toRadixString(16).padLeft(8, '0')).join()}.tmp',
-);
+/// A short sibling name leaves room on filesystems with path or name limits.
+File atomicWriteTempFile(File target) {
+  final token = List.generate(
+    3,
+    (_) => _tempRandom.nextInt(1 << 32).toRadixString(16).padLeft(8, '0'),
+  ).join();
+  return File.fromUri(target.absolute.uri.resolve('.$token.tmp'));
+}
 
 /// Atomically write [bytes] to [target] via a sibling temp file + rename.
 ///
@@ -49,7 +54,7 @@ File _newTemp(File target) => File(
 /// opslag waar niets mis mee was. Dat kon al met twee decks in dezelfde
 /// projectmap, die allebei hun thema-CSS wegschrijven.
 Future<void> writeBytesAtomic(File target, List<int> bytes) async {
-  final tmp = _newTemp(target);
+  final tmp = atomicWriteTempFile(target);
   var targetRemoved = false;
   var tempCreated = false;
   try {
@@ -213,7 +218,7 @@ void writeBytesAtomicSync(
   void Function(File recovery)? onRecoveryKept,
 }) {
   final rename = renameOnce ?? (File tmp, String dest) => tmp.renameSync(dest);
-  final tmp = _newTemp(target);
+  final tmp = atomicWriteTempFile(target);
   // Zodra dit waar is, is `tmp` de enige kopie die er nog van de inhoud is.
   var targetRemoved = false;
   var tempCreated = false;

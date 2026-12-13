@@ -209,6 +209,7 @@ jobs:
       # Cache compilation, never test outcomes. Save even when a real player
       # assertion fails, so the next immutable source still runs all probes.
       - name: Save native video build cache
+        continue-on-error: true
         if: ${{ always() && inputs.video_only && hashFiles('build/windows/x64/runner/Profile/ocideck.exe') != '' && steps.video-native-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:

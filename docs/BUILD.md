@@ -413,12 +413,11 @@ The Flutter project configuration pins `enable-macos-arm64-only: false`, which
 takes precedence over host preferences and environment variables. The
 Release/Profile Xcode configuration selects both CPUs.
 The release gate requires both architectures in the main executable, startup
-frameworks, and Whisper helper. It also checks that both Whisper slices target
+frameworks, and the bundled helpers. It also checks that both slices of each helper target
 the app's minimum macOS version or earlier. CI checks the packaged app again
 before upload. When changing the Whisper build, run local transcription of a
 short WAV file from the packaged app on the minimum supported macOS version.
-Debug builds keep their normal host-only setting. The existing host-specific
-ffmpeg helper is outside this Universal startup/Whisper contract.
+Debug builds keep their normal host-only setting.
 
 `make package-linux` needs a bundle from `make build-linux` first (it is not a
 prerequisite, so the release job does not build twice) and the packaging tools
@@ -459,6 +458,13 @@ release](#cutting-a-release)). Artifacts land under `build/<platform>/`.
   warning must be Developer-ID-signed and notarised. That whole chain is
   automated — run `make notarize-macos`. See [Signing and notarising the macOS
   app](#signing-and-notarising-the-macos-app) below for the one-time setup.
+
+The pinned AppFoundation settings plugin checks the running app's signing team
+and application group before opening the shared settings container through
+`FileManager`. The Developer ID release gate checks both Mach-O signatures for
+team `AMT83P4B3L` and the LibreKAT settings group. Development and ad-hoc builds
+use OciDeck's own settings file. Apple documents group sharing between sandboxed
+and unsandboxed macOS apps. [Apple App Groups](https://developer.apple.com/documentation/xcode/configuring-app-groups)
 
 ### Signing and notarising the macOS app
 
@@ -1465,7 +1471,8 @@ design and the remaining phases (an rpm repo; Snap) are in
   bundled Git, HTTPS and tray libraries under `/app/share/doc/ocideck-flatpak`.
 - **Tools.** `dpkg-deb` (base system), `rpmbuild` (the `rpm` package, added by
   the job) and `appimagetool`. The `.rpm` lets rpmbuild derive soname `Requires`
-  so it resolves on Fedora and openSUSE alike; the `.deb` declares
+  and needs RPM Fusion Free on Fedora for libmpv. The Debian package declares
+  a glibc 2.39 floor and dependencies including
   `libgtk-3-0t64 | libgtk-3-0, libsecret-1-0, liblzma5, libpulse0`.
 - **System video libraries on openSUSE.** RPM and tar use the host's libmpv.
   If video fails with `ass_configure_prune`, use `rpm -q libmpv2 libass9` and
@@ -1498,6 +1505,11 @@ design and the remaining phases (an rpm repo; Snap) are in
   a native Linux desktop launch remains a manual release check. `publiceren`
   needs all four jobs. `test/linux_packaging_test.dart` pins the wiring.
 
+The Linux file picker uses the [FileChooser portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.FileChooser.html).
+A document path returned by this portal keeps its access grant across sessions.
+Keep the returned path in Flatpak project settings. If access is revoked or the
+folder moves, reopen the folder through the picker.
+
 ### AUR package
 
 `packaging/aur/PKGBUILD` is `ocideck-bin`: it installs the release tarball on
@@ -1522,7 +1534,7 @@ git commit -am "ocideck-bin <version>" && git push aur master
 | Debian, Debian 13, RPM, AppImage and Linux tar | The consumer installs or extracts the artifact, checks native links and waits for the desktop first frame. | — |
 | Windows setup | The Windows release build installs, upgrades, observes a first frame, opens a presentation through the native picker, and uninstalls. It requires the three app-local VC++ runtime DLLs because the build image has Visual Studio. | On a Windows image without Visual Studio or the VC++ redistributable, run setup, launch from Start, and open a sample deck. This is the direct check for #2630. |
 | macOS ZIP / app | Notarization checks the signature, stapled ticket, Gatekeeper and launch of the app on the signing host. | On a fresh Mac, download the ZIP with a browser, expand it, move the app to Applications, and open it in Finder. Confirm Gatekeeper permits it and the app window appears. The direct binary probe on the signing host cannot exercise Finder's quarantine path. |
-| Flatpak | The consumer installs the bundle and checks its runtime, bundled binaries and file hashes. It runs inside a build container without a consumer desktop session. | Install the GNOME runtime and the `.flatpak` bundle in a clean desktop user account, run `flatpak run com.dewinter.ocideck` and confirm a window appears. That tests the application through the Flatpak sandbox and desktop integration. |
+| Flatpak | The consumer installs the bundle and checks its runtime, bundled binaries and file hashes. It runs inside a build container without a consumer desktop session. | Install the GNOME runtime and the `.flatpak` bundle in a clean desktop user account, run `scripts/linux_start_probe.sh probe-evidence --flatpak` against the system installation. Open a deck with an embedded web page in a desktop session to verify WebKitGTK starts inside the sandbox. |
 | AUR | The PKGBUILD is updated from the verified release manifest. The packaged Linux tar is covered above. | On a fresh Arch environment, run `makepkg -si` as a normal user in the updated package directory and launch `ocideck`. |
 | Homebrew | The cask is checked against the release archive and its hash. | On a Mac with Homebrew, run `brew install --cask librekat/ocideck/ocideck` and open the installed app in Finder. |
 | WinGet | The manifest describes the same installer exercised by the Windows release build. | Run the local manifest check and install above, then launch the installed app from Start. After publication, `winget install --exact --id LibreKAT.OciDeck` also exercises the registry route. |

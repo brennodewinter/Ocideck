@@ -9,6 +9,12 @@ startup_seconds=${OCIDECK_PROBE_STARTUP_SECONDS:-20}
 loader_seconds=${OCIDECK_PROBE_LOADER_SECONDS:-90}
 settle_seconds=${OCIDECK_PROBE_SETTLE_SECONDS:-3}
 session_seconds=45
+flatpak_app=
+if [[ "$1" == --flatpak ]]; then
+  [[ $# -eq 1 ]] || { echo 'Use --flatpak for the installed system bundle' >&2; exit 2; }
+  flatpak_app=com.dewinter.ocideck
+  set -- flatpak --system run "$flatpak_app"
+fi
 [[ "$startup_seconds" =~ ^[1-9][0-9]?$ && "$loader_seconds" =~ ^[1-9][0-9]?$
    && "$settle_seconds" =~ ^[1-9][0-9]?$ ]] || exit 2
 
@@ -18,6 +24,9 @@ profile=$(mktemp -d)
 probe_pid=
 session_ready="$evidence/session-ready"
 log_dir="$profile/data/com.dewinter.ocideck/logs"
+if [[ -n "$flatpak_app" ]]; then
+  log_dir="$profile/.var/app/$flatpak_app/data/com.dewinter.ocideck/logs"
+fi
 
 snapshot_log() {
   local log

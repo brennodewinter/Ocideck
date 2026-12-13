@@ -129,7 +129,7 @@ void main() {
       final service = TrashService(windows: true, osHome: () => null);
       expect(service.isSupported, isTrue);
       expect(await service.moveToTrash(deck.path), isTrue);
-      expect(calls, [deck.path, sidecar.path]);
+      expect(calls, [sidecar.path, deck.path]);
       expect(unrelated.existsSync(), isTrue);
     });
     test(
@@ -147,7 +147,7 @@ void main() {
           await TrashService(windows: true).moveToTrash(deck.path),
           isFalse,
         );
-        expect(calls, [deck.path, sidecar.path]);
+        expect(calls, [sidecar.path]);
         expect(deck.existsSync(), isTrue);
         expect(sidecar.existsSync(), isTrue);
         expect(unrelated.existsSync(), isTrue);

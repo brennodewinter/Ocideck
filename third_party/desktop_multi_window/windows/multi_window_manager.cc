@@ -111,7 +111,7 @@ void MultiWindowManager::AttachFlutterMainWindow(
 FlutterWindowWrapper* MultiWindowManager::GetWindow(
     const std::string& window_id) {
   auto it = windows_.find(window_id);
-  if (it != windows_.end()) {
+  if (it != windows_.end() && ::IsWindow(it->second->GetWindowHandle())) {
     return it->second.get();
   }
   return nullptr;
@@ -120,6 +120,7 @@ FlutterWindowWrapper* MultiWindowManager::GetWindow(
 flutter::EncodableList MultiWindowManager::GetAllWindows() {
   flutter::EncodableList windows;
   for (const auto& [id, window] : windows_) {
+    if (!::IsWindow(window->GetWindowHandle())) continue;
     flutter::EncodableMap window_info;
     window_info[flutter::EncodableValue("windowId")] =
         flutter::EncodableValue(window->GetWindowId());
@@ -133,7 +134,7 @@ flutter::EncodableList MultiWindowManager::GetAllWindows() {
 std::vector<std::string> MultiWindowManager::GetAllWindowIds() {
   std::vector<std::string> window_ids;
   for (const auto& [id, window] : windows_) {
-    window_ids.push_back(id);
+    if (::IsWindow(window->GetWindowHandle())) window_ids.push_back(id);
   }
   return window_ids;
 }
@@ -144,19 +145,25 @@ void MultiWindowManager::RemoveWindow(const std::string& window_id) {
     windows_.erase(it);
     NotifyWindowsChanged();
   }
-  
-  // quit application if no windows left
-  if (windows_.empty()) {
-    PostQuitMessage(0);
-  }
 }
 
 void MultiWindowManager::RemoveManagedFlutterWindowLater(
     const std::string& window_id) {
   pending_remove_ids_.push_back(window_id);
+  if (!cleanup_timer_) {
+    // Deleting FlutterWindow directly from its own WM_DESTROY callback
+    // invalidates the receiver before the message dispatch returns.
+    cleanup_timer_ = ::SetTimer(nullptr, 0, USER_TIMER_MINIMUM, CleanupTimer);
+  }
 }
 
-// FIXME:maybe need a more robust way to cleanup removed windows
+void CALLBACK MultiWindowManager::CleanupTimer(HWND, UINT, UINT_PTR timer, DWORD) {
+  ::KillTimer(nullptr, timer);
+  auto* manager = Instance();
+  manager->cleanup_timer_ = 0;
+  manager->CleanupRemovedWindows();
+}
+
 void MultiWindowManager::CleanupRemovedWindows() {
   for (auto& id : pending_remove_ids_) {
     auto it = managed_flutter_windows_.find(id);
@@ -180,7 +187,9 @@ void MultiWindowManager::NotifyWindowsChanged() {
       flutter::EncodableValue(window_ids_list);
 
   for (const auto& [id, window] : windows_) {
-    window->NotifyWindowEvent("onWindowsChanged", data);
+    if (::IsWindow(window->GetWindowHandle())) {
+      window->NotifyWindowEvent("onWindowsChanged", data);
+    }
   }
 }
 

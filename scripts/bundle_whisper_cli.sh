@@ -3,7 +3,7 @@
 #
 #   scripts/bundle_whisper_cli.sh macos    # → <app>/Contents/Helpers/
 #   scripts/bundle_whisper_cli.sh windows  # → build/windows/x64/runner/Release/
-#   scripts/bundle_whisper_cli.sh linux    # → build/linux/x64/release/bundle/
+#   scripts/bundle_whisper_cli.sh linux    # → build/linux/<arch>/release/bundle/
 #
 # De helper wordt eerst gebouwd als hij er nog niet is
 # (scripts/build_whisper_cli.sh is idempotent). De engine vindt hem op
@@ -58,7 +58,7 @@ case "$PLATFORM" in
     ;;
   linux)
     SRC="native/whisper_cli/bin/linux-$(arch_dir)/whisper-cli"
-    DEST="build/linux/x64/release/bundle"
+    DEST="build/linux/$(arch_dir)/release/bundle"
     [[ -d "$DEST" ]] || { echo "geen Linux-bundel onder $DEST" >&2; exit 1; }
     install -m 0755 "$SRC" "$DEST/whisper-cli"
     echo "whisper-cli → $DEST/"

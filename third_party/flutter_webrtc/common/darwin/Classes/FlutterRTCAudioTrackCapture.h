@@ -17,6 +17,9 @@
 @interface FlutterRTCAudioTrackCapture
     : NSObject <FlutterStreamHandler, RTCAudioRenderer>
 
+@property(nonatomic, copy) NSString* trackId;
+@property(nonatomic, copy) NSString* peerConnectionId;
+
 /// Remote track: decoded PCM via RTCAudioTrack.addRenderer:.
 - (instancetype)initWithAudioTrack:(RTCAudioTrack*)track;
 

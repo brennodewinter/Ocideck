@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:path/path.dart' as p;
+import '../utils/project_path.dart';
 import '../utils/atomic_file.dart';
 import '../utils/library_scan_limits.dart';
 import '../utils/log.dart';
@@ -194,11 +195,22 @@ class ImageReferenceService {
     }
     final mdDir = p.dirname(deckFile);
     var changed = false;
+    final aliases = <String, String?>{};
     final updated = content.replaceAllMapped(_imageRef, (m) {
       final ref = m.group(2)!;
       final resolved = _resolve(ref, mdDir);
       if (resolved == null) return m.group(0)!;
-      final toAbsolute = canonical[p.canonicalize(resolved)];
+      final key = p.canonicalize(resolved);
+      final toAbsolute =
+          canonical[key] ??
+          (Platform.isMacOS
+              ? aliases.putIfAbsent(key, () {
+                  for (final entry in canonical.entries) {
+                    if (sameFilesystemEntry(key, entry.key)) return entry.value;
+                  }
+                  return null;
+                })
+              : null);
       if (toAbsolute == null) return m.group(0)!;
       changed = true;
       // Blijf relatief schrijven als de verwijzing dat al was en het nieuwe

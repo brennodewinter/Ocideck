@@ -59,8 +59,10 @@ void main() {
     );
 
     test(
-      'registreren geeft het wachtwoord en de sleutel door, niets anders',
+      'registreren geeft het wachtwoord door zonder de uitnodiging op te slaan',
       () async {
+        const password = 'een-lang-uitnodigingswachtwoord';
+        const secret = 'eenmalige-uitnodigingscode';
         api.handlers[#invitationRegister] = (_) async =>
             const OciServeInvitationResult(
               organizationId: 'org',
@@ -69,14 +71,21 @@ void main() {
         await notifier.saveSettings(ociserveTestSettings);
         final result = await notifier.registerInvitation(
           invitationId: 'inv',
-          secret: 's3cret',
+          secret: secret,
           displayName: 'Sam',
-          password: 'pw',
+          password: password,
           idempotencyKey: 'key-1',
         );
         expect(result.organizationId, 'org');
         expect(api.arg(#invitationRegister, #idempotencyKey), 'key-1');
-        expect(api.arg(#invitationRegister, #password), 'pw');
+        expect(api.arg(#invitationRegister, #password), password);
+        expect(container.read(ociServeProvider).authenticated, isFalse);
+
+        final prefs = await SharedPreferences.getInstance();
+        final stored = prefs.getKeys().map((key) => prefs.get(key)).join();
+        expect(stored, isNot(contains(password)));
+        expect(stored, isNot(contains(secret)));
+        expect(await const FlutterSecureStorage().readAll(), isEmpty);
       },
     );
 
@@ -200,6 +209,7 @@ void main() {
       );
       expect(ids, ['e1']);
       expect(api.arg(#selectPortfolioItems, #evidenceTypeVersionId), 'v3');
+      expect(api.arg(#selectPortfolioItems, #selectedItemIds), ['i1']);
     });
 
     test(
@@ -401,26 +411,32 @@ void main() {
         api.handlers[#organizationSkills] = (_) async => const [
           OciServeSkill(id: 's1', title: 'Een'),
           OciServeSkill(id: 's2', title: 'Twee'),
+          OciServeSkill(id: 's3', title: 'Drie'),
         ];
         api.handlers[#skillVersions] = (i) async {
-          if (i.namedArguments[#skillId] == 's1') {
+          final skillId = i.namedArguments[#skillId];
+          if (skillId == 's1') {
             throw const OciServeException('kapot', statusCode: 500);
           }
-          return const [OciServeSkillVersion(id: 'v2')];
+          return skillId == 's2'
+              ? const [OciServeSkillVersion(id: 'v2')]
+              : const [OciServeSkillVersion(id: 'v3')];
         };
-        api.handlers[#badgeReadiness] = (_) async =>
+        api.handlers[#badgeReadiness] = (i) async {
+          final skillId = i.namedArguments[#skillId] as String;
+          if (skillId == 's2') {
             throw const OciServeException('kapot', statusCode: 500);
+          }
+          return readiness(skillId);
+        };
         await signIn();
         final r = await notifier.badgeReadinessByVersion(
           organizationId: 'org',
           participantId: 'p',
-          skillVersionIds: const {'v1', 'v2'},
+          skillVersionIds: const {'v1', 'v2', 'v3'},
         );
-        expect(
-          r,
-          isEmpty,
-          reason: 'geen leesmodel is eerlijker dan een verzonnen',
-        );
+        expect(r.keys, ['v3']);
+        expect(r['v3']?.skillId, 's3');
       },
     );
   });
@@ -475,6 +491,14 @@ void main() {
       final r = await notifier.issueCalendarSubscription('org');
       expect(r.feedUrl.path, '/feed/geheim');
       expect(await notifier.calendarSubscriptionExpiry('org'), expires);
+      final firstKey =
+          api.arg(#issueCalendarSubscription, #idempotencyKey) as String;
+      expect(firstKey, isNotEmpty);
+      await notifier.issueCalendarSubscription('org');
+      expect(
+        api.arg(#issueCalendarSubscription, #idempotencyKey),
+        isNot(firstKey),
+      );
 
       final prefs = await SharedPreferences.getInstance();
       final stored = prefs.getKeys().map((k) => prefs.get(k).toString());

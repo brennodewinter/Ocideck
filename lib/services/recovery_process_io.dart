@@ -1,11 +1,14 @@
 import 'dart:ffi';
 import 'dart:io';
 
+// ignore: depend_on_referenced_packages
+import 'package:ffi/ffi.dart';
+
 /// Checks a session owner without sending a signal or starting a subprocess.
 /// A null result leaves the recovery service's heartbeat fallback in charge.
-bool? recoveryProcessIsAlive(int owner) {
+bool? recoveryProcessIsAlive(int owner, {int? creationTime}) {
   if (owner <= 0 || owner > 0x7fffffff) return null;
-  if (Platform.isWindows) return _windowsProcessIsAlive(owner);
+  if (Platform.isWindows) return _windowsProcessIsAlive(owner, creationTime);
   if (!Platform.isMacOS && !Platform.isLinux) return null;
   final errno = _errnoLocation();
   // A zero signal checks for existence and permission without delivering it.
@@ -26,20 +29,39 @@ final _errnoLocation = _libc
       isLeaf: true,
     );
 
-bool? _windowsProcessIsAlive(int owner) {
+/// Windows FILETIME for the current process, used to identify recovery locks.
+int? recoveryProcessCreationTime() =>
+    Platform.isWindows ? _windowsCreationTime(_getCurrentProcess()) : null;
+
+int? _windowsCreationTime(Pointer<Void> handle) => using((arena) {
+  final times = arena<Uint32>(8);
+  final ok = _getProcessTimes(handle, times, times + 2, times + 4, times + 6);
+  return ok == 0 ? null : ((times[1] << 32) | times[0]);
+});
+
+bool? _windowsProcessIsAlive(int owner, int? creationTime) {
   const synchronize = 0x00100000;
+  const queryLimitedInformation = 0x1000;
   const invalidParameter = 87;
   // Resolve and warm the FFI error reader before an API can set its error.
   // First-use initialization would otherwise overwrite that Windows error.
   _getLastError();
-  final handle = _openProcess(synchronize, 0, owner);
+  final access =
+      synchronize | (creationTime == null ? 0 : queryLimitedInformation);
+  final handle = _openProcess(access, 0, owner);
   if (handle == nullptr) {
     return _getLastError() == invalidParameter ? false : null;
   }
   try {
     return switch (_waitForSingleObject(handle, 0)) {
       0 => false, // WAIT_OBJECT_0: the process has terminated.
-      0x102 => true, // WAIT_TIMEOUT: the process is still running.
+      0x102 =>
+        creationTime == null
+            ? true
+            : switch (_windowsCreationTime(handle)) {
+                final actual? => actual == creationTime,
+                null => null,
+              },
       _ => null,
     };
   } finally {
@@ -68,3 +90,26 @@ final _closeHandle = _kernel32
       'CloseHandle',
       isLeaf: true,
     );
+
+final _getCurrentProcess = _kernel32
+    .lookupFunction<Pointer<Void> Function(), Pointer<Void> Function()>(
+      'GetCurrentProcess',
+      isLeaf: true,
+    );
+final _getProcessTimes = _kernel32
+    .lookupFunction<
+      Int32 Function(
+        Pointer<Void>,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+      ),
+      int Function(
+        Pointer<Void>,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+        Pointer<Uint32>,
+      )
+    >('GetProcessTimes', isLeaf: true);

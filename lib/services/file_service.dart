@@ -11,8 +11,9 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/services.dart' show MissingPluginException, rootBundle;
+import 'package:flutter/foundation.dart' show FlutterError, kIsWeb;
+import 'package:flutter/services.dart'
+    show MethodChannel, MissingPluginException, PlatformException, rootBundle;
 import '../models/deck.dart';
 import '../l10n/app_localizations.dart';
 import '../models/markdown_document.dart';
@@ -266,6 +267,9 @@ enum OpenFailure {
   /// "geen leesbare tekst" stuurt de gebruiker naar het bestand terwijl de
   /// toegang of de locatie het probleem is (#2876).
   inaccessible,
+
+  /// iCloud still needs to download a local copy.
+  cloudDownloadRequired,
 
   /// De doelschijf had geen ruimte (spiegelt [ImportFailure.diskFull]).
   diskFull,
@@ -586,6 +590,7 @@ class FileService {
     List<String> recentFiles = const [],
     void Function(String phase, int found)? onProgress,
     bool Function()? isCancelled,
+    void Function()? onPermissionDenied,
     bool includeDocuments = true,
     int maxDepth = 8,
     int maxFilesVisited = 20000,
@@ -595,6 +600,7 @@ class FileService {
     recentFiles: recentFiles,
     onProgress: onProgress,
     isCancelled: isCancelled,
+    onPermissionDenied: onPermissionDenied,
     includeDocuments: includeDocuments,
     maxDepth: maxDepth,
     maxFilesVisited: maxFilesVisited,

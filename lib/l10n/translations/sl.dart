@@ -1538,6 +1538,10 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS je zavrnil dostop do ene ali več map.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Prenesite to datoteko iCloud v Finderju in jo nato znova odprite.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Izbirnika datotek v tej seji ni mogoče odpreti.',
   'Voorbeeldstellingen': 'Primeri trditev',

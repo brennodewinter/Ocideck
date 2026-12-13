@@ -1552,6 +1552,10 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS a refuzat accesul la unul sau mai multe dosare.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Descărcați acest fișier iCloud în Finder, apoi deschideți-l din nou.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Selectorul de fișiere nu poate fi deschis în această sesiune.',
   'Voorbeeldstellingen': 'Exemple de afirmații',

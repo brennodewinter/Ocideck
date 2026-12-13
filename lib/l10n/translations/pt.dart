@@ -1563,6 +1563,10 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'O macOS negou o acesso a uma ou mais pastas.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Descarregue este ficheiro do iCloud no Finder e volte a abri-lo.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'O seletor de ficheiros não pode ser aberto nesta sessão.',
   'Voorbeeldstellingen': 'Exemplos de afirmações',

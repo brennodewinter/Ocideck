@@ -54,10 +54,18 @@ bool Recycle(const std::string& path, HWND owner) {
   std::wstring wide(count, L'\0');
   MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path.data(),
                       static_cast<int>(path.size()), wide.data(), count);
-  // Network shares do not have a local system recycle bin.
-  if (wide.rfind(L"\\\\", 0) == 0 || wide.size() < 3 || wide[1] != L':') return false;
+  // Shell cannot recycle network shares. Recognise an extended local path
+  // separately from UNC so the \\?\ prefix is never mistaken for a share.
+  const std::wstring prefix = LR"(\\?\)";
+  if (wide.rfind(prefix, 0) == 0) wide.erase(0, prefix.size());
+  if (wide.size() < 3 || wide[1] != L':' || wide[2] != L'\\') return false;
   ComPtr<IShellItem> item;
-  if (FAILED(SHCreateItemFromParsingName(wide.c_str(), nullptr, IID_PPV_ARGS(&item)))) return false;
+  HRESULT parsed = SHCreateItemFromParsingName(wide.c_str(), nullptr, IID_PPV_ARGS(&item));
+  if (FAILED(parsed) && wide.size() >= MAX_PATH) {
+    wide.insert(0, prefix);
+    parsed = SHCreateItemFromParsingName(wide.c_str(), nullptr, IID_PPV_ARGS(&item));
+  }
+  if (FAILED(parsed)) return false;
   ComPtr<IFileOperation> operation;
   if (FAILED(CoCreateInstance(CLSID_FileOperation, nullptr, CLSCTX_INPROC_SERVER,
                                IID_PPV_ARGS(&operation)))) return false;

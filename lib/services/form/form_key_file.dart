@@ -11,9 +11,11 @@
 //   bestand); dat helper kan hier niet, want zijn tijdelijke bestand krijgt de standaardrechten.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
-import '../../utils/chmod.dart';
+import '../../utils/atomic_file.dart';
+import '../../utils/private_file_system.dart';
 
 /// Schrijft [text] naar [path] in een bestand dat alleen de eigenaar mag lezen (op systemen
 /// met bestandsrechten). Een bestaand bestand wordt vervangen door een nieuw, niet
@@ -22,47 +24,33 @@ import '../../utils/chmod.dart';
 /// met het geheim achter.
 Future<void> writeSecretFile(String path, String text) async {
   final target = File(path);
-  final temp = File('$path.${DateTime.now().microsecondsSinceEpoch}.tmp');
+  final temp = atomicWriteTempFile(target);
+  var created = false;
   try {
-    await temp.create(exclusive: true);
-    if (!Platform.isWindows) {
-      final restricted = await _restrict(temp.path);
-      if (!restricted) {
+    if (Platform.isWindows) {
+      writeWindowsPrivateFile(temp, utf8.encode(text));
+      created = true;
+    } else {
+      await temp.create(exclusive: true);
+      created = true;
+      if (!await chmodPath('600', temp.path)) {
         throw FileSystemException('rechten niet te beperken', path);
       }
+      final out = await temp.open(mode: FileMode.write);
+      try {
+        await out.writeString(text);
+        await out.flush();
+      } finally {
+        await out.close();
+      }
     }
-    final out = await temp.open(mode: FileMode.write);
-    try {
-      await out.writeString(text);
-      await out.flush();
-    } finally {
-      await out.close();
+    if (Platform.isWindows) {
+      replaceWindowsPrivateFile(temp, target);
+    } else {
+      await temp.rename(target.path);
     }
-    await _replace(temp, target);
   } on FileSystemException {
-    if (await temp.exists()) await temp.delete();
+    if (created && await temp.exists()) await temp.delete();
     rethrow;
-  }
-}
-
-/// Verplaatst [temp] op [target]. Op Windows weigert `rename` een bestaand doel: dan eerst
-/// het doel weg, zoals `writeBytesAtomic`.
-Future<void> _replace(File temp, File target) async {
-  try {
-    await temp.rename(target.path);
-  } on FileSystemException {
-    if (!await target.exists()) rethrow;
-    await target.delete();
-    await temp.rename(target.path);
-  }
-}
-
-/// `chmod 600`; een systeem zonder `chmod` is een weigering, geen reden om het geheim dan maar
-/// met de standaardrechten te schrijven.
-Future<bool> _restrict(String path) async {
-  try {
-    return await chmodPath('600', path);
-  } on ProcessException {
-    return false;
   }
 }

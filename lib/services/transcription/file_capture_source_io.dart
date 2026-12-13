@@ -24,6 +24,7 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
+import '../../utils/executable_path.dart';
 import '../../utils/log.dart';
 import 'capture_source.dart';
 import 'bundled_audio_helper_io.dart';
@@ -68,11 +69,18 @@ class IoFileCaptureSource extends FileCaptureSource {
       return extended;
     }
     // ffmpeg via PATH — bewust geen uitvoering: alleen bestaanstoets.
-    final pathVar = Platform.environment['PATH'] ?? '';
-    final sep = Platform.isWindows ? ';' : ':';
+    final pathVar =
+        Platform.environment.entries
+            .where(
+              (entry) => Platform.isWindows
+                  ? entry.key.toUpperCase() == 'PATH'
+                  : entry.key == 'PATH',
+            )
+            .firstOrNull
+            ?.value ??
+        '';
     final name = Platform.isWindows ? 'ffmpeg.exe' : 'ffmpeg';
-    for (final dir in pathVar.split(sep)) {
-      if (dir.isEmpty) continue;
+    for (final dir in executablePathDirectories(pathVar)) {
       final candidate = p.join(dir, name);
       if (await File(candidate).exists()) return candidate;
     }
@@ -572,6 +580,7 @@ class IoFileCaptureSession extends FileCaptureSession {
     var t = stderr.replaceAll(_info.path, '<bron>');
     if (stagedInput != null) t = t.replaceAll(stagedInput, '<invoer>');
     t = t
+        .replaceAll(RegExp(r'\b[a-zA-Z]:[\/][^\r\n]*|\\\\[^\r\n]*'), '<pad>')
         .replaceAll(RegExp(r'(/[\w.\-]+){2,}/?'), '<pad>')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();

@@ -13,30 +13,28 @@
 #include <epoxy/gl.h>
 #include <epoxy/egl.h>
 
-// EGLImage extension function pointers
-typedef EGLImageKHR (*PFNEGLCREATEIMAGEKHRPROC)(EGLDisplay dpy, EGLContext ctx, EGLenum target, EGLClientBuffer buffer, const EGLint *attrib_list);
-typedef EGLBoolean (*PFNEGLDESTROYIMAGEKHRPROC)(EGLDisplay dpy, EGLImageKHR image);
-typedef void (*PFNGLEGLIMAGETARGETTEXTURE2DOESPROC)(GLenum target, GLeglImageOES image);
+// Keep the driver entry points separate from libepoxy's dispatch slots.
+static PFNEGLCREATEIMAGEKHRPROC create_image;
+static PFNEGLDESTROYIMAGEKHRPROC destroy_image;
+static PFNGLEGLIMAGETARGETTEXTURE2DOESPROC bind_image;
 
-// Define the extension functions
-#ifndef eglCreateImageKHR
-static PFNEGLCREATEIMAGEKHRPROC eglCreateImageKHR = NULL;
-#endif
-#ifndef eglDestroyImageKHR
-static PFNEGLDESTROYIMAGEKHRPROC eglDestroyImageKHR = NULL;
-#endif
-#ifndef glEGLImageTargetTexture2DOES
-static PFNGLEGLIMAGETARGETTEXTURE2DOESPROC glEGLImageTargetTexture2DOES = NULL;
-#endif
-
-static void init_egl_image_extensions() {
-  static gboolean initialized = FALSE;
-  if (!initialized) {
-    eglCreateImageKHR = (PFNEGLCREATEIMAGEKHRPROC)eglGetProcAddress("eglCreateImageKHR");
-    eglDestroyImageKHR = (PFNEGLDESTROYIMAGEKHRPROC)eglGetProcAddress("eglDestroyImageKHR");
-    glEGLImageTargetTexture2DOES = (PFNGLEGLIMAGETARGETTEXTURE2DOESPROC)eglGetProcAddress("glEGLImageTargetTexture2DOES");
-    initialized = TRUE;
+bool texture_gl_egl_images_supported(EGLDisplay display) {
+  if (!epoxy_has_egl_extension(display, "EGL_KHR_gl_texture_2D_image") ||
+      !epoxy_has_egl_extension(display, "EGL_KHR_image_base") ||
+      !epoxy_has_gl_extension("GL_OES_EGL_image")) {
+    return false;
   }
+  static gsize initialized = 0;
+  if (g_once_init_enter(&initialized)) {
+    create_image = reinterpret_cast<PFNEGLCREATEIMAGEKHRPROC>(
+        eglGetProcAddress("eglCreateImageKHR"));
+    destroy_image = reinterpret_cast<PFNEGLDESTROYIMAGEKHRPROC>(
+        eglGetProcAddress("eglDestroyImageKHR"));
+    bind_image = reinterpret_cast<PFNGLEGLIMAGETARGETTEXTURE2DOESPROC>(
+        eglGetProcAddress("glEGLImageTargetTexture2DOES"));
+    g_once_init_leave(&initialized, 1);
+  }
+  return create_image && destroy_image && bind_image;
 }
 
 struct _TextureGL {
@@ -81,7 +79,7 @@ static void texture_gl_dispose(GObject* object) {
   // Clean up EGLImage
   if (self->egl_image != EGL_NO_IMAGE_KHR && video_output != NULL) {
     EGLDisplay egl_display = video_output_get_egl_display(video_output);
-    eglDestroyImageKHR(egl_display, self->egl_image);
+    destroy_image(egl_display, self->egl_image);
     self->egl_image = EGL_NO_IMAGE_KHR;
   }
   
@@ -119,7 +117,6 @@ static void texture_gl_class_init(TextureGLClass* klass) {
 }
 
 TextureGL* texture_gl_new(VideoOutput* video_output) {
-  init_egl_image_extensions();
   TextureGL* self = TEXTURE_GL(g_object_new(texture_gl_get_type(), NULL));
   self->video_output = video_output;
   return self;
@@ -160,7 +157,7 @@ gboolean texture_gl_populate_texture(FlTextureGL* texture,
         glDeleteTextures(1, &self->mpv_texture);
         glDeleteFramebuffers(1, &self->fbo);
         if (self->egl_image != EGL_NO_IMAGE_KHR) {
-          eglDestroyImageKHR(egl_display, self->egl_image);
+          destroy_image(egl_display, self->egl_image);
         }
       }
       
@@ -183,7 +180,7 @@ gboolean texture_gl_populate_texture(FlTextureGL* texture,
       
       // Create EGLImage from mpv's texture
       EGLint egl_image_attribs[] = { EGL_NONE };
-      self->egl_image = eglCreateImageKHR(
+      self->egl_image = create_image(
           egl_display,
           egl_context,
           EGL_GL_TEXTURE_2D_KHR,
@@ -199,6 +196,10 @@ gboolean texture_gl_populate_texture(FlTextureGL* texture,
       // Switch back to Flutter's context to create/update Flutter's texture
       eglMakeCurrent(flutter_display, flutter_draw, flutter_read, flutter_context);
       
+      if (self->egl_image == EGL_NO_IMAGE_KHR) {
+        return FALSE;
+      }
+
       // Free previous Flutter texture
       if (!first_frame && self->name != 0) {
         glDeleteTextures(1, &self->name);
@@ -211,7 +212,7 @@ gboolean texture_gl_populate_texture(FlTextureGL* texture,
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-      glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, self->egl_image);
+      bind_image(GL_TEXTURE_2D, self->egl_image);
       glBindTexture(GL_TEXTURE_2D, 0);
       
       self->current_width = required_width;

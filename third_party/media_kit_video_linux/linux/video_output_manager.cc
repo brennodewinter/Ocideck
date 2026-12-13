@@ -24,7 +24,7 @@ static void video_output_manager_init(VideoOutputManager* self) {
 
 static void video_output_manager_dispose(GObject* object) {
   VideoOutputManager* self = VIDEO_OUTPUT_MANAGER(object);
-  g_hash_table_unref(self->video_outputs);
+  g_clear_pointer(&self->video_outputs, g_hash_table_unref);
   G_OBJECT_CLASS(video_output_manager_parent_class)->dispose(object);
 }
 

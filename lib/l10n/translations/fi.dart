@@ -1538,6 +1538,10 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS esti pääsyn yhteen tai useampaan kansioon.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Lataa tämä iCloud-tiedosto Finderissa ja avaa se sitten uudelleen.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Tiedostonvalitsinta ei voi avata tässä istunnossa.',
   'Voorbeeldstellingen': 'Esimerkkiväitteet',

@@ -17,4 +17,11 @@ void main() {
       expect(recoveryProcessIsAlive(invalid), isNull);
     }
   }, skip: !supported);
+
+  test('Windows recovery ignores a PID with another creation time', () {
+    final current = recoveryProcessCreationTime();
+    expect(current, isNotNull);
+    expect(recoveryProcessIsAlive(pid, creationTime: current), isTrue);
+    expect(recoveryProcessIsAlive(pid, creationTime: current! - 1), isFalse);
+  }, skip: !Platform.isWindows);
 }

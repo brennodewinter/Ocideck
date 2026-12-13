@@ -17,6 +17,7 @@ struct _MyApplication {
   // The clipboard write path: the pasteboard package has no Linux branch for
   // writeImage, so the Dart side calls this channel instead (issue #758).
   FlMethodChannel* clipboard_channel;
+  FlMethodChannel* trash_channel;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -175,6 +176,39 @@ static void clipboard_method_call_cb(FlMethodChannel* channel,
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
   }
   fl_method_call_respond(method_call, response, nullptr);
+}
+
+static void trash_method_call_cb(FlMethodChannel*, FlMethodCall* call,
+                                 gpointer) {
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (strcmp(fl_method_call_get_name(call), "recycle") != 0) {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  } else {
+    FlValue* args = fl_method_call_get_args(call);
+    FlValue* path = args && fl_value_get_type(args) == FL_VALUE_TYPE_MAP
+                        ? fl_value_lookup_string(args, "path")
+                        : nullptr;
+    if (path && fl_value_get_type(path) == FL_VALUE_TYPE_STRING &&
+        g_path_is_absolute(fl_value_get_string(path))) {
+      g_autoptr(GFile) file = g_file_new_for_path(fl_value_get_string(path));
+      g_file_trash_async(
+          file, G_PRIORITY_DEFAULT, nullptr,
+          [](GObject* source, GAsyncResult* finished, gpointer data) {
+            g_autoptr(FlMethodCall) pending = FL_METHOD_CALL(data);
+            g_autoptr(GError) error = nullptr;
+            g_autoptr(FlValue) result = fl_value_new_bool(
+                g_file_trash_finish(G_FILE(source), finished, &error));
+            g_autoptr(FlMethodResponse) reply =
+                FL_METHOD_RESPONSE(fl_method_success_response_new(result));
+            fl_method_call_respond(pending, reply, nullptr);
+          },
+          g_object_ref(call));
+      return;
+    }
+    response = FL_METHOD_RESPONSE(fl_method_error_response_new(
+        "invalid_path", "recycle requires an absolute path", nullptr));
+  }
+  fl_method_call_respond(call, response, nullptr);
 }
 
 // Workaround for Flutter #196476 (issue #3106): on Wayland, Flutter's
@@ -381,6 +415,11 @@ static void my_application_activate(GApplication* application) {
   fl_method_channel_set_method_call_handler(
       self->clipboard_channel, clipboard_method_call_cb, self, nullptr);
 
+  self->trash_channel = fl_method_channel_new(
+      messenger, "ocideck/trash", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->trash_channel, trash_method_call_cb, nullptr, nullptr);
+
   // A second launch activates this window, even while the audience window
   // has focus. Remove the handler as soon as its window is destroyed.
   g_autoptr(FlMethodChannel) window_channel = fl_method_channel_new(
@@ -442,6 +481,7 @@ static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_object(&self->clipboard_channel);
+  g_clear_object(&self->trash_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

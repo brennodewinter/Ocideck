@@ -1132,7 +1132,7 @@ paths in `network_sink_guard_test.dart`. A change asks for a model review.
 After reviewing the boundary, run
 `dart run tool/check_dated_claims.dart --write-assurance-inventory`.
 
-<!-- assurance-inventory network-sinks: 38 ac8b801d0b72abc0d7f1441c938b0c290ea08846acbd94be2c26feff37dcb11a -->
+<!-- assurance-inventory network-sinks: 37 09ccb596:6ec527af:0739cf67:22659615:8c8201f0:4b28a503:231b1981:469bd002 -->
 
 ## PostMessage Markdown transfer (browser coupling, #2827)
 

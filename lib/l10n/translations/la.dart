@@ -1549,6 +1549,10 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS aditum ad unum pluresve directorios negavit.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Hoc documentum iCloud in Finder deprome, deinde iterum aperi.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Selector fasciculorum in hac sessione aperiri non potest.',
   'Voorbeeldstellingen': 'Exempla enuntiatorum',

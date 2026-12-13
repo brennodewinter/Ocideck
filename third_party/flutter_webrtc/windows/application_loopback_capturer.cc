@@ -9,6 +9,7 @@
 #include <mmdeviceapi.h>
 #include <roapi.h>
 #include <timeapi.h>
+#include <utility>
 
 // ---------------------------------------------------------------------------
 // ApplicationLoopbackAudio API types
@@ -65,13 +66,20 @@ class ActivationCompletionHandler
   IAudioClient* client_ = nullptr;
   HRESULT activation_result_ = E_FAIL;
 
+  ~ActivationCompletionHandler() {
+    if (client_) client_->Release();
+  }
+
   // IActivateAudioInterfaceCompletionHandler
   HRESULT STDMETHODCALLTYPE ActivateCompleted(
       IActivateAudioInterfaceAsyncOperation* op) override {
     IUnknown* unk = nullptr;
-    op->GetActivateResult(&activation_result_, &unk);
-    if (SUCCEEDED(activation_result_) && unk) {
-      unk->QueryInterface(IID_PPV_ARGS(&client_));
+    const HRESULT retrieved = op->GetActivateResult(&activation_result_, &unk);
+    if (FAILED(retrieved)) activation_result_ = retrieved;
+    if (unk) {
+      if (SUCCEEDED(activation_result_)) {
+        activation_result_ = unk->QueryInterface(IID_PPV_ARGS(&client_));
+      }
       unk->Release();
     }
     if (event_) SetEvent(event_.get());
@@ -106,7 +114,7 @@ class ActivationCompletionHandler
   }
 
  private:
-  volatile ULONG ref_ = 1;
+  volatile LONG ref_ = 1;
 };
 
 // ---------------------------------------------------------------------------
@@ -117,15 +125,43 @@ ApplicationLoopbackCapturer::ApplicationLoopbackCapturer() = default;
 
 ApplicationLoopbackCapturer::~ApplicationLoopbackCapturer() {
   Stop();
+  if (target_process_) CloseHandle(target_process_);
+}
+
+bool ApplicationLoopbackCapturer::SetTargetWindow(HWND window) {
+  DWORD pid = 0;
+  if (!GetWindowThreadProcessId(window, &pid) || pid == 0) return false;
+  auto process = OpenProcess(SYNCHRONIZE, FALSE, pid);
+  if (!process) return false;
+  DWORD current_pid = 0;
+  if (!GetWindowThreadProcessId(window, &current_pid) || current_pid != pid ||
+      WaitForSingleObject(process, 0) != WAIT_TIMEOUT) {
+    CloseHandle(process);
+    return false;
+  }
+  if (target_process_) CloseHandle(target_process_);
+  target_process_ = process;
+  target_pid_ = pid;
+  return true;
+}
+
+bool ApplicationLoopbackCapturer::TargetStillRunning() const {
+  return !target_process_ ||
+         WaitForSingleObject(target_process_, 0) == WAIT_TIMEOUT;
 }
 
 bool ApplicationLoopbackCapturer::Start(
     scoped_refptr<RTCAudioSource> source) {
   if (running_) return true;
+  if (!TargetStillRunning()) return false;
 
     source_ = source;
 
   audio_client_ = TryInitApplicationLoopback();
+  if (audio_client_ && !TargetStillRunning()) {
+    Stop();
+    return false;
+  }
   if (!audio_client_) {
     std::cerr << "[LoopbackCapturer] ApplicationLoopback init failed.\n";
     return false;
@@ -200,7 +236,6 @@ bool ApplicationLoopbackCapturer::Start(
 }
 
 void ApplicationLoopbackCapturer::Stop() {
-  if (!running_) return;
   running_ = false;
 
   // Wake the capture thread so it can exit the WaitForSingleObject loop.
@@ -261,6 +296,13 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
 
     auto* handler = new ActivationCompletionHandler();
 
+    if (!handler->event_) {
+      handler->Release();
+      RoUninitialize();
+      SetEvent(done_event);
+      return;
+    }
+
     AUDIOCLIENT_ACTIVATION_PARAMS ap = {};
     ap.ActivationType = AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK;
     if (target_pid_ != 0) {
@@ -301,20 +343,16 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
     }
 
 
-    // Failed to create the event in the handler — can't continue.
-    // Abort the activation attempt and clean up, which will cause the callback to never fire.
-    if (!handler->event_) {
-      std::cerr << "[LoopbackCapturer] CreateEvent failed for activation handler.\n";
+    // Windows retains its own handler reference until the completion callback.
+    // Read the result only once the callback has published it via the event.
+    const DWORD waited = WaitForSingleObject(handler->event_.get(), 5000);
+    if (async_op) async_op->Release();
+    if (waited != WAIT_OBJECT_0) {
       handler->Release();
       RoUninitialize();
       SetEvent(done_event);
       return;
     }
-    // MTA: the callback fires on a threadpool thread — no message pump needed.
-    // wait for the callback to signal completion (or timeout after 5 seconds, which
-    // should never happen under normal circumstances).
-    WaitForSingleObject(handler->event_.get(), 5000);
-    if (async_op) async_op->Release();
 
     if (FAILED(handler->activation_result_) || !handler->client_) {
       std::cerr << "[LoopbackCapturer] Activation completed with error: 0x"
@@ -325,7 +363,7 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
       return;
     }
 
-    IAudioClient* client = handler->client_;
+    IAudioClient* client = std::exchange(handler->client_, nullptr);
     handler->Release();
 
     // GetMixFormat is not supported on the loopback IAudioClient (E_NOTIMPL).
@@ -405,8 +443,8 @@ IAudioClient* ApplicationLoopbackCapturer::TryInitApplicationLoopback() {
   });
 
   WaitForSingleObject(done_event, 7000);
-  CloseHandle(done_event);
   worker.join();
+  CloseHandle(done_event);
 
   if (!result.client) return nullptr;
   mix_format_ = result.fmt;
@@ -460,23 +498,30 @@ void ApplicationLoopbackCapturer::CaptureThread() {
   // Temporary conversion buffer (reused across packets).
   std::vector<int16_t> conv;
 
-  while (running_) {
+  while (running_ && TargetStillRunning()) {
     DWORD wait_result =
         WaitForSingleObject(buffer_ready_event_, /*dwMilliseconds=*/200);
     if (!running_) break;
     if (wait_result == WAIT_TIMEOUT) continue;
     if (wait_result != WAIT_OBJECT_0) break;
 
-    UINT32 packet_size = 0;
-    while (SUCCEEDED(capture_client_->GetNextPacketSize(&packet_size)) &&
-           packet_size > 0) {
+    while (running_ && TargetStillRunning()) {
+      UINT32 packet_size = 0;
+      if (FAILED(capture_client_->GetNextPacketSize(&packet_size))) {
+        running_ = false;
+        break;
+      }
+      if (packet_size == 0) break;
       BYTE*  data       = nullptr;
       UINT32 num_frames = 0;
       DWORD  flags      = 0;
 
       HRESULT hr = capture_client_->GetBuffer(&data, &num_frames, &flags,
                                               nullptr, nullptr);
-      if (FAILED(hr)) break;
+      if (FAILED(hr)) {
+        running_ = false;
+        break;
+      }
 
       if (num_frames > 0) {
         // For silent packets write zeros; for real packets convert to int16.
@@ -523,10 +568,15 @@ void ApplicationLoopbackCapturer::CaptureThread() {
           }
         }
       }
-      capture_client_->ReleaseBuffer(num_frames);
+      if (FAILED(capture_client_->ReleaseBuffer(num_frames))) {
+        running_ = false;
+        break;
+      }
     }
   }
 
+  running_ = false;
+  audio_client_->Stop();
   if (task) AvRevertMmThreadCharacteristics(task);
   CoUninitialize();
 }

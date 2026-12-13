@@ -5,6 +5,28 @@ import 'package:path/path.dart' as p;
 
 import '../services/asset_staging.dart';
 
+/// Ask the filesystem about alternate spellings of existing paths.
+bool sameFilesystemEntry(String first, String second) {
+  try {
+    return FileSystemEntity.identicalSync(first, second);
+  } on FileSystemException {
+    return false;
+  }
+}
+
+bool _equalOrWithin(String base, String candidate) {
+  if (p.equals(base, candidate) || p.isWithin(base, candidate)) return true;
+  if (!Platform.isMacOS || !p.isAbsolute(base) || !p.isAbsolute(candidate)) {
+    return false;
+  }
+  final depth = p.split(base).length;
+  final parts = p.split(candidate);
+  if (parts.length < depth) return false;
+  // APFS volumes can use different case rules. Check the directory identity
+  // on this volume before accepting any alternate spelling of its prefix.
+  return sameFilesystemEntry(base, p.joinAll(parts.take(depth)));
+}
+
 /// [resolveSlideAssetPath] plus a symlink check: resolves the real (symlink-
 /// followed) path and returns null if it escapes the project. This catches a
 /// symlink *inside* the project that points outside it — which the lexical
@@ -20,9 +42,9 @@ String? resolveContainedRealPath(String path, String? projectPath) {
   final resolved = resolveSlideAssetPath(path, projectPath);
   if (resolved == null || projectPath == null) return resolved;
   try {
-    return _isInsideRealBase(resolved, projectPath)
-        ? File(resolved).resolveSymbolicLinksSync()
-        : null;
+    final realBase = Directory(projectPath).resolveSymbolicLinksSync();
+    final real = File(resolved).resolveSymbolicLinksSync();
+    return _equalOrWithin(realBase, real) ? real : null;
   } on FileSystemException {
     try {
       final realBase = Directory(projectPath).resolveSymbolicLinksSync();
@@ -34,21 +56,11 @@ String? resolveContainedRealPath(String path, String? projectPath) {
         ancestor = parent;
       }
       final realAncestor = File(ancestor).resolveSymbolicLinksSync();
-      return realAncestor == realBase || p.isWithin(realBase, realAncestor)
-          ? resolved
-          : null;
+      return _equalOrWithin(realBase, realAncestor) ? resolved : null;
     } on FileSystemException {
       return null;
     }
   }
-}
-
-/// True when [resolved]'s real (symlink-followed) path is inside [projectPath].
-/// Throws [FileSystemException] when the path is missing/unresolvable.
-bool _isInsideRealBase(String resolved, String projectPath) {
-  final realBase = Directory(projectPath).resolveSymbolicLinksSync();
-  final real = File(resolved).resolveSymbolicLinksSync();
-  return real == realBase || p.isWithin(realBase, real);
 }
 
 /// Een afbeeldingspad dat de projectgrens ontsnapt — door de beeld- en
@@ -90,7 +102,7 @@ Future<String?> containedRealPathOrNull(
     final realBase = await Directory(projectPath).resolveSymbolicLinks();
     try {
       final real = await File(resolved).resolveSymbolicLinks();
-      return real == realBase || p.isWithin(realBase, real) ? real : null;
+      return _equalOrWithin(realBase, real) ? real : null;
     } on FileSystemException {
       // Ontbrekend bestand: alleen doorlaten als de bestaande voorouder
       // binnen de echte projectroot ligt.
@@ -111,7 +123,7 @@ bool _existingAncestorInside(String resolved, String realBase) {
   }
   try {
     final realAncestor = File(ancestor).resolveSymbolicLinksSync();
-    return realAncestor == realBase || p.isWithin(realBase, realAncestor);
+    return _equalOrWithin(realBase, realAncestor);
   } on FileSystemException {
     return false;
   }
@@ -134,8 +146,7 @@ String? resolveProjectAbsolute(String? basePath, String path) {
     return null;
   }
   final abs = p.normalize(path);
-  if (abs != basePath && !p.isWithin(basePath, abs)) return null;
-  return abs;
+  return _equalOrWithin(p.normalize(basePath), abs) ? abs : null;
 }
 
 /// Resolves a slide asset path for display/playback.
@@ -267,7 +278,7 @@ String? resolveContainedWritePath(String path, String projectPath) {
       ancestor = parent;
     }
     final real = File(ancestor).resolveSymbolicLinksSync();
-    if (real != realBase && !p.isWithin(realBase, real)) return null;
+    if (!_equalOrWithin(realBase, real)) return null;
     return resolved;
   } on FileSystemException {
     return null;

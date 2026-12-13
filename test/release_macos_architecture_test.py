@@ -54,6 +54,7 @@ class MacOSArchitectureTest(unittest.TestCase):
         self.required = [
             "Contents/MacOS/OciDeck", "Contents/Frameworks/App.framework/App",
             "Contents/Frameworks/FlutterMacOS.framework/FlutterMacOS",
+            "Contents/Helpers/ffmpeg",
             "Contents/Helpers/whisper-cli",
         ]
         for relative in self.required:
@@ -65,9 +66,14 @@ class MacOSArchitectureTest(unittest.TestCase):
         path.write_bytes(content)
         return path
 
-    def test_universal_startup_and_whisper_pass_with_host_ffmpeg_unchanged(self):
-        self.write("Contents/Helpers/ffmpeg", thin(ARM))
-        self.assertEqual(len(gate.check_bundle(self.app)), 4)
+    def test_universal_helpers_are_scanned(self):
+        self.write("Contents/Helpers/additional", universal())
+        self.assertEqual(len(gate.check_bundle(self.app)), 6)
+
+    def test_thin_optional_helper_is_rejected(self):
+        self.write("Contents/Helpers/additional", thin(ARM))
+        with self.assertRaisesRegex(gate.ArchitectureError, "additional"):
+            gate.check_bundle(self.app)
 
     def test_arm_only_regression_fails_for_each_required_component(self):
         for relative in self.required:
@@ -82,13 +88,13 @@ class MacOSArchitectureTest(unittest.TestCase):
             with self.subTest(cpu=cpu):
                 self.write(self.required[-1], universal(minimums={cpu: 0x0C0001}))
                 with self.assertRaisesRegex(
-                    gate.ArchitectureError, f"Whisper {gate.CPUS[cpu]} targets macOS 12.0.1"
+                    gate.ArchitectureError, f"Helper {gate.CPUS[cpu]} targets macOS 12.0.1"
                 ):
                     gate.check_bundle(self.app)
 
     def test_legacy_whisper_deployment_command_is_supported(self):
         self.write(self.required[-1], universal(legacy=True))
-        self.assertEqual(len(gate.check_bundle(self.app)), 4)
+        self.assertEqual(len(gate.check_bundle(self.app)), 5)
 
     def test_whisper_without_deployment_command_fails(self):
         data = struct.pack("<8I", 0xFEEDFACF, ARM, 0, 2, 0, 0, 0, 0)
@@ -109,7 +115,7 @@ class MacOSArchitectureTest(unittest.TestCase):
     def test_framework_alias_is_checked_without_counting_twice(self):
         alias = self.app / "Contents/Frameworks/alias.dylib"
         alias.symlink_to("App.framework/App")
-        self.assertEqual(len(gate.check_bundle(self.app)), 4)
+        self.assertEqual(len(gate.check_bundle(self.app)), 5)
 
     def test_outside_bundle_code_is_refused(self):
         outside = Path(self.temp.name) / "outside"

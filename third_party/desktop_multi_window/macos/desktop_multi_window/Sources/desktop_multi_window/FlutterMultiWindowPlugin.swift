@@ -46,8 +46,12 @@ public class FlutterMultiWindowPlugin: NSObject, FlutterPlugin {
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let isWindowEvent = call.method.hasPrefix("window_")
         if isWindowEvent {
-            let arguments = call.arguments as! [String: Any?]
-            let windowId = arguments["windowId"] as! WindowId
+            guard let arguments = call.arguments as? [String: Any?],
+                let windowId = arguments["windowId"] as? WindowId
+            else {
+                result(FlutterError(code: "INVALID_ARGUMENTS", message: "Expected windowId", details: nil))
+                return
+            }
             guard let window = MultiWindowManager.shared.windows[windowId] else {
                 result(
                     FlutterError(
@@ -62,7 +66,10 @@ public class FlutterMultiWindowPlugin: NSObject, FlutterPlugin {
 
         switch call.method {
         case "createWindow":
-            let arguments = call.arguments as! [String: Any?]
+            guard let arguments = call.arguments as? [String: Any?] else {
+                result(FlutterError(code: "INVALID_ARGUMENTS", message: "Expected configuration", details: nil))
+                return
+            }
             let windowId = MultiWindowManager.shared.CreateWindow(arguments: arguments)
             result(windowId)
         case "getWindowDefinition":
@@ -131,8 +138,9 @@ class MultiWindowManager: NSObject {
         window.contentViewController = flutterViewController
         window.setFrame(NSRect(x: 0, y: 0, width: 800, height: 600), display: true)
 
-        window.orderFront(nil)
-        window.setIsVisible(!config.hiddenAtLaunch)
+        if !config.hiddenAtLaunch {
+            window.orderFront(nil)
+        }
 
         FlutterMultiWindowPlugin.onWindowCreatedCallback?(flutterViewController)
 

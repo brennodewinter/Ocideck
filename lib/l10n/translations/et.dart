@@ -1530,6 +1530,10 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS keelas juurdepääsu ühele või mitmele kaustale.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Laadi see iCloudi fail Finderis alla ja ava see uuesti.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Failivalijat ei saa selles seansis avada.',
   'Voorbeeldstellingen': 'Näidisväited',

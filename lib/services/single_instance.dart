@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../platform/launch_files.dart';
+import '../utils/private_file_system.dart';
 import '../utils/log.dart';
 
 /// Eén exemplaar per gebruiker via een Unix-socket — de Linux-tegenhanger van
@@ -89,33 +90,8 @@ class SingleInstanceGuard {
     }
     try {
       final real = await Directory(runtimeDir).resolveSymbolicLinks();
-      if (await FileSystemEntity.type(real, followLinks: false) !=
-          FileSystemEntityType.directory) {
-        return null;
-      }
-      // /proc/self hoort bij het stat-proces zelf, dat met onze uid draait.
-      // Het uitvoerformaat bestaat uit twee korte regels met uid en modus.
-      final stat = await Process.start('/usr/bin/stat', [
-        '-Lc',
-        '%u:%a',
-        '--',
-        '/proc/self',
-        real,
-      ], includeParentEnvironment: false);
-      try {
-        final results = await Future.wait<Object>([
-          stat.exitCode,
-          utf8.decoder.bind(stat.stdout).join(),
-          stat.stderr.drain<void>().then((_) => ''),
-        ]).timeout(const Duration(seconds: 1));
-        if (results[0] != 0) return null;
-        final lines = (results[1] as String).trim().split('\n');
-        final uid = lines.first.split(':').first;
-        if (lines.length == 2 && lines[1] == '$uid:700') {
-          return p.join(real, 'ocideck.sock');
-        }
-      } on TimeoutException {
-        stat.kill(ProcessSignal.sigkill);
+      if (isLinuxPrivateDirectory(real)) {
+        return p.join(real, 'ocideck.sock');
       }
     } catch (error) {
       logWarning('SingleInstanceGuard: privédirectory niet beschikbaar', error);

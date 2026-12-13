@@ -120,7 +120,11 @@ find_iscc() {
 
 find_signtool() {
   if [ -n "${OCIDECK_SIGNTOOL:-}" ]; then
-    [ -x "$OCIDECK_SIGNTOOL" ] && { echo "$OCIDECK_SIGNTOOL"; return 0; }
+    local signtool="$OCIDECK_SIGNTOOL"
+    if command -v cygpath >/dev/null 2>&1; then
+      signtool="$(cygpath -u "$signtool")"
+    fi
+    [ -x "$signtool" ] && { echo "$signtool"; return 0; }
     echo "signtool.exe not found at '$OCIDECK_SIGNTOOL' (from the environment)." >&2
     return 1
   fi
@@ -134,7 +138,7 @@ find_signtool() {
   local kits="/c/Program Files (x86)/Windows Kits/10/bin"
   find "$kits" -maxdepth 3 -path '*/10.*/x64/signtool.exe' 2>/dev/null \
       | sort -Vr | head -n 1 | grep . && return 0
-  find "$kits" -maxdepth 2 -path '*/x64/signtool.exe' 2>/dev/null | grep .
+  find "$kits" -maxdepth 2 -path '*/x64/signtool.exe' -print -quit 2>/dev/null | grep .
 }
 
 ISCC="$(find_iscc)" || {
@@ -181,11 +185,12 @@ sign() {
 
 if [ -n "$SIGN_SHA1" ]; then
   echo "Signing the application (certificate $SIGN_SHA1, timestamp $TIMESTAMP_URL)."
-  # Ship the Microsoft OpenMP redistributable with its original signature.
+  # Preserve Microsoft's signatures on the app-local MSVC redistributables.
   TE_TEKENEN=("$BUNDLE_DIR/ocideck.exe")
   while IFS= read -r extra; do
     TE_TEKENEN+=("$extra")
-  done < <(find "$BUNDLE_DIR" -maxdepth 2 \( -iname '*.dll' -o -name 'app.so' \) ! -iname 'vcomp140.dll' -print | sort)
+  done < <(find "$BUNDLE_DIR" -type f \( -iname '*.dll' -o -name 'app.so' \) \
+    ! -iname 'vcomp140.dll' ! -iname 'msvcp140*.dll' ! -iname 'vcruntime140*.dll' -print | sort)
   sign "${TE_TEKENEN[@]}"
 fi
 

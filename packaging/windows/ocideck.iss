@@ -66,6 +66,9 @@ DefaultDirName={autopf}\{#AppName}
 UsePreviousAppDir=yes
 UsePreviousPrivileges=yes
 DisableDirPage=auto
+; Keep the running app and every open document intact during an upgrade.
+CloseApplications=no
+AppMutex=Local\OciDeckSingleInstance
 DefaultGroupName={#AppName}
 UninstallDisplayIcon={app}\{#ExeName}
 ; Without this, Setup registers the associations but never tells Explorer to
@@ -107,6 +110,11 @@ Name: "nl"; MessagesFile: "compiler:Languages\Dutch.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+[InstallDelete]
+; Only replace runtime DLLs in a confirmed OciDeck installation directory.
+; User files, subdirectories and previous uninstaller metadata stay in place.
+Type: files; Name: "{app}\*.dll"; Check: IsExistingInstallDirectory
+
 [Files]
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
@@ -130,3 +138,35 @@ Root: HKA; Subkey: "Software\Classes\.md\OpenWithProgids"; ValueType: string; Va
 
 [Run]
 Filename: "{app}\{#ExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+
+
+[Code]
+const
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{5AEB475C-9E67-475B-BB99-F52816B739C8}_is1';
+
+function InitializeSetup(): Boolean;
+var
+  MachineInstalled, UserInstalled: Boolean;
+  MessageText: String;
+begin
+  MachineInstalled := RegKeyExists(HKLM64, UninstallKey);
+  UserInstalled := RegKeyExists(HKCU, UninstallKey);
+  Result := not ((MachineInstalled and not IsAdminInstallMode) or
+    (UserInstalled and IsAdminInstallMode));
+  if not Result then
+  begin
+    MessageText := 'OciDeck is installed for a different scope. Use the existing installation mode to upgrade.';
+    Log(MessageText);
+    SuppressibleMsgBox(MessageText, mbError, MB_OK, IDOK);
+  end;
+end;
+
+function IsExistingInstallDirectory(): Boolean;
+var
+  PreviousDirectory: String;
+begin
+  PreviousDirectory := '';
+  Result := RegQueryStringValue(HKA, UninstallKey, 'InstallLocation', PreviousDirectory)
+    and (CompareText(RemoveBackslashUnlessRoot(PreviousDirectory),
+      RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0);
+end;

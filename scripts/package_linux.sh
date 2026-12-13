@@ -131,7 +131,7 @@ Version: $VERSION
 Architecture: amd64
 Maintainer: $MAINTAINER
 Installed-Size: $size_kb
-Depends: libgtk-3-0t64 | libgtk-3-0, libsecret-1-0 | libsecret-1-0t64, liblzma5, libxmu6, libgomp1, libayatana-appindicator3-1, libgles2, libegl1, libpulse0, libgstreamer1.0-0, gstreamer1.0-plugins-base, libmpv2 | libmpv1, libwebkit2gtk-4.1-0, gstreamer1.0-plugins-good, gstreamer1.0-libav
+Depends: libc6 (>= 2.39), libgtk-3-0t64 | libgtk-3-0, libsecret-1-0 | libsecret-1-0t64, liblzma5, libxmu6, libgomp1, libayatana-appindicator3-1, libgles2, libegl1, libpulse0, libgstreamer1.0-0, gstreamer1.0-plugins-base, libmpv2 | libmpv1, libwebkit2gtk-4.1-0, gstreamer1.0-plugins-good, gstreamer1.0-libav
 Section: office
 Priority: optional
 Homepage: $HOMEPAGE
@@ -179,8 +179,8 @@ Requires:       libXmu.so.6()(64bit)
 # debuginfo split (nothing to attach) and the strip/brp post-install scripts that
 # would rewrite the shipped .so files. rpmbuild still scans the ELF and bundled
 # libraries and emits soname Requires (libgtk-3.so.0, libsecret-1.so.0,
-# liblzma.so.5, ...) that Fedora and openSUSE both provide — distro-agnostic,
-# unlike hardcoded package names. The bundled libraries become Provides in the
+# liblzma.so.5, ...). Fedora requires RPM Fusion Free for libmpv.so.2.
+# The bundled libraries become Provides in the
 # same package, so their Requires resolve internally.
 %global debug_package %{nil}
 %global __os_install_post %{nil}
@@ -389,12 +389,16 @@ EOF
   # build-finish's icon validator starts bubblewrap, which nested CI containers
   # cannot use; the same checked files are exported directly instead.
   flatpak build-finish --no-exports "$root" \
-    --share=ipc --share=network --socket=x11 --socket=wayland \
+    --share=ipc --share=network --socket=fallback-x11 --socket=wayland \
     --socket=pulseaudio --device=dri --filesystem=home \
     --talk-name=org.freedesktop.secrets >/dev/null
   install -Dm0644 "$DESKTOP" "$root/export/share/applications/$APP_ID.desktop"
   install -Dm0644 "$ICON_SRC" \
     "$root/export/share/icons/hicolor/512x512/apps/$APP_ID.png"
+  for prefix in "$root/files" "$root/export"; do
+    install -Dm0644 "$REPO_ROOT/packaging/linux/$APP_ID.metainfo.xml" \
+      "$prefix/share/metainfo/$APP_ID.metainfo.xml"
+  done
   # Only the icon validator runs without bubblewrap; the shipped app retains
   # the permissions above. Forgejo's Docker runner cannot nest namespaces.
   flatpak build-export --disable-sandbox "$repo" "$root" stable >/dev/null

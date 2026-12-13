@@ -88,7 +88,7 @@ fi
 # Match the tarball by its bare name, tolerating the leading "./" that
 # `sha256sum ./*` writes into the list.
 SHA="$(awk -v f="$ASSET" '{ n = $2; sub(/^\.\//, "", n); if (n == f) print $1 }' "$SUMS")"
-if ! printf '%s\n' "$SHA" | grep -Eq '^[0-9A-Fa-f]{64}$'; then
+if [[ ! "$SHA" =~ ^[0-9A-Fa-f]{64}$ ]]; then
   echo "No unique, valid SHA-256 for $ASSET found in verified SHA256SUMS." >&2
   exit 1
 fi

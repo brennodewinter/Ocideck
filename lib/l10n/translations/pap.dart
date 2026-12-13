@@ -611,6 +611,10 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS a nenga akseso na un òf mas folder.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Descargá e archivo di iCloud aki den Finder i habri’é atrobe.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'E selektor di archivo no por habri den e sesion aki.',
   'Voorbeeldstellingen': 'Ehèmpel di deklarashon',

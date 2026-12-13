@@ -764,6 +764,10 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS denied access to one or more folders.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Download this iCloud file in Finder, then open it again.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'The file picker cannot be opened in this session.',
   'Voorbeeldstellingen': 'Example statements',

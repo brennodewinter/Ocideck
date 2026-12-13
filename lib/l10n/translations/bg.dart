@@ -1557,6 +1557,10 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'macOS weigerde toegang tot een of meer mappen.':
+      'macOS отказа достъп до една или повече папки.',
+  'Download dit iCloud-bestand eerst in Finder en open het daarna opnieuw.':
+      'Изтеглете този файл от iCloud във Finder и го отворете отново.',
   'De bestandskiezer kan in deze sessie niet worden geopend.':
       'Инструментът за избор на файлове не може да бъде отворен в тази сесия.',
   'Voorbeeldstellingen': 'Примерни твърдения',

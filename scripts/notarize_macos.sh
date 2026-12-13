@@ -64,12 +64,14 @@ SKIP_BUILD=0
 NO_PACKAGE=0
 PREFLIGHT=0
 RESUME_NOTARY=0
+AD_HOC=0
 for arg in "$@"; do
   case "$arg" in
     --skip-build) SKIP_BUILD=1 ;;
     --no-package) NO_PACKAGE=1 ;;
     --preflight) PREFLIGHT=1 ;;
     --resume-notary) RESUME_NOTARY=1 ;;
+    --ad-hoc) AD_HOC=1 ;;
     *) echo "Onbekende optie: $arg" >&2; exit 2 ;;
   esac
 done
@@ -77,6 +79,17 @@ done
 if [[ $RESUME_NOTARY -eq 1 && ( $SKIP_BUILD -eq 1 || $PREFLIGHT -eq 1 ) ]]; then
   echo "Combineer --resume-notary alleen met --no-package." >&2
   exit 2
+fi
+
+if [[ $AD_HOC -eq 1 ]]; then
+  if [[ $NO_PACKAGE -ne 1 || $PREFLIGHT -eq 1 || $RESUME_NOTARY -eq 1 ]]; then
+    echo "--ad-hoc vereist --no-package en kan niet met notarisatie worden gecombineerd." >&2
+    exit 2
+  fi
+  IDENTITY=-
+  TIMESTAMP=--timestamp=none
+else
+  TIMESTAMP=--timestamp
 fi
 
 section() { printf '\n== %s ==\n' "$1"; }
@@ -133,7 +146,7 @@ fi
 
 # Vroeg en duidelijk stoppen als de identiteit ontbreekt. Anders faalt codesign
 # pas halverwege met een cryptische melding, na een build van minuten.
-if ! security find-identity -v -p codesigning | grep -qF "$IDENTITY"; then
+if [[ $AD_HOC -eq 0 ]] && ! security find-identity -v -p codesigning | grep -qF "$IDENTITY"; then
   echo "Geen geldige ondertekenidentiteit gevonden: $IDENTITY" >&2
   echo "Aanwezige identiteiten:" >&2
   security find-identity -v -p codesigning >&2 || true
@@ -435,7 +448,7 @@ echo "  in orde: elke verwijzing lost op met exact dezelfde schrijfwijze"
 section "Tekenen (Developer ID + hardened runtime)"
 while IFS= read -r -d '' f; do
   echo "  ${f#"$APP"/Contents/Frameworks/}"
-  codesign --force --options runtime --timestamp -s "$IDENTITY" "$f"
+  codesign --force --options runtime "$TIMESTAMP" -s "$IDENTITY" "$f"
 done < <(find "$APP/Contents/Frameworks" -maxdepth 1 -mindepth 1 \
   \( -name '*.framework' -o -name '*.dylib' \) -print0)
 # De whisper-cli-helper uit #2512 is een apart uitvoerbaar bestand onder
@@ -444,15 +457,20 @@ done < <(find "$APP/Contents/Frameworks" -maxdepth 1 -mindepth 1 \
 if [[ -d "$APP/Contents/Helpers" ]]; then
   while IFS= read -r -d '' f; do
     echo "  ${f#"$APP"/}"
-    codesign --force --options runtime --timestamp -s "$IDENTITY" "$f"
+    codesign --force --options runtime "$TIMESTAMP" -s "$IDENTITY" "$f"
   done < <(find "$APP/Contents/Helpers" -type f -perm -u+x -print0)
 fi
-codesign --force --options runtime --timestamp \
+codesign --force --options runtime "$TIMESTAMP" \
   --entitlements "$ENTITLEMENTS" -s "$IDENTITY" "$APP"
 
 section "Handtekening lokaal verifiëren"
 codesign --verify --deep --strict --verbose=2 "$APP"
 python3 "$ROOT_DIR/tool/check_macos_capture_entitlements.py" "$APP"
+if [[ $AD_HOC -eq 1 ]]; then
+  echo "Ad-hoc ondertekende en lokaal geverifieerde oefenbuild → $APP"
+  exit 0
+fi
+python3 "$ROOT_DIR/tool/check_macos_capture_entitlements.py" --require-app-group "$APP"
 
 # Bewaar de oorspronkelijke inzendzip; expliciet hervatten bouwt/tekent/zipt niets opnieuw.
 section "Inzendzip vastleggen"

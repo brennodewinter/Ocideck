@@ -36,12 +36,14 @@ class WebviewWinFloatingPlugin : public flutter::Plugin {
   // Jacky {
   HWND m_nativeHWND;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> m_MethodChannel;
-  std::map<int, MyWebView*> m_webviewMap;
+  using CreationResult = flutter::MethodResult<flutter::EncodableValue>;
+  std::map<int, std::shared_ptr<MyWebView>> m_webviewMap;
+  std::map<int, std::shared_ptr<CreationResult>> m_pendingCreations;
 
-  void WebviewWinFloatingPlugin::createWebview(const flutter::MethodCall<flutter::EncodableValue> &method_call,
+  void createWebview(const flutter::MethodCall<flutter::EncodableValue> &method_call,
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> &result,
     int webviewId, std::string url, std::string userDataFolder, std::string profileName);
-  void destroyAllWebViews();
+  void destroyAllWebViews(bool notify);
   // Jacky }
 };
 

@@ -12,6 +12,8 @@
 #include <flutter/encodable_value.h>
 #include <flutter/method_channel.h>
 #include <flutter/method_result.h>
+#include <cmath>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -116,10 +118,23 @@ class FlutterWindowWrapper {
         auto hIt = arguments->find(flutter::EncodableValue("height"));
         if (xIt != arguments->end() && yIt != arguments->end() &&
             wIt != arguments->end() && hIt != arguments->end()) {
-          const double x = std::get<double>(xIt->second);
-          const double y = std::get<double>(yIt->second);
-          const double width = std::get<double>(wIt->second);
-          const double height = std::get<double>(hIt->second);
+          const auto* xValue = std::get_if<double>(&xIt->second);
+          const auto* yValue = std::get_if<double>(&yIt->second);
+          const auto* widthValue = std::get_if<double>(&wIt->second);
+          const auto* heightValue = std::get_if<double>(&hIt->second);
+          const auto fitsInt = [](const double* value) {
+            return value && std::isfinite(*value) &&
+                   *value >= (std::numeric_limits<int>::min)() &&
+                   *value <= (std::numeric_limits<int>::max)();
+          };
+          if (!fitsInt(xValue) || !fitsInt(yValue) || !fitsInt(widthValue) ||
+              !fitsInt(heightValue) || *widthValue <= 0 || *heightValue <= 0) {
+            return result->Error("invalid_arguments", "Invalid window geometry");
+          }
+          const double x = *xValue;
+          const double y = *yValue;
+          const double width = *widthValue;
+          const double height = *heightValue;
           ::SetWindowPos(hwnd_, nullptr, static_cast<int>(x),
                          static_cast<int>(y), static_cast<int>(width),
                          static_cast<int>(height),
@@ -228,29 +243,35 @@ class FlutterWindowWrapper {
         return;
       }
 
-      const RECT bounds = monitor_info.rcMonitor;
+      const RECT bounds = moving ? monitor_info.rcWork : monitor_info.rcMonitor;
       if (bounds.right <= bounds.left || bounds.bottom <= bounds.top) {
         result->Error("-1", "invalid display bounds");
         return;
       }
-      if (moving) {
-        if (!::SetWindowPos(hwnd_, nullptr, bounds.left, bounds.top,
-                           bounds.right - bounds.left, bounds.bottom - bounds.top,
-                           SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW)) {
-          result->Error("-1", "unable to move presenter window");
-          return;
-        }
-        result->Success();
+      // WM_DPICHANGED is sent synchronously during SetWindowPos. Both the
+      // runner and the managed window must keep the requested monitor bounds.
+      constexpr wchar_t placement[] = L"OciDeckExplicitMonitorPlacement";
+      if (!::SetPropW(hwnd_, placement, reinterpret_cast<HANDLE>(1))) {
+        result->Error("-1", "unable to set monitor placement state");
         return;
       }
-      ::SetWindowLongPtr(hwnd_, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-      ::SetWindowLongPtr(hwnd_, GWL_EXSTYLE,
-                         (::GetWindowLongPtr(hwnd_, GWL_EXSTYLE) &
-                          ~WS_EX_WINDOWEDGE) |
-                             WS_EX_TOPMOST);
-      ::SetWindowPos(hwnd_, HWND_TOPMOST, bounds.left, bounds.top,
-                     bounds.right - bounds.left, bounds.bottom - bounds.top,
-                     SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+      if (!moving) {
+        ::SetWindowLongPtr(hwnd_, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        ::SetWindowLongPtr(hwnd_, GWL_EXSTYLE,
+                           (::GetWindowLongPtr(hwnd_, GWL_EXSTYLE) &
+                            ~WS_EX_WINDOWEDGE) |
+                               WS_EX_TOPMOST);
+      }
+      const BOOL placed = ::SetWindowPos(
+          hwnd_, moving ? nullptr : HWND_TOPMOST, bounds.left, bounds.top,
+          bounds.right - bounds.left, bounds.bottom - bounds.top,
+          SWP_NOACTIVATE | SWP_SHOWWINDOW |
+              (moving ? SWP_NOZORDER : SWP_FRAMECHANGED));
+      ::RemovePropW(hwnd_, placement);
+      if (!placed) {
+        result->Error("-1", "unable to position window on display");
+        return;
+      }
       result->Success();
     } else {
       result->Error("-1", "unknown method: " + method);

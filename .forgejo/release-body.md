@@ -13,7 +13,7 @@ version in your browser. Editing runs in your tab. Download your work before clo
 | Windows — portable zip | `ocideck-windows-x64-@VERSIE@.zip` |
 | Linux — AppImage (most distributions) | `ocideck-linux-x86_64-@VERSIE@.AppImage` |
 | Linux — Debian / Ubuntu / Mint | `ocideck-linux-amd64-@VERSIE@.deb` |
-| Linux — Fedora / openSUSE | `ocideck-linux-x86_64-@VERSIE@.rpm` |
+| Linux — Fedora with RPM Fusion | `ocideck-linux-x86_64-@VERSIE@.rpm` |
 | Linux — Flatpak (x86-64) | `ocideck-linux-x86_64-@VERSIE@.flatpak` |
 | Linux — Flatpak component inventory (CycloneDX) | `ocideck-linux-x86_64-@VERSIE@.flatpak.cdx.json` |
 | Linux — portable tarball | `ocideck-linux-x64-@VERSIE@.tar.gz` |
@@ -28,13 +28,9 @@ signature over that list.
 
 ## Opening the download on each platform
 
-The macOS build is signed and notarised; the Windows and Linux builds are not
-code-signed. Only Windows warns on first launch — a Linux tarball does not.
-Verify the download below, then:
+Verify the download below before opening it.
 
-**macOS.** Signed with a Developer ID and notarised by Apple — it opens with a
-normal double-click, no workaround needed. (Check with `spctl -a -t exec
-OciDeck.app`: it reports `source=Notarized Developer ID`.)
+**macOS.** @MACOS_OPENING@
 
 **Windows.** Use the installer for installation and upgrades. The zip is an optional portable build.
 
@@ -44,6 +40,8 @@ OciDeck.app`: it reports `source=Notarized Developer ID`.)
   administrator rights, choose the per-user install when it asks. To upgrade,
   close OciDeck and run the new installer: it reuses the existing installation
   folder and replaces the app while keeping your settings and presentations.
+  The winget package upgrades machine-wide installations. For a per-user
+  installation, use the downloaded installer in per-user mode.
 - **Portable zip** (`ocideck-windows-x64-@VERSIE@.zip`) — unpack and run
   `OciDeck/ocideck.exe`. Extract future versions into the same parent folder
   and confirm replacement of existing files. Older downloads used a versioned
@@ -64,9 +62,8 @@ sandbox; the other packages run as normal desktop applications.
 
 - **AppImage** — `chmod +x ocideck-linux-x86_64-@VERSIE@.AppImage`, then run it. One
   file, no installation, works on most distributions.
-- **Debian 13 / Ubuntu / Mint** — `sudo apt install ./ocideck-linux-amd64-@VERSIE@.deb`.
-- **Fedora / openSUSE** — `sudo dnf install ./ocideck-linux-x86_64-@VERSIE@.rpm`
-  (or `sudo zypper install ./ocideck-linux-x86_64-@VERSIE@.rpm`).
+- **Debian 13 / Ubuntu 24.04+ / Mint 22+** — `sudo apt install ./ocideck-linux-amd64-@VERSIE@.deb`.
+- **Fedora with RPM Fusion Free enabled** — `sudo dnf install ./ocideck-linux-x86_64-@VERSIE@.rpm`.
 - **Flatpak** — install Flatpak through your distribution, then add a remote
   that provides GNOME 50 (for example,
   `flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`).
@@ -129,9 +126,7 @@ same host as this download, cross-check that ID against an independent copy — 
 
 Because `SHA256SUMS` covers every file above, one verified signature over the
 list anchors the whole release: tampering with any *listed* artifact breaks its
-checksum, and the signed list is what vouches for those checksums. The macOS build
-additionally carries an Apple notarisation attesting its publisher; for the
-strongest guarantee on any platform, build from source — every artifact above
+checksum, and the signed list is what vouches for those checksums. Every artifact above
 comes from a workflow in this repository that you can read, and `make
 check-toolchain` pins the exact Flutter release used.
 

@@ -58,7 +58,7 @@ hoofdstukken en het restrisico. Draai daarna
 De dagelijkse controle meldt ook dossiers waarvan de review ouder dan
 180 dagen is.
 
-<!-- assurance-inventory service-modules: 207 3d68761d100395d5eed9fc152c62e7583ebf406ae709091aed1a3dbfb8430ce7 -->
+<!-- assurance-inventory service-modules: 207 3d68761d:100395d5:eed9fc15:2c62e758:3ebf406a:e709091a:ed1a3dbf:b8430ce7 -->
 
 ## Waar het product strenger is dan de lat vraagt
 

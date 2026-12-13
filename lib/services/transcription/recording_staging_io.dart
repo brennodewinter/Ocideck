@@ -14,7 +14,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../../utils/chmod.dart';
+import '../../utils/private_file_system.dart';
 import '../../utils/log.dart';
 import 'recording_staging_stub.dart';
 
@@ -95,9 +95,8 @@ class IoRecordingStaging implements RecordingStaging {
   }
 
   static Future<void> _ensureRoot(Directory root) async {
-    if (root.existsSync()) return;
-    await root.create(recursive: true);
-    if (Platform.isLinux && !await chmodPath('700', root.path)) {
+    if (!await root.exists()) await root.create(recursive: true);
+    if (Platform.isLinux && !await restrictLinuxDirectory(root)) {
       throw const FileSystemException(
         'Opname-staging kon niet op eigenaar-alleen worden gezet',
       );

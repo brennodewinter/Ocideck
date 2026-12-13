@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/storage_connection.dart';
-import '../utils/chmod.dart';
+import '../utils/private_file_system.dart';
 import '../utils/log.dart';
 import 'asset_staging.dart';
 import 'git/outbox.dart';
@@ -253,25 +253,19 @@ class DiskTraces {
   /// gewoon lezen. Dan is de tekst in de documentatie onwaar, en dát is het
   /// probleem — niet dat er geen versleuteling is.
   ///
-  /// Dart kent geen `chmod`, dus dit gaat via één vast subproces, met een argv
-  /// zonder schil en zonder invoer van buiten: het pad komt van `path_provider`.
-  /// Alleen op Linux, want alleen daar levert het iets op. Best effort en
-  /// unawaited: een systeem zonder `chmod` mag de start niet tegenhouden.
+  /// Voer de beperking op Linux best effort uit, buiten het opstartpad.
   Future<int> restrictToOwner() async {
     if (kIsWeb || !Platform.isLinux) return 0;
-    final temp = await _temp();
+    final staging = AssetStaging.rootPath;
     final dirs = <Directory?>[
       await _support(),
-      // Nooit de tijdelijke map zelf — dat is `/tmp`, en die is van iedereen.
-      // Alleen onze eigen submap eronder, waar de media van een nog niet
-      // opgeslagen presentatie in staan.
-      if (temp != null) Directory(p.join(temp.path, AssetStaging.rootDirName)),
+      if (staging != null) Directory(staging),
     ];
     var hardened = 0;
     for (final dir in dirs) {
       if (dir == null || !await dir.exists()) continue;
       try {
-        if (await chmodPath('700', dir.path)) hardened++;
+        if (await restrictLinuxDirectory(dir)) hardened++;
       } catch (e) {
         logWarning('DiskTraces: map niet op eigenaar-alleen gezet', e);
       }

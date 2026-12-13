@@ -19,15 +19,14 @@ namespace flutter_webrtc_plugin {
 //
 // Captures audio via ApplicationLoopbackAudio (Win10 20H1+ / Build 19041).
 // Default (target_pid_ == 0): EXCLUDE self PID → captures all system audio.
-// Specific PID (SetTargetProcessId): INCLUDE that PID → captures only that app.
+// Specific window (SetTargetWindow): INCLUDE its process → captures only that app.
 class ApplicationLoopbackCapturer : public LoopbackCapturer {
  public:
   ApplicationLoopbackCapturer();
   ~ApplicationLoopbackCapturer() override;
 
-  // Call before Start() to isolate audio from a specific process.
-  // Pass 0 (default) to capture all system audio.
-  void SetTargetProcessId(DWORD pid) { target_pid_ = pid; }
+  // Resolve the target once and hold its original process handle.
+  bool SetTargetWindow(HWND window);
 
   bool Start(scoped_refptr<RTCAudioSource> source) override;
   void Stop() override;
@@ -67,7 +66,9 @@ class ApplicationLoopbackCapturer : public LoopbackCapturer {
 
   // 0 = capture all system audio (EXCLUDE self).
   // Non-zero = capture only that process (INCLUDE mode).
-  DWORD  target_pid_           = 0;
+  DWORD target_pid_ = 0;
+  HANDLE target_process_ = nullptr;
+  bool TargetStillRunning() const;
 
   typedef int16_t (*SampleExtractor)(const BYTE*);
 

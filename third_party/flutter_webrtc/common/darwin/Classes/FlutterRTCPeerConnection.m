@@ -519,6 +519,8 @@
     [peerConnection.remoteTracks removeObjectForKey:track.trackId];
   }
   for (RTCAudioTrack* track in stream.audioTracks) {
+    [self stopAudioCapturesForTrack:track.trackId
+                   peerConnection:peerConnection.flutterId];
     [peerConnection.remoteTracks removeObjectForKey:track.trackId];
   }
 
@@ -669,6 +671,11 @@
 /** Called when the receiver and its track are removed. */
 - (void)peerConnection:(RTCPeerConnection*)peerConnection
      didRemoveReceiver:(RTCRtpReceiver*)rtpReceiver {
+  RTCMediaStreamTrack* track = rtpReceiver.track;
+  if ([track.kind isEqualToString:@"audio"]) {
+    [self stopAudioCapturesForTrack:track.trackId
+                   peerConnection:peerConnection.flutterId];
+  }
 }
 
 /** Called when the selected ICE candidate pair is changed. */

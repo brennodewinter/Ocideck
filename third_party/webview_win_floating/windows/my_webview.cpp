@@ -7,6 +7,7 @@
 #include <map>
 #include <utility> // std::pair
 #include <regex>
+#include <vector>
 
 #include <windows.h>
 #include <WebView2.h>
@@ -41,10 +42,9 @@ std::string Utf8FromUtf16(LPWSTR wstr) {
 class MyWebViewImpl : public MyWebView
 {
 public:
-    MyWebViewImpl(HWND hWnd,
-        MyWebViewCreateParams params,
-        PCWSTR pwUserDataFolder,
-        PCWSTR pwProfileName);
+    explicit MyWebViewImpl(MyWebViewCreateParams params) : m_params(std::move(params)) {}
+    void Initialize(const std::shared_ptr<MyWebViewImpl>& self, HWND hWnd,
+                    PCWSTR pwUserDataFolder, PCWSTR pwProfileName);
 
     virtual ~MyWebViewImpl() override;
 
@@ -125,15 +125,28 @@ using EnvironmentKey = std::pair<std::wstring, bool>;
 // the offline renderer. WebView2 also requires distinct user-data folders for
 // environments with different browser arguments.
 std::map<EnvironmentKey, WebViewEnvironment> g_environments;
+using EnvironmentCallback = std::function<void(HRESULT, WebViewEnvironment)>;
+std::map<EnvironmentKey, std::vector<EnvironmentCallback>> g_pending_environments;
+
+void CompleteEnvironment(const EnvironmentKey& key, HRESULT result,
+                         WebViewEnvironment environment) {
+    auto entry = g_pending_environments.find(key);
+    if (entry == g_pending_environments.end()) return;
+    auto callbacks = std::move(entry->second);
+    g_pending_environments.erase(entry);
+    if (SUCCEEDED(result)) g_environments[key] = environment;
+    for (const auto& callback : callbacks) callback(result, environment);
+}
 
 // --------------------------------------------------------------------------
 
-MyWebView* MyWebView::Create(HWND hWnd,
+void MyWebView::Create(HWND hWnd,
     MyWebViewCreateParams params,
     PCWSTR pwUserDataFolder,
     PCWSTR pwProfileName)
 {
-    return new MyWebViewImpl(hWnd, params, pwUserDataFolder, pwProfileName);
+    auto view = std::make_shared<MyWebViewImpl>(std::move(params));
+    view->Initialize(view, hWnd, pwUserDataFolder, pwProfileName);
 }
 
 HRESULT InitWebViewRuntime(PCWSTR userDataFolder, bool allowMediaAutoplay,
@@ -149,55 +162,63 @@ HRESULT InitWebViewRuntime(PCWSTR userDataFolder, bool allowMediaAutoplay,
         callback(S_OK, existing->second);
         return S_OK;
     }
+    auto& pending = g_pending_environments[key];
+    pending.push_back(std::move(callback));
+    if (pending.size() > 1) return S_OK;
     auto options = Microsoft::WRL::Make<CoreWebView2EnvironmentOptions>();
     if (allowMediaAutoplay) {
         const auto result = options->put_AdditionalBrowserArguments(
             L"--autoplay-policy=no-user-gesture-required");
-        if (FAILED(result)) { callback(result, WebViewEnvironment{}); return result; }
+        if (FAILED(result)) {
+            CompleteEnvironment(key, result, {});
+            return result;
+        }
     }
     const auto creationResult = CreateCoreWebView2EnvironmentWithOptions(nullptr, userDataFolder, options.Get(),
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
-            [callback, key](HRESULT result, ICoreWebView2Environment* env) -> HRESULT {
+            [key](HRESULT result, ICoreWebView2Environment* env) -> HRESULT {
                 WebViewEnvironment environment = env;
                 if (SUCCEEDED(result) && !env) result = E_POINTER;
-                if (SUCCEEDED(result)) g_environments[key] = environment;
-                callback(result, environment);
+                CompleteEnvironment(key, result, environment);
                 return result;
             }).Get());
-    if (FAILED(creationResult)) callback(creationResult, WebViewEnvironment{});
+    if (FAILED(creationResult)) CompleteEnvironment(key, creationResult, {});
     return creationResult;
 }
 
-HRESULT ReleaseWebViewRuntime()
-{
-    return S_OK;
-}
-
-MyWebViewImpl::MyWebViewImpl(HWND hWnd,
-    MyWebViewCreateParams params,
-    PCWSTR pwUserDataFolder = NULL,
-    PCWSTR pwProfileName = NULL) : m_params(params)
-{
+void MyWebViewImpl::Initialize(const std::shared_ptr<MyWebViewImpl>& self,
+                             HWND hWnd, PCWSTR pwUserDataFolder,
+                             PCWSTR pwProfileName) {
+    const auto params = m_params;
     std::wstring profileName = (pwProfileName != NULL) ? pwProfileName : L"";
 
     InitWebViewRuntime(pwUserDataFolder, params.allowMediaAutoplay,
         [=](HRESULT hr, WebViewEnvironment environment) -> void {
-        if (hr != S_OK) {
-            params.onCreated(hr, NULL);
+        if (params.creationCancelled()) return;
+        if (FAILED(hr)) {
+            params.onCreated(hr, nullptr);
             return;
         }
 
         // Lambda that handles the controller after creation (shared by both paths)
         auto onControllerCreated = Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
             [=](HRESULT hr, ICoreWebView2Controller* controller) -> HRESULT {
-                if (hr != S_OK) {
-                    params.onCreated(hr, NULL);
-                    return hr;
+                if (params.creationCancelled()) {
+                    if (controller) controller->Close();
+                    return S_OK;
+                }
+                if (FAILED(hr) || !controller) {
+                    params.onCreated(FAILED(hr) ? hr : E_POINTER, nullptr);
+                    return FAILED(hr) ? hr : E_POINTER;
                 }
 
-                hr = controller->get_CoreWebView2(&m_pWebview);
-                hr = m_pWebview->get_Settings(&m_pSettings);
                 m_pController = controller;
+                hr = controller->get_CoreWebView2(&m_pWebview);
+                if (SUCCEEDED(hr) && m_pWebview) hr = m_pWebview->get_Settings(&m_pSettings);
+                if (FAILED(hr) || !m_pSettings) {
+                    params.onCreated(FAILED(hr) ? hr : E_POINTER, nullptr);
+                    return FAILED(hr) ? hr : E_POINTER;
+                }
                 if (params.offscreen) {
                     RECT viewport = {0, 0, 1024, 768};
                     m_pController->put_IsVisible(FALSE);
@@ -304,8 +325,8 @@ MyWebViewImpl::MyWebViewImpl(HWND hWnd,
 
                             int errCode = 0;
                             wil::com_ptr<ICoreWebView2NavigationCompletedEventArgs> _args = args;
-                            auto args2 = _args.query<ICoreWebView2NavigationCompletedEventArgs2>();
-                            args2->get_HttpStatusCode(&errCode);
+                            auto args2 = _args.try_query<ICoreWebView2NavigationCompletedEventArgs2>();
+                            if (args2) args2->get_HttpStatusCode(&errCode);
 
                             if (errCode != 0) { // no http status code found
                                 params.onHttpError(url, errCode);                                    
@@ -400,19 +421,6 @@ MyWebViewImpl::MyWebViewImpl(HWND hWnd,
                         })
                         .Get(), NULL);
 
-                m_pWebview->add_DocumentTitleChanged(
-                    Callback<ICoreWebView2DocumentTitleChangedEventHandler>(
-                        [=](ICoreWebView2* sender, IUnknown* args) -> HRESULT {
-                            wil::unique_cotaskmem_string pwTitle;
-                            HRESULT hr = sender->get_DocumentTitle(&pwTitle);
-                            if (SUCCEEDED(hr)) {
-                                std::string title = utf8_encode(pwTitle.get());
-                                params.onPageTitleChanged(title);
-                            }
-                            return S_OK;
-                        }).Get(), NULL);
-
-
                 hr = m_pWebview->add_WebMessageReceived(
                     Callback<ICoreWebView2WebMessageReceivedEventHandler>(
                         [=](ICoreWebView2* sender, ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT {
@@ -476,7 +484,7 @@ MyWebViewImpl::MyWebViewImpl(HWND hWnd,
                             return S_OK;
                     }).Get(), NULL);
 
-                params.onCreated(hr, this);
+                params.onCreated(hr, self);
                 return hr;
             });
 
@@ -490,7 +498,9 @@ MyWebViewImpl::MyWebViewImpl(HWND hWnd,
                 HRESULT optHr = env10->CreateCoreWebView2ControllerOptions(&options);
                 if (SUCCEEDED(optHr) && options != NULL) {
                     options->put_ProfileName(profileName.c_str());
-                    env10->CreateCoreWebView2ControllerWithOptions(hWnd, options.get(), onControllerCreated.Get());
+                    const HRESULT started = env10->CreateCoreWebView2ControllerWithOptions(
+                        hWnd, options.get(), onControllerCreated.Get());
+                    if (FAILED(started)) params.onCreated(started, nullptr);
                     return;
                 }
                 std::cout << "[webview_win_floating] CreateCoreWebView2ControllerOptions failed, falling back to default controller" << std::endl;
@@ -500,7 +510,9 @@ MyWebViewImpl::MyWebViewImpl(HWND hWnd,
         }
 
         // Standard path: no profile name, or profile API unavailable
-        environment->CreateCoreWebView2Controller(hWnd, onControllerCreated.Get());
+        const HRESULT started = environment->CreateCoreWebView2Controller(
+            hWnd, onControllerCreated.Get());
+        if (FAILED(started)) params.onCreated(started, nullptr);
         });
 }
 

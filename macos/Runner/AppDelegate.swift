@@ -50,6 +50,16 @@ final class OpenFileHandler {
           initialDirectory: args?["initialDirectory"] as? String,
           allowsMultiple: args?["allowsMultiple"] as? Bool ?? false,
           result: result)
+      case "needsLocalDownload":
+        guard let path = call.arguments as? String else {
+          return result(false)
+        }
+        DispatchQueue.global(qos: .utility).async {
+          let url = URL(fileURLWithPath: path)
+          let values = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey])
+          let missing = values?.ubiquitousItemDownloadingStatus == .notDownloaded
+          DispatchQueue.main.async { result(missing) }
+        }
       case "saveFile":
         // Eigen opslaan-kiezer, om dezelfde reden als pickFile hierboven:
         // file_picker.saveFile gebruikt beginSheetModal op het Flutter-venster,
@@ -132,7 +142,8 @@ final class OpenFileHandler {
     dialog.canCreateDirectories = true
     dialog.nameFieldStringValue = fileName ?? ""
     dialog.allowsOtherFileTypes = true
-    dialog.canSelectHiddenExtension = true
+    dialog.canSelectHiddenExtension = false
+    dialog.isExtensionHidden = false
     // Lege allowedContentTypes = alle typen (Apple). De
     // EnableAllFilesDelegate forceert shouldEnable=true.
     dialog.allowedContentTypes = []

@@ -191,8 +191,12 @@ class WindowChannel: NSObject, FlutterPlugin {
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "registerMethodHandler":
-      let arguments = call.arguments as! [String: Any?]
-      let channel = arguments["channel"] as! String
+      guard let arguments = call.arguments as? [String: Any?],
+        let channel = arguments["channel"] as? String
+      else {
+        result(FlutterError(code: "INVALID_ARGUMENTS", message: "Expected channel", details: nil))
+        return
+      }
       let modeString = arguments["mode"] as? String ?? "bidirectional"
       
       guard let mode = ChannelMode(rawValue: modeString) else {
@@ -228,8 +232,12 @@ class WindowChannel: NSObject, FlutterPlugin {
             details: nil))
       }
     case "unregisterMethodHandler":
-      let arguments = call.arguments as! [String: Any?]
-      let channel = arguments["channel"] as! String
+      guard let arguments = call.arguments as? [String: Any?],
+        let channel = arguments["channel"] as? String
+      else {
+        result(FlutterError(code: "INVALID_ARGUMENTS", message: "Expected channel", details: nil))
+        return
+      }
 
       ChannelRegistry.shared.unregister(channel, window: self)
 
@@ -239,8 +247,12 @@ class WindowChannel: NSObject, FlutterPlugin {
 
       result(nil)
     case "invokeMethod":
-      let arguments = call.arguments as! [String: Any?]
-      let channel = arguments["channel"] as! String
+      guard let arguments = call.arguments as? [String: Any?],
+        let channel = arguments["channel"] as? String
+      else {
+        result(FlutterError(code: "INVALID_ARGUMENTS", message: "Expected channel", details: nil))
+        return
+      }
 
       if let targetChannel = ChannelRegistry.shared.getTarget(for: channel, from: self) {
         targetChannel.invokeMethod(channel: channel, arguments: call.arguments, result: result)
