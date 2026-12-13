@@ -1502,7 +1502,12 @@ design and the remaining phases (an rpm repo; Snap) are in
   and bundle, checks its metadata and installed files, verifies every bundled
   Git/library file against its SHA-256 inventory, and compares the embedded and
   external SBOM. Forgejo's Docker runner cannot start Flatpak's nested sandbox;
-  a native Linux desktop launch remains a manual release check. `publiceren`
+  a native Linux desktop launch remains a manual release check. The installed
+  sandbox probe runs the packaged WebKitGTK helper against a local fixture
+  before checking the first Flutter frame. The runtime uses the built-in
+  [Flatpak subprocess portal](https://github.com/flatpak/flatpak/blob/main/data/org.freedesktop.portal.Flatpak.xml).
+  A desktop ScreenCast portal provides approved PipeWire streams, and native
+  Git transports continue to use HTTPS. `publiceren`
   needs all four jobs. `test/linux_packaging_test.dart` pins the wiring.
 
 The Linux file picker uses the [FileChooser portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.FileChooser.html).

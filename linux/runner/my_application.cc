@@ -24,6 +24,10 @@ G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 static void set_window_icon(GtkWindow* window) {
   gtk_window_set_default_icon_name(APPLICATION_ID);
+  if (g_getenv("FLATPAK_ID") != nullptr) {
+    gtk_window_set_icon_name(window, APPLICATION_ID);
+    return;
+  }
 
   g_autofree gchar* executable_path = g_file_read_link("/proc/self/exe", nullptr);
   if (executable_path == nullptr) {
