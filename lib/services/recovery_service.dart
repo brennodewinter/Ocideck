@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 
 import '../models/markdown_kind.dart';
 import '../utils/atomic_file.dart';
-import '../utils/linux_private_directory.dart';
+import '../utils/private_file_system.dart';
 import '../utils/json_depth_guard.dart';
 import '../utils/log.dart';
 import 'recovery_process_stub.dart'

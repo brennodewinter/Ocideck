@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../platform/launch_files.dart';
-import '../utils/linux_private_directory.dart';
+import '../utils/private_file_system.dart';
 import '../utils/log.dart';
 
 /// Eén exemplaar per gebruiker via een Unix-socket — de Linux-tegenhanger van

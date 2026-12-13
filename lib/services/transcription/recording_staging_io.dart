@@ -14,7 +14,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../../utils/linux_private_directory.dart';
+import '../../utils/private_file_system.dart';
 import '../../utils/log.dart';
 import 'recording_staging_stub.dart';
 

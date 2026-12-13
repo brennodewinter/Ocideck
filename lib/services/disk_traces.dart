@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/storage_connection.dart';
-import '../utils/linux_private_directory.dart';
+import '../utils/private_file_system.dart';
 import '../utils/log.dart';
 import 'asset_staging.dart';
 import 'git/outbox.dart';

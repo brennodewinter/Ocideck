@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../utils/asset_destination.dart';
 import '../utils/atomic_file.dart';
 import '../utils/log.dart';
-import '../utils/linux_private_directory.dart';
+import '../utils/private_file_system.dart';
 import 'recovery_service.dart';
 
 /// De stagingmap: waar media landt van een deck dat nog geen eigen map op

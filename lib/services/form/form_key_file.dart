@@ -15,8 +15,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../utils/atomic_file.dart';
-import '../../utils/chmod.dart';
-import '../../utils/windows_private_file.dart';
+import '../../utils/private_file_system.dart';
 
 /// Schrijft [text] naar [path] in een bestand dat alleen de eigenaar mag lezen (op systemen
 /// met bestandsrechten). Een bestaand bestand wordt vervangen door een nieuw, niet
