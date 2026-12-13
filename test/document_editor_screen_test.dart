@@ -9,6 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/markdown_document.dart';
+import 'package:ocideck/services/download_delivery.dart';
+import 'package:ocideck/services/web_asset_store.dart';
+import 'package:ocideck/state/deck_provider.dart' show fileServiceProvider;
 import 'package:ocideck/state/document_provider.dart';
 import 'package:ocideck/utils/visual_markdown_flush.dart';
 import 'package:ocideck/widgets/document_editor_screen.dart';
@@ -102,6 +105,58 @@ void main() {
       find.textContaining('Export geblokkeerd door classificatiebeleid'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('documentexport levert het pakket met de bijlage af', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1024, 800));
+    DownloadFile? download;
+    debugDeliversByDownload = true;
+    debugDownloadSink = (name, bytes, _) {
+      download = (name: name, bytes: bytes);
+      return true;
+    };
+    addTearDown(() async {
+      debugDeliversByDownload = null;
+      debugDownloadSink = null;
+      WebAssetStore.clear();
+      await tester.binding.setSurfaceSize(null);
+    });
+
+    final bytes = Uint8List.fromList([37, 80, 68, 70]);
+    final path = WebAssetStore.put(bytes, name: 'bijlage.pdf');
+    final notifier = DocumentNotifier()
+      ..loadDocument(MarkdownDocument.parse('# Rapport\n\n[Bijlage]($path)'));
+    await tester.pumpWidget(harness(notifier));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Meer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exporteren…').hitTestable());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bewerkbaar documentpakket (.ocideckdoc)'));
+    await pumpUntil(
+      tester,
+      () =>
+          download != null ||
+          find.text('Persoonsgegevens in dit document').evaluate().isNotEmpty ||
+          find.textContaining('Export mislukt').evaluate().isNotEmpty,
+      reason: 'Het pakket kreeg geen download of foutmelding.',
+    );
+
+    expect(download?.name, 'Rapport.ocideckdoc');
+    final scope = ProviderScope.containerOf(
+      tester.element(find.byType(DocumentEditorScreen)),
+    );
+    final entries = scope
+        .read(fileServiceProvider)
+        .decodePackageEntries(download!.bytes)!;
+    final attachment = entries.singleWhere(
+      (entry) => entry.name == 'attachments/1-bijlage.pdf',
+    );
+    expect(attachment.bytes, bytes);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Laya krijgt alleen de selectie uit Visueel mee', (tester) async {
