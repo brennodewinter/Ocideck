@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb, listEquals;
 
 import 'package:path/path.dart' as p;
 
+import 'duplicate_service.dart';
 import '../utils/atomic_file.dart';
 import '../utils/log.dart';
 
@@ -116,6 +117,24 @@ class TrashService {
           '.markdown',
         }.contains(p.windows.extension(relative).toLowerCase());
     return valid ? relative.toLowerCase() : null;
+  }
+
+  /// Hercontroleer de overblijvende kopie na het bevestigingsvenster.
+  Future<String?> findSurvivingCopy(
+    String path,
+    Iterable<String> candidates,
+  ) async {
+    final distinct = <String>[];
+    for (final candidate in candidates) {
+      try {
+        if (!await FileSystemEntity.identical(path, candidate)) {
+          distinct.add(candidate);
+        }
+      } on FileSystemException {
+        // Een onbereikbaar bestand telt niet als overblijvende kopie.
+      }
+    }
+    return DuplicateService().findIdenticalCopy(path, distinct);
   }
 
   /// Confine permanent removal to the deck and its known sidecar files.

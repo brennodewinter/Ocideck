@@ -12,6 +12,13 @@ import 'support/pump_until.dart';
 
 class _NetworkTrash extends TrashService {
   final removed = <String>[];
+  bool otherCopyAvailable = true;
+
+  @override
+  Future<String?> findSurvivingCopy(
+    String path,
+    Iterable<String> candidates,
+  ) async => otherCopyAvailable ? candidates.firstOrNull : null;
 
   @override
   bool canPermanentlyDelete(String path) => path.startsWith(r'\\server\');
@@ -63,6 +70,14 @@ void main() {
 
     await tester.tap(remove);
     await tester.pumpAndSettle();
+    service.otherCopyAvailable = false;
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(service.removed, isEmpty);
+
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    service.otherCopyAvailable = true;
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(service.removed, [network]);

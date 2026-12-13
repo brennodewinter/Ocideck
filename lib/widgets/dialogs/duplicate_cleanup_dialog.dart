@@ -149,12 +149,16 @@ class _DuplicateCleanupDialogState
   bool _isOpen(String path, Set<String> openPaths) =>
       openPaths.any((other) => _samePath(path, other));
 
-  bool _hasOtherCopy(String path, List<String> groupPaths) => groupPaths.any(
-    (other) =>
-        !_samePath(path, other) &&
-        !_removed.any((removed) => _samePath(other, removed)) &&
-        !_busy.any((busy) => _samePath(other, busy)),
-  );
+  Iterable<String> _otherCopies(String path, List<String> groupPaths) =>
+      groupPaths.where(
+        (other) =>
+            !_samePath(path, other) &&
+            !_removed.any((removed) => _samePath(other, removed)) &&
+            !_busy.any((busy) => _samePath(other, busy)),
+      );
+
+  bool _hasOtherCopy(String path, List<String> groupPaths) =>
+      _otherCopies(path, groupPaths).isNotEmpty;
 
   Future<void> _remove(String path, List<String> groupPaths) async {
     final permanent = _trash.canPermanentlyDelete(path);
@@ -166,7 +170,7 @@ class _DuplicateCleanupDialogState
     setState(() => _busy.add(path));
     final ok = targets == null
         ? await _trash.moveToTrash(path)
-        : await _trash.permanentlyDeleteNetworkDeck(path, targets);
+        : await _deleteVerifiedNetworkCopy(path, targets, groupPaths);
     if (!mounted) return;
     setState(() {
       _busy.remove(path);
@@ -197,6 +201,21 @@ class _DuplicateCleanupDialogState
         ),
       );
     }
+  }
+
+  Future<bool> _deleteVerifiedNetworkCopy(
+    String path,
+    List<String> targets,
+    List<String> groupPaths,
+  ) async {
+    final survivor = await _trash.findSurvivingCopy(
+      path,
+      _otherCopies(path, groupPaths).toList(),
+    );
+    if (!mounted || survivor == null || _isOpen(path, _openPaths()))
+      return false;
+    if (!_otherCopies(path, groupPaths).contains(survivor)) return false;
+    return _trash.permanentlyDeleteNetworkDeck(path, targets);
   }
 
   @override
