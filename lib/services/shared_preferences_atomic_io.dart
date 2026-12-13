@@ -83,6 +83,11 @@ class AtomicFilePreferencesStore extends SharedPreferencesStorePlatform {
           prefs = await _quarantine(file, e);
         }
       }
+    } else if (cached != null &&
+        file != null &&
+        await Directory(file.path).exists()) {
+      // Het pad is geblokkeerd. Houd de laatst gelezen voorkeuren beschikbaar.
+      return cached;
     }
     return _cache = prefs;
   }
