@@ -800,16 +800,22 @@ class _WelcomeScreen extends ConsumerWidget {
     if (await openMediaPathIfMedia(context, path)) return;
     if (!context.mounted) return;
     final result = await ref.read(tabsProvider.notifier).openFileByPath(path);
+    if (result == OpenResult.opened || !context.mounted) return;
     _reportOpenFailure(
       messenger,
       l10n,
       result,
       reason: ref.read(openFailureProvider),
-      onRecover: () => recoverDeckCopy(context, ref, path),
+      onRecover: () async {
+        if (context.mounted) await recoverDeckCopy(context, ref, path);
+      },
     );
-    if (result == OpenResult.unreadable && !await File(path).exists()) {
+    if (result == OpenResult.unreadable) {
+      final settings = ref.read(settingsProvider.notifier);
       // Het bestand bestaat niet meer: opruimen i.p.v. blijven aanbieden.
-      await ref.read(settingsProvider.notifier).removeRecentFile(path);
+      if (!await File(path).exists() && settings.mounted) {
+        await settings.removeRecentFile(path);
+      }
     }
   }
 }
