@@ -121,14 +121,14 @@ title: Native lifecycle
           '--driver=test_driver/desktop_lifecycle_driver.dart',
           '--target=$target',
           if (device == 'macos') '--use-application-binary=$macosApp',
-          if (linuxApp != null)
+          if (device == 'linux')
             '--use-application-binary=test_driver/linux_smoke_launcher.sh',
         ],
         environment: {
           'DESKTOP_SMOKE_RESULT': resultPath,
           'DESKTOP_SMOKE_ROOT': root.path,
           'DESKTOP_SMOKE_SCENARIO': roundtrip ? 'roundtrip' : 'basic',
-          if (linuxApp != null) 'DESKTOP_SMOKE_LINUX_APP': linuxApp,
+          'DESKTOP_SMOKE_LINUX_APP': ?linuxApp,
           if (linuxApp != null) 'DESKTOP_SMOKE_LINUX_EXIT': linuxExit,
         },
       );

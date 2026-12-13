@@ -69,7 +69,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # ---------------------------------------------------------------------------
-# System-audio (loopback) capture: PulseAudio simple API.
+# System-audio (loopback) capture: PulseAudio asynchronous stream API.
 # Guarded so a host without libpulse dev headers still builds the plugin; in
 # that case pulse_loopback_capturer.cc compiles to nothing and the factory
 # returns nullptr (getDisplayMedia audio degrades to no track), matching the
