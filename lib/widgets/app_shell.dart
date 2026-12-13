@@ -31,7 +31,7 @@ import '../platform/native_window.dart'
 import '../platform/reporting_file_picker.dart';
 import '../platform/platform_features.dart';
 import '../platform/unsaved_work_guard.dart';
-import 'shell/macos_exit_guard.dart';
+import 'shell/desktop_exit_guard.dart';
 import '../utils/display_path.dart';
 import '../utils/file_extension.dart';
 import '../utils/image_search_paths.dart';
@@ -275,9 +275,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   late final NativeShortcutChannel _nativeShortcuts;
   bool _closeInProgress = false;
 
-  /// Luistert op macOS naar Cmd+Q, Dock-Stop en uitloggen. Die route slaat
-  /// de willClose-hook over (#2678).
-  AppLifecycleListener? _macosExitListener;
+  AppLifecycleListener? _desktopExitListener;
 
   /// Het tabblad waar de zichtbare Informatieveiligheid-melding bij hoort, of
   /// null als er geen staat. De melding is niet zomaar een mededeling maar een
@@ -296,7 +294,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     // "niets gekozen" (#3541).
     installFilePickerFailureReporting();
     setWillCloseCallback(_onWillClose);
-    _macosExitListener = installMacosExitGuard(_onWillClose);
+    _desktopExitListener = installDesktopExitGuard(_onWillClose);
     _nativeShortcuts = NativeShortcutChannel(
       () => _requestDocumentFind(showReplace: true),
     )..start();
@@ -486,7 +484,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   void dispose() {
-    _macosExitListener?.dispose();
+    _desktopExitListener?.dispose();
     setAppExitHandler(null);
     setWillCloseCallback(() {});
     _nativeShortcuts.dispose();

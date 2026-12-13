@@ -22,8 +22,7 @@ typedef WillCloseCallback = void Function();
 
 WillCloseCallback? _willCloseCallback;
 
-/// De shell registreert hier dezelfde bewaking als op de willClose-hook.
-/// macOS-afsluiten via Cmd+Q komt daar niet langs (#2678).
+/// De shell registreert hier de bewaking voor Flutter-afsluitverzoeken.
 void Function()? _appExitHandler;
 
 /// [quitApp] zet dit, zodat de terminate die het sluiten van het laatste
@@ -50,9 +49,8 @@ void debugResetAppExitForTest() {
   debugQuitAppSkipsNative = false;
 }
 
-/// Registreert wie een macOS-afsluitverzoek beantwoordt. `null` is de
-/// toestemmingspoort: daar is niets opgeslagen en Cmd+Q mag direct weg
-/// (#1207).
+/// Registreert wie een Flutter-afsluitverzoek beantwoordt. Bij de
+/// toestemmingspoort mag het venster direct sluiten.
 void setAppExitHandler(void Function()? handler) {
   _appExitHandler = handler;
 }
@@ -75,15 +73,14 @@ Future<AppExitResponse> respondToAppExitRequest() async {
 }
 
 Future<void> configureNativeWindow() async {
-  if (!Platform.isMacOS && !Platform.isWindows && !Platform.isLinux) return;
+  // GTK sluit het Linux-hoofdvenster via Flutter's platformkanaal.
+  if (!Platform.isMacOS && !Platform.isWindows) return;
 
   final manager = WindowManager.instance;
-  // De GTK-runner toont zijn hoofdvenster bij het eerste frame. Nativeapi
-  // kan het onderliggende GdkWindow hier als GtkWidget behandelen (#3505).
-  final window = Platform.isLinux ? null : manager.getCurrent();
+  final window = manager.getCurrent();
 
-  // Het eerste GTK-frame kan nog onzichtbaar zijn. De globale bewaking
-  // moet al bestaan voordat er een actueel venster te vinden is (#3287).
+  // De globale bewaking moet al bestaan voordat er een actueel venster
+  // te vinden is (#3287).
   // nativeapi gebruikt een willClose-hook i.p.v. window_manager's
   // setPreventClose: het native venster roept de hook synchroon aan vóór
   // het sluiten, en de shell beslist dan async of er niet-opgeslagen werk

@@ -89,26 +89,49 @@ class MpvRuntimeTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which('timeout'), 'requires the desktop supervisor timeout')
 class StartupProbeTest(unittest.TestCase):
-    def launch(self, fixture, *, session_setup='exit 0', environment=None):
+    def launch(self, fixture, *, session_setup='exit 0', environment=None,
+               flatpak=False, additional_tools=None):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
-            for tool, code in {
-                'xvfb-run': 'shift; exec "$@"',
+            tools = {
+                'xvfb-run': '''
+test "$1 $2" = "-a -f" && test "$3" = "$HOME/Xauthority" || exit 1
+shift 3
+exec "$@"
+''',
                 'dbus-run-session': 'shift; exec "$@"',
                 'gdbus': session_setup,
-            }.items():
+            }
+            if flatpak:
+                tools['findmnt'] = 'exit 1'
+                tools['flatpak'] = '''
+set -eu
+test "$1 $2 $3" = "--system run com.dewinter.ocideck"
+shift 3
+if [ "${1:-}" = --webkit-smoke-test ]; then
+    touch "$XDG_DATA_HOME/webkit-ready"
+    exit 0
+fi
+test -f "$XDG_DATA_HOME/webkit-ready"
+logdir="$HOME/.var/app/com.dewinter.ocideck/data/ocideck/logs"
+mkdir -p "$logdir"
+log="$logdir/ocideck.log"
+''' + fixture
+            tools.update(additional_tools or {})
+            for tool, code in tools.items():
                 command = directory / tool
                 command.write_text('#!/bin/sh\n' + code + '\n')
                 command.chmod(0o700)
             evidence = directory / 'evidence'
-            command = [
-                'bash', str(SCRIPTS / 'linux_start_probe.sh'), str(evidence),
-                'bash', '-ec', '''
+            command = ['bash', str(SCRIPTS / 'linux_start_probe.sh'), str(evidence)]
+            if flatpak:
+                command.append('--flatpak')
+            else:
+                command += ['bash', '-ec', '''
 logdir="$XDG_DATA_HOME/com.dewinter.ocideck/logs"
 mkdir -p "$logdir"
 log="$logdir/ocideck.log"
-''' + fixture,
-            ]
+''' + fixture]
             env = dict(os.environ, PATH=work + os.pathsep + os.environ['PATH'],
                        OCIDECK_PROBE_STARTUP_SECONDS='3', OCIDECK_PROBE_SETTLE_SECONDS='1')
             env.update(environment or {})
@@ -125,6 +148,47 @@ log="$logdir/ocideck.log"
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('eerste frame', log)
+
+    def test_flatpak_frame_from_packaged_application_support_directory(self):
+        result, log = self.launch(
+            "echo '2026-01-01T00:00:00 INFO opstart: eerste frame (+100 ms)' > \"$log\"\nsleep 7",
+            environment={'OCIDECK_PROBE_LOADER_SECONDS': '2'},
+            flatpak=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('eerste frame', log)
+
+    def test_flatpak_cleanup_waits_for_document_portal_unmount(self):
+        result, _ = self.launch(
+            '''
+mkdir "$XDG_RUNTIME_DIR/doc"
+touch "$XDG_RUNTIME_DIR/doc/active"
+echo '2026-01-01T00:00:00 INFO opstart: eerste frame (+100 ms)' > "$log"
+sleep 7
+''',
+            flatpak=True,
+            additional_tools={
+                'findmnt': '''
+test "$4" = "$XDG_RUNTIME_DIR/doc" || exit 1
+test -f "$4/active" || exit 1
+# Model the portal unmounting after the first observation.
+if [ ! -f "$4/seen" ]; then
+    touch "$4/seen"
+    exit 0
+fi
+/bin/rm "$4/active"
+exit 1
+''',
+                'rm': '''
+if [ "$3" = "$HOME" ] && [ -f "$XDG_RUNTIME_DIR/doc/active" ]; then
+    echo 'Document mount still active' >&2
+    exit 1
+fi
+exec /bin/rm "$@"
+''',
+            },
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_desktop_session_setup_does_not_consume_the_first_frame_budget(self):
         result, log = self.launch(

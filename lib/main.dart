@@ -241,15 +241,12 @@ void _watchSession() {
       Diagnostics.firstFrameShown();
     }),
   );
-  // Elke afsluiting via het venster loopt langs `quitApp`, dat het log al
-  // afrondt. Cmd+Q op macOS gaat via `NSApplication.terminate` en komt niet
-  // langs de willClose-hook. De shell beantwoordt dat verzoek zelf zodra ze
-  // er is (#2678). Deze luisteraar blijft voor de toestemmingspoort: daar is
-  // geen shell en geen opgeslagen werk, en Cmd+Q moet nog steeds weg kunnen
-  // (#1207). Op Windows en Linux bewust niet: daar kan het vragen vóór de
-  // sluitbewaking van de shell komen, en een geannuleerd afsluiten zou dan
-  // de sessiemarkering al hebben weggehaald.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
+  // De shell beantwoordt Flutter-afsluitverzoeken op macOS en Linux via
+  // de sluitbewaking. Bij de toestemmingspoort rondt deze luisteraar het
+  // log af voordat Flutter het venster sluit.
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.linux)) {
     AppLifecycleListener(
       onExitRequested: () async {
         if (hasAppExitHandler) return AppExitResponse.exit;
