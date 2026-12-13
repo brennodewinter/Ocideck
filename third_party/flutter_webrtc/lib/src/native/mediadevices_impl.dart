@@ -108,7 +108,7 @@ class MediaDeviceNative extends MediaDevices {
       stream.setMediaTracks(response['audioTracks'], response['videoTracks']);
       _displayTracks.removeWhere((_, reference) => reference.target == null);
       for (final track
-          in stream.getVideoTracks().whereType<MediaStreamTrackNative>()) {
+          in stream.getTracks().whereType<MediaStreamTrackNative>()) {
         if (_pendingDisplayEnds.remove(track.id)) {
           track.reportEnded();
         } else {

@@ -188,6 +188,60 @@ void main() {
       expect(await mirror.headSha(), isNotNull);
     });
 
+    _wtest(
+      'controleert hoofdletterbotsingen vóór de eerste checkout',
+      () async {
+        final seed = '${temp.path}/seed';
+        final git = NativeGitCli();
+        final blob = await git.run([
+          'rev-parse',
+          'HEAD:$deckDir/deck.md',
+        ], workingDirectory: seed);
+        const conflicting = 'decks/Kwartaalcijfers/deck.md';
+        await _rawGit([
+          '-c',
+          'core.ignorecase=false',
+          'update-index',
+          '--add',
+          '--cacheinfo',
+          '100644,${blob.stdout.trim()},$conflicting',
+        ], seed);
+        await _rawGit(['commit', '-m', 'Second deck directory'], seed);
+        await _rawGit(['push', 'origin', 'main'], seed);
+
+        await expectLater(
+          mirror.prepareForOpen(),
+          throwsA(
+            isA<GitForgeException>().having(
+              (error) => error.message,
+              'message',
+              contains('Kwartaalcijfers'),
+            ),
+          ),
+        );
+        expect(Directory('${temp.path}/clone').existsSync(), isFalse);
+
+        await _rawGit([
+          '-c',
+          'core.ignorecase=false',
+          'update-index',
+          '--force-remove',
+          '--',
+          conflicting,
+        ], seed);
+        await _rawGit([
+          'update-index',
+          '--add',
+          '--cacheinfo',
+          '100644,${blob.stdout.trim()},decks/andere-cijfers/deck.md',
+        ], seed);
+        await _rawGit(['commit', '-m', 'Rename second deck directory'], seed);
+        await _rawGit(['push', 'origin', 'main'], seed);
+        await mirror.prepareForOpen();
+        expect(await mirror.deckDirs(), ['decks/andere-cijfers', deckDir]);
+      },
+    );
+
     _wtest('een gelinkte decks-map kan geen externe map verwijderen', () async {
       await mirror.prepareForOpen();
       final outside = Directory('${temp.path}/outside');

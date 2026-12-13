@@ -204,7 +204,8 @@ std::string PulseLoopbackCapturer::ResolveDefaultMonitorSource() {
   return std::string();
 }
 
-bool PulseLoopbackCapturer::Start(scoped_refptr<RTCAudioSource> source) {
+bool PulseLoopbackCapturer::Start(scoped_refptr<RTCAudioSource> source,
+                                  std::function<void()>) {
   if (running_) return true;
 
   source_ = source;

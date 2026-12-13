@@ -10,9 +10,85 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/pump_until.dart';
 
+class _NetworkTrash extends TrashService {
+  final removed = <String>[];
+  bool otherCopyAvailable = true;
+
+  @override
+  Future<String?> findSurvivingCopy(
+    String path,
+    Iterable<String> candidates,
+  ) async => otherCopyAvailable ? candidates.firstOrNull : null;
+
+  @override
+  bool canPermanentlyDelete(String path) => path.startsWith(r'\\server\');
+
+  @override
+  List<String> permanentDeleteTargets(String path) => [path];
+
+  @override
+  Future<bool> permanentlyDeleteNetworkDeck(
+    String mdPath,
+    List<String> confirmedTargets,
+  ) async {
+    removed.addAll(confirmedTargets);
+    return true;
+  }
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('a UNC copy requires a separate confirmation', (tester) async {
+    const network = r'\\server\share\demo.md';
+    const local = '/local/demo.md';
+    final service = _NetworkTrash();
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: DuplicateCleanupDialog(
+              groups: const [
+                CleanupGroup(title: 'Demo', paths: [local, network]),
+              ],
+              homeDir: null,
+              trashService: service,
+            ),
+          ),
+        ),
+      ),
+    );
+    final remove = find.byIcon(Icons.delete_outline).last;
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(service.removed, isEmpty);
+    await tester.tap(find.byType(TextButton).last);
+    await tester.pumpAndSettle();
+    expect(service.removed, isEmpty);
+
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    service.otherCopyAvailable = false;
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(service.removed, isEmpty);
+
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    service.otherCopyAvailable = true;
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(service.removed, [network]);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.delete_outline),
+          )
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets(

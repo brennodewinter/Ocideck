@@ -67,10 +67,10 @@ class FlutterWebRTCPluginImpl : public FlutterWebRTCPlugin {
 
  private:
   std::unique_ptr<MethodChannel> channel_;
-  std::unique_ptr<FlutterWebRTC> webrtc_;
   BinaryMessenger* messenger_;
   TextureRegistrar* textures_;
   std::unique_ptr<TaskRunner> task_runner_;
+  std::unique_ptr<FlutterWebRTC> webrtc_;
 };
 
 }  // namespace flutter_webrtc_plugin
@@ -97,4 +97,4 @@ void FlutterWebRTCPluginRegisterWithRegistrar(
 
 flutter_webrtc_plugin::FlutterWebRTC* FlutterWebRTCPluginSharedInstance() {
   return g_shared_instance;
-} 
+}

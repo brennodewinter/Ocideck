@@ -16,6 +16,8 @@ import 'git_cli.dart';
 import 'git_forge.dart';
 import 'native_git_mirror_api.dart';
 
+part 'native_git_checkout.dart';
+
 /// Bouwt de native mirror voor [config] op desktop. De aanroeper heeft al met de
 /// probe vastgesteld dat er bruikbaar `git` is; hier wordt de clone-locatie
 /// bepaald (onder app-support, of [baseDir] in tests).
@@ -431,6 +433,7 @@ class _NativeGitMirror implements NativeGitMirror {
   Future<void> prepareForOpen() async {
     await _ensureClone();
     await _refreshCurrentBranch();
+    await _checkDeckTree('HEAD');
   }
 
   /// Haal de branch bij en fast-forward hem. Best-effort: offline openen mag, dan
@@ -443,6 +446,7 @@ class _NativeGitMirror implements NativeGitMirror {
   Future<void> _refreshCurrentBranch() async {
     try {
       await _run(['fetch', 'origin'], operands: [_branch], network: true);
+      await _checkDeckTree('origin/$_branch');
       await _run(
         ['merge', '--ff-only'],
         operands: ['origin/$_branch'],
@@ -451,6 +455,7 @@ class _NativeGitMirror implements NativeGitMirror {
     } on GitCliException catch (e) {
       logWarning('NativeGitMirror: fetch/ff mislukt (offline of divergent)', e);
     } on GitForgeException catch (e) {
+      if (e.kind == GitForgeError.malformed) rethrow;
       // De netwerk-poort weigert offline al vóór git start (DNS mislukt →
       // unknownHost). Offline openen mag: we werken met de lokale clone verder,
       // een verse ophaal is niet de prijs van het openen.
@@ -486,6 +491,14 @@ class _NativeGitMirror implements NativeGitMirror {
     if (workBranch != null && workBranch != _branch) {
       await _ensureOnWorkBranch(workBranch, forkFrom ?? _branch);
     }
+    final deckName = GitRepoLayout.deckNameOf(deckDir);
+    if (deckName == null) {
+      throw const GitForgeException(
+        GitForgeError.malformed,
+        'Ongeldige deckmap',
+      );
+    }
+    await _checkDeckTree('HEAD', additionalNames: [deckName]);
 
     // Scheid de deckmap-leden (die de map volledig vervangen) van de pool-blobs
     // (die er alleen bij komen — de pool wordt nooit hier opgeschoond, §6.2).
@@ -584,6 +597,8 @@ class _NativeGitMirror implements NativeGitMirror {
         sha: await headSha(),
       );
     }
+
+    await _checkDeckTree(remote, additionalNames: await _deckNames('HEAD'));
 
     // De gemeenschappelijke voorouder is hier écht op te vragen — anders dan op
     // het REST-pad, waar de gelezen basis-sha ervoor door moet gaan.
@@ -690,50 +705,6 @@ class _NativeGitMirror implements NativeGitMirror {
     } on GitCliException {
       return null;
     }
-  }
-
-  Future<void> _ensureClone() async {
-    if (_cloned) return _verifyExistingOrigin();
-    await _worktree.parent.create(recursive: true);
-    // In een lege doelmap klonen; het subproces draait vanuit de ouder.
-    await _git.run(
-      [
-        'clone',
-        '--filter=blob:none',
-        '--branch',
-        _branch,
-        '--origin',
-        'origin',
-      ],
-      operands: [_cloneUrl, _worktree.path],
-      workingDirectory: _worktree.parent.path,
-      config: await _networkConfig(),
-      timeout: const Duration(minutes: 5),
-      allowedProtocol: Uri.parse(_config.baseUrl.trim()).scheme.toLowerCase(),
-    );
-  }
-
-  /// Zorg dat de werkboom op [branch] staat: check hem uit als hij al bestaat
-  /// (lokaal of op origin), maak hem anders af van [start]. De clone blíjft op de
-  /// werkbranch achter — daar wordt verder aan gewerkt tot de ronde uitkomt.
-  ///
-  /// Aanmaken en uitchecken zijn twee stappen (`git branch` dan `git switch`),
-  /// niet `checkout -b`: de gehardde runner schuift de branchnaam als operand
-  /// achter `--end-of-options`, en `-b` eist zijn naam er juist pal naast.
-  ///
-  /// `switch` en niet `checkout`: checkout op git ≤ 2.43 (Ubuntu 24.04 LTS)
-  /// kent `--end-of-options` niet en leest hem als pathspec — "pathspec did
-  /// not match any file(s)". `switch` neemt alleen een branch en verstaat de
-  /// markering wel; de CI-poort draait op 2.43 en bewaakt dit.
-  Future<void> _ensureOnWorkBranch(String branch, String start) async {
-    if (await _currentBranch() == branch) return;
-    if (!await _refExists(branch)) {
-      final from = await _refExists('origin/$branch')
-          ? 'origin/$branch'
-          : start;
-      await _run(['branch'], operands: [branch, from]);
-    }
-    await _run(['switch'], operands: [branch], lazyNetwork: true);
   }
 
   /// De naam van de uitgecheckte branch (`main`, of een werkbranch).

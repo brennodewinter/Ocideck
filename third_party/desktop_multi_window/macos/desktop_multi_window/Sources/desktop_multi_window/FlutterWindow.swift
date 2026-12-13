@@ -21,6 +21,8 @@ extension WindowId {
 }
 
 class CustomWindow: NSWindow {
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
 
     init(configuration: WindowConfiguration) {
         super.init(
@@ -33,7 +35,7 @@ class CustomWindow: NSWindow {
     }
 }
 
-class FlutterWindow: NSObject {
+class FlutterWindow: NSObject, NSWindowDelegate {
     let windowId: WindowId
     let windowArgument: String
     private(set) var window: NSWindow
@@ -44,13 +46,35 @@ class FlutterWindow: NSObject {
     private var closeObserver: NSObjectProtocol?
     private var screenObserver: NSObjectProtocol?
     private var coveredDisplay: CGDirectDisplayID?
-    private var pendingDisplayMove: (() -> Void)?
+    private var pendingDisplayMove: ((FlutterError?) -> Void)?
+    private var continueDisplayMove: (() -> Void)?
+    private var fullscreenObservers: [NSObjectProtocol] = []
+    private var fullscreenTransitioning = false
 
     init(windowId: WindowId, windowArgument: String, window: NSWindow) {
         self.windowId = windowId
         self.windowArgument = windowArgument
         self.window = window
         super.init()
+
+        if window.delegate == nil { window.delegate = self }
+        let notifications = NotificationCenter.default
+        for name in [NSWindow.willEnterFullScreenNotification, NSWindow.willExitFullScreenNotification] {
+            fullscreenObservers.append(notifications.addObserver(
+                forName: name, object: window, queue: .main
+            ) { [weak self] _ in
+                self?.fullscreenTransitioning = true
+            })
+        }
+        for name in [NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
+            fullscreenObservers.append(notifications.addObserver(
+                forName: name, object: window, queue: .main
+            ) { [weak self] _ in
+                self?.fullscreenTransitioning = false
+                // Let AppKit finish dispatching the current Space change first.
+                DispatchQueue.main.async { [weak self] in self?.continueDisplayMove?() }
+            })
+        }
 
         willBecomeActiveObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willBecomeActiveNotification,
@@ -91,6 +115,8 @@ class FlutterWindow: NSObject {
     }
 
     deinit {
+        cancelPendingDisplayMove()
+        fullscreenObservers.forEach { NotificationCenter.default.removeObserver($0) }
         if let willBecomeActiveObserver = willBecomeActiveObserver {
             NotificationCenter.default.removeObserver(willBecomeActiveObserver)
         }
@@ -124,9 +150,25 @@ class FlutterWindow: NSObject {
     }
 
     private func cancelPendingDisplayMove() {
-        let cancel = pendingDisplayMove
-        pendingDisplayMove = nil
-        cancel?()
+        pendingDisplayMove?(FlutterError(code: "-1", message: "display move cancelled", details: nil))
+    }
+
+    func windowDidFailToEnterFullScreen(_ window: NSWindow) {
+        fullscreenTransitionFailed()
+    }
+
+    func windowDidFailToExitFullScreen(_ window: NSWindow) {
+        fullscreenTransitionFailed()
+    }
+
+    private func fullscreenTransitionFailed() {
+        fullscreenTransitioning = false
+        pendingDisplayMove?(FlutterError(code: "-1", message: "fullscreen transition failed", details: nil))
+    }
+
+    private func toggleFullscreenForMove() {
+        fullscreenTransitioning = true
+        window.toggleFullScreen(nil)
     }
 
     private func movePresenterDisplay(_ args: [String: Any?]?, result: @escaping FlutterResult) {
@@ -149,55 +191,50 @@ class FlutterWindow: NSObject {
         }
         // AppKit can replace NSScreen objects during the fullscreen transition.
         // Keep the already-validated hardware IDs for this native transaction.
-        let apply = {
-            let live = NSScreen.screens
-            guard CGDisplayIsOnline(targetID) != 0, CGDisplayIsOnline(presenterID) != 0,
-                live.contains(where: { ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID) == presenterID }),
-                let screen = live.first(where: { ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID) == targetID })
-            else {
-                result(FlutterError(code: "-1", message: "display disappeared during move", details: nil))
-                return
-            }
-            let frame = screen.frame
-            guard frame.width > 0, frame.height > 0,
-                frame.origin.x.isFinite, frame.origin.y.isFinite,
-                frame.width.isFinite, frame.height.isFinite else {
-                result(FlutterError(code: "-1", message: "invalid display bounds", details: nil))
-                return
-            }
-            self.window.setFrame(frame, display: true)
-            if !self.window.styleMask.contains(.fullScreen) {
-                self.window.toggleFullScreen(nil)
-            }
-            result(nil)
-        }
-        guard window.styleMask.contains(.fullScreen) else {
-            apply()
-            return
-        }
-        // Wait for AppKit to exit its Space before applying geometry. Recheck
-        // the same hardware identities after that asynchronous transition.
         let completion = DisplayTransitionCompletion()
-        pendingDisplayMove = {
+        let deadline = DispatchWorkItem { [weak self] in
+            self?.pendingDisplayMove?(FlutterError(
+                code: "-1", message: "fullscreen transition timed out", details: nil))
+        }
+        pendingDisplayMove = { [weak self] error in
             completion.finish {
-                result(FlutterError(code: "-1", message: "display move cancelled", details: nil))
+                deadline.cancel()
+                self?.pendingDisplayMove = nil
+                self?.continueDisplayMove = nil
+                result(error)
             }
         }
-        completion.observer = NotificationCenter.default.addObserver(
-            forName: NSWindow.didExitFullScreenNotification, object: window, queue: .main
-        ) { _ in
-            completion.finish {
-                self.pendingDisplayMove = nil
-                apply()
+        var moved = false
+        continueDisplayMove = { [weak self] in
+            guard let self, !self.fullscreenTransitioning else { return }
+            if moved {
+                self.pendingDisplayMove?(self.window.styleMask.contains(.fullScreen) ? nil :
+                    FlutterError(code: "-1", message: "presenter did not enter fullscreen", details: nil))
+            } else if self.window.styleMask.contains(.fullScreen) {
+                self.toggleFullscreenForMove()
+            } else if let frame = self.liveMoveFrame(targetID: targetID, presenterID: presenterID) {
+                self.window.setFrame(frame, display: true)
+                moved = true
+                self.toggleFullscreenForMove()
+            } else {
+                self.pendingDisplayMove?(FlutterError(
+                    code: "-1", message: "display disappeared during move", details: nil))
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            completion.finish {
-                self.pendingDisplayMove = nil
-                result(FlutterError(code: "-1", message: "fullscreen transition timed out", details: nil))
-            }
-        }
-        window.toggleFullScreen(nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: deadline)
+        continueDisplayMove?()
+    }
+
+    private func liveMoveFrame(targetID: CGDirectDisplayID, presenterID: CGDirectDisplayID) -> NSRect? {
+        let live = NSScreen.screens
+        guard CGDisplayIsOnline(targetID) != 0, CGDisplayIsOnline(presenterID) != 0,
+            live.contains(where: { ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID) == presenterID }),
+            let screen = live.first(where: { ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID) == targetID })
+        else { return nil }
+        let frame = screen.frame
+        guard frame.width > 0, frame.height > 0, frame.origin.x.isFinite, frame.origin.y.isFinite,
+            frame.width.isFinite, frame.height.isFinite else { return nil }
+        return frame
     }
 
     func handleWindowMethod(method: String, arguments: Any?, result: @escaping FlutterResult) {

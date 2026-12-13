@@ -367,6 +367,33 @@ abstract interface class CodeSearchCapable {
 }
 
 extension GitForgeDecks on GitForge {
+  Future<void> checkDeckNameForCommit(String ref, String deckDir) async {
+    final name = GitRepoLayout.deckNameOf(deckDir);
+    if (name == null) {
+      throw const GitForgeException(
+        GitForgeError.malformed,
+        'Ongeldige deckmap',
+      );
+    }
+    final Map<String, String> decks;
+    try {
+      decks = await listDecks(ref);
+    } on GitForgeException catch (error) {
+      if (error.kind == GitForgeError.notFound) return;
+      rethrow;
+    }
+    final existing = decks.keys.where(
+      (other) => other != name && other.toLowerCase() == name.toLowerCase(),
+    );
+    if (existing.isNotEmpty) {
+      throw GitForgeException(
+        GitForgeError.malformed,
+        'Deckmappen ${existing.first} en $name verschillen alleen in '
+        'hoofdletters. Kies een andere decknaam.',
+      );
+    }
+  }
+
   /// De deckmappen op [branch], als deknaam → pad.
   ///
   /// Alleen mappen direct onder `decks/` tellen: de layout kent geen genest

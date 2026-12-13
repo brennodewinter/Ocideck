@@ -253,7 +253,19 @@ class GitRepoLayout {
     if (n.isEmpty || n.length > 100) return false;
     if (n.endsWith('.') || n.endsWith('.lock')) return false;
     if (n.contains('..')) return false;
-    return _deckName.hasMatch(n) && !_windowsDeviceName.hasMatch(n);
+    return _deckName.hasMatch(n) && !isWindowsDeviceDeckName(n);
+  }
+
+  static bool isWindowsDeviceDeckName(String name) =>
+      _windowsDeviceName.hasMatch(name);
+
+  static (String, String)? deckNameCollision(Iterable<String> names) {
+    final seen = <String, String>{};
+    for (final name in names) {
+      final previous = seen.putIfAbsent(name.toLowerCase(), () => name);
+      if (previous != name) return (previous, name);
+    }
+    return null;
   }
 
   /// Pad van de deckmap, of null wanneer [name] geen geldige deknaam is.

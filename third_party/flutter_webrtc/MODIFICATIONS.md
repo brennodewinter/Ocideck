@@ -45,3 +45,12 @@ betray engine A:
   channel dies; the sink may fire from a WebRTC worker thread at any time.
 - The `OnDeviceChange` callback is replaced with a no-op before teardown, so a
   device event during libwebrtc shutdown cannot reach a dying object.
+
+Windows loopback capture reports unexpected worker exits on the display audio
+track. The worker schedules delivery on the owning engine's platform thread.
+An intentional stop invalidates pending delivery and joins the workers before
+the runner is released.
+
+The Windows capture thread owns WASAPI activation, capture-service access and
+release for the entire endpoint lifetime. The caller waits for the startup
+result before starting the WebRTC feeder.

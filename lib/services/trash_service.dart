@@ -1,16 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, listEquals;
 
 import 'package:path/path.dart' as p;
 
+import 'duplicate_service.dart';
 import '../utils/atomic_file.dart';
 import '../utils/log.dart';
 
-/// Verplaatst presentatiebestanden naar de prullenbak van het OS — nooit hard
-/// verwijderen. De desktoprunner kiest de prullenbak op het volume waar het
-/// bestand staat. Web heeft geen toegang tot de systeemprullenbak.
+/// De desktoprunner kiest de prullenbak op het volume van de presentatie.
+/// Windows-netwerkpaden hebben een afzonderlijke, expliciete verwijderactie.
 class TrashService {
   final String? Function() _osHome;
   final bool _windows;
@@ -63,6 +63,10 @@ class TrashService {
     ).hasMatch(dirName);
     if (ownFolder) return [dir];
 
+    return _deckFiles(mdPath);
+  }
+
+  static List<String> _deckFiles(String mdPath) {
     final targets = [mdPath];
     for (final ext in const [
       '.ink.json',
@@ -77,11 +81,95 @@ class TrashService {
     return targets;
   }
 
+  bool canPermanentlyDelete(String path) =>
+      !kIsWeb && _windows && isWindowsNetworkDeck(path);
+
+  List<String> permanentDeleteTargets(String path) =>
+      canPermanentlyDelete(path) ? _deckFiles(path) : const [];
+
+  static bool isWindowsNetworkDeck(String path) => networkDeckKey(path) != null;
+
+  static String? networkDeckKey(String path) {
+    final normalized = path.replaceAll('/', r'\');
+    final String relative;
+    if (normalized.toLowerCase().startsWith(r'\\?\unc\')) {
+      relative = normalized.substring(8);
+    } else if (normalized.startsWith(r'\\') &&
+        !normalized.startsWith(r'\\?\') &&
+        !normalized.startsWith(r'\\.\')) {
+      relative = normalized.substring(2);
+    } else {
+      return null;
+    }
+    final parts = relative.split(r'\');
+    final valid =
+        parts.length >= 3 &&
+        !const {'pipe', 'mailslot', r'ipc$'}.contains(parts[1].toLowerCase()) &&
+        parts.every(
+          (part) =>
+              part.isNotEmpty &&
+              !part.endsWith('.') &&
+              !part.endsWith(' ') &&
+              !part.contains(RegExp(r'[:*?"<>|\x00-\x1f]')),
+        ) &&
+        const {
+          '.md',
+          '.markdown',
+        }.contains(p.windows.extension(relative).toLowerCase());
+    return valid ? relative.toLowerCase() : null;
+  }
+
+  /// Hercontroleer de overblijvende kopie na het bevestigingsvenster.
+  Future<String?> findSurvivingCopy(
+    String path,
+    Iterable<String> candidates,
+  ) async {
+    final distinct = <String>[];
+    for (final candidate in candidates) {
+      try {
+        if (await FileSystemEntity.type(candidate, followLinks: false) ==
+                FileSystemEntityType.file &&
+            !await FileSystemEntity.identical(path, candidate)) {
+          distinct.add(candidate);
+        }
+      } on FileSystemException {
+        // Een onbereikbaar bestand telt niet als overblijvende kopie.
+      }
+    }
+    return DuplicateService().findIdenticalCopy(path, distinct);
+  }
+
+  /// Confine permanent removal to the deck and its known sidecar files.
+  /// Never recurse into an inferred project directory on a network share.
+  Future<bool> permanentlyDeleteNetworkDeck(
+    String mdPath,
+    List<String> confirmedTargets,
+  ) async {
+    if (!canPermanentlyDelete(mdPath) || !Platform.isWindows) return false;
+    try {
+      final files = _deckFiles(mdPath);
+      if (!listEquals(files, confirmedTargets)) return false;
+      for (final path in files) {
+        if (await FileSystemEntity.type(path, followLinks: false) !=
+            FileSystemEntityType.file) {
+          return false;
+        }
+      }
+      for (final path in files.reversed) {
+        await File(path).delete();
+      }
+      return true;
+    } on FileSystemException catch (error, stack) {
+      logError('TrashService: network deletion failed', error, stack);
+      return false;
+    }
+  }
+
   /// Verplaats het deck op [mdPath] (bestand + sidecars, of zijn eigen
   /// projectmap — zie [trashTargetsFor]) naar de prullenbak. Geeft true
   /// wanneer alles is verplaatst.
   Future<bool> moveToTrash(String mdPath) async {
-    if (kIsWeb) return false;
+    if (kIsWeb || canPermanentlyDelete(mdPath)) return false;
     if (_useNativeTrash) {
       final targets = trashTargetsFor(mdPath);
       for (final target in _windows ? targets.reversed : targets) {

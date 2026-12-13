@@ -349,12 +349,8 @@ extension TabsNotifierGit on TabsNotifier {
     final forkFrom = round.forkFrom;
     final midRound = round.midRound;
 
-    // Een uit-git-geopend deck houdt zijn afbeeldingen als mem: op élk platform
-    // (zie [_withRepoAssets]); [ImageService.readSlideImageBytes] leest mem:
-    // alleen op web. Dus mem: eerst zelf, en pas daarna het bestandspad-pad. De
-    // pool leest van [branch]: de werkbranch takt daarvan af en deelt dus zijn
-    // boom, dus dezelfde blobs.
-    // Wat het parkeren nodig heeft; het pad komt tweemaal langs.
+    // Lees de gedeelde assetpool vanaf de basisbranch. Een geopend Git-deck
+    // kan op elk platform mem:-afbeeldingen bevatten.
     final queue = (
       deck: deck,
       deckDir: deckDir,
@@ -395,6 +391,10 @@ extension TabsNotifierGit on TabsNotifier {
         );
       }
 
+      await forge.checkDeckNameForCommit(
+        baseSha.isEmpty ? workBranch : baseSha,
+        deckDir,
+      );
       final result = await forge.commitFiles(
         branch: workBranch,
         message: message,

@@ -28,6 +28,8 @@ import 'support/git_test_env.dart';
 class _CapturingGitCli implements GitCli {
   final List<List<GitConfigOverride>> calls = [];
   final List<String?> protocols = [];
+  final List<String> commands = [];
+  String? _origin;
 
   @override
   bool get isSupported => true;
@@ -46,6 +48,21 @@ class _CapturingGitCli implements GitCli {
   }) async {
     calls.add(config);
     protocols.add(allowedProtocol);
+    commands.add(args.first);
+    if (args.first == 'clone') {
+      _origin = operands.first;
+      Directory('${operands.last}/.git').createSync(recursive: true);
+    }
+    if (args.first == 'remote') {
+      return GitResult(
+        exitCode: 0,
+        stdout: args.length == 1 ? 'origin' : _origin!,
+        stderr: '',
+      );
+    }
+    if (args.first == 'rev-parse') {
+      throw const GitCliException('Tree ontbreekt', exitCode: 1);
+    }
     return const GitResult(exitCode: 0, stdout: '', stderr: '');
   }
 }
@@ -122,9 +139,10 @@ void main() {
         await mirror.prepareForOpen();
 
         // Een fast-forward kan bij een partiële clone alsnog een blob ophalen.
-        final local = git.calls.last;
+        final index = git.commands.lastIndexOf('merge');
+        final local = git.calls[index];
         expect(_valueOf(local, 'http.curloptResolve'), isNotNull);
-        expect(git.protocols.last, 'https');
+        expect(git.protocols[index], 'https');
       },
     );
 

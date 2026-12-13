@@ -68,13 +68,17 @@ install -d -m 0700 "$XDG_RUNTIME_DIR"
 timeout --kill-after=3s "$((session_seconds + loader_seconds + startup_seconds + settle_seconds + 4))s" \
   xvfb-run -a dbus-run-session -- bash -ec '
     ready=$1
-    shift
+    flatpak_app=$2
+    shift 2
     gdbus call --session --timeout 5 --dest org.freedesktop.secrets \
       --object-path /org/freedesktop/secrets \
       --method org.freedesktop.DBus.Peer.Ping >/dev/null
+    if [[ -n "$flatpak_app" ]]; then
+      "$@" --webkit-smoke-test
+    fi
     : > "$ready"
     exec "$@"
-  ' linux-start-probe "$session_ready" "$@" >"$evidence/stdout.log" 2>"$evidence/stderr.log" &
+  ' linux-start-probe "$session_ready" "$flatpak_app" "$@" >"$evidence/stdout.log" 2>"$evidence/stderr.log" &
 probe_pid=$!
 session_deadline=$((SECONDS + session_seconds))
 loader_deadline=0

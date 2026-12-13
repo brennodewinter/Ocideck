@@ -207,12 +207,8 @@ class SyncEngine {
       };
       final remote = await _remoteDeck(commit.branch, commit.deckDir);
 
-      // De idempotentie-garantie van §8.5, en ze is eenvoudiger dan ze klinkt:
-      // stáát het er al precies zo, dan is het werk geland. Dat dekt de nare
-      // volgorde waarin de commit slaagde maar het opruimen van de wachtrij niet
-      // — bij een herstart zou een blinde retry op de oude baseSha anders een
-      // conflict opleveren met onze éigen commit. Vergelijken op inhoud in
-      // plaats van op sha lost dat op zonder ergens een vlag te hoeven bewaren.
+      // Kijk eerst of de inhoud al geland is (§8.5). Een herstart tussen
+      // commit en wachtrijopruiming mag geen conflict met eigen werk opleveren.
       if (_sameTree(deckLocal, remote)) {
         await outbox.remove(commit.deckDir);
         await _releaseLandedWork(commit.deckDir, stored);
@@ -233,6 +229,10 @@ class SyncEngine {
         if (await _sidecarNietVanOns(path, remote)) continue;
         deletes.add(path);
       }
+      await forge.checkDeckNameForCommit(
+        baseSha.isEmpty ? commit.branch : baseSha,
+        commit.deckDir,
+      );
       final result = await forge.commitFiles(
         branch: commit.branch,
         message: commit.message,

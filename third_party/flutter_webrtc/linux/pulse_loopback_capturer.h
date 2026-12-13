@@ -43,7 +43,8 @@ class PulseLoopbackCapturer : public LoopbackCapturer {
   explicit PulseLoopbackCapturer(const std::string& source_id);
   ~PulseLoopbackCapturer() override;
 
-  bool Start(scoped_refptr<RTCAudioSource> source) override;
+  bool Start(scoped_refptr<RTCAudioSource> source,
+             std::function<void()>) override;
   void Stop() override;
 
  private:

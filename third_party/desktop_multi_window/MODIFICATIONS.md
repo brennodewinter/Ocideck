@@ -84,3 +84,9 @@ Primary and audience windows install a GtkOverlay with a GtkFixed sibling for
 native webviews before adding the Flutter view to the window. This preserves
 the FlView's parent and graphics surface when a video embed is opened. The
 `webview_win_floating` fork reuses that sibling via window object data.
+
+## macOS display transitions
+
+The presenter waits for AppKit's fullscreen transition before moving the
+window. Completion, cancellation and AppKit failures resolve the method call
+once. Audience windows decline key and main status.

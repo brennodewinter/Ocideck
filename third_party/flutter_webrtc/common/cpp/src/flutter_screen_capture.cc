@@ -1,5 +1,6 @@
 #include "flutter_screen_capture.h"
 #include "flutter_utf8_sanitize.h"
+#include "task_runner.h"
 
 #include <stdexcept>
 
@@ -7,6 +8,10 @@ namespace flutter_webrtc_plugin {
 
 FlutterScreenCapture::FlutterScreenCapture(FlutterWebRTCBase* base)
     : base_(base) {}
+
+FlutterScreenCapture::~FlutterScreenCapture() {
+  StopLoopback();
+}
 
 bool FlutterScreenCapture::BuildDesktopSourcesList(const EncodableList& types,
                                                    bool force_reload) {
@@ -141,6 +146,11 @@ void FlutterScreenCapture::OnPaused(
     scoped_refptr<RTCDesktopCapturer> capturer) {}
 
 void FlutterScreenCapture::OnStop(scoped_refptr<RTCDesktopCapturer> capturer) {
+  StopLoopback();
+}
+
+void FlutterScreenCapture::StopLoopback() {
+  loopback_events_.reset();
   if (loopback_capturer_) {
     loopback_capturer_->Stop();
     loopback_capturer_.reset();
@@ -238,10 +248,7 @@ void FlutterScreenCapture::GetDisplayMedia(
 
   if (capture_audio) {
     // Stop any previous loopback session before starting a new one.
-    if (loopback_capturer_) {
-      loopback_capturer_->Stop();
-      loopback_capturer_.reset();
-    }
+    StopLoopback();
 
     // Disable all audio processing for loopback capture.  Echo cancellation,
     // AGC, and noise suppression are designed for microphone input; applied to
@@ -270,7 +277,21 @@ void FlutterScreenCapture::GetDisplayMedia(
       return;
     }
 #endif
-    if (loopback_capturer_ && loopback_capturer_->Start(loopback_audio_source_)) {
+    loopback_events_ = std::make_shared<int>(0);
+    auto notify_source_lost = [base = base_, track_id = audio_track->id().std_string(),
+                               active = std::weak_ptr<int>(loopback_events_)] {
+      base->task_runner_->EnqueueTask([base, track_id, active] {
+        if (active.expired()) return;
+        const EncodableMap event = {
+            {EncodableValue("event"), EncodableValue("onDisplayCaptureEnded")},
+            {EncodableValue("trackId"), EncodableValue(track_id)},
+            {EncodableValue("reason"), EncodableValue("sourceLost")},
+        };
+        base->event_channel()->Success(EncodableValue(event), false);
+      });
+    };
+    if (loopback_capturer_ &&
+        loopback_capturer_->Start(loopback_audio_source_, notify_source_lost)) {
       EncodableMap audio_info;
       audio_info[EncodableValue("id")] =
           EncodableValue(audio_track->id().std_string());
@@ -289,8 +310,7 @@ void FlutterScreenCapture::GetDisplayMedia(
       base_->local_tracks_[audio_track->id().std_string()] = audio_track;
     } else {
       // Loopback init failed or not supported — continue without audio.
-      loopback_capturer_.reset();
-      loopback_audio_source_ = nullptr;
+      StopLoopback();
       params[EncodableValue("audioTracks")] = EncodableValue(EncodableList());
     }
   } else {
