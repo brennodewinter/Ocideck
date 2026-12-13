@@ -28,6 +28,7 @@ on:
       - 'test/support/**'
       - 'test_driver/**'
       - 'scripts/gate_lock.sh'
+      - 'scripts/run_linux_wayland_session.sh'
       - 'scripts/prepare_macos_app_journey_sdk.sh'
       - 'scripts/with_macos_flutter_semantics_fix.sh'
       - 'scripts/wait_windows_app_journey.py'
@@ -72,8 +73,7 @@ jobs:
       - name: Native desktopomgeving
         run: |
           apt-get update
-          bash scripts/prepare_linux_probe.sh desktop
-          apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev libgl1-mesa-dri libegl-mesa0
+          apt-get install -y --no-install-recommends sway dbus-daemon gnome-keyring fonts-dejavu-core procps liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev libgl1-mesa-dri libegl-mesa0
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /home/ubuntu/.pub-cache
@@ -109,10 +109,9 @@ jobs:
           full_arg=''
           if [ "$FULL" = true ]; then full_arg=--full; fi
           chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE"
-          # Xvfb uses CPU rendering. Keep the GL path and avoid the llvmpipe
-          # LLVM teardown crash in this headless lifecycle probe (#3628).
-          runuser --user ubuntu --preserve-environment -- env HOME=/home/ubuntu GALLIUM_DRIVER=softpipe \
-            xvfb-run -a dbus-run-session -- scripts/gate_lock.sh python3 tool/app_journey.py $full_arg
+          runuser --user ubuntu --preserve-environment -- env HOME=/home/ubuntu \
+            scripts/run_linux_wayland_session.sh dbus-run-session -- \
+              scripts/gate_lock.sh python3 tool/app_journey.py $full_arg
       - name: Native compilatie bewaren, ook na een rode app-assertie
         if: ${{ always() && steps.dartcv-cache.outputs.cache-primary-key != '' && steps.dartcv-cache.outputs.cache-hit != 'true' && hashFiles('.dart_tool/hooks_runner/**/CMakeCache.txt') != '' }}
         continue-on-error: true

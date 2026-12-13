@@ -44,6 +44,10 @@ void main() {
     final forge = workflow('.forgejo/workflows/app-journey.yml');
     final triggers = forge['on'] as YamlMap;
     expect(triggers['pull_request']['branches'], contains('main'));
+    expect(
+      triggers['pull_request']['paths'],
+      contains('scripts/run_linux_wayland_session.sh'),
+    );
     expect(triggers['schedule'], isNotEmpty);
     expect(triggers.containsKey('workflow_dispatch'), isTrue);
     for (final platform in ['linux', 'macos']) {
@@ -64,6 +68,10 @@ void main() {
       expect(artifact['if'], 'always()');
       expect(artifact['with']['path'], 'build/app-journey/');
     }
+    expect(
+      steps(forge['jobs']['linux'] as YamlMap),
+      contains('scripts/run_linux_wayland_session.sh'),
+    );
     final macosSteps = steps(forge['jobs']['macos'] as YamlMap);
     expect(macosSteps, contains('prepare_macos_app_journey_sdk.sh'));
     expect(macosSteps, contains('flutter-app-journey.*'));
