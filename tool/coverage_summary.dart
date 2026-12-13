@@ -245,6 +245,9 @@ const Set<String> uncoveredBaseline = {
   // door ociserve_web_stubs_test.
   'lib/services/ociserve/ociserve_auth_platform.dart',
   'lib/services/ociserve/ociserve_http_factory.dart',
+  // NO EXECUTABLE LINES (#3627): conditional exports only. The browser stub
+  // and permission helpers are exercised by chmod_test and form_key_file_test.
+  'lib/utils/private_file_system.dart',
   // NO EXECUTABLE LINES: `recording_staging.dart` is de conditional-exportnaad
   // van de opnamestaging — één export-regel, geen statements. De io-helft wordt
   // rechtstreeks gedekt door recording_staging_test; de stub is een no-op.
@@ -542,11 +545,18 @@ void main(List<String> args) {
     if (arg == '--per-file-floor') perFileFloor = true;
   }
 
+  final exempt = {
+    ...uncoveredBaseline,
+    // Both implementations are imported on desktop, but their native calls
+    // can run only on the matching OS.
+    if (!Platform.isLinux) 'lib/utils/linux_private_directory.dart',
+    if (!Platform.isWindows) 'lib/utils/windows_private_file.dart',
+  };
   var failed = false;
 
-  if (requireInstrumented && !_checkInstrumented(report)) failed = true;
+  if (requireInstrumented && !_checkInstrumented(report, exempt)) failed = true;
 
-  if (perFileFloor && !_checkPerFileFloor(report)) failed = true;
+  if (perFileFloor && !_checkPerFileFloor(report, exempt)) failed = true;
 
   if (min != null && pct < min) {
     stderr.writeln(
@@ -561,7 +571,7 @@ void main(List<String> args) {
 
 /// Fails when a lib/ file is absent from the report and not baselined — i.e. no
 /// test imports it at all. Returns true when the tree is clean.
-bool _checkInstrumented(File report) {
+bool _checkInstrumented(File report, Set<String> exempt) {
   final instrumented = <String>{};
   for (final line in report.readAsLinesSync()) {
     if (line.startsWith('SF:')) instrumented.add(line.substring(3).trim());
@@ -574,7 +584,7 @@ bool _checkInstrumented(File report) {
     final path = entry.path.replaceAll(r'\', '/');
     if (_isTranslationData(path)) continue;
     if (instrumented.contains(path)) continue;
-    if (uncoveredBaseline.contains(path)) continue;
+    if (exempt.contains(path)) continue;
     if (jitsiFacade.hasMatch(entry.readAsStringSync().trim())) continue;
     absent.add(path);
   }
@@ -680,7 +690,7 @@ List<_FileCoverage> _perFile(File report) {
 /// Faalt zodra één lib/-bestand onder [perFileFloorPercent] zakt. Geen budget,
 /// geen marge: elk bestand hieronder is er een waar een gedragswijziging geen
 /// enkele test rood maakt. Geeft true wanneer de boom schoon is.
-bool _checkPerFileFloor(File report) {
+bool _checkPerFileFloor(File report, Set<String> exempt) {
   final below =
       _perFile(report)
           .where((f) => !_isTranslationData(f.path))
@@ -691,7 +701,7 @@ bool _checkPerFileFloor(File report) {
           // is different — it IS compiled on every platform, so an import (via the
           // preflight tile) puts it in the report at 0%. Without this skip the
           // approved exemption would be defeated by this one floor.
-          .where((f) => !uncoveredBaseline.contains(f.path))
+          .where((f) => !exempt.contains(f.path))
           .where((f) => f.hit * 100 < perFileFloorPercent * f.found)
           .toList()
         ..sort((a, b) {

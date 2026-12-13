@@ -1,9 +1,12 @@
 // `chmod` is één aanroep op één plek (lib/utils/chmod.dart): wat erdoor komt, en wat niet.
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/utils/chmod.dart';
+import 'package:ocideck/utils/private_file_system.dart' as native;
+import 'package:ocideck/utils/private_file_system_stub.dart' as browser;
 import 'package:path/path.dart' as p;
 
 import 'support/temp_dir.dart';
@@ -14,6 +17,33 @@ void main() {
   tearDown(() => deleteTempDir(dir));
 
   int mode(String path) => FileStat.statSync(path).mode & 0x1ff;
+
+  test('de webstub weigert elke native bestandsbewerking', () async {
+    final file = File(p.join(dir.path, 'geheim'));
+    expect(await browser.chmodPath('0700', dir.path), isFalse);
+    expect(browser.isLinuxOwnerWritableDirectory(dir.path), isFalse);
+    expect(browser.isLinuxPrivateDirectory(dir.path), isFalse);
+    expect(await browser.restrictLinuxDirectory(dir), isFalse);
+    expect(
+      () => browser.writeWindowsPrivateFile(file, Uint8List(1)),
+      throwsUnsupportedError,
+    );
+    expect(
+      () => browser.replaceWindowsPrivateFile(file, file),
+      throwsUnsupportedError,
+    );
+    expect(file.existsSync(), isFalse);
+  });
+
+  test('Linux maakt een eigen directory privé', () async {
+    expect(await chmodPath('0755', dir.path), isTrue);
+    expect(native.isLinuxPrivateDirectory(dir.path), isFalse);
+    expect(native.isLinuxOwnerWritableDirectory(dir.path), isTrue);
+
+    expect(await native.restrictLinuxDirectory(dir), isTrue);
+    expect(mode(dir.path), 0x1c0);
+    expect(native.isLinuxPrivateDirectory(dir.path), isTrue);
+  }, skip: !Platform.isLinux);
 
   test('zet de rechten en zegt dat het gelukt is', () async {
     if (Platform.isWindows) return;
