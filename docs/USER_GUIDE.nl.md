@@ -5028,7 +5028,7 @@ overleeft, en waarom conversie bewust verliesgevend is — staat beschreven in
 
 ### Een bewerkbaar document uitwisselen
 
-Kies in de documenteditor **Exporteren → Bewerkbaar documentpakket
+Kies in de documenteditor **Meer → Exporteren → Bewerkbaar documentpakket
 (.ocideckdoc)**. Geef de ontvanger dat ene bestand. Via **Openen** in OciDeck
 ziet de ontvanger het document met zijn lokale afbeeldingen. Op desktop opent
 OciDeck een Markdown-werkkopie in een nieuwe map. Maak een nieuw pakket om

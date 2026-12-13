@@ -701,6 +701,8 @@ class _DocEditorToolbar extends StatelessWidget {
             onFitWidth?.call();
           case 8:
             onReviewWithLaya();
+          case 9:
+            onExport();
         }
       },
       itemBuilder: (context) => [
@@ -727,6 +729,7 @@ class _DocEditorToolbar extends StatelessWidget {
         const PopupMenuDivider(),
         _item(0, Icons.settings_outlined, l10n.t('settings')),
         _item(5, Icons.present_to_all_outlined, l10n.d('Presenteer document…')),
+        _item(9, Icons.ios_share, l10n.d('Exporteren…')),
         if (isDesktopNative && mode != _DocViewMode.fill)
           _item(8, Icons.fact_check_outlined, l10n.d('Beoordelen met Laya')),
         _item(

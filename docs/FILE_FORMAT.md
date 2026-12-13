@@ -4820,7 +4820,7 @@ key and shows the text.
 ### 14.18 Editable document package (`.ocideckdoc`)
 
 A `.ocideckdoc` is a ZIP archive containing one continuous Markdown document
-and its local images. **Export → Editable document package (.ocideckdoc)**
+and its local images. **More → Export → Editable document package (.ocideckdoc)**
 copies the complete source, including document fields, TLP, page settings and
 the named style reference. The package uses the document classification and
 privacy export gates. The package carries the full source after those gates

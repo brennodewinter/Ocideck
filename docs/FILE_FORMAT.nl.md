@@ -4727,7 +4727,7 @@ een onbekende front-matter-sleutel over het hoofd en toont gewoon de tekst.
 ### 14.18 Bewerkbaar documentpakket (`.ocideckdoc`)
 
 Een `.ocideckdoc` is een ZIP-archief met één doorlopend Markdown-document
-en zijn lokale afbeeldingen. **Exporteren → Bewerkbaar documentpakket
+en zijn lokale afbeeldingen. **Meer → Exporteren → Bewerkbaar documentpakket
 (.ocideckdoc)** kopieert de volledige bron, met documentvelden, TLP, paginaopmaak
 en de naam van de documentstijl. De classificatie- en privacyregels van
 documentexport gelden ook voor dit pakket. Na toestemming bevat het pakket de

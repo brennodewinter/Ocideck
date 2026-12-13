@@ -76,21 +76,30 @@ void main() {
   testWidgets('documentexport biedt een eigen bewerkbaar pakket aan', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(1500, 900));
+    SharedPreferences.setMockInitialValues({
+      'requireClassificationOnExport': true,
+    });
+    await tester.binding.setSurfaceSize(const Size(1024, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final notifier = DocumentNotifier()
       ..loadDocument(MarkdownDocument.parse('# Een document'));
     await tester.pumpWidget(harness(notifier));
 
-    await tester.tap(find.text('Exporteren…'));
+    await tester.tap(find.byTooltip('Meer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exporteren…').hitTestable());
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Bewerkbaar documentpakket (.ocideckdoc)'),
-      findsOneWidget,
-    );
+    final package = find.text('Bewerkbaar documentpakket (.ocideckdoc)');
+    expect(package, findsOneWidget);
     expect(
       find.text('Volledige documentbron met lokale afbeeldingen.'),
+      findsOneWidget,
+    );
+    await tester.tap(package);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Export geblokkeerd door classificatiebeleid'),
       findsOneWidget,
     );
   });

@@ -5558,7 +5558,7 @@ content rather than a style carrier.
 
 ### Exchange an editable document
 
-In the document editor, choose **Export → Editable document package
+In the document editor, choose **More → Export → Editable document package
 (.ocideckdoc)**. Give the recipient that one file. They can select it using
 **Open** in OciDeck and see the document with its local images. On desktop
 OciDeck opens a Markdown working copy in a new folder. To send changes back,
