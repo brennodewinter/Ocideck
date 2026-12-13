@@ -151,11 +151,14 @@ bool ApplicationLoopbackCapturer::TargetStillRunning() const {
 }
 
 bool ApplicationLoopbackCapturer::Start(
-    scoped_refptr<RTCAudioSource> source) {
+    scoped_refptr<RTCAudioSource> source,
+    std::function<void()> on_source_lost) {
   if (running_) return true;
   if (!TargetStillRunning()) return false;
 
-    source_ = source;
+  Stop();
+  source_ = source;
+  on_source_lost_ = std::move(on_source_lost);
 
   audio_client_ = TryInitApplicationLoopback();
   if (audio_client_ && !TargetStillRunning()) {
@@ -267,6 +270,7 @@ void ApplicationLoopbackCapturer::Stop() {
     buffer_ready_event_ = nullptr;
   }
   source_ = nullptr;
+  on_source_lost_ = nullptr;
   // std::cout << "[LoopbackCapturer] Capture stopped.\n";
 }
 
@@ -508,7 +512,7 @@ void ApplicationLoopbackCapturer::CaptureThread() {
     while (running_ && TargetStillRunning()) {
       UINT32 packet_size = 0;
       if (FAILED(capture_client_->GetNextPacketSize(&packet_size))) {
-        running_ = false;
+        SignalSourceLost();
         break;
       }
       if (packet_size == 0) break;
@@ -519,7 +523,7 @@ void ApplicationLoopbackCapturer::CaptureThread() {
       HRESULT hr = capture_client_->GetBuffer(&data, &num_frames, &flags,
                                               nullptr, nullptr);
       if (FAILED(hr)) {
-        running_ = false;
+        SignalSourceLost();
         break;
       }
 
@@ -569,16 +573,23 @@ void ApplicationLoopbackCapturer::CaptureThread() {
         }
       }
       if (FAILED(capture_client_->ReleaseBuffer(num_frames))) {
-        running_ = false;
+        SignalSourceLost();
         break;
       }
     }
   }
 
-  running_ = false;
+  SignalSourceLost();
   audio_client_->Stop();
   if (task) AvRevertMmThreadCharacteristics(task);
   CoUninitialize();
+}
+
+void ApplicationLoopbackCapturer::SignalSourceLost() {
+  // An intentional Stop clears running_ before waking either worker.
+  if (!running_.exchange(false)) return;
+  SetEvent(buffer_ready_event_);
+  if (on_source_lost_) on_source_lost_();
 }
 
 // ---------------------------------------------------------------------------
@@ -637,7 +648,14 @@ void ApplicationLoopbackCapturer::FeederThread() {
   HANDLE timer = CreateWaitableTimerW(nullptr, /*bManualReset=*/FALSE, nullptr);
   LARGE_INTEGER due = {};
   due.QuadPart = -100000LL;  // 10 ms initial delay (100-ns units)
-  SetWaitableTimer(timer, &due, /*lPeriod_ms=*/10, nullptr, nullptr, FALSE);
+  if (!timer ||
+      !SetWaitableTimer(timer, &due, /*lPeriod_ms=*/10, nullptr, nullptr, FALSE)) {
+    if (timer) CloseHandle(timer);
+    SignalSourceLost();
+    if (task) AvRevertMmThreadCharacteristics(task);
+    CoUninitialize();
+    return;
+  }
 
   timeBeginPeriod(10);
 
@@ -775,6 +793,7 @@ void ApplicationLoopbackCapturer::FeederThread() {
     // }
   }
 
+  SignalSourceLost();
   CancelWaitableTimer(timer);
   CloseHandle(timer);
   timeEndPeriod(10);

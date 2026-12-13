@@ -1,6 +1,7 @@
 #ifndef LOOPBACK_CAPTURER_H_
 #define LOOPBACK_CAPTURER_H_
 
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -22,7 +23,8 @@ class LoopbackCapturer {
 
   // Start capturing system audio and pushing PCM frames into |source|.
   // Returns false if the platform capture path could not be initialised.
-  virtual bool Start(scoped_refptr<RTCAudioSource> source) = 0;
+  virtual bool Start(scoped_refptr<RTCAudioSource> source,
+                     std::function<void()> on_source_lost) = 0;
 
   // Stop capturing and clean up platform resources.
   virtual void Stop() = 0;

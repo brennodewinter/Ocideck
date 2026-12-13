@@ -28,7 +28,8 @@ class ApplicationLoopbackCapturer : public LoopbackCapturer {
   // Resolve the target once and hold its original process handle.
   bool SetTargetWindow(HWND window);
 
-  bool Start(scoped_refptr<RTCAudioSource> source) override;
+  bool Start(scoped_refptr<RTCAudioSource> source,
+             std::function<void()> on_source_lost) override;
   void Stop() override;
 
  private:
@@ -38,8 +39,10 @@ class ApplicationLoopbackCapturer : public LoopbackCapturer {
 
   void CaptureThread();
   void FeederThread();
+  void SignalSourceLost();
 
   scoped_refptr<RTCAudioSource> source_;
+  std::function<void()> on_source_lost_;
   std::atomic<bool> running_{false};
   std::thread capture_thread_;
   std::thread feeder_thread_;
