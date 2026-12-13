@@ -23,15 +23,19 @@ evidence=$(mktemp -d "$evidence_root/start.XXXXXX")
 profile=$(mktemp -d)
 probe_pid=
 session_ready="$evidence/session-ready"
-log_dir="$profile/data/com.dewinter.ocideck/logs"
+log_dirs=("$profile/data/com.dewinter.ocideck/logs")
 if [[ -n "$flatpak_app" ]]; then
-  log_dir="$profile/.var/app/$flatpak_app/data/com.dewinter.ocideck/logs"
+  flatpak_data="$profile/.var/app/$flatpak_app/data"
+  # path_provider uses the executable name when the application ID is unavailable.
+  log_dirs=("$flatpak_data/$flatpak_app/logs" "$flatpak_data/ocideck/logs")
 fi
 
 snapshot_log() {
-  local log
-  for log in "$log_dir/ocideck.1.log" "$log_dir/ocideck.log"; do
-    if [[ -f "$log" ]]; then cat -- "$log"; fi
+  local log_dir log
+  for log_dir in "${log_dirs[@]}"; do
+    for log in "$log_dir/ocideck.1.log" "$log_dir/ocideck.log"; do
+      if [[ -f "$log" ]]; then cat -- "$log"; fi
+    done
   done
 }
 

@@ -89,26 +89,42 @@ class MpvRuntimeTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which('timeout'), 'requires the desktop supervisor timeout')
 class StartupProbeTest(unittest.TestCase):
-    def launch(self, fixture, *, session_setup='exit 0', environment=None):
+    def launch(self, fixture, *, session_setup='exit 0', environment=None, flatpak=False):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
-            for tool, code in {
+            tools = {
                 'xvfb-run': 'shift; exec "$@"',
                 'dbus-run-session': 'shift; exec "$@"',
                 'gdbus': session_setup,
-            }.items():
+            }
+            if flatpak:
+                tools['flatpak'] = '''
+set -eu
+test "$1 $2 $3" = "--system run com.dewinter.ocideck"
+shift 3
+if [ "${1:-}" = --webkit-smoke-test ]; then
+    touch "$XDG_DATA_HOME/webkit-ready"
+    exit 0
+fi
+test -f "$XDG_DATA_HOME/webkit-ready"
+logdir="$HOME/.var/app/com.dewinter.ocideck/data/ocideck/logs"
+mkdir -p "$logdir"
+log="$logdir/ocideck.log"
+''' + fixture
+            for tool, code in tools.items():
                 command = directory / tool
                 command.write_text('#!/bin/sh\n' + code + '\n')
                 command.chmod(0o700)
             evidence = directory / 'evidence'
-            command = [
-                'bash', str(SCRIPTS / 'linux_start_probe.sh'), str(evidence),
-                'bash', '-ec', '''
+            command = ['bash', str(SCRIPTS / 'linux_start_probe.sh'), str(evidence)]
+            if flatpak:
+                command.append('--flatpak')
+            else:
+                command += ['bash', '-ec', '''
 logdir="$XDG_DATA_HOME/com.dewinter.ocideck/logs"
 mkdir -p "$logdir"
 log="$logdir/ocideck.log"
-''' + fixture,
-            ]
+''' + fixture]
             env = dict(os.environ, PATH=work + os.pathsep + os.environ['PATH'],
                        OCIDECK_PROBE_STARTUP_SECONDS='3', OCIDECK_PROBE_SETTLE_SECONDS='1')
             env.update(environment or {})
@@ -122,6 +138,15 @@ log="$logdir/ocideck.log"
     def test_frame_from_current_run_and_stays_alive(self):
         result, log = self.launch(
             "echo '2026-01-01T00:00:00 INFO opstart: eerste frame (+100 ms)' > \"$log\"\nsleep 7"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('eerste frame', log)
+
+    def test_flatpak_frame_from_packaged_application_support_directory(self):
+        result, log = self.launch(
+            "echo '2026-01-01T00:00:00 INFO opstart: eerste frame (+100 ms)' > \"$log\"\nsleep 7",
+            environment={'OCIDECK_PROBE_LOADER_SECONDS': '2'},
+            flatpak=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('eerste frame', log)
