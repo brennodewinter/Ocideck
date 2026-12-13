@@ -70,16 +70,17 @@ class _TranscriptNoticeState extends State<TranscriptNotice> {
     }
     if (!_audioMissing) {
       return isDocumentPackageAudio(audio)
-          ? Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () => offerDocumentPackageAttachment(
-                  audio,
-                  projectPath: widget.projectPath,
+          ? Row(
+              children: [
+                TextButton.icon(
+                  onPressed: () => offerDocumentPackageAttachment(
+                    audio,
+                    projectPath: widget.projectPath,
+                  ),
+                  icon: const Icon(Icons.download),
+                  label: Text(context.l10n.d('Opslaan als')),
                 ),
-                icon: const Icon(Icons.download),
-                label: Text(context.l10n.d('Opslaan als')),
-              ),
+              ],
             )
           : const SizedBox.shrink();
     }
