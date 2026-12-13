@@ -18,6 +18,11 @@ namespace flutter_webrtc_plugin {
 namespace {
 bool HasX11Capture() {
 #ifdef GDK_WINDOWING_X11
+  const gchar* wayland = g_getenv("WAYLAND_DISPLAY");
+  if ((wayland && *wayland) ||
+      g_strcmp0(g_getenv("XDG_SESSION_TYPE"), "wayland") == 0) {
+    return false;
+  }
   GdkDisplay* display = gdk_display_get_default();
   return display != nullptr && GDK_IS_X11_DISPLAY(display);
 #else

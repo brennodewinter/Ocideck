@@ -54,7 +54,7 @@ void main() {
         TargetPlatform.linux,
         linuxEnvironment: {...wayland, 'GDK_BACKEND': 'x11'},
       ),
-      isTrue,
+      isFalse,
     );
     expect(screenShareFor(TargetPlatform.linux, linuxEnvironment: {}), isFalse);
   });

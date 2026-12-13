@@ -14,13 +14,19 @@
 
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../meetings/meeting_event.dart';
 import '../../meetings/meeting_media_core.dart'
-    show MeetingAudioOutput, MeetingScreenSource, MeetingVideoSurface;
+    show
+        MeetingAudioOutput,
+        MeetingScreenSource,
+        MeetingVideoSurface,
+        screenShareFor;
 import '../../meetings/meeting_participant.dart';
 import '../../meetings/meeting_provider.dart';
 import '../../state/call_recording_provider.dart';
@@ -591,6 +597,14 @@ class _CallControls extends ConsumerWidget {
                 onPressed: sharing
                     ? session.stopScreenShare
                     : () => _pickShareSource(context),
+              )
+            else if (!kIsWeb &&
+                defaultTargetPlatform == TargetPlatform.linux &&
+                !screenShareFor(defaultTargetPlatform))
+              IconButton(
+                tooltip: '${l10n.d('Scherm delen')} (X11)',
+                icon: const Icon(Icons.screen_share_outlined),
+                onPressed: null,
               ),
             _AudioOutputMenu(session: session),
             IconButton(

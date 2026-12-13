@@ -62,8 +62,7 @@ MeetingE2eeStatus mediaE2eeFor(TargetPlatform platform) => switch (platform) {
 };
 
 /// Kan dit platform een schermbron vastleggen (#2537)? Desktop en web kunnen
-/// via `getDisplayMedia`. Linux ondersteunt een GTK X11-sessie, inclusief
-/// XWayland wanneer OciDeck expliciet met de X11-backend is gestart.
+/// via `getDisplayMedia`. Op Linux is een X11-sessie vereist.
 bool screenShareFor(
   TargetPlatform platform, {
   bool isWeb = kIsWeb,
@@ -76,13 +75,14 @@ bool screenShareFor(
   }
   if (platform != TargetPlatform.linux) return false;
   final environment = linuxEnvironment ?? Platform.environment;
-  if (environment['DISPLAY']?.isNotEmpty != true) return false;
+  if (environment['DISPLAY']?.isNotEmpty != true ||
+      environment['XDG_SESSION_TYPE'] == 'wayland' ||
+      environment['WAYLAND_DISPLAY']?.isNotEmpty == true) {
+    return false;
+  }
   final backend = environment['GDK_BACKEND']?.split(',').first.trim();
   return switch (backend) {
-    'x11' => true,
-    null || '' || '*' =>
-      environment['XDG_SESSION_TYPE'] != 'wayland' &&
-          environment['WAYLAND_DISPLAY']?.isNotEmpty != true,
+    'x11' || null || '' || '*' => true,
     _ => false,
   };
 }

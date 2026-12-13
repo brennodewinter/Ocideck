@@ -405,12 +405,12 @@ Future<String?> _listLinuxSources(String executable, List<String> args) async {
       environment: linuxRecorderEnvironment(executable: executable),
       includeParentEnvironment: false,
     );
-    final result = await Future.wait([
+    final (stdout, _, status) = await (
       process.stdout.transform(utf8.decoder).join(),
-      process.stderr.drain<void>(),
+      process.stderr.drain<bool>(false),
       process.exitCode,
-    ]).timeout(const Duration(seconds: 3));
-    return result[2] == 0 ? result.first as String : null;
+    ).wait.timeout(const Duration(seconds: 3));
+    return status == 0 ? stdout : null;
   } on TimeoutException {
     process?.kill(ProcessSignal.sigkill);
     return null;
