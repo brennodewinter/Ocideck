@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/markdown_document.dart';
 import 'package:ocideck/services/download_delivery.dart';
-import 'package:ocideck/services/web_asset_store.dart';
 import 'package:ocideck/state/deck_provider.dart' show fileServiceProvider;
 import 'package:ocideck/state/document_provider.dart';
 import 'package:ocideck/utils/visual_markdown_flush.dart';
@@ -111,6 +110,7 @@ void main() {
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(1024, 800));
+    final project = Directory.systemTemp.createTempSync('ocideck_document_');
     DownloadFile? download;
     debugDeliversByDownload = true;
     debugDownloadSink = (name, bytes, _) {
@@ -120,14 +120,17 @@ void main() {
     addTearDown(() async {
       debugDeliversByDownload = null;
       debugDownloadSink = null;
-      WebAssetStore.clear();
+      project.deleteSync(recursive: true);
       await tester.binding.setSurfaceSize(null);
     });
 
     final bytes = Uint8List.fromList([37, 80, 68, 70]);
-    final path = WebAssetStore.put(bytes, name: 'bijlage.pdf');
+    File(p.join(project.path, 'bijlage.pdf')).writeAsBytesSync(bytes);
     final notifier = DocumentNotifier()
-      ..loadDocument(MarkdownDocument.parse('# Rapport\n\n[Bijlage]($path)'));
+      ..loadDocument(
+        MarkdownDocument.parse('# Rapport\n\n[Bijlage](bijlage.pdf)'),
+        projectPath: project.path,
+      );
     await tester.pumpWidget(harness(notifier));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Meer'));
@@ -136,15 +139,19 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Bewerkbaar documentpakket (.ocideckdoc)'));
+    final privacyWarning = find.text('Persoonsgegevens in dit document');
+    final exportError = find.textContaining('Export mislukt');
     await pumpUntil(
       tester,
       () =>
           download != null ||
-          find.text('Persoonsgegevens in dit document').evaluate().isNotEmpty ||
-          find.textContaining('Export mislukt').evaluate().isNotEmpty,
+          privacyWarning.evaluate().isNotEmpty ||
+          exportError.evaluate().isNotEmpty,
       reason: 'Het pakket kreeg geen download of foutmelding.',
     );
 
+    expect(privacyWarning, findsNothing);
+    expect(exportError, findsNothing);
     expect(download?.name, 'Rapport.ocideckdoc');
     final scope = ProviderScope.containerOf(
       tester.element(find.byType(DocumentEditorScreen)),
