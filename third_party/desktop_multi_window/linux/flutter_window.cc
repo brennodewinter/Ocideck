@@ -82,6 +82,9 @@ void FlutterWindow::Show() {
 
 void FlutterWindow::Hide() {
   if (window_) {
+    if (is_audience_) {
+      gtk_window_unfullscreen(GTK_WINDOW(window_));
+    }
     gtk_widget_hide(GTK_WIDGET(window_));
   }
 }
@@ -246,8 +249,11 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
       if (!moving) gtk_window_set_decorated(window, FALSE);
       gtk_window_move(window, bounds.x, bounds.y);
       gtk_window_resize(window, bounds.width, bounds.height);
+      // Map a parked X11 audience before asking its window manager to
+      // fullscreen it. A request sent while unmapped can be lost on restore.
+      if (is_audience_) gtk_widget_show(window_);
       gtk_window_fullscreen_on_monitor(window, screen, target_monitor);
-      gtk_widget_show(window_);
+      if (!is_audience_) gtk_widget_show(window_);
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
     }
   } else {
