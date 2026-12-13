@@ -1538,6 +1538,8 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Deljenje zaslona je na voljo samo v X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Paket dokumenta za urejanje (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

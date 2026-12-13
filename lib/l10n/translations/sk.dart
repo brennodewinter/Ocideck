@@ -1541,6 +1541,8 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Zdieľanie obrazovky je dostupné iba v X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Balík upraviteľného dokumentu (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

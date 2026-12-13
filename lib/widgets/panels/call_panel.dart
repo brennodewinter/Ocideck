@@ -602,7 +602,7 @@ class _CallControls extends ConsumerWidget {
                 defaultTargetPlatform == TargetPlatform.linux &&
                 !screenShareFor(defaultTargetPlatform))
               IconButton(
-                tooltip: '${l10n.d('Scherm delen')} (X11)',
+                tooltip: l10n.d('Scherm delen is alleen beschikbaar op X11.'),
                 icon: const Icon(Icons.screen_share_outlined),
                 onPressed: null,
               ),

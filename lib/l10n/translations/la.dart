@@ -1549,6 +1549,8 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Communicatio imaginis scrinii tantum in X11 praesto est.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Fasciculus documenti emendabilis (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

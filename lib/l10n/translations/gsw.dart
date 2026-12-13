@@ -1538,6 +1538,8 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'D Bildschirmfreigab isch nume under X11 verfüegbar.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Bearbeitbars Dokumäntpaket (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

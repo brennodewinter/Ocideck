@@ -59,13 +59,21 @@ void main() {
     expect(probe.containsKey('if'), isFalse);
     expect(probe['run'], contains(r"'${{ matrix.backend }}'"));
     expect(probe['run'], contains('desktop-bundle/bundle/ocideck'));
-    final presentation = probes.singleWhere((s) => s.containsKey('if'));
-    expect(presentation['if'], r"${{ matrix.backend == 'wayland' }}");
-    expect(
-      presentation['run'],
-      contains('wayland desktop-bundle/bundle/ocideck '),
-    );
-    expect(presentation['run'], contains('--wayland-presentation-fallback'));
+    final presentationProbes = probes.where((s) => s.containsKey('if'));
+    expect(presentationProbes, hasLength(2));
+    for (final flag in [
+      '--wayland-presentation-fallback',
+      '--xwayland-audience',
+    ]) {
+      final presentation = presentationProbes.singleWhere(
+        (s) => (s['run'] as String).contains(flag),
+      );
+      expect(presentation['if'], r"${{ matrix.backend == 'wayland' }}");
+      expect(
+        presentation['run'],
+        contains('wayland desktop-bundle/bundle/ocideck '),
+      );
+    }
     final evidence = steps.singleWhere(
       (s) => '${s['uses']}'.contains('upload-artifact'),
     );

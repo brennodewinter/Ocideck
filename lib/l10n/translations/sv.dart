@@ -1537,6 +1537,8 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Skärmdelning är bara tillgänglig i X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Redigerbart dokumentpaket (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

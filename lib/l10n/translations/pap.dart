@@ -611,6 +611,8 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Kompartí pantaya ta disponibel solamente riba X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Pakete di dokumento editabel (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

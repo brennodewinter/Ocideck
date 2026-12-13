@@ -1539,6 +1539,8 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'A képernyőmegosztás csak X11 alatt érhető el.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Szerkeszthető dokumentumcsomag (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

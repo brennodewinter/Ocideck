@@ -1530,6 +1530,8 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Ekraani jagamine on saadaval ainult X11-s.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Muudetav dokumendipakett (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

@@ -1534,6 +1534,8 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Ekrāna kopīgošana ir pieejama tikai X11 vidē.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Rediģējama dokumenta pakotne (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

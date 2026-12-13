@@ -1566,6 +1566,8 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Níl comhroinnt scáileáin ar fáil ach ar X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Pacáiste doiciméid ineagarthóireachta (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

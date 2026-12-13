@@ -611,6 +611,8 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Die Bildschirmfreigabe ist nur unter X11 verfügbar.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Bearbeitbares Dokumentpaket (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

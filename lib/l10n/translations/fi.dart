@@ -1538,6 +1538,8 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Näytön jakaminen on käytettävissä vain X11:ssä.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Muokattava asiakirjapaketti (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

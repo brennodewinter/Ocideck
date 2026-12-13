@@ -1561,6 +1561,8 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Η κοινή χρήση οθόνης είναι διαθέσιμη μόνο στο X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Πακέτο επεξεργάσιμου εγγράφου (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':

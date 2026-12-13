@@ -764,6 +764,8 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Scherm delen is alleen beschikbaar op X11.':
+      'Screen sharing is available only on X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
       'Editable document package (.ocideckdoc)',
   'Volledige documentbron met lokale afbeeldingen en bijlagen.':
