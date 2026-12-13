@@ -67,11 +67,11 @@ std::string MultiWindowManager::Create(FlValue* args, bool is_audience) {
   gtk_application_add_window(app, window);
   if (is_audience) {
     gtk_window_set_deletable(window, FALSE);
-    // Keep the secondary Flutter view alive until the main app exits.
-    // Install this before Flutter registers its own delete-event handler.
-    g_signal_connect(window, "delete-event",
-                     G_CALLBACK(+[](GtkWidget*, GdkEvent*, gpointer) -> gboolean {
-                       return TRUE;
+    // GTK emits "event" before "delete-event". Consume the native close
+    // request here so nativeapi's global delete-event hook cannot quit the app.
+    g_signal_connect(window, "event",
+                     G_CALLBACK(+[](GtkWidget*, GdkEvent* event, gpointer) -> gboolean {
+                       return event->type == GDK_DELETE;
                      }),
                      nullptr);
   }

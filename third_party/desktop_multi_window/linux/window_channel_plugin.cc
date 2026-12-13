@@ -280,7 +280,7 @@ static void handle_method_call(FlMethodChannel* channel,
         fl_method_call_respond_success(method_call, nullptr, nullptr);
         break;
       case RegistrationOutcome::kLimitReached: {
-        g_autofree gchar* error_msg;
+        g_autofree gchar* error_msg = nullptr;
         if (mode == ChannelMode::kUnidirectional) {
           error_msg = g_strdup_printf(
               "channel %s already registered in unidirectional mode",
@@ -339,7 +339,7 @@ static void handle_method_call(FlMethodChannel* channel,
       window_channel_plugin_invoke_method(target, channel_name, args,
                                          method_call);
     } else {
-      g_autofree gchar* error_msg;
+      g_autofree gchar* error_msg = nullptr;
       if (ChannelRegistry::GetInstance().HasRegistrations(channel_name)) {
         error_msg = g_strdup_printf(
             "channel %s not accessible from this engine (may be bidirectional "
