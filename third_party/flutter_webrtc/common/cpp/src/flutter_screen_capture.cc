@@ -9,6 +9,8 @@
 #include <gdk/gdk.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
+// Xlib's result-code macro collides with Flutter's method result.
+#undef Success
 #endif
 #endif
 

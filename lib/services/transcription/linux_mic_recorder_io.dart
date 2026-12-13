@@ -406,7 +406,7 @@ Future<String?> _listLinuxSources(String executable, List<String> args) async {
       includeParentEnvironment: false,
     );
     final (stdout, _, status) = await (
-      process.stdout.transform(utf8.decoder).join(),
+      process.stdout.transform(const Utf8Decoder(allowMalformed: true)).join(),
       process.stderr.drain<bool>(false),
       process.exitCode,
     ).wait.timeout(const Duration(seconds: 3));

@@ -107,7 +107,8 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
     }
   } else if (strcmp(method, "window_setFrame") == 0) {
     int x, y, width, height;
-    if (!window_ ||
+    if (!window_ || !arguments ||
+        fl_value_get_type(arguments) != FL_VALUE_TYPE_MAP ||
         !ReadFrameCoordinate(arguments, "x", std::numeric_limits<int>::min(), &x) ||
         !ReadFrameCoordinate(arguments, "y", std::numeric_limits<int>::min(), &y) ||
         !ReadFrameCoordinate(arguments, "width", 1, &width) ||
