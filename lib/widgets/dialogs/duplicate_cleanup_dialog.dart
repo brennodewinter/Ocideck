@@ -212,8 +212,9 @@ class _DuplicateCleanupDialogState
       path,
       _otherCopies(path, groupPaths).toList(),
     );
-    if (!mounted || survivor == null || _isOpen(path, _openPaths()))
+    if (!mounted || survivor == null || _isOpen(path, _openPaths())) {
       return false;
+    }
     if (!_otherCopies(path, groupPaths).contains(survivor)) return false;
     return _trash.permanentlyDeleteNetworkDeck(path, targets);
   }
