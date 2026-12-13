@@ -347,7 +347,8 @@ and the presenter hides and reuses the audience window instead of destroying
 it. The repair is reviewed against the upstream reports and the park/reuse
 path is covered by an XWayland test with two virtual outputs. It checks the
 slide pixels and verifies that the audience window survives a native close
-request and is reused. The probe exercises Sway's virtual outputs. Native
+request and is reused. The probe uses Sway to place the XWayland window on the
+second virtual output before checking its pixels. Native
 Wayland uses the single-screen or offline HTML routes (#3323).
 *(Updated 2026-12-13.)*
 

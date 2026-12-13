@@ -369,7 +369,8 @@ GDK's huidige GL-context vóór het aanmaken van de view, en de presentator
 verbergt en hergebruikt het publieksvenster in plaats van het te vernietigen.
 Een XWayland-proef met twee virtuele schermen controleert de diabeelden,
 een sluitverzoek van de vensterbeheerder en hergebruik van het
-publieksvenster. De proef draait met de virtuele uitgangen van Sway.
+publieksvenster. De proef gebruikt Sway om het XWayland-venster op de tweede
+virtuele uitgang te plaatsen voordat de diabeelden worden gecontroleerd.
 Native Wayland gebruikt de éénschermpresentatie of de offline HTML-export
 (#3323). *(Bijgewerkt 2026-12-13.)*
 

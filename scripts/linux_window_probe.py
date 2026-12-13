@@ -373,6 +373,8 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
     main, rect, _ = wait_for('opened deck on left output', open_deck, app, seconds=60)
 
     def focus_presenter():
+        if xwayland:
+            driver.msg('workspace', '1')
         replies = driver.msg(f'[con_id={main}]', 'focus')
         if not replies or not all(reply.get('success') for reply in replies):
             raise RuntimeError(f'Sway could not focus the presenter: {replies}')
@@ -441,8 +443,7 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
             raise
 
     def close_toplevel(window_id):
-        # Sway sends xdg_toplevel.close to this Wayland window. The application
-        # process remains running while it handles the request.
+        # Send the compositor's native close request and let the app handle it.
         replies = driver.msg(f'[con_id={window_id}]', 'kill')
         if not replies or not all(reply.get('success') for reply in replies):
             raise RuntimeError(f'Sway could not close window {window_id}: {replies}')
@@ -456,6 +457,22 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         driver.click()
 
     if xwayland:
+        def place_audience():
+            def mapped_audience():
+                return next((window for window in driver.windows(app.pid)
+                             if window['id'] != main and window['fullscreen']
+                             and window['xid']), None)
+
+            window = wait_for('mapped fullscreen XWayland audience', mapped_audience, app)
+            if window['output'] != driver.outputs[1]:
+                # Sway fullscreens X11 windows on their current workspace.
+                # Set up the second output here so the probe can test rendering.
+                replies = driver.msg(f"[con_id={window['id']}]", 'move', 'container',
+                                     'to', 'output', driver.outputs[1])
+                if not replies or not all(reply.get('success') for reply in replies):
+                    raise RuntimeError(f'Sway could not place the audience: {replies}')
+            note('xwayland-audience-placement', driver.windows(app.pid))
+
         def audience_for(title):
             for window in driver.windows(app.pid):
                 if (window['output'] == driver.outputs[1] and window['fullscreen']
@@ -465,19 +482,23 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
             return None
 
         start('dual')
+        place_audience()
         first = wait_for('first audience slide pixels', lambda: audience_for('dualprobe'), app)
         note('first-xwayland-audience', driver.windows(app.pid))
         driver.capture(Rect(**first['rect'])).save(evidence / 'audience-first.png')
         close_toplevel(first['id'])
+        time.sleep(0.5)  # Let the X11 client handle the asynchronous close event.
         wait_for('audience survives a window-manager close request',
                  lambda: (window := audience_for('dualprobe')) and
                  window['xid'] == first['xid'], app)
+        note('xwayland-audience-survived-close', driver.windows(app.pid))
         focus_presenter()
         press_keys('-k', 'Escape')
         verify_editor('xwayland-editor-after-parking')
         wait_for('audience is hidden', lambda: len(driver.windows(app.pid)) == 1, app)
         select_slide('freshprobe')
         start('dual')
+        place_audience()
         second = wait_for('fresh audience slide pixels', lambda: audience_for('freshprobe'), app)
         if second['xid'] != first['xid']:
             raise RuntimeError('The second presentation created a new audience window')
