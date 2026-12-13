@@ -1101,13 +1101,20 @@ void main() {
   ) async {
     const multiWindow = MethodChannel('mixin.one/desktop_multi_window');
     var creates = 0;
+    var windowStillExists = true;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       multiWindow,
       (call) async {
         if (call.method == 'createWindow' ||
             call.method == 'createLinuxAudience') {
           creates++;
-          return 'audience-2';
+          return 'audience-$creates';
+        }
+        if (call.method == 'getAllWindows') {
+          return [
+            if (windowStillExists)
+              {'windowId': 'audience-1', 'windowArgument': '{}'},
+          ];
         }
         return null;
       },
@@ -1133,12 +1140,18 @@ void main() {
       );
     });
 
-    // Zelf zonder geparkeerd venster moet een aanmaak gewoon slagen; met een
-    // geparkeerd-weggevallen venster dekt dit de terugval.
     final args = jsonEncode({'markdown': _twoSlideMarkdown, 'index': 0});
+    final first = await AudienceWindowHandle.open(args, parkOnClose: true);
+    await first.close();
+    await expectLater(
+      AudienceWindowHandle.open(args, parkOnClose: true),
+      throwsA(isA<WindowChannelException>()),
+    );
+    expect(creates, 1);
+    windowStillExists = false;
     final handle = await AudienceWindowHandle.open(args, parkOnClose: true);
     expect(handle.controller.windowId, 'audience-2');
-    expect(creates, 1);
+    expect(creates, 2);
   });
 
   test('stale update sequence numbers are rejected, unnumbered accepted', () {

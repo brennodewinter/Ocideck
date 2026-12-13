@@ -21,7 +21,7 @@ class MultiWindowManager
 
   virtual ~MultiWindowManager();
 
-  std::string Create(FlValue* args);
+  std::string Create(FlValue* args, bool is_audience);
 
   void AttachMainWindow(GtkWidget* main_flutter_window,
                         FlPluginRegistrar* registrar);

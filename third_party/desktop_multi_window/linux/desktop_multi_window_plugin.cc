@@ -52,8 +52,11 @@ static void desktop_multi_window_plugin_handle_method_call(
   // Check if this is a window-specific method (starts with "window_")
   if (g_str_has_prefix(method, "window_")) {
     auto* args = fl_method_call_get_args(method_call);
-    auto window_id_value = fl_value_lookup_string(args, "windowId");
-    if (window_id_value == nullptr) {
+    auto window_id_value = args && fl_value_get_type(args) == FL_VALUE_TYPE_MAP
+                               ? fl_value_lookup_string(args, "windowId")
+                               : nullptr;
+    if (window_id_value == nullptr ||
+        fl_value_get_type(window_id_value) != FL_VALUE_TYPE_STRING) {
       g_autoptr(FlMethodResponse) response = FL_METHOD_RESPONSE(
           fl_method_error_response_new("-1", "windowId is required", nullptr));
       fl_method_call_respond(method_call, response, nullptr);
@@ -78,16 +81,17 @@ static void desktop_multi_window_plugin_handle_method_call(
   g_autoptr(FlMethodResponse) response = nullptr;
   
   const bool create_audience = strcmp(method, "createLinuxAudience") == 0;
+  const bool create_window = create_audience || strcmp(method, "createWindow") == 0;
   if (strcmp(method, "canCreateLinuxAudience") == 0) {
     g_autoptr(FlValue) available = fl_value_new_bool(can_create_linux_audience());
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(available));
-  } else if (create_audience && !can_create_linux_audience()) {
+  } else if (create_window && !can_create_linux_audience()) {
     response = FL_METHOD_RESPONSE(fl_method_error_response_new(
         "WAYLAND_AUDIENCE_UNAVAILABLE",
-        "The Linux audience window requires GTK X11", nullptr));
-  } else if (create_audience || strcmp(method, "createWindow") == 0) {
+        "Secondary Linux windows require GTK X11", nullptr));
+  } else if (create_window) {
     auto* args = fl_method_call_get_args(method_call);
-    auto window_id = MultiWindowManager::Instance()->Create(args);
+    auto window_id = MultiWindowManager::Instance()->Create(args, create_audience);
     g_autoptr(FlValue) id_value = fl_value_new_string(window_id.c_str());
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(id_value));
   } else if (strcmp(method, "getWindowDefinition") == 0) {

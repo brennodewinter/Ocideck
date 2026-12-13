@@ -7,8 +7,9 @@
 #include "flutter_window.h"
 #include "../display_selection.h"
 
+#include <cmath>
 #include <cstring>
-#include <iostream>
+#include <limits>
 
 namespace {
 
@@ -28,16 +29,38 @@ bool ReadExternalArgument(FlValue* arguments) {
 gboolean CloseWindowOnIdle(gpointer data) {
   GtkWidget* window = GTK_WIDGET(data);
   gtk_widget_destroy(window);
-  g_object_unref(window);
   return G_SOURCE_REMOVE;
+}
+
+bool ReadFrameCoordinate(FlValue* arguments, const char* key,
+                         int minimum, int* result) {
+  FlValue* value = fl_value_lookup_string(arguments, key);
+  if (value == nullptr) return false;
+  const auto type = fl_value_get_type(value);
+  double number;
+  if (type == FL_VALUE_TYPE_FLOAT) {
+    number = fl_value_get_float(value);
+  } else if (type == FL_VALUE_TYPE_INT) {
+    number = fl_value_get_int(value);
+  } else {
+    return false;
+  }
+  if (!std::isfinite(number) || number < minimum ||
+      number > std::numeric_limits<int>::max()) {
+    return false;
+  }
+  *result = static_cast<int>(std::round(number));
+  return true;
 }
 
 }  // namespace
 
 FlutterWindow::FlutterWindow(const std::string& id,
                              const std::string& argument,
-                             GtkWidget* window)
-    : id_(id), window_argument_(argument), window_(window) {}
+                             GtkWidget* window,
+                             bool is_audience)
+    : id_(id), window_argument_(argument), window_(window),
+      is_audience_(is_audience) {}
 
 FlutterWindow::~FlutterWindow() = default;
 
@@ -76,38 +99,30 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (strcmp(method, "window_close") == 0) {
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
-    if (window_) {
-      g_idle_add(CloseWindowOnIdle, g_object_ref(window_));
+    if (is_audience_) {
+      Hide();
+    } else if (window_) {
+      g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, CloseWindowOnIdle,
+                      g_object_ref(window_), g_object_unref);
     }
-    } else if (strcmp(method, "window_setFrame") == 0) {
-      if (!window_) {
-        response = FL_METHOD_RESPONSE(
-            fl_method_error_response_new("-1", "window is not available",
-                                       nullptr));
-      } else {
-        FlValue* x_val = fl_value_lookup_string(arguments, "x");
-        FlValue* y_val = fl_value_lookup_string(arguments, "y");
-        FlValue* w_val = fl_value_lookup_string(arguments, "width");
-        FlValue* h_val = fl_value_lookup_string(arguments, "height");
-        if (x_val == nullptr || y_val == nullptr || w_val == nullptr ||
-            h_val == nullptr) {
-          response = FL_METHOD_RESPONSE(
-              fl_method_error_response_new("-1", "missing frame arguments",
-                                         nullptr));
-        } else {
-          gtk_window_resize(GTK_WINDOW(window_),
-                            fl_value_get_int(w_val),
-                            fl_value_get_int(h_val));
-          gtk_window_move(GTK_WINDOW(window_), fl_value_get_int(x_val),
-                          fl_value_get_int(y_val));
-          response =
-              FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
-        }
-      }
-    } else if (strcmp(method, "window_cancelDisplayMove") == 0) {
-      // GTK moves finish synchronously on this UI thread.
+  } else if (strcmp(method, "window_setFrame") == 0) {
+    int x, y, width, height;
+    if (!window_ ||
+        !ReadFrameCoordinate(arguments, "x", std::numeric_limits<int>::min(), &x) ||
+        !ReadFrameCoordinate(arguments, "y", std::numeric_limits<int>::min(), &y) ||
+        !ReadFrameCoordinate(arguments, "width", 1, &width) ||
+        !ReadFrameCoordinate(arguments, "height", 1, &height)) {
+      response = FL_METHOD_RESPONSE(
+          fl_method_error_response_new("-1", "invalid window frame", nullptr));
+    } else {
+      gtk_window_resize(GTK_WINDOW(window_), width, height);
+      gtk_window_move(GTK_WINDOW(window_), x, y);
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
-    } else if (strcmp(method, "window_coverScreen") == 0 ||
+    }
+  } else if (strcmp(method, "window_cancelDisplayMove") == 0) {
+    // GTK moves finish synchronously on this UI thread.
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (strcmp(method, "window_coverScreen") == 0 ||
              strcmp(method, "window_moveToDisplay") == 0) {
     const bool moving = strcmp(method, "window_moveToDisplay") == 0;
     if (!window_) {

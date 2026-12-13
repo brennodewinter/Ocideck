@@ -1,4 +1,4 @@
-// Guards the Impeller opt-out in the Linux runner.
+// Guards the Impeller opt-out for both Linux engines.
 //
 //   dart run tool/check_linux_impeller.dart   (or: make check-linux-impeller)
 //
@@ -7,7 +7,7 @@
 // eglMakeCurrent fails during a redraw and GDK segfaults in
 // gdk_window_end_draw_frame with rdi=0x0. The fix is a one-liner in
 // my_application.cc — fl_dart_project_set_enable_impeller(project, FALSE) —
-// that falls back to Skia, which does not take a second GL context.
+// that falls back to Skia. Apply the same opt-out to the audience engine.
 //
 // Nothing in `flutter test` notices that the line is missing: the Dart suite
 // runs on macOS, the C++ runner is never compiled, and the crash only
@@ -26,57 +26,35 @@
 
 import 'dart:io';
 
-const _runnerPath = 'linux/runner/my_application.cc';
+const _projects = [
+  'linux/runner/my_application.cc',
+  'third_party/desktop_multi_window/linux/multi_window_manager.cc',
+];
 
 void main() {
-  final file = File(_runnerPath);
-  if (!file.existsSync()) {
-    stderr.writeln('$_runnerPath ontbreekt — geen Linux-runner in deze boom.');
-    exit(2);
-  }
-
-  final source = file.readAsStringSync();
-  final problems = <String>[];
-
-  // Strip comments so a line in a comment block can't stand in for the real
-  // call — same principle as check_linux_pkgconfig's _fileContains.
-  final code = source
-      .split('\n')
-      .map((line) => line.split('//').first)
-      .join('\n');
-
-  final enableImpeller = RegExp(
-    r'fl_dart_project_set_enable_impeller\s*\(\s*project\s*,\s*(\w+)\s*\)',
+  final optOut = RegExp(
+    r'fl_dart_project_set_enable_impeller\s*\(\s*project\s*,\s*(?:FALSE|0)\s*\)',
   );
-  final match = enableImpeller.firstMatch(code);
-
-  if (match == null) {
-    problems.add(
-      '$_runnerPath roept fl_dart_project_set_enable_impeller niet aan.\n'
-      '  → Impeller is de standaard-renderer op Linux sinds Flutter 3.47 en\n'
-      '    botst met GTK3\'s GL-context op Wayland (Flutter #191775, issue\n'
-      '    #2058). Voeg fl_dart_project_set_enable_impeller(project, FALSE)\n'
-      '    toe na fl_dart_project_set_dart_entrypoint_arguments.',
-    );
-  } else {
-    final arg = match.group(1)!.toUpperCase();
-    if (arg != 'FALSE' && arg != '0') {
-      problems.add(
-        '$_runnerPath roept fl_dart_project_set_enable_impeller(project, $arg)\n'
-        '  → Impeller moet uitgeschakeld zijn (FALSE) vanwege de Wayland-crash\n'
-        '    (Flutter #191775, issue #2058).',
+  for (final path in _projects) {
+    final file = File(path);
+    if (!file.existsSync()) {
+      stderr.writeln('$path ontbreekt.');
+      exitCode = 2;
+      continue;
+    }
+    final code = file
+        .readAsLinesSync()
+        .map((line) => line.split('//').first)
+        .join('\n');
+    if (!optOut.hasMatch(code)) {
+      stderr.writeln(
+        '$path moet Impeller voor zijn Linux-engine uitschakelen '
+        'met fl_dart_project_set_enable_impeller(project, FALSE).',
       );
+      if (exitCode == 0) exitCode = 1;
     }
   }
-
-  if (problems.isEmpty) {
-    stdout.writeln(
-      'linux impeller OK: Impeller uitgeschakeld in $_runnerPath.',
-    );
-    return;
+  if (exitCode == 0) {
+    stdout.writeln('Linux gebruikt Skia voor het hoofd- en publieksvenster.');
   }
-  for (final problem in problems) {
-    stderr.writeln(problem);
-  }
-  exit(1);
 }

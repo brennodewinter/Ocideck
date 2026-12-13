@@ -9,7 +9,13 @@ Future<void>? _registration;
 /// video_player_win backend registers automatically; Linux needs this adapter.
 Future<void> registerDesktopVideo() async {
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.linux) {
-    await (_registration ??= _registerLinuxVideo());
+    final registration = _registration ??= _registerLinuxVideo();
+    try {
+      await registration;
+    } on Object {
+      if (identical(_registration, registration)) _registration = null;
+      rethrow;
+    }
   }
 }
 

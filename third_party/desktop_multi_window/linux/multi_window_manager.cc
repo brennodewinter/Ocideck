@@ -57,7 +57,7 @@ MultiWindowManager::MultiWindowManager() : windows_() {}
 
 MultiWindowManager::~MultiWindowManager() = default;
 
-std::string MultiWindowManager::Create(FlValue* args) {
+std::string MultiWindowManager::Create(FlValue* args, bool is_audience) {
   WindowConfiguration config = WindowConfiguration::FromFlValue(args);
   std::string window_id = GenerateWindowId();
 
@@ -65,6 +65,16 @@ std::string MultiWindowManager::Create(FlValue* args) {
   GtkApplication* app = GTK_APPLICATION(g_application_get_default());
   GtkWindow* window = GTK_WINDOW(gtk_application_window_new(app));
   gtk_application_add_window(app, window);
+  if (is_audience) {
+    gtk_window_set_deletable(window, FALSE);
+    // Keep the secondary Flutter view alive until the main app exits.
+    // Install this before Flutter registers its own delete-event handler.
+    g_signal_connect(window, "delete-event",
+                     G_CALLBACK(+[](GtkWidget*, GdkEvent*, gpointer) -> gboolean {
+                       return TRUE;
+                     }),
+                     nullptr);
+  }
 
   gboolean use_header_bar = TRUE;
 #ifdef GDK_WINDOWING_X11
@@ -80,7 +90,7 @@ std::string MultiWindowManager::Create(FlValue* args) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
     gtk_header_bar_set_title(header_bar, "");
-    gtk_header_bar_set_show_close_button(header_bar, TRUE);
+    gtk_header_bar_set_show_close_button(header_bar, !is_audience);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
   } else {
     gtk_window_set_title(window, "");
@@ -97,11 +107,12 @@ std::string MultiWindowManager::Create(FlValue* args) {
 
   // Create FlutterWindow instance
   auto w = std::make_unique<FlutterWindow>(window_id, config.arguments,
-                                           GTK_WIDGET(window));
+                                           GTK_WIDGET(window), is_audience);
   windows_[window_id] = std::move(w);
 
   // Setup Flutter project
   g_autoptr(FlDartProject) project = fl_dart_project_new();
+  fl_dart_project_set_enable_impeller(project, FALSE);
   const char* entrypoint_args[] = {"multi_window", window_id.c_str(),
                                    config.arguments.c_str(), nullptr};
   fl_dart_project_set_dart_entrypoint_arguments(
@@ -130,15 +141,13 @@ std::string MultiWindowManager::Create(FlValue* args) {
   g_object_set_data(G_OBJECT(window), "ocideck-webview-container", webview_layer);
   gtk_container_add(GTK_CONTAINER(window), video_overlay);
 
-  // Issues from flutter/engine: https://github.com/flutter/engine/pull/40033
-  // Prevent delete-event from flutter engine shell, which will quit the whole
-  // appplication when the window is closed. this can be done by
-  // [window_manager] plugin, but we need it here if user is not using that
-  // plugin.
-  guint handler_id = g_signal_handler_find(window, G_SIGNAL_MATCH_DATA, 0, 0,
-                                           NULL, NULL, fl_view);
-  if (handler_id > 0) {
-    g_signal_handler_disconnect(window, handler_id);
+  if (!is_audience) {
+    // Generic secondary windows may close without quitting the app. Match
+    // the delete-event signal rather than the first closure using this view.
+    guint delete_event = g_signal_lookup("delete-event", GTK_TYPE_WIDGET);
+    g_signal_handlers_disconnect_matched(
+        window, static_cast<GSignalMatchType>(G_SIGNAL_MATCH_ID | G_SIGNAL_MATCH_DATA),
+        delete_event, 0, nullptr, nullptr, fl_view);
   }
 
   // Call window created callback

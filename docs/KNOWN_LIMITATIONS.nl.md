@@ -367,12 +367,11 @@ tweede view kan het proces met een GLX BadAccess eindigen
 (flutter/flutter#196709). De meegeleverde vensterplugin ontkoppelt daarom
 GDK's huidige GL-context vóór het aanmaken van de view, en de presentator
 verbergt en hergebruikt het publieksvenster in plaats van het te vernietigen.
-De reparatie is tegen de upstream-meldingen beoordeeld en de
-parkeer-/hergebruikroute is getest — maar geen machine hier heeft twee
-schermen op X11, dus een eerste melding van zwart of crashen blijft mogelijk.
-Op native Wayland wordt het tweede venster sowieso geweigerd; daar zijn
-éénschermpresentatie en de offline HTML-export de ondersteunde route (#3323).
-*(Toegevoegd 2026-12-10.)*
+Een XWayland-proef met twee virtuele schermen controleert de diabeelden,
+een sluitverzoek van de vensterbeheerder en hergebruik van het
+publieksvenster. De proef draait met de virtuele uitgangen van Sway.
+Native Wayland gebruikt de éénschermpresentatie of de offline HTML-export
+(#3323). *(Bijgewerkt 2026-12-13.)*
 
 ## Bladeren… toont wat het systeemvenster toont
 

@@ -231,6 +231,11 @@ static void handle_method_call(FlMethodChannel* channel,
 
   const gchar* method = fl_method_call_get_name(method_call);
   FlValue* args = fl_method_call_get_args(method_call);
+  if (args == nullptr || fl_value_get_type(args) != FL_VALUE_TYPE_MAP) {
+    fl_method_call_respond_error(method_call, "INVALID_ARGUMENTS",
+                                 "Expected a map", nullptr, nullptr);
+    return;
+  }
 
   if (strcmp(method, "registerMethodHandler") == 0) {
     FlValue* channel_value = fl_value_lookup_string(args, "channel");
@@ -358,13 +363,13 @@ void window_channel_plugin_register_with_registrar(
       window_channel_plugin_get_type(), nullptr);
 
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
-  plugin->channel = fl_method_channel_new(
+  g_autoptr(FlMethodChannel) channel = fl_method_channel_new(
       fl_plugin_registrar_get_messenger(registrar),
       "mixin.one/desktop_multi_window/channels", FL_METHOD_CODEC(codec));
+  plugin->channel = channel;
 
   fl_method_channel_set_method_call_handler(plugin->channel, handle_method_call,
                                             plugin, g_object_unref);
 
-  // Keep plugin alive - it will be cleaned up when the registrar is destroyed
-  g_object_ref(plugin);
+  // The method handler owns the plugin until the messenger removes it.
 }

@@ -13,7 +13,8 @@ class FlutterWindow {
  public:
   FlutterWindow(const std::string& id,
                 const std::string& argument,
-                GtkWidget* window);
+                GtkWidget* window,
+                bool is_audience = false);
   ~FlutterWindow();
 
   std::string GetWindowId() const { return id_; }
@@ -38,6 +39,7 @@ class FlutterWindow {
   std::string id_;
   std::string window_argument_;
   GtkWidget* window_ = nullptr;
+  bool is_audience_;
   FlMethodChannel* channel_ = nullptr;
 };
 

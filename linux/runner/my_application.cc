@@ -277,12 +277,21 @@ static void realize_wayland_renderer(GtkWidget* renderer) {
 // or a window restore. This drops stale native surfaces and the renderer
 // schedules a fresh frame when realized. FlView's own "realize" handler would
 // restart the engine, so block that handler while cycling only the renderer.
+static constexpr int kRebuildQueued = 1;
+static constexpr int kRebuildOnMap = 2;
+
 static gboolean rebuild_renderer_cb(gpointer user_data) {
   FlView* view = FL_VIEW(user_data);
   g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending", nullptr);
+  if (gtk_widget_in_destruction(GTK_WIDGET(view))) return G_SOURCE_REMOVE;
   GtkWidget* subsurface = find_renderer(view, "FlViewRendererSubsurface");
   GtkWidget* renderer =
       subsurface != nullptr ? subsurface : find_renderer(view, "FlViewRenderer");
+  if (subsurface != nullptr && !gtk_widget_get_mapped(subsurface)) {
+    g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending",
+                      GINT_TO_POINTER(kRebuildOnMap));
+    return G_SOURCE_REMOVE;
+  }
   if (renderer != nullptr && gtk_widget_get_mapped(renderer)) {
     guint realize = g_signal_lookup("realize", GTK_TYPE_WIDGET);
     GSignalMatchType match = static_cast<GSignalMatchType>(
@@ -311,7 +320,7 @@ static void schedule_renderer_rebuild(FlView* view) {
     return;
   }
   g_object_set_data(G_OBJECT(view), "ocideck-renderer-rebuild-pending",
-                    GINT_TO_POINTER(1));
+                    GINT_TO_POINTER(kRebuildQueued));
   g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, rebuild_renderer_cb,
                   g_object_ref(view), g_object_unref);
 }
@@ -323,12 +332,22 @@ static void follow_subsurface_scale(FlView* view) {
   if (renderer == nullptr) {
     return;
   }
-  g_signal_connect_swapped(
+  g_signal_connect_object(
       renderer, "notify::scale-factor",
       G_CALLBACK(+[](FlView* v) {
         schedule_renderer_rebuild(v);
-      }),
-      view);
+      }), view, G_CONNECT_SWAPPED);
+  g_signal_connect_object(
+      renderer, "map",
+      G_CALLBACK(+[](FlView* v) {
+        if (GPOINTER_TO_INT(g_object_get_data(
+                G_OBJECT(v), "ocideck-renderer-rebuild-pending")) ==
+            kRebuildOnMap) {
+          g_object_set_data(G_OBJECT(v), "ocideck-renderer-rebuild-pending",
+                            nullptr);
+          schedule_renderer_rebuild(v);
+        }
+      }), view, G_CONNECT_SWAPPED);
 }
 
 // Implements GApplication::activate.

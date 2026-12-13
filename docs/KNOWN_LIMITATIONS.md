@@ -345,10 +345,11 @@ process with a GLX BadAccess (flutter/flutter#196709). The vendored window
 plugin therefore clears GDK's current GL context before creating the view,
 and the presenter hides and reuses the audience window instead of destroying
 it. The repair is reviewed against the upstream reports and the park/reuse
-path is covered by tests — but no machine here has two displays on X11, so
-treat the first black-or-crash report as still possible; on native Wayland
-the second window is refused entirely and the single-screen or offline-HTML
-routes remain the supported path there (#3323). *(Added 2026-12-10.)*
+path is covered by an XWayland test with two virtual outputs. It checks the
+slide pixels and verifies that the audience window survives a native close
+request and is reused. The probe exercises Sway's virtual outputs. Native
+Wayland uses the single-screen or offline HTML routes (#3323).
+*(Updated 2026-12-13.)*
 
 ## Browse… shows what the system file dialog shows
 

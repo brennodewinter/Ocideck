@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import tempfile
 import time
@@ -138,15 +139,16 @@ class X11:
 class Wayland:
     outputs = ('HEADLESS-1', 'HEADLESS-2')
 
-    def __init__(self, profile, evidence, trace):
+    def __init__(self, profile, evidence, trace, *, xwayland=False):
         self.trace = trace
+        self.xwayland = xwayland
         runtime = Path(os.environ['XDG_RUNTIME_DIR'])
         config = profile / 'sway.conf'
         config.write_text(
             'output HEADLESS-1 mode --custom 1600x1000 position 0 0 scale 1\n'
             'output HEADLESS-2 mode --custom 2880x1800 position 1600 0 scale 2\n'
             'default_border none\nworkspace 1 output HEADLESS-1\nworkspace 2 output HEADLESS-2\n'
-            'seat seat0 fallback true\nxwayland disable\n'
+            f'seat seat0 fallback true\nxwayland {"enable" if xwayland else "disable"}\n'
         )
         env = dict(os.environ, WLR_BACKENDS='headless', WLR_HEADLESS_OUTPUTS='2',
                    WLR_RENDERER='pixman', WLR_LIBINPUT_NO_DEVICES='1')
@@ -172,6 +174,12 @@ class Wayland:
 
             wait_for('Sway outputs at the requested sizes and scales', outputs_ready, self.manager)
             self.msg('workspace', '1')
+            if xwayland:
+                marker = profile / 'xwayland-display'
+                command = f'printf "%s" "$DISPLAY" > {shlex.quote(str(marker))}'
+                self.msg('exec', shlex.join(['sh', '-c', command]))
+                display = wait_for('private XWayland display', marker.read_text, self.manager)
+                os.environ.update(GDK_BACKEND='x11', DISPLAY=display.strip())
             self.pointer = subprocess.Popen([os.environ['OCIDECK_WAYLAND_POINTER']],
                                             stdout=evidence, stderr=subprocess.STDOUT)
             try:
@@ -194,7 +202,9 @@ class Wayland:
         def visit(node, output=None):
             if node['type'] == 'output':
                 output = node['name']
-            if node.get('pid') == pid and node.get('app_id') == 'com.dewinter.ocideck':
+            app_window = (node.get('window') if self.xwayland
+                          else node.get('app_id') == 'com.dewinter.ocideck')
+            if node.get('pid') == pid and app_window:
                 return node['id'], Rect(**node['rect']), output
             for child in node.get('nodes', []) + node.get('floating_nodes', []):
                 result = visit(child, output)
@@ -213,7 +223,8 @@ class Wayland:
                 output = node['name']
             if node.get('pid') == pid and output in self.outputs:
                 yield {'id': node['id'], 'output': output, 'rect': node['rect'],
-                       'fullscreen': node.get('fullscreen_mode', 0)}
+                       'fullscreen': node.get('fullscreen_mode', 0),
+                       'xid': node.get('window')}
             for child in node.get('nodes', []) + node.get('floating_nodes', []):
                 yield from visit(child, output)
         return list(visit(self.msg('-t', 'get_tree')))
@@ -328,7 +339,7 @@ def presentation_deck(profile):
     return fixture
 
 
-def exercise_wayland_fallback(driver, app, evidence):
+def exercise_presentation(driver, app, evidence, *, xwayland=False):
     rows = []
     report = evidence / 'presentation-displays.json'
 
@@ -382,6 +393,8 @@ def exercise_wayland_fallback(driver, app, evidence):
         driver.motion(*command)
         driver.click()
         driver.motion(rect.x + 25, rect.y + 80)
+        if xwayland:
+            return
         proceed = wait_for('single-screen Doorgaan choice',
                            lambda: text_position(rect, 'doorgaan'), app)
         html = wait_for('offline HTML choice',
@@ -442,6 +455,36 @@ def exercise_wayland_fallback(driver, app, evidence):
         driver.motion(*position)
         driver.click()
 
+    if xwayland:
+        def audience_for(title):
+            for window in driver.windows(app.pid):
+                if (window['output'] == driver.outputs[1] and window['fullscreen']
+                        and window['xid'] and
+                        text_position(Rect(**window['rect']), title, min_height=36)):
+                    return window
+            return None
+
+        start('dual')
+        first = wait_for('first audience slide pixels', lambda: audience_for('dualprobe'), app)
+        note('first-xwayland-audience', driver.windows(app.pid))
+        driver.capture(Rect(**first['rect'])).save(evidence / 'audience-first.png')
+        close_toplevel(first['id'])
+        wait_for('audience survives a window-manager close request',
+                 lambda: (window := audience_for('dualprobe')) and
+                 window['xid'] == first['xid'], app)
+        focus_presenter()
+        press_keys('-k', 'Escape')
+        verify_editor('xwayland-editor-after-parking')
+        wait_for('audience is hidden', lambda: len(driver.windows(app.pid)) == 1, app)
+        select_slide('freshprobe')
+        start('dual')
+        second = wait_for('fresh audience slide pixels', lambda: audience_for('freshprobe'), app)
+        if second['xid'] != first['xid']:
+            raise RuntimeError('The second presentation created a new audience window')
+        note('reused-xwayland-audience', driver.windows(app.pid))
+        driver.capture(Rect(**second['rect'])).save(evidence / 'audience-reused.png')
+        return
+
     start('html')
     driver.motion(rect.x + 25, rect.y + 80)
     wait_for('canonical export dialog shows multiple formats',
@@ -497,7 +540,8 @@ def exercise(args, profile):
     data = profile / 'data' / 'com.dewinter.ocideck'
     data.mkdir(parents=True)
     preferences = {'flutter.app_consent_accepted': True}
-    if args.wayland_presentation_fallback:
+    presentation = args.wayland_presentation_fallback or args.xwayland_audience
+    if presentation:
         preferences['flutter.languageCode'] = 'nl'
     (data / 'shared_preferences.json').write_text(json.dumps(preferences))
     runtime = profile / 'runtime'
@@ -526,11 +570,11 @@ def exercise(args, profile):
             os.environ.update(DISPLAY=x11_display, GDK_BACKEND='x11')
             driver = X11(compositor)
         else:
-            driver = Wayland(profile, compositor, native_log)
+            driver = Wayland(profile, compositor, native_log, xwayland=args.xwayland_audience)
         app = None
         try:
             session = {
-                'backend': args.backend,
+                'backend': 'xwayland' if args.xwayland_audience else args.backend,
                 'compositor': 'sway-headless' if args.backend == 'wayland' else 'openbox-xvfb',
                 'source_commit': os.environ.get('OCIDECK_PROBE_SOURCE_COMMIT'),
                 'executable_sha256': hashlib.sha256(args.executable.read_bytes()).hexdigest(),
@@ -543,7 +587,7 @@ def exercise(args, profile):
             if args.backend == 'wayland':
                 app_env['WAYLAND_DEBUG'] = 'client'
             launch_args = [args.executable]
-            if args.wayland_presentation_fallback:
+            if presentation:
                 launch_args.append(presentation_deck(profile))
             app = subprocess.Popen(launch_args, env=app_env, stdout=app_log,
                                    stderr=subprocess.STDOUT)
@@ -557,8 +601,8 @@ def exercise(args, profile):
                 raise RuntimeError('OciDeck did not stay running after its first frame')
             session.update(first_frame=True, stayed_running=True)
             (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
-            if args.wayland_presentation_fallback:
-                exercise_wayland_fallback(driver, app, args.evidence)
+            if presentation:
+                exercise_presentation(driver, app, args.evidence, xwayland=args.xwayland_audience)
                 startup_frame(log, native_log)
                 return
             try:
@@ -686,9 +730,11 @@ if __name__ == '__main__':
     parser.add_argument('backend', choices=('x11', 'wayland'))
     parser.add_argument('executable', type=lambda value: Path(value).resolve(strict=True))
     parser.add_argument('evidence', type=Path)
-    parser.add_argument('--wayland-presentation-fallback', action='store_true')
+    presentation = parser.add_mutually_exclusive_group()
+    presentation.add_argument('--wayland-presentation-fallback', action='store_true')
+    presentation.add_argument('--xwayland-audience', action='store_true')
     args = parser.parse_args()
-    if args.wayland_presentation_fallback and args.backend != 'wayland':
-        parser.error('--wayland-presentation-fallback requires the wayland backend')
+    if (args.wayland_presentation_fallback or args.xwayland_audience) and args.backend != 'wayland':
+        parser.error('presentation probes require the Wayland compositor')
     with tempfile.TemporaryDirectory(prefix='ocideck-window-') as workspace:
         exercise(args, Path(workspace))

@@ -284,9 +284,12 @@ class AudienceWindowHandle {
   @visibleForTesting
   static void debugClearParked() => _parked = null;
 
+  static const _windowTimeout = Duration(seconds: 2);
+
   static Future<void> _park(WindowController c) async {
-    await c.hide();
+    // Retain the identity even if the native hide response fails or times out.
     _parked = c;
+    await c.hide();
   }
 
   static Future<AudienceWindowHandle> open(
@@ -297,21 +300,18 @@ class AudienceWindowHandle {
     final parked = _parked;
     if (park && parked != null) {
       try {
-        await AudienceMethod.reopen.send({
-          'envelope': jsonDecode(arguments) as Map<String, Object?>,
-        });
-        return AudienceWindowHandle(
-          WindowController.fromWindowId(parked.windowId),
-          parkOnClose: park,
-        );
-      } catch (e) {
-        // Het geparkeerde venster bleek onbereikbaar — dan is er niets om te
-        // hergebruiken en maken we zoals altijd een verse.
+        await parked.hide().timeout(_windowTimeout);
+        await AudienceMethod.reopen
+            .send({'envelope': jsonDecode(arguments) as Map<String, Object?>})
+            .timeout(_windowTimeout);
         _parked = null;
-        logWarning(
-          'AudienceWindowHandle.open: parked audience window unusable',
-          e,
-        );
+        return AudienceWindowHandle(parked, parkOnClose: park);
+      } on Object {
+        final windows = await WindowController.getAll().timeout(_windowTimeout);
+        if (windows.any((window) => window.windowId == parked.windowId)) {
+          rethrow;
+        }
+        if (identical(_parked, parked)) _parked = null;
       }
     }
     final configuration = WindowConfiguration(
@@ -357,7 +357,7 @@ class AudienceWindowHandle {
       // Een vastzittende platform-thread (o.a. Wayland onder Hyprland, #3149)
       // laat de kanaalreactie nooit terugkomen; zonder grens hing het hele
       // afsluitpad en bleef de presentator "bevroren" volledig scherm staan.
-      await _closeImpl(controller).timeout(const Duration(seconds: 2));
+      await _closeImpl(controller).timeout(_windowTimeout);
     } catch (e) {
       logWarning('AudienceWindowHandle.close: audience window', e);
     }
