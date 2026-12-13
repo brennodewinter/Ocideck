@@ -581,6 +581,10 @@ void ApplicationLoopbackCapturer::CaptureThread() {
 
   SignalSourceLost();
   audio_client_->Stop();
+  capture_client_->Release();
+  capture_client_ = nullptr;
+  audio_client_->Release();
+  audio_client_ = nullptr;
   if (task) AvRevertMmThreadCharacteristics(task);
   CoUninitialize();
 }
