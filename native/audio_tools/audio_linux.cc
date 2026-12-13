@@ -21,8 +21,9 @@ void Source(pa_context*, const pa_source_info* info, int end, void* data) {
   }
   if (!info || !info->name) return;
   const char* bus = pa_proplist_gets(info->proplist, "device.bus");
-  std::printf("Source #%u\nName: %s\nDescription: %s\ndevice.bus = %s\n",
+  std::printf("Source #%u\nName: %s\nDescription: %s\nMonitor of Sink: %s\ndevice.bus = %s\n",
       info->index, info->name, info->description ? info->description : info->name,
+      info->monitor_of_sink_name ? info->monitor_of_sink_name : "n/a",
       bus ? bus : "unknown");
 }
 void Context(pa_context* context, void* data) {
@@ -63,16 +64,21 @@ int ListSources() {
   return state.success && status == 0 ? 0 : 1;
 }
 int Capture(const char* device) {
+  // EX_NOPERM gives the Dart recorder a locale-independent permission result.
+  constexpr int permission_denied = 77;
   const pa_sample_spec format{PA_SAMPLE_S16LE, 48000, 2};
   const pa_buffer_attr buffer{UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, 1920};
   int error = 0;
   pa_simple* stream = pa_simple_new(nullptr, "OciDeck", PA_STREAM_RECORD,
       device, "Recording", &format, nullptr, &buffer, &error);
-  if (!stream) return 1;
+  if (!stream) return error == PA_ERR_ACCESS ? permission_denied : 1;
   unsigned char pcm[1920];
   int status = 0;
   while (true) {
-    if (pa_simple_read(stream, pcm, sizeof(pcm), &error) < 0) { status = 1; break; }
+    if (pa_simple_read(stream, pcm, sizeof(pcm), &error) < 0) {
+      status = error == PA_ERR_ACCESS ? permission_denied : 1;
+      break;
+    }
     if (std::fwrite(pcm, 1, sizeof(pcm), stdout) != sizeof(pcm) ||
         std::fflush(stdout) != 0) { status = 1; break; }
   }

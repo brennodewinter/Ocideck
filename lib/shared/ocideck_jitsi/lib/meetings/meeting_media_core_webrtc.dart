@@ -528,7 +528,7 @@ class _WebrtcConnection
   @override
   Future<List<MeetingScreenSource>> screenSources() async {
     // Web laat de browser zelf een kiezer zien — daar is geen eigen lijst.
-    if (kIsWeb) return const [];
+    if (kIsWeb || !screenShareFor(defaultTargetPlatform)) return const [];
     try {
       return [
         for (final s in await desktopCapturer.getSources(
@@ -552,7 +552,7 @@ class _WebrtcConnection
   Future<({String trackId, int? ssrc})?> addLocalScreen({
     String? sourceId,
   }) async {
-    if (_closed) return null;
+    if (_closed || !screenShareFor(defaultTargetPlatform)) return null;
     final MediaStream stream;
     try {
       stream = await navigator.mediaDevices.getDisplayMedia(<String, dynamic>{

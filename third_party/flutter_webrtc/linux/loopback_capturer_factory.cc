@@ -20,9 +20,8 @@ namespace flutter_webrtc_plugin {
 #if defined(__linux__) && defined(HAVE_LIBPULSE)
 
 std::unique_ptr<LoopbackCapturer> CreateLoopbackCapturer(
-    const std::string& source_id) {
-  return std::unique_ptr<LoopbackCapturer>(
-      new PulseLoopbackCapturer(source_id));
+    const std::string& /*source_id*/) {
+  return std::make_unique<PulseLoopbackCapturer>();
 }
 
 #else  // libpulse not available: preserve the old nullptr behaviour.

@@ -29,11 +29,34 @@ void main() {
     // niet is (#2537 — nooit claimen wat niet bewezen is).
     expect(screenShareFor(TargetPlatform.macOS), isTrue);
     expect(screenShareFor(TargetPlatform.windows), isTrue);
-    expect(screenShareFor(TargetPlatform.linux), isTrue);
+    expect(
+      screenShareFor(TargetPlatform.linux, linuxEnvironment: {'DISPLAY': ':0'}),
+      isTrue,
+    );
     expect(screenShareFor(TargetPlatform.android, isWeb: true), isTrue);
     expect(screenShareFor(TargetPlatform.iOS), isFalse);
     expect(screenShareFor(TargetPlatform.android), isFalse);
     expect(screenShareFor(TargetPlatform.fuchsia), isFalse);
+  });
+
+  test('Linux biedt schermdelen aan bij gebruik van GTK X11', () {
+    const wayland = {
+      'DISPLAY': ':0',
+      'WAYLAND_DISPLAY': 'wayland-0',
+      'XDG_SESSION_TYPE': 'wayland',
+    };
+    expect(
+      screenShareFor(TargetPlatform.linux, linuxEnvironment: wayland),
+      isFalse,
+    );
+    expect(
+      screenShareFor(
+        TargetPlatform.linux,
+        linuxEnvironment: {...wayland, 'GDK_BACKEND': 'x11'},
+      ),
+      isTrue,
+    );
+    expect(screenShareFor(TargetPlatform.linux, linuxEnvironment: {}), isFalse);
   });
 
   group('meetingLocalSourceFromSdp', () {

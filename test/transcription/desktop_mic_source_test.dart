@@ -323,12 +323,14 @@ void main() {
 
       const listing = '''
 Source #0
-	Name: alsa_output.pci.monitor
+	Name: loopback_output
 	Description: Monitor of Built-in
+	Monitor of Sink: alsa_output.pci
 	device.bus = "pci"
 Source #1
 	Name: alsa_input.usb-mic
 	Description: USB Microphone
+	Monitor of Sink: n/a
 	device.bus = "usb"
 Source #2
 	Name: bluez_input.headset
@@ -342,6 +344,10 @@ Source #2
       ]);
       expect(sources[0].transport, MicTransport.usb);
       expect(sources[1].transport, MicTransport.bluetooth);
+      expect(
+        parsePactlSources(listing, monitors: true).single.name,
+        'loopback_output',
+      );
 
       final env = linuxRecorderEnvironment();
       expect(env['LC_ALL'], 'C');

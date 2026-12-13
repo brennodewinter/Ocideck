@@ -54,12 +54,18 @@ class FlutterScreenCapture : public MediaListObserver,
 
  private:
   bool BuildDesktopSourcesList(const EncodableList& types, bool force_reload);
+  void EndDesktopCapture(scoped_refptr<RTCDesktopCapturer> capturer,
+                         bool failed);
+  void StopDesktopCapture();
   void StopLoopback();
 
  private:
   FlutterWebRTCBase* base_;
   std::map<DesktopType, scoped_refptr<RTCDesktopMediaList>> medialist_;
   std::vector<scoped_refptr<MediaSource>> sources_;
+  scoped_refptr<RTCDesktopCapturer> desktop_capturer_;
+  std::string desktop_track_id_;
+  std::shared_ptr<int> desktop_events_ = std::make_shared<int>(0);
 
   // Loopback audio capturer active during a screen-share session.
   // Null when not capturing or on platforms without loopback support.

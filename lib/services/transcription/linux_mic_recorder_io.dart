@@ -11,6 +11,7 @@
 // `PULSE_SERVER`, de bus); de rest van de omgeving — sleutels, tokens —
 // gaat niet mee.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -99,9 +100,8 @@ class ParsedLinuxSource {
   final MicTransport transport;
 }
 
-/// Leest `pactl list sources`. [monitors] false houdt de microfoons
-/// (geen `.monitor`); true houdt alleen de uitvoermonitors — dat is
-/// systeemgeluid (#2520), niet de microfoon.
+/// Leest `pactl list sources`. Het veld Monitor of Sink bepaalt het type.
+/// Oudere uitvoer zonder dit veld gebruikt de naamconventie als terugval.
 List<ParsedLinuxSource> parsePactlSources(
   String text, {
   bool monitors = false,
@@ -110,8 +110,9 @@ List<ParsedLinuxSource> parsePactlSources(
   String? name;
   String? description;
   String? bus;
+  bool? isMonitor;
   void flush() {
-    if (name != null && name!.endsWith('.monitor') == monitors) {
+    if (name != null && (isMonitor ?? name!.endsWith('.monitor')) == monitors) {
       sources.add(
         ParsedLinuxSource(
           name: name!,
@@ -125,6 +126,7 @@ List<ParsedLinuxSource> parsePactlSources(
     name = null;
     description = null;
     bus = null;
+    isMonitor = null;
   }
 
   for (final raw in text.split('\n')) {
@@ -137,6 +139,8 @@ List<ParsedLinuxSource> parsePactlSources(
       name = line.substring('Name: '.length).trim();
     } else if (line.startsWith('Description: ')) {
       description = line.substring('Description: '.length).trim();
+    } else if (line.startsWith('Monitor of Sink: ')) {
+      isMonitor = line.substring('Monitor of Sink: '.length).trim() != 'n/a';
     } else if (line.startsWith('device.bus = ')) {
       bus = line.substring('device.bus = '.length).replaceAll('"', '').trim();
     }
@@ -279,7 +283,7 @@ class LinuxMonitorPort extends MicCapturePort {
         ? const <ParsedLinuxSource>[]
         : parsePactlSources(tools.sourcesText!, monitors: true);
     final id = deviceId ?? (monitors.isEmpty ? null : monitors.first.name);
-    if (id == null || !id.endsWith('.monitor')) {
+    if (id == null || !monitors.any((monitor) => monitor.name == id)) {
       throw const SourceUnavailable('geen uitvoermonitor');
     }
     final plan = planLinuxRecording(
@@ -331,23 +335,47 @@ class _LinuxLive implements MicCaptureLive {
         return;
       }
       _process = process;
-      // Ongelezen stderr vult de pijp en laat parecord vastlopen.
-      process.stderr.listen((_) {});
+      final diagnostics = StringBuffer();
+      final stderrDone = process.stderr
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .forEach((chunk) {
+            final remaining = 4096 - diagnostics.length;
+            if (remaining > 0) {
+              diagnostics.write(
+                chunk.length <= remaining
+                    ? chunk
+                    : chunk.substring(0, remaining),
+              );
+            }
+          });
       process.stdout.listen((chunk) {
         if (!_stopped && chunk.isNotEmpty) {
           _frames.add(MicPcmFrame(Uint8List.fromList(chunk)));
         }
       });
       unawaited(
-        process.exitCode.then((_) {
-          // Een vroeg einde is bronverlies: apparaat weg, of parecord
-          // dat de bron niet kon openen. Linux vraagt zelden een
-          // toestemmingsdialoog; een weigering komt als dezelfde stop.
-          if (!_stopped) _ended.add(CaptureEndCause.sourceLost);
+        process.exitCode.then((status) async {
+          await stderrDone;
+          if (!_stopped) {
+            final denied =
+                status == 77 ||
+                _permissionDiagnostic.hasMatch(diagnostics.toString());
+            _ended.add(
+              denied
+                  ? CaptureEndCause.permissionRevoked
+                  : CaptureEndCause.sourceLost,
+            );
+          }
         }),
       );
-    } on ProcessException {
-      if (!_stopped) _ended.add(CaptureEndCause.sourceLost);
+    } on ProcessException catch (error) {
+      if (!_stopped) {
+        _ended.add(
+          error.errorCode == 13 || error.errorCode == 1
+              ? CaptureEndCause.permissionRevoked
+              : CaptureEndCause.sourceLost,
+        );
+      }
     }
   }
 
@@ -362,51 +390,52 @@ class _LinuxLive implements MicCaptureLive {
   }
 }
 
+// parecord uses the C locale and returns a generic non-zero status on errors.
+final _permissionDiagnostic = RegExp(
+  r'\b(?:permission|access) denied\b|\boperation not permitted\b',
+  caseSensitive: false,
+);
+
+Future<String?> _listLinuxSources(String executable, List<String> args) async {
+  Process? process;
+  try {
+    process = await Process.start(
+      executable,
+      args,
+      environment: linuxRecorderEnvironment(executable: executable),
+      includeParentEnvironment: false,
+    );
+    final result = await Future.wait([
+      process.stdout.transform(utf8.decoder).join(),
+      process.stderr.drain<void>(),
+      process.exitCode,
+    ]).timeout(const Duration(seconds: 3));
+    return result[2] == 0 ? result.first as String : null;
+  } on TimeoutException {
+    process?.kill(ProcessSignal.sigkill);
+    return null;
+  } on ProcessException {
+    return null;
+  }
+}
+
 Future<LinuxMicTools> _defaultLookup() async {
   final helper = bundledAudioHelper();
   if (helper != null) {
-    String? sources;
-    try {
-      final result = await Process.run(
-        helper,
-        ['--list-sources'],
-        environment: linuxRecorderEnvironment(executable: helper),
-        includeParentEnvironment: false,
-        runInShell: false,
-      ).timeout(const Duration(seconds: 3));
-      if (result.exitCode == 0) sources = result.stdout as String;
-    } on Object {
-      // The session daemon may be absent; never substitute a microphone for
-      // a requested system monitor.
-      sources = null;
-    }
     return LinuxMicTools(
       parecordPath: helper,
       pactlPath: helper,
-      sourcesText: sources,
+      sourcesText: await _listLinuxSources(helper, ['--list-sources']),
     );
   }
   final parecord = await _which('parecord');
   final pactl = await _which('pactl');
-  String? sources;
-  if (pactl != null) {
-    try {
-      final result = await Process.run(
-        pactl,
-        const ['list', 'sources'],
-        environment: linuxRecorderEnvironment(),
-        includeParentEnvironment: false,
-        runInShell: false,
-      );
-      if (result.exitCode == 0) sources = result.stdout as String;
-    } on ProcessException {
-      sources = null;
-    }
-  }
   return LinuxMicTools(
     parecordPath: parecord,
     pactlPath: pactl,
-    sourcesText: sources,
+    sourcesText: pactl == null
+        ? null
+        : await _listLinuxSources(pactl, const ['list', 'sources']),
   );
 }
 

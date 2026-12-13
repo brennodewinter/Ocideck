@@ -19,6 +19,8 @@
 // adapter is always the answerer (the JVB offers), so [MeetingMediaConnection]
 // exposes applyRemoteOffer/completeAnswer rather than an offerer flow.
 
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 
 import 'call_audio_source.dart';
@@ -60,15 +62,30 @@ MeetingE2eeStatus mediaE2eeFor(TargetPlatform platform) => switch (platform) {
 };
 
 /// Kan dit platform een schermbron vastleggen (#2537)? Desktop en web kunnen
-/// via `getDisplayMedia` (desktop met een eigen bronlijst, web via de kiezer
-/// van de browser); iOS en Android vragen een eigen broadcast-extensie-
-/// respectievelijk MediaProjection-flow die er bewust niet is — nooit
-/// claimen wat niet bewezen is.
-bool screenShareFor(TargetPlatform platform, {bool isWeb = kIsWeb}) =>
-    isWeb ||
-    platform == TargetPlatform.macOS ||
-    platform == TargetPlatform.windows ||
-    platform == TargetPlatform.linux;
+/// via `getDisplayMedia`. Linux ondersteunt een GTK X11-sessie, inclusief
+/// XWayland wanneer OciDeck expliciet met de X11-backend is gestart.
+bool screenShareFor(
+  TargetPlatform platform, {
+  bool isWeb = kIsWeb,
+  Map<String, String>? linuxEnvironment,
+}) {
+  if (isWeb ||
+      platform == TargetPlatform.macOS ||
+      platform == TargetPlatform.windows) {
+    return true;
+  }
+  if (platform != TargetPlatform.linux) return false;
+  final environment = linuxEnvironment ?? Platform.environment;
+  if (environment['DISPLAY']?.isNotEmpty != true) return false;
+  final backend = environment['GDK_BACKEND']?.split(',').first.trim();
+  return switch (backend) {
+    'x11' => true,
+    null || '' || '*' =>
+      environment['XDG_SESSION_TYPE'] != 'wayland' &&
+          environment['WAYLAND_DISPLAY']?.isNotEmpty != true,
+    _ => false,
+  };
+}
 
 /// Eén deelbare schermbron uit de bronlijst van het systeem — een scherm of
 /// een venster, met een miniatuur voor de kiezer. De lijst is leeg op

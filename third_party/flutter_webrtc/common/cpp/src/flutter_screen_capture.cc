@@ -2,21 +2,46 @@
 #include "flutter_utf8_sanitize.h"
 #include "task_runner.h"
 
+#include <cmath>
 #include <stdexcept>
 
+#ifdef __linux__
+#include <gdk/gdk.h>
+#ifdef GDK_WINDOWING_X11
+#include <gdk/gdkx.h>
+#endif
+#endif
+
 namespace flutter_webrtc_plugin {
+
+#ifdef __linux__
+namespace {
+bool HasX11Capture() {
+#ifdef GDK_WINDOWING_X11
+  GdkDisplay* display = gdk_display_get_default();
+  return display != nullptr && GDK_IS_X11_DISPLAY(display);
+#else
+  return false;
+#endif
+}
+}  // namespace
+#endif
 
 FlutterScreenCapture::FlutterScreenCapture(FlutterWebRTCBase* base)
     : base_(base) {}
 
 FlutterScreenCapture::~FlutterScreenCapture() {
-  StopLoopback();
+  desktop_events_.reset();
+  StopDesktopCapture();
 }
 
 bool FlutterScreenCapture::BuildDesktopSourcesList(const EncodableList& types,
                                                    bool force_reload) {
   size_t size = types.size();
   sources_.clear();
+#ifdef __linux__
+  if (!HasX11Capture()) return true;
+#endif
   for (size_t i = 0; i < size; i++) {
     std::string type_str = GetValue<std::string>(types[i]);
     DesktopType desktop_type = DesktopType::kScreen;
@@ -146,6 +171,16 @@ void FlutterScreenCapture::OnPaused(
     scoped_refptr<RTCDesktopCapturer> capturer) {}
 
 void FlutterScreenCapture::OnStop(scoped_refptr<RTCDesktopCapturer> capturer) {
+  EndDesktopCapture(std::move(capturer), false);
+}
+
+void FlutterScreenCapture::StopDesktopCapture() {
+  if (desktop_capturer_.get()) {
+    desktop_capturer_->DeRegisterDesktopCapturerObserver();
+    desktop_capturer_->Stop();
+    desktop_capturer_ = nullptr;
+  }
+  desktop_track_id_.clear();
   StopLoopback();
 }
 
@@ -159,6 +194,25 @@ void FlutterScreenCapture::StopLoopback() {
 }
 
 void FlutterScreenCapture::OnError(scoped_refptr<RTCDesktopCapturer> capturer) {
+  EndDesktopCapture(std::move(capturer), true);
+}
+
+void FlutterScreenCapture::EndDesktopCapture(
+    scoped_refptr<RTCDesktopCapturer> capturer, bool failed) {
+  const std::weak_ptr<int> active = desktop_events_;
+  base_->task_runner_->EnqueueTask([this, active, capturer, failed] {
+    if (active.expired() || capturer.get() != desktop_capturer_.get()) return;
+    const std::string track_id = desktop_track_id_;
+    StopDesktopCapture();
+    if (failed) {
+      const EncodableMap event = {
+          {EncodableValue("event"), EncodableValue("onDisplayCaptureEnded")},
+          {EncodableValue("trackId"), EncodableValue(track_id)},
+          {EncodableValue("reason"), EncodableValue("sourceLost")},
+      };
+      base_->event_channel()->Success(EncodableValue(event), false);
+    }
+  });
 }
 
 void FlutterScreenCapture::GetDesktopSourceThumbnail(
@@ -185,8 +239,13 @@ void FlutterScreenCapture::GetDesktopSourceThumbnail(
 void FlutterScreenCapture::GetDisplayMedia(
     const EncodableMap& constraints,
     std::unique_ptr<MethodResultProxy> result) {
+#ifdef __linux__
+  if (!HasX11Capture()) {
+    result->Error("DesktopCaptureUnavailable", "Screen sharing requires a GTK X11 session");
+    return;
+  }
+#endif
   std::string source_id = "0";
-  // DesktopType source_type = kScreen;
   double fps = 30.0;
   // Whether the OS cursor is composited into the captured frames, driven by the
   // getDisplayMedia "cursor" video constraint. Defaults to true so behaviour is
@@ -201,9 +260,6 @@ void FlutterScreenCapture::GetDisplayMedia(
       if (source_id.empty()) {
         result->Error("Bad Arguments", "Incorrect video->deviceId->exact");
         return;
-      }
-      if (source_id != "0") {
-        // source_type = DesktopType::kWindow;
       }
     }
     const EncodableMap mandatory = findMap(video, "mandatory");
@@ -224,6 +280,12 @@ void FlutterScreenCapture::GetDisplayMedia(
     }
   }
 
+  if (!std::isfinite(fps) || fps < 1) {
+    result->Error("Bad Arguments", "Screen capture frameRate must be at least 1");
+    return;
+  }
+  // libwebrtc caps capture at 60 fps. Clamp before the unsigned conversion.
+  if (fps > 60) fps = 60;
   std::string uuid = base_->GenerateUUID();
 
   scoped_refptr<RTCMediaStream> stream =
@@ -231,91 +293,6 @@ void FlutterScreenCapture::GetDisplayMedia(
 
   EncodableMap params;
   params[EncodableValue("streamId")] = EncodableValue(uuid);
-
-  // AUDIO
-
-  bool capture_audio = false;
-  {
-    auto audio_it = constraints.find(EncodableValue("audio"));
-    if (audio_it != constraints.end()) {
-      if (TypeIs<bool>(audio_it->second)) {
-        capture_audio = GetValue<bool>(audio_it->second);
-      } else if (TypeIs<EncodableMap>(audio_it->second)) {
-        capture_audio = true;
-      }
-    }
-  }
-
-  if (capture_audio) {
-    // Stop any previous loopback session before starting a new one.
-    StopLoopback();
-
-    // Disable all audio processing for loopback capture.  Echo cancellation,
-    // AGC, and noise suppression are designed for microphone input; applied to
-    // system audio they treat the captured content as echo/noise and destroy it.
-    RTCAudioOptions loopback_opts;
-    loopback_opts.echo_cancellation = false;
-    loopback_opts.auto_gain_control = false;
-    loopback_opts.noise_suppression = false;
-    const std::string loopback_source_label =
-      "screen_loopback_input_" + base_->GenerateUUID();
-    loopback_audio_source_ = base_->factory_->CreateAudioSource(
-      loopback_source_label.c_str(), RTCAudioSource::SourceType::kCustom,
-        loopback_opts);
-
-    std::string audio_uuid = base_->GenerateUUID();
-    scoped_refptr<RTCAudioTrack> audio_track =
-        base_->factory_->CreateAudioTrack(loopback_audio_source_,
-                                          audio_uuid.c_str());
-
-    loopback_capturer_ = CreateLoopbackCapturer(source_id);
-
-#ifdef _WIN32
-    if (!loopback_capturer_) {
-      loopback_audio_source_ = nullptr;
-      result->Error("AudioSourceUnavailable", "The selected audio source no longer exists");
-      return;
-    }
-#endif
-    loopback_events_ = std::make_shared<int>(0);
-    auto notify_source_lost = [base = base_, track_id = audio_track->id().std_string(),
-                               active = std::weak_ptr<int>(loopback_events_)] {
-      base->task_runner_->EnqueueTask([base, track_id, active] {
-        if (active.expired()) return;
-        const EncodableMap event = {
-            {EncodableValue("event"), EncodableValue("onDisplayCaptureEnded")},
-            {EncodableValue("trackId"), EncodableValue(track_id)},
-            {EncodableValue("reason"), EncodableValue("sourceLost")},
-        };
-        base->event_channel()->Success(EncodableValue(event), false);
-      });
-    };
-    if (loopback_capturer_ &&
-        loopback_capturer_->Start(loopback_audio_source_, notify_source_lost)) {
-      EncodableMap audio_info;
-      audio_info[EncodableValue("id")] =
-          EncodableValue(audio_track->id().std_string());
-      audio_info[EncodableValue("label")] =
-          EncodableValue(audio_track->id().std_string());
-      audio_info[EncodableValue("kind")] =
-          EncodableValue(audio_track->kind().std_string());
-      audio_info[EncodableValue("enabled")] =
-          EncodableValue(audio_track->enabled());
-
-      EncodableList audioTracks;
-      audioTracks.push_back(EncodableValue(audio_info));
-      params[EncodableValue("audioTracks")] = EncodableValue(audioTracks);
-
-      stream->AddTrack(audio_track);
-      base_->local_tracks_[audio_track->id().std_string()] = audio_track;
-    } else {
-      // Loopback init failed or not supported — continue without audio.
-      StopLoopback();
-      params[EncodableValue("audioTracks")] = EncodableValue(EncodableList());
-    }
-  } else {
-    params[EncodableValue("audioTracks")] = EncodableValue(EncodableList());
-  }
 
   // VIDEO
 
@@ -368,8 +345,6 @@ void FlutterScreenCapture::GetDisplayMedia(
     return;
   }
 
-  desktop_capturer->RegisterDesktopCapturerObserver(this);
-
   const char* video_source_label = "screen_capture_input";
 
   scoped_refptr<RTCVideoSource> video_source =
@@ -377,10 +352,111 @@ void FlutterScreenCapture::GetDisplayMedia(
           desktop_capturer, video_source_label,
           base_->ParseMediaConstraints(video_constraints));
 
+  if (!video_source.get()) {
+    result->Error("DesktopCaptureUnavailable", "Cannot create a desktop video source");
+    return;
+  }
   // TODO: RTCVideoSource -> RTCVideoTrack
 
   scoped_refptr<RTCVideoTrack> track =
       base_->factory_->CreateVideoTrack(video_source, uuid.c_str());
+
+  if (!track.get()) {
+    result->Error("DesktopCaptureUnavailable", "Cannot create a desktop video track");
+    return;
+  }
+  desktop_capturer->RegisterDesktopCapturerObserver(this);
+  if (desktop_capturer->Start(uint32_t(fps)) != RTCDesktopCapturer::CS_RUNNING) {
+    desktop_capturer->DeRegisterDesktopCapturerObserver();
+    result->Error("DesktopCaptureUnavailable", "Cannot start screen capture");
+    return;
+  }
+
+  StopDesktopCapture();
+  desktop_capturer_ = desktop_capturer;
+  desktop_track_id_ = track->id().std_string();
+
+  // AUDIO
+
+  bool capture_audio = false;
+  {
+    auto audio_it = constraints.find(EncodableValue("audio"));
+    if (audio_it != constraints.end()) {
+      if (TypeIs<bool>(audio_it->second)) {
+        capture_audio = GetValue<bool>(audio_it->second);
+      } else if (TypeIs<EncodableMap>(audio_it->second)) {
+        capture_audio = true;
+      }
+    }
+  }
+
+  if (capture_audio) {
+    // Disable all audio processing for loopback capture.  Echo cancellation,
+    // AGC, and noise suppression are designed for microphone input; applied to
+    // system audio they treat the captured content as echo/noise and destroy it.
+    RTCAudioOptions loopback_opts;
+    loopback_opts.echo_cancellation = false;
+    loopback_opts.auto_gain_control = false;
+    loopback_opts.noise_suppression = false;
+    const std::string loopback_source_label =
+      "screen_loopback_input_" + base_->GenerateUUID();
+    loopback_audio_source_ = base_->factory_->CreateAudioSource(
+      loopback_source_label.c_str(), RTCAudioSource::SourceType::kCustom,
+        loopback_opts);
+
+    std::string audio_uuid = base_->GenerateUUID();
+    scoped_refptr<RTCAudioTrack> audio_track =
+        base_->factory_->CreateAudioTrack(loopback_audio_source_,
+                                          audio_uuid.c_str());
+
+    loopback_capturer_ = CreateLoopbackCapturer(source_id);
+
+#ifdef _WIN32
+    if (!loopback_capturer_) {
+      StopDesktopCapture();
+      result->Error("AudioSourceUnavailable", "The selected audio source no longer exists");
+      return;
+    }
+#endif
+    loopback_events_ = std::make_shared<int>(0);
+    auto notify_source_lost = [base = base_, track_id = audio_track->id().std_string(),
+                               active = std::weak_ptr<int>(loopback_events_)] {
+      base->task_runner_->EnqueueTask([base, track_id, active] {
+        if (active.expired()) return;
+        const EncodableMap event = {
+            {EncodableValue("event"), EncodableValue("onDisplayCaptureEnded")},
+            {EncodableValue("trackId"), EncodableValue(track_id)},
+            {EncodableValue("reason"), EncodableValue("sourceLost")},
+        };
+        base->event_channel()->Success(EncodableValue(event), false);
+      });
+    };
+    if (loopback_capturer_ &&
+        loopback_capturer_->Start(loopback_audio_source_, notify_source_lost)) {
+      EncodableMap audio_info;
+      audio_info[EncodableValue("id")] =
+          EncodableValue(audio_track->id().std_string());
+      audio_info[EncodableValue("label")] =
+          EncodableValue(audio_track->id().std_string());
+      audio_info[EncodableValue("kind")] =
+          EncodableValue(audio_track->kind().std_string());
+      audio_info[EncodableValue("enabled")] =
+          EncodableValue(audio_track->enabled());
+
+      EncodableList audioTracks;
+      audioTracks.push_back(EncodableValue(audio_info));
+      params[EncodableValue("audioTracks")] = EncodableValue(audioTracks);
+
+      stream->AddTrack(audio_track);
+      base_->local_tracks_[audio_track->id().std_string()] = audio_track;
+    } else {
+      // Loopback init failed or not supported — continue without audio.
+      StopLoopback();
+      params[EncodableValue("audioTracks")] = EncodableValue(EncodableList());
+    }
+  } else {
+    params[EncodableValue("audioTracks")] = EncodableValue(EncodableList());
+  }
 
   EncodableList videoTracks;
   EncodableMap info;
@@ -396,8 +472,6 @@ void FlutterScreenCapture::GetDisplayMedia(
   base_->local_tracks_[track->id().std_string()] = track;
 
   base_->local_streams_[uuid] = stream;
-
-  desktop_capturer->Start(uint32_t(fps));
 
   result->Success(EncodableValue(params));
 }

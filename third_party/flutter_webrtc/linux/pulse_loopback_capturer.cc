@@ -1,316 +1,229 @@
-// Linux system-audio (loopback) capture for flutter_webrtc.
-//
-// Mirrors windows/application_loopback_capturer.cc but uses the PulseAudio
-// simple API to record the default sink's monitor source. Compiled only when
-// the plugin build found libpulse (HAVE_LIBPULSE, set in linux/CMakeLists.txt);
-// otherwise this translation unit is empty and CreateLoopbackCapturer falls
-// back to returning nullptr (getDisplayMedia continues without system audio),
-// so a missing libpulse degrades gracefully instead of breaking the build.
-//
-// PipeWire ships a PulseAudio compatibility layer, so this covers both the
-// PulseAudio and PipeWire stacks through the same libpulse API.
-
+// Linux system-audio loopback through PulseAudio or pipewire-pulse.
 #if defined(__linux__) && defined(HAVE_LIBPULSE)
 
 #include "pulse_loopback_capturer.h"
 
-#include <pulse/error.h>
-#include <pulse/introspect.h>
-#include <pulse/mainloop.h>
-#include <pulse/simple.h>
+#include <pulse/pulseaudio.h>
 
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdint>
-#include <iostream>
-#include <vector>
+#include <cstring>
+#include <thread>
+#include <utility>
 
 namespace flutter_webrtc_plugin {
-
 namespace {
 
-// Frame contract fed to RTCAudioSource::CaptureFrame, matching the value the
-// Windows capturer feeds downstream: 16-bit PCM, 48 kHz, 2 channels, 480
-// samples per channel = one 10 ms frame.
-constexpr int    kBitsPerSample = 16;
-constexpr int    kSampleRate    = 48000;
-constexpr size_t kChannels      = 2;
-constexpr size_t kFramesPer10ms = kSampleRate / 100;  // 480
-// Bytes for one 10 ms stereo s16 frame: 480 * 2 * 2 = 1920.
-constexpr size_t kFrameBytes = kFramesPer10ms * kChannels * sizeof(int16_t);
+using Clock = std::chrono::steady_clock;
+constexpr int kBitsPerSample = 16;
+constexpr int kSampleRate = 48000;
+constexpr int kChannels = 2;
+constexpr int kSamplesPerFrame = kSampleRate / 100;
+constexpr size_t kFrameBytes =
+    kSamplesPerFrame * kChannels * sizeof(int16_t);
 
-// ---------------------------------------------------------------------------
-// Introspection helpers.
-//
-// The pulse simple API cannot query which sink is default, so a short-lived
-// asynchronous context resolves it. Two callbacks fill in the results and set
-// a "done" flag that the pa_mainloop_iterate loop polls.
-// ---------------------------------------------------------------------------
-struct MonitorProbe {
-  pa_mainloop* mainloop = nullptr;
-  pa_context*  context  = nullptr;
-  std::string  default_sink_name;
-  std::string  monitor_source_name;
-  int          op_pending = 0;     // outstanding introspection ops
-  bool         failed     = false;
+struct PulseSession {
+  pa_mainloop* loop = pa_mainloop_new();
+  pa_context* context = nullptr;
+  pa_stream* stream = nullptr;
+  std::string sink;
+  std::string monitor;
+  bool failed = false;
+
+  ~PulseSession() {
+    if (stream) {
+      pa_stream_disconnect(stream);
+      pa_stream_unref(stream);
+    }
+    if (context) {
+      pa_context_disconnect(context);
+      pa_context_unref(context);
+    }
+    if (loop) pa_mainloop_free(loop);
+  }
 };
 
-void SinkInfoCallback(pa_context* /*c*/, const pa_sink_info* info, int eol,
-                      void* userdata) {
-  auto* p = static_cast<MonitorProbe*>(userdata);
-  if (eol < 0) {
-    p->failed = true;
-    p->op_pending = 0;
-    return;
-  }
-  if (eol > 0) {
-    // End of list for this query.
-    if (p->op_pending > 0) --p->op_pending;
-    return;
-  }
-  if (info && info->monitor_source_name) {
-    p->monitor_source_name = info->monitor_source_name;
+void ReadSink(pa_context*, const pa_sink_info* info, int eol, void* data) {
+  auto& session = *static_cast<PulseSession*>(data);
+  if (eol < 0 || (eol > 0 && session.monitor.empty())) {
+    session.failed = true;
+  } else if (info && info->monitor_source_name) {
+    session.monitor = info->monitor_source_name;
   }
 }
 
-void ServerInfoCallback(pa_context* c, const pa_server_info* info,
-                        void* userdata) {
-  auto* p = static_cast<MonitorProbe*>(userdata);
+void ReadServer(pa_context* context, const pa_server_info* info, void* data) {
+  auto& session = *static_cast<PulseSession*>(data);
   if (!info || !info->default_sink_name) {
-    p->failed = true;
-    if (p->op_pending > 0) --p->op_pending;
+    session.failed = true;
     return;
   }
-  p->default_sink_name = info->default_sink_name;
-  // Chain the sink-info query for the default sink to read its
-  // monitor_source_name (the canonical monitor name, more robust than blindly
-  // appending ".monitor"). Only count the op as pending if it actually issued;
-  // if pa_context_get_sink_info_by_name returns null, SinkInfoCallback never
-  // fires, and a phantom pending count would wedge the drain loop forever. We
-  // already captured default_sink_name above, so the "<sink>.monitor" fallback
-  // still yields a usable monitor name in that case.
-  pa_operation* op = pa_context_get_sink_info_by_name(
-      c, info->default_sink_name, SinkInfoCallback, p);
-  if (op) {
-    ++p->op_pending;
-    pa_operation_unref(op);
+  if (!session.sink.empty()) {
+    // Don't silently keep recording the old output or switch to a new one.
+    if (session.sink != info->default_sink_name) session.failed = true;
+    return;
   }
-  // Retire the server-info op.
-  if (p->op_pending > 0) --p->op_pending;
+  session.sink = info->default_sink_name;
+  auto* operation =
+      pa_context_get_sink_info_by_name(context, session.sink.c_str(), ReadSink, data);
+  if (operation) {
+    pa_operation_unref(operation);
+  } else {
+    session.failed = true;
+  }
 }
+
+void QueryServer(pa_context* context, void* data) {
+  auto* operation = pa_context_get_server_info(context, ReadServer, data);
+  if (operation) {
+    pa_operation_unref(operation);
+  } else {
+    static_cast<PulseSession*>(data)->failed = true;
+  }
+}
+
+class PulseCapture {
+ public:
+  PulseCapture(const std::atomic<bool>& stop,
+               scoped_refptr<RTCAudioSource> source)
+      : stop_(stop), source_(std::move(source)) {}
+
+  void Run() {
+    if (!Open()) return;
+    while (Pump()) {
+      size_t available = pa_stream_readable_size(session_.stream);
+      if (available == static_cast<size_t>(-1)) return;
+      if (available > 0 && !Read()) return;
+      if (available == 0) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+  }
+
+ private:
+  // All PulseAudio handles belong to this worker. No call waits inside
+  // libpulse for another packet, including while the sink is suspended.
+  bool Pump() {
+    return !stop_ && pa_mainloop_iterate(session_.loop, 0, nullptr) >= 0 &&
+           !stop_ && !session_.failed &&
+           PA_CONTEXT_IS_GOOD(pa_context_get_state(session_.context)) &&
+           (!session_.stream ||
+            PA_STREAM_IS_GOOD(pa_stream_get_state(session_.stream)));
+  }
+
+  template <typename Ready>
+  bool WaitUntil(Ready ready, Clock::time_point deadline) {
+    while (Clock::now() < deadline && Pump()) {
+      if (ready()) return true;
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return false;
+  }
+
+  bool Open() {
+    if (!session_.loop) return false;
+    session_.context =
+        pa_context_new(pa_mainloop_get_api(session_.loop), "OciDeck loopback");
+    if (!session_.context ||
+        pa_context_connect(session_.context, nullptr, PA_CONTEXT_NOAUTOSPAWN,
+                           nullptr) < 0) {
+      return false;
+    }
+    const auto deadline = Clock::now() + std::chrono::seconds(3);
+    if (!WaitUntil([this] {
+          return pa_context_get_state(session_.context) == PA_CONTEXT_READY;
+        }, deadline)) {
+      return false;
+    }
+    QueryServer(session_.context, &session_);
+    if (!WaitUntil([this] { return !session_.monitor.empty(); }, deadline)) {
+      return false;
+    }
+    pa_context_set_subscribe_callback(
+        session_.context,
+        +[](pa_context* context, pa_subscription_event_type_t, uint32_t,
+            void* data) { QueryServer(context, data); },
+        &session_);
+    auto* subscribe = pa_context_subscribe(
+        session_.context, PA_SUBSCRIPTION_MASK_SERVER,
+        +[](pa_context*, int success, void* data) {
+          if (!success) static_cast<PulseSession*>(data)->failed = true;
+        }, &session_);
+    if (!subscribe) return false;
+    pa_operation_unref(subscribe);
+    QueryServer(session_.context, &session_);
+
+    const pa_sample_spec format{PA_SAMPLE_S16NE, kSampleRate, kChannels};
+    const pa_buffer_attr buffer{8 * kFrameBytes, UINT32_MAX, UINT32_MAX,
+                                UINT32_MAX, kFrameBytes};
+    session_.stream = pa_stream_new(session_.context, "System audio", &format,
+                                    nullptr);
+    if (!session_.stream ||
+        pa_stream_connect_record(session_.stream, session_.monitor.c_str(),
+                                 &buffer, PA_STREAM_DONT_MOVE) < 0) {
+      return false;
+    }
+    return WaitUntil([this] {
+      return pa_stream_get_state(session_.stream) == PA_STREAM_READY;
+    }, deadline);
+  }
+
+  bool Read() {
+    const void* data;
+    size_t bytes;
+    if (pa_stream_peek(session_.stream, &data, &bytes) < 0) return false;
+    if (bytes == 0) return true;
+    const auto* samples = static_cast<const uint8_t*>(data);
+    auto* output = reinterpret_cast<uint8_t*>(frame_.data());
+    for (size_t read = 0; read < bytes && !stop_;) {
+      const auto length = std::min(bytes - read, kFrameBytes - buffered_);
+      if (samples) {
+        std::memcpy(output + buffered_, samples + read, length);
+      } else {
+        std::memset(output + buffered_, 0, length);
+      }
+      buffered_ += length;
+      read += length;
+      if (buffered_ == kFrameBytes) {
+        if (!stop_) {
+          source_->CaptureFrame(frame_.data(), kBitsPerSample, kSampleRate,
+                                kChannels, kSamplesPerFrame);
+        }
+        buffered_ = 0;
+      }
+    }
+    return pa_stream_drop(session_.stream) == 0;
+  }
+
+  const std::atomic<bool>& stop_;
+  scoped_refptr<RTCAudioSource> source_;
+  PulseSession session_;
+  std::array<int16_t, kSamplesPerFrame * kChannels> frame_{};
+  size_t buffered_ = 0;
+};
 
 }  // namespace
-
-// ---------------------------------------------------------------------------
-// PulseLoopbackCapturer
-// ---------------------------------------------------------------------------
-
-PulseLoopbackCapturer::PulseLoopbackCapturer(const std::string& source_id)
-    : source_id_(source_id) {}
 
 PulseLoopbackCapturer::~PulseLoopbackCapturer() {
   Stop();
 }
 
-std::string PulseLoopbackCapturer::ResolveDefaultMonitorSource() {
-  MonitorProbe probe;
-  probe.mainloop = pa_mainloop_new();
-  if (!probe.mainloop) return std::string();
-
-  probe.context = pa_context_new(pa_mainloop_get_api(probe.mainloop),
-                                 "flutter_webrtc_loopback_probe");
-  if (!probe.context) {
-    pa_mainloop_free(probe.mainloop);
-    return std::string();
-  }
-
-  if (pa_context_connect(probe.context, nullptr, PA_CONTEXT_NOFLAGS, nullptr) <
-      0) {
-    pa_context_unref(probe.context);
-    pa_mainloop_free(probe.mainloop);
-    return std::string();
-  }
-
-  // Cap the whole introspection so a misbehaving pulse/pipewire daemon (a
-  // callback that never arrives, a wedged socket) degrades to "no audio track"
-  // instead of blocking the Flutter platform thread inside getDisplayMedia.
-  // pa_mainloop_iterate(block=1) can park on the fd indefinitely, so we run it
-  // non-blocking (block=0) and pace with a short 5 ms sleep, checking a
-  // steady-clock deadline each pass instead of blocking on any single iterate.
-  const auto deadline =
-      std::chrono::steady_clock::now() + std::chrono::seconds(3);
-  auto past_deadline = [&deadline]() {
-    return std::chrono::steady_clock::now() >= deadline;
-  };
-
-  // Drive the mainloop until the context is ready or fails.
-  bool connected = false;
-  while (!connected && !probe.failed) {
-    if (past_deadline()) {
-      probe.failed = true;
-      break;
-    }
-    // block=0 = non-blocking prepare/poll/dispatch; we drive the poll cadence
-    // ourselves via a short sleep so the deadline stays responsive.
-    if (pa_mainloop_iterate(probe.mainloop, /*block=*/0, nullptr) < 0) {
-      probe.failed = true;
-      break;
-    }
-    pa_context_state_t st = pa_context_get_state(probe.context);
-    if (st == PA_CONTEXT_READY) {
-      connected = true;
-    } else if (st == PA_CONTEXT_FAILED || st == PA_CONTEXT_TERMINATED) {
-      probe.failed = true;
-    } else {
-      std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    }
-  }
-
-  if (connected && !probe.failed) {
-    probe.op_pending = 1;  // the server-info op
-    pa_operation* op = pa_context_get_server_info(probe.context,
-                                                  ServerInfoCallback, &probe);
-    if (!op) {
-      probe.failed = true;
-    } else {
-      pa_operation_unref(op);
-      // Iterate until all chained ops drain (op_pending reaches 0), failure, or
-      // the deadline. The deadline is the backstop for a callback that never
-      // fires despite op_pending never reaching zero.
-      while (probe.op_pending > 0 && !probe.failed) {
-        if (past_deadline()) {
-          probe.failed = true;
-          break;
-        }
-        if (pa_mainloop_iterate(probe.mainloop, /*block=*/0, nullptr) < 0) {
-          probe.failed = true;
-          break;
-        }
-        if (probe.op_pending > 0)
-          std::this_thread::sleep_for(std::chrono::milliseconds(5));
-      }
-    }
-  }
-
-  pa_context_disconnect(probe.context);
-  pa_context_unref(probe.context);
-  pa_mainloop_free(probe.mainloop);
-
-  if (probe.failed) return std::string();
-
-  // Prefer the canonical monitor_source_name; fall back to "<sink>.monitor".
-  if (!probe.monitor_source_name.empty()) return probe.monitor_source_name;
-  if (!probe.default_sink_name.empty())
-    return probe.default_sink_name + ".monitor";
-  return std::string();
-}
-
 bool PulseLoopbackCapturer::Start(scoped_refptr<RTCAudioSource> source,
-                                  std::function<void()>) {
-  if (running_) return true;
-
-  source_ = source;
-
-  monitor_source_name_ = ResolveDefaultMonitorSource();
-  if (monitor_source_name_.empty()) {
-    std::cerr << "[LoopbackCapturer] Could not resolve default sink monitor "
-                 "source; system-audio capture unavailable.\n";
-    source_ = nullptr;
-    return false;
-  }
-
-  const pa_sample_spec ss = {
-      /*format=*/PA_SAMPLE_S16LE,
-      /*rate=*/kSampleRate,
-      /*channels=*/static_cast<uint8_t>(kChannels),
-  };
-
-  // Ask pulse for ~10 ms fragments so pa_simple_read returns one frame at a
-  // time, giving a natural 100 Hz cadence. -1 leaves other attributes at the
-  // server default.
-  pa_buffer_attr attr;
-  attr.maxlength = static_cast<uint32_t>(-1);
-  attr.tlength   = static_cast<uint32_t>(-1);
-  attr.prebuf    = static_cast<uint32_t>(-1);
-  attr.minreq    = static_cast<uint32_t>(-1);
-  attr.fragsize  = static_cast<uint32_t>(kFrameBytes);
-
-  int error = 0;
-  simple_ = pa_simple_new(
-      /*server=*/nullptr,
-      /*name=*/"flutter_webrtc",
-      /*dir=*/PA_STREAM_RECORD,
-      /*dev=*/monitor_source_name_.c_str(),  // capture the sink's monitor
-      /*stream_name=*/"System audio loopback",
-      &ss,
-      /*map=*/nullptr,
-      &attr,
-      &error);
-
-  if (!simple_) {
-    std::cerr << "[LoopbackCapturer] pa_simple_new failed on '"
-              << monitor_source_name_ << "': " << pa_strerror(error) << "\n";
-    source_ = nullptr;
-    return false;
-  }
-
-  running_ = true;
-  capture_thread_ = std::thread(&PulseLoopbackCapturer::CaptureThread, this);
-  // std::cout << "[LoopbackCapturer] Capturing monitor '"
-  //           << monitor_source_name_ << "' (" << kSampleRate << " Hz, "
-  //           << kChannels << " ch, s16le).\n";
+                                  std::function<void()> on_source_lost) {
+  if (capture_thread_.joinable()) return false;
+  stop_ = false;
+  capture_thread_ = std::thread(
+      [this, source = std::move(source),
+       on_source_lost = std::move(on_source_lost)] {
+        PulseCapture(stop_, source).Run();
+        if (!stop_ && on_source_lost) on_source_lost();
+      });
   return true;
 }
 
 void PulseLoopbackCapturer::Stop() {
-  if (!running_) return;
-  running_ = false;
-
-  // The capture thread may be blocked inside pa_simple_read. A default-sink
-  // monitor delivers frames continuously (silence included) while any sink is
-  // running, so the read returns within ~10 ms and the join completes
-  // promptly. KNOWN CAVEAT: if the sink is fully suspended (no stream playing
-  // and module-suspend-on-idle has parked it) the monitor may stop producing
-  // data and pa_simple_read can block until playback resumes. The simple API
-  // exposes no cancel; a PipeWire-native or async pa_stream backend would let
-  // us unblock explicitly. Documented, not mitigated here.
-  if (capture_thread_.joinable()) {
-    capture_thread_.join();
-  }
-
-  if (simple_) {
-    pa_simple_free(simple_);
-    simple_ = nullptr;
-  }
-  source_ = nullptr;
-  // std::cout << "[LoopbackCapturer] Capture stopped.\n";
-}
-
-// ---------------------------------------------------------------------------
-// CaptureThread
-// Blocking pa_simple_read paces the loop: each read returns exactly one 10 ms
-// stereo s16 frame at real time, which is fed straight to CaptureFrame with no
-// intermediate ring buffer (unlike the Windows path). No sample-format
-// conversion is needed because pulse resamples/converts to the requested
-// S16LE / 48 kHz / stereo spec server-side.
-// ---------------------------------------------------------------------------
-void PulseLoopbackCapturer::CaptureThread() {
-  std::vector<int16_t> buf(kFramesPer10ms * kChannels, int16_t{0});
-
-  while (running_) {
-    int error = 0;
-    if (pa_simple_read(simple_, buf.data(), kFrameBytes, &error) < 0) {
-      // Device gone / server disconnect / read error: stop gracefully.
-      std::cerr << "[LoopbackCapturer] pa_simple_read error: "
-                << pa_strerror(error) << " -- stopping capture.\n";
-      break;
-    }
-    if (!running_) break;
-
-    if (source_) {
-      source_->CaptureFrame(buf.data(), kBitsPerSample, kSampleRate, kChannels,
-                            kFramesPer10ms);
-    }
-  }
+  stop_ = true;
+  if (capture_thread_.joinable()) capture_thread_.join();
 }
 
 }  // namespace flutter_webrtc_plugin

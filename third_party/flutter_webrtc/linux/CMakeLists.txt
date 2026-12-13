@@ -79,7 +79,7 @@ endif()
 # ---------------------------------------------------------------------------
 find_package(PkgConfig)
 if(PkgConfig_FOUND)
-  pkg_check_modules(PULSE IMPORTED_TARGET libpulse libpulse-simple)
+  pkg_check_modules(PULSE IMPORTED_TARGET libpulse)
 endif()
 if(TARGET PkgConfig::PULSE)
   message(STATUS "flutter_webrtc: libpulse found -- enabling Linux system-audio loopback capture.")

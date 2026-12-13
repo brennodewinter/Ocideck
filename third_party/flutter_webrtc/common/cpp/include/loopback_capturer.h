@@ -16,13 +16,14 @@ using namespace libwebrtc;
 //
 // Concrete implementations:
 //   windows/application_loopback_capturer.h  — Windows WASAPI
-//   linux/  (future)                         — PulseAudio / PipeWire
+//   linux/pulse_loopback_capturer.h           — PulseAudio / pipewire-pulse
 class LoopbackCapturer {
  public:
   virtual ~LoopbackCapturer() = default;
 
   // Start capturing system audio and pushing PCM frames into |source|.
-  // Returns false if the platform capture path could not be initialised.
+  // Returns false if capture cannot be scheduled. An asynchronously failed
+  // startup or lost source is reported through on_source_lost.
   virtual bool Start(scoped_refptr<RTCAudioSource> source,
                      std::function<void()> on_source_lost) = 0;
 
@@ -40,7 +41,7 @@ class LoopbackCapturer {
 //
 // Implemented in:
 //   windows/application_loopback_capturer.cc  — Windows WASAPI
-//   linux/loopback_capturer_factory.cc        — Linux stub (returns nullptr)
+//   linux/loopback_capturer_factory.cc        — Linux libpulse when available
 // All other platforms: inline null implementation below.
 // ---------------------------------------------------------------------------
 namespace flutter_webrtc_plugin {
