@@ -4741,6 +4741,7 @@ Versie 2 gebruikt de volgende leden.
 | Markdown-lid in de wortel | Verplicht UTF-8 Markdown-bestand dat het veld `document` in het manifest aanwijst, maximaal 32 MiB |
 | `images/image-<n>.<ext>` | Lokale afbeeldingsbytes met een decimaal volgnummer vanaf 1 en extensie `png`, `jpg`, `gif`, `bmp`, `webp` of `svg`. Maximaal 64 MiB per afbeelding |
 | `attachments/<n>-<naam>` | Bytes van een bestand waar de Markdown naar linkt, met een decimaal volgnummer vanaf 1 en een draagbare bestandsnaam |
+| `media/transcript-audio.<ext>` | Optionele audiobytes waarnaar een transcriptiemarkering verwijst |
 
 ```json
 {"format":"ocideck-document","version":2,"document":"Kwartaalrapport.md"}
@@ -4765,9 +4766,10 @@ op hun bestandssignatuur gecontroleerd. De SVG-reiniger verwerkt SVG.
 Externe data voor OciDeck-grafiekblokken wordt in het blok opgenomen.
 De uitvoer stopt als een lokaal bestand of benodigde grafiekdata onleesbaar
 is. De overige tekst, front matter, regeleindes en eventuele UTF-8-BOM blijven
-behouden. Geïnstalleerde stijlprofielen, eigen lettertypen en audio waar alleen
-een transcriptiemarkering naar verwijst vallen buiten deze versie. Een eigen
-stijl kan apart als `.ocideckstyle` worden uitgewisseld.
+behouden. De bronaudio van een transcript gaat mee wanneer de markering
+een lokaal audiobestand noemt. Via **Opslaan als** bij de audio bewaar je
+een kopie. Geïnstalleerde stijlprofielen en eigen lettertypen vallen buiten
+het pakket. Een eigen stijl kan apart als `.ocideckstyle` worden uitgewisseld.
 
 Op desktop pakt **Openen** een nieuwe werkkopie uit met een gewone `.md` en
 mappen voor de meegeleverde bestanden. Klik in OciDeck op een bestandslink om

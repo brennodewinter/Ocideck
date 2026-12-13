@@ -68,12 +68,15 @@ void main() {
       add('b/foto met spaties.png', otherImage);
       final attachment = utf8.encode('%PDF-1.7 testbijlage');
       add('bijlagen/jaar verslag.pdf', attachment);
+      final audio = utf8.encode('RIFF audio');
+      add('media/opname.wav', audio);
       add('data/jaar.csv', utf8.encode('Jaar,Verkoop\n2026,12\n'));
       const frontMatter =
           '---\r\ntheme: eigen-stijl\r\npapersize: a5\r\n'
           'reference-location: document\r\n---\r\n';
       const source =
-          '$frontMatter# Rapport\r\n\r\n![w:40%](<a/foto met spaties.png>)\r\n'
+          '$frontMatter<!-- transcript version=1 audio="media/opname.wav" -->\r\n'
+          '# Rapport\r\n\r\n![w:40%](<a/foto met spaties.png>)\r\n'
           '![dezelfde](a/foto met spaties.png)\r\n'
           '<img src="b/foto met spaties.png">\r\n'
           '[bijlage](<bijlagen/jaar verslag.pdf#page=2> "Jaarverslag")\r\n'
@@ -129,7 +132,19 @@ void main() {
       );
       expect(document.body, contains('[kop](#rapport)'));
       expect(document.body, contains('`[voorbeeld](ontbreekt.pdf)`'));
+      expect(
+        document.body,
+        startsWith(
+          '<!-- transcript version=1 audio="media/transcript-audio.wav" -->\r\n',
+        ),
+      );
       final received = p.dirname(state.filePath!);
+      expect(
+        File(
+          p.join(received, 'media', 'transcript-audio.wav'),
+        ).readAsBytesSync(),
+        audio,
+      );
       expect(
         File(
           p.join(received, 'attachments', '1-jaar_verslag.pdf'),
@@ -143,6 +158,30 @@ void main() {
       expect(
         File(p.join(received, 'images', 'image-2.png')).readAsBytesSync(),
         otherImage,
+      );
+
+      expect(
+        await tabs.openDeckFromBytes(bytes, 'Rapport.ocideckdoc'),
+        OpenResult.opened,
+      );
+      final memoryDocument =
+          tabs.currentState.current!.documentNotifier!.currentState.document!;
+      final audioPath = RegExp(
+        r'audio="([^"]+)"',
+      ).firstMatch(memoryDocument.body)![1]!;
+      final memoryKey = documentPackageAudioMemoryPath(audioPath)!;
+      WebAssetStore.collectGarbage();
+      expect(WebAssetStore.bytesFor(memoryKey), audio);
+      final repacked = await buildDocumentPackageBytes(
+        memoryDocument,
+        title: 'Rapport',
+      );
+      expect(
+        files
+            .decodePackageEntries(repacked)!
+            .singleWhere((entry) => entry.name == 'media/transcript-audio.wav')
+            .bytes,
+        audio,
       );
     },
   );
@@ -225,6 +264,7 @@ void main() {
       for (final (version, source) in [
         (3, '# Document'),
         (2, '[bijlage](attachments/1-ontbreekt.pdf)'),
+        (2, '<!-- transcript version=1 audio="media/transcript-audio.wav" -->'),
         (1, '---\nmarp: true\n---\n# Presentatie'),
         (1, '![foto](images/image-1.png)'),
       ]) {

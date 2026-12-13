@@ -120,7 +120,11 @@ TranscriptDetection detectTranscript(String source) {
   final issues = <TranscriptMarkerIssue>[];
 
   for (var i = 0; i < lines.length; i++) {
-    final match = transcriptMarkerLinePattern.firstMatch(lines[i]);
+    final rawLine = lines[i];
+    final line = rawLine.endsWith('\r')
+        ? rawLine.substring(0, rawLine.length - 1)
+        : rawLine;
+    final match = transcriptMarkerLinePattern.firstMatch(line);
     if (match != null) {
       if (i != 0) {
         issues.add(
@@ -153,12 +157,8 @@ TranscriptDetection detectTranscript(String source) {
         );
         continue;
       }
-      marker = TranscriptMarker(
-        version: version,
-        audioPath: audio,
-        line: lines[i],
-      );
-    } else if (_almostMarkerLine.hasMatch(lines[i])) {
+      marker = TranscriptMarker(version: version, audioPath: audio, line: line);
+    } else if (_almostMarkerLine.hasMatch(line)) {
       issues.add(TranscriptMarkerIssue(TranscriptMarkerIssueKind.malformed, i));
     }
   }

@@ -475,10 +475,11 @@ OpenResult _openDocumentPackageInMemory(
         document.body,
         (path) => store(path, package.images),
       );
-      return rewriteDocumentAttachmentTargets(
+      final withLinks = rewriteDocumentAttachmentTargets(
         withImages,
         (path) => store(path, package.attachments),
       );
+      return materializeDocumentPackageAudio(withLinks, package.attachments);
     });
     _placeDocumentTab(
       notifier,

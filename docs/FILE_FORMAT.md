@@ -4834,6 +4834,7 @@ Version 2 uses the following members.
 | Root Markdown member | Required UTF-8 Markdown named by the manifest's `document` field, at most 32 MiB |
 | `images/image-<n>.<ext>` | Local image bytes, with a decimal number starting at 1 and an extension of `png`, `jpg`, `gif`, `bmp`, `webp` or `svg`. Each image is at most 64 MiB |
 | `attachments/<n>-<name>` | Bytes of a file linked from the Markdown document, with a decimal number starting at 1 and a portable filename |
+| `media/transcript-audio.<ext>` | Optional audio bytes referenced by a transcript marker |
 
 ```json
 {"format":"ocideck-document","version":2,"document":"Quarterly_report.md"}
@@ -4858,8 +4859,9 @@ anchors remain links. Raster types are validated by their signatures and SVG
 is sanitised. External data for OciDeck chart blocks is embedded in the block.
 Export stops if a referenced local file or required chart data cannot be read.
 The rest of the source retains its text, front matter, line endings and
-optional UTF-8 BOM. Installed style profiles, custom fonts and audio referenced
-only by a transcript marker are outside this version's package scope.
+optional UTF-8 BOM. The source audio of a transcript is included when its
+marker names a local audio file. Use **Save as** on the audio row to save a
+copy. Installed style profiles and custom fonts stay outside the package.
 A referenced custom style can be exchanged separately as a `.ocideckstyle`.
 
 On desktop, **Open** unpacks a new working copy with an ordinary `.md` file and

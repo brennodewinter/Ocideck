@@ -14,6 +14,12 @@ final _documentPackageImageName = RegExp(
 final _documentPackageAttachmentName = RegExp(
   r'^attachments/[1-9][0-9]*-[A-Za-z0-9_-]{1,60}(?:\.[A-Za-z0-9]{1,12})?$',
 );
+final _documentPackageAudioName = RegExp(
+  r'^media/transcript-audio(?:\.[A-Za-z0-9]{1,12})?$',
+);
+final _memoryTranscriptAudioName = RegExp(
+  r'^media/ocideck-memory-([a-f0-9-]{36})(?:\.[A-Za-z0-9]{1,12})?$',
+);
 final _documentPackageMdName = RegExp(
   r'^[\p{L}\p{N}_-]{1,60}\.md$',
   unicode: true,
@@ -133,10 +139,13 @@ Future<Uint8List> buildDocumentPackageBytes(
     budget,
     add,
   );
-  final source = await _inlinePackageDocumentCharts(
+  final withAudio = await _packDocumentAudio(
     withAttachments,
     projectPath,
+    budget,
+    add,
   );
+  final source = await _inlinePackageDocumentCharts(withAudio, projectPath);
   final markdown = document.withBody(source).toBytes();
   if (markdown.length > FileService.maxDeckMarkdownBytes) {
     throw const PackageBudgetExceeded(
@@ -199,7 +208,8 @@ readDocumentPackage(List<PackageEntry> entries, {required int? entryCount}) {
         continue;
       }
       if (decoded['version'] == _documentPackageVersion &&
-          _documentPackageAttachmentName.hasMatch(entry.name)) {
+          (_documentPackageAttachmentName.hasMatch(entry.name) ||
+              _documentPackageAudioName.hasMatch(entry.name))) {
         attachments[entry.name] = entry.bytes;
         continue;
       }
@@ -226,6 +236,11 @@ readDocumentPackage(List<PackageEntry> entries, {required int? entryCount}) {
         if (path != null) referenced.add(path);
         return null;
       });
+      final audio = _documentTranscriptWithAudio(document.body)?.audioPath;
+      if (audio != null) {
+        if (!_documentPackageAudioName.hasMatch(audio)) return null;
+        referenced.add(audio);
+      }
       if (referenced.length != attachments.length ||
           !referenced.every(attachments.containsKey)) {
         return null;
@@ -285,11 +300,9 @@ Future<String> _packDocumentAttachments(
     final shortStem = stem.isEmpty
         ? 'bestand'
         : stem.substring(0, min(60, stem.length));
-    final extension = p.extension(basename);
-    final safeExtension = RegExp(r'^\.[A-Za-z0-9]{1,12}$').hasMatch(extension)
-        ? extension
-        : '';
-    final name = 'attachments/${packed.length + 1}-$shortStem$safeExtension';
+    final name =
+        'attachments/${packed.length + 1}-$shortStem'
+        '${_portableAttachmentExtension(basename)}';
     add(name, bytes);
     packed[path] = name;
   }
@@ -297,6 +310,80 @@ Future<String> _packDocumentAttachments(
     body,
     (target) => packed[references[target]],
   );
+}
+
+bool isDocumentPackageAudio(String path) =>
+    _documentPackageAudioName.hasMatch(path) ||
+    _memoryTranscriptAudioName.hasMatch(path);
+
+/// Een interne browserverwijzing behoudt de relatieve vorm van de marker.
+String? documentPackageAudioMemoryPath(String path) {
+  final id = _memoryTranscriptAudioName.firstMatch(path)?[1];
+  return id == null ? null : 'mem:$id';
+}
+
+TranscriptMarker? _documentTranscriptWithAudio(String body) {
+  final transcript = detectTranscript(body);
+  return transcript is ValidTranscript && transcript.marker.audioPath != null
+      ? transcript.marker
+      : null;
+}
+
+String _replaceTranscriptAudio(
+  String body,
+  TranscriptMarker marker,
+  String path,
+) {
+  final line = marker.line.replaceFirst(
+    'audio="${marker.audioPath}"',
+    'audio="$path"',
+  );
+  return body.replaceFirst(marker.line, line);
+}
+
+Future<String> _packDocumentAudio(
+  String body,
+  String? projectPath,
+  _PackageBudget budget,
+  void Function(String, List<int>) add,
+) async {
+  final marker = _documentTranscriptWithAudio(body);
+  if (marker == null) return body;
+  final path = marker.audioPath!;
+  final memoryPath = documentPackageAudioMemoryPath(path);
+  final bytes = memoryPath == null
+      ? await ImageService().readSlideAssetBytes(
+          path,
+          projectPath: projectPath,
+          maxBytes: budget.limitBytes - budget._used,
+        )
+      : WebAssetStore.bytesFor(memoryPath);
+  if (bytes == null) throw DocumentPackageAssetUnavailable(path);
+  final name = 'media/transcript-audio${_portableAttachmentExtension(path)}';
+  add(name, bytes);
+  return _replaceTranscriptAudio(body, marker, name);
+}
+
+String materializeDocumentPackageAudio(
+  String body,
+  Map<String, Uint8List> attachments,
+) {
+  final marker = _documentTranscriptWithAudio(body);
+  final path = marker?.audioPath;
+  final bytes = path == null ? null : attachments[path];
+  if (marker == null || path == null || bytes == null) return body;
+  final key = WebAssetStore.put(bytes, name: path);
+  final id = key.substring(WebAssetStore.scheme.length);
+  return _replaceTranscriptAudio(
+    body,
+    marker,
+    'media/ocideck-memory-$id${_portableAttachmentExtension(path)}',
+  );
+}
+
+String _portableAttachmentExtension(String path) {
+  final extension = p.extension(path);
+  return RegExp(r'^\.[A-Za-z0-9]{1,12}$').hasMatch(extension) ? extension : '';
 }
 
 String _documentAttachmentBasename(String path) {
@@ -314,9 +401,14 @@ Future<bool> offerDocumentPackageAttachment(
   final target = href.replaceFirst(RegExp(r"""\s+(?:"[^"]*"|'[^']*')$"""), '');
   final uri = Uri.tryParse(target);
   if (uri == null) return false;
-  final path = uri.removeFragment().toString();
+  final reference = uri.removeFragment().toString();
+  final path = documentPackageAudioMemoryPath(reference) ?? reference;
   final inMemory = WebAssetStore.isMemPath(path);
-  if (!inMemory && !_documentPackageAttachmentName.hasMatch(path)) return false;
+  if (!inMemory &&
+      !_documentPackageAttachmentName.hasMatch(path) &&
+      !_documentPackageAudioName.hasMatch(path)) {
+    return false;
+  }
   final bytes = inMemory
       ? WebAssetStore.bytesFor(path)
       : await ImageService().readSlideAssetBytes(

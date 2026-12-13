@@ -4,6 +4,8 @@ import '../models/markdown_document.dart';
 import '../utils/visual_markdown_flush.dart';
 import '../services/document_integrity.dart';
 import '../services/document_image_targets.dart';
+import '../services/file_service.dart' show documentPackageAudioMemoryPath;
+import '../services/transcription/transcript_marker.dart';
 import '../services/form/form_intake_context.dart';
 import '../services/slide_image_refs.dart';
 import '../services/web_asset_store.dart';
@@ -385,6 +387,12 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
         if (WebAssetStore.isMemPath(path)) live.add(path);
         return null;
       });
+      if (detectTranscript(doc.body) case ValidTranscript(
+        marker: TranscriptMarker(audioPath: final path?),
+      )) {
+        final key = documentPackageAudioMemoryPath(path);
+        if (key != null) live.add(key);
+      }
     }
 
     scan(state.document);

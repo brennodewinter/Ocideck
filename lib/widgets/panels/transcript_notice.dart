@@ -11,14 +11,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/file_service.dart'
+    show isDocumentPackageAudio, offerDocumentPackageAttachment;
 import '../../services/transcription/transcript_audio_probe.dart';
 import '../../services/transcription/transcript_marker.dart';
 import '../../theme/app_theme.dart';
 
 /// Waarschuwt bij een beschadigde transcript-marker of bij ontbrekende
-/// audio. Rendeert niets voor een gewoon document, voor een gezond
-/// transcript, en op plekken waar het bestaan van de audio niet te
-/// verifiëren valt (web, of een nog-niet-opgeslagen document).
+/// audio. Bij een transcript uit een documentpakket kan de gebruiker de
+/// meegeleverde audio bewaren. Gewone documenten tonen geen melding.
 class TranscriptNotice extends StatefulWidget {
   const TranscriptNotice({
     super.key,
@@ -67,7 +68,21 @@ class _TranscriptNoticeState extends State<TranscriptNotice> {
       _probedFor = key;
       _audioMissing = transcriptAudioExists(widget.projectPath, audio) == false;
     }
-    if (!_audioMissing) return const SizedBox.shrink();
+    if (!_audioMissing) {
+      return isDocumentPackageAudio(audio)
+          ? Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => offerDocumentPackageAttachment(
+                  audio,
+                  projectPath: widget.projectPath,
+                ),
+                icon: const Icon(Icons.download),
+                label: Text(context.l10n.d('Opslaan als')),
+              ),
+            )
+          : const SizedBox.shrink();
+    }
     return _strip(
       context,
       context.l10n.d(
