@@ -85,7 +85,7 @@ install -d -m 0700 "$XDG_RUNTIME_DIR"
 # The positional parameters below belong to the shell inside the session.
 # shellcheck disable=SC2016
 timeout --kill-after=3s "$((session_seconds + loader_seconds + startup_seconds + settle_seconds + 4))s" \
-  xvfb-run -a dbus-run-session -- bash -ec '
+  xvfb-run -a -f "$profile/Xauthority" dbus-run-session -- bash -ec '
     ready=$1
     flatpak_app=$2
     shift 2

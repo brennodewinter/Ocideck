@@ -94,7 +94,11 @@ class StartupProbeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
             tools = {
-                'xvfb-run': 'shift; exec "$@"',
+                'xvfb-run': '''
+test "$1 $2" = "-a -f" && test "$3" = "$HOME/Xauthority" || exit 1
+shift 3
+exec "$@"
+''',
                 'dbus-run-session': 'shift; exec "$@"',
                 'gdbus': session_setup,
             }
