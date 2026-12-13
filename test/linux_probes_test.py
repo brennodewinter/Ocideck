@@ -89,7 +89,8 @@ class MpvRuntimeTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which('timeout'), 'requires the desktop supervisor timeout')
 class StartupProbeTest(unittest.TestCase):
-    def launch(self, fixture, *, session_setup='exit 0', environment=None, flatpak=False):
+    def launch(self, fixture, *, session_setup='exit 0', environment=None,
+               flatpak=False, additional_tools=None):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
             tools = {
@@ -98,6 +99,7 @@ class StartupProbeTest(unittest.TestCase):
                 'gdbus': session_setup,
             }
             if flatpak:
+                tools['findmnt'] = 'exit 1'
                 tools['flatpak'] = '''
 set -eu
 test "$1 $2 $3" = "--system run com.dewinter.ocideck"
@@ -111,6 +113,7 @@ logdir="$HOME/.var/app/com.dewinter.ocideck/data/ocideck/logs"
 mkdir -p "$logdir"
 log="$logdir/ocideck.log"
 ''' + fixture
+            tools.update(additional_tools or {})
             for tool, code in tools.items():
                 command = directory / tool
                 command.write_text('#!/bin/sh\n' + code + '\n')
@@ -150,6 +153,38 @@ log="$logdir/ocideck.log"
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('eerste frame', log)
+
+    def test_flatpak_cleanup_waits_for_document_portal_unmount(self):
+        result, _ = self.launch(
+            '''
+mkdir "$XDG_RUNTIME_DIR/doc"
+touch "$XDG_RUNTIME_DIR/doc/active"
+echo '2026-01-01T00:00:00 INFO opstart: eerste frame (+100 ms)' > "$log"
+sleep 7
+''',
+            flatpak=True,
+            additional_tools={
+                'findmnt': '''
+test "$4" = "$XDG_RUNTIME_DIR/doc" || exit 1
+test -f "$4/active" || exit 1
+# Model the portal unmounting after the first observation.
+if [ ! -f "$4/seen" ]; then
+    touch "$4/seen"
+    exit 0
+fi
+/bin/rm "$4/active"
+exit 1
+''',
+                'rm': '''
+if [ "$3" = "$HOME" ] && [ -f "$XDG_RUNTIME_DIR/doc/active" ]; then
+    echo 'Document mount still active' >&2
+    exit 1
+fi
+exec /bin/rm "$@"
+''',
+            },
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_desktop_session_setup_does_not_consume_the_first_frame_budget(self):
         result, log = self.launch(

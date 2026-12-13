@@ -21,6 +21,7 @@ fi
 mkdir -p -- "$evidence_root"
 evidence=$(mktemp -d "$evidence_root/start.XXXXXX")
 profile=$(mktemp -d)
+profile=$(cd -- "$profile" && pwd -P)
 probe_pid=
 session_ready="$evidence/session-ready"
 log_dirs=("$profile/data/com.dewinter.ocideck/logs")
@@ -51,7 +52,21 @@ finish() {
   if (( result != 0 )); then
     cat "$evidence/stdout.log" "$evidence/stderr.log" "$evidence/ocideck.log" >&2
   fi
-  rm -rf -- "$profile"
+  if [[ -n "$flatpak_app" ]]; then
+    # The Documents portal can still be releasing its FUSE mount after D-Bus exits.
+    local document_mount="$profile/runtime/doc" cleanup_deadline=$((SECONDS + 5))
+    while findmnt --kernel --nocanonicalize --mountpoint "$document_mount" >/dev/null; do
+      if (( SECONDS >= cleanup_deadline )); then
+        printf 'The Flatpak document portal did not release %s\n' "$document_mount" >&2
+        (( result != 0 )) || result=1
+        exit "$result"
+      fi
+      sleep 0.1
+    done
+  fi
+  if ! rm -rf -- "$profile" && (( result == 0 )); then
+    result=1
+  fi
   exit "$result"
 }
 trap finish EXIT
