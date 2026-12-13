@@ -172,4 +172,28 @@ void main() {
       expect(objc, contains('dispatch_get_main_queue()'));
     },
   );
+
+  test('the Linux launcher records the actual child status', () async {
+    final workspace = Directory.systemTemp.createTempSync(
+      'ocideck-exit-probe-',
+    );
+    addTearDown(() => workspace.deleteSync(recursive: true));
+    final evidence = File('${workspace.path}/exit');
+    for (final (command, status) in [
+      (r'echo $$; exit 0', 0),
+      (r'echo $$; kill -TERM "$$"', 143),
+    ]) {
+      final result = await Process.run(
+        'sh',
+        ['test_driver/linux_smoke_launcher.sh', '-c', command],
+        environment: {
+          'DESKTOP_SMOKE_LINUX_APP': '/bin/sh',
+          'DESKTOP_SMOKE_LINUX_EXIT': evidence.path,
+        },
+      );
+      expect(result.exitCode, status);
+      final appPid = int.parse((result.stdout as String).trim());
+      expect(evidence.readAsStringSync(), '$appPid $status\n');
+    }
+  }, skip: Platform.isWindows);
 }

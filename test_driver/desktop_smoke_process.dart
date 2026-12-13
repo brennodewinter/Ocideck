@@ -64,6 +64,32 @@ Future<void> waitForDesktopExit(
   }
 }
 
+/// Linux's launch script is the app's parent and records its wait status.
+Future<int> waitForLinuxExitStatus(
+  DesktopProcess process, {
+  bool force = false,
+}) async {
+  final path = Platform.environment['DESKTOP_SMOKE_LINUX_EXIT'];
+  if (path == null) throw StateError('Missing Linux exit status path');
+  final evidence = File(path);
+  final clock = Stopwatch()..start();
+  while (!evidence.existsSync()) {
+    if (clock.elapsed >= const Duration(seconds: 5)) {
+      throw StateError('Linux app ${process.pid} has no exit status');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 25));
+  }
+  final record = evidence.readAsStringSync().trim();
+  final expectedStatus = force ? 137 : 0;
+  final expected = '${process.pid} $expectedStatus';
+  if (record != expected) {
+    throw StateError(
+      'Linux app exit record: expected "$expected", received "$record"',
+    );
+  }
+  return expectedStatus;
+}
+
 void _waitForWindowsExit(DesktopProcess process, {required bool force}) {
   const queryLimitedInformation = 0x1000;
   const synchronize = 0x100000;

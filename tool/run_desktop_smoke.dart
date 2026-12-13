@@ -1,5 +1,6 @@
 // Independent flutter-drive launches sharing only an isolated disk fixture.
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -71,6 +72,7 @@ title: Native lifecycle
     // that app for every phase. The isolated runtime path is not a compile-time define.
     const target = 'integration_test/desktop_lifecycle_test.dart';
     const macosApp = 'build/macos/Build/Products/Profile/OciDeck.app';
+    String? linuxApp;
     if (device == 'macos') {
       await _run('scripts/with_macos_flutter_semantics_fix.sh', [
         'build',
@@ -78,6 +80,20 @@ title: Native lifecycle
         '--profile',
         '--target=$target',
       ]);
+    }
+    if (device == 'linux') {
+      final arch = switch (Abi.current()) {
+        Abi.linuxX64 => 'x64',
+        Abi.linuxArm64 => 'arm64',
+        _ => throw UnsupportedError('Unsupported Linux desktop architecture'),
+      };
+      await _run('flutter', [
+        'build',
+        'linux',
+        '--profile',
+        '--target=$target',
+      ]);
+      linuxApp = p.absolute('build/linux/$arch/profile/bundle/ocideck');
     }
     final results = <String, Map<String, dynamic>>{};
     final processes = <DesktopProcess>{};
@@ -90,6 +106,7 @@ title: Native lifecycle
       if (roundtrip) prepareRoundtripPhase(root.path, phase);
       File(p.join(root.path, 'phase.txt')).writeAsStringSync(phase);
       final resultPath = p.absolute(evidence.path, '$phase.json');
+      final linuxExit = p.join(root.path, '$phase.exit');
       final stallResult = File(p.join(evidence.path, '$phase-stalls.json'));
       for (final old in [File(resultPath), stallResult]) {
         if (old.existsSync()) old.deleteSync();
@@ -104,11 +121,15 @@ title: Native lifecycle
           '--driver=test_driver/desktop_lifecycle_driver.dart',
           '--target=$target',
           if (device == 'macos') '--use-application-binary=$macosApp',
+          if (linuxApp != null)
+            '--use-application-binary=test_driver/linux_smoke_launcher.sh',
         ],
         environment: {
           'DESKTOP_SMOKE_RESULT': resultPath,
           'DESKTOP_SMOKE_ROOT': root.path,
           'DESKTOP_SMOKE_SCENARIO': roundtrip ? 'roundtrip' : 'basic',
+          if (linuxApp != null) 'DESKTOP_SMOKE_LINUX_APP': linuxApp,
+          if (linuxApp != null) 'DESKTOP_SMOKE_LINUX_EXIT': linuxExit,
         },
       );
       final result = Map<String, dynamic>.from(
@@ -144,6 +165,10 @@ title: Native lifecycle
           !isForcedExitPhase(phase) &&
           result['clean_exit'] != true) {
         throw StateError('No native clean-exit evidence for $phase');
+      }
+      if (device == 'linux' &&
+          result['exit_status'] != (isForcedExitPhase(phase) ? 137 : 0)) {
+        throw StateError('Invalid native Linux exit status for $phase');
       }
       result['source_commit'] = source;
       result['working_tree_dirty'] = dirty;

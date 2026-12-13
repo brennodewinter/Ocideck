@@ -109,7 +109,9 @@ jobs:
           full_arg=''
           if [ "$FULL" = true ]; then full_arg=--full; fi
           chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE"
-          runuser --user ubuntu --preserve-environment -- env HOME=/home/ubuntu \
+          # Xvfb uses CPU rendering. Keep the GL path and avoid the llvmpipe
+          # LLVM teardown crash in this headless lifecycle probe (#3628).
+          runuser --user ubuntu --preserve-environment -- env HOME=/home/ubuntu GALLIUM_DRIVER=softpipe \
             xvfb-run -a dbus-run-session -- scripts/gate_lock.sh python3 tool/app_journey.py $full_arg
       - name: Native compilatie bewaren, ook na een rode app-assertie
         if: ${{ always() && steps.dartcv-cache.outputs.cache-primary-key != '' && steps.dartcv-cache.outputs.cache-hit != 'true' && hashFiles('.dart_tool/hooks_runner/**/CMakeCache.txt') != '' }}

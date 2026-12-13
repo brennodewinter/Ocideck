@@ -1297,12 +1297,13 @@ failure path. The run should fail on the labelled negative-control warning.
   live provider state; this keeps the production exit listener present for the
   driver’s post-result native shutdown.
 - **Linux final exit:** after the saved-work guard and cleanup, `quitApp` uses
-  Flutter's GTK application-exit platform call. The pinned nativeapi close
-  implementation confuses a GdkWindow with a GtkWidget (#3287). The driver
-  still requires the actual process to end before another process starts. The
-  native close guard is registered even when there is no current window, because
-  the GTK window is not yet visible before the first frame; the real app probe
-  asserts that the native hook exists at that point.
+  Flutter's GTK application-exit platform call. The lifecycle driver checks
+  the app's exit status from its parent process before opening another instance.
+  The headless Xvfb journey uses Mesa softpipe to avoid the LLVM renderer
+  teardown crash seen with llvmpipe. The production window checks exercise the
+  ordinary renderer separately under Wayland and X11. The native close guard
+  is registered before GTK shows the first frame, and the real app probe
+  asserts that the hook exists at that point (#3287).
 - **Scope:** this builds and drives real app engines, so it is a separate native
   gate, not part of the widget-only `make check-full`. Run it locally before
   merging changes to desktop lifecycle behavior. A successful unit suite or

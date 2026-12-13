@@ -36,6 +36,12 @@ Future<void> main() => integrationDriver(
         );
         if (isForcedExitPhase(phase)) {
           await waitForDesktopExit(process, force: true);
+          if (Platform.isLinux) {
+            data['exit_status'] = await waitForLinuxExitStatus(
+              process,
+              force: true,
+            );
+          }
           data['force_killed'] = true;
           data['process_exited'] = true;
           return;
@@ -43,12 +49,17 @@ Future<void> main() => integrationDriver(
         await File(p.join(root, 'close-$phase.request')).writeAsString('close');
         try {
           await waitForDesktopExit(process);
+          if (Platform.isLinux) {
+            data['exit_status'] = await waitForLinuxExitStatus(process);
+          }
         } on StateError {
           if (Platform.isLinux) {
             for (final name in ['stat', 'status', 'wchan']) {
               final kernel = File('/proc/${data['pid']}/$name');
-              if (kernel.existsSync()) {
+              try {
                 data['linux_$name'] = kernel.readAsStringSync();
+              } on FileSystemException {
+                // The failed app may already have disappeared.
               }
             }
           }
