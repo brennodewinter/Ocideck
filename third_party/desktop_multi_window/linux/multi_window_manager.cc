@@ -66,6 +66,7 @@ std::string MultiWindowManager::Create(FlValue* args, bool is_audience) {
   GtkWindow* window = GTK_WINDOW(gtk_application_window_new(app));
   gtk_application_add_window(app, window);
   if (is_audience) {
+    gtk_window_set_role(window, "ocideck-audience");
     gtk_window_set_deletable(window, FALSE);
     // GTK emits "event" before "delete-event". Consume the native close
     // request here so nativeapi's global delete-event hook cannot quit the app.

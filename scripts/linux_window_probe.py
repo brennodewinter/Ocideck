@@ -144,11 +144,18 @@ class Wayland:
         self.xwayland = xwayland
         runtime = Path(os.environ['XDG_RUNTIME_DIR'])
         config = profile / 'sway.conf'
+        # Sway fullscreens X11 windows in their workspace. Assign the audience
+        # a workspace on the second output before the app asks for fullscreen.
+        audience_assignment = (
+            'assign [window_role="^ocideck-audience$"] output HEADLESS-2\n'
+            if xwayland else ''
+        )
         config.write_text(
             'output HEADLESS-1 mode --custom 1600x1000 position 0 0 scale 1\n'
             'output HEADLESS-2 mode --custom 2880x1800 position 1600 0 scale 2\n'
             'default_border none\nworkspace 1 output HEADLESS-1\nworkspace 2 output HEADLESS-2\n'
             f'seat seat0 fallback true\nxwayland {"enable" if xwayland else "disable"}\n'
+            + audience_assignment
         )
         env = dict(os.environ, WLR_BACKENDS='headless', WLR_HEADLESS_OUTPUTS='2',
                    WLR_RENDERER='pixman', WLR_LIBINPUT_NO_DEVICES='1')
@@ -457,22 +464,6 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         driver.click()
 
     if xwayland:
-        def place_audience():
-            def mapped_audience():
-                return next((window for window in driver.windows(app.pid)
-                             if window['id'] != main and window['fullscreen']
-                             and window['xid']), None)
-
-            window = wait_for('mapped fullscreen XWayland audience', mapped_audience, app)
-            if window['output'] != driver.outputs[1]:
-                # Sway fullscreens X11 windows on their current workspace.
-                # Set up the second output here so the probe can test rendering.
-                replies = driver.msg(f"[con_id={window['id']}]", 'move', 'container',
-                                     'to', 'output', driver.outputs[1])
-                if not replies or not all(reply.get('success') for reply in replies):
-                    raise RuntimeError(f'Sway could not place the audience: {replies}')
-            note('xwayland-audience-placement', driver.windows(app.pid))
-
         def audience_for(title):
             for window in driver.windows(app.pid):
                 if (window['output'] == driver.outputs[1] and window['fullscreen']
@@ -482,7 +473,6 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
             return None
 
         start('dual')
-        place_audience()
         first = wait_for('first audience slide pixels', lambda: audience_for('dualprobe'), app)
         note('first-xwayland-audience', driver.windows(app.pid))
         driver.capture(Rect(**first['rect'])).save(evidence / 'audience-first.png')
@@ -498,7 +488,6 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         wait_for('audience is hidden', lambda: len(driver.windows(app.pid)) == 1, app)
         select_slide('freshprobe')
         start('dual')
-        place_audience()
         second = wait_for('fresh audience slide pixels', lambda: audience_for('freshprobe'), app)
         if second['xid'] != first['xid']:
             raise RuntimeError('The second presentation created a new audience window')
