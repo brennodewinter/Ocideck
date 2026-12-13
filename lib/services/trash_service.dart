@@ -127,7 +127,9 @@ class TrashService {
     final distinct = <String>[];
     for (final candidate in candidates) {
       try {
-        if (!await FileSystemEntity.identical(path, candidate)) {
+        if (await FileSystemEntity.type(candidate, followLinks: false) ==
+                FileSystemEntityType.file &&
+            !await FileSystemEntity.identical(path, candidate)) {
           distinct.add(candidate);
         }
       } on FileSystemException {
