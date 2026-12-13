@@ -270,10 +270,10 @@ void main() {
     // met argv-array, geen schil, lege omgeving, tijdslimiet en kill.
     // De decoder heeft geen netwerkcode — lokaal systeemsubproces.
     'lib/services/transcription/file_capture_source_io.dart': 1,
-    // Linux-opname. Vier starts met vaste argumenten, zonder shell en zonder
-    // geërfde omgeving: opname, pactl, vrije ruimte en de native bronlijst.
-    // De native bronlijst heeft een Dart-time-out en een native deadline.
-    'lib/services/transcription/linux_mic_recorder_io.dart': 4,
+    // Linux-opname. Drie starts met vaste argumenten, zonder shell en zonder
+    // geërfde omgeving: opname, vrije ruimte en de gedeelde bronlijst.
+    // Die bronlijst stopt pactl en de bundelhelper bij dezelfde time-out.
+    'lib/services/transcription/linux_mic_recorder_io.dart': 3,
   };
 
   test('subprocessen blijven op de toegelaten plekken', () {
