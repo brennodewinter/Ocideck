@@ -902,7 +902,10 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           SettingsSection.integrations => IntegrationsPanel(
             // AI en LibrePlan zijn koppelingen met een formulier dat bij
             // Opslaan wegschrijft; hun kaarten bouwt het venster daarom zelf.
-            aiCard: _aiProfiles.integrationCard(l10n),
+            aiCard: _aiProfiles.integrationCard(
+              l10n,
+              active: _selectedTab == SettingsSection.integrations,
+            ),
             libreplanCard: LibreplanIntegrationCard(
               enabled: _libreplanEnabled,
               onEnabledChanged: (v) => _rebuild(() => _libreplanEnabled = v),

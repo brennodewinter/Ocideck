@@ -20,8 +20,15 @@ Future<bool> _openWorkspace(String path) =>
     launchUrl(Uri.file(path), mode: LaunchMode.externalApplication);
 
 class AiLocalBackendPanel extends ConsumerStatefulWidget {
-  const AiLocalBackendPanel({super.key, required this.onUse});
+  const AiLocalBackendPanel({
+    super.key,
+    required this.active,
+    required this.currentModel,
+    required this.onUse,
+  });
 
+  final bool active;
+  final String? Function(LocalAiServer server) currentModel;
   final void Function(LocalAiServer server, String model) onUse;
 
   @override
@@ -32,38 +39,78 @@ class AiLocalBackendPanel extends ConsumerStatefulWidget {
 class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
   LocalAiSurvey? _survey;
   final _models = <String, String>{};
-  bool _busy = false;
+  final _busy = <LocalAiRuntime, RuntimeBusy>{};
+  final _messages = <LocalAiRuntime, String>{};
+  bool _scanning = false;
   bool _failed = false;
 
-  Future<void> _surveyRuntime({
-    LocalAiRuntime? runtime,
-    bool start = false,
-  }) async {
+  @override
+  void initState() {
+    super.initState();
+    _scanWhenActive();
+  }
+
+  @override
+  void didUpdateWidget(AiLocalBackendPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.active) _scanWhenActive();
+  }
+
+  void _scanWhenActive() {
+    if (!widget.active || _survey != null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.active) _scan();
+    });
+  }
+
+  Future<void> _scan() async {
+    if (_scanning) return;
     setState(() {
-      _busy = true;
+      _scanning = true;
       _failed = false;
     });
     try {
-      final runtimes = ref.read(localAiRuntimeProvider);
-      final outcome = runtime == null
-          ? null
-          : start
-          ? await runtimes.start(runtime)
-          : await runtimes.stop(runtime);
-      final survey = await runtimes.survey();
-      if (!mounted) return;
-      setState(() {
-        _survey = survey;
-        _failed =
-            outcome != null &&
-            outcome != RuntimeOutcome.running &&
-            outcome != RuntimeOutcome.stopped;
-      });
+      final survey = await ref.read(localAiRuntimeProvider).survey();
+      if (mounted) setState(() => _survey = survey);
     } on Exception {
       if (mounted) setState(() => _failed = true);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _scanning = false);
     }
+  }
+
+  Future<void> _control(LocalAiRuntime runtime, RuntimeBusy action) async {
+    if (_busy.containsKey(runtime)) return;
+    final l10n = context.l10n;
+    setState(() {
+      _busy[runtime] = action;
+      _messages.remove(runtime);
+    });
+    RuntimeOutcome outcome;
+    try {
+      final runtimes = ref.read(localAiRuntimeProvider);
+      outcome = action == RuntimeBusy.starting
+          ? await runtimes.start(runtime)
+          : await runtimes.stop(runtime);
+    } on Exception {
+      outcome = RuntimeOutcome.failed;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy.remove(runtime);
+      _messages[runtime] = _runtimeMessage(l10n, runtime, action, outcome);
+    });
+    await _scan();
+  }
+
+  String _runtimeMessage(
+    AppLocalizations l10n,
+    LocalAiRuntime runtime,
+    RuntimeBusy action,
+    RuntimeOutcome outcome,
+  ) {
+    final key = outcome.messageKey(starting: action == RuntimeBusy.starting);
+    return l10n.d(key).replaceAll('{naam}', runtime.label);
   }
 
   @override
@@ -81,7 +128,7 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
               SharedAiBackendCard(child: _foundServer(l10n, server)),
         ],
         OutlinedButton.icon(
-          onPressed: _busy ? null : _surveyRuntime,
+          onPressed: _scanning ? null : _scan,
           icon: const Icon(Icons.search),
           label: Text(
             survey == null
@@ -89,7 +136,6 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
                 : l10n.d('Opnieuw zoeken'),
           ),
         ),
-        if (_busy) const LinearProgressIndicator(),
         if (_failed)
           Text(
             l10n.d('Verbinding mislukt'),
@@ -100,49 +146,65 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
   }
 
   Widget _runtimeCard(AppLocalizations l10n, LocalAiRuntimeStatus status) {
+    final runtime = status.runtime;
     final server = status.server;
     final running = status.level == RuntimeLevel.running;
-    final action = running ? status.plan.canStop : status.plan.canStart;
-    final text = switch (status.level) {
-      RuntimeLevel.running => l10n.d('Draait'),
-      RuntimeLevel.stopped => l10n.d('Geïnstalleerd, niet gestart'),
-      RuntimeLevel.missing => l10n.d('Niet gevonden'),
-    };
-    return SharedAiBackendCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${status.runtime.label} · $text',
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          if (server != null) _foundServer(l10n, server),
-          if (action)
-            OutlinedButton(
-              onPressed: _busy
-                  ? null
-                  : () => _surveyRuntime(
-                      runtime: status.runtime,
-                      start: !running,
-                    ),
-              child: Text(running ? l10n.d('Stop') : l10n.d('Start')),
-            ),
-        ],
-      ),
+    final decision = runtime == LocalAiRuntime.laya;
+    final models = status.models.toSet().toList();
+    final current = server == null ? null : widget.currentModel(server);
+    final model = _selectedModel(models, server, current: current);
+    return SharedAiRuntimeCard(
+      runtimeId: runtime.name,
+      name: runtime.label,
+      translate: l10n.d,
+      running: running,
+      installed: status.plan.installed,
+      decision: decision,
+      busy: _busy[runtime],
+      message: _messages[runtime],
+      inUse: current != null,
+      models: models,
+      model: model,
+      onModelChanged: server == null
+          ? null
+          : (selected) {
+              setState(() => _models[server.baseUrl] = selected);
+              if (current != null) widget.onUse(server, selected);
+            },
+      onUse: server == null || model == null
+          ? null
+          : () => widget.onUse(server, model),
+      onStart: status.plan.canStart
+          ? () => _control(runtime, RuntimeBusy.starting)
+          : null,
+      onStop: status.plan.canStop
+          ? () => _control(runtime, RuntimeBusy.stopping)
+          : null,
     );
+  }
+
+  String? _selectedModel(
+    List<String> models,
+    LocalAiServer? server, {
+    String? current,
+  }) {
+    final explicit = _models[server?.baseUrl];
+    final recommended = server?.backend == LocalAiBackend.ollaya
+        ? OllayaClient.defaultModel
+        : null;
+    if (models.contains(explicit)) return explicit;
+    if (models.contains(current)) return current;
+    if (models.contains(recommended)) return recommended;
+    return models.firstOrNull;
   }
 
   Widget _foundServer(AppLocalizations l10n, LocalAiServer server) {
     final modelNames = server.models.toSet().toList();
-    final explicit = _models[server.baseUrl];
-    final preferred = server.backend == LocalAiBackend.ollaya
-        ? OllayaClient.defaultModel
-        : null;
-    final model = modelNames.contains(explicit)
-        ? explicit
-        : modelNames.contains(preferred)
-        ? preferred
-        : modelNames.firstOrNull;
+    final model = _selectedModel(
+      modelNames,
+      server,
+      current: widget.currentModel(server),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -153,18 +215,13 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
             label: l10n.d('Modelnaam'),
             selected: model,
             models: modelNames,
-            onChanged: _busy
-                ? null
-                : (value) {
-                    if (value != null) {
-                      setState(() => _models[server.baseUrl] = value);
-                    }
-                  },
+            onChanged: (value) {
+              if (value != null)
+                setState(() => _models[server.baseUrl] = value);
+            },
           ),
         FilledButton(
-          onPressed: model == null || _busy
-              ? null
-              : () => widget.onUse(server, model),
+          onPressed: model == null ? null : () => widget.onUse(server, model),
           child: Text(l10n.d('Gebruik')),
         ),
       ],

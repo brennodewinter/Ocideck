@@ -13,8 +13,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/ai_client"
-      ref: b3c73348f0bf053428c225e1293ff17dae493758
-      resolved-ref: b3c73348f0bf053428c225e1293ff17dae493758
+      ref: "2ec7c96aed937faa1d3b4153a6a051606c563444"
+      resolved-ref: "2ec7c96aed937faa1d3b4153a6a051606c563444"
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
     version: "0.4.0"
@@ -47,8 +47,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/app_localizations"
-      ref: b3c73348f0bf053428c225e1293ff17dae493758
-      resolved-ref: b3c73348f0bf053428c225e1293ff17dae493758
+      ref: "2ec7c96aed937faa1d3b4153a6a051606c563444"
+      resolved-ref: "2ec7c96aed937faa1d3b4153a6a051606c563444"
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
     version: "0.3.0"
@@ -56,8 +56,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/app_settings"
-      ref: b3c73348f0bf053428c225e1293ff17dae493758
-      resolved-ref: b3c73348f0bf053428c225e1293ff17dae493758
+      ref: "2ec7c96aed937faa1d3b4153a6a051606c563444"
+      resolved-ref: "2ec7c96aed937faa1d3b4153a6a051606c563444"
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
     version: "0.2.0"

@@ -131,7 +131,7 @@ class _WelcomeStatusCenter extends ConsumerWidget {
     return StatusChip(
       icon: Icons.alt_route_outlined,
       level: level,
-      message: 'Laya · $message',
+      message: '${LocalAiRuntime.laya.label} · $message',
       onTap: openIntegrations,
       onDoubleTap: openIntegrations,
     );

@@ -16,7 +16,10 @@ class _SettingsAiProfiles {
     _laya.dispose();
   }
 
-  AiIntegrationCard integrationCard(AppLocalizations l10n) => AiIntegrationCard(
+  AiIntegrationCard integrationCard(
+    AppLocalizations l10n, {
+    required bool active,
+  }) => AiIntegrationCard(
     form: chat,
     onEnabledChanged: (value) => _rebuild(() {
       chat.enabled = value;
@@ -25,7 +28,11 @@ class _SettingsAiProfiles {
     }),
     config: _aiConfigSection(l10n),
     localBackends: isDesktopNative
-        ? AiLocalBackendPanel(onUse: _useLocalAiServer)
+        ? AiLocalBackendPanel(
+            active: active,
+            currentModel: _currentLocalModel,
+            onUse: _useLocalAiServer,
+          )
         : null,
     localDecision: isDesktopNative ? _decisionAiSettings(l10n) : null,
   );
@@ -70,10 +77,21 @@ class _SettingsAiProfiles {
     });
   }
 
+  String? _currentLocalModel(LocalAiServer server) {
+    if (server.backend == LocalAiBackend.ollaya) {
+      return _laya.hasSelection && _laya.address.text.trim() == server.baseUrl
+          ? _laya.model.text.trim()
+          : null;
+    }
+    return chat.mode == AiBackendMode.local &&
+            chat.baseUrl.text.trim() == server.baseUrl
+        ? chat.model.text.trim()
+        : null;
+  }
+
   void _useLocalAiServer(LocalAiServer server, String model) => _rebuild(() {
     if (server.backend == LocalAiBackend.ollaya) {
-      _laya.address.text = server.baseUrl;
-      _laya.model.text = model;
+      _laya.select(server.baseUrl, model);
     } else {
       chat.mode = AiBackendMode.local;
       chat.baseUrl.text = server.baseUrl;
@@ -212,6 +230,6 @@ class _SettingsAiProfiles {
     }
     if (!mounted) return;
     await ref.read(layaSettingsProvider.notifier).save(laya);
-    _laya.original = laya;
+    _laya.markSaved(laya);
   }
 }

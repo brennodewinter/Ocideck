@@ -34,12 +34,12 @@ The JSON documents carry **929 dependency relations** between these components: 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
 | _fe_analyzer_shared _(transitive)_ | 111.0.0 | BSD-3-Clause | dart-lang | `pkg:pub/_fe_analyzer_shared@111.0.0` |
-| ai_client _(direct main)_ | 0.4.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `b3c73348f0bf053428c225e1293ff17dae493758` (packages/ai_client) |
+| ai_client _(direct main)_ | 0.4.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `2ec7c96aed937faa1d3b4153a6a051606c563444` (packages/ai_client) |
 | analyzer _(direct dev)_ | 14.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/analyzer@14.7.0` |
 | android_file_picker _(transitive)_ | 2.3.0 | MIT | vicajilau | `pkg:pub/android_file_picker@2.3.0` |
 | app_appearance _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `afc4ab2821b260655b4db211bc8258ce30ec242f` (packages/app_appearance) |
-| app_localizations _(direct main)_ | 0.3.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `b3c73348f0bf053428c225e1293ff17dae493758` (packages/app_localizations) |
-| app_settings _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `b3c73348f0bf053428c225e1293ff17dae493758` (packages/app_settings) |
+| app_localizations _(direct main)_ | 0.3.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `2ec7c96aed937faa1d3b4153a6a051606c563444` (packages/app_localizations) |
+| app_settings _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `2ec7c96aed937faa1d3b4153a6a051606c563444` (packages/app_settings) |
 | archive _(direct main)_ | 4.7.1 | MIT | brendan-duncan | `pkg:pub/archive@4.7.1` |
 | args _(transitive)_ | 2.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/args@2.7.0` |
 | asn1lib _(transitive)_ | 1.6.9 | BSD | wstrange | `pkg:pub/asn1lib@1.6.9` |

@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:88401bb1-f96a-56ca-882e-a247a1ed312b",
+  "serialNumber": "urn:uuid:1d3e8cf3-621f-509b-84b2-6b3c58c744b9",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-14T15:19:41.448059Z",
+    "timestamp": "2026-12-14T15:32:51.455046Z",
     "tools": {
       "components": [
         {
@@ -139,7 +139,7 @@
         },
         {
           "name": "ocideck:resolved-revision",
-          "value": "b3c73348f0bf053428c225e1293ff17dae493758"
+          "value": "2ec7c96aed937faa1d3b4153a6a051606c563444"
         },
         {
           "name": "ocideck:package-subpath",
@@ -317,7 +317,7 @@
         },
         {
           "name": "ocideck:resolved-revision",
-          "value": "b3c73348f0bf053428c225e1293ff17dae493758"
+          "value": "2ec7c96aed937faa1d3b4153a6a051606c563444"
         },
         {
           "name": "ocideck:package-subpath",
@@ -364,7 +364,7 @@
         },
         {
           "name": "ocideck:resolved-revision",
-          "value": "b3c73348f0bf053428c225e1293ff17dae493758"
+          "value": "2ec7c96aed937faa1d3b4153a6a051606c563444"
         },
         {
           "name": "ocideck:package-subpath",
