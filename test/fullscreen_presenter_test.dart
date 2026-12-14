@@ -465,6 +465,10 @@ void main() {
     (tester) async {
       AudienceWindowHandle.debugClearParked();
       addTearDown(AudienceWindowHandle.debugClearParked);
+      AudienceWindowHandle.debugForceInProcessAudience = true;
+      addTearDown(() {
+        AudienceWindowHandle.debugForceInProcessAudience = false;
+      });
       debugGetAllDisplays = () => [];
       addTearDown(() => debugGetAllDisplays = null);
       const channel = MethodChannel('mixin.one/desktop_multi_window');

@@ -1062,7 +1062,9 @@ void main() {
       }
       return null;
     });
+    AudienceWindowHandle.debugForceInProcessAudience = true;
     addTearDown(() {
+      AudienceWindowHandle.debugForceInProcessAudience = false;
       AudienceWindowHandle.debugClearParked();
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         multiWindow,
@@ -1129,7 +1131,9 @@ void main() {
       }
       return null;
     });
+    AudienceWindowHandle.debugForceInProcessAudience = true;
     addTearDown(() {
+      AudienceWindowHandle.debugForceInProcessAudience = false;
       AudienceWindowHandle.debugClearParked();
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         multiWindow,

@@ -274,7 +274,7 @@ void main() {
     // geërfde omgeving: opname, vrije ruimte en de gedeelde bronlijst.
     // Die bronlijst stopt pactl en de bundelhelper bij dezelfde time-out.
     'lib/services/transcription/linux_mic_recorder_io.dart': 3,
-    // Het beamer-kindproces (#3648): één start per geopend publieksvenster,
+    // Het beamer-kindproces (#3648, #3653): één start per geopend publieksvenster,
     // `Platform.resolvedExecutable` met een vaste argv-array
     // (`multi_window sock <poort> <token>`), zonder schil. Een dichtgetimmerde
     // omgeving zou hier níét de §10.2-vorm zijn maar een breuk: het kind is
@@ -488,9 +488,9 @@ void main() {
         // host-controle heeft hier niets om aan vast te pinnen, en de
         // platformpoort in `main()` houdt de socket bovendien binnen Linux.
         'lib/services/single_instance.dart',
-        // Beamerlink (#3648): `ServerSocket.bind` + `Socket.connect` op
+        // Beamerlink (#3648, #3653): `ServerSocket.bind` + `Socket.connect` op
         // `InternetAddress.loopbackIPv4` — IPC met het eigen kindproces, de
-        // Windows-tegenhanger van de AF_UNIX-socket hierboven. Er is geen
+        // Windows/macOS-tegenhanger van de AF_UNIX-socket hierboven. Er is geen
         // hostnaam om te resolven en geen route naar buiten om te pinnen:
         // NetGuard's poort heeft hier letterlijk niets om aan vast te zetten.
         // De tokenhanddruk houdt lokale medegebruikers buiten de link, en de

@@ -9,9 +9,9 @@ import 'package:flutter/services.dart';
 import 'audience_window_controller.dart';
 import 'beamer_channel.dart';
 
-/// De transportlaag tussen presentator en het Windows-beamerproces (#3648).
+/// De transportlaag tussen presentator en het beamerkindproces (#3648, #3653).
 ///
-/// Op Windows is het publieksvenster een eigen `ocideck.exe multi_window`
+/// Op Windows en macOS is het publieksvenster een eigen `multi_window`
 /// kindproces — een crash van de tweede engine legt zo niet de hele app plat.
 /// De bestaande `WindowMethodChannel`-kanalen werken alleen in-process, dus
 /// deze link emuleert ze over een loopback-socket: één JSON-object per regel.
@@ -24,7 +24,7 @@ import 'beamer_channel.dart';
 /// - `{"id": n, "result": ...}` of `{"id": n, "error": {"code","message"}}`.
 ///
 /// Kanaalnamen: `a` = AudienceMethod (ouder→kind), `p` = PresenterMethod
-/// (kind→ouder), `w` = venstercommando's die het kind op zijn eigen HWND
+/// (kind→ouder), `w` = venstercommando's die het kind op zijn eigen venster
 /// uitvoert via de bestaande desktop_multi_window-pluginroute.
 class BeamerLink {
   BeamerLink._() {
@@ -258,7 +258,7 @@ class BeamerLink {
     Map<String, Object?> arguments,
   ) => _invoke('w', method, arguments);
 
-  /// Kindzijde: de afhandeling van venstercommando's op de eigen HWND.
+  /// Kindzijde: de afhandeling van venstercommando's op het eigen venster.
   void setWindowOpHandler(
     Future<dynamic> Function(String method, Map<String, Object?> arguments)
     handler,
@@ -327,7 +327,7 @@ class BeamerLink {
 }
 
 /// De kindproces-variant van [AudienceWindowController]: commando's gaan over
-/// het `w`-kanaal van de link en het kind voert ze op zijn eigen HWND uit —
+/// het `w`-kanaal van de link en het kind voert ze op zijn eigen venster uit —
 /// dezelfde pluginroute als in-process, alleen vanuit het kind zelf.
 ///
 /// [isGone] volgt de levensloop van het kind: een beamer-crash eindigt de

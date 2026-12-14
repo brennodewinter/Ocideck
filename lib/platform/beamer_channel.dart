@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 
 /// Het kanaalcontract tussen presentator en publieksvenster.
 ///
-/// Op macOS en Linux woont het publieksvenster in hetzelfde proces en praten de
-/// kanalen via [WindowMethodChannel]. Op Windows is het publieksvenster een
-/// eigen proces (#3648): daar vervangt de socketvariant uit
-/// `beamer_link_io.dart` beide kanalen vóór `runApp`.
+/// Op Linux woont het publieksvenster in hetzelfde proces en praten de
+/// kanalen via [WindowMethodChannel]. Op Windows en macOS is het publieks-
+/// venster een eigen proces (#3648, #3653): daar vervangt de socketvariant
+/// uit `beamer_link_io.dart` beide kanalen vóór `runApp`.
 abstract class BeamerChannel {
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]);
 

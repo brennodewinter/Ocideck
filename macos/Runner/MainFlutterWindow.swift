@@ -10,7 +10,18 @@ class MainFlutterWindow: NSWindow {
     pointDartcvAtBundledFramework()
     isRestorable = false
 
-    let flutterViewController = FlutterViewController()
+    let project = FlutterDartProject()
+    let launchArgs = Array(ProcessInfo.processInfo.arguments.dropFirst())
+    // Het beamer-kindproces (#3653) krijgt `multi_window sock <poort> <token>`
+    // mee — argv bereikt Dart alleen via dartEntrypointArguments; zonder dit
+    // startte het kind een volledige tweede app in plaats van het
+    // publieksvenster.
+    if launchArgs.count > 1 && launchArgs[0] == "multi_window"
+      && launchArgs[1] == "sock"
+    {
+      project.dartEntrypointArguments = launchArgs
+    }
+    let flutterViewController = FlutterViewController(project: project)
     // Keep hover events flowing while this window is not key (e.g. when a
     // dialog or the beamer window is in front): otherwise an element that was
     // hovered when the window lost key status keeps its hover styling because

@@ -2,11 +2,12 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 
 /// De venstercommando's die de presentator op het publieksvenster uitvoert.
 ///
-/// Op macOS en Linux is het publieksvenster een tweede venster in hetzelfde
+/// Op Linux is het publieksvenster een tweede venster in hetzelfde
 /// proces en delegeert [InProcessAudienceController] naar [WindowController].
-/// Op Windows is het een kindproces (#3648): `SocketAudienceController` uit
-/// `beamer_link_io.dart` stuurt dezelfde commando's over de socketlink, waar
-/// het kind ze op zijn eigen HWND laat uitvoeren.
+/// Op Windows en macOS is het een kindproces (#3648, #3653):
+/// `SocketAudienceController` uit `beamer_link_io.dart` stuurt dezelfde
+/// commando's over de socketlink, waar het kind ze op zijn eigen venster
+/// laat uitvoeren.
 abstract class AudienceWindowController {
   String get windowId;
 
