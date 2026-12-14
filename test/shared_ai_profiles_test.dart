@@ -29,7 +29,7 @@ void main() {
       );
       expect(local.toJson(), isNot(contains('baseUrl')));
       expect(local.toJson(), isNot(contains('model')));
-      expect((await effectiveChatSettings(local, store)).model, 'first');
+      expect((await effectiveChatSettings(local, () => store)).model, 'first');
 
       await store.save(
         const SharedAiProfile(
@@ -40,7 +40,7 @@ void main() {
         ),
         expectedRevision: published.revision,
       );
-      expect((await effectiveChatSettings(local, store)).model, 'second');
+      expect((await effectiveChatSettings(local, () => store)).model, 'second');
 
       const decision = LayaSettings(
         baseUrl: 'http://127.0.0.1:11435',
@@ -70,6 +70,6 @@ void main() {
       sharedDestinationId: 'earlier-approval',
       cloudConfirmed: true,
     );
-    expect((await effectiveChatSettings(local, store)).enabled, false);
+    expect((await effectiveChatSettings(local, () => store)).enabled, false);
   });
 }

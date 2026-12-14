@@ -27,10 +27,10 @@ SharedAiProfile? shareableChatProfile(AiSettings settings) {
 
 Future<AiSettings> effectiveChatSettings(
   AiSettings local,
-  SharedAiProfileStore store,
+  SharedAiProfileStore Function() openStore,
 ) async {
   if (!local.sharedProfile) return local;
-  final profile = await store.read(SharedAiRole.chat);
+  final profile = await openStore().read(SharedAiRole.chat);
   if (profile == null ||
       profile.mode == SharedAiMode.gateway ||
       !profile.mayUseFrom(local.sharedDestinationId)) {
@@ -53,7 +53,7 @@ final configuredAiClientProvider = Provider<ConfiguredAiClient>((ref) {
     final credentials = ref.read(secretStoreProvider);
     final settings = await effectiveChatSettings(
       local,
-      ref.read(sharedAiProfileStoreProvider),
+      () => ref.read(sharedAiProfileStoreProvider),
     );
     return AiClientService(
       settings: settings,

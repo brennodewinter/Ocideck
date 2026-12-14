@@ -111,7 +111,7 @@ class _AltTextFieldState extends ConsumerState<AltTextField> {
       }
       final settings = await effectiveChatSettings(
         ref.read(settingsProvider).aiSettings,
-        ref.read(sharedAiProfileStoreProvider),
+        () => ref.read(sharedAiProfileStoreProvider),
       );
       // Vóór de bytes het apparaat verlaten: zeggen wát er weggaat en waarheen.
       // Een afbeelding kan niet door de projectie — die vervangt tekens, en in

@@ -116,7 +116,7 @@ class AiStatusNotifier extends Notifier<AiStatus> {
   Future<void> _check(int generation) async {
     final settings = await effectiveChatSettings(
       ref.read(settingsProvider).aiSettings,
-      ref.read(sharedAiProfileStoreProvider),
+      () => ref.read(sharedAiProfileStoreProvider),
     );
     if (!ref.mounted || generation != _generation) return;
     String? apiKey;

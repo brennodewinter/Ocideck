@@ -198,7 +198,7 @@ extension _CarouselActions on _ImageCarouselPickerState {
     // en dan wacht de gebruiker minuten op een dialoog.
     final settings = await effectiveChatSettings(
       ref.read(settingsProvider).aiSettings,
-      ref.read(sharedAiProfileStoreProvider),
+      () => ref.read(sharedAiProfileStoreProvider),
     );
     if (!mounted) return;
     final go = await confirmAiImageOutbound(
