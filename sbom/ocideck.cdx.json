@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:a49aede8-e562-5ccd-8f62-1656f9ffe599",
+  "serialNumber": "urn:uuid:eb99463a-0014-54ac-8096-893bff5c8102",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T21:51:28.708082Z",
+    "timestamp": "2026-12-14T16:42:31.767481Z",
     "tools": {
       "components": [
         {
@@ -10921,7 +10921,7 @@
       ]
     },
     {
-      "bom-ref": "sdk:flutter@3.50.2",
+      "bom-ref": "sdk:flutter@3.50.3",
       "type": "framework",
       "supplier": {
         "name": "flutter",
@@ -10930,7 +10930,7 @@
         ]
       },
       "name": "flutter",
-      "version": "3.50.2",
+      "version": "3.50.3",
       "licenses": [
         {
           "license": {
@@ -11452,7 +11452,7 @@
         "runtime:wil@1.0.220914.1",
         "sdk:dart@^3.12.0",
         "sdk:flutter@0.0.0",
-        "sdk:flutter@3.50.2",
+        "sdk:flutter@3.50.3",
         "sdk:flutter_localizations@0.0.0",
         "sdk:flutter_test@0.0.0",
         "sdk:integration_test@0.0.0",

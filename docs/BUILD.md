@@ -21,8 +21,8 @@ architecture: an x64 SDK under Rosetta can hang subprocess-based checks. Inspect
 > answers — "3.44+ / 3.12+" in one place and "3.44.6 / 3.12.2" in two others —
 > without either saying which one mattered and why.)*
 
-- **Flutter 3.50.2** (stable), recorded in `.tool-versions` and the CI
-  workflows. It includes Dart 3.14.2. Use the Dart bundled with Flutter for
+- **Flutter 3.50.3** (stable), recorded in `.tool-versions` and the CI
+  workflows. It includes Dart 3.14.3. Use the Dart bundled with Flutter for
   `make format-check` so its output matches CI. Check the installed version
   with `flutter --version`.
 - A desktop toolchain for your target:
@@ -55,20 +55,13 @@ the process exits. To test the actual login keychain, launch with
 `--dart-define=OCIDECK_USE_NATIVE_KEYCHAIN=true`. Release builds use the login
 keychain.
 
-The macOS release target (`make build-macos`) temporarily applies the
-official [Flutter semantics fix](https://github.com/flutter/flutter/pull/193372)
-to the pinned stable SDK. This prevents orphaned accessibility nodes that can
-crash the macOS bridge. The build restores the SDK sources when it exits. Use
-`scripts/with_macos_flutter_semantics_fix.sh run -d macos` to debug with the
-same framework. Remove the backport after moving to a stable pin that includes
-the fix.
+The pinned Flutter SDK includes the [framework semantics fix](https://github.com/flutter/flutter/pull/198077)
+for orphaned accessibility nodes. `make build-macos` uses that SDK directly.
 
-The active Flutter workarounds and their removal tests are recorded in
-`tool/upstream_workarounds.json`. `make check-toolchain` reports closed upstream
-issues and requires a recorded review for every new Flutter pin. The macOS
-Impeller fix (#192522) and framework semantics fix (#193372) are merged upstream
-but absent from the pinned `3.50.2` framework revision; their workarounds remain
-until a stable SDK includes the fixes and the recorded native checks pass.
+`tool/upstream_workarounds.json` records the active Flutter workarounds and the
+checks required before removal. `make check-toolchain` requires a review for each
+new Flutter pin. The macOS Impeller fix (#192522) still needs a stable backport
+and native verification.
 
 ### Physical-display audit (#3216)
 

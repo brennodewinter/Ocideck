@@ -68,13 +68,12 @@ title: Native lifecycle
         p.join(root.path, 'quit-probe.dylib'),
       ]);
     }
-    // Build macOS once with the existing framework fix, then launch precisely
-    // that app for every phase. The isolated runtime path is not a compile-time define.
+    // Reuse the same macOS profile build for every phase.
     const target = 'integration_test/desktop_lifecycle_test.dart';
     const macosApp = 'build/macos/Build/Products/Profile/OciDeck.app';
     String? linuxApp;
     if (device == 'macos') {
-      await _run('scripts/with_macos_flutter_semantics_fix.sh', [
+      await _run('flutter', [
         'build',
         'macos',
         '--profile',
