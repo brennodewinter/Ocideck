@@ -1554,6 +1554,11 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Repository kiezen…': 'Agħżel repożitorju…',
+  'Schrijfrechten': 'Permessi tal-kitba',
+  'De forge antwoordt niet op tijd.': 'Is-server Git ma weġibx fil-ħin.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Is-server Git qed jillimita t-talbiet. Erġa’ pprova aktar tard.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Dan il-fajl qed jintuża f’OciDeck. Agħżel isem jew fowlder ieħor.',
   'Scherm delen is alleen beschikbaar op X11.':

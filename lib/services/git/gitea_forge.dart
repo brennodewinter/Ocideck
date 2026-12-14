@@ -50,26 +50,21 @@ class GiteaForge with ForgeHttp implements GitForge {
   };
 
   @override
-  Uri apiUri(List<String> segments, {Map<String, String>? query}) {
-    final origin = config.origin;
-    if (origin == null) {
-      throw const GitForgeException(
-        GitForgeError.config,
-        'Ongeldige server-URL',
-      );
-    }
-    return origin.replace(
-      pathSegments: [
-        'api',
-        'v1',
-        'repos',
-        config.owner.trim(),
-        config.repo.trim(),
-        ...segments,
-      ],
-      queryParameters: query,
-    );
-  }
+  Uri get apiRoot =>
+      (config.origin ??
+              (throw const GitForgeException(
+                GitForgeError.config,
+                'Ongeldige server-URL',
+              )))
+          .replace(pathSegments: const ['api', 'v1']);
+
+  @override
+  Uri apiUri(List<String> segments, {Map<String, String>? query}) => forgeUri([
+    'repos',
+    config.owner.trim(),
+    config.repo.trim(),
+    ...segments,
+  ], query: query);
 
   @override
   Future<RepoProbe> probe() async {
@@ -256,7 +251,7 @@ class GiteaForge with ForgeHttp implements GitForge {
       },
       maxBytes: maxBlobBytes,
     );
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     return response.bytes;
   }
 
@@ -496,7 +491,7 @@ class GiteaForge with ForgeHttp implements GitForge {
         'conflicten op de forge.',
       );
     }
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     // Een geslaagde merge geeft een lege body; het nummer kennen we al.
     return PullRequestRef(
       number: number,

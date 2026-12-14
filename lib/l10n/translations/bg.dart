@@ -1557,6 +1557,11 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Repository kiezen…': 'Изберете хранилище…',
+  'Schrijfrechten': 'Права за запис',
+  'De forge antwoordt niet op tijd.': 'Git сървърът не отговори навреме.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Git сървърът ограничава заявките. Опитайте по-късно.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Този файл се използва в OciDeck. Изберете друго име или папка.',
   'Scherm delen is alleen beschikbaar op X11.':

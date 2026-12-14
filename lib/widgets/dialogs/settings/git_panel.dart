@@ -11,13 +11,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../models/git_settings.dart';
+import '../../../services/git/git_connection_diagnosis.dart';
 import '../../../services/git/git_forge.dart';
 import '../../../services/git/git_forge_factory.dart';
 import '../../../state/git_provider.dart';
 import '../../../theme/app_theme.dart';
-import '../../../utils/log.dart';
+import '../../git_connection_feedback.dart';
 import 'confirm_certificate.dart';
 import 'git_form.dart';
+import 'git_repository_picker.dart';
 import 'settings_section_title.dart';
 import 'settings_text_field.dart';
 
@@ -51,10 +53,13 @@ class _GitPanelState extends ConsumerState<GitPanel> {
   /// wordt getest bij het openen én nadat de velden tot rust zijn gekomen —
   /// "niet getest" mocht een kreet zijn, geen permanente staat.
   Timer? _retestTimer;
+  int _revision = 0;
+  late (Uri?, GitProvider) _server;
 
   @override
   void initState() {
     super.initState();
+    _server = (_form.config.origin, _form.provider);
     for (final field in [
       _form.url,
       _form.owner,
@@ -86,6 +91,16 @@ class _GitPanelState extends ConsumerState<GitPanel> {
   /// voelen, ruim genoeg om niet per aanslag te pingen. Alleen testen wat
   /// compleet genoeg is om tegen aan te schrijven.
   void _scheduleRetest() {
+    final server = (_form.config.origin, _form.provider);
+    if (server != _server) {
+      _server = server;
+      _form.pinnedCertSha256 = '';
+      _form.token.clearForNewOrigin();
+    }
+    _revision++;
+    _form
+      ..clearTestResult()
+      ..testing = false;
     _retestTimer?.cancel();
     _retestTimer = Timer(const Duration(milliseconds: 1500), () {
       if (mounted && _form.config.isConfigured && !_form.testing) {
@@ -182,6 +197,18 @@ class _GitPanelState extends ConsumerState<GitPanel> {
           icon: Icons.account_tree_outlined,
         ),
         SettingsSecretField(_form.token.field, l10n.d('Personal access token')),
+        ListenableBuilder(
+          listenable: Listenable.merge([_form.url, _form.token.field]),
+          builder: (context, _) => OutlinedButton.icon(
+            onPressed:
+                _form.config.origin != null &&
+                    _form.token.field.text.trim().isNotEmpty
+                ? _chooseRepository
+                : null,
+            icon: const Icon(Icons.folder_open_outlined),
+            label: Text(l10n.d('Repository kiezen…')),
+          ),
+        ),
         _tokenScopeHelp(l10n, _form.provider),
         CheckboxListTile(
           value: _form.trusted,
@@ -301,49 +328,77 @@ class _GitPanelState extends ConsumerState<GitPanel> {
     );
   }
 
-  /// Test de repo achter de ingevulde velden.
-  ///
-  /// Anders dan bij WebDAV en S3 is "het werkte" hier niet het hele antwoord.
-  /// Alles kan kloppen en de eerste opslag alsnog stranden omdat de branch
-  /// anders heet of het token alleen mag lezen — dus melden we wat de forge
-  /// onderweg zei, en nemen we de standaardbranch meteen over.
+  Future<void> _chooseRepository() async {
+    final config = _form.config;
+    final token = _form.token.field.text;
+    final forge = createGitForge(config: config, token: token);
+    if (forge is! GitForgeAccount) {
+      forge.close();
+      return;
+    }
+    final GitRepositoryChoice? choice;
+    try {
+      choice = await showDialog<GitRepositoryChoice>(
+        context: context,
+        builder: (_) => GitRepositoryPicker(forge: forge as GitForgeAccount),
+      );
+    } finally {
+      forge.close();
+    }
+    final selected = choice;
+    if (!mounted ||
+        selected == null ||
+        _form.config.origin != config.origin ||
+        _form.provider != config.provider ||
+        _form.token.field.text != token) {
+      return;
+    }
+    final same = config.owner == selected.owner && config.repo == selected.name;
+    _update(() {
+      _form.owner.text = selected.owner;
+      _form.repo.text = selected.name;
+      if (!same || _form.branch.text.trim().isEmpty) {
+        _form.branch.text = selected.defaultBranch ?? '';
+      }
+    });
+    _retestTimer?.cancel();
+    await _testConnection();
+  }
+
   Future<void> _testConnection() async {
     final l10n = context.l10n;
     final config = _form.config;
-    if (!config.isConfigured) {
+    if (config.origin == null || config.host.isEmpty) {
       _update(() {
         _form.testOk = false;
-        _form.testWarning = false;
-        _form.testMessage = l10n.d('Vul server-URL, eigenaar en repository in');
+        _form.testMessage = l10n.d('Ongeldige server-URL');
       });
       return;
     }
+    final token = _form.token.field.text;
+    final chosenBranch = _form.branch.text.trim();
+    final revision = ++_revision;
     _update(() {
       _form.testing = true;
       _form.clearTestResult();
     });
-    final forge = createGitForge(config: config, token: _form.token.field.text);
-    RepoProbe? probe;
-    String? error;
-    var certRejected = false;
-    try {
-      probe = await forge.probe();
-    } on GitForgeException catch (e) {
-      error = _errorText(l10n, e);
-      certRejected = e.kind == GitForgeError.tls;
-    } catch (e, st) {
-      logError('SettingsDialog: git-verbindingstest', e, st);
-      error = l10n.d('Verbinding mislukt');
-    } finally {
-      forge.close();
-    }
-    if (!mounted) return;
+    final result = await diagnoseGitConnection(
+      config,
+      token: token,
+      branch: chosenBranch.isEmpty ? null : chosenBranch,
+    );
+    if (!mounted || revision != _revision) return;
+    final probe = result.repository;
     _update(() {
+      if (probe != null && chosenBranch.isEmpty) {
+        _form.branch.text = probe.defaultBranch;
+        _retestTimer?.cancel();
+      }
       _form.testing = false;
-      _form.testOk = error == null;
-      _form.testWarning = probe?.canPush == false;
-      _form.testMessage = error ?? _probeSummary(l10n, probe!);
-      _form.testCertRejected = certRejected;
+      _form.testOk = result.reachable;
+      _form.testWarning = result.reachable && result.warning;
+      _form.testMessage = gitDiagnosisMessage(l10n, result);
+      _form.testCertRejected = result.certificateRejected;
     });
   }
 
@@ -363,74 +418,6 @@ class _GitPanelState extends ConsumerState<GitPanel> {
       _form.clearTestResult();
     });
     await _testConnection();
-  }
-
-  /// Vat samen wat de test opleverde, en neem de standaardbranch over.
-  String _probeSummary(AppLocalizations l10n, RepoProbe probe) {
-    final parts = <String>[l10n.d('Verbinding gelukt')];
-    final chosen = _form.branch.text.trim();
-    if (chosen.isEmpty) {
-      // Nog niets ingevuld: neem over wat de forge zegt. Dit is het gangbare
-      // geval, en het is de enige manier waarop een repo op `master` werkt
-      // zonder dat de gebruiker dat hoeft te weten.
-      _form.branch.text = probe.defaultBranch;
-      parts.add(
-        '${l10n.d('de standaardbranch heet')} "${probe.defaultBranch}" — '
-        '${l10n.d('die wordt voortaan gebruikt')}',
-      );
-    } else if (chosen != probe.defaultBranch) {
-      // Wél iets ingevuld en het wijkt af: melden, niet overschrijven. Wie een
-      // andere branch intypt, bedoelt dat — dat is het hele punt van het veld.
-      parts.add(
-        '${l10n.d('let op: de standaardbranch is')} "${probe.defaultBranch}", '
-        '${l10n.d('jij werkt op')} "$chosen"',
-      );
-    }
-    if (probe.isEmpty) {
-      parts.add(l10n.d('de repository is nog leeg; de eerste opslag vult hem'));
-    }
-    if (probe.canPush == false) {
-      parts.add(
-        l10n.d('let op: dit token mag alleen lezen, dus opslaan zal mislukken'),
-      );
-    }
-    return '${parts.join(' — ')}.';
-  }
-
-  String _errorText(AppLocalizations l10n, GitForgeException e) {
-    return switch (e.kind) {
-      GitForgeError.auth => l10n.d(
-        'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.',
-      ),
-      GitForgeError.forbidden => l10n.d(
-        'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.',
-      ),
-      GitForgeError.notFound => l10n.d(
-        'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.',
-      ),
-      GitForgeError.unknownHost => l10n.d(
-        'De servernaam bestaat niet. Controleer de server-URL op een typefout.',
-      ),
-      GitForgeError.blockedHost => l10n.d(
-        'De server staat op een privé-adres. Vink "Vertrouwde interne server" aan om verbinding toe te staan.',
-      ),
-      GitForgeError.config => l10n.d('Ongeldige server-URL'),
-      GitForgeError.tooLarge => l10n.d(
-        'Het antwoord van de server was te groot',
-      ),
-      GitForgeError.malformed => l10n.d(
-        'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?',
-      ),
-      // Bereikbaar, maar de forge zelf gaf een fout — iets anders dan
-      // "verbinding mislukt", en het vraagt om iets anders van de gebruiker.
-      GitForgeError.tls => l10n.d(
-        'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.',
-      ),
-      GitForgeError.server => l10n.d(
-        'De forge gaf een fout. Probeer het later opnieuw.',
-      ),
-      GitForgeError.network => l10n.d('Verbinding mislukt'),
-    };
   }
 
   /// Meldt of er bruikbaar native `git` op deze machine staat. Het lezen van de

@@ -1549,6 +1549,11 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Repository kiezen…': 'Repositorium eligere…',
+  'Schrijfrechten': 'Iura scribendi',
+  'De forge antwoordt niet op tijd.': 'Servus Git intra tempus non respondit.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Servus Git petitiones finit. Iterum postea tenta.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Hoc fasciculum in OciDeck iam in usu est. Aliud nomen vel aliud directorium elige.',
   'Scherm delen is alleen beschikbaar op X11.':

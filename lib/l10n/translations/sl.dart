@@ -1538,6 +1538,11 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Repository kiezen…': 'Izberite repozitorij…',
+  'Schrijfrechten': 'Pravice za pisanje',
+  'De forge antwoordt niet op tijd.': 'Strežnik Git se ni odzval pravočasno.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Strežnik Git omejuje zahteve. Poskusite znova pozneje.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Ta datoteka je v uporabi v OciDecku. Izberite drugo ime ali mapo.',
   'Scherm delen is alleen beschikbaar op X11.':

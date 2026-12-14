@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -72,7 +73,11 @@ class BrowserGitTransport implements GitTransport {
     List<int>? body,
     String method = 'GET',
   }) async {
-    if (!config.isConfigured) {
+    final origin = config.origin;
+    if (origin == null ||
+        uri.host != origin.host ||
+        uri.scheme != origin.scheme ||
+        uri.port != origin.port) {
       throw const GitForgeException(
         GitForgeError.config,
         'Git-repository niet ingesteld',
@@ -212,9 +217,21 @@ class BrowserGitTransport implements GitTransport {
           );
         }
       }
-      return GitResponse(streamed.statusCode, builder.takeBytes());
+      return GitResponse(
+        streamed.statusCode,
+        builder.takeBytes(),
+        rateLimited:
+            streamed.headers.containsKey('retry-after') ||
+            streamed.headers['x-ratelimit-remaining'] == '0',
+      );
     } on GitForgeException {
       rethrow;
+    } on TimeoutException {
+      if (_mayUseProxy(headers)) return null;
+      throw const GitForgeException(
+        GitForgeError.timeout,
+        'De forge antwoordde niet op tijd',
+      );
     } catch (e) {
       // Null, niet gooien: de aanroeper beslist of de proxy-terugval nog mag en
       // maakt er anders een nette melding van.

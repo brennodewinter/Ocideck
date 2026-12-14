@@ -1538,6 +1538,11 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Repository kiezen…': 'Valitse tietovarasto…',
+  'Schrijfrechten': 'Kirjoitusoikeudet',
+  'De forge antwoordt niet op tijd.': 'Git-palvelin ei vastannut ajoissa.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Git-palvelin rajoittaa pyyntöjä. Yritä myöhemmin uudelleen.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Tiedosto on käytössä OciDeckissä. Valitse toinen nimi tai kansio.',
   'Scherm delen is alleen beschikbaar op X11.':

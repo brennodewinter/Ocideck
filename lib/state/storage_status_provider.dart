@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/storage_connection.dart';
 import '../platform/platform_features.dart';
+import '../services/git/git_connection_diagnosis.dart';
 import '../services/secret_store.dart';
 import '../services/storage_probe.dart';
 import 'secret_store_provider.dart';
@@ -19,6 +20,11 @@ final storageProbeProvider =
     Provider<Future<bool> Function(StorageConnection, SecretStore)>(
       (ref) => probeStorageConnection,
     );
+
+final gitStorageProbeProvider =
+    Provider<
+      Future<GitConnectionDiagnosis> Function(GitConnection, SecretStore)
+    >((ref) => probeStoredGitConnection);
 
 /// Per geconfigureerde verbinding de bereikbaarheid, gekeyd op
 /// [StorageConnection.id]. Verbindingen die niet compleet ingesteld zijn en
@@ -45,6 +51,10 @@ class StorageStatusNotifier extends Notifier<Map<String, StorageReach>> {
   /// flitsen naar "loopt" voor iets dat allang bekend was.
   final Map<String, StorageReach> _last = {};
 
+  final _gitDiagnoses = <String, GitConnectionDiagnosis>{};
+
+  GitConnectionDiagnosis? gitDiagnosis(String id) => _gitDiagnoses[id];
+
   @override
   Map<String, StorageReach> build() {
     final connections = ref.watch(
@@ -69,9 +79,11 @@ class StorageStatusNotifier extends Notifier<Map<String, StorageReach>> {
           ? (_last[c.id] ?? StorageReach.checking)
           : StorageReach.checking;
       if (!unchanged) {
+        _gitDiagnoses.remove(c.id);
         unawaited(_probe(c));
       }
     }
+    _gitDiagnoses.removeWhere((id, _) => !result.containsKey(id));
     _last
       ..clear()
       ..addAll(result);
@@ -81,10 +93,13 @@ class StorageStatusNotifier extends Notifier<Map<String, StorageReach>> {
   Future<void> _probe(StorageConnection c) async {
     final ticket = (_probeTicket[c.id] ?? 0) + 1;
     _probeTicket[c.id] = ticket;
-    final ok = await ref.read(storageProbeProvider)(
-      c,
-      ref.read(secretStoreProvider),
-    );
+    final secretStore = ref.read(secretStoreProvider);
+    final diagnosis = c is GitConnection
+        ? await ref.read(gitStorageProbeProvider)(c, secretStore)
+        : null;
+    final ok =
+        diagnosis?.reachable ??
+        await ref.read(storageProbeProvider)(c, secretStore);
     // De notifier kan onderweg zijn afgebroken (autoDispose: het scherm met
     // de lampjes is weg). `state` aanraken gooit dan — de uitslag hoeft dan
     // ook nergens meer heen.
@@ -93,6 +108,7 @@ class StorageStatusNotifier extends Notifier<Map<String, StorageReach>> {
     // de verbinding nog in de uitslag voorkomt.
     if (_probeTicket[c.id] != ticket || !state.containsKey(c.id)) return;
     final reach = ok ? StorageReach.reachable : StorageReach.unreachable;
+    if (diagnosis != null) _gitDiagnoses[c.id] = diagnosis;
     _last[c.id] = reach;
     state = {...state, c.id: reach};
   }
@@ -105,6 +121,7 @@ class StorageStatusNotifier extends Notifier<Map<String, StorageReach>> {
         .where((c) => c.id == connectionId)
         .firstOrNull;
     if (connection == null || connection is LocalConnection) return;
+    _gitDiagnoses.remove(connectionId);
     state = {...state, connectionId: StorageReach.checking};
     await _probe(connection);
   }

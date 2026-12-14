@@ -1538,6 +1538,11 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Repository kiezen…': 'Vælg repository…',
+  'Schrijfrechten': 'Skriverettigheder',
+  'De forge antwoordt niet op tijd.': 'Git-serveren svarede ikke i tide.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Git-serveren begrænser anmodninger. Prøv igen senere.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Denne fil er i brug i OciDeck. Vælg et andet navn eller en anden mappe.',
   'Scherm delen is alleen beschikbaar op X11.':

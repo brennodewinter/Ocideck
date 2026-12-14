@@ -1534,6 +1534,11 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Repository kiezen…': 'Izvēlieties repozitoriju…',
+  'Schrijfrechten': 'Rakstīšanas atļaujas',
+  'De forge antwoordt niet op tijd.': 'Git serveris neatbildēja laikā.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Git serveris ierobežo pieprasījumus. Mēģiniet vēlāk.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Šis fails tiek lietots OciDeck. Izvēlieties citu nosaukumu vai mapi.',
   'Scherm delen is alleen beschikbaar op X11.':

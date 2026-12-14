@@ -1538,6 +1538,11 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Repository kiezen…': 'Vyberte repozitář…',
+  'Schrijfrechten': 'Oprávnění k zápisu',
+  'De forge antwoordt niet op tijd.': 'Server Git neodpověděl včas.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Server Git omezuje požadavky. Zkuste to později.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Tento soubor se používá v OciDecku. Vyberte jiný název nebo složku.',
   'Scherm delen is alleen beschikbaar op X11.':

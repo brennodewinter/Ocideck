@@ -188,6 +188,7 @@ import 'dialogs/tlp_audience_action.dart';
 import 'reader/document_reader_screen.dart';
 import 'reader/pdf_evidence_viewer.dart';
 import 'connection_status.dart';
+import 'git_connection_feedback.dart';
 import 'shell/app_menu_bar.dart';
 import 'shell/shell_deck_commands.dart';
 import 'dialogs/save_destination_dialog.dart';

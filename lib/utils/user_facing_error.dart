@@ -322,6 +322,10 @@ String gitForgeErrorMessage(AppLocalizations l10n, GitForgeException e) {
     GitForgeError.network => l10n.d(
       'De forge is niet bereikbaar — controleer je verbinding en de server-URL.',
     ),
+    GitForgeError.timeout => l10n.d('De forge antwoordt niet op tijd.'),
+    GitForgeError.rateLimited => l10n.d(
+      'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.',
+    ),
     GitForgeError.auth => l10n.d(
       'Aanmelden bij de forge mislukt. Controleer je token: het heeft leesrechten op de repository nodig, en schrijfrechten om op te slaan.',
     ),

@@ -1552,6 +1552,11 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Repository kiezen…': 'Вибрати репозиторій…',
+  'Schrijfrechten': 'Права на запис',
+  'De forge antwoordt niet op tijd.': 'Сервер Git не відповів вчасно.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Сервер Git обмежує запити. Спробуйте пізніше.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Цей файл використовується в OciDeck. Виберіть інше ім’я або папку.',
   'Scherm delen is alleen beschikbaar op X11.':

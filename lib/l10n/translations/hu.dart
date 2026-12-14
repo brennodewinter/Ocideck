@@ -1539,6 +1539,11 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Repository kiezen…': 'Kódtár kiválasztása…',
+  'Schrijfrechten': 'Írási jogosultságok',
+  'De forge antwoordt niet op tijd.': 'A Git-kiszolgáló nem válaszolt időben.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'A Git-kiszolgáló korlátozza a kéréseket. Próbálkozzon újra később.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Ez a fájl használatban van az OciDeckben. Válasszon másik nevet vagy mappát.',
   'Scherm delen is alleen beschikbaar op X11.':

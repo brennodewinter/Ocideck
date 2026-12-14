@@ -6,7 +6,9 @@ class GitResponse {
   final int status;
   final Uint8List bytes;
 
-  const GitResponse(this.status, this.bytes);
+  final bool rateLimited;
+
+  const GitResponse(this.status, this.bytes, {this.rateLimited = false});
 
   bool get isOk => status >= 200 && status < 300;
 }

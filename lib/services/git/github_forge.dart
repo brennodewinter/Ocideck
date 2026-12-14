@@ -26,7 +26,7 @@ class GitHubForge with ForgeHttp implements GitForge {
     required this.config,
     required this.token,
     GitTransport? transport,
-  }) : transport = transport ?? createGitTransport(config);
+  }) : transport = transport ?? createGitTransport(_apiTransportConfig(config));
 
   @override
   final GitRepoConfig config;
@@ -57,10 +57,16 @@ class GitHubForge with ForgeHttp implements GitForge {
     if (token.trim().isNotEmpty) 'Authorization': 'Bearer ${token.trim()}',
   };
 
-  /// De API zit op een ándere host dan de repo-URL: `api.github.com` voor
-  /// github.com, `/api/v3` op de eigen host voor Enterprise.
+  static bool _isPublicGitHub(String host) =>
+      host == 'github.com' || host == 'www.github.com';
+
+  static GitRepoConfig _apiTransportConfig(GitRepoConfig config) =>
+      _isPublicGitHub(config.host)
+      ? config.copyWith(baseUrl: 'https://api.github.com')
+      : config;
+
   @override
-  Uri apiUri(List<String> segments, {Map<String, String>? query}) {
+  Uri get apiRoot {
     final origin = config.origin;
     if (origin == null) {
       throw const GitForgeException(
@@ -68,22 +74,14 @@ class GitHubForge with ForgeHttp implements GitForge {
         'Ongeldige server-URL',
       );
     }
-    final host = origin.host.toLowerCase();
-    final isDotCom = host == 'github.com' || host == 'www.github.com';
-    final base = isDotCom
+    return _isPublicGitHub(origin.host)
         ? Uri.parse('https://api.github.com')
         : origin.replace(pathSegments: const ['api', 'v3']);
-    return base.replace(
-      pathSegments: [
-        ...base.pathSegments.where((s) => s.isNotEmpty),
-        'repos',
-        config.owner,
-        config.repo,
-        ...segments,
-      ],
-      queryParameters: query,
-    );
   }
+
+  @override
+  Uri apiUri(List<String> segments, {Map<String, String>? query}) =>
+      forgeUri(['repos', config.owner, config.repo, ...segments], query: query);
 
   // ── Lezen ───────────────────────────────────────────────────────────────────
 
@@ -161,7 +159,7 @@ class GitHubForge with ForgeHttp implements GitForge {
       headers: {...headers, 'Accept': 'application/vnd.github.raw'},
       maxBytes: maxBlobBytes,
     );
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     return response.bytes;
   }
 
@@ -326,7 +324,7 @@ class GitHubForge with ForgeHttp implements GitForge {
             'opende. Haal de nieuwste versie op voordat je opnieuw opslaat.',
       );
     }
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     return CommitResult(commitSha);
   }
 
@@ -479,7 +477,7 @@ class GitHubForge with ForgeHttp implements GitForge {
         'conflicten op de forge.',
       );
     }
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
 
     if (head != null) {
       // Best-effort: de merge is al geland, en een blijvende branch is hinder,

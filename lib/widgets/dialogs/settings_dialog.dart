@@ -446,7 +446,14 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
         form.adoptFrom(repo);
         if (!repo.isConfigured) return;
         notifier.readGitToken(repo.baseUrl, repo.owner).then((token) {
-          if (!mounted || token == null) return;
+          if (!mounted ||
+              token == null ||
+              _gitForms[connection.id] != form ||
+              form.config.origin != repo.origin ||
+              form.provider != repo.provider ||
+              form.config.owner != repo.owner ||
+              form.token.field.text.isNotEmpty)
+            return;
           setState(() => form.token.adopt(token));
         });
     }

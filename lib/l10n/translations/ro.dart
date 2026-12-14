@@ -1552,6 +1552,11 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Repository kiezen…': 'Alege un depozit…',
+  'Schrijfrechten': 'Permisiuni de scriere',
+  'De forge antwoordt niet op tijd.': 'Serverul Git nu a răspuns la timp.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Serverul Git limitează cererile. Încearcă din nou mai târziu.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Acest fișier este utilizat în OciDeck. Alegeți alt nume sau dosar.',
   'Scherm delen is alleen beschikbaar op X11.':

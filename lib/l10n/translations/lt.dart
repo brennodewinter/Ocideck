@@ -1544,6 +1544,11 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Repository kiezen…': 'Pasirinkite saugyklą…',
+  'Schrijfrechten': 'Rašymo teisės',
+  'De forge antwoordt niet op tijd.': '„Git“ serveris laiku neatsakė.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      '„Git“ serveris riboja užklausas. Bandykite vėliau.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Šis failas naudojamas „OciDeck“. Pasirinkite kitą pavadinimą arba aplanką.',
   'Scherm delen is alleen beschikbaar op X11.':

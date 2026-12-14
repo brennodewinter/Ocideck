@@ -1563,6 +1563,11 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Repository kiezen…': 'Escolher repositório…',
+  'Schrijfrechten': 'Permissões de escrita',
+  'De forge antwoordt niet op tijd.': 'O servidor Git não respondeu a tempo.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'O servidor Git limita os pedidos. Tente novamente mais tarde.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Este ficheiro está a ser utilizado no OciDeck. Escolha outro nome ou pasta.',
   'Scherm delen is alleen beschikbaar op X11.':

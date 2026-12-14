@@ -1,5 +1,6 @@
 import '../models/storage_connection.dart';
-import 'git/git_forge_factory.dart';
+import 'git/git_connection_diagnosis.dart';
+import 'git/git_forge.dart';
 import '../utils/log.dart';
 import 's3/s3_service.dart';
 import 'secret_store.dart';
@@ -23,7 +24,10 @@ Future<bool> probeStorageConnection(
   LocalConnection() => Future.value(true),
   WebdavConnection() => _probeWebdav(connection, secrets),
   S3Connection() => _probeS3(connection, secrets),
-  GitConnection() => _probeGit(connection, secrets),
+  GitConnection() => probeStoredGitConnection(
+    connection,
+    secrets,
+  ).then((result) => result.reachable),
 };
 
 Future<bool> _probeWebdav(WebdavConnection c, SecretStore secrets) async {
@@ -54,18 +58,19 @@ Future<bool> _probeS3(S3Connection c, SecretStore secrets) async {
   }
 }
 
-Future<bool> _probeGit(GitConnection c, SecretStore secrets) async {
+Future<GitConnectionDiagnosis> probeStoredGitConnection(
+  GitConnection connection,
+  SecretStore secrets,
+) async {
+  final repo = connection.repo;
   try {
-    final token = await secrets.readGitToken(c.repo.baseUrl, c.repo.owner);
-    final forge = createGitForge(config: c.repo, token: token ?? '');
-    try {
-      await forge.probe();
-    } finally {
-      forge.close();
-    }
-    return true;
-  } catch (e, st) {
-    logError('opslagprobe: git ${c.repo.slug}', e, st);
-    return false;
+    final token = await secrets.readGitToken(repo.baseUrl, repo.owner);
+    return await diagnoseGitConnection(
+      repo,
+      token: token ?? '',
+      branch: repo.defaultBranch,
+    );
+  } on Exception catch (_) {
+    return const GitConnectionDiagnosis(accountError: GitForgeError.auth);
   }
 }

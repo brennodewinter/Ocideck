@@ -611,6 +611,11 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Repository kiezen…': 'Skohe repositorio…',
+  'Schrijfrechten': 'Pèrmit pa skibi',
+  'De forge antwoordt niet op tijd.': 'E servidor Git no a kontestá na tempu.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'E servidor Git ta limitá petishonnan. Purba mas lat.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'E archivo aki ta na uso den OciDeck. Skohe un otro nòmber òf map.',
   'Scherm delen is alleen beschikbaar op X11.':

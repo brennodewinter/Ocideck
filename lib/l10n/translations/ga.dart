@@ -1566,6 +1566,11 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Repository kiezen…': 'Roghnaigh stór…',
+  'Schrijfrechten': 'Ceadanna scríofa',
+  'De forge antwoordt niet op tijd.': 'Níor fhreagair an freastalaí Git in am.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Tá an freastalaí Git ag teorannú iarratas. Bain triail eile as níos déanaí.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Tá an comhad seo in úsáid in OciDeck. Roghnaigh ainm nó fillteán eile.',
   'Scherm delen is alleen beschikbaar op X11.':

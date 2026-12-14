@@ -85,6 +85,8 @@ enum GitForgeError {
   blockedHost,
 
   network,
+  timeout,
+  rateLimited,
 
   /// Het TLS-certificaat van de forge werd niet vertrouwd — zelfondertekend,
   /// verlopen, of op een andere naam. Eigen soort omdat de gebruiker het
@@ -121,6 +123,24 @@ class GitForgeException implements Exception {
 
   @override
   String toString() => 'GitForgeException($kind): $message';
+}
+
+/// A repository offered by the authenticated forge account.
+final class GitRepositoryChoice {
+  const GitRepositoryChoice(this.owner, this.name, this.defaultBranch);
+
+  final String owner;
+  final String name;
+  final String? defaultBranch;
+
+  String get slug => '$owner/$name';
+}
+
+/// Account-level REST operations are independent of any selected repository.
+abstract interface class GitForgeAccount {
+  Future<String> authenticate();
+  Future<({List<GitRepositoryChoice> repositories, bool hasNext})>
+  listRepositories(int page);
 }
 
 /// Wat een verbindingstest over de repo te weten kwam.

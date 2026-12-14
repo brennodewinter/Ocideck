@@ -29,7 +29,7 @@ const int kForgeMaxListingEntries = 5000;
 /// ([apiUri]), de auth-header ([headers]), de naam waaronder de forge in een
 /// foutmelding aan de gebruiker verschijnt ([forgeName]), en of een 409 "de
 /// repository is leeg" betekent ([treats409AsEmptyRepo]).
-mixin ForgeHttp {
+mixin ForgeHttp implements GitForgeAccount {
   /// De repo waar deze adapter aan vastzit; alleen [GitRepoConfig.slug] komt
   /// hier langs, in de aanmeldfout.
   GitRepoConfig get config;
@@ -53,18 +53,113 @@ mixin ForgeHttp {
   /// De API-URL voor deze forge; de vormen lopen te ver uiteen om te delen.
   Uri apiUri(List<String> segments, {Map<String, String>? query});
 
+  /// The forge's API root, independent from the repository scope.
+  Uri get apiRoot;
+
+  Uri forgeUri(List<String> segments, {Map<String, String>? query}) {
+    final base = apiRoot;
+    return base.replace(
+      pathSegments: [
+        ...base.pathSegments.where((s) => s.isNotEmpty),
+        ...segments,
+      ],
+      queryParameters: query,
+    );
+  }
+
   /// Eén GET die als JSON terugkomt.
   Future<Object?> getJson(
     List<String> segments, {
     Map<String, String>? query,
-  }) async {
+  }) => _getJson(apiUri(segments, query: query));
+
+  Future<Object?> _getJson(Uri uri) async {
     final response = await transport.get(
-      apiUri(segments, query: query),
+      uri,
       headers: headers,
       maxBytes: kForgeMaxListingBytes,
     );
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     return decodeJson(response.bytes);
+  }
+
+  @override
+  Future<String> authenticate() async {
+    final json = await _getJson(forgeUri(const ['user']));
+    final key = switch (config.provider) {
+      GitProvider.github => 'login',
+      GitProvider.gitea => 'login',
+      GitProvider.gitlab => 'username',
+    };
+    final account = json is Map ? json[key] : null;
+    if (account is! String || account.trim().isEmpty) {
+      throw const GitForgeException(
+        GitForgeError.malformed,
+        'Ongeldig accountantwoord',
+      );
+    }
+    return account;
+  }
+
+  @override
+  Future<({List<GitRepositoryChoice> repositories, bool hasNext})>
+  listRepositories(int page) async {
+    final gitlab = config.provider == GitProvider.gitlab;
+    final json = await _getJson(
+      forgeUri(
+        gitlab ? const ['projects'] : const ['user', 'repos'],
+        query: {
+          'page': '$page',
+          (config.provider == GitProvider.gitea ? 'limit' : 'per_page'): '30',
+          if (gitlab) ...{
+            'membership': 'true',
+            'order_by': 'id',
+            'sort': 'asc',
+          },
+        },
+      ),
+    );
+    if (json is! List) {
+      throw const GitForgeException(
+        GitForgeError.malformed,
+        'Ongeldige repositorylijst',
+      );
+    }
+    requireEntryCount(json.length);
+    return (
+      repositories: json
+          .whereType<Map<String, Object?>>()
+          .map(_repositoryChoice)
+          .nonNulls
+          .toList(),
+      // A server can cap the page size below what we requested. An empty
+      // page is the portable terminal marker; never follow URLs from headers.
+      hasNext: json.isNotEmpty,
+    );
+  }
+
+  GitRepositoryChoice? _repositoryChoice(Map<String, Object?> json) {
+    final gitlab = config.provider == GitProvider.gitlab;
+    final slug = json[gitlab ? 'path_with_namespace' : 'full_name'];
+    if (slug is! String || slug.length > 1024) return null;
+    final segments = slug.split('/');
+    if (segments.length < 2 ||
+        (!gitlab && segments.length != 2) ||
+        segments.any(
+          (s) =>
+              s.isEmpty ||
+              s == '.' ||
+              s == '..' ||
+              RegExp(r'[\\\s?#%\x00-\x1f]').hasMatch(s),
+        )) {
+      return null;
+    }
+    final branch = json['default_branch'];
+    return GitRepositoryChoice(
+      segments.take(segments.length - 1).join('/'),
+      segments.last,
+      branch is String && branch.trim().isNotEmpty ? branch : null,
+    );
   }
 
   /// Eén schrijfverzoek met een JSON-body, ruw teruggegeven. Voor de gevallen
@@ -88,12 +183,12 @@ mixin ForgeHttp {
   /// Eén POST met een JSON-body die als JSON terugkomt.
   Future<Object?> post(List<String> segments, Map<String, Object?> body) async {
     final response = await sendJson('POST', segments, body);
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     return decodeJson(response.bytes);
   }
 
   /// Vertaal een HTTP-status naar een [GitForgeException]. Alleen 2xx gaat door.
-  void checkStatus(int status) {
+  void checkStatus(int status, {bool rateLimited = false}) {
     if (status >= 200 && status < 300) return;
     if (status == 401) {
       throw GitForgeException(
@@ -102,10 +197,16 @@ mixin ForgeHttp {
         'het toegang heeft tot ${config.slug}.',
       );
     }
+    if (status == 429 || (status == 403 && rateLimited)) {
+      throw const GitForgeException(
+        GitForgeError.rateLimited,
+        'Aanroeplimiet van de forge bereikt',
+      );
+    }
     if (status == 403) {
       throw const GitForgeException(
         GitForgeError.forbidden,
-        'Token geldig, maar zonder rechten hiervoor (403).',
+        'De forge weigert dit verzoek (403).',
       );
     }
     if (status == 404) {

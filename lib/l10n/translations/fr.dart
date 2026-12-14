@@ -612,6 +612,11 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Repository kiezen…': 'Choisir un dépôt…',
+  'Schrijfrechten': 'Droits d’écriture',
+  'De forge antwoordt niet op tijd.': 'Le serveur Git n’a pas répondu à temps.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Le serveur Git limite les requêtes. Réessayez plus tard.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Ce fichier est utilisé dans OciDeck. Choisissez un autre nom ou dossier.',
   'Scherm delen is alleen beschikbaar op X11.':

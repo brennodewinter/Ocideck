@@ -2394,6 +2394,11 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Repository kiezen…': 'Depo seç…',
+  'Schrijfrechten': 'Yazma izinleri',
+  'De forge antwoordt niet op tijd.': 'Git sunucusu zamanında yanıt vermedi.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Git sunucusu istekleri sınırlıyor. Daha sonra tekrar deneyin.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Bu dosya OciDeck’te kullanımda. Başka bir ad veya klasör seçin.',
   'Scherm delen is alleen beschikbaar op X11.':

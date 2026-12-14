@@ -612,6 +612,12 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Repository kiezen…': 'Repository kieze…',
+  'Schrijfrechten': 'Skriuwrjochten',
+  'De forge antwoordt niet op tijd.':
+      'De Git-tsjinner antwurde net op ’e tiid.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'De Git-tsjinner beheint fersiken. Besykje it letter opnij.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Dit bestân is yn gebrûk yn OciDeck. Kies in oare namme of map.',
   'Scherm delen is alleen beschikbaar op X11.':

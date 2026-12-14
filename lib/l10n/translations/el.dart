@@ -1561,6 +1561,12 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Repository kiezen…': 'Επιλογή αποθετηρίου…',
+  'Schrijfrechten': 'Δικαιώματα εγγραφής',
+  'De forge antwoordt niet op tijd.':
+      'Ο διακομιστής Git δεν απάντησε εγκαίρως.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Ο διακομιστής Git περιορίζει τα αιτήματα. Δοκιμάστε αργότερα.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Αυτό το αρχείο χρησιμοποιείται στο OciDeck. Επιλέξτε άλλο όνομα ή φάκελο.',
   'Scherm delen is alleen beschikbaar op X11.':

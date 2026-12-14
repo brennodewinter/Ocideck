@@ -46,6 +46,9 @@ class KeychainSecret {
     field.text = value;
   }
 
+  /// Forget a credential that applied to a different server.
+  void clearForNewOrigin() => adopt('');
+
   /// Of het geheim moet worden weggeschreven onder [identity].
   ///
   /// Twee redenen, en de tweede wordt makkelijk vergeten: het geheim is

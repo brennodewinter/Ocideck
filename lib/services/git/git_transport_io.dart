@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data' show BytesBuilder;
 
@@ -103,9 +104,21 @@ class PinnedGitTransport implements GitTransport {
           );
         }
       }
-      return GitResponse(response.statusCode, builder.takeBytes());
+      return GitResponse(
+        response.statusCode,
+        builder.takeBytes(),
+        rateLimited:
+            response.headers.value('retry-after') != null ||
+            response.headers.value('x-ratelimit-remaining') == '0',
+      );
     } on GitForgeException {
       rethrow;
+    } on TimeoutException {
+      throw const GitForgeException(
+        GitForgeError.timeout,
+        'De forge antwoordde niet op tijd',
+        transient: true,
+      );
     } catch (e) {
       // Dezelfde soortindeling als bij WebDAV en S3; alleen de boodschap is
       // van de forge. Een afgewezen certificaat is niet transient — dat
@@ -131,15 +144,6 @@ class PinnedGitTransport implements GitTransport {
   }
 
   Future<HttpClient> _ensureClient(Uri uri) async {
-    final existing = _client;
-    if (existing != null) return existing;
-
-    if (!config.isConfigured) {
-      throw const GitForgeException(
-        GitForgeError.config,
-        'Git-repository niet ingesteld',
-      );
-    }
     final origin = config.origin;
     if (origin == null || config.host.isEmpty) {
       throw const GitForgeException(
@@ -149,12 +153,17 @@ class PinnedGitTransport implements GitTransport {
     }
     // De request moet op de geconfigureerde origin uitkomen; anders zouden we
     // een gepinde client op een andere host loslaten.
-    if (uri.host != origin.host || uri.scheme != origin.scheme) {
+    if (uri.host != origin.host ||
+        uri.scheme != origin.scheme ||
+        uri.port != origin.port) {
       throw const GitForgeException(
         GitForgeError.config,
         'Verzoek valt buiten de geconfigureerde server',
       );
     }
+    final existing = _client;
+    if (existing != null) return existing;
+
     // Het token gaat als header mee bij élke request. Over plain http zou dat
     // leesbaar over de lijn gaan.
     //

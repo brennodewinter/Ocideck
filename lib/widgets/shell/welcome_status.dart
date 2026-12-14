@@ -130,23 +130,26 @@ class _WelcomeStatusCenter extends ConsumerWidget {
         .where((c) => statuses.containsKey(c.id))
         .toList();
     if (connections.isEmpty) return null;
-    final lines = <String>[
-      for (final c in connections)
-        switch (statuses[c.id]!) {
-          StorageReach.reachable =>
-            l10n
-                .d('{naam}: bereikbaar')
-                .replaceAll('{naam}', _connectionName(c)),
-          StorageReach.checking =>
-            l10n
-                .d('{naam}: wordt gecontroleerd…')
-                .replaceAll('{naam}', _connectionName(c)),
-          StorageReach.unreachable =>
-            l10n
-                .d('{naam}: niet bereikbaar')
-                .replaceAll('{naam}', _connectionName(c)),
-        },
-    ];
+    final notifier = ref.read(storageStatusProvider.notifier);
+    final lines = <String>[];
+    for (final connection in connections) {
+      final name = _connectionName(connection);
+      final diagnosis = notifier.gitDiagnosis(connection.id);
+      lines.add(
+        diagnosis != null
+            ? '$name\n${gitDiagnosisMessage(l10n, diagnosis)}'
+            : switch (statuses[connection.id]!) {
+                StorageReach.reachable =>
+                  l10n.d('{naam}: bereikbaar').replaceAll('{naam}', name),
+                StorageReach.checking =>
+                  l10n
+                      .d('{naam}: wordt gecontroleerd…')
+                      .replaceAll('{naam}', name),
+                StorageReach.unreachable =>
+                  l10n.d('{naam}: niet bereikbaar').replaceAll('{naam}', name),
+              },
+      );
+    }
     var level = StatusLevel.ok;
     for (final c in connections) {
       switch (statuses[c.id]!) {
@@ -155,7 +158,10 @@ class _WelcomeStatusCenter extends ConsumerWidget {
         case StorageReach.checking:
           if (level == StatusLevel.ok) level = StatusLevel.attention;
         case StorageReach.reachable:
-          break;
+          if (level == StatusLevel.ok &&
+              notifier.gitDiagnosis(c.id)?.warning == true) {
+            level = StatusLevel.attention;
+          }
       }
     }
     openStorage() =>

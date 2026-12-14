@@ -1537,6 +1537,11 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Repository kiezen…': 'Välj kodförråd…',
+  'Schrijfrechten': 'Skrivbehörighet',
+  'De forge antwoordt niet op tijd.': 'Git-servern svarade inte i tid.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Git-servern begränsar förfrågningar. Försök igen senare.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Den här filen används i OciDeck. Välj ett annat namn eller en annan mapp.',
   'Scherm delen is alleen beschikbaar op X11.':

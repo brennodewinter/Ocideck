@@ -63,6 +63,15 @@ class GitLabForge with ForgeHttp implements GitForge, CodeSearchCapable {
     if (token.trim().isNotEmpty) 'PRIVATE-TOKEN': token.trim(),
   };
 
+  @override
+  Uri get apiRoot =>
+      (config.origin ??
+              (throw const GitForgeException(
+                GitForgeError.config,
+                'Ongeldige server-URL',
+              )))
+          .replace(pathSegments: const ['api', 'v4']);
+
   /// `owner/repo`, URL-geëncodeerd tot één padsegment — zo adresseert GitLab
   /// een project.
   String get _projectId =>
@@ -197,7 +206,7 @@ class GitLabForge with ForgeHttp implements GitForge, CodeSearchCapable {
       headers: headers,
       maxBytes: maxBlobBytes,
     );
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     return response.bytes;
   }
 
@@ -229,7 +238,7 @@ class GitLabForge with ForgeHttp implements GitForge, CodeSearchCapable {
       headers: headers,
       maxBytes: maxListingBytes,
     );
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     final json = decodeJson(response.bytes);
     if (json is! Map) {
       throw const GitForgeException(
@@ -347,7 +356,7 @@ class GitLabForge with ForgeHttp implements GitForge, CodeSearchCapable {
             'opende. Haal de nieuwste versie op voordat je opnieuw opslaat.',
       );
     }
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
 
     final json = decodeJson(response.bytes);
     final sha = json is Map ? json['id'] : null;
@@ -506,7 +515,7 @@ class GitLabForge with ForgeHttp implements GitForge, CodeSearchCapable {
         'conflicten op de forge.',
       );
     }
-    checkStatus(response.status);
+    checkStatus(response.status, rateLimited: response.rateLimited);
     return PullRequestRef(
       number: number,
       url: '',

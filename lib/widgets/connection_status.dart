@@ -8,6 +8,7 @@ import '../models/storage_connection.dart';
 import '../state/elearning_provider.dart';
 import '../state/ociserve_provider.dart';
 import '../state/storage_status_provider.dart';
+import 'git_connection_feedback.dart';
 
 /// Eén statuskleur, drie betekenissen — dezelfde voor elk lampje:
 /// groen = werkt, oranje = aandacht/actie nodig (of controle loopt),
@@ -26,8 +27,9 @@ AppStatusTone _statusTone(StatusLevel level) => switch (level) {
 class StatusDot extends StatelessWidget {
   final StatusLevel level;
   final String? tooltip;
+  final VoidCallback? onTap;
 
-  const StatusDot({super.key, required this.level, this.tooltip});
+  const StatusDot({super.key, required this.level, this.tooltip, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,15 @@ class StatusDot extends StatelessWidget {
           Theme.of(context).colorScheme.surface,
     );
     final message = tooltip;
-    return message == null ? dot : Tooltip(message: message, child: dot);
+    final content = message == null
+        ? dot
+        : Tooltip(message: message, child: dot);
+    return onTap == null
+        ? content
+        : InkWell(
+            onTap: onTap,
+            child: Padding(padding: const EdgeInsets.all(4), child: content),
+          );
   }
 }
 
@@ -238,9 +248,9 @@ class StorageStatusDot extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final reach = ref.watch(
-      storageStatusProvider.select((m) => m[connection.id]),
-    );
+    final reach = ref.watch(storageStatusProvider)[connection.id];
+    final notifier = ref.read(storageStatusProvider.notifier);
+    final diagnosis = notifier.gitDiagnosis(connection.id);
     if (reach == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     final name = connection.name.trim();
@@ -261,7 +271,17 @@ class StorageStatusDot extends ConsumerWidget {
     };
     return Padding(
       padding: const EdgeInsets.only(right: 5),
-      child: StatusDot(level: level, tooltip: message),
+      child: StatusDot(
+        level: diagnosis?.warning == true && reach == StorageReach.reachable
+            ? StatusLevel.attention
+            : level,
+        tooltip: diagnosis == null
+            ? message
+            : '$label\n${gitDiagnosisMessage(l10n, diagnosis)}',
+        onTap: connection is GitConnection
+            ? () => notifier.recheck(connection.id)
+            : null,
+      ),
     );
   }
 }

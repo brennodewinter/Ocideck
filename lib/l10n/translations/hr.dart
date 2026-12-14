@@ -1542,6 +1542,12 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Repository kiezen…': 'Odaberite repozitorij…',
+  'Schrijfrechten': 'Dozvole za pisanje',
+  'De forge antwoordt niet op tijd.':
+      'Git poslužitelj nije odgovorio na vrijeme.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Git poslužitelj ograničava zahtjeve. Pokušajte kasnije.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Ova se datoteka koristi u OciDecku. Odaberite drugi naziv ili mapu.',
   'Scherm delen is alleen beschikbaar op X11.':

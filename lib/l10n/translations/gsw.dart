@@ -1538,6 +1538,12 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Repository kiezen…': 'Repository uswähle…',
+  'Schrijfrechten': 'Schriibrächt',
+  'De forge antwoordt niet op tijd.':
+      'De Git-Server hät nöd rächtziitig gantwortet.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'De Git-Server begränzt Aafrage. Versuechs spöter nomal.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Die Datei wird in OciDeck brucht. Wähl en andere Name oder Ordner.',
   'Scherm delen is alleen beschikbaar op X11.':

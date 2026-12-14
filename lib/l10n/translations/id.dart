@@ -1538,6 +1538,12 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Repository kiezen…': 'Pilih repositori…',
+  'Schrijfrechten': 'Izin tulis',
+  'De forge antwoordt niet op tijd.':
+      'Peladen Git tidak merespons tepat waktu.',
+  'De forge heeft het aantal verzoeken beperkt. Probeer het later opnieuw.':
+      'Peladen Git membatasi permintaan. Coba lagi nanti.',
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
       'Berkas ini sedang digunakan di OciDeck. Pilih nama atau folder lain.',
   'Scherm delen is alleen beschikbaar op X11.':

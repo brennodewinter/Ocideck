@@ -48,6 +48,8 @@ class GitForm {
   /// De identiteit waaronder het token in de sleutelhanger staat.
   static String identityOf(String baseUrl, String owner) => '$baseUrl|$owner';
 
+  (Uri?, GitProvider)? _originalServer;
+
   void adoptFrom(GitRepoConfig? git) {
     url.text = git?.baseUrl ?? '';
     owner.text = git?.owner ?? '';
@@ -57,6 +59,7 @@ class GitForm {
     branch.text = git?.defaultBranch ?? '';
     pinnedCertSha256 = git?.pinnedCertSha256 ?? '';
     token.rememberIdentity(identityOf(git?.baseUrl ?? '', git?.owner ?? ''));
+    _originalServer = (config.origin, provider);
   }
 
   /// Wis de uitslag. Aanroepen zodra iets verandert dat de test ongeldig maakt:
@@ -93,7 +96,11 @@ class GitForm {
   /// §10.1). De configuratie zelf loopt via de verbindingenlijst.
   void saveSecret(SettingsNotifier notifier) {
     final current = config;
-    if (!current.isConfigured) return;
+    if (!current.isConfigured ||
+        (token.field.text.isEmpty &&
+            (current.origin, provider) != _originalServer)) {
+      return;
+    }
     if (token.shouldWrite(identityOf(current.baseUrl, current.owner))) {
       notifier.writeGitToken(current.baseUrl, current.owner, token.field.text);
     }
