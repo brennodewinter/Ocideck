@@ -53,6 +53,7 @@ class LayaSettingsNotifier extends AsyncNotifier<LayaSettings?> {
         model: profile.model,
         sharedProfile: true,
         sharedRevision: profile.revision,
+        enabled: local.enabled,
       ).validated();
     } on LayaSettingsException {
       return local;
@@ -78,6 +79,7 @@ class LayaSettingsNotifier extends AsyncNotifier<LayaSettings?> {
           model: saved.model,
           sharedProfile: true,
           sharedRevision: saved.revision,
+          enabled: draft.enabled,
         );
       } on SharedAiProfileException {
         throw const LayaSettingsException(LayaSettingsFailure.persistence);

@@ -10,14 +10,11 @@ class LayaForm {
   final model = TextEditingController();
   bool linked = false;
   bool available = false;
-  bool hasSelection = false;
-  bool _savedSelection = false;
+  bool enabled = false;
   SharedAiProfile? shared;
   LayaSettings? original;
 
-  bool get dirty =>
-      original != null &&
-      (original != settings || hasSelection != _savedSelection);
+  bool get dirty => original != null && original != settings;
 
   void load(LayaSettings? local, SharedAiProfile? remote) {
     original =
@@ -25,9 +22,10 @@ class LayaForm {
         const LayaSettings(
           baseUrl: OllayaClient.defaultBaseUrl,
           model: OllayaClient.defaultModel,
+          enabled: false,
         );
     shared = remote;
-    hasSelection = _savedSelection = local != null;
+    enabled = local?.enabled ?? false;
     linked = local?.sharedProfile ?? false;
     address.text = local?.baseUrl ?? OllayaClient.defaultBaseUrl;
     model.text = local?.model ?? OllayaClient.defaultModel;
@@ -37,20 +35,21 @@ class LayaForm {
     baseUrl: address.text.trim(),
     model: model.text.trim(),
     sharedProfile: linked,
+    enabled: enabled,
   );
 
   void selectProfile(SharedAiProfile profile) =>
       select(profile.baseUrl, profile.model);
 
   void select(String endpoint, String modelName) {
-    hasSelection = true;
+    enabled = true;
     address.text = endpoint;
     model.text = modelName;
   }
 
   void markSaved(LayaSettings value) {
     original = value;
-    hasSelection = _savedSelection = true;
+    enabled = value.enabled;
   }
 
   void dispose() {

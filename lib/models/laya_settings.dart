@@ -8,12 +8,14 @@ final class LayaSettings {
     required this.baseUrl,
     required this.model,
     this.sharedProfile = false,
+    this.enabled = true,
     this.sharedRevision,
   });
 
   final String baseUrl;
   final String model;
   final bool sharedProfile;
+  final bool enabled;
   final int? sharedRevision;
 
   /// Validates and trims the pair without contacting the server.
@@ -30,23 +32,31 @@ final class LayaSettings {
       baseUrl: address,
       model: modelName,
       sharedProfile: sharedProfile,
+      enabled: enabled,
       sharedRevision: sharedRevision,
     );
   }
 
-  String encode() => jsonEncode(
-    sharedProfile
-        ? {'sharedProfile': true}
-        : {'baseUrl': baseUrl, 'model': model},
-  );
+  String encode() => jsonEncode({
+    if (sharedProfile) 'sharedProfile': true,
+    if (!sharedProfile) 'baseUrl': baseUrl,
+    if (!sharedProfile) 'model': model,
+    if (!enabled) 'enabled': false,
+  });
 
   /// Decodes a stored pair, returning null for malformed preferences.
   static LayaSettings? tryDecode(Object? stored) {
     if (stored is! String) return null;
     try {
       final Object? decoded = jsonDecode(stored);
-      if (decoded case {'sharedProfile': true}) {
-        return const LayaSettings(baseUrl: '', model: '', sharedProfile: true);
+      if (decoded
+          case final Map<String, Object?> values && {'sharedProfile': true}) {
+        return LayaSettings(
+          baseUrl: '',
+          model: '',
+          sharedProfile: true,
+          enabled: values['enabled'] != false,
+        );
       }
       if (decoded
           case final Map<String, Object?> values &&
@@ -54,7 +64,7 @@ final class LayaSettings {
         return LayaSettings(
           baseUrl: baseUrl,
           model: model,
-          sharedProfile: values['sharedProfile'] == true,
+          enabled: values['enabled'] != false,
         ).validated();
       }
     } on FormatException {
@@ -70,10 +80,11 @@ final class LayaSettings {
       other is LayaSettings &&
       other.baseUrl == baseUrl &&
       other.model == model &&
-      other.sharedProfile == sharedProfile;
+      other.sharedProfile == sharedProfile &&
+      other.enabled == enabled;
 
   @override
-  int get hashCode => Object.hash(baseUrl, model, sharedProfile);
+  int get hashCode => Object.hash(baseUrl, model, sharedProfile, enabled);
 }
 
 /// Why an explicit Laya preferences save failed.

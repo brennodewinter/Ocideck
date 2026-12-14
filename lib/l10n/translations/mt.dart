@@ -2539,7 +2539,6 @@ const _dutchSourceAddMt = <String, String>{
       'Loopback jista\' jmur biss għal dan l-apparat innifsu — uża 127.0.0.1 jew localhost',
   'Microfoon + systeemgeluid': 'Mikrofonu + awdjo tas-sistema',
   'Microfoonpermissie': 'Permess tal-mikrofonu',
-  'Model': 'Mudell',
   'Modellen': 'Mudelli',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Il-modulu huwa magħluq — l-ebda downloads, l-ebda mikrofonu, l-ebda kompiti fl-isfond. Is-settings hawn taħt jibqgħu viżibbli għal ħarsa ġenerali u tindif.',
@@ -5863,7 +5862,6 @@ const _dutchSourceAddMt = <String, String>{
   'Geldige rechten aangetoond': 'Diritti validi dimostrati',
   'Mogelijke auteursrechtelijke risico’s':
       'Possibili rischi legati al diritto d\'autore',
-  'Niet gebruiken': 'Non utilizzare',
   'Notitie (optioneel)': 'Nota (facoltativa)',
   'Onterechte signalering': 'Segnalazione errata',
   'afbeeldingen vragen om beoordeling': 'le immagini richiedono una revisione',

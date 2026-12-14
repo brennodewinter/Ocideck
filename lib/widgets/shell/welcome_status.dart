@@ -114,7 +114,7 @@ class _WelcomeStatusCenter extends ConsumerWidget {
     VoidCallback openIntegrations,
   ) {
     final preference = ref.watch(layaSettingsProvider).asData?.value;
-    if (preference == null) return null;
+    if (preference == null || !preference.enabled) return null;
     final status = ref.watch(_decisionStatusProvider).asData?.value;
     final (level, message) = switch (status) {
       _DecisionStatus.ready => (StatusLevel.ok, l10n.d('Verbinding gelukt')),

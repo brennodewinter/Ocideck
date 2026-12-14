@@ -1586,7 +1586,6 @@ const _dutchSourceAddPap = {
       'Loopback por bai solamente pa e aparato aki mes — usa 127.0.0.1 of localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + audio di sistema',
   'Microfoonpermissie': 'Permiso di mikrofon',
-  'Model': 'Modelo',
   'Modellen': 'Modelo',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Módulo ta apagá — sin download, sin mikrofon, sin tarea den fondo. E konfigurashonnan abou ta keda visibel pa sirka i limpiesa.',
@@ -4877,7 +4876,6 @@ const _dutchSourceAddPap = {
   'Geldige rechten aangetoond': 'Derechos válidos demostrados',
   'Mogelijke auteursrechtelijke risico’s':
       'Posibles riesgos de derechos de autor',
-  'Niet gebruiken': 'no usar',
   'Notitie (optioneel)': 'Nota (opcional)',
   'Onterechte signalering': 'Señalización errónea',
   'afbeeldingen vragen om beoordeling': 'las imágenes requieren revisión',

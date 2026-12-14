@@ -2511,7 +2511,6 @@ const _dutchSourceAddHu = <String, String>{
       'A loopback csak erre a készülékre mehet — használja a 127.0.0.1-et vagy localhostot',
   'Microfoon + systeemgeluid': 'Mikrofon + rendszerhang',
   'Microfoonpermissie': 'Mikrofon-engedély',
-  'Model': 'Modell',
   'Modellen': 'Modellek',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'A modul ki van kapcsolva — nincs letöltés, nincs mikrofon, nincs háttérfeladat. Az alábbi beállítások áttekintéshez és rendezéshez láthatók maradnak.',
@@ -5812,7 +5811,6 @@ const _dutchSourceAddHu = <String, String>{
   'Geen openstaande aanwijzingen.': 'Nincsenek kiemelkedő nyomok.',
   'Geldige rechten aangetoond': 'Érvényes jogok bemutatva',
   'Mogelijke auteursrechtelijke risico’s': 'Lehetséges szerzői jogi kockázatok',
-  'Niet gebruiken': 'Ne használja',
   'Notitie (optioneel)': 'Megjegyzés (nem kötelező)',
   'Onterechte signalering': 'Helytelen jelzés',
   'afbeeldingen vragen om beoordeling': 'a képek felülvizsgálatot igényelnek',

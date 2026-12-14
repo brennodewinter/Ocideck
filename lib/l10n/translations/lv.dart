@@ -2501,7 +2501,6 @@ const _dutchSourceAddLv = <String, String>{
       'Loopback drīkst iet tikai uz pašu ierīci — izmantojiet 127.0.0.1 vai localhost',
   'Microfoon + systeemgeluid': 'Mikrofons + sistēmas skaņa',
   'Microfoonpermissie': 'Mikrofona atļauja',
-  'Model': 'Modelis',
   'Modellen': 'Modeļi',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modulis ir izslēgts — nav lejupielāžu, mikrofona vai fona uzdevumu. Zemāk esošie iestatījumi paliek atrodami pārskatam un uzkopšanai.',
@@ -5781,7 +5780,6 @@ const _dutchSourceAddLv = <String, String>{
   'Geen openstaande aanwijzingen.': 'Nav izcilu pavedienu.',
   'Geldige rechten aangetoond': 'Uzrādītas derīgas tiesības',
   'Mogelijke auteursrechtelijke risico’s': 'Iespējamie autortiesību riski',
-  'Niet gebruiken': 'Nelietot',
   'Notitie (optioneel)': 'Piezīme (pēc izvēles)',
   'Onterechte signalering': 'Nepareiza signalizācija',
   'afbeeldingen vragen om beoordeling': 'attēli ir jāpārskata',

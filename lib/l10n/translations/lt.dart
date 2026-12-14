@@ -2515,7 +2515,6 @@ const _dutchSourceAddLt = <String, String>{
       'Loopback gali eiti tik į patį įrenginį — naudokite 127.0.0.1 arba localhost',
   'Microfoon + systeemgeluid': 'Mikrofonas + sistemos garsas',
   'Microfoonpermissie': 'Mikrofono leidimas',
-  'Model': 'Modelis',
   'Modellen': 'Modeliai',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modulis išjungtas — jokių atsisiuntimų, mikrofono ar foninių užduočių. Toliau esantys nustatymai lieka randami apžvalgai ir tvarkymui.',
@@ -5795,7 +5794,6 @@ const _dutchSourceAddLt = <String, String>{
   'Geen openstaande aanwijzingen.': 'Jokių išskirtinių įkalčių.',
   'Geldige rechten aangetoond': 'Parodytos galiojančios teisės',
   'Mogelijke auteursrechtelijke risico’s': 'Galimas autorių teisių pavojus',
-  'Niet gebruiken': 'Nenaudoti',
   'Notitie (optioneel)': 'Pastaba (neprivaloma)',
   'Onterechte signalering': 'Neteisingas signalizavimas',
   'afbeeldingen vragen om beoordeling': 'vaizdus reikia peržiūrėti',

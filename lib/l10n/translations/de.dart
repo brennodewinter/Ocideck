@@ -1600,7 +1600,6 @@ const _dutchSourceAddDe = {
       'Loopback darf nur zu diesem Gerät selbst — verwenden Sie 127.0.0.1 oder localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + Systemton',
   'Microfoonpermissie': 'Mikrofonberechtigung',
-  'Model': 'Modell',
   'Modellen': 'Modelle',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modul ist aus — keine Downloads, kein Mikrofon, keine Hintergrundaufgaben. Die Einstellungen unten bleiben für Übersicht und Aufräumen sichtbar.',
@@ -4929,7 +4928,6 @@ const _dutchSourceAddDe = {
   'Geen openstaande aanwijzingen.': 'Keine ausstehenden Hinweise.',
   'Geldige rechten aangetoond': 'Gültige Rechte nachgewiesen',
   'Mogelijke auteursrechtelijke risico’s': 'Mögliche Urheberrechtsrisiken',
-  'Niet gebruiken': 'Nicht verwenden',
   'Notitie (optioneel)': 'Hinweis (optional)',
   'Onterechte signalering': 'Falsche Signalisierung',
   'afbeeldingen vragen om beoordeling': 'Bilder bedürfen einer Überprüfung',

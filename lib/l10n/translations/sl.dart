@@ -2507,7 +2507,6 @@ const _dutchSourceAddSl = <String, String>{
       'Loopback sme iti le na to napravo — uporabite 127.0.0.1 ali localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + sistemski zvok',
   'Microfoonpermissie': 'Dovoljenje za mikrofon',
-  'Model': 'Model',
   'Modellen': 'Modeli',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modul je izklopljen — ni prenosov, ni mikrofona, ni opravil v ozadju. Spodnje nastavitve ostanejo vidne za pregled in urejanje.',
@@ -5785,7 +5784,6 @@ const _dutchSourceAddSl = <String, String>{
   'Geen openstaande aanwijzingen.': 'Brez izjemnih namigov.',
   'Geldige rechten aangetoond': 'Izkazane veljavne pravice',
   'Mogelijke auteursrechtelijke risico’s': 'Možna tveganja avtorskih pravic',
-  'Niet gebruiken': 'Ne uporabljajte',
   'Notitie (optioneel)': 'Opomba (neobvezno)',
   'Onterechte signalering': 'Napačna signalizacija',
   'afbeeldingen vragen om beoordeling': 'slike zahtevajo pregled',

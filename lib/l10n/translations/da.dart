@@ -2508,7 +2508,6 @@ const _dutchSourceAddDa = <String, String>{
       'Loopback må kun gå til denne enhed — brug 127.0.0.1 eller localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + systemlyd',
   'Microfoonpermissie': 'Mikrofontilladelse',
-  'Model': 'Model',
   'Modellen': 'Modeller',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modulet er fra — ingen downloads, ingen mikrofon, ingen baggrundsopgaver. Indstillingerne nedenfor forbliver synlige til overblik og oprydning.',
@@ -5789,7 +5788,6 @@ const _dutchSourceAddDa = <String, String>{
   'Geen openstaande aanwijzingen.': 'Ingen udestående spor.',
   'Geldige rechten aangetoond': 'Gyldige rettigheder demonstreret',
   'Mogelijke auteursrechtelijke risico’s': 'Mulige ophavsretlige risici',
-  'Niet gebruiken': 'Må ikke bruges',
   'Notitie (optioneel)': 'Bemærk (valgfrit)',
   'Onterechte signalering': 'Forkert signalering',
   'afbeeldingen vragen om beoordeling': 'billeder kræver gennemgang',

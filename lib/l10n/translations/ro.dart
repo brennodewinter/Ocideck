@@ -2529,7 +2529,6 @@ const _dutchSourceAddRo = <String, String>{
       'Loopback poate merge doar către acest dispozitiv — folosiți 127.0.0.1 sau localhost',
   'Microfoon + systeemgeluid': 'Microfon + sunet de sistem',
   'Microfoonpermissie': 'Permisiune microfon',
-  'Model': 'Model',
   'Modellen': 'Modele',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modulul este oprit — fără descărcări, fără microfon, fără sarcini în fundal. Setările de mai jos rămân accesibile pentru vedere de ansamblu și curățare.',
@@ -5855,7 +5854,6 @@ const _dutchSourceAddRo = <String, String>{
   'Geldige rechten aangetoond': 'Drepturi valabile demonstrate',
   'Mogelijke auteursrechtelijke risico’s':
       'Posibile riscuri legate de drepturile de autor',
-  'Niet gebruiken': 'Nu utilizați',
   'Notitie (optioneel)': 'Notă (opțional)',
   'Onterechte signalering': 'Semnalizare greșită',
   'afbeeldingen vragen om beoordeling': 'imaginile necesită revizuire',

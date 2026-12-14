@@ -2505,7 +2505,6 @@ const _dutchSourceAddSv = <String, String>{
       'Loopback får bara gå till den här enheten — använd 127.0.0.1 eller localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + systemljud',
   'Microfoonpermissie': 'Mikrofonbehörighet',
-  'Model': 'Modell',
   'Modellen': 'Modeller',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modulen är av — inga nedladdningar, ingen mikrofon, inga bakgrundsjobb. Inställningarna nedan förblir synliga för överblick och rensning.',
@@ -5789,7 +5788,6 @@ const _dutchSourceAddSv = <String, String>{
   'Geen openstaande aanwijzingen.': 'Inga enastående ledtrådar.',
   'Geldige rechten aangetoond': 'Giltiga rättigheter uppvisade',
   'Mogelijke auteursrechtelijke risico’s': 'Möjliga upphovsrättsliga risker',
-  'Niet gebruiken': 'Använd inte',
   'Notitie (optioneel)': 'Obs (valfritt)',
   'Onterechte signalering': 'Felaktig signalering',
   'afbeeldingen vragen om beoordeling': 'bilder kräver granskning',

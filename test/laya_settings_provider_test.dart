@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/laya_settings.dart';
 import 'package:ocideck/state/laya_settings_provider.dart';
+import 'package:ocideck/state/shared_ai_profiles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
@@ -67,6 +70,45 @@ void main() {
       expect(prefs.getString('aiSettings'), chat);
     },
   );
+
+  test('keeps a linked Laya profile disabled after restart', () async {
+    final directory = await Directory.systemTemp.createTemp('ocideck-laya-');
+    addTearDown(() => directory.delete(recursive: true));
+    final store = SharedAiProfileStore.file('${directory.path}/settings.json');
+    await store.save(
+      const SharedAiProfile(
+        role: SharedAiRole.decision,
+        mode: SharedAiMode.local,
+        baseUrl: 'http://127.0.0.1:11435',
+        model: 'laya:en',
+      ),
+      expectedRevision: 0,
+    );
+    final overrides = [sharedAiProfileStoreProvider.overrideWithValue(store)];
+    final first = ProviderContainer.test(overrides: overrides);
+    await first
+        .read(layaSettingsProvider.notifier)
+        .save(
+          const LayaSettings(
+            baseUrl: 'http://127.0.0.1:11435',
+            model: 'laya:en',
+            sharedProfile: true,
+            enabled: false,
+          ),
+        );
+    final prefs = await SharedPreferences.getInstance();
+    expect(jsonDecode(prefs.getString('layaSettings')!), {
+      'sharedProfile': true,
+      'enabled': false,
+    });
+    final fresh = ProviderContainer.test(
+      overrides: [sharedAiProfileStoreProvider.overrideWithValue(store)],
+    );
+    final settings = await fresh.read(layaSettingsProvider.notifier).current();
+    expect(settings?.enabled, isFalse);
+    expect(settings?.model, 'laya:en');
+    expect(settings?.baseUrl, 'http://127.0.0.1:11435');
+  });
 
   for (final (label, raw) in const <(String, Object)>[
     ('wrong preference type', 22),

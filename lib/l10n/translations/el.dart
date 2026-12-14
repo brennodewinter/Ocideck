@@ -2549,7 +2549,6 @@ const _dutchSourceAddEl = <String, String>{
       'Το loopback μπορεί να πάει μόνο σε αυτή τη συσκευή — χρησιμοποιήστε 127.0.0.1 ή localhost',
   'Microfoon + systeemgeluid': 'Μικρόφωνο + ήχος συστήματος',
   'Microfoonpermissie': 'Άδεια μικροφώνου',
-  'Model': 'Μοντέλο',
   'Modellen': 'Μοντέλα',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Η μονάδα είναι απενεργοποιημένη — χωρίς λήψεις, χωρίς μικρόφωνο, χωρίς εργασίες στο παρασκήνιο. Οι ρυθμίσεις παρακάτω παραμένουν ορατές για επισκόπηση και καθαρισμό.',
@@ -5891,7 +5890,6 @@ const _dutchSourceAddEl = <String, String>{
   'Geldige rechten aangetoond': 'Αποδεδειγμένα έγκυρα δικαιώματα',
   'Mogelijke auteursrechtelijke risico’s':
       'Πιθανοί κίνδυνοι πνευματικών δικαιωμάτων',
-  'Niet gebruiken': 'Μην χρησιμοποιείτε',
   'Notitie (optioneel)': 'Σημείωση (προαιρετικό)',
   'Onterechte signalering': 'Λανθασμένη σηματοδότηση',
   'afbeeldingen vragen om beoordeling': 'οι εικόνες απαιτούν έλεγχο',

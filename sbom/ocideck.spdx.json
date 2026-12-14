@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.30+72",
-  "documentNamespace": "https://ocideck.app/spdx/13fd9891-8680-5ae1-83b0-943f1de5c3ca",
+  "documentNamespace": "https://ocideck.app/spdx/3abb6e8f-b59f-5afe-8613-304d716fad7f",
   "creationInfo": {
-    "created": "2026-12-14T15:32:51.455046Z",
+    "created": "2026-12-14T15:36:51.043735Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -62,7 +62,7 @@
       "filesAnalyzed": false,
       "licenseConcluded": "EUPL-1.2",
       "licenseDeclared": "EUPL-1.2",
-      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 2ec7c96aed937faa1d3b4153a6a051606c563444; package subpath packages/ai_client.",
+      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 60192d552715f00714bb54741d299ebda8ff068d; package subpath packages/ai_client.",
       "comment": "Source: git."
     },
     {
@@ -132,7 +132,7 @@
       "filesAnalyzed": false,
       "licenseConcluded": "EUPL-1.2",
       "licenseDeclared": "EUPL-1.2",
-      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 2ec7c96aed937faa1d3b4153a6a051606c563444; package subpath packages/app_localizations.",
+      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 60192d552715f00714bb54741d299ebda8ff068d; package subpath packages/app_localizations.",
       "comment": "Source: git."
     },
     {
@@ -144,7 +144,7 @@
       "filesAnalyzed": false,
       "licenseConcluded": "EUPL-1.2",
       "licenseDeclared": "EUPL-1.2",
-      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 2ec7c96aed937faa1d3b4153a6a051606c563444; package subpath packages/app_settings.",
+      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 60192d552715f00714bb54741d299ebda8ff068d; package subpath packages/app_settings.",
       "comment": "Source: git."
     },
     {

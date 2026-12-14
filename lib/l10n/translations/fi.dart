@@ -2509,7 +2509,6 @@ const _dutchSourceAddFi = <String, String>{
       'Loopback saa mennä vain tähän laitteeseen — käytä 127.0.0.1 tai localhost',
   'Microfoon + systeemgeluid': 'Mikrofoni + järjestelmäääni',
   'Microfoonpermissie': 'Mikrofonin käyttöoikeus',
-  'Model': 'Malli',
   'Modellen': 'Mallit',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Moduuli on pois — ei latauksia, ei mikrofonia, ei taustatehtäviä. Alla olevat asetukset pysyvät löydettävissä yleiskuvaan ja siivoukseen.',
@@ -5793,7 +5792,6 @@ const _dutchSourceAddFi = <String, String>{
   'Geen openstaande aanwijzingen.': 'Ei merkittäviä vihjeitä.',
   'Geldige rechten aangetoond': 'Voimassa olevat oikeudet osoitettu',
   'Mogelijke auteursrechtelijke risico’s': 'Mahdolliset tekijänoikeusriskit',
-  'Niet gebruiken': 'Älä käytä',
   'Notitie (optioneel)': 'Huomautus (valinnainen)',
   'Onterechte signalering': 'Väärä signalointi',
   'afbeeldingen vragen om beoordeling': 'kuvat vaativat tarkistuksen',

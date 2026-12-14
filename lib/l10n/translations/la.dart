@@ -2523,7 +2523,6 @@ const _dutchSourceAddLa = <String, String>{
       'Loopback ad hanc ipsam machinam solum ire potest — utere 127.0.0.1 aut localhost',
   'Microfoon + systeemgeluid': 'Microphonum + sonus systematis',
   'Microfoonpermissie': 'Permissio microphoni',
-  'Model': 'Exemplar',
   'Modellen': 'Exemplaria',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modulus clausus — nullae deductiones, nullum microphonum, nulla officia latentia. Optiones infra ad conspectum et purgationem visibiles manent.',
@@ -5814,7 +5813,6 @@ const _dutchSourceAddLa = <String, String>{
   'Geldige rechten aangetoond': 'Diritti validi dimostrati',
   'Mogelijke auteursrechtelijke risico’s':
       'Possibili rischi legati al diritto d\'autore',
-  'Niet gebruiken': 'Non utilizzare',
   'Notitie (optioneel)': 'Nota (facoltativa)',
   'Onterechte signalering': 'Segnalazione errata',
   'afbeeldingen vragen om beoordeling': 'le immagini richiedono una revisione',

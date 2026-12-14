@@ -2515,7 +2515,6 @@ const _dutchSourceAddGsw = <String, String>{
       'Loopback dörf nume zu däm Gerät sälber — verwänded Si 127.0.0.1 oder localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + Systemton',
   'Microfoonpermissie': 'Mikrofonberächtigung',
-  'Model': 'Modäll',
   'Modellen': 'Modäll',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modul isch us — kei Downloads, kei Mikrofon, kei Hintergrundufgabe. D Iistellige une bliibe sichtbar für Übersicht und Ufruume.',
@@ -5816,7 +5815,6 @@ const _dutchSourceAddGsw = <String, String>{
   'Geen openstaande aanwijzingen.': 'Keine ausstehenden Hinweise.',
   'Geldige rechten aangetoond': 'Gültige Rechte nachgewiesen',
   'Mogelijke auteursrechtelijke risico’s': 'Mögliche Urheberrechtsrisiken',
-  'Niet gebruiken': 'Nicht verwenden',
   'Notitie (optioneel)': 'Hinweis (optional)',
   'Onterechte signalering': 'Falsche Signalisierung',
   'afbeeldingen vragen om beoordeling': 'Bilder bedürfen einer Überprüfung',

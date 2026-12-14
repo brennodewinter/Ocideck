@@ -2525,7 +2525,6 @@ const _dutchSourceAddPl = <String, String>{
       'Loopback może prowadzić tylko do tego urządzenia — użyj 127.0.0.1 lub localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + dźwięk systemowy',
   'Microfoonpermissie': 'Uprawnienie do mikrofonu',
-  'Model': 'Model',
   'Modellen': 'Modele',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Moduł wyłączony — brak pobierań, brak mikrofonu, brak zadań w tle. Ustawienia poniżej pozostają dostępne do przeglądu i porządkowania.',
@@ -5825,7 +5824,6 @@ const _dutchSourceAddPl = <String, String>{
   'Geldige rechten aangetoond': 'Wykazano ważne prawa',
   'Mogelijke auteursrechtelijke risico’s':
       'Możliwe zagrożenia związane z prawami autorskimi',
-  'Niet gebruiken': 'Nie używać',
   'Notitie (optioneel)': 'Uwaga (opcjonalnie)',
   'Onterechte signalering': 'Błędna sygnalizacja',
   'afbeeldingen vragen om beoordeling': 'obrazy wymagają sprawdzenia',

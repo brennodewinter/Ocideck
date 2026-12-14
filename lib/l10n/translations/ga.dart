@@ -2550,7 +2550,6 @@ const _dutchSourceAddGa = <String, String>{
       'Ní fhéadfaidh loopback dul ach chuig an ngléas seo féin — úsáid 127.0.0.1 nó localhost',
   'Microfoon + systeemgeluid': 'Micreafón + fuaim an chórais',
   'Microfoonpermissie': 'Cead micreafóin',
-  'Model': 'Múnla',
   'Modellen': 'Múnlaí',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Tá an modúl as — gan íoslódálacha, gan micreafón, gan tascanna cúlra. Fanann na socruithe thíos infheicthe le haghaidh forbhreathnú agus glantacháin.',
@@ -5881,7 +5880,6 @@ const _dutchSourceAddGa = <String, String>{
   'Geen openstaande aanwijzingen.': 'Níl aon leideanna gan íoc.',
   'Geldige rechten aangetoond': 'Cearta bailí léirithe',
   'Mogelijke auteursrechtelijke risico’s': 'Rioscaí cóipchirt féideartha',
-  'Niet gebruiken': 'Ná húsáid',
   'Notitie (optioneel)': 'Nóta (roghnach)',
   'Onterechte signalering': 'Comharthaíocht mícheart',
   'afbeeldingen vragen om beoordeling':

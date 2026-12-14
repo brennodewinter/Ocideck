@@ -2535,7 +2535,6 @@ const _dutchSourceAddBg = <String, String>{
       'Loopback може да отива само към това устройство — използвайте 127.0.0.1 или localhost',
   'Microfoon + systeemgeluid': 'Микрофон + системен звук',
   'Microfoonpermissie': 'Разрешение за микрофон',
-  'Model': 'Модел',
   'Modellen': 'Модели',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Модулът е изключен — без изтегляния, без микрофон, без фонови задачи. Настройките по-долу остават видими за преглед и почистване.',
@@ -5838,7 +5837,6 @@ const _dutchSourceAddBg = <String, String>{
   'Geen openstaande aanwijzingen.': 'Няма забележителни улики.',
   'Geldige rechten aangetoond': 'Демонстрирани валидни права',
   'Mogelijke auteursrechtelijke risico’s': 'Възможни рискове за авторски права',
-  'Niet gebruiken': 'Не използвайте',
   'Notitie (optioneel)': 'Забележка (по избор)',
   'Onterechte signalering': 'Неправилно сигнализиране',
   'afbeeldingen vragen om beoordeling': 'изображенията изискват преглед',

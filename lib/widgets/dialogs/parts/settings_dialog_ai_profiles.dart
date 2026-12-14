@@ -32,6 +32,7 @@ class _SettingsAiProfiles {
             active: active,
             currentModel: _currentLocalModel,
             onUse: _useLocalAiServer,
+            onStopUsingDecision: () => _rebuild(() => _laya.enabled = false),
           )
         : null,
     localDecision: isDesktopNative ? _decisionAiSettings(l10n) : null,
@@ -79,7 +80,7 @@ class _SettingsAiProfiles {
 
   String? _currentLocalModel(LocalAiServer server) {
     if (server.backend == LocalAiBackend.ollaya) {
-      return _laya.hasSelection && _laya.address.text.trim() == server.baseUrl
+      return _laya.enabled && _laya.address.text.trim() == server.baseUrl
           ? _laya.model.text.trim()
           : null;
     }
@@ -147,7 +148,12 @@ class _SettingsAiProfiles {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SettingsSectionTitle(l10n.d('Lokale beslisbackend (Ollaya)')),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _laya.enabled,
+            title: Text(l10n.d('Lokale beslisbackend (Ollaya)')),
+            onChanged: (value) => _rebuild(() => _laya.enabled = value),
+          ),
           SettingsTextField(_laya.address, l10n.d('Server-URL')),
           SettingsTextField(_laya.model, l10n.d('Modelnaam')),
           if (_laya.available)

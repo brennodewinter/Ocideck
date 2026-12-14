@@ -1715,7 +1715,6 @@ const _dutchSourceAddEn = {
       'Loopback may only go to this device itself — use 127.0.0.1 or localhost',
   'Microfoon + systeemgeluid': 'Microphone + system audio',
   'Microfoonpermissie': 'Microphone permission',
-  'Model': 'Model',
   'Modellen': 'Models',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Module is off — no downloads, no microphone, no background tasks. The settings below stay findable for overview and cleanup.',
@@ -5016,7 +5015,6 @@ const _dutchSourceAddEn = {
   'Geen openstaande aanwijzingen.': 'No outstanding clues.',
   'Geldige rechten aangetoond': 'Valid rights demonstrated',
   'Mogelijke auteursrechtelijke risico’s': 'Possible copyright risks',
-  'Niet gebruiken': 'Do not use',
   'Notitie (optioneel)': 'Note (optional)',
   'Onterechte signalering': 'Wrongful signaling',
   'afbeeldingen vragen om beoordeling': 'images require review',

@@ -2506,7 +2506,6 @@ const _dutchSourceAddSk = <String, String>{
       'Loopback smie ísť len na toto zariadenie — použite 127.0.0.1 alebo localhost',
   'Microfoon + systeemgeluid': 'Mikrofón + systémový zvuk',
   'Microfoonpermissie': 'Oprávnenie k mikrofónu',
-  'Model': 'Model',
   'Modellen': 'Modely',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modul je vypnutý — žiadne sťahovania, žiadny mikrofón, žiadne úlohy na pozadí. Nastavenia nižšie zostávajú viditeľné na prehľad a upratovanie.',
@@ -5783,7 +5782,6 @@ const _dutchSourceAddSk = <String, String>{
   'Geen openstaande aanwijzingen.': 'Žiadne nevyriešené stopy.',
   'Geldige rechten aangetoond': 'Platné práva preukázané',
   'Mogelijke auteursrechtelijke risico’s': 'Možné riziká autorských práv',
-  'Niet gebruiken': 'Nepoužívajte',
   'Notitie (optioneel)': 'Poznámka (voliteľné)',
   'Onterechte signalering': 'Nesprávna signalizácia',
   'afbeeldingen vragen om beoordeling': 'obrázky vyžadujú kontrolu',

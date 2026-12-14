@@ -2495,7 +2495,6 @@ const _dutchSourceAddEt = <String, String>{
       'Loopback võib minna ainult sellesse seadmesse — kasuta 127.0.0.1 või localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + süsteemiheli',
   'Microfoonpermissie': 'Mikrofoni luba',
-  'Model': 'Mudel',
   'Modellen': 'Mudelid',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Moodul on väljas — pole allalaadimisi, mikrofoni ega taustatöid. Allolevad seaded jäävad leitavaks ülevaate ja koristuse jaoks.',
@@ -5776,7 +5775,6 @@ const _dutchSourceAddEt = <String, String>{
   'Geen openstaande aanwijzingen.': 'Silmapaistvaid vihjeid pole.',
   'Geldige rechten aangetoond': 'Kehtivad õigused on näidatud',
   'Mogelijke auteursrechtelijke risico’s': 'Võimalikud autoriõiguse riskid',
-  'Niet gebruiken': 'Ärge kasutage',
   'Notitie (optioneel)': 'Märkus (valikuline)',
   'Onterechte signalering': 'Vale signaalimine',
   'afbeeldingen vragen om beoordeling': 'pildid vajavad ülevaatamist',

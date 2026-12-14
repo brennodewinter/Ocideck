@@ -2514,7 +2514,6 @@ const _dutchSourceAddHr = <String, String>{
       'Loopback smije ići samo na ovaj uređaj — koristite 127.0.0.1 ili localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + sistemski zvuk',
   'Microfoonpermissie': 'Dopuštenje za mikrofon',
-  'Model': 'Model',
   'Modellen': 'Modeli',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modul je isključen — nema preuzimanja, mikrofona ni pozadinskih zadataka. Postavke ispod ostaju vidljive za pregled i čišćenje.',
@@ -5796,7 +5795,6 @@ const _dutchSourceAddHr = <String, String>{
   'Geen openstaande aanwijzingen.': 'Brez izjemnih namigov.',
   'Geldige rechten aangetoond': 'Izkazane veljavne pravice',
   'Mogelijke auteursrechtelijke risico’s': 'Možna tveganja avtorskih pravic',
-  'Niet gebruiken': 'Ne uporabljajte',
   'Notitie (optioneel)': 'Opomba (neobvezno)',
   'Onterechte signalering': 'Napačna signalizacija',
   'afbeeldingen vragen om beoordeling': 'slike zahtevajo pregled',

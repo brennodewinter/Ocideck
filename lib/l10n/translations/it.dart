@@ -1598,7 +1598,6 @@ const _dutchSourceAddIt = {
       'Il loopback può andare solo a questo dispositivo — usa 127.0.0.1 o localhost',
   'Microfoon + systeemgeluid': 'Microfono + audio di sistema',
   'Microfoonpermissie': 'Autorizzazione microfono',
-  'Model': 'Modello',
   'Modellen': 'Modelli',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modulo spento — niente download, niente microfono, niente attività in background. Le impostazioni sotto restano raggiungibili per panoramica e pulizia.',
@@ -4928,7 +4927,6 @@ const _dutchSourceAddIt = {
   'Geldige rechten aangetoond': 'Diritti validi dimostrati',
   'Mogelijke auteursrechtelijke risico’s':
       'Possibili rischi legati al diritto d\'autore',
-  'Niet gebruiken': 'Non utilizzare',
   'Notitie (optioneel)': 'Nota (facoltativa)',
   'Onterechte signalering': 'Segnalazione errata',
   'afbeeldingen vragen om beoordeling': 'le immagini richiedono una revisione',

@@ -2494,7 +2494,6 @@ const _dutchSourceAddId = <String, String>{
       'Loopback hanya boleh ke perangkat ini — gunakan 127.0.0.1 atau localhost',
   'Microfoon + systeemgeluid': 'Mikrofon + audio sistem',
   'Microfoonpermissie': 'Izin mikrofon',
-  'Model': 'Model',
   'Modellen': 'Model',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modul nonaktif — tanpa unduhan, tanpa mikrofon, tanpa tugas latar. Pengaturan di bawah tetap dapat ditemukan untuk tinjauan dan pembersihan.',
@@ -5792,7 +5791,6 @@ const _dutchSourceAddId = <String, String>{
   'Geen openstaande aanwijzingen.': 'Tidak ada petunjuk luar biasa.',
   'Geldige rechten aangetoond': 'Hak yang sah ditunjukkan',
   'Mogelijke auteursrechtelijke risico’s': 'Kemungkinan risiko hak cipta',
-  'Niet gebruiken': 'Jangan gunakan',
   'Notitie (optioneel)': 'Catatan (opsional)',
   'Onterechte signalering': 'Sinyal yang salah',
   'afbeeldingen vragen om beoordeling': 'gambar memerlukan peninjauan',

@@ -1,5 +1,6 @@
 import 'package:ai_client/ai_client.dart';
 import 'package:ai_client/local_ai_runtime.dart';
+import 'package:app_appearance/app_appearance.dart';
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,11 +26,13 @@ class AiLocalBackendPanel extends ConsumerStatefulWidget {
     required this.active,
     required this.currentModel,
     required this.onUse,
+    required this.onStopUsingDecision,
   });
 
   final bool active;
   final String? Function(LocalAiServer server) currentModel;
   final void Function(LocalAiServer server, String model) onUse;
+  final VoidCallback onStopUsingDecision;
 
   @override
   ConsumerState<AiLocalBackendPanel> createState() =>
@@ -150,9 +153,14 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
     final server = status.server;
     final running = status.level == RuntimeLevel.running;
     final decision = runtime == LocalAiRuntime.laya;
-    final models = status.models.toSet().toList();
+    final models = localRuntimeModels(runtime, status.models);
     final current = server == null ? null : widget.currentModel(server);
-    final model = _selectedModel(models, server, current: current);
+    final model = localRuntimeModel(
+      runtime,
+      models,
+      selected: _models[server?.baseUrl],
+      configured: current,
+    );
     return SharedAiRuntimeCard(
       runtimeId: runtime.name,
       name: runtime.label,
@@ -160,6 +168,14 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
       running: running,
       installed: status.plan.installed,
       decision: decision,
+      statusIndicator: AppStatusDot(
+        tone: running
+            ? AppStatusTone.success
+            : status.plan.installed
+            ? AppStatusTone.warning
+            : AppStatusTone.neutral,
+        surface: Theme.of(context).scaffoldBackgroundColor,
+      ),
       busy: _busy[runtime],
       message: _messages[runtime],
       inUse: current != null,
@@ -174,6 +190,7 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
       onUse: server == null || model == null
           ? null
           : () => widget.onUse(server, model),
+      onStopUsing: decision ? widget.onStopUsingDecision : null,
       onStart: status.plan.canStart
           ? () => _control(runtime, RuntimeBusy.starting)
           : null,
@@ -183,27 +200,13 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
     );
   }
 
-  String? _selectedModel(
-    List<String> models,
-    LocalAiServer? server, {
-    String? current,
-  }) {
-    final explicit = _models[server?.baseUrl];
-    final recommended = server?.backend == LocalAiBackend.ollaya
-        ? OllayaClient.defaultModel
-        : null;
-    if (models.contains(explicit)) return explicit;
-    if (models.contains(current)) return current;
-    if (models.contains(recommended)) return recommended;
-    return models.firstOrNull;
-  }
-
   Widget _foundServer(AppLocalizations l10n, LocalAiServer server) {
     final modelNames = server.models.toSet().toList();
-    final model = _selectedModel(
+    final model = localRuntimeModel(
+      LocalAiRuntime.ollama,
       modelNames,
-      server,
-      current: widget.currentModel(server),
+      selected: _models[server.baseUrl],
+      configured: widget.currentModel(server),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,8 +219,9 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
             selected: model,
             models: modelNames,
             onChanged: (value) {
-              if (value != null)
+              if (value != null) {
                 setState(() => _models[server.baseUrl] = value);
+              }
             },
           ),
         FilledButton(

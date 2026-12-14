@@ -3336,7 +3336,6 @@ const _dutchSourceAddTr = <String, String>{
       'Loopback yalnızca bu cihaza gidebilir — 127.0.0.1 veya localhost kullanın',
   'Microfoon + systeemgeluid': 'Mikrofon + sistem sesi',
   'Microfoonpermissie': 'Mikrofon izni',
-  'Model': 'Model',
   'Modellen': 'Modeller',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Modül kapalı — indirme yok, mikrofon yok, arka plan görevi yok. Aşağıdaki ayarlar genel bakış ve temizlik için görünür kalır.',
@@ -6596,7 +6595,6 @@ const _dutchSourceAddTr = <String, String>{
   'Geen openstaande aanwijzingen.': 'Olağanüstü ipucu yok.',
   'Geldige rechten aangetoond': 'Geçerli haklar gösterildi',
   'Mogelijke auteursrechtelijke risico’s': 'Olası telif hakkı riskleri',
-  'Niet gebruiken': 'Kullanma',
   'Notitie (optioneel)': 'Not (isteğe bağlı)',
   'Onterechte signalering': 'Yanlış sinyal verme',
   'afbeeldingen vragen om beoordeling': 'görsellerin incelenmesi gerekiyor',

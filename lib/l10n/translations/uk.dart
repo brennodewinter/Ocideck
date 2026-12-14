@@ -2525,7 +2525,6 @@ const _dutchSourceAddUk = <String, String>{
       'Loopback може йти лише на цей пристрій — використовуйте 127.0.0.1 або localhost',
   'Microfoon + systeemgeluid': 'Мікрофон + системний звук',
   'Microfoonpermissie': 'Дозвіл на мікрофон',
-  'Model': 'Модель',
   'Modellen': 'Моделі',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Модуль вимкнено — без завантажень, мікрофона чи фонових задач. Налаштування нижче залишаються видимими для огляду й прибирання.',
@@ -5806,7 +5805,6 @@ const _dutchSourceAddUk = <String, String>{
   'Geen openstaande aanwijzingen.': 'Немає видатних підказок.',
   'Geldige rechten aangetoond': 'Продемонстровано дійсні права',
   'Mogelijke auteursrechtelijke risico’s': 'Можливі ризики авторського права',
-  'Niet gebruiken': 'Не використовувати',
   'Notitie (optioneel)': 'Примітка (необов\'язково)',
   'Onterechte signalering': 'Неправильна сигналізація',
   'afbeeldingen vragen om beoordeling': 'зображення потребують перегляду',

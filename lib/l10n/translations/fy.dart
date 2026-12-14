@@ -1590,7 +1590,6 @@ const _dutchSourceAddFy = {
       'Loopback mei allinne nei dit apparaat sels — brûk 127.0.0.1 of localhost',
   'Microfoon + systeemgeluid': 'Mikrofoan + systeemlûd',
   'Microfoonpermissie': 'Mikrofoanpermisje',
-  'Model': 'Model',
   'Modellen': 'Modellen',
   'Module staat uit — geen downloads, geen microfoon, geen achtergrondtaken. De instellingen hieronder blijven vindbaar voor overzicht en opruimen.':
       'Module stiet út — gjin downloads, gjin mikrofoan, gjin eftergrûntaken. De ynstellingen hjirûnder bliuwe fynber foar oersjoch en oprjochtsje.',
@@ -4881,7 +4880,6 @@ const _dutchSourceAddFy = {
   'Geldige rechten aangetoond': 'Jildige rjochten oantoand',
   'Mogelijke auteursrechtelijke risico’s':
       'Mooglike auteursrjochtlike risiko’s',
-  'Niet gebruiken': 'Net brûke',
   'Notitie (optioneel)': 'Notysje (opsjoneel)',
   'Onterechte signalering': 'Unterjochte sinjalearring',
   'afbeeldingen vragen om beoordeling': 'ôfbyldings freegje om beoardieling',
