@@ -70,7 +70,8 @@ Future<GitConnectionDiagnosis> probeStoredGitConnection(
       token: token ?? '',
       branch: repo.defaultBranch,
     );
-  } on Exception catch (_) {
+  } on Exception catch (error, stack) {
+    logError('opslagprobe: Git-sleutelhanger of server', error, stack);
     return const GitConnectionDiagnosis(accountError: GitForgeError.auth);
   }
 }

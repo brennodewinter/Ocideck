@@ -62,6 +62,25 @@ class GitForm {
     _originalServer = (config.origin, provider);
   }
 
+  Future<void> loadSavedToken(
+    GitRepoConfig repo,
+    SettingsNotifier notifier,
+    void Function(VoidCallback) whenCurrent,
+  ) async {
+    adoptFrom(repo);
+    if (!repo.isConfigured) return;
+    final tokenValue = await notifier.readGitToken(repo.baseUrl, repo.owner);
+    if (tokenValue == null) return;
+    whenCurrent(() {
+      if (config.origin == repo.origin &&
+          provider == repo.provider &&
+          config.owner == repo.owner &&
+          token.field.text.isEmpty) {
+        token.adopt(tokenValue);
+      }
+    });
+  }
+
   /// Wis de uitslag. Aanroepen zodra iets verandert dat de test ongeldig maakt:
   /// een oude groene vink bij een nieuwe server is erger dan geen vink.
   void clearTestResult() {
