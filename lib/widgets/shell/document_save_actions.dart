@@ -189,6 +189,7 @@ Future<bool> saveDocumentWithDestination(
   // longer recognises their own file (#2468).
   final stem =
       suggested?.replaceAll(RegExp(r'[/\\<>:"|?*\x00-\x1f]'), '').trim() ?? '';
+  if (!context.mounted) return false;
   return _saveAtChosenPath(
     context,
     ref,
@@ -333,6 +334,7 @@ Future<_DocSaveOutcome> _resolveDocumentConflict(
         await _reloadFromDisk(context, ref, notifier, path);
         return _DocSaveOutcome.abort;
       case _ConflictChoice.saveCopy:
+        if (!context.mounted) return _DocSaveOutcome.abort;
         final saved = await _saveAtChosenPath(
           context,
           ref,
