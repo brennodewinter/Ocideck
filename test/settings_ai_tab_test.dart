@@ -1,15 +1,40 @@
 import 'dart:convert';
 
+import 'package:ai_client/ai_client.dart';
+import 'package:ai_client/local_ai_runtime.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:network_guard/network_guard.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/ai_settings.dart';
 import 'package:ocideck/state/settings_provider.dart';
 import 'package:ocideck/widgets/dialogs/settings/ai_integration_card.dart';
+import 'package:ocideck/widgets/dialogs/settings/ai_local_backend_panel.dart';
 import 'package:ocideck/widgets/dialogs/settings/ai_module_card.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+final class _LocalDecisionTransport implements AiHttpTransport {
+  const _LocalDecisionTransport();
+
+  @override
+  Future<AiHttpResult> send({
+    required String method,
+    required Uri url,
+    required AiResolveStrategy strategy,
+    Map<String, String> headers = const {},
+    String? body,
+    Duration timeout = const Duration(seconds: 60),
+  }) async => switch ((url.port, url.path)) {
+    (11435, '/api/version') => const AiHttpResult(200, '{"version":"1"}'),
+    (11435, '/v1/models') => const AiHttpResult(
+      200,
+      '{"models":[{"name":"laya:en"},{"name":"laya:multilingual"}]}',
+    ),
+    _ => const AiHttpResult(404, ''),
+  };
+}
 
 /// De AI-configuratie van de instellingen (`parts/settings_dialog_ai.dart`).
 /// Tot #2184 was dit een eigen tabblad in de zijbalk; AI is een koppeling met
@@ -48,12 +73,17 @@ void main() {
   Future<void> openAiTab(
     WidgetTester tester, {
     Map<String, Object> prefs = const {},
+    LocalAiRuntimes? runtimes,
   }) async {
     SharedPreferences.setMockInitialValues({...prefs});
     await tester.binding.setSurfaceSize(const Size(1500, 1100));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          if (runtimes != null)
+            localAiRuntimeProvider.overrideWithValue(runtimes),
+        ],
         child: MaterialApp(
           home: Scaffold(
             body: Consumer(
@@ -160,6 +190,34 @@ void main() {
       tester.widget<SwitchListTile>(integratieSchakelaar).onChanged,
       isNotNull,
     );
+  });
+
+  testWidgets('gebruikt de gevonden Laya via de gedeelde kaart', (
+    tester,
+  ) async {
+    await openAiTab(
+      tester,
+      runtimes: LocalAiRuntimes(
+        probe: const LocalAiProbe(transport: _LocalDecisionTransport()),
+        control: LocalAiRuntimeControl.none(),
+      ),
+    );
+    await tapIn(tester, integratiesTabblad());
+    final status = find.byKey(const Key('ai-runtime-status-laya'));
+    expect(tester.widget<Text>(status).data, 'Draait');
+    await tapIn(tester, find.byKey(const Key('ai-runtime-use-laya')));
+    expect(find.byKey(const Key('ai-runtime-inuse-laya')), findsOneWidget);
+    await tapIn(tester, find.byKey(const Key('ai-runtime-stopuse-laya')));
+    expect(find.byKey(const Key('ai-runtime-inuse-laya')), findsNothing);
+    await tapIn(tester, find.byKey(const Key('ai-runtime-use-laya')));
+    await tapIn(tester, find.text('Opslaan').last);
+
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.reload();
+    expect(jsonDecode(preferences.getString('layaSettings')!), {
+      'baseUrl': 'http://127.0.0.1:11435',
+      'model': 'laya:multilingual',
+    });
   });
 
   testWidgets('aanzetten bij Integraties gebruikt dezelfde bevestiging', (

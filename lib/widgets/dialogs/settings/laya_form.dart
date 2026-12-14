@@ -6,29 +6,32 @@ import '../../../models/laya_settings.dart';
 
 /// The settings dialog's local decision profile draft.
 class LayaForm {
-  final address = TextEditingController();
-  final model = TextEditingController();
+  static const _defaults = LayaSettings(
+    baseUrl: OllayaClient.defaultBaseUrl,
+    model: OllayaClient.defaultModel,
+    enabled: false,
+  );
+
+  final address = TextEditingController(text: _defaults.baseUrl);
+  final model = TextEditingController(text: _defaults.model);
   bool linked = false;
   bool available = false;
   bool enabled = false;
   SharedAiProfile? shared;
-  LayaSettings? original;
+  LayaSettings original = _defaults;
 
-  bool get dirty => original != null && original != settings;
+  bool get dirty => original != settings;
 
   void load(LayaSettings? local, SharedAiProfile? remote) {
-    original =
-        local ??
-        const LayaSettings(
-          baseUrl: OllayaClient.defaultBaseUrl,
-          model: OllayaClient.defaultModel,
-          enabled: false,
-        );
+    final editedWhileLoading = dirty;
+    original = local ?? _defaults;
     shared = remote;
-    enabled = local?.enabled ?? false;
-    linked = local?.sharedProfile ?? false;
-    address.text = local?.baseUrl ?? OllayaClient.defaultBaseUrl;
-    model.text = local?.model ?? OllayaClient.defaultModel;
+    if (editedWhileLoading) return;
+
+    linked = original.sharedProfile;
+    enabled = original.enabled;
+    address.text = original.baseUrl;
+    model.text = original.model;
   }
 
   LayaSettings get settings => LayaSettings(
