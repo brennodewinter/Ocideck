@@ -142,3 +142,76 @@ Future<Process> differentOwnerReference(String real) {
     real,
   ], includeParentEnvironment: false);
 }
+
+// Het beamerkind start de eigen app met alleen de vaste socketargumenten.
+
+class FixtureBeamerLink {
+  const FixtureBeamerLink(this.port, this.token);
+
+  final int port;
+  final String token;
+}
+
+Future<Process> launchBeamer(FixtureBeamerLink link) {
+  // ok: ocideck-subproces-buiten-de-gitlaag
+  return Process.start(
+    Platform.resolvedExecutable,
+    ['multi_window', 'sock', '${link.port}', link.token],
+    includeParentEnvironment: true,
+    runInShell: false,
+  );
+}
+
+Future<Process> launchDifferentProgram(FixtureBeamerLink link, String program) {
+  // ruleid: ocideck-subproces-buiten-de-gitlaag
+  return Process.start(
+    program,
+    ['multi_window', 'sock', '${link.port}', link.token],
+    includeParentEnvironment: true,
+    runInShell: false,
+  );
+}
+
+Future<Process> launchWithDifferentRole(FixtureBeamerLink link) {
+  // ruleid: ocideck-subproces-buiten-de-gitlaag
+  return Process.start(
+    Platform.resolvedExecutable,
+    ['different_role', 'sock', '${link.port}', link.token],
+    includeParentEnvironment: true,
+    runInShell: false,
+  );
+}
+
+Future<Process> launchWithAdditionalArgument(
+  FixtureBeamerLink link,
+  String argument,
+) {
+  // ruleid: ocideck-subproces-buiten-de-gitlaag
+  return Process.start(
+    Platform.resolvedExecutable,
+    ['multi_window', 'sock', '${link.port}', link.token, argument],
+    includeParentEnvironment: true,
+    runInShell: false,
+  );
+}
+
+Future<Process> launchBeamerThroughShell(FixtureBeamerLink link) {
+  // ruleid: ocideck-subproces-buiten-de-gitlaag
+  return Process.start(
+    Platform.resolvedExecutable,
+    ['multi_window', 'sock', '${link.port}', link.token],
+    includeParentEnvironment: true,
+    runInShell: true,
+  );
+}
+
+Future<Process> launchWithEnvironmentOverride(FixtureBeamerLink link) {
+  // ruleid: ocideck-subproces-buiten-de-gitlaag
+  return Process.start(
+    Platform.resolvedExecutable,
+    ['multi_window', 'sock', '${link.port}', link.token],
+    environment: {'APPDATA': 'fixture'},
+    includeParentEnvironment: true,
+    runInShell: false,
+  );
+}
