@@ -6267,8 +6267,6 @@ const _dutchSourceAddEn = {
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Saved on this computer, not yet in the repository. It goes along as soon as there is a connection again — or now, with "Flush queue".',
   'Branch (optioneel)': 'Branch (optional)',
-  'let op: de standaardbranch is': 'note: the default branch is',
-  'jij werkt op': 'you are working on',
   'werkgeversnummer (EIN)': 'employer number (EIN)',
   'laatste vier cijfers van een SSN': 'last four digits of an SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -6279,8 +6277,6 @@ const _dutchSourceAddEn = {
       'This forge\'s certificate is not trusted. On a self-hosted forge you can view it and choose to trust it under Settings → Storage.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'This endpoint\'s certificate is not trusted. On a self-hosted endpoint you can view it and choose to trust it under Settings → Storage.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'The forge\'s certificate is not trusted — self-signed, expired, or issued to a different name.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'The endpoint\'s certificate is not trusted — self-signed, expired, or issued to a different name.',
   'creditcardnummer': 'credit card number',
@@ -6314,8 +6310,6 @@ const _dutchSourceAddEn = {
       'You are signed in, but have no access here. Your password is not the problem — ask the administrator for rights on this folder.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Your token is valid, but not allowed to do this. Give it more rights, or wait if the forge is applying a rate limit.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'The token is valid, but not allowed to do this — give it more rights on the repository.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Signed in, but no access — your password is not the problem. Ask for rights on this folder.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -6346,17 +6340,12 @@ const _dutchSourceAddEn = {
   'Vul server-URL, eigenaar en repository in':
       'Fill in server URL, owner and repository',
   'de standaardbranch heet': 'the default branch is called',
-  'die wordt voortaan gebruikt': 'that one will be used from now on',
   'de repository is nog leeg; de eerste opslag vult hem':
       'the repository is still empty; the first save will fill it',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'note: this token may only read, so saving will fail',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Sign-in failed — check the token. It needs read access to the repository, and write access in order to save.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repository not found — or your token may not see it. Check the owner and repository name.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'This address does not answer like a forge. Is the forge type you picked correct?',
   'kenteken': 'vehicle registration number',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'There is no keyword list for special categories of personal data in this deck\'s language. Patterns with a check digit (national ID, IBAN, passport) still work; words like "diagnosis" or "suspect" are not recognised.',

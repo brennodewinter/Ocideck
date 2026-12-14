@@ -7031,8 +7031,6 @@ const _dutchSourceAddLv = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Saglabāts šajā datorā, vēl ne repozitorijā. Tiks nosūtīts, tiklīdz atkal būs savienojums — vai tagad, ar "Iztukšot rindu".',
   'Branch (optioneel)': 'Zars (neobligāti)',
-  'let op: de standaardbranch is': 'ievērojiet: noklusējuma zars ir',
-  'jij werkt op': 'tu strādā uz',
   'werkgeversnummer (EIN)': 'darba devēja numurs (EIN)',
   'laatste vier cijfers van een SSN': 'SSN pēdējie četri cipari',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7043,8 +7041,6 @@ const _dutchSourceAddLv = <String, String>{
       'Šī forge sertifikāts nav uzticams. Pašmitinātā forge to var apskatīt un uzticēties tam sadaļā Iestatījumi → Krātuve.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Šī endpoint sertifikāts nav uzticams. Pašmitinātā endpoint to var apskatīt un uzticēties tam sadaļā Iestatījumi → Krātuve.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'forge sertifikāts nav uzticams — pašparakstīts, beidzies vai izdots citam nosaukumam.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'endpoint sertifikāts nav uzticams — pašparakstīts, beidzies vai izdots citam nosaukumam.',
   'creditcardnummer': 'kredītkartes numurs',
@@ -7078,8 +7074,6 @@ const _dutchSourceAddLv = <String, String>{
       'Esi pieteicies, bet šeit nav piekļuves. Parole nav problēma — palūdz administratoram tiesības uz šo mapi.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Tava pilnvara ir derīga, bet to nedrīkst. Piešķir tai vairāk tiesību vai pagaidi, ja forge uzliek ierobežojumu.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Pilnvara ir derīga, bet to nedrīkst — piešķir tai vairāk tiesību uz repozitoriju.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Pieteicies, bet bez piekļuves — parole nav problēma. Palūdz tiesības uz šo mapi.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7110,17 +7104,12 @@ const _dutchSourceAddLv = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Aizpildiet servera URL, īpašnieku un repozitoriju',
   'de standaardbranch heet': 'noklusējuma zars saucas',
-  'die wordt voortaan gebruikt': 'turpmāk tiks izmantots tas',
   'de repository is nog leeg; de eerste opslag vult hem':
       'repozitorijs vēl ir tukšs; pirmā saglabāšana to aizpildīs',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'ievērojiet: šī pilnvara drīkst tikai lasīt, tāpēc saglabāšana neizdosies',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Pieteikšanās neizdevās — pārbaudiet pilnvaru. Tai nepieciešamas lasīšanas tiesības uz repozitoriju un rakstīšanas tiesības, lai varētu saglabāt.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repozitorijs nav atrasts — vai jūsu pilnvara to nedrīkst redzēt. Pārbaudiet īpašnieku un repozitorija nosaukumu.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Šī adrese neatbild kā forge. Vai izvēlētais forge veids ir pareizs?',
   'kenteken': 'transportlīdzekļa numurs',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Šīs prezentācijas valodai nav atslēgvārdu saraksta īpašām personas datu kategorijām. Raksti ar kontrolciparu (personas kods, IBAN, pase) darbojas; vārdi kā "diagnoze" vai "aizdomās turētais" netiek atpazīti.',

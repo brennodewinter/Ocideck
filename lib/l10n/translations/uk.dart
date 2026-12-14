@@ -7056,8 +7056,6 @@ const _dutchSourceAddUk = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Збережено на цьому комп\'ютері, ще не в репозиторії. Потрапить туди, щойно з\'явиться з\'єднання — або зараз, через «Очистити чергу».',
   'Branch (optioneel)': 'Гілка (необов\'язково)',
-  'let op: de standaardbranch is': 'увага: гілка за замовчуванням —',
-  'jij werkt op': 'ви працюєте на',
   'werkgeversnummer (EIN)': 'номер роботодавця (EIN)',
   'laatste vier cijfers van een SSN': 'останні чотири цифри SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7068,8 +7066,6 @@ const _dutchSourceAddUk = <String, String>{
       'Сертифікат цього forge не є довіреним. На власному forge ви можете переглянути його та довіритися йому в Налаштування → Сховище.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Сертифікат цього кінцевої точки не є довіреним. На власному кінцевої точки ви можете переглянути його та довіритися йому в Налаштування → Сховище.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Сертифікат forge не є довіреним — самопідписаний, прострочений або виданий на інше ім\'я.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Сертифікат кінцевої точки не є довіреним — самопідписаний, прострочений або виданий на інше ім\'я.',
   'creditcardnummer': 'номер кредитної картки',
@@ -7103,8 +7099,6 @@ const _dutchSourceAddUk = <String, String>{
       'Ви увійшли, але не маєте тут доступу. Проблема не в паролі — попросіть адміністратора надати права на цю теку.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Ваш токен дійсний, але не має на це прав. Надайте йому більше прав або зачекайте, якщо форж застосовує обмеження.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Токен дійсний, але не має на це прав — надайте йому більше прав на репозиторій.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Ви увійшли, але доступу немає — проблема не в паролі. Попросіть права на цю теку.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7135,17 +7129,12 @@ const _dutchSourceAddUk = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Заповніть URL сервера, власника та репозиторій',
   'de standaardbranch heet': 'гілка за замовчуванням називається',
-  'die wordt voortaan gebruikt': 'відтепер використовуватиметься вона',
   'de repository is nog leeg; de eerste opslag vult hem':
       'репозиторій ще порожній; перше збереження його заповнить',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'увага: цей токен може лише читати, тож збереження не вдасться',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Не вдалося ввійти — перевірте токен. Йому потрібен доступ на читання репозиторію та на запис, щоб зберігати.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Репозиторій не знайдено — або ваш токен не має права його бачити. Перевірте власника та назву репозиторію.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Ця адреса не відповідає як форж. Чи правильний тип форжа ви обрали?',
   'kenteken': 'номерний знак',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Для мови цієї презентації немає списку ключових слів для особливих категорій персональних даних. Шаблони з контрольною цифрою (ІПН, IBAN, паспорт) працюють; слова на кшталт «діагноз» або «підозрюваний» не розпізнаються.',

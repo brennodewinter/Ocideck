@@ -7038,8 +7038,6 @@ const _dutchSourceAddSv = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Sparat på den här datorn, ännu inte i repositoryt. Det följer med så snart det finns anslutning igen — eller nu, med "Töm kö".',
   'Branch (optioneel)': 'Gren (valfritt)',
-  'let op: de standaardbranch is': 'obs: standardgrenen är',
-  'jij werkt op': 'du arbetar på',
   'werkgeversnummer (EIN)': 'arbetsgivarnummer (EIN)',
   'laatste vier cijfers van een SSN': 'sista fyra siffrorna i ett SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7050,8 +7048,6 @@ const _dutchSourceAddSv = <String, String>{
       'Certifikatet för denna forge är inte betrott. På en egen forge kan du visa det och välja att lita på det under Inställningar → Lagring.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Certifikatet för denna endpoint är inte betrott. På en egen endpoint kan du visa det och välja att lita på det under Inställningar → Lagring.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Certifikatet för forge är inte betrott — självsignerat, utgånget eller utfärdat till ett annat namn.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Certifikatet för endpoint är inte betrott — självsignerat, utgånget eller utfärdat till ett annat namn.',
   'creditcardnummer': 'kreditkortsnummer',
@@ -7085,8 +7081,6 @@ const _dutchSourceAddSv = <String, String>{
       'Du är inloggad, men har ingen åtkomst här. Ditt lösenord är inte problemet — be administratören om rättigheter till den här mappen.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Din token är giltig, men får inte göra detta. Ge den fler rättigheter, eller vänta om forgen tillämpar en gräns.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Token är giltig, men får inte göra detta — ge den fler rättigheter till repositoryt.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Inloggad, men ingen åtkomst — ditt lösenord är inte problemet. Be om rättigheter till den här mappen.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7117,17 +7111,12 @@ const _dutchSourceAddSv = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Fyll i server-URL, ägare och repository',
   'de standaardbranch heet': 'standardgrenen heter',
-  'die wordt voortaan gebruikt': 'den används hädanefter',
   'de repository is nog leeg; de eerste opslag vult hem':
       'repositoryt är fortfarande tomt; den första sparningen fyller det',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'obs: denna token får bara läsa, så det kommer inte att gå att spara',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Inloggningen misslyckades — kontrollera token. Den behöver läsbehörighet till repositoryt och skrivbehörighet för att kunna spara.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repositoryt hittades inte — eller så får din token inte se det. Kontrollera ägare och repository-namn.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Den här adressen svarar inte som en forge. Stämmer den forge-typ du valt?',
   'kenteken': 'registreringsnummer',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Det finns ingen nyckelordslista för särskilda kategorier av personuppgifter på det här däckets språk. Mönster med kontrollsiffra (personnummer, IBAN, pass) fungerar; ord som "diagnos" eller "misstänkt" känns inte igen.',

@@ -7042,8 +7042,6 @@ const _dutchSourceAddSl = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Shranjeno na tem računalniku, še ne v repozitoriju. Odšlo bo takoj, ko bo spet povezava — ali zdaj, z „Izprazni čakalno vrsto“.',
   'Branch (optioneel)': 'Veja (neobvezno)',
-  'let op: de standaardbranch is': 'pozor: privzeta veja je',
-  'jij werkt op': 'ti delaš na',
   'werkgeversnummer (EIN)': 'številka delodajalca (EIN)',
   'laatste vier cijfers van een SSN': 'zadnje štiri števke SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7054,8 +7052,6 @@ const _dutchSourceAddSl = <String, String>{
       'Potrdilu tega forge ni zaupanja. Pri lastnem forge ga lahko pregledaš in mu zaupaš v Nastavitve → Shramba.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Potrdilu tega endpoint ni zaupanja. Pri lastnem endpoint ga lahko pregledaš in mu zaupaš v Nastavitve → Shramba.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Potrdilu forge ni zaupanja — samopodpisano, poteklo ali izdano na drugo ime.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Potrdilu endpoint ni zaupanja — samopodpisano, poteklo ali izdano na drugo ime.',
   'creditcardnummer': 'številka kreditne kartice',
@@ -7089,8 +7085,6 @@ const _dutchSourceAddSl = <String, String>{
       'Prijavljen si, a tu nimaš dostopa. Geslo ni težava — prosi skrbnika za pravice na tej mapi.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Tvoj žeton je veljaven, a tega ne sme. Daj mu več pravic ali počakaj, če forge uveljavlja omejitev.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Žeton je veljaven, a tega ne sme — daj mu več pravic na repozitoriju.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Prijavljen, a brez dostopa — geslo ni težava. Prosi za pravice na tej mapi.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7121,17 +7115,12 @@ const _dutchSourceAddSl = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Izpolni URL strežnika, lastnika in repozitorij',
   'de standaardbranch heet': 'privzeta veja se imenuje',
-  'die wordt voortaan gebruikt': 'ta bo odslej v uporabi',
   'de repository is nog leeg; de eerste opslag vult hem':
       'repozitorij je še prazen; prvo shranjevanje ga bo napolnilo',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'pozor: ta žeton lahko samo bere, zato shranjevanje ne bo uspelo',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Prijava ni uspela — preveri žeton. Potrebuje pravico branja repozitorija in pisanja, da lahko shranjuje.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repozitorija ni mogoče najti — ali pa ga tvoj žeton ne sme videti. Preveri lastnika in ime repozitorija.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Ta naslov ne odgovarja kot forge. Je izbrana vrsta forgea pravilna?',
   'kenteken': 'registrska številka',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Za jezik te predstavitve ni seznama ključnih besed za posebne vrste osebnih podatkov. Vzorci s kontrolno številko (EMŠO, IBAN, potni list) delujejo; besede kot »diagnoza« ali »osumljenec« niso prepoznane.',

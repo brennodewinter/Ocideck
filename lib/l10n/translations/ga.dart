@@ -7152,9 +7152,6 @@ const _dutchSourceAddGa = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Sábháilte ar an ríomhaire seo, níl sé sa stór fós. Rachaidh sé leis a luaithe a bheidh nasc ann arís — nó anois, le "Folmhaigh an scuaine".',
   'Branch (optioneel)': 'Brainse (roghnach)',
-  'let op: de standaardbranch is':
-      'tabhair faoi deara: is é an brainse réamhshocraithe',
-  'jij werkt op': 'tá tú ag obair ar',
   'werkgeversnummer (EIN)': 'uimhir fostóra (EIN)',
   'laatste vier cijfers van een SSN': 'ceithre dhigit dheireanacha SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7165,8 +7162,6 @@ const _dutchSourceAddGa = <String, String>{
       'Níl muinín as teastas an forge seo. Ar forge féin-óstáilte is féidir leat féachaint air agus muinín a chur ann faoi Socruithe → Stóráil.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Níl muinín as teastas an endpoint seo. Ar endpoint féin-óstáilte is féidir leat féachaint air agus muinín a chur ann faoi Socruithe → Stóráil.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Níl muinín as teastas an forge — féinsínithe, as feidhm, nó eisithe chuig ainm eile.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Níl muinín as teastas an endpoint — féinsínithe, as feidhm, nó eisithe chuig ainm eile.',
   'creditcardnummer': 'uimhir chárta creidmheasa',
@@ -7200,8 +7195,6 @@ const _dutchSourceAddGa = <String, String>{
       'Tá tú sínithe isteach, ach níl rochtain agat anseo. Ní hé do phasfhocal an fhadhb — iarr cearta ar an riarthóir don fhillteán seo.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Tá do chomhartha bailí, ach níl cead aige é seo a dhéanamh. Tabhair níos mó cearta dó, nó fan má tá teorainn á cur i bhfeidhm ag an forge.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Tá an comhartha bailí, ach níl cead aige é seo a dhéanamh — tabhair níos mó cearta dó ar an stór.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Sínithe isteach, ach gan rochtain — ní hé do phasfhocal an fhadhb. Iarr cearta don fhillteán seo.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7232,17 +7225,12 @@ const _dutchSourceAddGa = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Líon isteach URL an fhreastalaí, an t-úinéir agus an stór',
   'de standaardbranch heet': 'tugtar ar an mbrainse réamhshocraithe',
-  'die wordt voortaan gebruikt': 'úsáidfear é sin as seo amach',
   'de repository is nog leeg; de eerste opslag vult hem':
       'tá an stór folamh fós; líonfaidh an chéad sábháil é',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'tabhair faoi deara: ní féidir leis an gcomhartha seo ach léamh, mar sin teipfidh ar an sábháil',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Theip ar an síniú isteach — seiceáil an comhartha. Teastaíonn rochtain léitheoireachta ar an stór uaidh, agus rochtain scríofa chun sábháil.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Níor aimsíodh an stór — nó b\'fhéidir nach bhfuil cead ag do chomhartha é a fheiceáil. Seiceáil an t-úinéir agus ainm an stóir.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Ní fhreagraíonn an seoladh seo mar forge. An bhfuil an cineál forge a roghnaigh tú ceart?',
   'kenteken': 'uimhir chláraithe feithicle',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Níl liosta eochairfhocal ann do chatagóirí speisialta sonraí pearsanta i dteanga an deic seo. Oibríonn patrúin le digit seiceála (PPS, IBAN, pas); ní aithnítear focail ar nós "diagnóis" nó "duine faoi amhras".',

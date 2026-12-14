@@ -7033,8 +7033,6 @@ const _dutchSourceAddSk = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Uložené v tomto počítači, ešte nie v repozitári. Pôjde s tým, len čo bude opäť pripojenie — alebo teraz, cez „Vyprázdniť front“.',
   'Branch (optioneel)': 'Vetva (voliteľné)',
-  'let op: de standaardbranch is': 'pozor: predvolená vetva je',
-  'jij werkt op': 'ty pracuješ na',
   'werkgeversnummer (EIN)': 'číslo zamestnávateľa (EIN)',
   'laatste vier cijfers van een SSN': 'posledné štyri číslice SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7045,8 +7043,6 @@ const _dutchSourceAddSk = <String, String>{
       'Certifikát tohto forge nie je dôveryhodný. Pri vlastnom forge ho môžeš zobraziť a dôverovať mu v Nastavenia → Úložisko.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Certifikát tohto endpoint nie je dôveryhodný. Pri vlastnom endpoint ho môžeš zobraziť a dôverovať mu v Nastavenia → Úložisko.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Certifikát forge nie je dôveryhodný — vlastnoručne podpísaný, expirovaný alebo vydaný na iné meno.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Certifikát endpoint nie je dôveryhodný — vlastnoručne podpísaný, expirovaný alebo vydaný na iné meno.',
   'creditcardnummer': 'číslo kreditnej karty',
@@ -7080,8 +7076,6 @@ const _dutchSourceAddSk = <String, String>{
       'Si prihlásený, ale sem nemáš prístup. Heslo nie je problém — požiadaj správcu o práva k tomuto priečinku.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Tvoj token je platný, ale toto nesmie. Daj mu viac práv, alebo počkaj, ak forge uplatňuje limit.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Token je platný, ale toto nesmie — daj mu viac práv na repozitár.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Prihlásený, ale bez prístupu — heslo nie je problém. Požiadaj o práva k tomuto priečinku.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7112,17 +7106,12 @@ const _dutchSourceAddSk = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Vyplň URL servera, vlastníka a repozitár',
   'de standaardbranch heet': 'predvolená vetva sa volá',
-  'die wordt voortaan gebruikt': 'tá sa bude odteraz používať',
   'de repository is nog leeg; de eerste opslag vult hem':
       'repozitár je ešte prázdny; prvé uloženie ho naplní',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'pozor: tento token smie iba čítať, uloženie teda zlyhá',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Prihlásenie zlyhalo — skontroluj token. Potrebuje právo čítať repozitár a právo zapisovať, aby mohol ukladať.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repozitár sa nenašiel — alebo ho tvoj token nesmie vidieť. Skontroluj vlastníka a názov repozitára.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Táto adresa neodpovedá ako forge. Je zvolený druh forge správny?',
   'kenteken': 'evidenčné číslo',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Pre jazyk tejto prezentácie neexistuje zoznam kľúčových slov pre osobitné kategórie osobných údajov. Vzory s kontrolnou číslicou (rodné číslo, IBAN, pas) fungujú; slová ako „diagnóza“ alebo „podozrivý“ sa nerozpoznajú.',

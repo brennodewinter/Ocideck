@@ -7117,8 +7117,6 @@ const _dutchSourceAddRo = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Salvat pe acest calculator, încă nu în depozit. Va pleca imediat ce există din nou conexiune — sau acum, cu „Golește coada”.',
   'Branch (optioneel)': 'Ramură (opțional)',
-  'let op: de standaardbranch is': 'atenție: ramura implicită este',
-  'jij werkt op': 'tu lucrezi pe',
   'werkgeversnummer (EIN)': 'număr de angajator (EIN)',
   'laatste vier cijfers van een SSN': 'ultimele patru cifre ale unui SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7129,8 +7127,6 @@ const _dutchSourceAddRo = <String, String>{
       'Certificatul acestui forge nu este de încredere. Pe un forge propriu îl poți vedea și îi poți acorda încredere în Setări → Stocare.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Certificatul acestui endpoint nu este de încredere. Pe un endpoint propriu îl poți vedea și îi poți acorda încredere în Setări → Stocare.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Certificatul forge nu este de încredere — autosemnat, expirat sau emis pe alt nume.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Certificatul endpoint nu este de încredere — autosemnat, expirat sau emis pe alt nume.',
   'creditcardnummer': 'număr de card bancar',
@@ -7165,8 +7161,6 @@ const _dutchSourceAddRo = <String, String>{
       'Ești autentificat, dar nu ai acces aici. Parola nu este problema — cere administratorului drepturi pe acest dosar.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Tokenul tău este valid, dar nu are voie să facă asta. Acordă-i mai multe drepturi sau așteaptă dacă forge aplică o limită.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Tokenul este valid, dar nu are voie să facă asta — acordă-i mai multe drepturi pe depozit.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Autentificat, dar fără acces — parola nu este problema. Cere drepturi pe acest dosar.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7197,17 +7191,12 @@ const _dutchSourceAddRo = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Completează adresa URL a serverului, proprietarul și depozitul',
   'de standaardbranch heet': 'ramura implicită se numește',
-  'die wordt voortaan gebruikt': 'aceasta va fi folosită de acum înainte',
   'de repository is nog leeg; de eerste opslag vult hem':
       'depozitul este încă gol; prima salvare îl va umple',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'atenție: acest token poate doar citi, așa că salvarea va eșua',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Autentificarea a eșuat — verifică tokenul. Are nevoie de drept de citire pe depozit și de scriere pentru a putea salva.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Depozitul nu a fost găsit — sau tokenul tău nu are voie să îl vadă. Verifică proprietarul și numele depozitului.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Această adresă nu răspunde ca o forge. Este corect tipul de forge ales?',
   'kenteken': 'număr de înmatriculare',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Pentru limba acestei prezentări nu există o listă de cuvinte-cheie pentru categorii speciale de date personale. Tiparele cu cifră de control (CNP, IBAN, pașaport) funcționează; cuvinte precum „diagnostic” sau „suspect” nu sunt recunoscute.',

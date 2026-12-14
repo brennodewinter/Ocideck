@@ -7065,8 +7065,6 @@ const _dutchSourceAddHu = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Ezen a gépen mentve, a tárolóban még nincs. Elmegy, amint újra van kapcsolat — vagy most, a „Sor ürítése” paranccsal.',
   'Branch (optioneel)': 'Ág (nem kötelező)',
-  'let op: de standaardbranch is': 'figyelem: az alapértelmezett ág',
-  'jij werkt op': 'te ezen dolgozol:',
   'werkgeversnummer (EIN)': 'munkáltatói szám (EIN)',
   'laatste vier cijfers van een SSN': 'egy SSN utolsó négy számjegye',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7077,8 +7075,6 @@ const _dutchSourceAddHu = <String, String>{
       'Ennek a forge tanúsítványa nem megbízható. Saját üzemeltetésű forge esetén megtekintheted és megbízhatsz benne a Beállítások → Tárhely alatt.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Ennek a endpoint tanúsítványa nem megbízható. Saját üzemeltetésű endpoint esetén megtekintheted és megbízhatsz benne a Beállítások → Tárhely alatt.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'A forge tanúsítványa nem megbízható — önaláírt, lejárt, vagy más névre szól.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'A endpoint tanúsítványa nem megbízható — önaláírt, lejárt, vagy más névre szól.',
   'creditcardnummer': 'bankkártyaszám',
@@ -7112,8 +7108,6 @@ const _dutchSourceAddHu = <String, String>{
       'Be vagy jelentkezve, de itt nincs hozzáférésed. Nem a jelszó a gond — kérj jogosultságot az adminisztrátortól ehhez a mappához.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'A tokened érvényes, de ehhez nincs joga. Adj neki több jogosultságot, vagy várj, ha a forge korlátot alkalmaz.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'A token érvényes, de ehhez nincs joga — adj neki több jogosultságot a tárolón.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Bejelentkezve, de nincs hozzáférés — nem a jelszó a gond. Kérj jogosultságot ehhez a mappához.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7144,17 +7138,12 @@ const _dutchSourceAddHu = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Töltsd ki a kiszolgáló URL-jét, a tulajdonost és a tárolót',
   'de standaardbranch heet': 'az alapértelmezett ág neve',
-  'die wordt voortaan gebruikt': 'mostantól az lesz használva',
   'de repository is nog leeg; de eerste opslag vult hem':
       'a tároló még üres; az első mentés tölti fel',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'figyelem: ez a token csak olvashat, így a mentés meg fog hiúsulni',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'A bejelentkezés nem sikerült — ellenőrizd a tokent. Olvasási jog kell a tárolóhoz, és írási jog a mentéshez.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'A tároló nem található — vagy a tokened nem láthatja. Ellenőrizd a tulajdonost és a tároló nevét.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Ez a cím nem úgy válaszol, mint egy forge. Helyes a kiválasztott forge-típus?',
   'kenteken': 'rendszám',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Ennek a bemutatónak a nyelvéhez nincs kulcsszólista a személyes adatok különleges kategóriáihoz. Az ellenőrző számjegyes minták (adóazonosító, IBAN, útlevél) működnek; az olyan szavak, mint „diagnózis” vagy „gyanúsított”, nem ismerhetők fel.',

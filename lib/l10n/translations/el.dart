@@ -7159,8 +7159,6 @@ const _dutchSourceAddEl = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Αποθηκευμένο σε αυτόν τον υπολογιστή, όχι ακόμη στο αποθετήριο. Θα σταλεί μόλις υπάρξει ξανά σύνδεση — ή τώρα, με «Άδειασμα ουράς».',
   'Branch (optioneel)': 'Κλάδος (προαιρετικό)',
-  'let op: de standaardbranch is': 'προσοχή: ο προεπιλεγμένος κλάδος είναι',
-  'jij werkt op': 'εσύ εργάζεσαι στον',
   'werkgeversnummer (EIN)': 'αριθμός εργοδότη (EIN)',
   'laatste vier cijfers van een SSN': 'τα τέσσερα τελευταία ψηφία ενός SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7171,8 +7169,6 @@ const _dutchSourceAddEl = <String, String>{
       'Το πιστοποιητικό αυτού του forge δεν είναι έμπιστο. Σε αυτο-φιλοξενούμενο forge μπορείς να το δεις και να το εμπιστευτείς στις Ρυθμίσεις → Αποθήκευση.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Το πιστοποιητικό αυτού του τελικού σημείου δεν είναι έμπιστο. Σε αυτο-φιλοξενούμενο τελικού σημείου μπορείς να το δεις και να το εμπιστευτείς στις Ρυθμίσεις → Αποθήκευση.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Το πιστοποιητικό του forge δεν είναι έμπιστο — αυτο-υπογεγραμμένο, ληγμένο ή εκδοθέν σε άλλο όνομα.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Το πιστοποιητικό του τελικού σημείου δεν είναι έμπιστο — αυτο-υπογεγραμμένο, ληγμένο ή εκδοθέν σε άλλο όνομα.',
   'creditcardnummer': 'αριθμός πιστωτικής κάρτας',
@@ -7206,8 +7202,6 @@ const _dutchSourceAddEl = <String, String>{
       'Έχεις συνδεθεί, αλλά δεν έχεις πρόσβαση εδώ. Ο κωδικός σου δεν είναι το πρόβλημα — ζήτησε από τον διαχειριστή δικαιώματα σε αυτόν τον φάκελο.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Το διακριτικό σου είναι έγκυρο, αλλά δεν επιτρέπεται αυτό. Δώσε του περισσότερα δικαιώματα, ή περίμενε αν το forge επιβάλλει όριο.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Το διακριτικό είναι έγκυρο, αλλά δεν επιτρέπεται αυτό — δώσε του περισσότερα δικαιώματα στο αποθετήριο.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Συνδεδεμένος, αλλά χωρίς πρόσβαση — ο κωδικός σου δεν είναι το πρόβλημα. Ζήτησε δικαιώματα σε αυτόν τον φάκελο.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7238,17 +7232,12 @@ const _dutchSourceAddEl = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Συμπληρώστε URL διακομιστή, κάτοχο και αποθετήριο',
   'de standaardbranch heet': 'ο προεπιλεγμένος κλάδος ονομάζεται',
-  'die wordt voortaan gebruikt': 'αυτός θα χρησιμοποιείται από εδώ και πέρα',
   'de repository is nog leeg; de eerste opslag vult hem':
       'το αποθετήριο είναι ακόμη κενό· η πρώτη αποθήκευση θα το γεμίσει',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'προσοχή: αυτό το διακριτικό μπορεί μόνο να διαβάζει, άρα η αποθήκευση θα αποτύχει',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Η σύνδεση απέτυχε — ελέγξτε το διακριτικό. Χρειάζεται δικαίωμα ανάγνωσης στο αποθετήριο και εγγραφής για να αποθηκεύει.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Το αποθετήριο δεν βρέθηκε — ή το διακριτικό σου δεν επιτρέπεται να το δει. Έλεγξε τον κάτοχο και το όνομα αποθετηρίου.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Αυτή η διεύθυνση δεν απαντά σαν forge. Είναι σωστό το είδος forge που επέλεξες;',
   'kenteken': 'αριθμός κυκλοφορίας',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Για τη γλώσσα αυτής της παρουσίασης δεν υπάρχει λίστα λέξεων-κλειδιών για ειδικές κατηγορίες προσωπικών δεδομένων. Τα μοτίβα με ψηφίο ελέγχου (ΑΜΚΑ, IBAN, διαβατήριο) λειτουργούν· λέξεις όπως «διάγνωση» ή «ύποπτος» δεν αναγνωρίζονται.',

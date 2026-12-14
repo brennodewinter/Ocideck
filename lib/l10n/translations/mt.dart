@@ -7130,8 +7130,6 @@ const _dutchSourceAddMt = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Issejvjat fuq dan il-kompjuter, għadu mhux fir-repożitorju. Jitlaq malli jkun hemm konnessjoni mill-ġdid — jew issa, b\'"Battal il-kju".',
   'Branch (optioneel)': 'Fergħa (mhux obbligatorju)',
-  'let op: de standaardbranch is': 'nota: il-fergħa awtomatika hija',
-  'jij werkt op': 'inti qed taħdem fuq',
   'werkgeversnummer (EIN)': 'numru ta\' min iħaddem (EIN)',
   'laatste vier cijfers van een SSN': 'l-aħħar erba\' ċifri ta\' SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7142,8 +7140,6 @@ const _dutchSourceAddMt = <String, String>{
       'Iċ-ċertifikat ta\' dan il-forge mhuwiex fdat. Fuq forge tiegħek stess tista\' tarah u tagħżel li tafdah taħt Settings → Ħażna.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Iċ-ċertifikat ta\' dan il-endpoint mhuwiex fdat. Fuq endpoint tiegħek stess tista\' tarah u tagħżel li tafdah taħt Settings → Ħażna.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Iċ-ċertifikat tal-forge mhuwiex fdat — iffirmat minnu nnifsu, skadut, jew maħruġ f\'isem ieħor.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Iċ-ċertifikat tal-endpoint mhuwiex fdat — iffirmat minnu nnifsu, skadut, jew maħruġ f\'isem ieħor.',
   'creditcardnummer': 'numru tal-karta tal-kreditu',
@@ -7177,8 +7173,6 @@ const _dutchSourceAddMt = <String, String>{
       'Inti llogjat, imma m\'għandekx aċċess hawn. Il-password mhijiex il-problema — itlob lill-amministratur drittijiet fuq din il-folder.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'It-token tiegħek huwa validu, imma m\'huwiex permess jagħmel dan. Agħtih aktar drittijiet, jew stenna jekk il-forge qed japplika limitu.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'It-token huwa validu, imma m\'huwiex permess jagħmel dan — agħtih aktar drittijiet fuq ir-repożitorju.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Illogjat, imma bla aċċess — il-password mhijiex il-problema. Itlob drittijiet fuq din il-folder.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7209,17 +7203,12 @@ const _dutchSourceAddMt = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Imla l-URL tas-server, is-sid u r-repożitorju',
   'de standaardbranch heet': 'il-fergħa awtomatika jisimha',
-  'die wordt voortaan gebruikt': 'dik se tintuża minn issa \'l quddiem',
   'de repository is nog leeg; de eerste opslag vult hem':
       'ir-repożitorju għadu vojt; l-ewwel salvataġġ jimlieh',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'nota: dan it-token jista\' jaqra biss, għalhekk is-salvataġġ jfalli',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Il-login falla — iċċekkja t-token. Jeħtieġ aċċess għall-qari tar-repożitorju, u għall-kitba biex ikun jista\' jsalva.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Ir-repożitorju ma nstabx — jew it-token tiegħek ma jistax jarah. Iċċekkja s-sid u l-isem tar-repożitorju.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Dan l-indirizz ma jweġibx bħal forge. It-tip ta\' forge li għażilt huwa korrett?',
   'kenteken': 'numru tar-reġistrazzjoni',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Għal-lingwa ta\' din il-preżentazzjoni ma hemmx lista ta\' kliem ewlieni għal kategoriji speċjali ta\' data personali. Mudelli b\'ċifra ta\' kontroll (ID, IBAN, passaport) jaħdmu; kliem bħal "dijanjosi" jew "suspettat" ma jingħarfux.',

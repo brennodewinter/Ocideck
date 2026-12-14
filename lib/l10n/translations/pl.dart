@@ -7081,8 +7081,6 @@ const _dutchSourceAddPl = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Zapisane na tym komputerze, jeszcze nie w repozytorium. Trafi tam, gdy tylko wróci połączenie — albo teraz, przez "Opróżnij kolejkę".',
   'Branch (optioneel)': 'Gałąź (opcjonalnie)',
-  'let op: de standaardbranch is': 'uwaga: gałąź domyślna to',
-  'jij werkt op': 'ty pracujesz na',
   'werkgeversnummer (EIN)': 'numer pracodawcy (EIN)',
   'laatste vier cijfers van een SSN': 'ostatnie cztery cyfry numeru SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7093,8 +7091,6 @@ const _dutchSourceAddPl = <String, String>{
       'Certyfikat tego forge nie jest zaufany. We własnym forge możesz go obejrzeć i zaufać mu w Ustawienia → Magazyn.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Certyfikat tego punktu końcowego nie jest zaufany. We własnym punktu końcowego możesz go obejrzeć i zaufać mu w Ustawienia → Magazyn.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Certyfikat forge nie jest zaufany — samopodpisany, wygasły lub wystawiony na inną nazwę.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Certyfikat punktu końcowego nie jest zaufany — samopodpisany, wygasły lub wystawiony na inną nazwę.',
   'creditcardnummer': 'numer karty kredytowej',
@@ -7128,8 +7124,6 @@ const _dutchSourceAddPl = <String, String>{
       'Jesteś zalogowany, ale nie masz tu dostępu. Hasło nie jest problemem — poproś administratora o prawa do tego folderu.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Twój token jest ważny, ale nie ma na to uprawnień. Nadaj mu więcej praw albo poczekaj, jeśli forge stosuje limit.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Token jest ważny, ale nie ma na to uprawnień — nadaj mu więcej praw do repozytorium.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Zalogowano, ale brak dostępu — hasło nie jest problemem. Poproś o prawa do tego folderu.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7160,17 +7154,12 @@ const _dutchSourceAddPl = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Wypełnij adres URL serwera, właściciela i repozytorium',
   'de standaardbranch heet': 'gałąź domyślna nazywa się',
-  'die wordt voortaan gebruikt': 'od teraz będzie używana ta',
   'de repository is nog leeg; de eerste opslag vult hem':
       'repozytorium jest jeszcze puste; pierwszy zapis je wypełni',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'uwaga: ten token może tylko czytać, więc zapis się nie powiedzie',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Logowanie nie powiodło się — sprawdź token. Potrzebuje dostępu do odczytu repozytorium oraz do zapisu, aby móc zapisywać.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Nie znaleziono repozytorium — albo twój token nie może go zobaczyć. Sprawdź właściciela i nazwę repozytorium.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Ten adres nie odpowiada jak forge. Czy wybrany rodzaj forge jest właściwy?',
   'kenteken': 'numer rejestracyjny',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Dla języka tej prezentacji nie ma listy słów kluczowych dla szczególnych kategorii danych osobowych. Wzorce z cyfrą kontrolną (PESEL, IBAN, paszport) działają; słowa takie jak „diagnoza” czy „podejrzany” nie są rozpoznawane.',

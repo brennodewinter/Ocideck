@@ -6227,8 +6227,6 @@ const _dutchSourceAddFr = {
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Enregistré sur cet ordinateur, pas encore dans le dépôt. Il partira dès qu\'il y aura de nouveau une connexion — ou maintenant, avec « Vider la file ».',
   'Branch (optioneel)': 'Branche (facultatif)',
-  'let op: de standaardbranch is': 'attention : la branche par défaut est',
-  'jij werkt op': 'vous travaillez sur',
   'werkgeversnummer (EIN)': 'numéro d\'employeur (EIN)',
   'laatste vier cijfers van een SSN': 'quatre derniers chiffres d\'un SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -6239,8 +6237,6 @@ const _dutchSourceAddFr = {
       'Le certificat de ce forge n\'est pas approuvé. Sur un forge auto-hébergé, vous pouvez l\'afficher et lui faire confiance dans Paramètres → Stockage.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Le certificat de ce point de terminaison n\'est pas approuvé. Sur un point de terminaison auto-hébergé, vous pouvez l\'afficher et lui faire confiance dans Paramètres → Stockage.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Le certificat du forge n\'est pas approuvé : auto-signé, expiré ou établi à un autre nom.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Le certificat du point de terminaison n\'est pas approuvé : auto-signé, expiré ou établi à un autre nom.',
   'creditcardnummer': 'numéro de carte bancaire',
@@ -6274,8 +6270,6 @@ const _dutchSourceAddFr = {
       'Vous êtes connecté, mais vous n\'avez pas accès ici. Votre mot de passe n\'est pas en cause : demandez les droits sur ce dossier à l\'administrateur.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Votre jeton est valide, mais n\'a pas le droit de faire cela. Donnez-lui plus de droits, ou attendez si la forge applique une limite.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Le jeton est valide, mais n\'a pas le droit de faire cela — donnez-lui plus de droits sur le dépôt.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Connecté, mais sans accès — votre mot de passe n\'est pas en cause. Demandez les droits sur ce dossier.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -6306,17 +6300,12 @@ const _dutchSourceAddFr = {
   'Vul server-URL, eigenaar en repository in':
       'Renseignez l\'URL du serveur, le propriétaire et le dépôt',
   'de standaardbranch heet': 'la branche par défaut s\'appelle',
-  'die wordt voortaan gebruikt': 'elle sera utilisée désormais',
   'de repository is nog leeg; de eerste opslag vult hem':
       'le dépôt est encore vide ; le premier enregistrement le remplira',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'attention : ce jeton ne peut que lire, l\'enregistrement échouera donc',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Échec de la connexion — vérifiez le jeton. Il lui faut un accès en lecture au dépôt, et en écriture pour pouvoir enregistrer.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Dépôt introuvable — ou votre jeton n\'a pas le droit de le voir. Vérifiez le propriétaire et le nom du dépôt.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Cette adresse ne répond pas comme une forge. Le type de forge choisi est-il correct ?',
   'kenteken': 'plaque d\'immatriculation',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Il n\'existe pas de liste de mots-clés pour les catégories particulières de données personnelles dans la langue de cette présentation. Les motifs avec chiffre de contrôle (NIR, IBAN, passeport) fonctionnent ; des mots comme « diagnostic » ou « suspect » ne sont pas reconnus.',

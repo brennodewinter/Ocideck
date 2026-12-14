@@ -6150,8 +6150,6 @@ const _dutchSourceAddPap = {
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Wardá riba e komputadó aki, ainda no den e repositorio. Lo bai ora tin konekshon atrobe — of awor, ku "Bashí e kua".',
   'Branch (optioneel)': 'Branch (opshonal)',
-  'let op: de standaardbranch is': 'atenshon: e branch prinsipal ta',
-  'jij werkt op': 'bo ta traha riba',
   'werkgeversnummer (EIN)': 'number di dunadó di trabou (EIN)',
   'laatste vier cijfers van een SSN': 'último kuater sifra di un SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -6162,8 +6160,6 @@ const _dutchSourceAddPap = {
       'E sertifikado di e forge aki no ta konfiá. Riba un forge propio bo por wak e i konfia e na Konfigurashon → Almasenamentu.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'E sertifikado di e endpoint aki no ta konfiá. Riba un endpoint propio bo por wak e i konfia e na Konfigurashon → Almasenamentu.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'E sertifikado di e forge no ta konfiá — outo-firmá, vensí, of pone na un otro nòmber.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'E sertifikado di e endpoint no ta konfiá — outo-firmá, vensí, of pone na un otro nòmber.',
   'creditcardnummer': 'number di karchi di krédito',
@@ -6197,8 +6193,6 @@ const _dutchSourceAddPap = {
       'Bo ta logiá aden, pero bo no tin akseso aki. Bo kontraseña no ta e problema — pidi e administrador derecho riba e karpeta aki.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Bo token ta bálido, pero no tin mag pa esaki. Dun\'é mas derecho, of warda si e forge ta pone un límite.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'E token ta bálido, pero no tin mag pa esaki — dun\'é mas derecho riba e repositorio.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Logiá aden, pero sin akseso — bo kontraseña no ta e problema. Pidi derecho riba e karpeta aki.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -6229,17 +6223,12 @@ const _dutchSourceAddPap = {
   'Vul server-URL, eigenaar en repository in':
       'Yena URL di servidor, doño i repositorio',
   'de standaardbranch heet': 'e branch prinsipal yama',
-  'die wordt voortaan gebruikt': 'esei lo wòrdu usá for di awor',
   'de repository is nog leeg; de eerste opslag vult hem':
       'e repositorio ta bashí ainda; e promé warda lo yen\'é',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'atenshon: e token aki solamente por lesa, pues warda lo faya',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Login a faya — kontrolá e token. E tin mester di derecho di lesa e repositorio, i di skirbi pa por warda.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repositorio no hañá — of bo token no por mir\'é. Kontrolá doño i nòmber di repositorio.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'E adrès aki no ta kontestá manera un forge. E tipo di forge ku bo a skohe ta korekto?',
   'kenteken': 'number di plachi',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Pa e idioma di e presentashon aki no tin un lista di palabra klave pa datonan personal spesial. Patronchi ku sifra di kontrol (BSN, IBAN, pasaporte) ta funshoná; palabranan manera "diagnóstiko" òf "sospechoso" no ta wòrdu rekonosí.',

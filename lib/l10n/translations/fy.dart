@@ -6143,8 +6143,6 @@ const _dutchSourceAddFy = {
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Bewarre op dizze kompjûter, noch net yn de repository. Giet mei sadree\'t der wer ferbining is — of no, mei "Wachtrige leegje".',
   'Branch (optioneel)': 'Branch (opsjoneel)',
-  'let op: de standaardbranch is': 'let op: de standertbranch is',
-  'jij werkt op': 'do wurkest op',
   'werkgeversnummer (EIN)': 'wurkjouwersnûmer (EIN)',
   'laatste vier cijfers van een SSN': 'lêste fjouwer sifers fan in SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -6155,8 +6153,6 @@ const _dutchSourceAddFy = {
       'It sertifikaat fan dizze forge wurdt net fertroud. By in sels hoste forge kinst it besjen en fertrouwe by Ynstellingen → Opslach.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'It sertifikaat fan dizze endpoint wurdt net fertroud. By in sels hoste endpoint kinst it besjen en fertrouwe by Ynstellingen → Opslach.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'It sertifikaat fan de forge wurdt net fertroud — sels-ûndertekene, ferrûn, of op in oare namme steld.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'It sertifikaat fan de endpoint wurdt net fertroud — sels-ûndertekene, ferrûn, of op in oare namme steld.',
   'creditcardnummer': 'kredytkaartnûmer',
@@ -6190,8 +6186,6 @@ const _dutchSourceAddFy = {
       'Do bist oanmeld, mar hast hjir gjin tagong. Dyn wachtwurd is net it probleem — freegje de behearder om rjochten op dizze map.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Dyn token is jildich, mar mei dit net. Jou it mear rjochten, of wachtsje as de forge in limyt oplegt.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'It token is jildich, mar mei dit net — jou it mear rjochten op de repository.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Oanmeld, mar gjin tagong — dyn wachtwurd is net it probleem. Freegje rjochten op dizze map.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -6222,17 +6216,12 @@ const _dutchSourceAddFy = {
   'Vul server-URL, eigenaar en repository in':
       'Folje server-URL, eigner en repository yn',
   'de standaardbranch heet': 'de standertbranch hjit',
-  'die wordt voortaan gebruikt': 'dy wurdt tenei brûkt',
   'de repository is nog leeg; de eerste opslag vult hem':
       'de repository is noch leech; de earste opslach follet him',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'let op: dit token mei allinnich lêze, dus bewarjen sil mislearje',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Oanmelden mislearre — kontrolearje it token. It hat lêsrjochten op de repository nedich, en skriuwrjochten om bewarje te kinnen.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repository net fûn — of dyn token mei him net sjen. Kontrolearje eigner en repositorynamme.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Dit adres antwurdet net as in forge. Kloppet de soarte forge dy\'tst keazen hast?',
   'kenteken': 'kenteken',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Foar de taal fan dit deck is der gjin trefwurdlist foar bysûndere persoansgegevens. Patroanen mei in kontrôlesifer (BSN, IBAN, paspoart) wurkje wol; wurden as "diagnoaze" of "fertochte" wurde net herkend.',

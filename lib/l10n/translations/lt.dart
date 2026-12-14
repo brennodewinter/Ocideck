@@ -7050,8 +7050,6 @@ const _dutchSourceAddLt = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Įrašyta šiame kompiuteryje, dar ne saugykloje. Iškeliaus vos atsiradus ryšiui — arba dabar, pasirinkus „Išvalyti eilę“.',
   'Branch (optioneel)': 'Šaka (nebūtina)',
-  'let op: de standaardbranch is': 'dėmesio: numatytoji šaka yra',
-  'jij werkt op': 'jūs dirbate su',
   'werkgeversnummer (EIN)': 'darbdavio numeris (EIN)',
   'laatste vier cijfers van een SSN': 'paskutiniai keturi SSN skaitmenys',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7062,8 +7060,6 @@ const _dutchSourceAddLt = <String, String>{
       'Šio forge sertifikatas nėra patikimas. Savarankiškai talpinamame forge galite jį peržiūrėti ir juo pasitikėti skiltyje Nustatymai → Saugykla.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Šio endpoint sertifikatas nėra patikimas. Savarankiškai talpinamame endpoint galite jį peržiūrėti ir juo pasitikėti skiltyje Nustatymai → Saugykla.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'forge sertifikatas nėra patikimas — savarankiškai pasirašytas, nebegaliojantis arba išduotas kitam vardui.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'endpoint sertifikatas nėra patikimas — savarankiškai pasirašytas, nebegaliojantis arba išduotas kitam vardui.',
   'creditcardnummer': 'kredito kortelės numeris',
@@ -7097,8 +7093,6 @@ const _dutchSourceAddLt = <String, String>{
       'Esate prisijungę, bet čia neturite prieigos. Slaptažodis nėra problema — paprašykite administratoriaus teisių į šį aplanką.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Jūsų raktas galioja, bet tam neturi teisių. Suteikite jam daugiau teisių arba palaukite, jei forge taiko ribojimą.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Raktas galioja, bet tam neturi teisių — suteikite jam daugiau teisių saugyklai.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Prisijungta, bet prieigos nėra — slaptažodis nėra problema. Paprašykite teisių į šį aplanką.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7129,17 +7123,12 @@ const _dutchSourceAddLt = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Užpildykite serverio URL, savininką ir saugyklą',
   'de standaardbranch heet': 'numatytoji šaka vadinasi',
-  'die wordt voortaan gebruikt': 'nuo šiol bus naudojama ji',
   'de repository is nog leeg; de eerste opslag vult hem':
       'saugykla dar tuščia; pirmas įrašymas ją užpildys',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'dėmesio: šis raktas gali tik skaityti, todėl įrašyti nepavyks',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Prisijungti nepavyko — patikrinkite raktą. Jam reikia skaitymo teisių saugyklai ir rašymo teisių, kad galėtų įrašyti.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Saugykla nerasta — arba jūsų raktui neleidžiama jos matyti. Patikrinkite savininką ir saugyklos pavadinimą.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Šis adresas neatsako kaip forge. Ar pasirinktas forge tipas teisingas?',
   'kenteken': 'valstybinis numeris',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Šios pateikties kalbai nėra raktinių žodžių sąrašo ypatingų kategorijų asmens duomenims. Šablonai su kontroliniu skaitmeniu (asmens kodas, IBAN, pasas) veikia; žodžiai kaip „diagnozė“ ar „įtariamasis“ neatpažįstami.',

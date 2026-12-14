@@ -7026,8 +7026,6 @@ const _dutchSourceAddEt = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Salvestatud sellesse arvutisse, veel mitte hoidlasse. Läheb kaasa kohe, kui ühendus taastub — või kohe, valikuga „Tühjenda järjekord“.',
   'Branch (optioneel)': 'Haru (valikuline)',
-  'let op: de standaardbranch is': 'märkus: vaikeharu on',
-  'jij werkt op': 'sina töötad harul',
   'werkgeversnummer (EIN)': 'tööandja number (EIN)',
   'laatste vier cijfers van een SSN': 'SSN-i neli viimast numbrit',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7038,8 +7036,6 @@ const _dutchSourceAddEt = <String, String>{
       'Selle forge sertifikaati ei usaldata. Ise majutatud forge puhul saad seda vaadata ja usaldada jaotises Seaded → Salvestusruum.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Selle endpoint sertifikaati ei usaldata. Ise majutatud endpoint puhul saad seda vaadata ja usaldada jaotises Seaded → Salvestusruum.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'forge sertifikaati ei usaldata — ise allkirjastatud, aegunud või välja antud teisele nimele.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'endpoint sertifikaati ei usaldata — ise allkirjastatud, aegunud või välja antud teisele nimele.',
   'creditcardnummer': 'krediitkaardi number',
@@ -7073,8 +7069,6 @@ const _dutchSourceAddEt = <String, String>{
       'Oled sisse logitud, kuid sul pole siia ligipääsu. Parool ei ole probleem — küsi administraatorilt õigusi sellele kaustale.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Sinu luba on kehtiv, kuid ei tohi seda teha. Anna sellele rohkem õigusi või oota, kui forge rakendab piirangut.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Luba on kehtiv, kuid ei tohi seda teha — anna sellele hoidlale rohkem õigusi.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Sisse logitud, kuid ligipääsu pole — parool ei ole probleem. Küsi õigusi sellele kaustale.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7105,17 +7099,12 @@ const _dutchSourceAddEt = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Täida serveri URL, omanik ja hoidla',
   'de standaardbranch heet': 'vaikeharu nimi on',
-  'die wordt voortaan gebruikt': 'seda kasutatakse edaspidi',
   'de repository is nog leeg; de eerste opslag vult hem':
       'hoidla on veel tühi; esimene salvestus täidab selle',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'märkus: see luba lubab ainult lugeda, seega salvestamine ebaõnnestub',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Sisselogimine ebaõnnestus — kontrolli luba. See vajab hoidla lugemisõigust ja salvestamiseks kirjutamisõigust.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Hoidlat ei leitud — või sinu luba ei tohi seda näha. Kontrolli omanikku ja hoidla nime.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'See aadress ei vasta nagu forge. Kas valitud forge\'i tüüp on õige?',
   'kenteken': 'registreerimisnumber',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Selle esitluse keele jaoks pole eriliigiliste isikuandmete märksõnaloendit. Kontrollnumbriga mustrid (isikukood, IBAN, pass) töötavad; sõnu nagu "diagnoos" või "kahtlustatav" ei tuvastata.',

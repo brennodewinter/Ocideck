@@ -7099,8 +7099,6 @@ const _dutchSourceAddBg = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Запазено на този компютър, още не в хранилището. Ще замине веднага щом има връзка — или сега, с „Изпразване на опашката“.',
   'Branch (optioneel)': 'Клон (по избор)',
-  'let op: de standaardbranch is': 'внимание: клонът по подразбиране е',
-  'jij werkt op': 'вие работите на',
   'werkgeversnummer (EIN)': 'номер на работодател (EIN)',
   'laatste vier cijfers van een SSN': 'последните четири цифри на SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7111,8 +7109,6 @@ const _dutchSourceAddBg = <String, String>{
       'Сертификатът на този forge не е доверен. При собствен forge можете да го прегледате и да му се доверите в Настройки → Хранилище.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Сертификатът на този endpoint не е доверен. При собствен endpoint можете да го прегледате и да му се доверите в Настройки → Хранилище.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Сертификатът на forge не е доверен — самоподписан, изтекъл или издаден на друго име.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Сертификатът на endpoint не е доверен — самоподписан, изтекъл или издаден на друго име.',
   'creditcardnummer': 'номер на кредитна карта',
@@ -7146,8 +7142,6 @@ const _dutchSourceAddBg = <String, String>{
       'Влезли сте, но нямате достъп тук. Паролата не е проблемът — поискайте от администратора права за тази папка.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Токенът ви е валиден, но няма права за това. Дайте му повече права или изчакайте, ако форджът налага ограничение.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Токенът е валиден, но няма права за това — дайте му повече права върху хранилището.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Влезли сте, но без достъп — паролата не е проблемът. Поискайте права за тази папка.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7178,17 +7172,12 @@ const _dutchSourceAddBg = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Попълнете URL на сървъра, собственик и хранилище',
   'de standaardbranch heet': 'клонът по подразбиране се казва',
-  'die wordt voortaan gebruikt': 'оттук нататък ще се използва той',
   'de repository is nog leeg; de eerste opslag vult hem':
       'хранилището все още е празно; първото запазване ще го запълни',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'внимание: този токен може само да чете, така че запазването ще се провали',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Влизането е неуспешно — проверете токена. Нужни са му права за четене на хранилището и за писане, за да може да записва.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Хранилището не е намерено — или токенът ви няма право да го вижда. Проверете собственика и името на хранилището.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Този адрес не отговаря като фордж. Правилен ли е избраният вид фордж?',
   'kenteken': 'регистрационен номер',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'За езика на тази презентация няма списък с ключови думи за специални категории лични данни. Шаблоните с контролна цифра (ЕГН, IBAN, паспорт) работят; думи като „диагноза“ или „заподозрян“ не се разпознават.',

@@ -6214,8 +6214,6 @@ const _dutchSourceAddIt = {
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Salvato su questo computer, non ancora nel repository. Partirà appena ci sarà di nuovo connessione — o subito, con "Svuota coda".',
   'Branch (optioneel)': 'Ramo (facoltativo)',
-  'let op: de standaardbranch is': 'attenzione: il ramo predefinito è',
-  'jij werkt op': 'tu stai lavorando su',
   'werkgeversnummer (EIN)': 'numero di datore di lavoro (EIN)',
   'laatste vier cijfers van een SSN': 'ultime quattro cifre di un SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -6226,8 +6224,6 @@ const _dutchSourceAddIt = {
       'Il certificato di questo forge non è attendibile. Su un forge self-hosted puoi visualizzarlo e sceglierlo come attendibile in Impostazioni → Archiviazione.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Il certificato di questo endpoint non è attendibile. Su un endpoint self-hosted puoi visualizzarlo e sceglierlo come attendibile in Impostazioni → Archiviazione.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Il certificato del forge non è attendibile: autofirmato, scaduto o intestato a un altro nome.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Il certificato del endpoint non è attendibile: autofirmato, scaduto o intestato a un altro nome.',
   'creditcardnummer': 'numero di carta di credito',
@@ -6262,8 +6258,6 @@ const _dutchSourceAddIt = {
       'Hai effettuato l\'accesso, ma non hai i permessi qui. La password non è il problema: chiedi all\'amministratore i diritti su questa cartella.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Il tuo token è valido, ma non è autorizzato a farlo. Concedigli più permessi, oppure attendi se la forge applica un limite.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Il token è valido, ma non è autorizzato a farlo: concedigli più permessi sul repository.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Accesso effettuato, ma nessun permesso: la password non è il problema. Chiedi i diritti su questa cartella.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -6294,17 +6288,12 @@ const _dutchSourceAddIt = {
   'Vul server-URL, eigenaar en repository in':
       'Compila URL del server, proprietario e repository',
   'de standaardbranch heet': 'il ramo predefinito si chiama',
-  'die wordt voortaan gebruikt': 'verrà usato d\'ora in poi',
   'de repository is nog leeg; de eerste opslag vult hem':
       'il repository è ancora vuoto; il primo salvataggio lo riempirà',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'attenzione: questo token può solo leggere, quindi il salvataggio fallirà',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Accesso non riuscito — controlla il token. Serve accesso in lettura al repository e in scrittura per poter salvare.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repository non trovato — oppure il tuo token non può vederlo. Controlla proprietario e nome del repository.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Questo indirizzo non risponde come una forge. Il tipo di forge scelto è corretto?',
   'kenteken': 'targa del veicolo',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Per la lingua di questa presentazione non esiste un elenco di parole chiave per le categorie particolari di dati personali. I modelli con cifra di controllo (codice fiscale, IBAN, passaporto) funzionano; parole come "diagnosi" o "indagato" non vengono riconosciute.',

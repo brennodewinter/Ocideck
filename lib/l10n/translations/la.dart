@@ -7060,8 +7060,6 @@ const _dutchSourceAddLa = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'In hoc computatro servatum, nondum in promptuario. Ibit simulac nexus redierit — vel nunc, per "Ordinem vacuare".',
   'Branch (optioneel)': 'Ramus (optativus)',
-  'let op: de standaardbranch is': 'cave: ramus praedefinitus est',
-  'jij werkt op': 'tu in eo laboras',
   'werkgeversnummer (EIN)': 'numerus conductoris (EIN)',
   'laatste vier cijfers van een SSN': 'quattuor ultimae notae SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7072,8 +7070,6 @@ const _dutchSourceAddLa = <String, String>{
       'Testimonium huius forge non creditur. In forge proprio id inspicere et ei credere potes apud Optiones → Repositorium.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Testimonium huius endpoint non creditur. In endpoint proprio id inspicere et ei credere potes apud Optiones → Repositorium.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Testimonium forge non creditur — a se signatum, exspiratum, vel alii nomini datum.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Testimonium endpoint non creditur — a se signatum, exspiratum, vel alii nomini datum.',
   'creditcardnummer': 'numerus chartae creditoriae',
@@ -7107,8 +7103,6 @@ const _dutchSourceAddLa = <String, String>{
       'Admissus es, sed hic aditum non habes. Tessera tua non est impedimentum — administratorem de iuribus in hac plica roga.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Signum tuum validum est, sed hoc facere non licet. Plura iura ei da, vel exspecta si officina modum imponit.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Signum validum est, sed hoc facere non licet — plura iura in promptuario ei da.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Admissus, sed sine aditu — tessera tua non est impedimentum. Iura in hac plica pete.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7139,17 +7133,12 @@ const _dutchSourceAddLa = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'URL servitoris, dominum et promptuarium comple',
   'de standaardbranch heet': 'ramus praedefinitus vocatur',
-  'die wordt voortaan gebruikt': 'is posthac adhibebitur',
   'de repository is nog leeg; de eerste opslag vult hem':
       'promptuarium adhuc vacuum est; prima servatio id implebit',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'cave: hoc signum tantum legere potest, ergo servatio deficiet',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Aditus defecit — signum inspice. Ius legendi promptuarium requirit, et ius scribendi ut servare possis.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Promptuarium non inventum — vel signum tuum id videre non licet. Dominum et nomen promptuarii inspice.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Haec inscriptio non ut officina respondet. Rectumne est genus officinae quod elegisti?',
   'kenteken': 'numerus vehiculi',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Pro lingua huius fasciculi nullus est index verborum clavium pro singularibus generibus datorum personalium. Formae cum numero probationis (BSN, IBAN, diploma) valent; verba ut "diagnosis" vel "suspectus" non agnoscuntur.',

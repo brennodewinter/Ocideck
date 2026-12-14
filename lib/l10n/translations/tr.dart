@@ -911,8 +911,6 @@ const _dutchSourceTr = {
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Bu bilgisayara kaydedildi, henüz repository\'ye değil. Bağlantı yeniden kurulur kurulmaz gönderilir — ya da hemen, "Kuyruğu boşalt" ile.',
   'Branch (optioneel)': 'Branch (isteğe bağlı)',
-  'let op: de standaardbranch is': 'dikkat: varsayılan branch',
-  'jij werkt op': 'çalıştığınız branch',
   'werkgeversnummer (EIN)': 'işveren numarası (EIN)',
   'laatste vier cijfers van een SSN': 'bir SSN\'in son dört hanesi',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -923,8 +921,6 @@ const _dutchSourceTr = {
       'Forge\'un sertifikasına güvenilmiyor. Kendi barındırdığınız bir forge\'da sertifikayı Ayarlar → Depolama bölümünde görüntüleyip güvenebilirsiniz.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Endpoint\'in sertifikasına güvenilmiyor. Kendi barındırdığınız bir endpoint\'te sertifikayı Ayarlar → Depolama bölümünde görüntüleyip güvenebilirsiniz.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Forge\'un sertifikasına güvenilmiyor — kendinden imzalı, süresi dolmuş veya başka bir ada düzenlenmiş.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Endpoint\'in sertifikasına güvenilmiyor — kendinden imzalı, süresi dolmuş veya başka bir ada düzenlenmiş.',
   'creditcardnummer': 'kredi kartı numarası',
@@ -958,8 +954,6 @@ const _dutchSourceTr = {
       'Oturumunuz açık, ancak burada erişiminiz yok. Sorun parolanız değil — bu klasör için yöneticiden yetki isteyin.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Belirteciniz geçerli, ancak buna izni yok. Ona daha fazla yetki verin veya forge bir sınır uyguluyorsa bekleyin.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Belirteç geçerli, ancak buna izni yok — ona repository üzerinde daha fazla yetki verin.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Oturum açık, ama erişim yok — sorun parolanız değil. Bu klasör için yetki isteyin.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -990,17 +984,12 @@ const _dutchSourceTr = {
   'Vul server-URL, eigenaar en repository in':
       'Sunucu URL\'sini, sahibi ve repository\'yi girin',
   'de standaardbranch heet': 'varsayılan branch\'in adı',
-  'die wordt voortaan gebruikt': 'bundan sonra o kullanılacak',
   'de repository is nog leeg; de eerste opslag vult hem':
       'repository henüz boş; ilk kayıt onu dolduracak',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'dikkat: bu belirteç yalnızca okuyabilir, bu yüzden kaydetme başarısız olacak',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Oturum açma başarısız — belirteci denetleyin. Repository üzerinde okuma yetkisine, kaydedebilmek için de yazma yetkisine ihtiyacı var.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repository bulunamadı — ya da belirtecinizin onu görme izni yok. Sahibi ve repository adını denetleyin.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Bu adres bir forge gibi yanıt vermiyor. Seçtiğiniz forge türü doğru mu?',
   'kenteken': 'araç plakası',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Bu sunumun dili için özel nitelikli kişisel verilere dair bir anahtar kelime listesi yok. Kontrol haneli desenler (ulusal kimlik numarası, IBAN, pasaport) çalışır; "teşhis" veya "şüpheli" gibi kelimeler tanınmaz.',

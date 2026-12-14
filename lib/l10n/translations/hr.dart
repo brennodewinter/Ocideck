@@ -7043,8 +7043,6 @@ const _dutchSourceAddHr = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Spremljeno na ovom računalu, još nije u repozitoriju. Ide čim ponovno bude veze — ili sada, s "Isprazni red".',
   'Branch (optioneel)': 'Grana (neobavezno)',
-  'let op: de standaardbranch is': 'napomena: zadana grana je',
-  'jij werkt op': 'vi radite na',
   'werkgeversnummer (EIN)': 'broj poslodavca (EIN)',
   'laatste vier cijfers van een SSN': 'posljednje četiri znamenke SSN-a',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7055,8 +7053,6 @@ const _dutchSourceAddHr = <String, String>{
       'Certifikat ovog forge nije pouzdan. Na samostalno hostanom forge možete ga pregledati i označiti pouzdanim u Postavke → Pohrana.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Certifikat ovog endpoint nije pouzdan. Na samostalno hostanom endpoint možete ga pregledati i označiti pouzdanim u Postavke → Pohrana.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Certifikat forge nije pouzdan — samopotpisan, istekao ili izdan na drugo ime.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Certifikat endpoint nije pouzdan — samopotpisan, istekao ili izdan na drugo ime.',
   'creditcardnummer': 'broj kreditne kartice',
@@ -7090,8 +7086,6 @@ const _dutchSourceAddHr = <String, String>{
       'Prijavljeni ste, ali ovdje nemate pristup. Lozinka nije problem — zatražite od administratora prava na ovu mapu.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Vaš token je valjan, ali ovo ne smije. Dajte mu više prava ili pričekajte ako forge nameće ograničenje.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Token je valjan, ali ovo ne smije — dajte mu više prava na repozitorij.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Prijavljeni ste, ali bez pristupa — lozinka nije problem. Zatražite prava na ovu mapu.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7122,17 +7116,12 @@ const _dutchSourceAddHr = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Ispunite URL poslužitelja, vlasnika i repozitorij',
   'de standaardbranch heet': 'zadana grana zove se',
-  'die wordt voortaan gebruikt': 'ona će se odsad koristiti',
   'de repository is nog leeg; de eerste opslag vult hem':
       'repozitorij je još prazan; prvo spremanje će ga popuniti',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'napomena: ovaj token smije samo čitati, pa spremanje neće uspjeti',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Prijava nije uspjela — provjerite token. Treba mu pravo čitanja repozitorija i pisanja da bi mogao spremati.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repozitorij nije pronađen — ili ga vaš token ne smije vidjeti. Provjerite vlasnika i naziv repozitorija.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Ova adresa ne odgovara kao forge. Je li vrsta forgea koju ste odabrali točna?',
   'kenteken': 'registarska oznaka',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Za jezik ove prezentacije ne postoji popis ključnih riječi za posebne kategorije osobnih podataka. Uzorci s kontrolnom znamenkom (OIB, IBAN, putovnica) rade; riječi poput "dijagnoza" ili "osumnjičenik" ne prepoznaju se.',

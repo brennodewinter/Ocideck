@@ -7069,8 +7069,6 @@ const _dutchSourceAddGsw = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Uf däm Computer gspeicheret, no nid im Repository. Gaht mit, sobald wieder e Verbindig da isch — oder jetz, mit "Warteschlange leere".',
   'Branch (optioneel)': 'Branch (optional)',
-  'let op: de standaardbranch is': 'Achtig: de Standardbranch isch',
-  'jij werkt op': 'du schaffsch uf',
   'werkgeversnummer (EIN)': 'Arbetgäbernummere (EIN)',
   'laatste vier cijfers van een SSN': 'letschti vier Ziffere vonere SSN',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7081,8 +7079,6 @@ const _dutchSourceAddGsw = <String, String>{
       'Em Zertifikat vo däm Forge wird nid vertrout. Bi mene sälber ghoschtete Forge chasch es under Istellige → Spycher aluege und ihm vertroue.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Em Zertifikat vo däm endpoint wird nid vertrout. Bi mene sälber ghoschtete endpoint chasch es under Istellige → Spycher aluege und ihm vertroue.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'Em Zertifikat vom Forge wird nid vertrout — sälbersigniert, abgloffe, oder uf en andere Name usgstellt.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'Em Zertifikat vom endpoint wird nid vertrout — sälbersigniert, abgloffe, oder uf en andere Name usgstellt.',
   'creditcardnummer': 'Kreditcharte-Nummere',
@@ -7116,8 +7112,6 @@ const _dutchSourceAddGsw = <String, String>{
       'Du bisch ahgmäldet, hesch aber da kein Zuegriff. Dis Passwort isch nid s Problem — frag de Administrator um Rächt für dä Ordner.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Dis Token isch gültig, darf das aber nid. Gib em meh Rächt, oder wart, wenn d Forge e Limite setzt.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'S Token isch gültig, darf das aber nid — gib em meh Rächt uf s Repository.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Ahgmäldet, aber kein Zuegriff — dis Passwort isch nid s Problem. Frag um Rächt für dä Ordner.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7148,17 +7142,12 @@ const _dutchSourceAddGsw = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Fülle Server-URL, Bsitzer und Repository us',
   'de standaardbranch heet': 'de Standardbranch heisst',
-  'die wordt voortaan gebruikt': 'dä wird ab jetz bruucht',
   'de repository is nog leeg; de eerste opslag vult hem':
       's Repository isch no läär; s erste Speichere füllt\'s',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'Achtig: das Token darf nume läse, s Speichere wird also fähle',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Ahmälde het nid klappet — prüef s Token. Es bruucht Läsrächt uf s Repository und Schrybrächt zum Speichere.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repository nid gfunde — oder dis Token darf\'s nid gseh. Prüef Bsitzer und Repository-Name.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Die Adrässe antwortet nid wie e Forge. Stimmt d Forge-Art wo du gwählt hesch?',
   'kenteken': 'Autonummere',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Für d Sproch vo dere Presentation git s kei Stichwortlischte für bsunderi persönlichi Date. Muschter mit ere Prüefziffere (Steuer-ID, IBAN, Pass) laufe; Wörter wie "Diagnose" oder "Verdächtige" wärde nid erkennt.',

@@ -7045,8 +7045,6 @@ const _dutchSourceAddFi = <String, String>{
   'Opgeslagen op deze computer, nog niet in de repository. Gaat mee zodra er weer verbinding is — of nu, met "Wachtrij legen".':
       'Tallennettu tälle tietokoneelle, ei vielä repositorioon. Lähtee heti kun yhteys palaa — tai nyt, valinnalla "Tyhjennä jono".',
   'Branch (optioneel)': 'Haara (valinnainen)',
-  'let op: de standaardbranch is': 'huomio: oletushaara on',
-  'jij werkt op': 'sinä työskentelet haarassa',
   'werkgeversnummer (EIN)': 'työnantajanumero (EIN)',
   'laatste vier cijfers van een SSN': 'SSN-numeron neljä viimeistä numeroa',
   'geboortedatum, postcode en geslacht samen — die drie wijzen meestal één persoon aan, ook zonder naam':
@@ -7057,8 +7055,6 @@ const _dutchSourceAddFi = <String, String>{
       'Tämän forge varmennetta ei luoteta. Itse ylläpidetyllä forge voit tarkastella sitä ja luottaa siihen kohdassa Asetukset → Tallennus.',
   'Het certificaat van het endpoint wordt niet vertrouwd. Bij een zelf gehost endpoint kun je het bekijken en vertrouwen bij Instellingen → Opslag.':
       'Tämän päätepisteen varmennetta ei luoteta. Itse ylläpidetyllä päätepisteen voit tarkastella sitä ja luottaa siihen kohdassa Asetukset → Tallennus.',
-  'Het certificaat van de forge wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
-      'forge varmennetta ei luoteta — itse allekirjoitettu, vanhentunut tai myönnetty toiselle nimelle.',
   'Het certificaat van het endpoint wordt niet vertrouwd — zelfondertekend, verlopen, of op een andere naam gesteld.':
       'päätepisteen varmennetta ei luoteta — itse allekirjoitettu, vanhentunut tai myönnetty toiselle nimelle.',
   'creditcardnummer': 'luottokortin numero',
@@ -7092,8 +7088,6 @@ const _dutchSourceAddFi = <String, String>{
       'Olet kirjautunut sisään, mutta sinulla ei ole tänne pääsyä. Salasana ei ole ongelma — pyydä ylläpitäjältä oikeuksia tähän kansioon.',
   'Je token is geldig, maar mag dit niet. Geef het meer rechten, of wacht als de forge een limiet oplegt.':
       'Tunnuksesi on kelvollinen, mutta sillä ei ole tähän lupaa. Anna sille lisää oikeuksia tai odota, jos forge rajoittaa.',
-  'Het token is geldig, maar mag dit niet — geef het meer rechten op de repository.':
-      'Tunnus on kelvollinen, mutta sillä ei ole tähän lupaa — anna sille lisää oikeuksia repositorioon.',
   'Aangemeld, maar geen toegang — je wachtwoord is niet het probleem. Vraag rechten op deze map.':
       'Kirjautunut, mutta ei pääsyä — salasana ei ole ongelma. Pyydä oikeuksia tähän kansioon.',
   'Dit lijkt een volledige DAV-URL. Bij Nextcloud leidt OciDeck dat pad zelf af — hier hoort alleen de server te staan.':
@@ -7124,17 +7118,12 @@ const _dutchSourceAddFi = <String, String>{
   'Vul server-URL, eigenaar en repository in':
       'Täytä palvelimen URL, omistaja ja repositorio',
   'de standaardbranch heet': 'oletushaaran nimi on',
-  'die wordt voortaan gebruikt': 'sitä käytetään tästä lähtien',
   'de repository is nog leeg; de eerste opslag vult hem':
       'repositorio on vielä tyhjä; ensimmäinen tallennus täyttää sen',
   'let op: dit token mag alleen lezen, dus opslaan zal mislukken':
       'huomio: tämä tunnus saa vain lukea, joten tallennus epäonnistuu',
-  'Aanmelden mislukt — controleer het token. Het heeft leesrechten op de repository nodig, en schrijfrechten om te kunnen opslaan.':
-      'Kirjautuminen epäonnistui — tarkista tunnus. Se tarvitsee lukuoikeuden repositorioon ja kirjoitusoikeuden tallentaakseen.',
   'Repository niet gevonden — of je token mag hem niet zien. Controleer eigenaar en repositorynaam.':
       'Repositoriota ei löytynyt — tai tunnuksesi ei saa nähdä sitä. Tarkista omistaja ja repositorion nimi.',
-  'Dit adres antwoordt niet als een forge. Klopt de soort forge die je hebt gekozen?':
-      'Tämä osoite ei vastaa forgen tavoin. Onko valitsemasi forge-tyyppi oikea?',
   'kenteken': 'rekisterinumero',
   'Voor de taal van dit deck is er geen trefwoordenlijst voor bijzondere persoonsgegevens. Patronen met een controlegetal (BSN, IBAN, paspoort) werken wel; woorden als "diagnose" of "verdachte" worden niet herkend.':
       'Tämän esityksen kielelle ei ole avainsanaluetteloa erityisiin henkilötietoryhmiin. Tarkistusnumerolliset kuviot (hetu, IBAN, passi) toimivat; sanoja kuten "diagnoosi" tai "epäilty" ei tunnisteta.',
