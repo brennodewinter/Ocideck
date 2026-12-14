@@ -2464,7 +2464,6 @@ const _dutchSourceAddMt = <String, String>{
   'Grootte': 'Daqs',
   'Het bestand kon niet worden gelezen.': 'Il-fajl ma setax jinqara',
   'Het bronbestand blijft ongewijzigd.': 'Il-fajl sors jibqa\' mingħajr bidla',
-  'Stop': 'Ieqaf',
   'Transcriberen': 'Transkrivi',
   'Transcriberen…': 'Transkrivi…',
   'Uploaden en transcriberen': 'Tella\' u transkrivi',

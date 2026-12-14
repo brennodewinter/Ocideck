@@ -2440,7 +2440,6 @@ const _dutchSourceAddLt = <String, String>{
   'Grootte': 'Dydis',
   'Het bestand kon niet worden gelezen.': 'Failo nepavyko perskaityti.',
   'Het bronbestand blijft ongewijzigd.': 'Šaltinio failas lieka nepakeistas.',
-  'Stop': 'Stabdyti',
   'Transcriberen': 'Transkribuoti',
   'Transcriberen…': 'Transkribuoti…',
   'Uploaden en transcriberen': 'Įkelti ir transkribuoti',

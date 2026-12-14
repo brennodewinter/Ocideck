@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.30+72",
-  "documentNamespace": "https://ocideck.app/spdx/80294315-2b9b-5cce-8e5e-483b972b3f36",
+  "documentNamespace": "https://ocideck.app/spdx/f5de9cb3-8a21-5266-89c4-d07775090532",
   "creationInfo": {
-    "created": "2026-12-13T21:51:28.708082Z",
+    "created": "2026-12-14T15:19:41.448059Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -56,13 +56,13 @@
     {
       "SPDXID": "SPDXRef-2-ai-client",
       "name": "ai_client",
-      "versionInfo": "0.3.0",
+      "versionInfo": "0.4.0",
       "supplier": "Organization: pawprint.vigilis.online",
       "downloadLocation": "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git",
       "filesAnalyzed": false,
       "licenseConcluded": "EUPL-1.2",
       "licenseDeclared": "EUPL-1.2",
-      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 381d0f40801f400f81f0f409071a7ba5bc7df530; package subpath packages/ai_client.",
+      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit b3c73348f0bf053428c225e1293ff17dae493758; package subpath packages/ai_client.",
       "comment": "Source: git."
     },
     {
@@ -126,25 +126,25 @@
     {
       "SPDXID": "SPDXRef-6-app-localizations",
       "name": "app_localizations",
-      "versionInfo": "0.1.0",
+      "versionInfo": "0.3.0",
       "supplier": "Organization: pawprint.vigilis.online",
       "downloadLocation": "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git",
       "filesAnalyzed": false,
       "licenseConcluded": "EUPL-1.2",
       "licenseDeclared": "EUPL-1.2",
-      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 73822a01339b6e601f8b84ada2e529d3db33d81d; package subpath packages/app_localizations.",
+      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit b3c73348f0bf053428c225e1293ff17dae493758; package subpath packages/app_localizations.",
       "comment": "Source: git."
     },
     {
       "SPDXID": "SPDXRef-7-app-settings",
       "name": "app_settings",
-      "versionInfo": "0.1.0",
+      "versionInfo": "0.2.0",
       "supplier": "Organization: pawprint.vigilis.online",
       "downloadLocation": "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git",
       "filesAnalyzed": false,
       "licenseConcluded": "EUPL-1.2",
       "licenseDeclared": "EUPL-1.2",
-      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit 5cc9302493392e3e5344eead1d9168bedd1beefe; package subpath packages/app_settings.",
+      "sourceInfo": "Resolved from https://pawprint.vigilis.online/LibreKAT/AppFoundation.git at commit b3c73348f0bf053428c225e1293ff17dae493758; package subpath packages/app_settings.",
       "comment": "Source: git."
     },
     {
@@ -6378,6 +6378,11 @@
       "relatedSpdxElement": "SPDXRef-115-network-guard"
     },
     {
+      "spdxElementId": "SPDXRef-2-ai-client",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-139-posix"
+    },
+    {
       "spdxElementId": "SPDXRef-3-analyzer",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-1--fe-analyzer-shared"
@@ -6476,6 +6481,11 @@
       "spdxElementId": "SPDXRef-6-app-localizations",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-59-flutter"
+    },
+    {
+      "spdxElementId": "SPDXRef-7-app-settings",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-25-crypto"
     },
     {
       "spdxElementId": "SPDXRef-7-app-settings",

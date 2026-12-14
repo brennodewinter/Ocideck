@@ -26,7 +26,9 @@ import 'package:app_localizations/app_language_registry.dart';
 
 // Same order/codes as _dutchSourceStrings in app_localizations.dart (nl is the
 // source language and needs no translation).
-final langs = AppLanguages.names.keys.where((code) => code != 'nl').toList();
+final langs = AppLanguages.standardNames.keys
+    .where((code) => code != 'nl')
+    .toList();
 
 String cap(String code) => code[0].toUpperCase() + code.substring(1);
 

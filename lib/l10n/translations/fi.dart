@@ -2434,7 +2434,6 @@ const _dutchSourceAddFi = <String, String>{
   'Het bestand kon niet worden gelezen.': 'Tiedostoa ei voitu lukea.',
   'Het bronbestand blijft ongewijzigd.':
       'Lähdetiedosto säilyy muuttumattomana.',
-  'Stop': 'Pysäytä',
   'Transcriberen': 'Transkriboi',
   'Transcriberen…': 'Transkriboi…',
   'Uploaden en transcriberen': 'Lataa ja transkriboi',

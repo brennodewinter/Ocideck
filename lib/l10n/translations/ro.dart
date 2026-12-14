@@ -2454,7 +2454,6 @@ const _dutchSourceAddRo = <String, String>{
   'Grootte': 'Dimensiune',
   'Het bestand kon niet worden gelezen.': 'Fișierul nu a putut fi citit.',
   'Het bronbestand blijft ongewijzigd.': 'Fișierul sursă rămâne neschimbat.',
-  'Stop': 'Oprește',
   'Transcriberen': 'Transcrie',
   'Transcriberen…': 'Transcrie…',
   'Uploaden en transcriberen': 'Încarcă și transcrie',

@@ -2439,7 +2439,6 @@ const _dutchSourceAddGsw = <String, String>{
   'Het bestand kon niet worden gelezen.':
       'Die Datei het nid chönne gläse werde.',
   'Het bronbestand blijft ongewijzigd.': 'D Quelldatei blibt unveränderet.',
-  'Stop': 'Stopp',
   'Transcriberen': 'Transkribiere',
   'Transcriberen…': 'Transkribiere…',
   'Uploaden en transcriberen': 'Ufelade und transkribiere',

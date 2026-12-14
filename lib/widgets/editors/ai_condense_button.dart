@@ -3,14 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/slide.dart';
-import '../../services/ai_client_service.dart';
 import '../../services/ai_condense_service.dart';
 import '../../services/privacy/privacy_own_identity.dart';
 import '../../services/privacy/privacy_projection.dart';
-import '../../services/secret_store.dart';
-import '../../state/consent_provider.dart';
 import '../../state/deck_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../state/shared_ai_profiles.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/ai_condense_dialog.dart';
 
@@ -67,7 +65,6 @@ class AiCondenseButton extends ConsumerWidget {
     final result = await showAiCondenseDialog(
       context,
       generate: (mode, style) async {
-        final settings = ref.read(settingsProvider).aiSettings;
         final deck = ref.read(deckProvider).deck;
         if (deck == null) return null;
         final slideIndex = deck.slides.indexWhere(
@@ -82,11 +79,7 @@ class AiCondenseButton extends ConsumerWidget {
           ),
         ).deck;
         final safeSlide = projected.slides[slideIndex];
-        final client = AiClientService(
-          settings: settings,
-          hasOutboundConsent: ref.read(consentProvider).hasAccepted,
-          apiKey: await SecretStore().readAiApiKey(settings.baseUrl),
-        );
+        final client = await ref.read(configuredAiClientProvider)();
         return AiCondenseService(client).condense(
           mode: mode,
           listStyle: style,

@@ -2433,7 +2433,6 @@ const _dutchSourceAddDa = <String, String>{
   'Grootte': 'Størrelse',
   'Het bestand kon niet worden gelezen.': 'Filen kunne ikke læses.',
   'Het bronbestand blijft ongewijzigd.': 'Kildefilen forbliver uændret.',
-  'Stop': 'Stop',
   'Transcriberen': 'Transskribér',
   'Transcriberen…': 'Transskribér…',
   'Uploaden en transcriberen': 'Upload og transskribér',

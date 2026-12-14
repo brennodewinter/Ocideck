@@ -24,6 +24,7 @@ import '../../services/image_service.dart';
 import '../../services/secret_store.dart';
 import '../../state/consent_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../state/shared_ai_profiles.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/platform_features.dart';
 import '../../utils/asset_destination.dart';

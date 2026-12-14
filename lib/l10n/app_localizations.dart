@@ -51,8 +51,11 @@ class AppLocalizations {
 
   const AppLocalizations(this.locale);
 
-  static final supportedLocales =
-      foundation.FlutterAppLanguages.supportedLocales;
+  static final supportedLocales = foundation
+      .FlutterAppLanguages
+      .supportedLocales
+      .where((locale) => languageNames.containsKey(locale.languageCode))
+      .toList(growable: false);
 
   /// Display name per interface-language code. The map itself lives in
   /// [kLanguageNames] — a Flutter-free file so build tooling can read the set of
@@ -87,8 +90,11 @@ class AppLocalizations {
 
   /// Language options sorted by a Latin-folded key of the display name, for
   /// pickers (the map itself keeps its own order for lookups).
-  static List<MapEntry<String, String>> get languageOptions =>
-      foundation.AppLanguages.options;
+  static List<MapEntry<String, String>> get languageOptions => foundation
+      .AppLanguages
+      .options
+      .where((entry) => languageNames.containsKey(entry.key))
+      .toList(growable: false);
 
   static String _activeLanguageCode = 'nl';
 
@@ -129,7 +135,11 @@ class AppLocalizations {
   /// Dit gaat alléén over de startwaarde. Zodra de gebruiker zelf kiest, staat
   /// die keuze in de voorkeuren en komt deze functie er niet meer aan te pas.
   static String preferredLanguageCode(Iterable<Locale> systemLocales) {
-    return foundation.FlutterAppLanguages.preferredLanguageCode(systemLocales);
+    return foundation.FlutterAppLanguages.preferredLanguageCode(
+      systemLocales.where(
+        (locale) => languageNames.containsKey(locale.languageCode),
+      ),
+    );
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =

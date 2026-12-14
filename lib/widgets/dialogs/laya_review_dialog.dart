@@ -36,8 +36,24 @@ Future<void> showLayaReviewDialog(
   if (!isDesktopNative) return;
   final reviewParts = List<LayaReviewPart>.unmodifiable(parts);
   final container = ProviderScope.containerOf(context, listen: false);
-  final settings = container.read(layaSettingsProvider.future);
-  final save = container.read(layaSettingsProvider.notifier).save;
+  final preferences = container.read(layaSettingsProvider.notifier);
+  int? revision;
+  final settings = preferences.current().then((profile) {
+    revision = profile?.sharedRevision;
+    return profile;
+  });
+  Future<void> save(LayaSettings draft) async {
+    final updated = await preferences.saveFromReview(
+      LayaSettings(
+        baseUrl: draft.baseUrl,
+        model: draft.model,
+        sharedProfile: draft.sharedProfile,
+        sharedRevision: revision,
+      ),
+    );
+    revision = updated.sharedRevision;
+  }
+
   final discover = container.read(layaDiscoveryProvider);
   await showDialog<void>(
     context: context,
@@ -249,6 +265,8 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
     final settings = LayaSettings(
       baseUrl: _server.text.trim(),
       model: _model.text.trim(),
+      sharedProfile: widget.settings?.sharedProfile ?? false,
+      sharedRevision: widget.settings?.sharedRevision,
     );
     setState(() {
       _saving = true;

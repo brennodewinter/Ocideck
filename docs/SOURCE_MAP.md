@@ -1204,6 +1204,7 @@ OciDeck's own XMPP-over-WebSocket client (no fork — own code over a dependency
 - `parts/settings_provider_connections.dart` — The file connections: add/update/remove/reorder, and the one-time migration out of the three older prefs keys (`libraries`, `webdavServer`, `gitRepo`). Those keys are left alone until the first change, so falling back to an older build costs nothing.
 - `parts/settings_provider_privacy.dart` — The privacy switches (master, per-rule, own identity, export gate). The stored own-identity is only read from the keychain while the scanner is on; enabling mid-session adopts it then.
 - `parts/settings_provider_shared.dart` — Applies the shared interface language and built-in appearance preferences at startup, on return to the app and before opening Settings. The settings dialog previews language before publishing an explicit save. Custom appearance profiles remain with OciDeck.
+- `shared_ai_profiles.dart` — Resolves AppFoundation chat profiles at AI action entry points and requires an app-owned destination binding for an external backend.
 - `laya_settings_provider.dart` — Loads and saves one local Ollaya address and model preference shared by the desktop document and presentation editors.
 - `settings_provider.dart` — `SettingsNotifier`: app settings,
   theme/appearance profiles, cockpit schemes and the global authentic/classic
@@ -1756,6 +1757,8 @@ OciDeck's own XMPP-over-WebSocket client (no fork — own code over a dependency
 - `settings/webdav_form.dart` — Editing state of a WebDAV connection (controllers, test result, password), owned by the dialog and handed to `WebdavPanel`.
 - `settings/s3_form.dart` — Idem for an S3 bucket: endpoint, region, addressing style and the secret access key.
 - `settings/git_form.dart` — Idem for a git repository: forge, owner, repo, branch and the token.
+- `settings/ai_local_backend_panel.dart` — Displays AppFoundation discoveries and feeds the selected backend and model into the settings draft.
+- `settings/laya_form.dart` — Holds the unsaved local decision-backend form.
 - `settings/ai_form.dart` — Idem for the AI backend: mode, base URL, model, the explicit cloud confirmation, and the API key.
 - `settings/libreplan_module_card.dart` — `LibreplanModuleCard`: the module card for the LibrePlan-connector on the Uitbreidingen tab. Desktop-only; on web it shows a disabled notice.
 - `libreplan_import_dialog.dart` — `LibreplanImportDialog`: the import dialog with per-slide-type checkboxes and a progress indicator. Inserts the imported slides into the current deck via `DeckNotifier.insertSlides`.
@@ -1780,6 +1783,7 @@ OciDeck's own XMPP-over-WebSocket client (no fork — own code over a dependency
 - `proxy_fallback_dialog.dart` — Asks whether a web import may send the whole URL to the app's own fetch helper. That helper fetches server-side and thereby holds the full URL — a different party than the one the user pointed at, and the URL itself can be the secret (a share link carries its key in the address). The fallback used to run automatically and silently; now whoever does not answer sends nothing.
 - `ai_condense_dialog.dart` — `showAiCondenseDialog`: the choice and preview step of "Vat samen met AI" — summary vs. at most eight key points, a `ListStyleSelector` for bullets/numbered/checklist, a preview of the returned draft with Regenerate, and Apply returning the condensed result to the editor.
 - `ai_translate_dialog.dart` — `showAiTranslateDialog`: the target-language choice behind "Vertaal met AI" (⋮ menu and command palette), with per-slide progress and cancel; returns the translated `DeckTranslationResult` so the caller can open it as an unsaved copy in a new tab.
+- `parts/settings_dialog_ai_profiles.dart` — Stages the chat and Laya profile bindings, and saves shared changes using their observed revisions.
 - `laya_review_dialog.dart` — Local assessment of document or slide text with Ollaya. On opening, the dialog probes the current address for its version and model inventory. An explicit save updates the shared Laya preference. The dialog sends the edited excerpt and statement when the user starts the assessment. The editor can fill the editable statement from three localized examples.
   The parts view runs the same statement separately for each chosen chapter or slide and keeps the submitted text with its result until the dialog closes.
 - `ai_image_outbound_dialog.dart` — The confirmation before an image goes to an AI model. Text is redacted by `PrivacyProjection.forExternalProcessing` first; an image cannot be — the projection replaces characters and a JPEG has none, and the face detection demonstrably misses (from behind, in profile, masked, and in images using the HEIC file format). What is left is not stricter redaction but honesty: saying *what* leaves and *where to*, before it leaves. `docs/design/OCIWACHT.md` §6.1 calls this channel "no projection" and names this dialog as the safeguard standing in its place.

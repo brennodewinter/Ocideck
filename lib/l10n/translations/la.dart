@@ -2448,7 +2448,6 @@ const _dutchSourceAddLa = <String, String>{
   'Grootte': 'Magnitudo',
   'Het bestand kon niet worden gelezen.': 'File legi non potuit',
   'Het bronbestand blijft ongewijzigd.': 'File fontis inmutatum manet',
-  'Stop': 'Sto',
   'Transcriberen': 'Transcribe',
   'Transcriberen…': 'Transcribe…',
   'Uploaden en transcriberen': 'Carica et transcribe',

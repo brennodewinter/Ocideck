@@ -1522,7 +1522,6 @@ const _dutchSourceAddEs = {
   'Het bestand kon niet worden gelezen.': 'No se pudo leer el archivo.',
   'Het bronbestand blijft ongewijzigd.':
       'El archivo de origen permanece sin cambios.',
-  'Stop': 'Detener',
   'Transcriberen': 'Transcribir',
   'Transcriberen…': 'Transcribir…',
   'Uploaden en transcriberen': 'Subir y transcribir',

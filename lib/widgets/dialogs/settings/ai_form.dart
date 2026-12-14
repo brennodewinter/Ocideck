@@ -3,10 +3,12 @@
 // (lokaal of cloud) en een uitdrukkelijke cloudbevestiging, en de
 // sleutelhangersleutel is de kale basis-URL. Zie [KeychainSecret] voor het deel
 // dat de drie wél delen.
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../models/ai_settings.dart';
 import '../../../state/settings_provider.dart';
+import '../../../state/shared_ai_profiles.dart';
 import 'keychain_secret.dart';
 
 /// Wat de AI-kaart op Integraties aan het bewerken is, tot Opslaan of Annuleren.
@@ -16,6 +18,12 @@ class AiForm {
   final KeychainSecret apiKey = KeychainSecret();
 
   bool enabled = false;
+  bool sharedProfile = false;
+  bool sharingAvailable = false;
+  SharedAiProfile? sharedChat;
+  AiSettings original = const AiSettings();
+  List<String> models = const [];
+
   AiBackendMode mode = AiBackendMode.local;
   bool trusted = false;
 
@@ -29,6 +37,8 @@ class AiForm {
   bool testing = false;
 
   void adoptFrom(AiSettings ai) {
+    original = ai;
+    sharedProfile = ai.sharedProfile;
     enabled = ai.enabled;
     mode = ai.mode;
     trusted = ai.trustedInternal;
@@ -59,7 +69,16 @@ class AiForm {
   /// als ze het elk voor zich uitrekenen, verschuift er ooit één mee en de
   /// andere niet — en dan is de configuratie zichtbaar terwijl zoeken zegt
   /// dat hij er niet is.
-  bool get revealsConfig => enabled || hasBackend;
+  bool get revealsConfig => enabled || hasBackend || sharedProfile;
+
+  bool get profileDirty {
+    final current = settings;
+    return sharedProfile &&
+        (!original.sharedProfile ||
+            current.mode != original.mode ||
+            current.baseUrl != original.baseUrl ||
+            current.model != original.model);
+  }
 
   /// De instellingen zoals ze nu in de velden staan (zonder API-sleutel).
   AiSettings get settings {
@@ -67,14 +86,22 @@ class AiForm {
     // Zonder schema is loopback de meest waarschijnlijke bedoeling; vul http://
     // aan. De veiligheidsgate valideert daarna alsnog scheme én host.
     if (url.isNotEmpty && !url.contains('://')) url = 'http://$url';
-    return AiSettings(
+    final value = AiSettings(
       enabled: enabled,
       mode: mode,
       baseUrl: url,
       model: model.text.trim(),
       trustedInternal: trusted,
       cloudConfirmed: cloudConfirmed,
+      sharedProfile: sharedProfile,
     );
+    return sharedProfile
+        ? value.copyWith(
+            sharedDestinationId:
+                shareableChatProfile(value)?.destinationId ??
+                original.sharedDestinationId,
+          )
+        : value;
   }
 
   void save(SettingsNotifier notifier) {

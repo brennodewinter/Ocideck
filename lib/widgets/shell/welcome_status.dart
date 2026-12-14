@@ -6,6 +6,27 @@
 // connection_status.dart; de leeromgeving gebruikt hetzelfde.
 part of '../app_shell.dart';
 
+enum _DecisionStatus { ready, missingModel, unreachable }
+
+final _decisionStatusProvider = FutureProvider.autoDispose<_DecisionStatus>((
+  ref,
+) async {
+  ref.watch(layaSettingsProvider);
+  final discover = ref.watch(layaDiscoveryProvider);
+  final profile = await ref.read(layaSettingsProvider.notifier).current();
+  if (profile == null || profile.baseUrl.isEmpty) {
+    return _DecisionStatus.unreachable;
+  }
+  try {
+    final catalog = await discover(profile.baseUrl);
+    return catalog.models.contains(profile.model)
+        ? _DecisionStatus.ready
+        : _DecisionStatus.missingModel;
+  } on Exception {
+    return _DecisionStatus.unreachable;
+  }
+});
+
 /// De statuslampjes in de voettekst van het welkomscherm. Alleen de
 /// verbindingen die de gebruiker daadwerkelijk heeft ingesteld verschijnen —
 /// wie AI, eLearning of een externe opslagplek niet gebruikt, ziet geen
@@ -29,6 +50,7 @@ class _WelcomeStatusCenter extends ConsumerWidget {
     );
     final items = <Widget>[
       ..._aiStatusItem(context, ref, l10n, openIntegrations),
+      ?_layaStatusItem(ref, l10n, openIntegrations),
       if (elearningOn)
         OciServeStatusChip(
           onTap: openIntegrations,
@@ -84,6 +106,35 @@ class _WelcomeStatusCenter extends ConsumerWidget {
         onDoubleTap: openIntegrations,
       ),
     ];
+  }
+
+  Widget? _layaStatusItem(
+    WidgetRef ref,
+    AppLocalizations l10n,
+    VoidCallback openIntegrations,
+  ) {
+    final preference = ref.watch(layaSettingsProvider).asData?.value;
+    if (preference == null) return null;
+    final status = ref.watch(_decisionStatusProvider).asData?.value;
+    final (level, message) = switch (status) {
+      _DecisionStatus.ready => (StatusLevel.ok, l10n.d('Verbinding gelukt')),
+      _DecisionStatus.missingModel => (
+        StatusLevel.attention,
+        l10n.d('Het gekozen model ontbreekt in de modellijst.'),
+      ),
+      _DecisionStatus.unreachable => (
+        StatusLevel.unreachable,
+        l10n.d('Verbinding mislukt'),
+      ),
+      null => (StatusLevel.attention, l10n.d('AI: wordt gecontroleerd…')),
+    };
+    return StatusChip(
+      icon: Icons.alt_route_outlined,
+      level: level,
+      message: 'Laya · $message',
+      onTap: openIntegrations,
+      onDoubleTap: openIntegrations,
+    );
   }
 
   /// Waarom de gate de AI-aanroep weigert — per reden een eigen zin, want

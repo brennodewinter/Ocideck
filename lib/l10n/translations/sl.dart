@@ -2432,7 +2432,6 @@ const _dutchSourceAddSl = <String, String>{
   'Het bestand kon niet worden gelezen.': 'Datoteke ni mogoče prebrati.',
   'Het bronbestand blijft ongewijzigd.':
       'Izvorna datoteka ostaja nespremenjena.',
-  'Stop': 'Ustavi',
   'Transcriberen': 'Transkribiraj',
   'Transcriberen…': 'Transkribiraj…',
   'Uploaden en transcriberen': 'Naloži in transkribiraj',

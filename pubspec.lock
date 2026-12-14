@@ -13,11 +13,11 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/ai_client"
-      ref: "ai_client-v0.3.0"
-      resolved-ref: "381d0f40801f400f81f0f409071a7ba5bc7df530"
+      ref: b3c73348f0bf053428c225e1293ff17dae493758
+      resolved-ref: b3c73348f0bf053428c225e1293ff17dae493758
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
-    version: "0.3.0"
+    version: "0.4.0"
   analyzer:
     dependency: "direct dev"
     description:
@@ -47,20 +47,20 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/app_localizations"
-      ref: "app_localizations-v0.1.0"
-      resolved-ref: "73822a01339b6e601f8b84ada2e529d3db33d81d"
+      ref: b3c73348f0bf053428c225e1293ff17dae493758
+      resolved-ref: b3c73348f0bf053428c225e1293ff17dae493758
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
-    version: "0.1.0"
+    version: "0.3.0"
   app_settings:
     dependency: "direct main"
     description:
       path: "packages/app_settings"
-      ref: "app_settings-v0.1.0"
-      resolved-ref: "5cc9302493392e3e5344eead1d9168bedd1beefe"
+      ref: b3c73348f0bf053428c225e1293ff17dae493758
+      resolved-ref: b3c73348f0bf053428c225e1293ff17dae493758
       url: "https://pawprint.vigilis.online/LibreKAT/AppFoundation.git"
     source: git
-    version: "0.1.0"
+    version: "0.2.0"
   archive:
     dependency: "direct main"
     description:

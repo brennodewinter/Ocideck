@@ -2430,7 +2430,6 @@ const _dutchSourceAddSv = <String, String>{
   'Grootte': 'Storlek',
   'Het bestand kon niet worden gelezen.': 'Filen kunde inte läsas.',
   'Het bronbestand blijft ongewijzigd.': 'Källfilen förblir oförändrad.',
-  'Stop': 'Stopp',
   'Transcriberen': 'Skriv ner',
   'Transcriberen…': 'Skriv ner…',
   'Uploaden en transcriberen': 'Ladda upp och skriv ner',

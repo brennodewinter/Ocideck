@@ -1515,7 +1515,6 @@ const _dutchSourceAddFy = {
   'Grootte': 'Grutte',
   'Het bestand kon niet worden gelezen.': 'It bestân koe net lêzen wurde.',
   'Het bronbestand blijft ongewijzigd.': 'It boarnebestân bliuwt net wizige.',
-  'Stop': 'Stop',
   'Transcriberen': 'Transkribearje',
   'Transcriberen…': 'Transkribearje…',
   'Uploaden en transcriberen': 'Oplade en transkribearje',

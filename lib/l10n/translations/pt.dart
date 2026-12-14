@@ -2472,7 +2472,6 @@ const _dutchSourceAddPt = <String, String>{
   'Het bestand kon niet worden gelezen.': 'Não foi possível ler o ficheiro.',
   'Het bronbestand blijft ongewijzigd.':
       'O ficheiro de origem permanece inalterado.',
-  'Stop': 'Parar',
   'Transcriberen': 'Transcrever',
   'Transcriberen…': 'Transcrever…',
   'Uploaden en transcriberen': 'Enviar e transcrever',

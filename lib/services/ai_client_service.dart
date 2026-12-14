@@ -85,6 +85,21 @@ class AiClientService {
     return (await chat(request)).text;
   }
 
+  Future<List<String>> listModelNames() async {
+    final allow = _allowOrThrow();
+    final result = await _client.listModels(allow: allow, headers: _headers());
+    if (result.statusCode < 200 || result.statusCode >= 300) {
+      throw AiRequestException('HTTP ${result.statusCode}');
+    }
+    try {
+      return decodeAiModelCatalogue(
+        result.body,
+      ).map((model) => model.id).toList();
+    } on FormatException {
+      throw const AiRequestException('Invalid model catalogue');
+    }
+  }
+
   /// Lightweight connection test: GET `<base>/models`. Exercises the full
   /// gate + resolve + pin path without generating tokens.
   Future<void> testConnection() async {

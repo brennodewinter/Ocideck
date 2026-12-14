@@ -3262,7 +3262,6 @@ const _dutchSourceAddTr = <String, String>{
   'Grootte': 'Boyut',
   'Het bestand kon niet worden gelezen.': 'Dosya okunamadı.',
   'Het bronbestand blijft ongewijzigd.': 'Kaynak dosya değişmeden kalır.',
-  'Stop': 'Durdur',
   'Transcriberen': 'Transkribe et',
   'Transcriberen…': 'Transkribe et…',
   'Uploaden en transcriberen': 'Yükle ve transkribe et',

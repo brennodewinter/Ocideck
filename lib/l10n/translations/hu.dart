@@ -2436,7 +2436,6 @@ const _dutchSourceAddHu = <String, String>{
   'Grootte': 'Méret',
   'Het bestand kon niet worden gelezen.': 'A fájlt nem sikerült beolvasni.',
   'Het bronbestand blijft ongewijzigd.': 'A forrásfájl változatlan marad.',
-  'Stop': 'Leállítás',
   'Transcriberen': 'Átírás',
   'Transcriberen…': 'Átírás…',
   'Uploaden en transcriberen': 'Feltöltés és átírás',

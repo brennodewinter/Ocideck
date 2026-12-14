@@ -2419,7 +2419,6 @@ const _dutchSourceAddId = <String, String>{
   'Grootte': 'Ukuran',
   'Het bestand kon niet worden gelezen.': 'File tidak dapat dibaca.',
   'Het bronbestand blijft ongewijzigd.': 'File sumber tetap tidak berubah.',
-  'Stop': 'Berhenti',
   'Transcriberen': 'Transkripsi',
   'Transcriberen…': 'Transkripsi…',
   'Uploaden en transcriberen': 'Unggah dan transkripsi',

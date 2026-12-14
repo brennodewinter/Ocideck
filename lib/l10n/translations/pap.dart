@@ -1511,7 +1511,6 @@ const _dutchSourceAddPap = {
   'Grootte': 'Tamaño',
   'Het bestand kon niet worden gelezen.': 'No a por leé e fail.',
   'Het bronbestand blijft ongewijzigd.': 'E fail di origen ta keda sin kambio.',
-  'Stop': 'Stòp',
   'Transcriberen': 'Transkribí',
   'Transcriberen…': 'Transkribí…',
   'Uploaden en transcriberen': 'Subi i transkribí',

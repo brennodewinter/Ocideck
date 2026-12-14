@@ -1,9 +1,11 @@
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
 import '../models/laya_settings.dart';
 import '../utils/log.dart';
+import 'shared_ai_profiles.dart';
 
 const _prefix = 'flutter.';
 const _layaSettingsKey = '${_prefix}layaSettings';
@@ -36,6 +38,53 @@ class LayaSettingsNotifier extends AsyncNotifier<LayaSettings?> {
       logWarning('Laya preference could not be read', error.runtimeType);
       return null;
     }
+  }
+
+  /// Resolve the shared revision at each review entry point.
+  Future<LayaSettings?> current() async {
+    final store = ref.read(sharedAiProfileStoreProvider);
+    final local = await future;
+    if (local == null || !local.sharedProfile) return local;
+    final profile = await store.read(SharedAiRole.decision);
+    if (profile == null) return local;
+    try {
+      return LayaSettings(
+        baseUrl: profile.baseUrl,
+        model: profile.model,
+        sharedProfile: true,
+        sharedRevision: profile.revision,
+      ).validated();
+    } on LayaSettingsException {
+      return local;
+    }
+  }
+
+  Future<LayaSettings> saveFromReview(LayaSettings draft) async {
+    var updated = draft.validated();
+    if (draft.sharedProfile) {
+      final store = ref.read(sharedAiProfileStoreProvider);
+      try {
+        final saved = await store.save(
+          SharedAiProfile(
+            role: SharedAiRole.decision,
+            mode: SharedAiMode.local,
+            baseUrl: updated.baseUrl,
+            model: updated.model,
+          ),
+          expectedRevision: updated.sharedRevision ?? 0,
+        );
+        updated = LayaSettings(
+          baseUrl: saved.baseUrl,
+          model: saved.model,
+          sharedProfile: true,
+          sharedRevision: saved.revision,
+        );
+      } on SharedAiProfileException {
+        throw const LayaSettingsException(LayaSettingsFailure.persistence);
+      }
+    }
+    await save(updated);
+    return updated;
   }
 
   /// Replaces the saved pair only after the platform store accepts the write.

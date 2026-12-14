@@ -2,11 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../services/ai_client_service.dart';
 import '../../services/finding_ai_service.dart';
-import '../../services/secret_store.dart';
-import '../../state/consent_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../state/shared_ai_profiles.dart';
 import 'ai_suggest_control.dart';
 
 /// A control row under a free-text finding field: a **Tekst voorstellen (AI)**
@@ -43,12 +41,7 @@ class AiSuggestField extends ConsumerWidget {
       isAiDraft: isAiDraft,
       loadSuggestion: () async {
         final l10n = context.l10n;
-        final settings = ref.read(settingsProvider).aiSettings;
-        final client = AiClientService(
-          settings: settings,
-          hasOutboundConsent: ref.read(consentProvider).hasAccepted,
-          apiKey: await SecretStore().readAiApiKey(settings.baseUrl),
-        );
+        final client = await ref.read(configuredAiClientProvider)();
         return FindingAiService(client).suggest(
           field: field,
           context: contextBuilder(),

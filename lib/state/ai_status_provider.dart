@@ -9,6 +9,7 @@ import '../utils/log.dart';
 import 'consent_provider.dart';
 import 'secret_store_provider.dart';
 import 'settings_provider.dart';
+import 'shared_ai_profiles.dart';
 
 /// Wat het statuscentrum op het welkomscherm over de AI-backend weet.
 enum AiAvailability {
@@ -88,7 +89,7 @@ class AiStatusNotifier extends Notifier<AiStatus> {
       cloudConfirmed: settings.cloudConfirmed,
       isWeb: isWebPlatform,
     );
-    if (decision is AiGateDeny) {
+    if (!settings.sharedProfile && decision is AiGateDeny) {
       return AiStatus(AiAvailability.denied, denial: decision.reason);
     }
 
@@ -113,7 +114,11 @@ class AiStatusNotifier extends Notifier<AiStatus> {
   }
 
   Future<void> _check(int generation) async {
-    final settings = ref.read(settingsProvider).aiSettings;
+    final settings = await effectiveChatSettings(
+      ref.read(settingsProvider).aiSettings,
+      ref.read(sharedAiProfileStoreProvider),
+    );
+    if (!ref.mounted || generation != _generation) return;
     String? apiKey;
     try {
       apiKey = await ref

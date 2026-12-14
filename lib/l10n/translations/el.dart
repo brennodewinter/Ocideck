@@ -2474,7 +2474,6 @@ const _dutchSourceAddEl = <String, String>{
       'Δεν ήταν δυνατή η ανάγνωση του αρχείου.',
   'Het bronbestand blijft ongewijzigd.':
       'Το αρχείο προέλευσης παραμένει αμετάβλητο.',
-  'Stop': 'Διακοπή',
   'Transcriberen': 'Μεταγραφή',
   'Transcriberen…': 'Μεταγραφή…',
   'Uploaden en transcriberen': 'Μεταφόρτωση και μεταγραφή',

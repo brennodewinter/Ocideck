@@ -4,10 +4,17 @@ import 'package:ai_client/ai_client.dart';
 
 /// A manually saved local Ollaya endpoint and its preferred decision model.
 final class LayaSettings {
-  const LayaSettings({required this.baseUrl, required this.model});
+  const LayaSettings({
+    required this.baseUrl,
+    required this.model,
+    this.sharedProfile = false,
+    this.sharedRevision,
+  });
 
   final String baseUrl;
   final String model;
+  final bool sharedProfile;
+  final int? sharedRevision;
 
   /// Validates and trims the pair without contacting the server.
   LayaSettings validated() {
@@ -19,21 +26,36 @@ final class LayaSettings {
     if (!OllayaClient.isValidModel(modelName)) {
       throw const LayaSettingsException(LayaSettingsFailure.invalidModel);
     }
-    return LayaSettings(baseUrl: address, model: modelName);
+    return LayaSettings(
+      baseUrl: address,
+      model: modelName,
+      sharedProfile: sharedProfile,
+      sharedRevision: sharedRevision,
+    );
   }
 
-  String encode() => jsonEncode({'baseUrl': baseUrl, 'model': model});
+  String encode() => jsonEncode(
+    sharedProfile
+        ? {'sharedProfile': true}
+        : {'baseUrl': baseUrl, 'model': model},
+  );
 
   /// Decodes a stored pair, returning null for malformed preferences.
   static LayaSettings? tryDecode(Object? stored) {
     if (stored is! String) return null;
     try {
       final Object? decoded = jsonDecode(stored);
-      if (decoded case {
-        'baseUrl': final String baseUrl,
-        'model': final String model,
-      }) {
-        return LayaSettings(baseUrl: baseUrl, model: model).validated();
+      if (decoded case {'sharedProfile': true}) {
+        return const LayaSettings(baseUrl: '', model: '', sharedProfile: true);
+      }
+      if (decoded
+          case final Map<String, Object?> values &&
+              {'baseUrl': final String baseUrl, 'model': final String model}) {
+        return LayaSettings(
+          baseUrl: baseUrl,
+          model: model,
+          sharedProfile: values['sharedProfile'] == true,
+        ).validated();
       }
     } on FormatException {
       return null;
@@ -45,10 +67,13 @@ final class LayaSettings {
 
   @override
   bool operator ==(Object other) =>
-      other is LayaSettings && other.baseUrl == baseUrl && other.model == model;
+      other is LayaSettings &&
+      other.baseUrl == baseUrl &&
+      other.model == model &&
+      other.sharedProfile == sharedProfile;
 
   @override
-  int get hashCode => Object.hash(baseUrl, model);
+  int get hashCode => Object.hash(baseUrl, model, sharedProfile);
 }
 
 /// Why an explicit Laya preferences save failed.

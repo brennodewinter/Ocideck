@@ -19,7 +19,7 @@ import 'package:app_localizations/app_language_registry.dart';
 ///
 /// Adding a language is more than one line — see the new-language checklist —
 /// but this map is where the canonical set of codes lives.
-const Map<String, String> kLanguageNames = AppLanguages.names;
+const Map<String, String> kLanguageNames = AppLanguages.standardNames;
 
 /// The language the documentation is authored in. Every other language is a
 /// generated `.<code>.md` variant; see `DocumentationService`. It is one of the

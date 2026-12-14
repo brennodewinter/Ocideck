@@ -2460,7 +2460,6 @@ const _dutchSourceAddBg = <String, String>{
   'Grootte': 'Размер',
   'Het bestand kon niet worden gelezen.': 'Файлът не можа да бъде прочетен.',
   'Het bronbestand blijft ongewijzigd.': 'Изходният файл остава непроменен.',
-  'Stop': 'Спри',
   'Transcriberen': 'Транскрибирай',
   'Transcriberen…': 'Транскрибирай…',
   'Uploaden en transcriberen': 'Качване и транскрибиране',

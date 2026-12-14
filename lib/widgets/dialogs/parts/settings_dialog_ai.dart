@@ -33,7 +33,12 @@ extension _SettingsAi on _SettingsDialogState {
     });
     if (ai.baseUrl.trim().isEmpty) return;
     ref.read(settingsProvider.notifier).readAiApiKey(ai.baseUrl).then((key) {
-      if (mounted && key != null) _rebuild(() => _ai.apiKey.adopt(key));
+      if (mounted &&
+          key != null &&
+          _ai.baseUrl.text.trim() == confirmedFor &&
+          _ai.apiKey.field.text.isEmpty) {
+        _rebuild(() => _ai.apiKey.adopt(key));
+      }
     });
   }
 
@@ -47,6 +52,7 @@ extension _SettingsAi on _SettingsDialogState {
       _aiModeDropdown(l10n),
       const SizedBox(height: 12),
       if (_ai.mode != AiBackendMode.none) ..._aiBackendFields(l10n),
+      ..._chatProfileControls(l10n),
     ];
   }
 
@@ -114,6 +120,16 @@ extension _SettingsAi on _SettingsDialogState {
         hint: l10n.d('gemma3:4b'),
         icon: Icons.memory_outlined,
       ),
+      if (_ai.models.isNotEmpty)
+        SharedAiModelPicker(
+          key: ValueKey((_ai.model.text, _ai.models.length)),
+          label: l10n.d('Kies een gevonden model'),
+          selected: _ai.model.text,
+          models: _ai.models,
+          onChanged: (value) => _rebuild(() {
+            if (value != null) _ai.model.text = value;
+          }),
+        ),
       if (isSelfHosted || isCloud)
         SettingsSecretField(
           _ai.apiKey.field,
@@ -255,8 +271,9 @@ extension _SettingsAi on _SettingsDialogState {
       apiKey: _ai.apiKey.field.text,
     );
     String? error;
+    List<String> models = const [];
     try {
-      await client.testConnection();
+      models = await client.listModelNames();
     } on AiGateException catch (e) {
       error = e.reason == AiGateDenial.notConfigured
           ? l10n.d('Ongeldige server-URL')
@@ -268,6 +285,8 @@ extension _SettingsAi on _SettingsDialogState {
     if (!mounted) return;
     _rebuild(() {
       _ai.testing = false;
+      if (_ai.settings != client.settings) return;
+      _ai.models = models;
       _ai.testOk = error == null;
       _ai.testMessage = error;
     });

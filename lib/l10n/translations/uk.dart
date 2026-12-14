@@ -2450,7 +2450,6 @@ const _dutchSourceAddUk = <String, String>{
   'Grootte': 'Розмір',
   'Het bestand kon niet worden gelezen.': 'Не вдалося прочитати файл.',
   'Het bronbestand blijft ongewijzigd.': 'Вихідний файл залишається без змін.',
-  'Stop': 'Зупинити',
   'Transcriberen': 'Транскрибуйте',
   'Transcriberen…': 'Транскрибуйте…',
   'Uploaden en transcriberen': 'Завантажити та транскрибувати',

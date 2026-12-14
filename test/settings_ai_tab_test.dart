@@ -126,7 +126,7 @@ void main() {
   );
 
   Finder veld(String label) => find.descendant(
-    of: aiKaart(),
+    of: find.byKey(const Key('ai-chat-profile-form')),
     matching: find.widgetWithText(TextField, label),
   );
 
@@ -153,8 +153,7 @@ void main() {
       findsNothing,
       reason: 'zonder inschakelen valt er niets te kiezen',
     );
-    // De kaart zelf staat er wél, met een schakelaar die alleen uit kan —
-    // aanzetten hoort bij Uitbreidingen (#2185).
+    // De integratie ondersteunt dezelfde expliciete toestemming als Uitbreidingen.
     final integratieSchakelaar = find.descendant(
       of: find.byType(AiIntegrationCard),
       matching: find.byType(SwitchListTile),
@@ -162,8 +161,24 @@ void main() {
     expect(integratieSchakelaar, findsOneWidget);
     expect(
       tester.widget<SwitchListTile>(integratieSchakelaar).onChanged,
-      isNull,
+      isNotNull,
     );
+  });
+
+  testWidgets('aanzetten bij Integraties gebruikt dezelfde bevestiging', (
+    tester,
+  ) async {
+    await openAiTab(tester);
+    await tapIn(tester, integratiesTabblad());
+    await tapIn(
+      tester,
+      find
+          .descendant(of: aiKaart(), matching: find.byType(SwitchListTile))
+          .first,
+    );
+    expect(find.text('Doorgaan'), findsOneWidget);
+    await tapIn(tester, find.text('Doorgaan'));
+    expect(find.byType(DropdownButtonFormField<AiBackendMode>), findsOneWidget);
   });
 
   testWidgets('aanzetten onthult de configuratie op Integraties', (

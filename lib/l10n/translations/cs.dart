@@ -2428,7 +2428,6 @@ const _dutchSourceAddCs = <String, String>{
   'Grootte': 'Velikost',
   'Het bestand kon niet worden gelezen.': 'Soubor se nepodařilo přečíst.',
   'Het bronbestand blijft ongewijzigd.': 'Zdrojový soubor zůstává nezměněn.',
-  'Stop': 'Zastavit',
   'Transcriberen': 'Transkribovat',
   'Transcriberen…': 'Transkribovat…',
   'Uploaden en transcriberen': 'Nahrát a transkribovat',

@@ -2421,7 +2421,6 @@ const _dutchSourceAddEt = <String, String>{
   'Grootte': 'Suurus',
   'Het bestand kon niet worden gelezen.': 'Faili ei saanud lugeda.',
   'Het bronbestand blijft ongewijzigd.': 'Allikafail jääb muutmata.',
-  'Stop': 'Peata',
   'Transcriberen': 'Transkribeeri',
   'Transcriberen…': 'Transkribeeri…',
   'Uploaden en transcriberen': 'Laadi üles ja transkribeeri',

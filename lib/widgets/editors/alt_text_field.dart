@@ -12,6 +12,7 @@ import '../../state/consent_provider.dart';
 import '../../state/deck_provider.dart';
 import '../../state/image_privacy_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../state/shared_ai_profiles.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/log.dart';
 import '../dialogs/ai_image_outbound_dialog.dart';
@@ -108,7 +109,10 @@ class _AltTextFieldState extends ConsumerState<AltTextField> {
         toast(l10n.d('Kon de afbeelding niet lezen voor AI-analyse.'));
         return;
       }
-      final settings = ref.read(settingsProvider).aiSettings;
+      final settings = await effectiveChatSettings(
+        ref.read(settingsProvider).aiSettings,
+        ref.read(sharedAiProfileStoreProvider),
+      );
       // Vóór de bytes het apparaat verlaten: zeggen wát er weggaat en waarheen.
       // Een afbeelding kan niet door de projectie — die vervangt tekens, en in
       // een JPEG staan er geen. Wat overblijft is toestemming met kennis van

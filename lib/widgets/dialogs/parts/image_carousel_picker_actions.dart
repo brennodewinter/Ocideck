@@ -196,7 +196,11 @@ extension _CarouselActions on _ImageCarouselPickerState {
     // een afbeelding níéts weglakt. Het gezichtsaantal blijft hier op nul: dat
     // per beeld bepalen zou de hele bibliotheek moeten decoderen vóór de vraag,
     // en dan wacht de gebruiker minuten op een dialoog.
-    final settings = ref.read(settingsProvider).aiSettings;
+    final settings = await effectiveChatSettings(
+      ref.read(settingsProvider).aiSettings,
+      ref.read(sharedAiProfileStoreProvider),
+    );
+    if (!mounted) return;
     final go = await confirmAiImageOutbound(
       context,
       title: l10n.d('Afbeeldingen door AI laten taggen?'),

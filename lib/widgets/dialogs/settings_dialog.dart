@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:ai_client/ai_client.dart';
 import 'package:app_localizations/app_localizations.dart'
     show AppLanguageDropdown;
 import 'package:app_settings/app_settings.dart';
@@ -19,6 +20,7 @@ import 'settings/privacy_profiles.dart';
 import 'settings/privacy_own_identity_field.dart';
 import 'settings/data_impact_log_section.dart';
 import '../../models/deck.dart';
+import '../../models/laya_settings.dart';
 import '../../models/markdown_validation.dart';
 import '../../models/marp_style.dart';
 import '../../models/page_size.dart';
@@ -50,7 +52,9 @@ import '../../utils/sanitize_svg.dart';
 import 'certificate_trust_dialog.dart';
 import '../../services/slide_quality_analyzer.dart';
 import '../../state/deck_provider.dart';
+import '../../state/laya_settings_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../state/shared_ai_profiles.dart';
 import '../../state/tabs_provider.dart';
 import '../../state/consent_provider.dart';
 import '../../state/info_safety_provider.dart';
@@ -80,6 +84,10 @@ import '../reader/documentation_search_tab.dart';
 import '../slides/image_zoom_dialog.dart';
 import 'hex_color_dialog.dart';
 import 'settings/ai_form.dart';
+import 'settings/ai_local_backend_panel.dart';
+import 'settings/laya_form.dart';
+import 'settings/settings_section_title.dart';
+import 'settings/settings_text_field.dart';
 import 'settings/ai_integration_card.dart';
 import 'settings/ai_module_card.dart';
 import 'settings/card_titles.dart';
@@ -103,8 +111,6 @@ import 'settings/git_form.dart';
 import 'settings/git_panel.dart';
 import 'settings/s3_form.dart';
 import 'settings/s3_panel.dart';
-import 'settings/settings_section_title.dart';
-import 'settings/settings_text_field.dart';
 import 'settings/webdav_form.dart';
 import 'settings/webdav_panel.dart';
 import 'settings/set_aside_findings.dart';
@@ -130,6 +136,7 @@ part 'parts/settings_dialog_profile.dart';
 part 'parts/settings_dialog_privacy.dart';
 part 'parts/settings_dialog_security.dart';
 part 'parts/settings_dialog_ai.dart';
+part 'parts/settings_dialog_ai_profiles.dart';
 part 'parts/settings_dialog_libreplan.dart';
 part 'parts/settings_dialog_docs.dart';
 part 'parts/settings_dialog_modules.dart';
@@ -248,6 +255,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
 
   /// De AI-backend (optioneel, standaard uit): velden, modus en API-sleutel.
   final AiForm _ai = AiForm();
+  final _laya = LayaForm();
+  bool _savingAiProfile = false;
 
   /// LibrePlan-connector (optioneel, standaard uit): formulierstand.
   bool _libreplanEnabled = false;
@@ -362,6 +371,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       text: _themeProfile.closingSlideMarkdown,
     );
     _initAiFields(settings.aiSettings);
+    unawaited(_loadAiProfiles());
     _initLibreplanFields(settings.libreplanSettings);
     _highlightedThemeField = widget.highlightThemeField;
     _selectedTab = widget.initialSection;
@@ -393,6 +403,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       form.dispose();
     }
     _ai.dispose();
+    _laya.dispose();
     _libreplanBaseUrl.dispose();
     _libreplanUsername.dispose();
     _libreplanPassword.dispose();
@@ -452,8 +463,9 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
               form.config.origin != repo.origin ||
               form.provider != repo.provider ||
               form.config.owner != repo.owner ||
-              form.token.field.text.isNotEmpty)
+              form.token.field.text.isNotEmpty) {
             return;
+          }
           setState(() => form.token.adopt(token));
         });
     }
@@ -751,8 +763,40 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     );
   }
 
-  void _save() {
-    if (_saved) return;
+  Future<void> _save() async {
+    if (_saved || _savingAiProfile) return;
+    if (_hasAiProfileChanges) {
+      _savingAiProfile = true;
+      try {
+        await _saveAiProfiles();
+      } on SharedAiProfileException catch (error) {
+        if (mounted) {
+          showErrorSnackBar(
+            ScaffoldMessenger.of(context),
+            context.l10n,
+            error.reason == SharedAiProfileFailure.stale
+                ? context.l10n.d('Instelling opslaan is mislukt.')
+                : context.l10n.d('Instelling opslaan is mislukt.'),
+          );
+        }
+        return;
+      } on LayaSettingsException {
+        if (mounted) {
+          showErrorSnackBar(
+            ScaffoldMessenger.of(context),
+            context.l10n,
+            context.l10n.d('Instelling opslaan is mislukt.'),
+          );
+        }
+        return;
+      } finally {
+        _savingAiProfile = false;
+      }
+    }
+    if (mounted) _commitSettings();
+  }
+
+  void _commitSettings() {
     _saved = true;
     final notifier = ref.read(settingsProvider.notifier);
     notifier.saveLanguagePreview(_initialLanguageCode);
@@ -901,6 +945,10 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                 _ai.testMessage = null;
               }),
               config: _aiConfigSection(l10n),
+              localBackends: isDesktopNative
+                  ? AiLocalBackendPanel(onUse: _useLocalAiServer)
+                  : null,
+              localDecision: isDesktopNative ? _decisionAiSettings(l10n) : null,
             ),
             libreplanCard: LibreplanIntegrationCard(
               enabled: _libreplanEnabled,

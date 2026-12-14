@@ -44,6 +44,9 @@ class AiSettings {
   /// relevant voor [AiBackendMode.cloud].
   final bool cloudConfirmed;
 
+  final bool sharedProfile;
+  final String? sharedDestinationId;
+
   const AiSettings({
     this.enabled = false,
     this.mode = AiBackendMode.none,
@@ -51,6 +54,8 @@ class AiSettings {
     this.model = '',
     this.trustedInternal = false,
     this.cloudConfirmed = false,
+    this.sharedProfile = false,
+    this.sharedDestinationId,
   });
 
   /// Standaard-basis-URL voor de lokale tier (Ollama's OpenAI-compat laag).
@@ -65,9 +70,10 @@ class AiSettings {
   /// maakt de schakelaar bestaand werk onbereikbaar. Dat is de vaste regel uit
   /// #648, en zij vraagt een toets die *niet* aan `enabled` hangt.
   bool get hasBackend =>
-      mode != AiBackendMode.none &&
-      mode != AiBackendMode.gateway &&
-      baseUrl.trim().isNotEmpty;
+      sharedProfile ||
+      (mode != AiBackendMode.none &&
+          mode != AiBackendMode.gateway &&
+          baseUrl.trim().isNotEmpty);
 
   /// Of er een bruikbare backend is gekozen én de module aan staat.
   bool get isConfigured => enabled && hasBackend;
@@ -82,6 +88,8 @@ class AiSettings {
     String? model,
     bool? trustedInternal,
     bool? cloudConfirmed,
+    bool? sharedProfile,
+    String? sharedDestinationId,
   }) {
     return AiSettings(
       enabled: enabled ?? this.enabled,
@@ -90,16 +98,22 @@ class AiSettings {
       model: model ?? this.model,
       trustedInternal: trustedInternal ?? this.trustedInternal,
       cloudConfirmed: cloudConfirmed ?? this.cloudConfirmed,
+      sharedProfile: sharedProfile ?? this.sharedProfile,
+      sharedDestinationId: sharedDestinationId ?? this.sharedDestinationId,
     );
   }
 
   Map<String, Object?> toJson() => {
     'enabled': enabled,
-    'mode': mode.name,
-    'baseUrl': baseUrl,
-    'model': model,
+    if (!sharedProfile) ...{
+      'mode': mode.name,
+      'baseUrl': baseUrl,
+      'model': model,
+    } else
+      'sharedDestinationId': ?sharedDestinationId,
     'trustedInternal': trustedInternal,
     'cloudConfirmed': cloudConfirmed,
+    if (sharedProfile) 'sharedProfile': true,
   };
 
   factory AiSettings.fromJson(Map<String, Object?> json) {
@@ -110,6 +124,8 @@ class AiSettings {
       model: (json['model'] as String?) ?? '',
       trustedInternal: (json['trustedInternal'] as bool?) ?? false,
       cloudConfirmed: (json['cloudConfirmed'] as bool?) ?? false,
+      sharedProfile: json['sharedProfile'] == true,
+      sharedDestinationId: json['sharedDestinationId'] as String?,
     );
   }
 
@@ -128,7 +144,9 @@ class AiSettings {
       other.baseUrl == baseUrl &&
       other.model == model &&
       other.trustedInternal == trustedInternal &&
-      other.cloudConfirmed == cloudConfirmed;
+      other.cloudConfirmed == cloudConfirmed &&
+      other.sharedProfile == sharedProfile &&
+      other.sharedDestinationId == sharedDestinationId;
 
   @override
   int get hashCode => Object.hash(
@@ -138,5 +156,7 @@ class AiSettings {
     model,
     trustedInternal,
     cloudConfirmed,
+    sharedProfile,
+    sharedDestinationId,
   );
 }

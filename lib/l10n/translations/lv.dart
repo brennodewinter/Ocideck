@@ -2426,7 +2426,6 @@ const _dutchSourceAddLv = <String, String>{
   'Grootte': 'Izmērs',
   'Het bestand kon niet worden gelezen.': 'Failu nevarēja nolasīt.',
   'Het bronbestand blijft ongewijzigd.': 'Avota fails paliek nemainīgs.',
-  'Stop': 'Apturēt',
   'Transcriberen': 'Transkribēt',
   'Transcriberen…': 'Transkribēt…',
   'Uploaden en transcriberen': 'Augšupielādēt un transkribēt',

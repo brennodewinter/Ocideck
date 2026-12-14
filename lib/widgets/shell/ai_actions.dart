@@ -97,14 +97,7 @@ Future<void> translateDeckWithAi(BuildContext context, WidgetRef ref) async {
     // de deck-taal zelf, dan kiest de gebruiker zelf anders.
     initialLanguageCode: l10n.languageCode,
     translate: (code, name, onProgress, isCancelled) async {
-      final settings = ref.read(settingsProvider).aiSettings;
-      final client = AiClientService(
-        settings: settings,
-        hasOutboundConsent: ref.read(consentProvider).hasAccepted,
-        apiKey: await ref
-            .read(secretStoreProvider)
-            .readAiApiKey(settings.baseUrl),
-      );
+      final client = await ref.read(configuredAiClientProvider)();
       final translated = await AiTranslateService(client).translateDeck(
         deck: _deckForExternalAi(deck, ref),
         languageCode: code,

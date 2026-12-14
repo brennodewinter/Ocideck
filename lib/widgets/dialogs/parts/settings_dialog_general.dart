@@ -23,6 +23,7 @@ extension _SettingsGeneralTab on _SettingsDialogState {
       children: [
         _sectionTitle(l10n.t('language')),
         AppLanguageDropdown(
+          allowedLanguageCodes: AppLocalizations.languageNames.keys.toSet(),
           languageCode: languageCode,
           labelText: l10n.t('applicationLanguage'),
           flagBuilder: (code, size) => languageFlag(code, size: size),

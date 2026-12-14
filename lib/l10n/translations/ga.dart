@@ -2475,7 +2475,6 @@ const _dutchSourceAddGa = <String, String>{
   'Het bestand kon niet worden gelezen.': 'Níorbh fhéidir an comhad a léamh.',
   'Het bronbestand blijft ongewijzigd.':
       'Fanann an comhad foinseach gan athrú.',
-  'Stop': 'Stad',
   'Transcriberen': 'Trascribh',
   'Transcriberen…': 'Trascribh…',
   'Uploaden en transcriberen': 'Uaslódáil agus trascribh',

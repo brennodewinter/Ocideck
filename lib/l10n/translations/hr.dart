@@ -2439,7 +2439,6 @@ const _dutchSourceAddHr = <String, String>{
       'Datoteku nije bilo moguće pročitati.',
   'Het bronbestand blijft ongewijzigd.':
       'Izvorna datoteka ostaje nepromijenjena.',
-  'Stop': 'Zaustavi',
   'Transcriberen': 'Transkribiraj',
   'Transcriberen…': 'Transkribiraj…',
   'Uploaden en transcriberen': 'Učitaj i transkribiraj',

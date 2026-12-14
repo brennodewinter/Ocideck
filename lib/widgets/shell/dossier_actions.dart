@@ -251,12 +251,7 @@ class _DossierController {
     if (store == null) return null;
     final code = context.l10n.languageCode;
     final appSettings = ref.read(settingsProvider);
-    final ai = appSettings.aiSettings;
-    final client = AiClientService(
-      settings: ai,
-      hasOutboundConsent: ref.read(consentProvider).hasAccepted,
-      apiKey: await ref.read(secretStoreProvider).readAiApiKey(ai.baseUrl),
-    );
+    final client = await ref.read(configuredAiClientProvider)();
     final suggested = await DossierAiSuggestionsService(client, store).suggest(
       entry,
       languageName: AppLocalizations.languageNames[code] ?? 'English',

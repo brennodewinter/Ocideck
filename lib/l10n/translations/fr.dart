@@ -1522,7 +1522,6 @@ const _dutchSourceAddFr = {
   'Grootte': 'Taille',
   'Het bestand kon niet worden gelezen.': 'Le fichier n\'a pas pu être lu.',
   'Het bronbestand blijft ongewijzigd.': 'Le fichier source reste inchangé.',
-  'Stop': 'Arrêter',
   'Transcriberen': 'Transcrire',
   'Transcriberen…': 'Transcrire…',
   'Uploaden en transcriberen': 'Télécharger et transcrire',

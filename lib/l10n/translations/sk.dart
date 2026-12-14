@@ -2431,7 +2431,6 @@ const _dutchSourceAddSk = <String, String>{
   'Grootte': 'Veľkosť',
   'Het bestand kon niet worden gelezen.': 'Súbor sa nepodarilo prečítať.',
   'Het bronbestand blijft ongewijzigd.': 'Zdrojový súbor zostáva nezmenený.',
-  'Stop': 'Zastaviť',
   'Transcriberen': 'Transkribovať',
   'Transcriberen…': 'Transkribovať…',
   'Uploaden en transcriberen': 'Nahrať a transkribovať',

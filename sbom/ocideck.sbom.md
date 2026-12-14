@@ -4,7 +4,7 @@
 
 This is **ocideck 0.7.30+72** (licence EUPL-1.2) with 271 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
 
-The JSON documents carry **927 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
+The JSON documents carry **929 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
 
 ## Licences
 
@@ -34,12 +34,12 @@ The JSON documents carry **927 dependency relations** between these components: 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
 | _fe_analyzer_shared _(transitive)_ | 111.0.0 | BSD-3-Clause | dart-lang | `pkg:pub/_fe_analyzer_shared@111.0.0` |
-| ai_client _(direct main)_ | 0.3.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `381d0f40801f400f81f0f409071a7ba5bc7df530` (packages/ai_client) |
+| ai_client _(direct main)_ | 0.4.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `b3c73348f0bf053428c225e1293ff17dae493758` (packages/ai_client) |
 | analyzer _(direct dev)_ | 14.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/analyzer@14.7.0` |
 | android_file_picker _(transitive)_ | 2.3.0 | MIT | vicajilau | `pkg:pub/android_file_picker@2.3.0` |
 | app_appearance _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `afc4ab2821b260655b4db211bc8258ce30ec242f` (packages/app_appearance) |
-| app_localizations _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `73822a01339b6e601f8b84ada2e529d3db33d81d` (packages/app_localizations) |
-| app_settings _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `5cc9302493392e3e5344eead1d9168bedd1beefe` (packages/app_settings) |
+| app_localizations _(direct main)_ | 0.3.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `b3c73348f0bf053428c225e1293ff17dae493758` (packages/app_localizations) |
+| app_settings _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `b3c73348f0bf053428c225e1293ff17dae493758` (packages/app_settings) |
 | archive _(direct main)_ | 4.7.1 | MIT | brendan-duncan | `pkg:pub/archive@4.7.1` |
 | args _(transitive)_ | 2.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/args@2.7.0` |
 | asn1lib _(transitive)_ | 1.6.9 | BSD | wstrange | `pkg:pub/asn1lib@1.6.9` |
