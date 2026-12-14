@@ -139,7 +139,7 @@ void main() {
   bool switchAan(WidgetTester tester, Finder finder) =>
       tester.widget<SwitchListTile>(finder).value;
 
-  testWidgets('uit valt er niets in te stellen', (tester) async {
+  testWidgets('uit zijn er geen chatinstellingen', (tester) async {
     await openAiTab(tester);
 
     expect(find.byType(AiModuleCard), findsOneWidget);
@@ -154,10 +154,7 @@ void main() {
       reason: 'zonder inschakelen valt er niets te kiezen',
     );
     // De integratie ondersteunt dezelfde expliciete toestemming als Uitbreidingen.
-    final integratieSchakelaar = find.descendant(
-      of: find.byType(AiIntegrationCard),
-      matching: find.byType(SwitchListTile),
-    );
+    final integratieSchakelaar = find.byKey(const Key('ai-chat-enabled'));
     expect(integratieSchakelaar, findsOneWidget);
     expect(
       tester.widget<SwitchListTile>(integratieSchakelaar).onChanged,
@@ -170,12 +167,7 @@ void main() {
   ) async {
     await openAiTab(tester);
     await tapIn(tester, integratiesTabblad());
-    await tapIn(
-      tester,
-      find
-          .descendant(of: aiKaart(), matching: find.byType(SwitchListTile))
-          .first,
-    );
+    await tapIn(tester, find.byKey(const Key('ai-chat-enabled')));
     expect(find.text('Doorgaan'), findsOneWidget);
     await tapIn(tester, find.text('Doorgaan'));
     expect(find.byType(DropdownButtonFormField<AiBackendMode>), findsOneWidget);

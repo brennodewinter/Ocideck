@@ -46,6 +46,7 @@ class AiIntegrationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SwitchListTile(
+            key: const Key('ai-chat-enabled'),
             value: !web && form.enabled,
             onChanged: web
                 ? null
