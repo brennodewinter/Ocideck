@@ -11,6 +11,7 @@
 // niet zomaar een halfbestand bij.
 import 'dart:async';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,6 +34,7 @@ import '../services/transcription/recording_staging.dart';
 import '../services/transcription/transcription_engine.dart';
 import '../services/transcription/whisper_model.dart';
 import '../utils/log.dart';
+import 'shared_ai_profiles.dart';
 import 'transcription_model_provider.dart';
 
 const transcriptionModuleEnabledKey = 'transcriptionModuleEnabled';
@@ -140,9 +142,14 @@ final asrServerProfileProvider =
     );
 
 class AsrServerProfileNotifier extends Notifier<AsrServerProfile> {
+  late Future<void> _loaded;
+  bool _linked = false;
+
+  bool get linked => _linked;
+
   @override
   AsrServerProfile build() {
-    _load();
+    _loaded = _load();
     return const AsrServerProfile();
   }
 
@@ -150,21 +157,45 @@ class AsrServerProfileNotifier extends Notifier<AsrServerProfile> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(asrServerProfileKey);
-      if (raw == null) return;
-      state = AsrServerProfile.fromJson(
-        Map<String, Object?>.from(jsonDecode(raw) as Map),
-      );
+      if (raw == null || !ref.mounted) return;
+      final data = Map<String, Object?>.from(jsonDecode(raw) as Map);
+      _linked = data['sharedBatchProfile'] == true;
+      state = AsrServerProfile.fromJson(data);
+      await _refresh();
     } catch (e, s) {
-      // Kapotte opgeslagen JSON = geen profiel — fail-closed, nooit raden.
       logError('AsrServerProfileNotifier: profiel lezen', e, s);
     }
   }
 
-  Future<void> set(AsrServerProfile profile) async {
+  Future<void> refreshShared() async {
+    await _loaded;
+    if (ref.mounted) await _refresh();
+  }
+
+  Future<void> _refresh() async {
+    if (!_linked) return;
+    final profile = await ref
+        .read(sharedAiProfileStoreProvider)
+        .read(SharedAiRole.batchTranscription);
+    if (!ref.mounted || !_linked) return;
+    final address = profile?.baseUrl ?? '';
+    if (state.baseUrl != address) state = state.copyWith(baseUrl: address);
+  }
+
+  Future<void> set(AsrServerProfile profile, {bool linked = false}) async {
+    await _loaded;
+    if (!ref.mounted) return;
+    _linked = linked;
     state = profile;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(asrServerProfileKey, jsonEncode(profile.toJson()));
+      final data = profile.toJson();
+      if (linked) {
+        data
+          ..remove('baseUrl')
+          ..['sharedBatchProfile'] = true;
+      }
+      await prefs.setString(asrServerProfileKey, jsonEncode(data));
     } catch (e, s) {
       logError('AsrServerProfileNotifier: profiel schrijven', e, s);
     }

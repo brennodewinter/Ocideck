@@ -16,6 +16,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,7 @@ import '../../../services/transcription/asr_server_gate.dart';
 import '../../../services/transcription/transcription_engine.dart';
 import '../../../services/transcription/transcription_errors.dart';
 import '../../../services/web_asset_store.dart';
+import '../../../state/shared_ai_profiles.dart';
 import '../../../state/transcription_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/log.dart';
@@ -69,6 +71,11 @@ class _TranscriptionServerSectionState
   bool _cloudConfirmed = false;
 
   bool _hasStoredKey = false;
+  bool _sharingAvailable = false;
+  bool _shareEndpoint = false;
+  bool _savedLink = false;
+  SharedAiProfile? _sharedBatch;
+
   bool _probing = false;
   AsrServerProbe? _probe;
   bool _audioTesting = false;
@@ -80,9 +87,25 @@ class _TranscriptionServerSectionState
   void initState() {
     super.initState();
     _loadFromSaved(ref.read(asrServerProfileProvider));
+    unawaited(_loadSharedEndpoint());
     for (final ctl in [_urlCtl, _nameCtl, _keyCtl, _liveCtl]) {
       ctl.addListener(_onField);
     }
+  }
+
+  Future<void> _loadSharedEndpoint() async {
+    final provider = ref.read(asrServerProfileProvider.notifier);
+    final store = ref.read(sharedAiProfileStoreProvider);
+    final available = await store.available;
+    if (!available) return;
+    final shared = await store.read(SharedAiRole.batchTranscription);
+    await provider.refreshShared();
+    if (!mounted) return;
+    setState(() {
+      _sharedBatch = shared;
+      _sharingAvailable = true;
+      _shareEndpoint = _savedLink = provider.linked;
+    });
   }
 
   @override
@@ -153,7 +176,9 @@ class _TranscriptionServerSectionState
   }
 
   bool _dirtyAgainst(AsrServerProfile saved) =>
-      _draft() != saved || _keyCtl.text.trim().isNotEmpty;
+      _draft() != saved ||
+      _shareEndpoint != _savedLink ||
+      _keyCtl.text.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +225,21 @@ class _TranscriptionServerSectionState
                       : l10n.d('https://asr.uwdomein.nl'),
                   icon: Icons.link,
                 ),
+                if (_sharingAvailable &&
+                    _mode == AsrServerMode.loopback &&
+                    _batchProtocol == AsrBatchProtocol.whisperCpp)
+                  SharedAiProfileToggle(
+                    label: l10n.d('Gedeeld AI-profiel'),
+                    linked: _shareEndpoint,
+                    summary: _sharedBatch?.baseUrl,
+                    onChanged: (value) => setState(() {
+                      _shareEndpoint = value;
+                      final shared = _sharedBatch;
+                      if (value && shared != null) {
+                        _urlCtl.text = shared.baseUrl;
+                      }
+                    }),
+                  ),
                 SettingsTextField(
                   _nameCtl,
                   l10n.d('Eigen naam (optioneel)'),
@@ -625,11 +665,44 @@ class _TranscriptionServerSectionState
   Future<void> _save() async {
     final draft = _draft();
     final old = ref.read(asrServerProfileProvider);
-    await ref.read(asrServerProfileProvider.notifier).set(draft);
+    final linked =
+        _shareEndpoint &&
+        draft.mode == AsrServerMode.loopback &&
+        draft.batchProtocol == AsrBatchProtocol.whisperCpp;
+    if (linked) {
+      final store = ref.read(sharedAiProfileStoreProvider);
+      final previous = _sharedBatch;
+      if (draft.baseUrl != previous?.baseUrl) {
+        try {
+          _sharedBatch = await store.save(
+            SharedAiProfile(
+              role: SharedAiRole.batchTranscription,
+              mode: SharedAiMode.local,
+              baseUrl: draft.baseUrl,
+            ),
+            expectedRevision: previous?.revision ?? 0,
+          );
+        } on SharedAiProfileException {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(context.l10n.d('Instelling opslaan is mislukt.')),
+              ),
+            );
+          }
+          return;
+        }
+      }
+    }
+    if (!mounted) return;
+    setState(() => _shareEndpoint = _savedLink = linked);
+    await ref
+        .read(asrServerProfileProvider.notifier)
+        .set(draft, linked: linked);
     final secrets = SecretStore();
     try {
       final key = _keyCtl.text.trim();
-      if (secrets.canStore) {
+      if (secrets.canStore && !linked) {
         // Verhuist de sleutel mee bij een nieuw endpoint en laat een leeg
         // veld de bestaande sleutel ongemoeid.
         if (old.baseUrl != draft.baseUrl) {
@@ -650,6 +723,7 @@ class _TranscriptionServerSectionState
   }
 
   Future<void> _remove() async {
+    setState(() => _shareEndpoint = _savedLink = false);
     final old = ref.read(asrServerProfileProvider);
     await ref
         .read(asrServerProfileProvider.notifier)

@@ -227,6 +227,17 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
   }
 
   Future<void> _start() async {
+    final previousProfile = ref.read(asrServerProfileProvider);
+    if (ref.read(asrServerProfileProvider.notifier).linked) {
+      await ref.read(asrServerProfileProvider.notifier).refreshShared();
+      // The visible address changed. Require a click against the new address
+      // before sending the selected audio.
+      if (!mounted ||
+          previousProfile.baseUrl !=
+              ref.read(asrServerProfileProvider).baseUrl) {
+        return;
+      }
+    }
     final engine = ref.read(transcriptionEngineProvider);
     if (engine == null) {
       setState(() {
