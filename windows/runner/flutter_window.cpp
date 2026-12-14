@@ -12,8 +12,9 @@
 #include "system_capture.h"
 #include "flutter/generated_plugin_registrant.h"
 
-FlutterWindow::FlutterWindow(const flutter::DartProject& project)
-    : project_(project) {}
+FlutterWindow::FlutterWindow(const flutter::DartProject& project,
+                             bool hidden_start)
+    : project_(project), hidden_start_(hidden_start) {}
 
 FlutterWindow::~FlutterWindow() {}
 
@@ -70,9 +71,13 @@ bool FlutterWindow::OnCreate() {
   });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
-  flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
-  });
+  // Het beamer-kind (#3648) mag niet bij het eerste frame zichtbaar worden:
+  // de presentator toont het pas ná plaatsing via de link.
+  if (!hidden_start_) {
+    flutter_controller_->engine()->SetNextFrameCallback([&]() {
+      this->Show();
+    });
+  }
 
   // Flutter can complete the first frame before the "show window" callback is
   // registered. The following call ensures a frame is pending to ensure the

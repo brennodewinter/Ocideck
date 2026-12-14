@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show AppExitResponse;
 
+import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' show audioTrackFrames;
 import 'package:ocideck_jitsi/ocideck_jitsi.dart'
@@ -14,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'l10n/app_localizations.dart';
+import 'platform/beamer_link_io.dart';
 import 'platform/deep_link_cleanup.dart';
 import 'platform/launch_files.dart';
 import 'platform/native_window.dart'
@@ -42,7 +44,7 @@ void _runAudienceWindow(String raw) {
         'Audience window arguments must be an object',
       );
     }
-    runApp(AudienceWindowApp(args: parsed));
+    _runAudienceApp(parsed);
   } on FormatException catch (error) {
     logWarning('publieksvenster: ongeldige startargumenten', error.message);
     runApp(
@@ -62,6 +64,60 @@ void _runAudienceWindow(String raw) {
       ),
     );
   }
+}
+
+void _runAudienceApp(Map<String, Object?> args) =>
+    runApp(AudienceWindowApp(args: args));
+
+/// Kindzijde van de beamerlink (#3648): verbind met de ouder, wissel de
+/// protocolekanalen om naar de socketvarianten en routeer de venster-
+/// commando's naar de eigen HWND via de bestaande pluginlaag. De envelop met
+/// de deckgegevens arriveert via de link — op de commandoregel zou hij aan
+/// de Windows-lengtegrens kunnen raken.
+Future<void> _runBeamerSocketChild(int port, String token) async {
+  final link = await BeamerLink.connect(port: port, token: token);
+  // Ouder weg = kind weg: een beamer zonder presentator heeft geen
+  // bestaansrecht en mag niet als orphan achterblijven.
+  unawaited(link.done.then((_) => exit(0)));
+  final self = WindowController.fromCurrentEngine();
+  link.setWindowOpHandler((method, args) async {
+    final window = await self;
+    return switch (method) {
+      'show' => window.show(),
+      'hide' => window.hide(),
+      'close' => window.close(),
+      'coverScreen' => window.coverScreen(
+        external: args['external'] as bool? ?? true,
+        presenterDisplay: args['presenterDisplay'] as String?,
+        targetDisplay: args['targetDisplay'] as String?,
+      ),
+      _ => throw WindowChannelException(
+        'UNKNOWN_OP',
+        'onbekend venstercommando: $method',
+      ),
+    };
+  });
+  audienceChannel = link.channel('a');
+  presenterChannel = link.channel('p');
+  _runAudienceApp(await link.envelopeReady);
+}
+
+/// De publieksvenster-tak van [main]: het socket-beamerkind (#3648) op
+/// Windows, of de interne engine-variant op de andere platforms.
+Future<void> _runAudienceEntry(List<String> args) async {
+  // Het kind haalt zijn openings-envelop via de link met de ouder op. Faalt
+  // die, dan blijft dit proces — dat verborgen start — als zombie achter:
+  // meteen stoppen.
+  if (args.length >= 4 && args[1] == 'sock') {
+    try {
+      await _runBeamerSocketChild(int.tryParse(args[2]) ?? 0, args[3]);
+    } catch (e, s) {
+      logError('beamerlink: start van het kindproces mislukt', e, s);
+      exit(1);
+    }
+    return;
+  }
+  _runAudienceWindow(args.length >= 3 ? args[2] : '');
 }
 
 void main(List<String> args) {
@@ -151,7 +207,7 @@ void main(List<String> args) {
     BundledLicenses.register();
 
     if (audience) {
-      _runAudienceWindow(args.length >= 3 ? args[2] : '');
+      await _runAudienceEntry(args);
       return;
     }
 
