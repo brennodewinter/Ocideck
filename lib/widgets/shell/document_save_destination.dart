@@ -19,13 +19,20 @@ Future<bool> _saveAtChosenPath(
             .startDirectoryFor(document: true),
       );
   if (path == null || !context.mounted || !notifier.mounted) return false;
-  final target = _documentPathIdentity(path);
-  if (_pendingDocumentPaths.any((pending) => _sameSavePath(target, pending))) {
+  final target = await _documentPathIdentity(path);
+  if (!context.mounted || !notifier.mounted) return false;
+  final earlierClaims = _pendingDocumentPaths.toList();
+  if (!_pendingDocumentPaths.add(target)) {
     return _saveDestinationMessage(context, _occupiedPathMessage(context));
   }
-  _pendingDocumentPaths.add(target);
   try {
-    if (_destinationOpen(ref, notifier, target, asCopy: asCopy)) {
+    final occupied =
+        await _matchesClaim(target, earlierClaims) ||
+        (context.mounted &&
+            notifier.mounted &&
+            await _destinationOpen(ref, notifier, target, asCopy: asCopy));
+    if (!context.mounted || !notifier.mounted) return false;
+    if (occupied) {
       return _saveDestinationMessage(context, _occupiedPathMessage(context));
     }
     final exists =
@@ -36,7 +43,14 @@ Future<bool> _saveAtChosenPath(
       return false;
     }
     if (!context.mounted || !notifier.mounted) return false;
-    if (_destinationOpen(ref, notifier, target, asCopy: asCopy)) {
+    final opened = await _destinationOpen(
+      ref,
+      notifier,
+      target,
+      asCopy: asCopy,
+    );
+    if (!context.mounted || !notifier.mounted) return false;
+    if (opened) {
       return _saveDestinationMessage(context, _occupiedPathMessage(context));
     }
 
@@ -80,13 +94,15 @@ Future<bool> _saveAtChosenPath(
   }
 }
 
-String _documentPathIdentity(String path) {
+Future<String> _documentPathIdentity(String path) async {
   final absolute = p.canonicalize(path);
   try {
-    return File(absolute).resolveSymbolicLinksSync();
+    return await File(absolute).resolveSymbolicLinks();
   } on FileSystemException {
     try {
-      final parent = Directory(p.dirname(absolute)).resolveSymbolicLinksSync();
+      final parent = await Directory(
+        p.dirname(absolute),
+      ).resolveSymbolicLinks();
       return p.join(parent, p.basename(absolute));
     } on FileSystemException {
       return absolute;
@@ -94,27 +110,35 @@ String _documentPathIdentity(String path) {
   }
 }
 
-bool _sameSavePath(String first, String second) =>
-    p.equals(first, second) || sameFilesystemEntry(first, second);
+Future<bool> _matchesClaim(String target, Iterable<String> paths) async {
+  for (final path in paths) {
+    if (p.equals(target, path)) return true;
+    try {
+      if (await FileSystemEntity.identical(target, path)) return true;
+    } on FileSystemException {
+      // Een doelnaam kan nog vrij zijn op schijf.
+    }
+  }
+  return false;
+}
 
-bool _destinationOpen(
+Future<bool> _destinationOpen(
   WidgetRef ref,
   DocumentNotifier notifier,
   String target, {
   required bool asCopy,
-}) =>
-    (asCopy &&
-        notifier.currentState.filePath != null &&
-        _sameSavePath(
-          target,
-          _documentPathIdentity(notifier.currentState.filePath!),
-        )) ||
-    ref.read(tabsProvider).tabs.any((tab) {
-      final path = tab.openFilePath;
-      return path != null &&
-          (asCopy || !identical(tab.documentNotifier, notifier)) &&
-          _sameSavePath(target, _documentPathIdentity(path));
-    });
+}) async {
+  final paths = [
+    if (asCopy && notifier.currentState.filePath != null)
+      notifier.currentState.filePath!,
+    for (final tab in ref.read(tabsProvider).tabs)
+      if (tab.openFilePath != null &&
+          (asCopy || !identical(tab.documentNotifier, notifier)))
+        tab.openFilePath!,
+  ];
+  final identities = await Future.wait(paths.map(_documentPathIdentity));
+  return _matchesClaim(target, identities);
+}
 
 String _occupiedPathMessage(BuildContext context) => context.l10n.d(
   'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.',

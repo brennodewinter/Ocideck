@@ -22,7 +22,6 @@ import '../../utils/error_snackbar.dart';
 import '../../utils/markdown_paste_cleanup.dart';
 import '../../utils/document_blank_lines.dart';
 import '../../utils/markdown_quill_codec.dart';
-import '../../utils/project_path.dart';
 import '../../utils/source_patcher.dart';
 import '../dialogs/document_conflict_dialog.dart';
 import 'open_failure_message.dart';
