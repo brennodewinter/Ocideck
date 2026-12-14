@@ -7,6 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
+  test('the Linux app journey inherits the runner timeout', () {
+    final workflow =
+        loadYaml(File('.forgejo/workflows/app-journey.yml').readAsStringSync())
+            as YamlMap;
+    final linux = workflow['jobs']['linux'] as YamlMap;
+    expect(linux.containsKey('timeout-minutes'), isFalse);
+  });
+
   test('both Linux sessions always exercise the same built release', () {
     final workflow =
         loadYaml(

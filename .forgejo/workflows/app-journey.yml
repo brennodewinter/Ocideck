@@ -55,8 +55,8 @@ concurrency:
 jobs:
   linux:
     name: app-reis Linux
+    # Gebruik de runnergrens, ook als de installatie van native pakketten traag is (#3640).
     runs-on: docker
-    timeout-minutes: 150
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
     container:
