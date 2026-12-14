@@ -109,8 +109,7 @@ def drive(device, target, driver, evidence):
     args = ['flutter', 'drive', '--profile', '-d', device,
             f'--target={target}', f'--driver=test_driver/{driver}.dart']
     if device == 'macos':
-        run_command(['bash', 'scripts/with_macos_flutter_semantics_fix.sh',
-                     'build', 'macos', '--profile', f'--target={target}'],
+        run_command(['flutter', 'build', 'macos', '--profile', f'--target={target}'],
                     evidence / 'build.log', timeout=timeout)
         args.append('--use-application-binary=build/macos/Build/Products/Profile/OciDeck.app')
     if device == 'windows' and 'windows_video_navigation_test.dart' in target:

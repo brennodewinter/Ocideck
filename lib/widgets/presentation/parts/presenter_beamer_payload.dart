@@ -347,12 +347,14 @@ class AudienceWindowHandle {
     link.envelope = jsonDecode(arguments) as Map<String, Object?>;
     Process? process;
     try {
-      process = await Process.start(Platform.resolvedExecutable, [
-        'multi_window',
-        'sock',
-        '${link.port}',
-        link.token,
-      ]);
+      // Het kind draait dezelfde app en gebruikt dezelfde profiel- en
+      // appdatamappen voor de instellingen en het eigen logbestand.
+      process = await Process.start(
+        Platform.resolvedExecutable,
+        ['multi_window', 'sock', '${link.port}', link.token],
+        includeParentEnvironment: true,
+        runInShell: false,
+      );
       await link.accept();
       // De protocolekanalen van dit proces wijzen vanaf hier naar de link —
       // AudienceMethod.send bereikt het kind, PresenterMethod keert terug.
