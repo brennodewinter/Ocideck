@@ -182,6 +182,9 @@ void main() {
       expect(objc, contains('NSEventModifierFlagCommand'));
       expect(objc, contains('characters:@"q"'));
       expect(objc, contains('dispatch_get_main_queue()'));
+      final gtk = File('test_driver/linux_quit_probe.c').readAsStringSync();
+      expect(gtk, contains('gtk_window_close('));
+      expect(gtk, contains('g_idle_add('));
     },
   );
 
