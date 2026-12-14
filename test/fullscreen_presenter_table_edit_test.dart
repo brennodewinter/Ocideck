@@ -6,6 +6,7 @@ import 'package:ocideck/models/display_window_spec.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
+import 'package:ocideck/platform/audience_window_controller.dart';
 
 void main() {
   Slide editableTable() => Slide.create(SlideType.table).copyWith(
@@ -272,7 +273,7 @@ void main() {
         tester,
         onSessionEdit: sessionEdits.add,
         audience: AudienceWindowHandle(
-          WindowController.fromWindowId('test'),
+          InProcessAudienceController(WindowController.fromWindowId('test')),
           closeImpl: (_) async {},
         ),
       );

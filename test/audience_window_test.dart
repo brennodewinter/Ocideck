@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:ocideck/models/annotation.dart';
+import 'package:ocideck/platform/audience_window_controller.dart';
 import 'package:ocideck/models/chart.dart';
 import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/image_callout.dart';
@@ -896,7 +897,7 @@ void main() {
 
     sendDeckReplaceToAudience(
       AudienceWindowHandle(
-        WindowController.fromWindowId('test'),
+        InProcessAudienceController(WindowController.fromWindowId('test')),
         closeImpl: (_) async {},
       ),
       slides: slides,

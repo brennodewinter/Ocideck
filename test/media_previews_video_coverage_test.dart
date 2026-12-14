@@ -17,6 +17,7 @@ import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 // ignore: depend_on_referenced_packages
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
+import 'package:ocideck/platform/audience_window_controller.dart';
 
 // ── Fake video_player platform ───────────────────────────────────────────────
 // Mirrors test/media_lifecycle_test.dart: the real controller talks over a
@@ -341,7 +342,7 @@ void main() {
     final presenter = _presenter(
       slides,
       audience: AudienceWindowHandle(
-        WindowController.fromWindowId('test'),
+        InProcessAudienceController(WindowController.fromWindowId('test')),
         closeImpl: (_) async {},
       ),
     );

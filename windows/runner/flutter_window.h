@@ -20,7 +20,11 @@ constexpr wchar_t kPrimaryInstanceProp[] = L"OciDeckPrimaryInstance";
 class FlutterWindow : public Win32Window {
  public:
   // Creates a new FlutterWindow hosting a Flutter view running |project|.
-  explicit FlutterWindow(const flutter::DartProject& project);
+  // |hidden_start| laat het venster bij het eerste frame verborgen: het
+  // beamer-kindproces (#3648) wordt pas zichtbaar als de presentator via de
+  // link `window_show`/`window_coverScreen` op zijn HWND uitvoert.
+  explicit FlutterWindow(const flutter::DartProject& project,
+                         bool hidden_start = false);
   virtual ~FlutterWindow();
 
  protected:
@@ -38,6 +42,9 @@ class FlutterWindow : public Win32Window {
 
   // The project to run.
   flutter::DartProject project_;
+
+  // Start verborgen: geen Show() bij het eerste frame (#3648).
+  bool hidden_start_ = false;
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;

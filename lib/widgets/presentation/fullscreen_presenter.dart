@@ -15,6 +15,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'display_info.dart';
+import '../../platform/audience_window_controller.dart';
+import '../../platform/beamer_link_io.dart';
 import '../../platform/presenter_fullscreen.dart';
 import '../../models/annotation.dart';
 import '../../models/deck.dart';
