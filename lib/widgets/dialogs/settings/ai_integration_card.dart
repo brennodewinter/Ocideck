@@ -1,6 +1,6 @@
 // De integratiekaart voor AI-assistentie op het tabblad Integraties (#2184).
 //
-// The extension and integration entrances share the same draft and consent.
+// Integraties en Uitbreidingen delen hetzelfde formulier en dezelfde toestemming.
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
