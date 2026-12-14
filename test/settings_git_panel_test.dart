@@ -98,17 +98,14 @@ void main() {
     expect(find.text('Verbinding gelukt.'), findsNothing);
   });
 
-  testWidgets('an unconfigured repo is refused before any network call', (
+  testWidgets('a missing forge address is refused before any network call', (
     tester,
   ) async {
     await show(tester);
     await tester.tap(find.text('Verbinding testen'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Vul server-URL, eigenaar en repository in'),
-      findsOneWidget,
-    );
+    expect(find.text('Ongeldige server-URL'), findsOneWidget);
     expect(form.testOk, false);
   });
 }
