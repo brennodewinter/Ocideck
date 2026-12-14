@@ -69,7 +69,7 @@ class _GitPanelState extends ConsumerState<GitPanel> {
     ]) {
       field.addListener(_scheduleRetest);
     }
-    _scheduleRetest();
+    _scheduleRetest(invalidate: false);
   }
 
   @override
@@ -90,7 +90,7 @@ class _GitPanelState extends ConsumerState<GitPanel> {
   /// Hertest 1,5 seconde na de laatste wijziging — kort genoeg om live te
   /// voelen, ruim genoeg om niet per aanslag te pingen. Alleen testen wat
   /// compleet genoeg is om tegen aan te schrijven.
-  void _scheduleRetest() {
+  void _scheduleRetest({bool invalidate = true}) {
     final server = (_form.config.origin, _form.provider);
     if (server != _server) {
       _server = server;
@@ -98,9 +98,11 @@ class _GitPanelState extends ConsumerState<GitPanel> {
       _form.token.clearForNewOrigin();
     }
     _revision++;
-    _form
-      ..clearTestResult()
-      ..testing = false;
+    if (invalidate) {
+      _form
+        ..clearTestResult()
+        ..testing = false;
+    }
     _retestTimer?.cancel();
     _retestTimer = Timer(const Duration(milliseconds: 1500), () {
       if (mounted && _form.config.isConfigured && !_form.testing) {
