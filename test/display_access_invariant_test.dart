@@ -12,6 +12,17 @@ void main() {
       'lib/widgets/presentation/display_info_io.dart',
       'lib/widgets/presentation/display_info_web.dart',
     };
+    // Wie `.coverScreen(` mag aanroepen. `coverAudienceDisplay` in
+    // display_info beslist welk scherm — met identiteiten uit één snapshot —
+    // en is de enige die dát mag. De controllerlaag voert die beslissing
+    // alleen door naar de pluginlaag, en de kindzijde in main voert hem uit
+    // op zijn eigen HWND (#3648): geen van beide kiest zelf een scherm en
+    // geen van beide ziet een schermindex.
+    const placementCallers = {
+      'lib/widgets/presentation/display_info.dart',
+      'lib/platform/audience_window_controller.dart',
+      'lib/main.dart',
+    };
     final offenders = <String>[];
     for (final file in Directory(
       'lib',
@@ -37,7 +48,7 @@ void main() {
       if (RegExp(r'\bpresenterScreen\s*:').hasMatch(code)) {
         offenders.add('$path: a display index crosses the native boundary');
       }
-      if (path != 'lib/widgets/presentation/display_info.dart' &&
+      if (!placementCallers.contains(path) &&
           RegExp(r'\.coverScreen\s*\(').hasMatch(code)) {
         offenders.add('$path: audience placement bypasses snapshot identity');
       }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
+import 'package:ocideck/platform/audience_window_controller.dart';
 
 Future<void> _host(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
@@ -39,7 +40,7 @@ Future<void> _host(WidgetTester tester, Size size) async {
         themeProfile: const ThemeProfile(),
         initialIndex: 0,
         audience: AudienceWindowHandle(
-          WindowController.fromWindowId('test'),
+          InProcessAudienceController(WindowController.fromWindowId('test')),
           closeImpl: (_) async {},
         ),
       ),
