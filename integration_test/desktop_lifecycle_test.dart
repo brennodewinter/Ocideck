@@ -28,6 +28,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 
 import '../test_driver/desktop_recovery_plan.dart';
 import '../test_driver/desktop_smoke_process.dart';
+import '../test/support/pump_until.dart';
 import 'support/desktop_recovery_scenario.dart';
 import 'support/desktop_smoke_paths.dart';
 import 'support/desktop_roundtrip_scenario.dart';
@@ -39,7 +40,7 @@ void main() {
   late String rootPath;
   late String phaseName;
   late int nativeWindowId;
-  int Function()? sendQuit;
+  int Function()? sendDesktopQuit;
   testWidgets('open, add, save, close and reopen in native app processes', (
     tester,
   ) async {
@@ -65,9 +66,10 @@ void main() {
 
     if (Platform.isMacOS) {
       final library = DynamicLibrary.open(p.join(root, 'quit-probe.dylib'));
-      sendQuit = library.lookupFunction<Int32 Function(), int Function()>(
-        'ocideck_smoke_cmd_q',
-      );
+      sendDesktopQuit = library
+          .lookupFunction<Int32 Function(), int Function()>(
+            'ocideck_smoke_cmd_q',
+          );
       final registerExit = library
           .lookupFunction<
             Void Function(Pointer<Utf8>),
@@ -79,13 +81,21 @@ void main() {
       } finally {
         calloc.free(marker);
       }
+    } else if (Platform.isLinux) {
+      final library = DynamicLibrary.open(p.join(root, 'quit-probe.so'));
+      sendDesktopQuit = library
+          .lookupFunction<Int32 Function(), int Function()>(
+            'ocideck_smoke_gtk_close',
+          );
     }
     await configureNativeWindow();
-    expect(
-      WindowManager.instance.hasWillCloseHook(),
-      isTrue,
-      reason: 'The native close guard must exist before the first app frame',
-    );
+    if (!Platform.isLinux) {
+      expect(
+        WindowManager.instance.hasWillCloseHook(),
+        isTrue,
+        reason: 'The native close guard must exist before the first app frame',
+      );
+    }
     final roundtrip =
         Platform.environment['DESKTOP_SMOKE_SCENARIO'] == 'roundtrip';
     container = ProviderContainer(
@@ -110,6 +120,13 @@ void main() {
     expect(nativeWindow, isNotNull, reason: 'The app must own a real window');
     nativeWindowId = nativeWindow!.id;
     expect(find.byType(AppShell), findsOneWidget);
+    if (Platform.isLinux) {
+      expect(
+        hasAppExitHandler,
+        isTrue,
+        reason: 'GTK needs the shell exit guard',
+      );
+    }
     Diagnostics.firstFrameShown();
     if (phase == 'write' &&
         Platform.environment['OCIDECK_APP_JOURNEY_INJECT_STALL'] == '1') {
@@ -130,10 +147,16 @@ void main() {
         container,
         root,
         phase,
-        sendMacosQuit: sendQuit,
+        sendMacosQuit: Platform.isMacOS ? sendDesktopQuit : null,
       );
     } else {
-      result = await _basicScenario(tester, container, root, phase, sendQuit);
+      result = await _basicScenario(
+        tester,
+        container,
+        root,
+        phase,
+        sendDesktopQuit,
+      );
     }
     binding.reportData = {
       'phase': phase,
@@ -167,24 +190,13 @@ void main() {
       Timer.periodic(const Duration(milliseconds: 50), (timer) {
         if (!request.existsSync()) return;
         timer.cancel();
-        if (Platform.isMacOS) {
-          sendQuit!();
-        } else {
-          final manager = WindowManager.instance;
-          stderr.writeln(
-            'Native shutdown dispatch: window=$nativeWindowId '
-            'hook=${manager.hasWillCloseHook()} '
-            'shell=$hasAppExitHandler quitCalls=$debugQuitAppCalls',
-          );
-          manager.handleWillClose(nativeWindowId);
-          if (Platform.isLinux) {
-            Timer.periodic(const Duration(seconds: 1), (timer) {
-              stderr.writeln(
-                'Native shutdown progress: quitCalls=$debugQuitAppCalls',
-              );
-              if (timer.tick == 8) timer.cancel();
-            });
+        final sendQuit = sendDesktopQuit;
+        if (sendQuit != null) {
+          if (sendQuit() != 1) {
+            throw StateError('The desktop close request was not accepted');
           }
+        } else {
+          WindowManager.instance.handleWillClose(nativeWindowId);
         }
       });
     });
@@ -217,14 +229,19 @@ Future<Map<String, Object?>> _basicScenario(
     await tester.pumpAndSettle();
     expect(deck.currentState.isDirty, isTrue);
     expect(find.text('Native lifecycle probe'), findsWidgets);
-    if (Platform.isMacOS) {
+    if (sendQuit != null) {
       expect(
-        sendQuit!(),
+        sendQuit(),
         1,
-        reason: 'AppKit must handle the actual Cmd+Q menu equivalent',
+        reason: 'The desktop must accept the close request',
       );
-      await tester.pumpAndSettle();
-      expect(find.text('Niet-opgeslagen wijzigingen'), findsOneWidget);
+      final dialog = find.text('Niet-opgeslagen wijzigingen');
+      await pumpUntil(
+        tester,
+        () => dialog.evaluate().isNotEmpty,
+        reason: 'The desktop close request must show the unsaved work dialog',
+      );
+      expect(dialog, findsOneWidget);
       await tester.tap(find.text('Annuleren'));
       await tester.pumpAndSettle();
       expect(find.text('Niet-opgeslagen wijzigingen'), findsNothing);
@@ -249,6 +266,7 @@ Future<Map<String, Object?>> _basicScenario(
     'slides': deck.currentState.deck!.slides.length,
     'dirty': deck.currentState.isDirty,
     'cmd_q_guard': Platform.isMacOS && phase == 'write',
+    'gtk_close_guard': Platform.isLinux && phase == 'write',
   };
 }
 

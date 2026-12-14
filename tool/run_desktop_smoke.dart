@@ -82,6 +82,22 @@ title: Native lifecycle
       ]);
     }
     if (device == 'linux') {
+      final gtk = await Process.run('pkg-config', [
+        '--cflags',
+        '--libs',
+        'gtk+-3.0',
+      ]);
+      if (gtk.exitCode != 0) {
+        throw StateError('Cannot find GTK build flags: ${gtk.stderr}');
+      }
+      await _run('cc', [
+        '-shared',
+        '-fPIC',
+        'test_driver/linux_quit_probe.c',
+        '-o',
+        p.join(root.path, 'quit-probe.so'),
+        ...gtk.stdout.toString().trim().split(RegExp(r'\s+')),
+      ]);
       final arch = switch (Abi.current()) {
         Abi.linuxX64 => 'x64',
         Abi.linuxArm64 => 'arm64',
@@ -150,6 +166,12 @@ title: Native lifecycle
           phase == 'write' &&
           result['cmd_q_guard'] != true) {
         throw StateError('Cmd+Q guard was not tested');
+      }
+      if (device == 'linux' &&
+          !roundtrip &&
+          phase == 'write' &&
+          result['gtk_close_guard'] != true) {
+        throw StateError('GTK window close guard was not tested');
       }
       final process = desktopProcessFromReport(
         result,
