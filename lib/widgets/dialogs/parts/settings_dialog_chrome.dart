@@ -547,3 +547,29 @@ extension _SettingsChrome on _SettingsDialogState {
     );
   }
 }
+
+Widget _pathBox(BuildContext context, String text, {bool muted = false}) {
+  final theme = Theme.of(context);
+  final palette = AppPalette.of(theme);
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: _boxDecoration(context),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: 12,
+        color: muted ? palette.mutedText : theme.colorScheme.onSurface,
+      ),
+      overflow: TextOverflow.ellipsis,
+    ),
+  );
+}
+
+BoxDecoration _boxDecoration(BuildContext context) {
+  final scheme = Theme.of(context).colorScheme;
+  return BoxDecoration(
+    border: Border.all(color: scheme.outlineVariant),
+    borderRadius: BorderRadius.circular(6),
+    color: scheme.surface,
+  );
+}

@@ -254,9 +254,11 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   late TextEditingController _closingSlideMarkdown;
 
   /// De AI-backend (optioneel, standaard uit): velden, modus en API-sleutel.
-  final AiForm _ai = AiForm();
-  final _laya = LayaForm();
-  bool _savingAiProfile = false;
+  late final _SettingsAiProfiles _aiProfiles = _SettingsAiProfiles(
+    ref,
+    _rebuild,
+  );
+  AiForm get _ai => _aiProfiles.chat;
 
   /// LibrePlan-connector (optioneel, standaard uit): formulierstand.
   bool _libreplanEnabled = false;
@@ -370,8 +372,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     _closingSlideMarkdown = TextEditingController(
       text: _themeProfile.closingSlideMarkdown,
     );
-    _initAiFields(settings.aiSettings);
-    unawaited(_loadAiProfiles());
+    _aiProfiles.initFields(settings.aiSettings);
+    unawaited(_aiProfiles.load());
     _initLibreplanFields(settings.libreplanSettings);
     _highlightedThemeField = widget.highlightThemeField;
     _selectedTab = widget.initialSection;
@@ -402,8 +404,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     for (final form in _s3Forms.values) {
       form.dispose();
     }
-    _ai.dispose();
-    _laya.dispose();
+    _aiProfiles.dispose();
     _libreplanBaseUrl.dispose();
     _libreplanUsername.dispose();
     _libreplanPassword.dispose();
@@ -755,35 +756,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   }
 
   Future<void> _save() async {
-    if (_saved || _savingAiProfile) return;
-    if (_hasAiProfileChanges) {
-      _savingAiProfile = true;
-      try {
-        await _saveAiProfiles();
-      } on SharedAiProfileException catch (error) {
-        if (mounted) {
-          showErrorSnackBar(
-            ScaffoldMessenger.of(context),
-            context.l10n,
-            error.reason == SharedAiProfileFailure.stale
-                ? context.l10n.d('Instelling opslaan is mislukt.')
-                : context.l10n.d('Instelling opslaan is mislukt.'),
-          );
-        }
-        return;
-      } on LayaSettingsException {
-        if (mounted) {
-          showErrorSnackBar(
-            ScaffoldMessenger.of(context),
-            context.l10n,
-            context.l10n.d('Instelling opslaan is mislukt.'),
-          );
-        }
-        return;
-      } finally {
-        _savingAiProfile = false;
-      }
-    }
+    if (_saved || _aiProfiles.saving) return;
+    if (_aiProfiles.dirty && !await _aiProfiles.save()) return;
     if (mounted) _commitSettings();
   }
 
@@ -928,19 +902,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           SettingsSection.integrations => IntegrationsPanel(
             // AI en LibrePlan zijn koppelingen met een formulier dat bij
             // Opslaan wegschrijft; hun kaarten bouwt het venster daarom zelf.
-            aiCard: AiIntegrationCard(
-              form: _ai,
-              onEnabledChanged: (v) => _rebuild(() {
-                _ai.enabled = v;
-                _ai.testOk = null;
-                _ai.testMessage = null;
-              }),
-              config: _aiConfigSection(l10n),
-              localBackends: isDesktopNative
-                  ? AiLocalBackendPanel(onUse: _useLocalAiServer)
-                  : null,
-              localDecision: isDesktopNative ? _decisionAiSettings(l10n) : null,
-            ),
+            aiCard: _aiProfiles.integrationCard(l10n),
             libreplanCard: LibreplanIntegrationCard(
               enabled: _libreplanEnabled,
               onEnabledChanged: (v) => _rebuild(() => _libreplanEnabled = v),
@@ -1066,30 +1028,4 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       ),
     );
   }
-
-  Widget _pathBox(String text, {bool muted = false}) {
-    final theme = Theme.of(context);
-    final palette = AppPalette.of(theme);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: _boxDecoration(context),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12,
-          color: muted ? palette.mutedText : theme.colorScheme.onSurface,
-        ),
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
-  }
-}
-
-BoxDecoration _boxDecoration(BuildContext context) {
-  final scheme = Theme.of(context).colorScheme;
-  return BoxDecoration(
-    border: Border.all(color: scheme.outlineVariant),
-    borderRadius: BorderRadius.circular(6),
-    color: scheme.surface,
-  );
 }

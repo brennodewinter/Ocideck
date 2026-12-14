@@ -47,6 +47,7 @@ extension _SettingsLogo on _SettingsDialogState {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _pathBox(
+                    context,
                     _themeProfile.logoPath == null
                         ? l10n.d('Geen logo ingesteld')
                         : _profileImageLabel(_themeProfile.logoPath!),
@@ -146,6 +147,7 @@ extension _SettingsLogo on _SettingsDialogState {
               const SizedBox(width: 10),
               Expanded(
                 child: _pathBox(
+                  context,
                   _themeProfile.logoDarkPath == null
                       ? l10n.d('Geen donker logo ingesteld')
                       : _profileImageLabel(_themeProfile.logoDarkPath!),

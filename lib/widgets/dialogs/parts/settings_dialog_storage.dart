@@ -115,6 +115,7 @@ extension _SettingsStorageTab on _SettingsDialogState {
       const SizedBox(height: 10),
       if (_connections.isEmpty)
         _pathBox(
+          context,
           l10n.d('Nog geen verbinding — voeg er hieronder een toe.'),
           muted: true,
         )
@@ -624,6 +625,7 @@ extension _SettingsStorageTab on _SettingsDialogState {
       children: [
         Expanded(
           child: _pathBox(
+            context,
             _exportDirectory ?? l10n.t('nextToPresentationFile'),
             muted: _exportDirectory == null,
           ),

@@ -1,14 +1,10 @@
-// Part of the settings_dialog library — see ../settings_dialog.dart.
-// Split out for navigability (AI-assistentie tab); all imports live in the main
-// library file. Instance methods relocate into an extension on
-// _SettingsDialogState — same library, same members.
 part of '../settings_dialog.dart';
 
-extension _SettingsAi on _SettingsDialogState {
+extension _SettingsAiFields on _SettingsAiProfiles {
   /// Initialiseer de AI-velden vanuit de opgeslagen [ai]-instellingen. Laadt de
   /// API-sleutel asynchroon uit de keychain (zelfde patroon als WebDAV).
-  void _initAiFields(AiSettings ai) {
-    _ai.adoptFrom(ai);
+  void initFields(AiSettings ai) {
+    chat.adoptFrom(ai);
     // Verandert de bestemming, dan vervalt de bevestiging én de sleutel.
     //
     // `cloudConfirmed` is een kale bool die aan niets vastzat, terwijl het
@@ -19,46 +15,43 @@ extension _SettingsAi on _SettingsDialogState {
     // vast, dus die ging als `Authorization` mee naar B — óók al bij een
     // verbindingstest, en bij opslaan werd hij in de keychain naar B gekopieerd.
     final confirmedFor = ai.baseUrl.trim();
-    _ai.baseUrl.addListener(() {
-      final changed = _ai.baseUrl.text.trim() != confirmedFor;
-      if (!changed || (!_ai.cloudConfirmed && _ai.apiKey.field.text.isEmpty)) {
+    chat.baseUrl.addListener(() {
+      final changed = chat.baseUrl.text.trim() != confirmedFor;
+      if (!changed ||
+          (!chat.cloudConfirmed && chat.apiKey.field.text.isEmpty)) {
         return;
       }
       _rebuild(() {
-        _ai.cloudConfirmed = false;
-        _ai.apiKey.field.clear();
-        _ai.testOk = null;
-        _ai.testMessage = null;
+        chat.cloudConfirmed = false;
+        chat.apiKey.field.clear();
+        chat.testOk = null;
+        chat.testMessage = null;
       });
     });
     if (ai.baseUrl.trim().isEmpty) return;
     ref.read(settingsProvider.notifier).readAiApiKey(ai.baseUrl).then((key) {
       if (mounted &&
           key != null &&
-          _ai.baseUrl.text.trim() == confirmedFor &&
-          _ai.apiKey.field.text.isEmpty) {
-        _rebuild(() => _ai.apiKey.adopt(key));
+          chat.baseUrl.text.trim() == confirmedFor &&
+          chat.apiKey.field.text.isEmpty) {
+        _rebuild(() => chat.apiKey.adopt(key));
       }
     });
   }
 
-  /// De AI-configuratievelden voor de integratiekaart op Integraties (#2184).
-  /// De aan/uit-schakelaar staat op Uitbreidingen, bij de modulekaart (#731);
-  /// de kaart zelf ([AiIntegrationCard]) toont bij "uit" de verwijzing
-  /// daarheen en houdt een bestaande backend zichtbaar (#648).
   List<Widget> _aiConfigSection(AppLocalizations l10n) {
     return [
       const SizedBox(height: 12),
       _aiModeDropdown(l10n),
       const SizedBox(height: 12),
-      if (_ai.mode != AiBackendMode.none) ..._aiBackendFields(l10n),
+      if (chat.mode != AiBackendMode.none) ..._aiBackendFields(l10n),
       ..._chatProfileControls(l10n),
     ];
   }
 
   Widget _aiModeDropdown(AppLocalizations l10n) {
     return DropdownButtonFormField<AiBackendMode>(
-      initialValue: _ai.mode,
+      initialValue: chat.mode,
       isDense: true,
       decoration: InputDecoration(
         isDense: true,
@@ -93,46 +86,46 @@ extension _SettingsAi on _SettingsDialogState {
         ),
       ],
       onChanged: (value) => _rebuild(() {
-        _ai.mode = value ?? AiBackendMode.none;
-        if (_ai.mode == AiBackendMode.local &&
-            _ai.baseUrl.text.trim().isEmpty) {
-          _ai.baseUrl.text = AiSettings.defaultLocalBaseUrl;
+        chat.mode = value ?? AiBackendMode.none;
+        if (chat.mode == AiBackendMode.local &&
+            chat.baseUrl.text.trim().isEmpty) {
+          chat.baseUrl.text = AiSettings.defaultLocalBaseUrl;
         }
-        _ai.testOk = null;
-        _ai.testMessage = null;
+        chat.testOk = null;
+        chat.testMessage = null;
       }),
     );
   }
 
   List<Widget> _aiBackendFields(AppLocalizations l10n) {
-    final isSelfHosted = _ai.mode == AiBackendMode.selfHosted;
-    final isCloud = _ai.mode == AiBackendMode.cloud;
+    final isSelfHosted = chat.mode == AiBackendMode.selfHosted;
+    final isCloud = chat.mode == AiBackendMode.cloud;
     return [
       SettingsTextField(
-        _ai.baseUrl,
+        chat.baseUrl,
         l10n.d('Server-URL'),
         hint: l10n.d('http://127.0.0.1:11434/v1'),
         icon: Icons.link,
       ),
       SettingsTextField(
-        _ai.model,
+        chat.model,
         l10n.d('Modelnaam'),
         hint: l10n.d('gemma3:4b'),
         icon: Icons.memory_outlined,
       ),
-      if (_ai.models.isNotEmpty)
+      if (chat.models.isNotEmpty)
         SharedAiModelPicker(
-          key: ValueKey((_ai.model.text, _ai.models.length)),
+          key: ValueKey((chat.model.text, chat.models.length)),
           label: l10n.d('Kies een gevonden model'),
-          selected: _ai.model.text,
-          models: _ai.models,
+          selected: chat.model.text,
+          models: chat.models,
           onChanged: (value) => _rebuild(() {
-            if (value != null) _ai.model.text = value;
+            if (value != null) chat.model.text = value;
           }),
         ),
       if (isSelfHosted || isCloud)
         SettingsSecretField(
-          _ai.apiKey.field,
+          chat.apiKey.field,
           l10n.d('API-sleutel (optioneel)'),
         ),
       if (isSelfHosted) _aiTrustedSwitch(l10n),
@@ -155,11 +148,11 @@ extension _SettingsAi on _SettingsDialogState {
         ),
         style: TextStyle(fontSize: 11, color: AppTheme.slate400),
       ),
-      value: _ai.trusted,
+      value: chat.trusted,
       onChanged: (value) => _rebuild(() {
-        _ai.trusted = value;
-        _ai.testOk = null;
-        _ai.testMessage = null;
+        chat.trusted = value;
+        chat.testOk = null;
+        chat.testMessage = null;
       }),
     );
   }
@@ -183,26 +176,26 @@ extension _SettingsAi on _SettingsDialogState {
           ),
           style: const TextStyle(fontSize: 13),
         ),
-        value: _ai.cloudConfirmed,
+        value: chat.cloudConfirmed,
         onChanged: (value) => _rebuild(() {
-          _ai.cloudConfirmed = value;
-          _ai.testOk = null;
-          _ai.testMessage = null;
+          chat.cloudConfirmed = value;
+          chat.testOk = null;
+          chat.testMessage = null;
         }),
       ),
     ];
   }
 
   Widget _aiTestRow(AppLocalizations l10n) {
-    final testMsg = _ai.testMessage;
+    final testMsg = chat.testMessage;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             ElevatedButton.icon(
-              onPressed: _ai.testing ? null : _testAiConnection,
-              icon: _ai.testing
+              onPressed: chat.testing ? null : _testAiConnection,
+              icon: chat.testing
                   ? const SizedBox(
                       width: 16,
                       height: 16,
@@ -212,7 +205,7 @@ extension _SettingsAi on _SettingsDialogState {
               label: Text(l10n.d('Verbinding testen')),
             ),
             const SizedBox(width: 12),
-            if (_ai.testOk == true)
+            if (chat.testOk == true)
               Row(
                 children: [
                   Icon(Icons.check_circle, color: AppTheme.tealFg, size: 18),
@@ -225,7 +218,7 @@ extension _SettingsAi on _SettingsDialogState {
               ),
           ],
         ),
-        if (_ai.testOk == false && testMsg != null)
+        if (chat.testOk == false && testMsg != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Row(
@@ -259,16 +252,16 @@ extension _SettingsAi on _SettingsDialogState {
   }
 
   Future<void> _testAiConnection() async {
-    final l10n = context.l10n;
+    final l10n = ref.context.l10n;
     _rebuild(() {
-      _ai.testing = true;
-      _ai.testOk = null;
-      _ai.testMessage = null;
+      chat.testing = true;
+      chat.testOk = null;
+      chat.testMessage = null;
     });
     final client = AiClientService(
-      settings: _ai.settings,
+      settings: chat.settings,
       hasOutboundConsent: ref.read(consentProvider).hasAccepted,
-      apiKey: _ai.apiKey.field.text,
+      apiKey: chat.apiKey.field.text,
     );
     String? error;
     List<String> models = const [];
@@ -284,11 +277,11 @@ extension _SettingsAi on _SettingsDialogState {
     }
     if (!mounted) return;
     _rebuild(() {
-      _ai.testing = false;
-      if (_ai.settings != client.settings) return;
-      _ai.models = models;
-      _ai.testOk = error == null;
-      _ai.testMessage = error;
+      chat.testing = false;
+      if (chat.settings != client.settings) return;
+      chat.models = models;
+      chat.testOk = error == null;
+      chat.testMessage = error;
     });
   }
 }

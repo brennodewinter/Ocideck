@@ -1,7 +1,36 @@
 part of '../settings_dialog.dart';
 
-extension _SettingsAiProfiles on _SettingsDialogState {
-  Future<void> _loadAiProfiles() async {
+class _SettingsAiProfiles {
+  _SettingsAiProfiles(this.ref, this._rebuild);
+
+  final WidgetRef ref;
+  final void Function(VoidCallback) _rebuild;
+  final chat = AiForm();
+  final _laya = LayaForm();
+  bool saving = false;
+
+  bool get mounted => ref.context.mounted;
+
+  void dispose() {
+    chat.dispose();
+    _laya.dispose();
+  }
+
+  AiIntegrationCard integrationCard(AppLocalizations l10n) => AiIntegrationCard(
+    form: chat,
+    onEnabledChanged: (value) => _rebuild(() {
+      chat.enabled = value;
+      chat.testOk = null;
+      chat.testMessage = null;
+    }),
+    config: _aiConfigSection(l10n),
+    localBackends: isDesktopNative
+        ? AiLocalBackendPanel(onUse: _useLocalAiServer)
+        : null,
+    localDecision: isDesktopNative ? _decisionAiSettings(l10n) : null,
+  );
+
+  Future<void> load() async {
     if (!isDesktopNative) return;
     final store = ref.read(sharedAiProfileStoreProvider);
     final laya = ref.read(layaSettingsProvider.notifier);
@@ -12,7 +41,7 @@ extension _SettingsAiProfiles on _SettingsDialogState {
         ? await store.read(SharedAiRole.decision)
         : null;
     final layaSettings = await laya.current();
-    final initial = _ai.original;
+    final initial = chat.original;
     final chatAllowed =
         chatProfile?.mayUseFrom(initial.sharedDestinationId) ?? false;
     final secret = initial.sharedProfile && chatAllowed && chatProfile != null
@@ -20,20 +49,20 @@ extension _SettingsAiProfiles on _SettingsDialogState {
         : null;
     if (!mounted) return;
     _rebuild(() {
-      _ai.sharingAvailable = available;
-      _ai.sharedChat = chatProfile;
-      if (_ai.sharedProfile &&
+      chat.sharingAvailable = available;
+      chat.sharedChat = chatProfile;
+      if (chat.sharedProfile &&
           chatAllowed &&
           chatProfile != null &&
           chatProfile.mode != SharedAiMode.gateway &&
-          _ai.baseUrl.text.isEmpty &&
-          _ai.model.text.isEmpty) {
+          chat.baseUrl.text.isEmpty &&
+          chat.model.text.isEmpty) {
         _adoptChatProfile(chatProfile);
-        _ai
+        chat
           ..cloudConfirmed = initial.cloudConfirmed
           ..trusted = initial.trustedInternal;
-        if (secret != null) _ai.apiKey.adopt(secret);
-        _ai.original = _ai.settings;
+        if (secret != null) chat.apiKey.adopt(secret);
+        chat.original = chat.settings;
       }
       _laya
         ..load(layaSettings, decisionProfile)
@@ -46,34 +75,34 @@ extension _SettingsAiProfiles on _SettingsDialogState {
       _laya.address.text = server.baseUrl;
       _laya.model.text = model;
     } else {
-      _ai.mode = AiBackendMode.local;
-      _ai.baseUrl.text = server.baseUrl;
-      _ai.model.text = model;
-      _ai.models = server.models;
+      chat.mode = AiBackendMode.local;
+      chat.baseUrl.text = server.baseUrl;
+      chat.model.text = model;
+      chat.models = server.models;
     }
   });
 
   List<Widget> _chatProfileControls(AppLocalizations l10n) {
-    final remote = _ai.sharedChat;
+    final remote = chat.sharedChat;
     final compatible = remote == null || remote.mode != SharedAiMode.gateway;
-    if (!_ai.sharingAvailable) return const [];
+    if (!chat.sharingAvailable) return const [];
     return [
       SharedAiProfileToggle(
         label: l10n.d('Gedeeld AI-profiel'),
-        linked: _ai.sharedProfile,
+        linked: chat.sharedProfile,
         summary: remote == null
             ? null
             : compatible
             ? '${remote.baseUrl} · ${remote.model}'
             : l10n.d('Niet beschikbaar'),
-        onChanged: compatible || _ai.sharedProfile
+        onChanged: compatible || chat.sharedProfile
             ? (value) => _rebuild(() {
-                _ai.sharedProfile = value;
+                chat.sharedProfile = value;
                 if (value && remote != null) _adoptChatProfile(remote);
               })
             : null,
       ),
-      if (_ai.sharedProfile && remote != null && compatible)
+      if (chat.sharedProfile && remote != null && compatible)
         TextButton(
           onPressed: () => _rebuild(() => _adoptChatProfile(remote)),
           child: Text(l10n.d('Overnemen')),
@@ -83,15 +112,15 @@ extension _SettingsAiProfiles on _SettingsDialogState {
 
   void _adoptChatProfile(SharedAiProfile profile) {
     final mode = AiBackendMode.values.byName(profile.mode.name);
-    if (_ai.baseUrl.text != profile.baseUrl || _ai.mode != mode) {
-      _ai.apiKey.clearForNewOrigin();
-      _ai.trusted = false;
-      _ai.cloudConfirmed = false;
+    if (chat.baseUrl.text != profile.baseUrl || chat.mode != mode) {
+      chat.apiKey.clearForNewOrigin();
+      chat.trusted = false;
+      chat.cloudConfirmed = false;
     }
-    _ai.mode = mode;
-    _ai.baseUrl.text = profile.baseUrl;
-    _ai.model.text = profile.model;
-    _ai.models = const [];
+    chat.mode = mode;
+    chat.baseUrl.text = profile.baseUrl;
+    chat.model.text = profile.model;
+    chat.models = const [];
   }
 
   Widget _decisionAiSettings(AppLocalizations l10n) {
@@ -120,20 +149,46 @@ extension _SettingsAiProfiles on _SettingsDialogState {
     );
   }
 
-  bool get _hasAiProfileChanges => _laya.dirty || _ai.profileDirty;
+  bool get dirty => _laya.dirty || chat.profileDirty;
 
-  Future<void> _saveAiProfiles() async {
-    final chat = _ai.settings;
+  Future<bool> save() async {
+    saving = true;
+    try {
+      await _save();
+      return true;
+    } on SharedAiProfileException {
+      return _showSaveFailure();
+    } on LayaSettingsException {
+      return _showSaveFailure();
+    } finally {
+      saving = false;
+    }
+  }
+
+  bool _showSaveFailure() {
+    final context = ref.context;
+    if (context.mounted) {
+      showErrorSnackBar(
+        ScaffoldMessenger.of(context),
+        context.l10n,
+        context.l10n.d('Instelling opslaan is mislukt.'),
+      );
+    }
+    return false;
+  }
+
+  Future<void> _save() async {
+    final chatSettings = chat.settings;
     final laya = _laya.dirty ? _laya.settings.validated() : null;
     final store = ref.read(sharedAiProfileStoreProvider);
-    if (_ai.profileDirty) {
-      final profile = shareableChatProfile(chat);
+    if (chat.profileDirty) {
+      final profile = shareableChatProfile(chatSettings);
       if (profile == null) {
         throw const SharedAiProfileException(SharedAiProfileFailure.invalid);
       }
-      final previous = _ai.sharedChat;
+      final previous = chat.sharedChat;
       if (previous == null || !previous.sameSettings(profile)) {
-        _ai.sharedChat = await store.save(
+        chat.sharedChat = await store.save(
           profile,
           expectedRevision: previous?.revision ?? 0,
         );

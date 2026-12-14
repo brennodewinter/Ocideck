@@ -568,7 +568,8 @@ List<Widget> _documentLogoSettings(
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: builder.owner._pathBox(
+                child: _pathBox(
+                  builder.owner.context,
                   builder._themeProfile.documentLogoPath?.isNotEmpty == true
                       ? builder.owner._profileImageLabel(
                           builder._themeProfile.documentLogoPath!,
