@@ -1538,6 +1538,8 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Denne fil er i brug i OciDeck. Vælg et andet navn eller en anden mappe.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Skærmdeling er kun tilgængelig på X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

@@ -337,19 +337,25 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
   /// opslag vanuit Visueel weer tegen de juiste basis diff't (#1613).
   /// [savedFileHash] wordt bijgewerkt naar de hash van de weggeschreven bytes
   /// (#1699).
-  void markSaved({String? filePath, String? savedFileHash}) {
+  void markSaved({
+    String? filePath,
+    String? savedFileHash,
+    String? writtenSource,
+  }) {
+    final source = state.document?.source;
+    final newerEdits = writtenSource != null && writtenSource != source;
     state = state.copyWith(
-      isDirty: false,
+      isDirty: newerEdits,
       filePath: filePath ?? state.filePath,
       clearError: true,
-      savedSource: state.document?.source,
-      visualEdited: false,
+      savedSource: writtenSource ?? source,
+      visualEdited: newerEdits && state.visualEdited,
       savedFileHash:
           savedFileHash ??
           (state.document == null
               ? DocumentIntegrity.hashMarkdown('')
               : DocumentIntegrity.hashDocument(state.document!)),
-      clearPendingAudio: true,
+      clearPendingAudio: !newerEdits,
     );
   }
 

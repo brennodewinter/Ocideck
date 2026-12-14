@@ -611,6 +611,8 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'E archivo aki ta na uso den OciDeck. Skohe un otro nòmber òf map.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Kompartí pantaya ta disponibel solamente riba X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

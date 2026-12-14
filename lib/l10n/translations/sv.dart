@@ -1537,6 +1537,8 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Den här filen används i OciDeck. Välj ett annat namn eller en annan mapp.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Skärmdelning är bara tillgänglig i X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

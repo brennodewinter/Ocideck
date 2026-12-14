@@ -1549,6 +1549,8 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Hoc fasciculum in OciDeck iam in usu est. Aliud nomen vel aliud directorium elige.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Communicatio imaginis scrinii tantum in X11 praesto est.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

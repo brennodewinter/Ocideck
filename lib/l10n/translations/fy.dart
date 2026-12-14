@@ -612,6 +612,8 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Dit bestân is yn gebrûk yn OciDeck. Kies in oare namme of map.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Skerm diele is allinnich beskikber ûnder X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

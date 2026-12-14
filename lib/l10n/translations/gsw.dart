@@ -1538,6 +1538,8 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Die Datei wird in OciDeck brucht. Wähl en andere Name oder Ordner.',
   'Scherm delen is alleen beschikbaar op X11.':
       'D Bildschirmfreigab isch nume under X11 verfüegbar.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

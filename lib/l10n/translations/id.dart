@@ -1538,6 +1538,8 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Berkas ini sedang digunakan di OciDeck. Pilih nama atau folder lain.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Berbagi layar hanya tersedia di X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

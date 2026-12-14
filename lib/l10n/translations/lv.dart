@@ -1534,6 +1534,8 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Šis fails tiek lietots OciDeck. Izvēlieties citu nosaukumu vai mapi.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Ekrāna kopīgošana ir pieejama tikai X11 vidē.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

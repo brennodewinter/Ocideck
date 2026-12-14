@@ -111,50 +111,42 @@ extension FileServiceDocumentOpen on FileService {
     );
   }
 
-  /// Vraagt de gebruiker waar het document naartoe moet en schrijft het daar
-  /// heen (nieuw of nog niet opgeslagen document, DOCUMENT_MODE.md §3).
-  /// [fileName] is de voorgestelde bestandsnaam in het venster (#2468).
-  /// Levert het gekozen pad en document zoals opgeslagen, met afbeeldingen
-  /// gematerialiseerd onder `images/`, of null bij annuleren of schrijffout.
+  /// The final name, with the Markdown extension, before any file is written.
+  Future<String?> pickDocumentSavePath({
+    String? initialDirectory,
+    String? fileName,
+  }) async {
+    final path = await _saveDestination(
+      dialogTitle: _d('Opslaan als'),
+      fileName: fileName ?? 'document.md',
+      initialDirectory: initialDirectory,
+    );
+    return path == null ? null : withExtension(path, '.md');
+  }
+
+  /// Pick and create a new document. Overwriting an existing path requires
+  /// the editor to confirm the final destination before calling [saveDocument].
   Future<({String path, MarkdownDocument document})?> saveDocumentAs(
     MarkdownDocument document, {
     String? initialDirectory,
     String? sourceProjectPath,
     String? fileName,
     String? transcriptAudioPath,
-  }) async => _writeDocumentToPicked(
-    document,
-    await _saveDestination(
-      dialogTitle: _d('Opslaan als'),
-      fileName: fileName ?? 'document.md',
+  }) async {
+    final path = await pickDocumentSavePath(
+      fileName: fileName,
       initialDirectory: initialDirectory,
-    ),
-    sourceProjectPath: sourceProjectPath,
-    transcriptAudioPath: transcriptAudioPath,
-  );
-}
-
-/// Schrijft [document] naar het gekozen [dest] (vult `.md` aan wanneer die
-/// ontbreekt). Levert pad én het document zoals geschreven, of null wanneer
-/// de gebruiker het venster wegklikte (`dest == null`) of het schrijven
-/// mislukte (dat logt [saveDocument]). Top-level en niet op [FileService]:
-/// hij raakt geen veld van die klasse aan, en de klasse zit tegen haar
-/// plafond.
-Future<({String path, MarkdownDocument document})?> _writeDocumentToPicked(
-  MarkdownDocument document,
-  String? dest, {
-  String? sourceProjectPath,
-  String? transcriptAudioPath,
-}) async {
-  if (dest == null) return null;
-  final path = withExtension(dest, '.md');
-  final written = await saveDocument(
-    document,
-    path,
-    sourceProjectPath: sourceProjectPath,
-    transcriptAudioPath: transcriptAudioPath,
-  );
-  return written == null ? null : (path: path, document: written);
+    );
+    if (path == null) return null;
+    final written = await saveDocument(
+      document,
+      path,
+      sourceProjectPath: sourceProjectPath,
+      transcriptAudioPath: transcriptAudioPath,
+      createNew: true,
+    );
+    return written == null ? null : (path: path, document: written);
+  }
 }
 
 /// Schrijf een document naar [filePath]: de bron, geen deck-scaffold, geen
@@ -176,6 +168,7 @@ Future<MarkdownDocument?> saveDocument(
   MarkdownDocument document,
   String filePath, {
   String? sourceProjectPath,
+  bool createNew = false,
 
   /// De bewaarkeuze uit de transcriptie-flow (#2515, §3.2): het door de
   /// gebruiker gekozen bronbestand dat mee naar `media/` kopieert; de
@@ -183,7 +176,13 @@ Future<MarkdownDocument?> saveDocument(
   /// "niet bewaren" — de marker blijft zoals hij is.
   String? transcriptAudioPath,
 }) async {
+  final target = File(filePath);
+  var claimed = false;
   try {
+    if (createNew) {
+      await target.create(exclusive: true);
+      claimed = true;
+    }
     var written = kIsWeb
         ? document
         : document.withSource(
@@ -204,9 +203,20 @@ Future<MarkdownDocument?> saveDocument(
         );
       }
     }
-    await writeBytesAtomic(File(filePath), written.toBytes());
+    await writeBytesAtomic(target, written.toBytes());
     return written;
   } catch (e) {
+    if (claimed) {
+      try {
+        if (await FileSystemEntity.type(target.path, followLinks: false) ==
+                FileSystemEntityType.file &&
+            await target.length() == 0) {
+          await target.delete();
+        }
+      } on FileSystemException {
+        // Keep the original error when the placeholder cannot be removed.
+      }
+    }
     logWarning('FileService.saveDocument: not writable', e);
     return null;
   }

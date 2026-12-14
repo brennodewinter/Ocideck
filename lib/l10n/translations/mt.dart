@@ -1554,6 +1554,8 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Dan il-fajl qed jintuża f’OciDeck. Agħżel isem jew fowlder ieħor.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Il-kondiviżjoni tal-iskrin hija disponibbli biss fuq X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

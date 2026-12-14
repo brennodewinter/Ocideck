@@ -1552,6 +1552,8 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Acest fișier este utilizat în OciDeck. Alegeți alt nume sau dosar.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Partajarea ecranului este disponibilă numai pe X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

@@ -1557,6 +1557,8 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Този файл се използва в OciDeck. Изберете друго име или папка.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Споделянето на екрана е достъпно само с X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

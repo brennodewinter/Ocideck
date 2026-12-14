@@ -1530,6 +1530,8 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'See fail on OciDeckis kasutusel. Vali teine nimi või kaust.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Ekraani jagamine on saadaval ainult X11-s.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

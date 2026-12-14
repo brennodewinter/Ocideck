@@ -268,6 +268,65 @@ void main() {
     });
   });
 
+  testWidgets(
+    'twee documenttabbladen claimen niet hetzelfde uiteindelijke pad',
+    (tester) async {
+      final temp = Directory.systemTemp.createTempSync('document_path_claim');
+      addTearDown(() => temp.deleteSync(recursive: true));
+      final target = p.join(temp.path, 'memo.md');
+      final alternative = p.join(temp.path, 'kopie.md');
+      final paths = [target, p.withoutExtension(target), alternative].iterator;
+      final files = FileService(
+        MarkdownService(),
+        ImageService(),
+        () => const ThemeProfile(),
+        saveDestination: ({dialogTitle, fileName, initialDirectory}) async =>
+            paths.moveNext() ? paths.current : null,
+      );
+      late BuildContext context;
+      late WidgetRef ref;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [fileServiceProvider.overrideWithValue(files)],
+          child: MaterialApp(
+            home: Scaffold(
+              body: Consumer(
+                builder: (currentContext, currentRef, _) {
+                  context = currentContext;
+                  ref = currentRef;
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      final tabs = ref.read(tabsProvider.notifier);
+      await tabs.newDocument(source: 'Eerste versie');
+      final first = tabs.currentState.current!.documentNotifier!;
+      await tabs.newDocument(source: 'Tweede versie');
+      final second = tabs.currentState.current!.documentNotifier!;
+      second.markDirty();
+
+      Future<bool?> save(DocumentNotifier document) => tester.runAsync(
+        () => saveDocumentWithDestination(context, ref, document),
+      );
+
+      expect(await save(first), isTrue);
+      expect(await save(second), isFalse);
+      await tester.pump();
+      expect(find.textContaining('Dit bestand is in gebruik'), findsOneWidget);
+      expect(File(target).readAsStringSync(), 'Eerste versie');
+      expect(second.currentState.filePath, isNull);
+      expect(second.currentState.document!.source, 'Tweede versie');
+      expect(second.currentState.isDirty, isTrue);
+
+      expect(await save(second), isTrue);
+      expect(File(alternative).readAsStringSync(), 'Tweede versie');
+      expect(second.currentState.filePath, alternative);
+    },
+  );
+
   testWidgets('Cmd+S op een document zonder pad valt terug op Opslaan als…', (
     tester,
   ) async {

@@ -14,7 +14,7 @@ import '../../services/transcription/transcript_marker.dart';
 import '../../state/deck_provider.dart' show fileServiceProvider;
 import '../../state/document_provider.dart';
 import '../../state/tabs_provider.dart'
-    show ImportSecurityAlarm, importSecurityAlarmProvider;
+    show ImportSecurityAlarm, importSecurityAlarmProvider, tabsProvider;
 import '../../state/settings_provider.dart'
     show settingsProvider, SettingsTraces;
 import '../../utils/document_front_matter.dart';
@@ -22,9 +22,12 @@ import '../../utils/error_snackbar.dart';
 import '../../utils/markdown_paste_cleanup.dart';
 import '../../utils/document_blank_lines.dart';
 import '../../utils/markdown_quill_codec.dart';
+import '../../utils/project_path.dart';
 import '../../utils/source_patcher.dart';
 import '../dialogs/document_conflict_dialog.dart';
 import 'open_failure_message.dart';
+
+part 'document_save_destination.dart';
 
 /// Saves the document held by [notifier], the single way every save route lands:
 /// the app-wide Ctrl/Cmd+S, the document editor's own shortcut, and save-on-quit.
@@ -186,31 +189,12 @@ Future<bool> saveDocumentWithDestination(
   // longer recognises their own file (#2468).
   final stem =
       suggested?.replaceAll(RegExp(r'[/\\<>:"|?*\x00-\x1f]'), '').trim() ?? '';
-  final saved = await ref
-      .read(fileServiceProvider)
-      .saveDocumentAs(
-        documentToSave,
-        fileName: stem.isNotEmpty ? '$stem.md' : 'document.md',
-        initialDirectory: ref
-            .read(settingsProvider)
-            .startDirectoryFor(document: true),
-        sourceProjectPath:
-            state.projectPath ??
-            (state.filePath == null ? null : p.dirname(state.filePath!)),
-        transcriptAudioPath: state.pendingAudioPath,
-      );
-  if (saved == null) return false;
-  await _adoptSavedDocument(
+  return _saveAtChosenPath(
+    context,
     ref,
     notifier,
-    saved.path,
-    saved.document,
-    oldSource: document.source,
+    fileName: stem.isNotEmpty ? '$stem.md' : 'document.md',
   );
-  if (context.mounted) {
-    _warnIfAudioLinkMissed(context, state, saved.document);
-  }
-  return true;
 }
 
 /// De bewaarkeuze van de transcriptie-flow is gehonoreerd als de
@@ -234,29 +218,6 @@ void _warnIfAudioLinkMissed(
       'De audio kon niet naast het document worden bewaard; de verwijzing ontbreekt.',
     ),
   );
-}
-
-/// Neemt het zojuist gekozen schrijfpad over in de notifier: tabblad wijst
-/// nu naar de kopie, is schoon en loopt qua bron, schijf en conflict-hash
-/// gelijk. Ook gebruikt door "Mijn versie als kopie bewaren" (#2323).
-Future<void> _adoptSavedDocument(
-  WidgetRef ref,
-  DocumentNotifier notifier,
-  String path,
-  MarkdownDocument saved, {
-  required String oldSource,
-}) async {
-  if (saved.source != oldSource) {
-    notifier.replaceSource(saved.source);
-  }
-  notifier.markSaved(
-    filePath: path,
-    savedFileHash: DocumentIntegrity.hashDocument(saved),
-  );
-  // Werk de recente-bestanden-lijst bij, net als bij openen en Opslaan-als.
-  await ref
-      .read(settingsProvider.notifier)
-      .addRecentFile(path, kind: MarkdownKind.document);
 }
 
 /// Maak een bronkopie met de huidige bewerkingen en de oorspronkelijke
@@ -372,25 +333,14 @@ Future<_DocSaveOutcome> _resolveDocumentConflict(
         await _reloadFromDisk(context, ref, notifier, path);
         return _DocSaveOutcome.abort;
       case _ConflictChoice.saveCopy:
-        final saved = await ref
-            .read(fileServiceProvider)
-            .saveDocumentAs(
-              documentToSave,
-              initialDirectory: ref
-                  .read(settingsProvider)
-                  .startDirectoryFor(document: true),
-              sourceProjectPath: sourceProjectPath,
-            );
-        if (saved == null) return _DocSaveOutcome.abort;
-        if (!context.mounted) return _DocSaveOutcome.abort;
-        await _adoptSavedDocument(
+        final saved = await _saveAtChosenPath(
+          context,
           ref,
           notifier,
-          saved.path,
-          saved.document,
-          oldSource: documentToSave.source,
+          asCopy: true,
+          sourceProjectPath: sourceProjectPath,
         );
-        return _DocSaveOutcome.saved;
+        return saved ? _DocSaveOutcome.saved : _DocSaveOutcome.abort;
       case _ConflictChoice.overwrite:
         final now = await _readFileHash(path);
         if (now != fingerprint) {

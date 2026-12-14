@@ -1566,6 +1566,8 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Tá an comhad seo in úsáid in OciDeck. Roghnaigh ainm nó fillteán eile.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Níl comhroinnt scáileáin ar fáil ach ar X11.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

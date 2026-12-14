@@ -2394,6 +2394,8 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Bu dosya OciDeck’te kullanımda. Başka bir ad veya klasör seçin.',
   'Scherm delen is alleen beschikbaar op X11.':
       'Ekran paylaşımı yalnızca X11’de kullanılabilir.',
   'Bewerkbaar documentpakket (.ocideckdoc)':

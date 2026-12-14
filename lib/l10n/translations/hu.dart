@@ -1539,6 +1539,8 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Dit bestand is in gebruik in OciDeck. Kies een andere naam of map.':
+      'Ez a fájl használatban van az OciDeckben. Válasszon másik nevet vagy mappát.',
   'Scherm delen is alleen beschikbaar op X11.':
       'A képernyőmegosztás csak X11 alatt érhető el.',
   'Bewerkbaar documentpakket (.ocideckdoc)':
