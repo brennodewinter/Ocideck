@@ -107,6 +107,13 @@ Future<DocumentPresentationResult?> presentDocument(
         themeProfile: themeProfile,
         chapterBreaks: chapterBreaks,
       );
+      if (audience == null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.d('ander scherm: niet bereikbaar')),
+          ),
+        );
+      }
     }
     if (!context.mounted) return null;
     return await Navigator.push<DocumentPresentationResult>(
@@ -191,8 +198,18 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
 
   /// Beamerstatus: `null` = enkelscherm, anders of de laatste push
   /// bevestigd is. Een mislukte sync is zichtbaar, nooit stil (#2487).
-  bool? _syncOk;
+  late bool? _syncOk = widget.audience == null
+      ? null
+      : !widget.audience!.isClosed;
   var _exitOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.audience?.onDisconnect(() {
+      if (mounted) setState(() => _syncOk = false);
+    });
+  }
 
   String get _pageMarkdown {
     final lines = _source.split('\n');
@@ -369,21 +386,29 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
   /// volledige bron mee (#2487). Falen is zichtbaar, nooit stil.
   void _pushToAudience() {
     final audience = widget.audience;
-    if (audience == null || audience.isClosed) return;
+    if (audience == null) return;
+    final sequence = ++_seq;
+    if (audience.isClosed) {
+      setState(() => _syncOk = false);
+      return;
+    }
     setState(() => _syncOk = null);
     AudienceMethod.docUpdate
         .send({
-          'seq': ++_seq,
+          'seq': sequence,
           'index': _page,
           'markdown': _pageMarkdown,
           'rev': _rev,
         })
+        .timeout(const Duration(seconds: 5))
         .then<void>((_) {
-          if (mounted) setState(() => _syncOk = true);
+          if (mounted && sequence == _seq) {
+            setState(() => _syncOk = !audience.isClosed);
+          }
         })
         .catchError((Object e) {
           logWarning('DocumentPresenter: beamersync mislukt', e);
-          if (mounted) setState(() => _syncOk = false);
+          if (mounted && sequence == _seq) setState(() => _syncOk = false);
           return null;
         });
   }
