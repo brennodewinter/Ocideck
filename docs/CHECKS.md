@@ -506,7 +506,7 @@ These checks form the static portion of the maintainer’s local validation.
 - **Failure means:** at least one file is not formatted. Fix with `make format`
   (which rewrites files in place), then re-run.
 - **Note:** `dart format`'s output is tied to the Dart/Flutter version. The repo
-  is pinned to **Flutter 3.50.2** (see [Version pin](#version-pin)); a different
+  is pinned to **Flutter 3.50.3** (see [Version pin](#version-pin)); a different
   local version can report spurious drift. Match the pin before reformatting the
   whole tree.
 
@@ -1291,9 +1291,9 @@ failure path. The run should fail on the labelled negative-control warning.
   the expanded roundtrip runs nightly on all three platforms. Windows uses the
   build mirror's automatic branch-push workflow, and Pawprint waits for the run
   of the exact PR-head SHA. Reports upload even on failure. The
-  macOS build uses the existing pinned semantics backport wrapper once, then
-  both driver launches use the same prebuilt profile app. After Flutter
-  unmounts the test tree, the harness reattaches the real shell around its same
+  macOS job builds the profile app with the pinned SDK and reuses it for both
+  driver launches. After Flutter unmounts the test tree, the harness
+  reattaches the real shell around its same
   live provider state; this keeps the production exit listener present for the
   driver’s post-result native shutdown.
 - **Linux final exit:** after the saved-work guard and cleanup, `quitApp` uses
@@ -2319,7 +2319,7 @@ release candidates follow their own workflows and triggers.
 
 | Workflow | Trigger on Pawprint | When it runs |
 | --- | --- | --- |
-| [`app-journey.yml`](../.forgejo/workflows/app-journey.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `macos/**`, `windows/**`, `native/**`, `.forgejo/ci-image/**`, `.forgejo/workflows/app-journey.yml`, `.github/workflows/windows-app-journey.yml`, `dart_test.yaml`, `tool/app_journey.py`, `tool/run_desktop_smoke.dart`, `integration_test/desktop_lifecycle_test.dart`, `integration_test/document_navigation_profile_test.dart`, `integration_test/windows_video_navigation_test.dart`, `integration_test/support/**`, `test/support/**`, `test_driver/**`, `scripts/gate_lock.sh`, `scripts/run_linux_wayland_session.sh`, `scripts/prepare_macos_app_journey_sdk.sh`, `scripts/with_macos_flutter_semantics_fix.sh`, `scripts/wait_windows_app_journey.py`, `scripts/prepare_windows_video.ps1`, `test/app_journey_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
+| [`app-journey.yml`](../.forgejo/workflows/app-journey.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `macos/**`, `windows/**`, `native/**`, `.forgejo/ci-image/**`, `.forgejo/workflows/app-journey.yml`, `.github/workflows/windows-app-journey.yml`, `dart_test.yaml`, `tool/app_journey.py`, `tool/run_desktop_smoke.dart`, `integration_test/desktop_lifecycle_test.dart`, `integration_test/document_navigation_profile_test.dart`, `integration_test/windows_video_navigation_test.dart`, `integration_test/support/**`, `test/support/**`, `test_driver/**`, `scripts/gate_lock.sh`, `scripts/run_linux_wayland_session.sh`, `scripts/prepare_macos_app_journey_sdk.sh`, `scripts/wait_windows_app_journey.py`, `scripts/prepare_windows_video.ps1`, `test/app_journey_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
 | [`app-journey.yml`](../.forgejo/workflows/app-journey.yml) | `schedule` · `27 3 * * *` | Automatic on the default branch, on schedule |
 | [`app-journey.yml`](../.forgejo/workflows/app-journey.yml) | `workflow_dispatch` | On demand |
 | [`ci-image-scans.yml`](../.forgejo/workflows/ci-image-scans.yml) | `workflow_dispatch` | On demand |
@@ -2933,7 +2933,7 @@ See [`BUILD.md`](BUILD.md) for the matching local `make build-*` targets, and
 
 ## Version pin
 
-The local gate and GitHub workflows pin **Flutter 3.50.2 (stable)**, recorded in
+The local gate and GitHub workflows pin **Flutter 3.50.3 (stable)**, recorded in
 `.tool-versions` (asdf) and `.github/workflows/*.yml`. The pin matters mainly for
 **`dart format`**: its
 line-wrapping output changes between releases, so an unpinned local toolchain — or
@@ -2952,8 +2952,8 @@ actually runs on is listed here, deviations included.
 
 | Where | `flutter --version` | Against the pin |
 | --- | --- | --- |
-| Maintainer machine (macOS arm64) | `3.50.2 • stable • https://github.com/flutter/flutter.git` | matches |
-| CI (GitHub Actions, all jobs) | `3.50.2 • stable • https://github.com/flutter/flutter.git` | matches |
+| Maintainer machine (macOS arm64) | `3.50.3 • stable • https://github.com/flutter/flutter.git` | matches |
+| CI (GitHub Actions, all jobs) | `3.50.3 • stable • https://github.com/flutter/flutter.git` | matches |
 
 The maintainer machine runs the complete local checks. Pawprint and the
 Windows mirror run the subsets listed under [Continuous integration](#continuous-integration).

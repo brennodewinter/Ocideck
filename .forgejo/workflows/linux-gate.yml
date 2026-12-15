@@ -133,7 +133,7 @@ jobs:
     # (pub + dartcv OpenCV-build) blijven op `actions/cache`.
     container:
       options: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && '--cpus 4 --memory 8g' || '' }}
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
     steps: &linux-quality-steps
       - uses: actions/checkout@v4
 
@@ -142,7 +142,7 @@ jobs:
         env:
           FORGEJO_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
-          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
+          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
           EXPECTED_MEMORY_GIB: '8'
         run: node tool/enforce_release_cpu.cjs linux-gate
 
@@ -252,7 +252,7 @@ jobs:
     runs-on: ${{ inputs.release_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     container:
       options: --cpus 4 --memory 8g
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
       RELEASE_CANDIDATE: 'true'
@@ -265,7 +265,7 @@ jobs:
     runs-on: linux-serial
     timeout-minutes: 180
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
     env:
       CMAKE_BUILD_PARALLEL_LEVEL: '4'
       LIBGL_ALWAYS_SOFTWARE: '1'

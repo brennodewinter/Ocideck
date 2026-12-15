@@ -7,6 +7,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:ocideck/widgets/presentation/display_info.dart';
 import 'package:ocideck/widgets/presentation/display_info_io.dart' as native;
 import 'package:ocideck/platform/presenter_fullscreen_io.dart' as fullscreen;
+import 'package:ocideck/platform/audience_window_controller.dart';
 
 const laptop = DisplayInfo(
   nativeId: 'laptop',
@@ -286,7 +287,9 @@ void main() {
         return null;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      final controller = WindowController.fromWindowId('test');
+      final controller = InProcessAudienceController(
+        WindowController.fromWindowId('test'),
+      );
       await coverAudienceDisplay(
         controller,
         DisplaySnapshot([laptop, beamer], const Offset(700, 400)),

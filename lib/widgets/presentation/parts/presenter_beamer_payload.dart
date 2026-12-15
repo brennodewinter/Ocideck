@@ -268,7 +268,7 @@ class AudienceWindowHandle {
     this.controller, {
     this.displayId,
     bool? parkOnClose,
-    Future<void> Function(WindowController controller)? closeImpl,
+    Future<void> Function(AudienceWindowController controller)? closeImpl,
   }) : _closeImpl =
            closeImpl ??
            ((c) => (parkOnClose ?? isLinuxDesktop) ? _park(c) : c.close());
@@ -284,11 +284,17 @@ class AudienceWindowHandle {
   @visibleForTesting
   static void debugClearParked() => _parked = null;
 
+  /// Testnaad: forceer de in-process route waar het platform anders het
+  /// beamerkindproces (#3648, #3653) zou starten — de testsuite spawnt geen
+  /// echte processen en mockt de in-process kanalen.
+  @visibleForTesting
+  static bool debugForceInProcessAudience = false;
+
   static const _windowTimeout = Duration(seconds: 2);
 
-  static Future<void> _park(WindowController c) async {
+  static Future<void> _park(AudienceWindowController c) async {
     // Retain the identity even if the native hide response fails or times out.
-    _parked = c;
+    if (c is InProcessAudienceController) _parked = c.inner;
     await c.hide();
   }
 
@@ -296,6 +302,16 @@ class AudienceWindowHandle {
     String arguments, {
     bool? parkOnClose,
   }) async {
+    // Op Windows en macOS is het publieksvenster een eigen kindproces
+    // (#3648, #3653): een tweede engine in hetzelfde proces legt bij een
+    // crash de hele app plat. De kanalen brugt de socketlink; venster-
+    // commando's voert het kind op zijn eigen venster uit. Parkeren is een
+    // X11-workaround en geldt hier niet.
+    if (!kIsWeb &&
+        !debugForceInProcessAudience &&
+        (Platform.isWindows || Platform.isMacOS)) {
+      return _openSocketAudience(arguments);
+    }
     final park = parkOnClose ?? isLinuxDesktop;
     final parked = _parked;
     if (park && parked != null) {
@@ -305,7 +321,10 @@ class AudienceWindowHandle {
             .send({'envelope': jsonDecode(arguments) as Map<String, Object?>})
             .timeout(_windowTimeout);
         _parked = null;
-        return AudienceWindowHandle(parked, parkOnClose: park);
+        return AudienceWindowHandle(
+          InProcessAudienceController(parked),
+          parkOnClose: park,
+        );
       } on Object {
         final windows = await WindowController.getAll().timeout(_windowTimeout);
         if (windows.any((window) => window.windowId == parked.windowId)) {
@@ -321,17 +340,59 @@ class AudienceWindowHandle {
     final controller = await (isLinuxDesktop
         ? WindowController.createLinuxAudience(configuration)
         : WindowController.create(configuration));
-    return AudienceWindowHandle(controller, parkOnClose: park);
+    return AudienceWindowHandle(
+      InProcessAudienceController(controller),
+      parkOnClose: park,
+    );
   }
 
-  final WindowController controller;
+  /// Spawn het beamerproces en handhaaf de socketlink (#3648, #3653). De
+  /// envelop reist via de link zodra de handdruk staat — de lengte van de
+  /// deckpayload zou aan de commandoregelgrens kunnen raken.
+  static Future<AudienceWindowHandle> _openSocketAudience(
+    String arguments,
+  ) async {
+    final link = await BeamerLink.listen();
+    link.envelope = jsonDecode(arguments) as Map<String, Object?>;
+    Process? process;
+    try {
+      // Het kind draait dezelfde app en gebruikt dezelfde profiel- en
+      // appdatamappen voor de instellingen en het eigen logbestand.
+      process = await Process.start(
+        Platform.resolvedExecutable,
+        ['multi_window', 'sock', '${link.port}', link.token],
+        includeParentEnvironment: true,
+        runInShell: false,
+      );
+      // Process.start geeft het kind pijpen in plaats van geërfde stdio —
+      // zonder drainage vult de buffer met logregels en blokkeert het kind
+      // op een write.
+      unawaited(process.stdout.drain<void>());
+      unawaited(process.stderr.drain<void>());
+      await link.accept();
+      // De protocolekanalen van dit proces wijzen vanaf hier naar de link —
+      // AudienceMethod.send bereikt het kind, PresenterMethod keert terug.
+      audienceChannel = link.channel('a');
+      presenterChannel = link.channel('p');
+    } catch (e) {
+      process?.kill();
+      await link.close();
+      rethrow;
+    }
+    return AudienceWindowHandle(
+      SocketAudienceController(link, process),
+      parkOnClose: false,
+    );
+  }
+
+  final AudienceWindowController controller;
 
   /// Last successfully placed audience identity; session-only, never an index.
   String? displayId;
-  final Future<void> Function(WindowController controller) _closeImpl;
+  final Future<void> Function(AudienceWindowController controller) _closeImpl;
   bool _closed = false;
 
-  bool get isClosed => _closed;
+  bool get isClosed => _closed || controller.isGone;
 
   /// Records a new audience identity only after native placement succeeds.
   Future<void> cover(

@@ -30,7 +30,6 @@ on:
       - 'scripts/gate_lock.sh'
       - 'scripts/run_linux_wayland_session.sh'
       - 'scripts/prepare_macos_app_journey_sdk.sh'
-      - 'scripts/with_macos_flutter_semantics_fix.sh'
       - 'scripts/wait_windows_app_journey.py'
       - 'scripts/prepare_windows_video.ps1'
       - 'test/app_journey_test.py'
@@ -60,7 +59,7 @@ jobs:
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -211,7 +210,7 @@ jobs:
     runs-on: docker
     timeout-minutes: 155
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.2@sha256:0be1592381f0de628a5fb8e04b9391d692b17dd2c613754fa6304d3f8985156b
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

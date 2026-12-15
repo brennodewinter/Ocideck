@@ -24,6 +24,7 @@ import 'package:ocideck/widgets/slides/slide_preview.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'support/pump_until.dart';
+import 'package:ocideck/platform/audience_window_controller.dart';
 
 Widget _host(
   List<Slide> slides, {
@@ -246,7 +247,7 @@ void main() {
   test('AudienceWindowHandle closes only once', () async {
     var closeCount = 0;
     final handle = AudienceWindowHandle(
-      WindowController.fromWindowId('test'),
+      InProcessAudienceController(WindowController.fromWindowId('test')),
       closeImpl: (_) async {
         closeCount++;
       },
@@ -265,7 +266,7 @@ void main() {
       // (Wayland under Hyprland); the presenter exit must not hang on it.
       var finished = false;
       final handle = AudienceWindowHandle(
-        WindowController.fromWindowId('test'),
+        InProcessAudienceController(WindowController.fromWindowId('test')),
         closeImpl: (_) => Completer<void>().future,
       );
 
@@ -347,7 +348,9 @@ void main() {
         await tester.pumpWidget(
           _presenterOverLauncher(
             audience: AudienceWindowHandle(
-              WindowController.fromWindowId('test'),
+              InProcessAudienceController(
+                WindowController.fromWindowId('test'),
+              ),
               displayId: 'extra',
               closeImpl: (_) async {},
             ),
@@ -430,7 +433,7 @@ void main() {
       await tester.pumpWidget(
         _presenterOverLauncher(
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             displayId: 'beamer',
             closeImpl: (_) async {},
           ),
@@ -462,6 +465,10 @@ void main() {
     (tester) async {
       AudienceWindowHandle.debugClearParked();
       addTearDown(AudienceWindowHandle.debugClearParked);
+      AudienceWindowHandle.debugForceInProcessAudience = true;
+      addTearDown(() {
+        AudienceWindowHandle.debugForceInProcessAudience = false;
+      });
       debugGetAllDisplays = () => [];
       addTearDown(() => debugGetAllDisplays = null);
       const channel = MethodChannel('mixin.one/desktop_multi_window');
@@ -566,7 +573,7 @@ void main() {
     await tester.pumpWidget(
       _presenterOverLauncher(
         audience: AudienceWindowHandle(
-          WindowController.fromWindowId('test'),
+          InProcessAudienceController(WindowController.fromWindowId('test')),
           closeImpl: (_) async {},
         ),
       ),
@@ -682,7 +689,7 @@ void main() {
       await tester.pumpWidget(
         _presenterOverLauncher(
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             closeImpl: (_) async {},
           ),
         ),
@@ -759,7 +766,7 @@ void main() {
           themeProfile: const ThemeProfile(),
           initialIndex: 0,
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             closeImpl: (_) async {},
           ),
         ),
@@ -840,7 +847,7 @@ void main() {
           themeProfile: const ThemeProfile(),
           initialIndex: 0,
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             closeImpl: (_) async {},
           ),
         ),
@@ -914,7 +921,7 @@ void main() {
           themeProfile: const ThemeProfile(),
           initialIndex: 0,
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             closeImpl: (_) async {},
           ),
         ),
@@ -995,7 +1002,7 @@ void main() {
           themeProfile: const ThemeProfile(),
           initialIndex: 0,
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             closeImpl: (_) async {},
           ),
         ),
@@ -1100,7 +1107,7 @@ void main() {
           themeProfile: const ThemeProfile(),
           initialIndex: 0,
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             closeImpl: (_) async {},
           ),
         ),
@@ -1173,7 +1180,7 @@ void main() {
           themeProfile: const ThemeProfile(),
           initialIndex: 0,
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             closeImpl: (_) async {},
           ),
         ),
@@ -2008,7 +2015,7 @@ void main() {
     await tester.pumpWidget(
       _presenterOverLauncher(
         audience: AudienceWindowHandle(
-          WindowController.fromWindowId('test'),
+          InProcessAudienceController(WindowController.fromWindowId('test')),
           closeImpl: (_) async => audienceClosed = true,
         ),
       ),
@@ -2058,7 +2065,7 @@ void main() {
     await tester.pumpWidget(
       _presenterOverLauncher(
         audience: AudienceWindowHandle(
-          WindowController.fromWindowId('test'),
+          InProcessAudienceController(WindowController.fromWindowId('test')),
           closeImpl: (_) async => audienceClosed = true,
         ),
       ),
@@ -2427,7 +2434,7 @@ void main() {
           initialIndex: 0,
           allowRemoteMedia: allowRemoteMedia,
           audience: AudienceWindowHandle(
-            WindowController.fromWindowId('test'),
+            InProcessAudienceController(WindowController.fromWindowId('test')),
             closeImpl: (_) async {},
           ),
         ),
