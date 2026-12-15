@@ -84,7 +84,7 @@ Future<DocumentPresentationResult?> presentDocument(
   required bool dualScreen,
   bool chapterBreaks = false,
   Future<void> Function()? onHtmlExport,
-}) async {
+}) => _presentOnce(context, () async {
   final screens = dualScreen
       ? await _choosePresentationScreens(
           context,
@@ -143,7 +143,7 @@ Future<DocumentPresentationResult?> presentDocument(
     if (useNativeFullscreen) await setPresenterFullscreen(false);
     await _restoreWakeLock(hadWakeLock);
   }
-}
+});
 
 class DocumentPresenterScreen extends StatefulWidget {
   const DocumentPresenterScreen({

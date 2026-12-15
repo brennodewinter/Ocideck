@@ -3,6 +3,24 @@
 // knop-/labelwidgets); all imports live in the main library file.
 part of '../fullscreen_presenter.dart';
 
+// Beide presentatiemodi delen de beamerkanalen. Een tweede klik tijdens
+// het openen mag geen kindproces starten dat de eerste sessie overneemt.
+final _presenting = Expando<bool>();
+
+Future<T?> _presentOnce<T>(
+  BuildContext context,
+  Future<T?> Function() present,
+) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  if (_presenting[navigator] == true) return null;
+  _presenting[navigator] = true;
+  try {
+    return await present();
+  } finally {
+    _presenting[navigator] = null;
+  }
+}
+
 Future<void> _reportPlayback(
   Future<void> Function(PlaybackReport report)? callback,
   RehearsalRun run, {

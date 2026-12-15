@@ -322,7 +322,7 @@ class FullscreenPresenter extends StatefulWidget {
     Future<void> Function()? onHtmlExport,
     Map<String, String> initialUserNotes = const {},
     void Function(Map<String, String>)? onUserNotesChanged,
-  }) async {
+  }) => _presentOnce(context, () async {
     // Alles wat de render nodig heeft, komt uit het geprojecteerde deck.
     final slides = audienceDeck.slides;
     final deck = audienceDeck.deck;
@@ -430,7 +430,7 @@ class FullscreenPresenter extends StatefulWidget {
         costSeed: costSeed,
       );
     }
-  }
+  });
 
   static Future<String?> show(
     BuildContext context, {
