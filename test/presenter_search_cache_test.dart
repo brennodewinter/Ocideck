@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/theme/app_theme.dart';
+import 'package:ocideck/widgets/presentation/display_info.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
 import 'package:ocideck/platform/audience_window_controller.dart';
 
@@ -28,6 +29,9 @@ Future<void> _host(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  // De platformvarianten toetsen toetsenbordsneltoetsen zonder native scherm.
+  debugGetAllDisplays = () => const [];
+  addTearDown(() => debugGetAllDisplays = null);
   const bridge = MethodChannel('mixin.one/desktop_multi_window/channels');
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     bridge,
