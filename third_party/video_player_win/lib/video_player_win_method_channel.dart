@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -24,7 +23,8 @@ class MethodChannelVideoPlayerWin extends VideoPlayerWinPlatform {
 
     methodChannel.setMethodCallHandler((call) async {
       //log("[videoplayer] native->flutter: $call");
-      int? textureId = call.arguments["textureId"];
+      final arguments = call.arguments as Map<Object?, Object?>;
+      final textureId = arguments["textureId"] as int?;
       assert(textureId != null);
       final player = playerMap[textureId];
       if (player == null) {
@@ -33,7 +33,7 @@ class MethodChannelVideoPlayerWin extends VideoPlayerWinPlatform {
       }
 
       if (call.method == "OnPlaybackEvent") {
-        int state = call.arguments["state"]!;
+        final state = arguments["state"] as int;
         player.target?.onPlaybackEvent_(state);
       } else {
         assert(false, "unknown call from native: ${call.method}");
@@ -54,19 +54,21 @@ class MethodChannelVideoPlayerWin extends VideoPlayerWinPlatform {
   @override
   Future<WinVideoPlayerValue?> openVideo(WinVideoPlayerController player,
       int textureId, String path, Map<String, String> httpHeaders) async {
-    var arguments = await methodChannel.invokeMethod<Map>('openVideo',
-        {"textureId": -1, "path": path, "httpHeaders": httpHeaders});
+    final arguments = await methodChannel.invokeMapMethod<String, Object?>(
+      'openVideo',
+      {"textureId": -1, "path": path, "httpHeaders": httpHeaders},
+    );
     if (arguments == null) return null;
     if (arguments["result"] == false) return null;
 
-    int width = arguments["videoWidth"];
-    int height = arguments["videoHeight"];
-    double volume = arguments["volume"];
-    int textureId = arguments["textureId"];
+    final width = arguments["videoWidth"] as int;
+    final height = arguments["videoHeight"] as int;
+    final volume = arguments["volume"] as double;
+    final textureId = arguments["textureId"] as int;
     var value = WinVideoPlayerValue(
       textureId: textureId,
       position: Duration.zero,
-      duration: Duration(milliseconds: arguments["duration"]),
+      duration: Duration(milliseconds: arguments["duration"] as int),
       size: Size(width.toDouble(), height.toDouble()),
       isPlaying: false,
       isInitialized: true,
@@ -127,7 +129,7 @@ class MethodChannelVideoPlayerWin extends VideoPlayerWinPlatform {
     await methodChannel
         .invokeMethod<bool>('shutdown', {"textureId": textureId});
     // NOTE: delay some time to wait last callbacks finished
-    await Future.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
     await methodChannel.invokeMethod<bool>('dispose', {"textureId": textureId});
   }
 }

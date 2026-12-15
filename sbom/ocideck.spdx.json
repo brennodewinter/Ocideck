@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.7.30+72",
-  "documentNamespace": "https://ocideck.app/spdx/c79f1680-5ea0-5aff-89fc-cba8ee2716df",
+  "documentNamespace": "https://ocideck.app/spdx/d15a4198-8b5e-560d-83d9-b30333ff0ff5",
   "creationInfo": {
-    "created": "2026-12-15T11:37:14.471720Z",
+    "created": "2026-12-15T11:41:41.727419Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -5808,7 +5808,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0dc7086f5c31fb947816a23547491616b646b728cee9d53de862fbad2a3ecb6a"
+          "checksumValue": "ca66ff2ec7e6fa2482160035bc8f82819d94f7f7efc307a82372820dfceba27c"
         }
       ],
       "sourceInfo": "Vendored from https://github.com/jakky1/video_player_win/tree/017d394c1a6a4c721e7e67ad24eedf91e666d00f at commit 017d394c1a6a4c721e7e67ad24eedf91e666d00f.",
