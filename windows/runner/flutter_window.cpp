@@ -113,6 +113,15 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // When the projector is unplugged, Windows can move our topmost popup
+  // over the controls on the only remaining screen. Release it immediately.
+  if (message == WM_DISPLAYCHANGE && hidden_start_ &&
+      ::IsWindowVisible(hwnd) && ::GetSystemMetrics(SM_CMONITORS) < 2) {
+    ::ShowWindow(hwnd, SW_HIDE);
+    ::PostMessageW(hwnd, WM_CLOSE, 0, 0);
+    return 0;
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

@@ -139,6 +139,22 @@ def exercise(child, conn, stream, skip_pixels):
           f'pixels={"skipped" if skip_pixels else "verified"}')
 
 
+def check_display_loss(child, conn, stream, skip_pixels):
+    # Simulate the notification on our own window with one screen left.
+    # This never changes the runner's desktop configuration.
+    user = C.windll.user32
+    hwnd = runner_window(user, child.pid)
+    audience = Audience(conn, stream)
+    audience.send_deck()
+    audience.call(1, 'w', 'coverScreen', {'external': False})
+    user.PostMessageW.argtypes = (W.HWND, W.UINT, W.WPARAM, W.LPARAM)
+    if not user.PostMessageW(hwnd, 0x007e, 0, 0):  # WM_DISPLAYCHANGE
+        raise RuntimeError('Could not send display-change notification')
+    if child.wait(timeout=5) != 0:
+        raise RuntimeError('Audience did not exit cleanly after losing the display')
+    print('Windows audience released the last remaining screen')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
@@ -148,6 +164,8 @@ def main():
     if sys.platform != 'win32':
         parser.error('This probe requires Windows')
     probe(options.executable, exercise, options.skip_pixels)
+    if C.windll.user32.GetSystemMetrics(80) == 1:  # SM_CMONITORS
+        probe(options.executable, check_display_loss, True)
 
 
 if __name__ == '__main__':
