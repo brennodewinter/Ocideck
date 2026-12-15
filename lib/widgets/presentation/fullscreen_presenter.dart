@@ -1016,6 +1016,7 @@ class _FullscreenPresenterState extends State<FullscreenPresenter> {
     _fullscreenGuard?.cancel();
     _fixFlashTimer?.cancel();
     _questionTimer?.cancel();
+    widget.audience?.stopWatching();
     _audienceSync.dispose();
     _gridScroll.dispose();
     _mermaidView.dispose();

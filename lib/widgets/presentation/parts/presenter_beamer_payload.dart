@@ -457,20 +457,57 @@ class AudienceWindowHandle {
 
   /// Last successfully placed audience identity; session-only, never an index.
   String? displayId;
+  String? _presenterId;
+  Timer? _displayCheck;
   final Future<void> Function(AudienceWindowController controller) _closeImpl;
   bool _closed = false;
 
   bool get isClosed => _closed || controller.isGone;
 
-  /// Meld het onverwachte verlies van een kind ook op een stilstaande dia.
+  /// Detecteer ook bij een stilstaande dia dat het proces of een van de
+  /// twee gekozen schermen weg is. Een overgebleven derde scherm telt niet.
   void onDisconnect(VoidCallback callback) {
+    stopWatching();
     if (controller case final SocketAudienceController child) {
       unawaited(
         child.link.done.then((_) {
+          stopWatching();
           if (!_closed) callback();
         }),
       );
     }
+    if (_presenterId == null || displayId == null || isClosed) return;
+    var checking = false;
+    var empty = false;
+    _displayCheck = Timer.periodic(const Duration(seconds: 1), (timer) async {
+      if (checking || isClosed) return;
+      checking = true;
+      final pair = (_presenterId, displayId);
+      final live = await captureDisplaySnapshot();
+      checking = false;
+      // Een schermwissel vervangt beide rollen. Een momentopname van vóór
+      // de wissel zegt niets over de nieuwe plaatsing.
+      if (!timer.isActive || isClosed || pair != (_presenterId, displayId)) {
+        return;
+      }
+      // De eerste lege lijst kan ook een tijdelijke uitleesfout zijn.
+      if (live.displays.isEmpty && !empty) {
+        empty = true;
+        return;
+      }
+      empty = false;
+      if (live.find(_presenterId) != null && live.find(displayId) != null) {
+        return;
+      }
+      logWarning('beamer: gekozen scherm niet meer beschikbaar');
+      callback();
+      await close();
+    });
+  }
+
+  void stopWatching() {
+    _displayCheck?.cancel();
+    _displayCheck = null;
   }
 
   /// Records a new audience identity only after native placement succeeds.
@@ -487,6 +524,7 @@ class AudienceWindowHandle {
       target: target,
     ).timeout(_placementTimeout);
     if (isClosed) throw StateError('Audience closed during display placement');
+    _presenterId = (presenter ?? snapshot.presenter)?.nativeId;
     displayId = display.nativeId;
     logInfo('beamer: schermplaatsing bevestigd');
   }
@@ -494,6 +532,7 @@ class AudienceWindowHandle {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
+    stopWatching();
     try {
       // Een vastzittende platform-thread (o.a. Wayland onder Hyprland, #3149)
       // laat de kanaalreactie nooit terugkomen; zonder grens hing het hele

@@ -202,6 +202,76 @@ void main() {
     await next.close();
   });
 
+  testWidgets('only loss of a chosen display ends the audience (#3667)', (
+    tester,
+  ) async {
+    const channel = MethodChannel('mixin.one/desktop_multi_window');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => null);
+    const desk = DisplayInfo(
+      nativeId: 'desk',
+      x: 0,
+      y: 0,
+      width: 900,
+      height: 600,
+    );
+    const wall = DisplayInfo(
+      nativeId: 'wall',
+      x: 900,
+      y: 0,
+      width: 900,
+      height: 600,
+    );
+    const spare = DisplayInfo(
+      nativeId: 'spare',
+      x: -900,
+      y: 0,
+      width: 900,
+      height: 600,
+    );
+    final initial = DisplaySnapshot([desk, wall, spare], Offset.zero);
+    var displays = initial.displays;
+    debugGetAllDisplays = () => displays;
+    debugGetCurrentWindowCenter = () => Offset.zero;
+    addTearDown(() {
+      debugGetAllDisplays = null;
+      debugGetCurrentWindowCenter = null;
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    const tick = Duration(seconds: 1);
+    for (final remaining in [
+      [desk],
+      [desk, spare],
+      [spare, wall],
+    ]) {
+      var lost = 0;
+      var closed = 0;
+      final handle = AudienceWindowHandle(
+        InProcessAudienceController(WindowController.fromWindowId('display')),
+        closeImpl: (_) async {
+          closed++;
+        },
+      );
+      await handle.cover(initial, target: wall);
+      handle.onDisconnect(() => lost++);
+      displays = [];
+      await tester.pump(tick);
+      displays = [desk, wall];
+      await tester.pump(tick);
+      expect(lost, 0);
+      expect(closed, 0);
+      await handle.cover(initial, presenter: wall, target: desk);
+      await tester.pump(tick);
+      expect(handle.isClosed, isFalse);
+      displays = remaining;
+      await tester.pump(tick);
+      await tester.pump(tick);
+      expect(lost, 1);
+      expect(closed, 1);
+      expect(handle.isClosed, isTrue);
+    }
+  });
+
   testWidgets('a late cover cannot overwrite the next placement (#3667)', (
     tester,
   ) async {

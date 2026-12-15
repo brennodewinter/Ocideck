@@ -649,6 +649,7 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
 
   @override
   void dispose() {
+    widget.audience?.stopWatching();
     _sync.dispose();
     HardwareKeyboard.instance.removeHandler(_hardwareKeyDuringEdit);
     _editor?.dispose();
