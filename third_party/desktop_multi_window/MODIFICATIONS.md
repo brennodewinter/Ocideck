@@ -66,6 +66,16 @@ its existing Swift test file now exercises empty, removed and reordered lists, p
 C++ helper on macOS/Linux. Legacy `presenterScreen` remains for compatibility;
 OciDeck's callers no longer use it.
 
+## Windows audience process (#3667)
+
+`windows/flutter_window_wrapper.h` requires a top-level window for display
+placement. It preserves the current visibility bit while changing styles,
+then shows the window at its destination with `SetWindowPos`. Both moves and
+audience placement verify that the window is visible on the requested
+monitor. Moves use the full monitor bounds, including the taskbar area, so
+the presenter stays fullscreen after a swap. A failed audience placement
+hides the window before returning an error so the presenter can recover.
+
 ## Keeping it honest
 
 `tool/sbom_build.dart` records the upstream URL, this commit and a SHA-256 tree

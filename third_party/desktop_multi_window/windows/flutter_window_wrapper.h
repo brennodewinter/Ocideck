@@ -2,6 +2,7 @@
 // Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
 // ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
 // Change: implemented window_close, window_setFrame and window_coverScreen on Win32.
+// Change: verify visibility and monitor placement of the audience window.
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #ifndef DESKTOP_MULTI_WINDOW_WINDOWS_FLUTTER_WINDOW_WRAPPER_H_
@@ -147,7 +148,7 @@ class FlutterWindowWrapper {
       result->Success();
     } else if (method == "window_coverScreen" || method == "window_moveToDisplay") {
       const bool moving = method == "window_moveToDisplay";
-      if (!hwnd_) {
+      if (!hwnd_ || ::GetAncestor(hwnd_, GA_ROOT) != hwnd_) {
         result->Error("-1", "window is not available");
         return;
       }
@@ -243,7 +244,9 @@ class FlutterWindowWrapper {
         return;
       }
 
-      const RECT bounds = moving ? monitor_info.rcWork : monitor_info.rcMonitor;
+      // Presenter moves are fullscreen too. Excluding the taskbar would make
+      // nativeapi's fullscreen check close the presenter after a swap (#3667).
+      const RECT bounds = monitor_info.rcMonitor;
       if (bounds.right <= bounds.left || bounds.bottom <= bounds.top) {
         result->Error("-1", "invalid display bounds");
         return;
@@ -256,7 +259,11 @@ class FlutterWindowWrapper {
         return;
       }
       if (!moving) {
-        ::SetWindowLongPtr(hwnd_, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        // Let SetWindowPos reveal the hidden window at the target bounds.
+        // Preserve visibility when moving an already visible audience.
+        const LONG_PTR visible =
+            ::GetWindowLongPtr(hwnd_, GWL_STYLE) & WS_VISIBLE;
+        ::SetWindowLongPtr(hwnd_, GWL_STYLE, WS_POPUP | visible);
         ::SetWindowLongPtr(hwnd_, GWL_EXSTYLE,
                            (::GetWindowLongPtr(hwnd_, GWL_EXSTYLE) &
                             ~WS_EX_WINDOWEDGE) |
@@ -268,8 +275,10 @@ class FlutterWindowWrapper {
           SWP_NOACTIVATE | SWP_SHOWWINDOW |
               (moving ? SWP_NOZORDER : SWP_FRAMECHANGED));
       ::RemovePropW(hwnd_, placement);
-      if (!placed) {
-        result->Error("-1", "unable to position window on display");
+      if (!placed || !::IsWindowVisible(hwnd_) || ::IsIconic(hwnd_) ||
+          ::MonitorFromWindow(hwnd_, MONITOR_DEFAULTTONULL) != target) {
+        if (!moving) ::ShowWindow(hwnd_, SW_HIDE);
+        result->Error("-1", "window is not visible on the requested display");
         return;
       }
       result->Success();
