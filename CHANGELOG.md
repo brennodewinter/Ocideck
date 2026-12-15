@@ -8,6 +8,28 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.31] — 2026-12-15
+
+### Added
+
+- Zoek en kies repositories bij het instellen van Git-opslag en krijg gerichte
+  hulp als OciDeck geen toegang krijgt (#3643, #3644).
+- Gebruik gedeelde AI-profielen met Limi en beheer lokale modellen en Laya via
+  dezelfde instellingen (#3645, #3646).
+
+### Fixed
+
+- Bescherm de opslagbestemming van documenten bij het wisselen van tabblad
+  tijdens een opslagactie (#3642).
+- Speel MP4-video op Windows ook af op grafische adapters zonder
+  hardwarevideodecodering (#3659, #3663).
+
+### Changed
+
+- Het publieksvenster draait op Windows en macOS in een eigen proces
+  (#3652, #3655).
+- Werk Flutter bij naar 3.50.3 en Dart naar 3.14.3 (#3654).
+
 ## [0.7.30] — 2026-12-13
 
 ### Added
