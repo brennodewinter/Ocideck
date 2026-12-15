@@ -35,6 +35,9 @@ on:
       - 'pubspec.lock'
       - 'windows/**'
       - 'third_party/**'
+      - 'scripts/audience_probe.py'
+      - 'scripts/windows_audience_probe.py'
+      - 'lib/platform/beamer_link_io.dart'
       - 'native/audio_tools/**'
       - '.tool-versions'
       - '.github/workflows/windows-native-check.yml'
@@ -98,6 +101,10 @@ jobs:
         run: |
           flutter config --enable-windows-desktop
           flutter build windows --release
+
+      - name: Check the hidden audience process, its monitor and controls
+        timeout-minutes: 2
+        run: python scripts/windows_audience_probe.py build/windows/x64/runner/Release/ocideck.exe --skip-pixels
 
       - name: Check capture startup ownership
         run: |
