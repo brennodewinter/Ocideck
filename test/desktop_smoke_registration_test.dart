@@ -101,6 +101,37 @@ void main() {
   });
 
   test(
+    'Windows journey reinstalls Flutter when its runner or setup changes',
+    () {
+      const path = '.github/workflows/windows-app-journey.yml';
+      final windows = workflow(path)['jobs']['journey'] as YamlMap;
+      final jobSteps = (windows['steps'] as YamlList)
+          .whereType<YamlMap>()
+          .toList();
+      final runnerImage = jobSteps.singleWhere(
+        (step) => step['id'] == 'compiler',
+      );
+      final flutter = jobSteps.singleWhere(
+        (step) => '${step['uses']}'.startsWith('subosito/flutter-action@'),
+      );
+      expect(
+        jobSteps.indexOf(runnerImage),
+        lessThan(jobSteps.indexOf(flutter)),
+      );
+      expect(
+        flutter['uses'],
+        matches(RegExp(r'^subosito/flutter-action@[0-9a-f]{40}$')),
+      );
+      expect(flutter['with']['cache'], isTrue);
+      final cacheKey = flutter['with']['cache-key'];
+      expect(cacheKey, contains(r'${{ steps.compiler.outputs.image }}'));
+      expect(cacheKey, contains("hashFiles('$path')"));
+      expect(cacheKey, contains(':version:'));
+      expect(cacheKey, contains(':hash:'));
+    },
+  );
+
+  test(
     'manual baseline comparisons stay separate from the automatic journey',
     () {
       final linux = workflow('.forgejo/workflows/linux-gate.yml');

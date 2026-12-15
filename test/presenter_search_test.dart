@@ -6,6 +6,7 @@ import 'package:ocideck/models/settings.dart';
 import 'package:ocideck/models/deck.dart';
 import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
+import 'package:ocideck/platform/audience_window_controller.dart';
 
 Future<void> _find(WidgetTester tester) async {
   await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -72,7 +73,9 @@ void main() {
             themeProfile: const ThemeProfile(),
             initialIndex: 0,
             audience: AudienceWindowHandle(
-              WindowController.fromWindowId('test'),
+              InProcessAudienceController(
+                WindowController.fromWindowId('test'),
+              ),
               closeImpl: (_) async {},
             ),
           ),
@@ -163,7 +166,7 @@ void main() {
         ),
       );
       final handle = AudienceWindowHandle(
-        WindowController.fromWindowId('test'),
+        InProcessAudienceController(WindowController.fromWindowId('test')),
         closeImpl: (_) async {},
       );
       await tester.pumpWidget(
@@ -249,7 +252,9 @@ void main() {
             themeProfile: const ThemeProfile(),
             initialIndex: 0,
             audience: AudienceWindowHandle(
-              WindowController.fromWindowId('test'),
+              InProcessAudienceController(
+                WindowController.fromWindowId('test'),
+              ),
               closeImpl: (_) async {},
             ),
           ),

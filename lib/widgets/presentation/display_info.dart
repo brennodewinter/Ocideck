@@ -1,6 +1,6 @@
 import 'dart:ui';
-import 'package:desktop_multi_window/desktop_multi_window.dart';
 
+import '../../platform/audience_window_controller.dart';
 import '../../utils/log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show MethodChannel;
@@ -149,7 +149,7 @@ Future<DisplaySnapshot> captureDisplaySnapshot() async {
 /// Covers only the explicitly selected other display. The native bridge
 /// revalidates both identities and reads live bounds immediately before use.
 Future<DisplayInfo> coverAudienceDisplay(
-  WindowController controller,
+  AudienceWindowController controller,
   DisplaySnapshot snapshot, {
   DisplayInfo? presenter,
   DisplayInfo? target,

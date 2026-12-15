@@ -222,9 +222,31 @@ final class ClipboardHtmlHandler {
 
 @main
 class AppDelegate: FlutterAppDelegate {
+  /// Herkent het beamer-kindproces (#3653): `multi_window sock <poort> <token>`.
+  /// Zelfde proces-splitsing als op Windows (#3648): een crash van de
+  /// beamer-engine neemt zo niet de presentator mee.
+  private var isBeamerChild: Bool {
+    let args = ProcessInfo.processInfo.arguments
+    return args.count > 2 && args[1] == "multi_window" && args[2] == "sock"
+  }
+
+  override func applicationWillFinishLaunching(_ notification: Notification) {
+    // Het kind is geen tweede exemplaar van de app maar een verborgen helper:
+    // geen Dock-icoon, geen menubalk, geen plek in de programmawisselaar.
+    if isBeamerChild {
+      NSApp.setActivationPolicy(.accessory)
+    }
+    super.applicationWillFinishLaunching(notification)
+  }
+
   override func applicationDidFinishLaunching(_ notification: Notification) {
     if let iconPath = Bundle.main.path(forResource: "AppIcon", ofType: "icns") {
       NSApp.applicationIconImage = NSImage(contentsOfFile: iconPath)
+    }
+    // Het beamer-kind start zonder zichtbaar venster — de presentator toont
+    // het pas na plaatsing via de link (coverScreen).
+    if isBeamerChild {
+      mainFlutterWindow?.orderOut(nil)
     }
 
     super.applicationDidFinishLaunching(notification)

@@ -8,6 +8,7 @@ import 'package:ocideck/models/slide.dart';
 import 'package:ocideck/services/markdown_service.dart';
 import 'package:ocideck/services/rich_text_layout.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
+import 'package:ocideck/platform/audience_window_controller.dart';
 
 List<Slide> _slides() => [
   Slide.create(SlideType.table).copyWith(
@@ -89,7 +90,7 @@ void main() {
       final slides = _slides();
       sendDeckReplaceToAudience(
         AudienceWindowHandle(
-          WindowController.fromWindowId('test'),
+          InProcessAudienceController(WindowController.fromWindowId('test')),
           closeImpl: (_) async {},
         ),
         slides: slides,
