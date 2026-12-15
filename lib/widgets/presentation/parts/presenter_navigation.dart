@@ -125,6 +125,7 @@ extension _PresenterNavigation on _FullscreenPresenterState {
   }
 
   void _next({bool allowInUserNotes = false}) {
+    noteWork('presentatie: volgende');
     if (_timedManualAdvanceBlocked(this)) return;
     // Met het notitiepaneel open bladert alleen PgUp/PgDn expliciet door;
     // klikken en overige toetsen blijven bij het tekstveld.
@@ -179,6 +180,7 @@ extension _PresenterNavigation on _FullscreenPresenterState {
   }
 
   void _prev({bool allowInUserNotes = false}) {
+    noteWork('presentatie: vorige');
     if (_timedManualAdvanceBlocked(this)) return;
     if (_userNotesMode && !allowInUserNotes) return;
     _clearTyped();

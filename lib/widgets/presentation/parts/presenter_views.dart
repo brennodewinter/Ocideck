@@ -46,6 +46,33 @@ Widget? _costOverlayFor(
   );
 }
 
+// De status hoort bij de dia. Een melding onderaan bedekt de bediening.
+Widget _currentSlideHeading(
+  AppLocalizations l10n,
+  _AudienceSyncTracker? sync,
+) => Wrap(
+  spacing: 12,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  children: [
+    _SectionLabel(l10n.d('HUIDIGE SLIDE')),
+    if (sync != null)
+      ValueListenableBuilder<bool?>(
+        valueListenable: sync.available,
+        builder: (context, available, _) => Text(
+          switch (available) {
+            true => l10n.d('De zaal ziet deze dia op het andere scherm.'),
+            false => l10n.d('ander scherm: niet bereikbaar'),
+            null => '${l10n.d('het andere scherm')}…',
+          },
+          style: TextStyle(
+            color: available == false ? Colors.amber : Colors.white70,
+            fontSize: 12,
+          ),
+        ),
+      ),
+  ],
+);
+
 Widget _presenterPreviewLayout(
   bool compact,
   double aspect, {
@@ -310,7 +337,7 @@ extension _PresenterViews on _FullscreenPresenterState {
           final current = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _SectionLabel(l10n.d('HUIDIGE SLIDE')),
+              _currentSlideHeading(l10n, _dual ? _audienceSync : null),
               const SizedBox(height: 8),
               _presenterPreviewLayout(
                 compact,

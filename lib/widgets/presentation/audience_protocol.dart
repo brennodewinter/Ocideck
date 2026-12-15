@@ -126,9 +126,8 @@ enum PresenterMethod {
   }
 }
 
-/// De kanalen zijn velden, geen constanten: het Windows-beamerproces (#3648)
-/// vervangt ze vóór `runApp` door socketkanalen naar de ouder. In-process
-/// (macOS, Linux) blijft de [WindowMethodChannel]-variant de standaard.
+/// Op Windows en macOS vervangt het beamerproces deze velden vóór `runApp`
+/// door socketkanalen naar de ouder. Linux gebruikt [WindowMethodChannel].
 BeamerChannel audienceChannel = const WindowMethodBeamerChannel(
   WindowMethodChannel('ocideck/audience', mode: ChannelMode.unidirectional),
 );

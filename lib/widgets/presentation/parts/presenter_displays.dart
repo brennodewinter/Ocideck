@@ -109,6 +109,7 @@ extension _PresenterDisplays on _FullscreenPresenterState {
 
   Future<void> _cycleDisplay() async {
     if (!widget.useNativeFullscreen || _displayGuard.switching) return;
+    noteWork('presentatie: scherm wisselen');
     final snapshot = await captureDisplaySnapshot();
     if (!mounted || _exiting || _displayGuard.switching) return;
     _rebuild(

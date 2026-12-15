@@ -98,7 +98,7 @@ void _syncPresenterAudience(
   _FullscreenPresenterState state, {
   bool force = false,
 }) {
-  if (state.widget.audience?.controller == null) return;
+  if (state.widget.audience?.isClosed != false) return;
   final snapshot = (
     index: state._index,
     blank: state._blankCode,
@@ -138,6 +138,7 @@ void _syncPresenterAudience(
 /// De presentator blijft hierdoor alleen verantwoordelijk voor zijn huidige
 /// toestand. Transportboekhouding hoort niet in die al grote widget state.
 class _AudienceSyncTracker {
+  final available = ValueNotifier<bool?>(null);
   _AudienceSyncSnapshot? _last;
   Timer? _deadline;
   Timer? _retry;
@@ -166,6 +167,7 @@ class _AudienceSyncTracker {
   void waitForDelivery(Future<Object?> response, VoidCallback retry) {
     _deadline?.cancel();
     _retry?.cancel();
+    if (available.value == true) available.value = null;
     const timeout = Duration(seconds: 2);
     final deadline = Timer(timeout, () {
       _deadline = null;
@@ -182,6 +184,7 @@ class _AudienceSyncTracker {
           deadline.cancel();
           _deadline = null;
           _retrying = false;
+          available.value = true;
         },
         onError: (Object error, StackTrace _) {
           if (_deadline != deadline) return;
@@ -194,31 +197,48 @@ class _AudienceSyncTracker {
   }
 
   void invalidate() {
-    dispose();
+    _cancelTimers();
     _last = null;
     _retrying = false;
   }
 
   void _failed(Object error, VoidCallback retry) {
     logWarning('FullscreenPresenter: audience window sync failed', error);
-    _last = null;
     final retryable =
         error is TimeoutException ||
         (error is WindowChannelException &&
             const {
               'CHANNEL_UNREGISTERED',
               'CHANNEL_NOT_FOUND',
+              'NO_HANDLER',
             }.contains(error.code));
-    if (!retryable || _retrying) return;
+    if (!retryable || _retrying) {
+      // Bewaar de laatste poging tot de gebruiker navigeert of de beamer
+      // zich meldt. Een herbouw mag geen nieuwe reeks pogingen starten.
+      available.value = false;
+      _retrying = false;
+      return;
+    }
+    _last = null;
     _retrying = true;
     _retry?.cancel();
     _retry = Timer(const Duration(milliseconds: 100), retry);
   }
 
-  void dispose() {
+  void _cancelTimers() {
     _deadline?.cancel();
     _deadline = null;
     _retry?.cancel();
+  }
+
+  void disconnected() {
+    _cancelTimers();
+    available.value = false;
+  }
+
+  void dispose() {
+    _cancelTimers();
+    available.dispose();
   }
 }
 
@@ -291,6 +311,7 @@ class AudienceWindowHandle {
   static bool debugForceInProcessAudience = false;
 
   static const _windowTimeout = Duration(seconds: 2);
+  static const _placementTimeout = Duration(seconds: 5);
 
   static Future<void> _park(AudienceWindowController c) async {
     // Retain the identity even if the native hide response fails or times out.
@@ -337,13 +358,25 @@ class AudienceWindowHandle {
       arguments: arguments,
       hiddenAtLaunch: true,
     );
-    final controller = await (isLinuxDesktop
+    final creating = isLinuxDesktop
         ? WindowController.createLinuxAudience(configuration)
-        : WindowController.create(configuration));
-    return AudienceWindowHandle(
-      InProcessAudienceController(controller),
-      parkOnClose: park,
+        : WindowController.create(configuration);
+    final opening = creating.then(
+      (controller) => AudienceWindowHandle(
+        InProcessAudienceController(controller),
+        parkOnClose: park,
+      ),
     );
+    try {
+      return await opening.timeout(_placementTimeout);
+    } on TimeoutException {
+      // Ook een te laat aangemaakt X11-venster blijft verborgen en moet
+      // volgens dezelfde parkeerregels herbruikbaar zijn.
+      unawaited(
+        opening.then((handle) => handle.close(), onError: (Object _) {}),
+      );
+      rethrow;
+    }
   }
 
   /// Spawn het beamerproces en handhaaf de socketlink (#3648, #3653). De
@@ -352,8 +385,9 @@ class AudienceWindowHandle {
   static Future<AudienceWindowHandle> _openSocketAudience(
     String arguments,
   ) async {
+    final envelope = jsonDecode(arguments) as Map<String, Object?>;
     final link = await BeamerLink.listen();
-    link.envelope = jsonDecode(arguments) as Map<String, Object?>;
+    link.envelope = envelope;
     Process? process;
     try {
       // Het kind draait dezelfde app en gebruikt dezelfde profiel- en
@@ -369,7 +403,9 @@ class AudienceWindowHandle {
       // op een write.
       unawaited(process.stdout.drain<void>());
       unawaited(process.stderr.drain<void>());
-      await link.accept();
+      logInfo('beamer: kindproces gestart');
+      await link.accept(childExit: process.exitCode);
+      logInfo('beamer: handdruk voltooid');
       // De protocolekanalen van dit proces wijzen vanaf hier naar de link —
       // AudienceMethod.send bereikt het kind, PresenterMethod keert terug.
       audienceChannel = link.channel('a');
@@ -394,21 +430,33 @@ class AudienceWindowHandle {
 
   bool get isClosed => _closed || controller.isGone;
 
+  /// Meld het onverwachte verlies van een kind ook op een stilstaande dia.
+  void onDisconnect(VoidCallback callback) {
+    if (controller case final SocketAudienceController child) {
+      unawaited(
+        child.link.done.then((_) {
+          if (!_closed) callback();
+        }),
+      );
+    }
+  }
+
   /// Records a new audience identity only after native placement succeeds.
   Future<void> cover(
     DisplaySnapshot snapshot, {
     DisplayInfo? presenter,
     DisplayInfo? target,
   }) async {
-    if (_closed) throw StateError('Audience window is closed');
+    if (isClosed) throw StateError('Audience window is closed');
     final display = await coverAudienceDisplay(
       controller,
       snapshot,
       presenter: presenter,
       target: target,
-    );
-    if (_closed) throw StateError('Audience closed during display placement');
+    ).timeout(_placementTimeout);
+    if (isClosed) throw StateError('Audience closed during display placement');
     displayId = display.nativeId;
+    logInfo('beamer: schermplaatsing bevestigd');
   }
 
   Future<void> close() async {

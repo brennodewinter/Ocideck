@@ -79,18 +79,28 @@ Future<void> _runBeamerSocketChild(int port, String token) async {
   // Ouder weg = kind weg: een beamer zonder presentator heeft geen
   // bestaansrecht en mag niet als orphan achterblijven.
   unawaited(link.done.then((_) => exit(0)));
-  final self = WindowController.fromCurrentEngine();
+  logMilestone('beamer verbonden');
+  late final self = WindowController.fromCurrentEngine();
   link.setWindowOpHandler((method, args) async {
     final window = await self;
+    if (method == 'coverScreen') {
+      await window.coverScreen(
+        external: args['external'] as bool? ?? true,
+        presenterDisplay: args['presenterDisplay'] as String?,
+        targetDisplay: args['targetDisplay'] as String?,
+      );
+      logInfo('beamer: venster geplaatst');
+      // Het verborgen venster kan pas na plaatsing een frame krijgen. De
+      // ready-melding uit initState gaat alleen over het besturingskanaal.
+      await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+      logInfo('beamer: eerste frame gerasterd');
+      Diagnostics.firstFrameShown();
+      return;
+    }
     return switch (method) {
       'show' => window.show(),
       'hide' => window.hide(),
       'close' => window.close(),
-      'coverScreen' => window.coverScreen(
-        external: args['external'] as bool? ?? true,
-        presenterDisplay: args['presenterDisplay'] as String?,
-        targetDisplay: args['targetDisplay'] as String?,
-      ),
       _ => throw WindowChannelException(
         'UNKNOWN_OP',
         'onbekend venstercommando: $method',
@@ -99,7 +109,11 @@ Future<void> _runBeamerSocketChild(int port, String token) async {
   });
   audienceChannel = link.channel('a');
   presenterChannel = link.channel('p');
-  _runAudienceApp(await link.envelopeReady);
+  final envelope = await link.envelopeReady.timeout(
+    const Duration(seconds: 15),
+  );
+  logMilestone('beamerinhoud ontvangen');
+  _runAudienceApp(envelope);
 }
 
 /// De publieksvenster-tak van [main]: het socket-beamerkind (#3648, #3653)

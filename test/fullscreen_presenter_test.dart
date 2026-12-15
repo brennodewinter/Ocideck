@@ -883,6 +883,75 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets(
+    'bottom controls keep working when the audience stops answering (#3667)',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const bridge = MethodChannel('mixin.one/desktop_multi_window/channels');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final stalled = Completer<void>();
+      final updates = <int>[];
+      var fail = true;
+      messenger.setMockMethodCallHandler(bridge, (call) async {
+        if (call.method == 'invokeMethod') {
+          final args = call.arguments as Map;
+          if (args['method'] == 'update') {
+            updates.add((args['arguments'] as Map)['index'] as int);
+            if (fail) await stalled.future;
+          }
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(bridge, null));
+      var closes = 0;
+      await tester.pumpWidget(
+        _presenterOverLauncher(
+          audience: AudienceWindowHandle(
+            InProcessAudienceController(
+              WindowController.fromWindowId('stalled'),
+            ),
+            closeImpl: (_) async {
+              closes++;
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      const success = 'De zaal ziet deze dia op het andere scherm.';
+      const failure = 'ander scherm: niet bereikbaar';
+      expect(find.text(success), findsNothing);
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pump();
+      expect(find.text('Slide 2 / 2'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text(failure), findsOneWidget);
+      expect(updates, [0, 1, 1]);
+      fail = false;
+      await tester.tap(find.byIcon(Icons.chevron_left));
+      await tester.pumpAndSettle();
+      expect(find.text('Slide 1 / 2'), findsOneWidget);
+      expect(find.text(success), findsOneWidget);
+      expect(find.text(failure), findsNothing);
+      fail = true;
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pump();
+      expect(find.text(success), findsNothing);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(closes, 1);
+      expect(find.text('open'), findsOneWidget);
+      stalled.complete();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('a blackout update without an answer is retried', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1.0;

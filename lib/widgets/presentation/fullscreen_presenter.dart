@@ -892,20 +892,9 @@ class _FullscreenPresenterState extends State<FullscreenPresenter> {
   @override
   void initState() {
     super.initState();
-    // #2741: met twee schermen hoort de zaal de dia te zien — zeg in één
-    // regel waar hij staat in plaats van het stil te laten.
-    if (widget.audience != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.d('De zaal ziet deze dia op het andere scherm.'),
-            ),
-          ),
-        );
-      });
-    }
+    widget.audience?.onDisconnect(() {
+      if (mounted && !_exiting) _audienceSync.disconnected();
+    });
     _index = widget.presentationTiming.enabled ? 0 : widget.initialIndex;
     _timedSession = _TimedPresentationSession(
       config: widget.presentationTiming,
