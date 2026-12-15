@@ -109,6 +109,11 @@ const _forkOrigins = <String, ({String vcs, String revision, String subdir})>{
     revision: '49641654bd584c6f0fc398c2c91383cf13a3424b',
     subdir: '',
   ),
+  'video_player_win': (
+    vcs: 'https://github.com/jakky1/video_player_win',
+    revision: '017d394c1a6a4c721e7e67ad24eedf91e666d00f',
+    subdir: '',
+  ),
 };
 
 /// SHA-256 over a vendored fork's entire directory tree.

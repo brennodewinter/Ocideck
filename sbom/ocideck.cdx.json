@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:e3ee5f73-360b-5286-87ae-8a492788e9d5",
+  "serialNumber": "urn:uuid:032c4c1c-f6f0-561a-86b4-a29ad8a79c84",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-15T10:46:43.500309Z",
+    "timestamp": "2026-12-15T11:37:14.471720Z",
     "tools": {
       "components": [
         {
@@ -8478,53 +8478,6 @@
       ]
     },
     {
-      "bom-ref": "git:video_player_win@3.3.1",
-      "type": "library",
-      "supplier": {
-        "name": "jakky1",
-        "url": [
-          "https://github.com/jakky1"
-        ]
-      },
-      "name": "video_player_win",
-      "version": "3.3.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/jakky1/video_player_win.git"
-        }
-      ],
-      "properties": [
-        {
-          "name": "ocideck:group",
-          "value": "dart-package"
-        },
-        {
-          "name": "cdx:pub:scope",
-          "value": "direct main"
-        },
-        {
-          "name": "ocideck:resolved-revision",
-          "value": "017d394c1a6a4c721e7e67ad24eedf91e666d00f"
-        },
-        {
-          "name": "ocideck:package-subpath",
-          "value": "."
-        },
-        {
-          "name": "ocideck:note",
-          "value": "Source: git."
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:pub/vm_service@15.4.0",
       "type": "library",
       "supplier": {
@@ -11311,6 +11264,55 @@
       ]
     },
     {
+      "bom-ref": "fork:video_player_win@3.3.1",
+      "type": "library",
+      "supplier": {
+        "name": "jakky1",
+        "url": [
+          "https://github.com/jakky1"
+        ]
+      },
+      "name": "video_player_win",
+      "version": "3.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0dc7086f5c31fb947816a23547491616b646b728cee9d53de862fbad2a3ecb6a"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/jakky1/video_player_win/tree/017d394c1a6a4c721e7e67ad24eedf91e666d00f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ocideck:group",
+          "value": "vendored-fork"
+        },
+        {
+          "name": "cdx:pub:scope",
+          "value": "direct main"
+        },
+        {
+          "name": "ocideck:upstream-revision",
+          "value": "017d394c1a6a4c721e7e67ad24eedf91e666d00f"
+        },
+        {
+          "name": "ocideck:note",
+          "value": "Vendored fork in third_party/video_player_win; the local changes are recorded in third_party/video_player_win/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none."
+        }
+      ]
+    },
+    {
       "bom-ref": "fork:webview_win_floating@3.0.3",
       "type": "library",
       "supplier": {
@@ -11370,6 +11372,7 @@
         "fork:markdown_quill@4.3.0",
         "fork:media_kit_video@2.0.1",
         "fork:ocideck_jitsi@0.1.0",
+        "fork:video_player_win@3.3.1",
         "fork:webview_win_floating@3.0.3",
         "git:ai_client@0.4.0",
         "git:app_appearance@0.2.0",
@@ -11380,7 +11383,6 @@
         "git:network_guard@0.2.0",
         "git:secret_storage@0.1.0",
         "git:speech_transcription@0.1.0",
-        "git:video_player_win@3.3.1",
         "pkg:npm/dompurify@3.5.1",
         "pkg:npm/highlight.js@11.11.1",
         "pkg:npm/marked@18.0.5",
@@ -13150,14 +13152,6 @@
       ]
     },
     {
-      "ref": "git:video_player_win@3.3.1",
-      "dependsOn": [
-        "pkg:pub/plugin_platform_interface@2.1.8",
-        "pkg:pub/video_player_platform_interface@6.9.0",
-        "sdk:flutter@0.0.0"
-      ]
-    },
-    {
       "ref": "pkg:pub/vm_service@15.4.0",
       "dependsOn": []
     },
@@ -13437,6 +13431,14 @@
         "pkg:pub/shared_preferences@2.5.6",
         "pkg:pub/web@1.1.2",
         "pkg:pub/xml@7.0.1",
+        "sdk:flutter@0.0.0"
+      ]
+    },
+    {
+      "ref": "fork:video_player_win@3.3.1",
+      "dependsOn": [
+        "pkg:pub/plugin_platform_interface@2.1.8",
+        "pkg:pub/video_player_platform_interface@6.9.0",
         "sdk:flutter@0.0.0"
       ]
     },

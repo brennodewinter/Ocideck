@@ -29,7 +29,7 @@ The JSON documents carry **929 dependency relations** between these components: 
 
 ## Components
 
-### Dart / Flutter packages (220)
+### Dart / Flutter packages (219)
 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
@@ -234,7 +234,6 @@ The JSON documents carry **929 dependency relations** between these components: 
 | video_player_media_kit _(direct main)_ | 2.0.0 | MIT | media-kit | `pkg:pub/video_player_media_kit@2.0.0` |
 | video_player_platform_interface _(direct dev)_ | 6.9.0 | BSD-3-Clause | flutter | `pkg:pub/video_player_platform_interface@6.9.0` |
 | video_player_web _(transitive)_ | 2.4.0 | BSD-3-Clause | flutter | `pkg:pub/video_player_web@2.4.0` |
-| video_player_win _(direct main)_ | 3.3.1 | BSD-3-Clause | jakky1 | https://github.com/jakky1/video_player_win.git @ `017d394c1a6a4c721e7e67ad24eedf91e666d00f` (.) |
 | vm_service _(transitive)_ | 15.4.0 | BSD-3-Clause | dart-lang | `pkg:pub/vm_service@15.4.0` |
 | wakelock_plus _(direct main)_ | 1.8.0 | BSD-3-Clause | fluttercommunity | `pkg:pub/wakelock_plus@1.8.0` |
 | wakelock_plus_platform_interface _(transitive)_ | 1.7.0 | BSD-3-Clause | fluttercommunity | `pkg:pub/wakelock_plus_platform_interface@1.7.0` |
@@ -261,7 +260,7 @@ The JSON documents carry **929 dependency relations** between these components: 
 | ocideck_form_core _(direct main)_ | 0.0.1 | EUPL-1.2 | Stichting LibreKAT | First-party package in packages/ocideck_form_core, part of this repository and released with it; it has no archive hash of its own. |
 | ociserve_file_contract _(direct main)_ | 1.0.0 | EUPL-1.2 | Stichting LibreKAT | First-party package in packages/ociserve_file_contract, part of this repository and released with it; it has no archive hash of its own. |
 
-### Vendored plugin forks (third_party/) (6)
+### Vendored plugin forks (third_party/) (7)
 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
@@ -270,6 +269,7 @@ The JSON documents carry **929 dependency relations** between these components: 
 | markdown_quill _(direct main)_ | 4.3.0 | MIT | TarekkMA | https://github.com/TarekkMA/markdown_quill/tree/49641654bd584c6f0fc398c2c91383cf13a3424b |
 | media_kit_video _(direct overridden)_ | 2.0.1 | MIT | media-kit | Vendored fork in third_party/media_kit_video; the local changes are recorded in third_party/media_kit_video/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none. |
 | ocideck_jitsi _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | Vendored fork in third_party/ocideck_jitsi; the local changes are recorded in third_party/ocideck_jitsi/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none. |
+| video_player_win _(direct main)_ | 3.3.1 | BSD-3-Clause | jakky1 | https://github.com/jakky1/video_player_win/tree/017d394c1a6a4c721e7e67ad24eedf91e666d00f |
 | webview_win_floating _(direct main)_ | 3.0.3 | BSD-3-Clause | jakky1 | Vendored fork in third_party/webview_win_floating; the local changes are recorded in third_party/webview_win_floating/MODIFICATIONS.md. The SHA-256 is a tree hash of the vendored directory, not an upstream archive hash — a path dependency has none. |
 
 ### Vendored JavaScript bundles (HTML export) (5)

@@ -117,7 +117,7 @@ same answer `make licenses` and the SBOM give.
 | `crypto` | SHA-256/SHA-512 for the seal, evidence hashes and the SBOM generator | BSD-3-Clause |
 | `cryptography` | X25519/Ed25519/HKDF/XChaCha20-Poly1305 for the collaboration end-to-end encryption (self-encrypted relay, `docs/design/SELF_ENCRYPTED_RELAY.md`) | Apache-2.0 |
 | `video_player` | Video slides | BSD-3-Clause |
-| `video_player_win` | Windows Media Foundation video backend | BSD-3-Clause |
+| `video_player_win` | Windows Media Foundation video backend, [vendored fork](third_party/video_player_win/MODIFICATIONS.md) | BSD-3-Clause |
 | `video_player_media_kit` | Linux video_player adapter | MIT |
 | `media_kit_libs_linux` | Linux native media support | MIT |
 | `webview_win_floating` | Windows WebView2 and Linux WebKitGTK embeds | BSD-3-Clause |
