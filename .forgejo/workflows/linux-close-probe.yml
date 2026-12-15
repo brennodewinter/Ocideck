@@ -50,7 +50,9 @@ jobs:
           set -eu
           python3 -m unittest discover -s test -p app_journey_test.py
           chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE"
-          runuser --user ubuntu --preserve-environment -- env HOME=/home/ubuntu +            scripts/run_linux_wayland_session.sh dbus-run-session -- +              scripts/gate_lock.sh python3 tool/app_journey.py
+          runuser --user ubuntu --preserve-environment -- env HOME=/home/ubuntu \
+            scripts/run_linux_wayland_session.sh dbus-run-session -- \
+              scripts/gate_lock.sh python3 tool/app_journey.py
       - name: Appreisbewijs bewaren
         if: always()
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5
