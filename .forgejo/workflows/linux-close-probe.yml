@@ -1,0 +1,61 @@
+name: Linux-afsluitproef op seriële runner
+
+on:
+  push:
+    branches: [codex/3664-linux-close-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  lifecycle:
+    name: Native Linux-appreis
+    runs-on: linux-serial
+    env:
+      PROBE_SOURCE: 55d3aafc545e749c7011f869fdb51dbdef6c7108
+      PUB_CACHE: /home/ubuntu/.pub-cache
+    container:
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.PROBE_SOURCE }}
+          persist-credentials: false
+      - name: Bron en SDK verifiëren
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory /opt/flutter
+          test "$(git rev-parse HEAD)" = "$PROBE_SOURCE"
+          make check-toolchain
+      - name: Native desktopomgeving voorbereiden
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends sway dbus-daemon gnome-keyring fonts-dejavu-core procps liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev libgl1-mesa-dri libegl-mesa0
+      - name: Afhankelijkheden ophalen met de vastgelegde lockfile
+        run: |
+          set -eu
+          install -d -o ubuntu -g ubuntu "$PUB_CACHE"
+          chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE" "$PUB_CACHE" /opt/flutter/packages/flutter_tools/.dart_tool
+          runuser --user ubuntu --preserve-environment -- env HOME=/home/ubuntu flutter pub get --enforce-lockfile
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        continue-on-error: true
+        with:
+          path: |
+            .dart_tool/hooks_runner
+            build/native_assets
+          key: dartcv-linux-app-journey-pull_request-2.3.3
+      - name: Ongewijzigde native appreis uitvoeren
+        run: |
+          set -eu
+          python3 -m unittest discover -s test -p app_journey_test.py
+          chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE"
+          runuser --user ubuntu --preserve-environment -- env HOME=/home/ubuntu +            scripts/run_linux_wayland_session.sh dbus-run-session -- +              scripts/gate_lock.sh python3 tool/app_journey.py
+      - name: Appreisbewijs bewaren
+        if: always()
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5
+        with:
+          name: linux-close-probe-${{ env.PROBE_SOURCE }}
+          path: build/app-journey/
+          if-no-files-found: warn
+          retention-days: 7
