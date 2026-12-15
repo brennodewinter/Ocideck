@@ -299,10 +299,16 @@ class AudienceWindowHandle {
   /// blijft daarom bestaan: verbergen bij sluiten, hergebruiken bij de
   /// volgende presentatie met een verse envelop (#3540).
   static WindowController? _parked;
+  static Future<void>? _lateParking;
+  static bool _openingX11 = false;
 
   /// Testnaad: het geparkeerde venster is sessie-state; een test begint zonder.
   @visibleForTesting
-  static void debugClearParked() => _parked = null;
+  static void debugClearParked() {
+    _parked = null;
+    _lateParking = null;
+    _openingX11 = false;
+  }
 
   /// Testnaad: forceer de in-process route waar het platform anders het
   /// beamerkindproces (#3648, #3653) zou starten — de testsuite spawnt geen
@@ -334,6 +340,29 @@ class AudienceWindowHandle {
       return _openSocketAudience(arguments);
     }
     final park = parkOnClose ?? isLinuxDesktop;
+    if (!park) return _openInProcess(arguments, park: false);
+
+    // Op X11 mag maar één engine de ontvanger van ocideck/audience zijn.
+    // Een timeout annuleert de native aanmaak niet. Wacht bij een herstart
+    // kort op het parkeren van die engine, ook als het antwoord nog uitblijft.
+    if (_openingX11) throw StateError('Audience window is already opening');
+    _openingX11 = true;
+    try {
+      final pending = _lateParking;
+      if (pending != null) {
+        await pending.timeout(_windowTimeout);
+        _lateParking = null;
+      }
+      return await _openInProcess(arguments, park: true);
+    } finally {
+      _openingX11 = false;
+    }
+  }
+
+  static Future<AudienceWindowHandle> _openInProcess(
+    String arguments, {
+    required bool park,
+  }) async {
     final parked = _parked;
     if (park && parked != null) {
       try {
@@ -372,9 +401,12 @@ class AudienceWindowHandle {
     } on TimeoutException {
       // Ook een te laat aangemaakt X11-venster blijft verborgen en moet
       // volgens dezelfde parkeerregels herbruikbaar zijn.
-      unawaited(
-        opening.then((handle) => handle.close(), onError: (Object _) {}),
+      final cleanup = opening.then<void>(
+        (handle) => handle.close(),
+        onError: (Object _) {},
       );
+      if (park) _lateParking = cleanup;
+      unawaited(cleanup);
       rethrow;
     }
   }

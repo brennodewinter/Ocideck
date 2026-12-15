@@ -120,7 +120,14 @@ void main() {
     final created = Completer<String>();
     var creates = 0;
     var hides = 0;
-    _mockBridge(tester);
+    final reopened = <Object?>[];
+    messenger.setMockMethodCallHandler(_bridge, (call) async {
+      if (call.method == 'invokeMethod' &&
+          (call.arguments as Map)['method'] == 'reopen') {
+        reopened.add(((call.arguments as Map)['arguments'] as Map)['envelope']);
+      }
+      return null;
+    });
     AudienceWindowHandle.debugForceInProcessAudience = true;
     messenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method.startsWith('create')) {
@@ -134,6 +141,7 @@ void main() {
       AudienceWindowHandle.debugForceInProcessAudience = false;
       AudienceWindowHandle.debugClearParked();
       messenger.setMockMethodCallHandler(channel, null);
+      messenger.setMockMethodCallHandler(_bridge, null);
     });
     final failed = expectLater(
       AudienceWindowHandle.open('{}', parkOnClose: true),
@@ -141,12 +149,56 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 5));
     await failed;
+    // De gebruiker begint opnieuw voordat de eerste engine is aangekomen.
+    final retry = AudienceWindowHandle.open('{"index":1}', parkOnClose: true);
+    await tester.pump();
+    expect(creates, 1);
+    expect(reopened, isEmpty);
     created.complete('late');
     await tester.pump();
-    expect(hides, 1);
-    final next = await AudienceWindowHandle.open('{}', parkOnClose: true);
+    final next = await retry;
+    expect(hides, 2);
     expect(next.controller.windowId, 'late');
     expect(creates, 1);
+    expect(reopened, [
+      {'index': 1},
+    ]);
+    await next.close();
+  });
+
+  testWidgets('a stalled X11 creation bounds retries until it fails (#3667)', (
+    tester,
+  ) async {
+    const channel = MethodChannel('mixin.one/desktop_multi_window');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final created = Completer<String>();
+    var creates = 0;
+    AudienceWindowHandle.debugForceInProcessAudience = true;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (!call.method.startsWith('create')) return null;
+      if (++creates == 1) return created.future;
+      return 'new';
+    });
+    addTearDown(() {
+      AudienceWindowHandle.debugForceInProcessAudience = false;
+      AudienceWindowHandle.debugClearParked();
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    Future<AudienceWindowHandle> open() =>
+        AudienceWindowHandle.open('{}', parkOnClose: true);
+    final first = expectLater(open(), throwsA(isA<TimeoutException>()));
+    await tester.pump(const Duration(seconds: 5));
+    await first;
+    final retry = expectLater(open(), throwsA(isA<TimeoutException>()));
+    await expectLater(open(), throwsStateError);
+    await tester.pump(const Duration(seconds: 2));
+    await retry;
+    expect(creates, 1);
+    created.completeError(PlatformException(code: 'CREATE_FAILED'));
+    await tester.pump();
+    final next = await open();
+    expect(next.controller.windowId, 'new');
+    expect(creates, 2);
     await next.close();
   });
 
