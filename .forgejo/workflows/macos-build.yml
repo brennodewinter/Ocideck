@@ -42,6 +42,10 @@ on:
       - '.tool-versions'
       - '.forgejo/workflows/macos-build.yml'
       - 'scripts/macos_window_probe.swift'
+      - 'scripts/audience_probe.py'
+      - 'scripts/macos_audience_probe.py'
+      - 'scripts/macos_audience_window.swift'
+      - 'lib/platform/beamer_link_io.dart'
       - 'scripts/notarize_macos.sh'
       - 'scripts/bundle_media_decoder.sh'
       - 'scripts/build_media_decoder.sh'
@@ -68,6 +72,7 @@ jobs:
           apps=(build/macos/Build/Products/Release/*.app)
           test "${#apps[@]}" -eq 1
           swift scripts/macos_window_probe.swift "${apps[0]}" build/window-probe
+          python3 scripts/macos_audience_probe.py "${apps[0]}" --skip-pixels
 
       - name: Bewijs van de macOS-vensterproef bewaren
         if: ${{ always() && (inputs.desktop_window == true || inputs.desktop_window == 'true') }}
