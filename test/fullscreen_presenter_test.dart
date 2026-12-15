@@ -278,106 +278,120 @@ void main() {
     });
   });
 
-  for (final remove in [false, true]) {
-    testWidgets(
-      'S revalidates identity after audience await (remove=$remove)',
-      (tester) async {
-        const laptop = DisplayInfo(
-          nativeId: 'laptop',
-          x: 0,
-          y: 0,
-          width: 1280,
-          height: 800,
-        );
-        const beamer = DisplayInfo(
-          nativeId: 'beamer',
-          x: 1280,
-          y: 0,
-          width: 1280,
-          height: 800,
-        );
-        const extra = DisplayInfo(
-          nativeId: 'extra',
-          x: 2560,
-          y: 0,
-          width: 1280,
-          height: 800,
-        );
-        const resized = DisplayInfo(
-          nativeId: 'beamer',
-          x: -1920,
-          y: 0,
-          width: 1920,
-          height: 1080,
-        );
-        var displays = [laptop, beamer, extra];
-        final moved = <DisplayInfo>[];
-        debugGetAllDisplays = () => displays;
-        debugGetCurrentWindowCenter = () => const Offset(640, 400);
-        debugMoveToDisplay = (index, live) => moved.add(live[index]);
-        debugIsPresenterFullscreen = () => true;
-        addTearDown(() {
-          debugGetAllDisplays = null;
-          debugGetCurrentWindowCenter = null;
-          debugMoveToDisplay = null;
-          debugIsPresenterFullscreen = null;
-        });
-        const bridge = MethodChannel('mixin.one/desktop_multi_window/channels');
-        const windows = MethodChannel('mixin.one/desktop_multi_window');
-        final messenger = tester.binding.defaultBinaryMessenger;
-        messenger.setMockMethodCallHandler(bridge, (_) async => null);
-        var covers = 0;
-        final coverTargets = <String>[];
-        messenger.setMockMethodCallHandler(windows, (call) async {
-          if (call.method == 'window_coverScreen') {
-            coverTargets.add(
-              (call.arguments as Map)['targetDisplay'] as String,
-            );
-          }
-          if (call.method == 'window_coverScreen' && ++covers == 1) {
-            // Topology changes while the native audience placement is pending.
-            await Future<void>.delayed(Duration.zero);
-            displays = remove ? [laptop, extra] : [resized, laptop, extra];
-          }
-          return null;
-        });
-        addTearDown(() {
-          messenger.setMockMethodCallHandler(bridge, null);
-          messenger.setMockMethodCallHandler(windows, null);
-        });
-        await tester.pumpWidget(
-          _presenterOverLauncher(
-            audience: AudienceWindowHandle(
-              InProcessAudienceController(
-                WindowController.fromWindowId('test'),
-              ),
-              displayId: 'extra',
-              closeImpl: (_) async {},
-            ),
-          ),
-        );
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
-        ScaffoldMessenger.of(
-          tester.element(find.byType(FullscreenPresenter)),
-        ).removeCurrentSnackBar();
-        await tester.pump();
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-        await tester.pumpAndSettle();
-        expect(moved, remove ? isEmpty : [resized]);
-        expect(coverTargets, remove ? ['laptop', 'extra'] : ['laptop']);
-        if (remove) {
-          expect(
-            find.text(
-              'De schermen zijn niet gewisseld. De notities staan nog hier.',
-            ),
-            findsOneWidget,
-          );
+  for (final (remove, lostAudience) in [
+    (false, false),
+    (true, false),
+    (true, true),
+  ]) {
+    testWidgets('S revalidates identity after audience await '
+        '(remove=$remove, lostAudience=$lostAudience)', (tester) async {
+      const laptop = DisplayInfo(
+        nativeId: 'laptop',
+        x: 0,
+        y: 0,
+        width: 1280,
+        height: 800,
+      );
+      const beamer = DisplayInfo(
+        nativeId: 'beamer',
+        x: 1280,
+        y: 0,
+        width: 1280,
+        height: 800,
+      );
+      const extra = DisplayInfo(
+        nativeId: 'extra',
+        x: 2560,
+        y: 0,
+        width: 1280,
+        height: 800,
+      );
+      const resized = DisplayInfo(
+        nativeId: 'beamer',
+        x: -1920,
+        y: 0,
+        width: 1920,
+        height: 1080,
+      );
+      var displays = [laptop, beamer, extra];
+      final moved = <DisplayInfo>[];
+      debugGetAllDisplays = () => displays;
+      debugGetCurrentWindowCenter = () => const Offset(640, 400);
+      debugMoveToDisplay = (index, live) => moved.add(live[index]);
+      debugIsPresenterFullscreen = () => true;
+      addTearDown(() {
+        debugGetAllDisplays = null;
+        debugGetCurrentWindowCenter = null;
+        debugMoveToDisplay = null;
+        debugIsPresenterFullscreen = null;
+      });
+      const bridge = MethodChannel('mixin.one/desktop_multi_window/channels');
+      const windows = MethodChannel('mixin.one/desktop_multi_window');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(bridge, (_) async => null);
+      var covers = 0;
+      final coverTargets = <String>[];
+      messenger.setMockMethodCallHandler(windows, (call) async {
+        if (call.method == 'window_coverScreen') {
+          coverTargets.add((call.arguments as Map)['targetDisplay'] as String);
         }
-        expect(find.text('Eerste'), findsWidgets);
-        await tester.pumpWidget(const SizedBox());
-      },
-    );
+        if (call.method == 'window_coverScreen' && ++covers == 1) {
+          // Topology changes while the native audience placement is pending.
+          await Future<void>.delayed(Duration.zero);
+          displays = lostAudience
+              ? [laptop]
+              : remove
+              ? [laptop, extra]
+              : [resized, laptop, extra];
+        }
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(bridge, null);
+        messenger.setMockMethodCallHandler(windows, null);
+      });
+      var closed = 0;
+      final audience = AudienceWindowHandle(
+        InProcessAudienceController(WindowController.fromWindowId('test')),
+        displayId: 'extra',
+        closeImpl: (_) async {
+          closed++;
+        },
+      );
+      await tester.pumpWidget(_presenterOverLauncher(audience: audience));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      ScaffoldMessenger.of(
+        tester.element(find.byType(FullscreenPresenter)),
+      ).removeCurrentSnackBar();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.pumpAndSettle();
+      expect(moved, remove ? isEmpty : [resized]);
+      expect(coverTargets, ['laptop', if (remove && !lostAudience) 'extra']);
+      expect(closed, lostAudience ? 1 : 0);
+      expect(audience.isClosed, lostAudience);
+      if (remove) {
+        expect(
+          find.text(
+            'De schermen zijn niet gewisseld. De notities staan nog hier.',
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('Eerste'), findsWidgets);
+      if (lostAudience) {
+        expect(find.text('ander scherm: niet bereikbaar'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.chevron_right));
+        await tester.pump();
+        expect(find.text('Slide 2 / 2'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+        expect(find.text('open'), findsOneWidget);
+        expect(closed, 1);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
   }
 
   testWidgets(

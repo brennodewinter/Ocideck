@@ -611,13 +611,10 @@ class FullscreenPresenter extends StatefulWidget {
     if (audienceHandle == null) {
       if (context.mounted) {
         // #2741: geen stille terugval — zeg dat de zaal dit scherm deelt.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.d(
-                "Het andere scherm doet niet mee. De dia's staan op dit scherm.",
-              ),
-            ),
+        _showDisplayNotice(
+          context,
+          context.l10n.d(
+            "Het andere scherm doet niet mee. De dia's staan op dit scherm.",
           ),
         );
         return await show(

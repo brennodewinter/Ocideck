@@ -65,7 +65,7 @@ Widget _currentSlideHeading(
             null => '${l10n.d('het andere scherm')}…',
           },
           style: TextStyle(
-            color: available == false ? Colors.amber : Colors.white70,
+            color: available == false ? AppTheme.amber500 : _muted,
             fontSize: 12,
           ),
         ),
