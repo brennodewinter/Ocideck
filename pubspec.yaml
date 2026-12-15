@@ -108,7 +108,7 @@ dependencies:
   app_localizations:
     git:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
-      ref: 60192d552715f00714bb54741d299ebda8ff068d
+      ref: dc3b850bca9b3984b99aaa2deea2a053375229e7
       path: packages/app_localizations
   # Productneutrale profielen, Material-thema-opbouw en contrastcontrole.
   # De package-release is onveranderlijk per package getagd.
@@ -120,7 +120,7 @@ dependencies:
   app_settings:
     git:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
-      ref: 60192d552715f00714bb54741d299ebda8ff068d
+      ref: dc3b850bca9b3984b99aaa2deea2a053375229e7
       path: packages/app_settings
   # Productneutrale, fail-closed keychain-adapter. De sleutelcatalogus en het
   # afwijkende macOS-beleid blijven bewust in OciDeck. De package-release is
@@ -135,7 +135,7 @@ dependencies:
   ai_client:
     git:
       url: https://pawprint.vigilis.online/LibreKAT/AppFoundation.git
-      ref: 60192d552715f00714bb54741d299ebda8ff068d
+      ref: dc3b850bca9b3984b99aaa2deea2a053375229e7
       path: packages/ai_client
   network_guard:
     git:
