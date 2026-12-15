@@ -25,7 +25,7 @@ jobs:
       - name: Resolve the pinned dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Try WARP when Media Foundation rejects Flutter's adapter
+      - name: Try D3D11 without hardware video flags when the adapter rejects them
         shell: pwsh
         run: |
           $configPath = (Resolve-Path .dart_tool/package_config.json).Path
@@ -51,10 +51,17 @@ jobs:
               std::cout << TAG "D3D11CreateDevice on Flutter adapter: hr=" << hr << std::endl;
               if (hr == DXGI_ERROR_UNSUPPORTED) {
                   pDX11Device.reset();
-                  hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr,
-                      creationFlags, nullptr, 0, D3D11_SDK_VERSION,
+                  hr = D3D11CreateDevice(m_adapter.get(), D3D_DRIVER_TYPE_UNKNOWN, nullptr,
+                      0, nullptr, 0, D3D11_SDK_VERSION,
                       &pDX11Device, nullptr, nullptr);
-                  std::cout << TAG "D3D11CreateDevice with WARP: hr=" << hr << std::endl;
+                  std::cout << TAG "D3D11CreateDevice on Flutter adapter without flags: hr=" << hr << std::endl;
+              }
+              if (hr == DXGI_ERROR_UNSUPPORTED) {
+                  pDX11Device.reset();
+                  hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr,
+                      0, nullptr, 0, D3D11_SDK_VERSION,
+                      &pDX11Device, nullptr, nullptr);
+                  std::cout << TAG "D3D11CreateDevice with WARP without flags: hr=" << hr << std::endl;
               }
           '@
           [IO.File]::WriteAllText($implementation, $source.Insert($check, $fallback + "`n"))
