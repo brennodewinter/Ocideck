@@ -107,13 +107,6 @@ Future<DocumentPresentationResult?> presentDocument(
         themeProfile: themeProfile,
         chapterBreaks: chapterBreaks,
       );
-      if (audience == null && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.d('ander scherm: niet bereikbaar')),
-          ),
-        );
-      }
     }
     if (!context.mounted) return null;
     return await Navigator.push<DocumentPresentationResult>(
@@ -127,6 +120,8 @@ Future<DocumentPresentationResult?> presentDocument(
           editableTables: editableTables,
           chapterBreaks: chapterBreaks,
           audience: audience,
+          audienceUnavailable:
+              screens == _PresentationScreens.dual && audience == null,
         ),
         transitionsBuilder: (context, animation, secondary, child) =>
             FadeTransition(opacity: animation, child: child),
@@ -154,6 +149,7 @@ class DocumentPresenterScreen extends StatefulWidget {
     required this.editableTables,
     this.chapterBreaks = false,
     this.audience,
+    this.audienceUnavailable = false,
   });
 
   /// De documentbody zonder frontmatter, zoals de editor hem beheert.
@@ -169,6 +165,7 @@ class DocumentPresenterScreen extends StatefulWidget {
   /// paginatie volgt dezelfde einden als de export (FILE_FORMAT.md §14.6).
   final bool chapterBreaks;
   final AudienceWindowHandle? audience;
+  final bool audienceUnavailable;
 
   @override
   State<DocumentPresenterScreen> createState() =>
@@ -189,26 +186,29 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
   final _focusNode = FocusNode();
   var _page = 0;
   var _rev = 0;
-  var _seq = 0;
+  final _sync = _AudienceSyncTracker();
 
   /// De documenttabel die in bewerkmodus staat, of `null`. De controller
   /// hoort bij die ene tabel; de rest van de pagina blijft leesweergave.
   int? _editOrdinal;
   TableEditController? _editor;
 
-  /// Beamerstatus: `null` = enkelscherm, anders of de laatste push
-  /// bevestigd is. Een mislukte sync is zichtbaar, nooit stil (#2487).
-  late bool? _syncOk = widget.audience == null
-      ? null
-      : !widget.audience!.isClosed;
   var _exitOpen = false;
 
   @override
   void initState() {
     super.initState();
+    if (widget.audienceUnavailable) _sync.disconnected();
     widget.audience?.onDisconnect(() {
-      if (mounted) setState(() => _syncOk = false);
+      if (mounted) _sync.disconnected();
     });
+    // Op X11 bevestigt het openen alleen het GTK-venster. Controleer ook
+    // of de documentweergave de eerste pagina daadwerkelijk ontvangt.
+    if (widget.audience != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pushToAudience();
+      });
+    }
   }
 
   String get _pageMarkdown {
@@ -387,30 +387,19 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
   void _pushToAudience() {
     final audience = widget.audience;
     if (audience == null) return;
-    final sequence = ++_seq;
     if (audience.isClosed) {
-      setState(() => _syncOk = false);
+      _sync.disconnected();
       return;
     }
-    setState(() => _syncOk = null);
-    AudienceMethod.docUpdate
-        .send({
-          'seq': sequence,
-          'index': _page,
-          'markdown': _pageMarkdown,
-          'rev': _rev,
-        })
-        .timeout(const Duration(seconds: 5))
-        .then<void>((_) {
-          if (mounted && sequence == _seq) {
-            setState(() => _syncOk = !audience.isClosed);
-          }
-        })
-        .catchError((Object e) {
-          logWarning('DocumentPresenter: beamersync mislukt', e);
-          if (mounted && sequence == _seq) setState(() => _syncOk = false);
-          return null;
-        });
+    _sync.waitForDelivery(
+      AudienceMethod.docUpdate.send({
+        'seq': _sync.nextSequence,
+        'index': _page,
+        'markdown': _pageMarkdown,
+        'rev': _rev,
+      }),
+      _pushToAudience,
+    );
   }
 
   /// De afsluitkeuze van #2487: sessiewijzigingen bewaren in het document,
@@ -564,16 +553,21 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
               Positioned(
                 left: 16,
                 bottom: 14,
-                child: _chip(
-                  context,
-                  '${_page + 1} / ${_pages.length}'
-                  '${widget.audience == null
-                      ? ''
-                      : _syncOk == null
-                      ? ' · ${l10n.d('het andere scherm')}…'
-                      : _syncOk!
-                      ? ' · ${l10n.d('het andere scherm')} ✓'
-                      : ' · ${l10n.d('ander scherm: niet bereikbaar')}'}',
+                child: ValueListenableBuilder<bool?>(
+                  valueListenable: _sync.available,
+                  builder: (context, confirmed, _) {
+                    final status = switch (confirmed) {
+                      false => ' · ${l10n.d('ander scherm: niet bereikbaar')}',
+                      true => ' · ${l10n.d('het andere scherm')} ✓',
+                      null when widget.audience != null =>
+                        ' · ${l10n.d('het andere scherm')}…',
+                      null => '',
+                    };
+                    return _chip(
+                      context,
+                      '${_page + 1} / ${_pages.length}$status',
+                    );
+                  },
                 ),
               ),
               Positioned(
@@ -655,6 +649,7 @@ class _DocumentPresenterScreenState extends State<DocumentPresenterScreen> {
 
   @override
   void dispose() {
+    _sync.dispose();
     HardwareKeyboard.instance.removeHandler(_hardwareKeyDuringEdit);
     _editor?.dispose();
     _focusNode.dispose();

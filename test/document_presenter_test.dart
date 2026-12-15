@@ -3,10 +3,14 @@
 // dezelfde chirurgische route als de documenteditor, en het afsluiten
 // dwingt de bewaar-/kopie-/verwerpkeuze af.
 
+import 'dart:async';
+
+import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ocideck/platform/audience_window_controller.dart';
 import 'package:ocideck/platform/presenter_fullscreen.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -41,6 +45,7 @@ Widget _host(Widget child) => MaterialApp(
 Widget _overLauncher(
   List<DocumentPresentationResult?> resultHolder, {
   Set<int> editableTables = const {},
+  bool audienceUnavailable = false,
 }) => _host(
   Builder(
     builder: (ctx) => ElevatedButton(
@@ -53,6 +58,7 @@ Widget _overLauncher(
               themeProfile: null,
               projectPath: null,
               editableTables: editableTables,
+              audienceUnavailable: audienceUnavailable,
             ),
           ),
         ),
@@ -63,6 +69,71 @@ Widget _overLauncher(
 );
 
 void main() {
+  testWidgets('only a current document reply confirms delivery (#3667)', (
+    tester,
+  ) async {
+    const channel = MethodChannel('mixin.one/desktop_multi_window/channels');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final delayed = Completer<void>();
+    final pages = <int>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method != 'invokeMethod') return null;
+      final message = call.arguments as Map;
+      if (message['method'] != 'docUpdate') return null;
+      pages.add((message['arguments'] as Map)['index'] as int);
+      if (pages.length == 1) throw PlatformException(code: 'CHANNEL_NOT_FOUND');
+      if (pages.length == 2) await delayed.future;
+      if (pages.length == 3) throw PlatformException(code: 'CLOSED');
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(
+      _host(
+        DocumentPresenterScreen(
+          body: _doc,
+          themeProfile: null,
+          projectPath: null,
+          editableTables: const {},
+          audience: AudienceWindowHandle(
+            InProcessAudienceController(WindowController.fromWindowId('doc')),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(pages, [0, 0]);
+    expect(find.textContaining('het andere scherm…'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(pages, [0, 0, 1]);
+    delayed.complete();
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('ander scherm: niet bereikbaar'),
+      findsOneWidget,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('het andere scherm ✓'), findsOneWidget);
+    expect(pages, [0, 0, 1, 0]);
+  });
+
+  testWidgets('a failed audience leaves the document controls free (#3667)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_overLauncher([], audienceUnavailable: true));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('ander scherm: niet bereikbaar'),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
+
   group('Wayland fallback for document presentations (#3323)', () {
     const channel = MethodChannel('mixin.one/desktop_multi_window');
     const wakelockChannel = MethodChannel('wakelock_plus_macos');
