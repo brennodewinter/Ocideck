@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  OCIDECK_SOURCE: b550ca72f8849886399036db74705437ffc0ab59
+  OCIDECK_SOURCE: 55d3aafc545e749c7011f869fdb51dbdef6c7108
 
 jobs:
   mp4:
