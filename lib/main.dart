@@ -71,7 +71,7 @@ void _runAudienceApp(Map<String, Object?> args) =>
 
 /// Kindzijde van de beamerlink (#3648): verbind met de ouder, wissel de
 /// protocolekanalen om naar de socketvarianten en routeer de venster-
-/// commando's naar de eigen HWND via de bestaande pluginlaag. De envelop met
+/// commando's naar het eigen venster via de bestaande pluginlaag. De envelop met
 /// de deckgegevens arriveert via de link — op de commandoregel zou hij aan
 /// de Windows-lengtegrens kunnen raken.
 Future<void> _runBeamerSocketChild(int port, String token) async {
@@ -102,8 +102,8 @@ Future<void> _runBeamerSocketChild(int port, String token) async {
   _runAudienceApp(await link.envelopeReady);
 }
 
-/// De publieksvenster-tak van [main]: het socket-beamerkind (#3648) op
-/// Windows, of de interne engine-variant op de andere platforms.
+/// De publieksvenster-tak van [main]: het socket-beamerkind (#3648, #3653)
+/// op Windows en macOS, of de interne engine-variant op de andere platforms.
 Future<void> _runAudienceEntry(List<String> args) async {
   // Het kind haalt zijn openings-envelop via de link met de ouder op. Faalt
   // die, dan blijft dit proces — dat verborgen start — als zombie achter:

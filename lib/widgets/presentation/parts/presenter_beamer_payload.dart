@@ -284,6 +284,12 @@ class AudienceWindowHandle {
   @visibleForTesting
   static void debugClearParked() => _parked = null;
 
+  /// Testnaad: forceer de in-process route waar het platform anders het
+  /// beamerkindproces (#3648, #3653) zou starten — de testsuite spawnt geen
+  /// echte processen en mockt de in-process kanalen.
+  @visibleForTesting
+  static bool debugForceInProcessAudience = false;
+
   static const _windowTimeout = Duration(seconds: 2);
 
   static Future<void> _park(AudienceWindowController c) async {
@@ -296,11 +302,14 @@ class AudienceWindowHandle {
     String arguments, {
     bool? parkOnClose,
   }) async {
-    // Op Windows is het publieksvenster een eigen kindproces (#3648): een
-    // tweede engine in hetzelfde proces legt bij een crash de hele app plat.
-    // De kanalen brugt de socketlink; venstercommando's voert het kind op zijn
-    // eigen HWND uit. Parkeren is een X11-workaround en geldt hier niet.
-    if (!kIsWeb && Platform.isWindows) {
+    // Op Windows en macOS is het publieksvenster een eigen kindproces
+    // (#3648, #3653): een tweede engine in hetzelfde proces legt bij een
+    // crash de hele app plat. De kanalen brugt de socketlink; venster-
+    // commando's voert het kind op zijn eigen venster uit. Parkeren is een
+    // X11-workaround en geldt hier niet.
+    if (!kIsWeb &&
+        !debugForceInProcessAudience &&
+        (Platform.isWindows || Platform.isMacOS)) {
       return _openSocketAudience(arguments);
     }
     final park = parkOnClose ?? isLinuxDesktop;
@@ -337,9 +346,9 @@ class AudienceWindowHandle {
     );
   }
 
-  /// Spawn het beamerproces en handhaaf de socketlink (#3648). De envelop
-  /// reist via de link zodra de handdruk staat — de lengte van de deckpayload
-  /// zou anders aan de commandoregelgrens van Windows kunnen raken.
+  /// Spawn het beamerproces en handhaaf de socketlink (#3648, #3653). De
+  /// envelop reist via de link zodra de handdruk staat — de lengte van de
+  /// deckpayload zou aan de commandoregelgrens kunnen raken.
   static Future<AudienceWindowHandle> _openSocketAudience(
     String arguments,
   ) async {
@@ -355,6 +364,11 @@ class AudienceWindowHandle {
         includeParentEnvironment: true,
         runInShell: false,
       );
+      // Process.start geeft het kind pijpen in plaats van geërfde stdio —
+      // zonder drainage vult de buffer met logregels en blokkeert het kind
+      // op een write.
+      unawaited(process.stdout.drain<void>());
+      unawaited(process.stderr.drain<void>());
       await link.accept();
       // De protocolekanalen van dit proces wijzen vanaf hier naar de link —
       // AudienceMethod.send bereikt het kind, PresenterMethod keert terug.
