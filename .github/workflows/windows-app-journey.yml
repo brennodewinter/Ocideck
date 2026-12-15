@@ -26,15 +26,18 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
-        with:
-          channel: stable
-          flutter-version: 3.50.2
-          cache: true
       - name: Native compiler-image vastleggen
         id: compiler
         shell: bash
         run: echo "image=${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+          # Herhaal de SDK-installatie bij een nieuw runner-image of een gewijzigde workflow.
+          cache-key: >-
+            flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ steps.compiler.outputs.image }}-${{ hashFiles('.github/workflows/windows-app-journey.yml') }}
       - name: Native compilatie hergebruiken, nooit testresultaten
         id: native-cache
         continue-on-error: true

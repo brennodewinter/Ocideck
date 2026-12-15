@@ -139,14 +139,27 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
 
+  // Het publieksvenster is op Windows een eigen kindproces (#3648): een
+  // crash van de beamer-engine neemt zo niet de presentator mee. Herkenning
+  // aan `multi_window sock <poort> <token>`; andere `multi_window`-vormen
+  // zijn interne engine-argumenten en horen niet op de commandoregel.
+  const bool is_beamer_child =
+      command_line_arguments.size() > 1 &&
+      command_line_arguments[0] == "multi_window" &&
+      command_line_arguments[1] == "sock";
+
   // The audience engine starts inside the existing runner.
   if (!command_line_arguments.empty() &&
-      command_line_arguments[0] == "multi_window") {
+      command_line_arguments[0] == "multi_window" &&
+      !is_beamer_child) {
     return EXIT_FAILURE;
   }
 
+  // Het beamerkind is geen primair exemplaar: geen mutex, geen handoff.
   HANDLE single_instance_mutex =
-      ::CreateMutexW(nullptr, TRUE, kSingleInstanceMutexName);
+      is_beamer_child
+          ? nullptr
+          : ::CreateMutexW(nullptr, TRUE, kSingleInstanceMutexName);
   if (single_instance_mutex != nullptr &&
       ::GetLastError() == ERROR_ALREADY_EXISTS) {
     for (;;) {
@@ -171,7 +184,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   flutter::DartProject project(L"data");
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
-  FlutterWindow window(project);
+  FlutterWindow window(project, /*hidden_start=*/is_beamer_child);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
   if (!window.Create(L"ocideck", origin, size)) {

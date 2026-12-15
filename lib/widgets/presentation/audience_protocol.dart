@@ -2,6 +2,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../platform/beamer_channel.dart';
 import '../../utils/log.dart';
 
 /// Berichten naar het publieksvenster. De enumnamen zijn de namen op de draad.
@@ -125,14 +126,15 @@ enum PresenterMethod {
   }
 }
 
-const audienceChannel = WindowMethodChannel(
-  'ocideck/audience',
-  mode: ChannelMode.unidirectional,
+/// De kanalen zijn velden, geen constanten: het Windows-beamerproces (#3648)
+/// vervangt ze vóór `runApp` door socketkanalen naar de ouder. In-process
+/// (macOS, Linux) blijft de [WindowMethodChannel]-variant de standaard.
+BeamerChannel audienceChannel = const WindowMethodBeamerChannel(
+  WindowMethodChannel('ocideck/audience', mode: ChannelMode.unidirectional),
 );
 
-const presenterChannel = WindowMethodChannel(
-  'ocideck/presenter',
-  mode: ChannelMode.unidirectional,
+BeamerChannel presenterChannel = const WindowMethodBeamerChannel(
+  WindowMethodChannel('ocideck/presenter', mode: ChannelMode.unidirectional),
 );
 
 typedef WindowMessage<T extends Enum> = ({
@@ -151,7 +153,7 @@ WindowMessage<T>? _decode<T extends Enum>(
 }
 
 Future<Object?> _send(
-  WindowMethodChannel channel,
+  BeamerChannel channel,
   String method,
   Map<String, Object?>? arguments,
   Map<String, _Field> required,
