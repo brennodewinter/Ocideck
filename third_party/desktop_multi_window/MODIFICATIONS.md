@@ -66,6 +66,14 @@ its existing Swift test file now exercises empty, removed and reordered lists, p
 C++ helper on macOS/Linux. Legacy `presenterScreen` remains for compatibility;
 OciDeck's callers no longer use it.
 
+## Linux audience placement (#3666, #3667)
+
+The hidden X11 audience realizes its Flutter view before another GTK draw
+can bind the main window's GLX context. After showing the window, the GTK
+handler verifies fullscreen state on the chosen monitor. It retries missed
+requests during mapping and fails within two seconds. Hiding or replacing
+the window cancels an outstanding check.
+
 ## Windows audience process (#3667)
 
 `windows/flutter_window_wrapper.h` requires a top-level window for display
