@@ -2100,6 +2100,12 @@ const _dutchSourceAddUk = <String, String>{
       'Аудиторія бачить цей слайд на іншому екрані.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Інший екран не бере участі. Слайди на цьому екрані.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck виявив кілька екранів. Для окремого вікна для аудиторії в Linux потрібен X11 або XWayland. Якщо вибрати «Продовжити», презентація відображатиметься лише на цьому екрані.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Збережіть свою роботу й повністю закрийте OciDeck. Потім запустіть OciDeck з термінала за допомогою цієї команди.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck не вдалося перевірити режим відображення. Спробуйте ще раз або виберіть «Продовжити», щоб показати презентацію лише на цьому екрані.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Екрани не помінялися. Нотатки ще тут.',
   'Notities aan of uit': 'Нотатки увімкнено або вимкнено',

@@ -2118,6 +2118,12 @@ const _dutchSourceAddGa = <String, String>{
       'Feiceann an lucht féachana an sleamhnán seo ar an scáileán eile.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Níl an scáileán eile rannpháirteach. Tá na sleamhnáin ar an scáileán seo.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'Bhraith OciDeck níos mó ná scáileán amháin. Teastaíonn X11 nó XWayland ar Linux chun fuinneog ar leith a oscailt don lucht féachana. Má roghnaíonn tú “Lean ar aghaidh”, ní thaispeánfar an cur i láthair ach ar an scáileán seo.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Sábháil do chuid oibre agus dún OciDeck go hiomlán. Ansin, rith an t-ordú seo i dteirminéal chun OciDeck a thosú.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'Níor éirigh le OciDeck an mód taispeána a sheiceáil. Bain triail eile as nó roghnaigh “Lean ar aghaidh” chun an cur i láthair a thaispeáint ar an scáileán seo amháin.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Níor malartaíodh na scáileáin. Tá na nótaí fós anseo.',
   'Notities aan of uit': 'Nótaí ar siúl nó as',

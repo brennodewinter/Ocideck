@@ -2098,6 +2098,12 @@ const _dutchSourceAddPl = <String, String>{
       'Publiczność widzi ten slajd na drugim ekranie.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Drugi ekran nie uczestniczy. Slajdy są na tym ekranie.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck wykrył kilka ekranów. W systemie Linux osobne okno dla publiczności wymaga X11 lub XWayland. Jeśli wybierzesz „Kontynuuj”, prezentacja będzie widoczna tylko na tym ekranie.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Zapisz swoją pracę i całkowicie zamknij OciDeck. Następnie uruchom OciDeck w terminalu za pomocą tego polecenia.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck nie mógł sprawdzić trybu wyświetlania. Spróbuj ponownie lub wybierz „Kontynuuj”, aby wyświetlić prezentację tylko na tym ekranie.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Ekrany nie zostały zamienione. Notatki są nadal tutaj.',
   'Notities aan of uit': 'Notatki włączone lub wyłączone',

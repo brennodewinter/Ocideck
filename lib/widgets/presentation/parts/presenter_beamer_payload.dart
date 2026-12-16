@@ -4,68 +4,137 @@ part of '../fullscreen_presenter.dart';
 
 enum _PresentationScreens { single, dual, waylandFallback }
 
-enum _WaylandChoice { single, html }
+enum _WaylandChoice { single, html, retry }
+
+enum _AudienceSupport { available, requiresX11, unknown }
 
 @visibleForTesting
 Future<bool> Function()? debugCanCreateLinuxAudience;
 
-Future<bool> _canCreateNativeAudience() async {
+Future<_AudienceSupport> _nativeAudienceSupport() async {
   final check = debugCanCreateLinuxAudience;
-  if (!isLinuxDesktop && check == null) return true;
+  if (!isLinuxDesktop && check == null) return _AudienceSupport.available;
   try {
-    return await (check ?? WindowController.canCreateLinuxAudience)().timeout(
-      const Duration(milliseconds: 500),
-    );
+    final available = await (check ?? WindowController.canCreateLinuxAudience)()
+        .timeout(const Duration(milliseconds: 500));
+    return available
+        ? _AudienceSupport.available
+        : _AudienceSupport.requiresX11;
   } catch (error) {
     logWarning('Presenter: GTK backend could not be determined', error);
-    return false;
+    return _AudienceSupport.unknown;
   }
+}
+
+// Alleen de systeempakketten installeren deze starter. Verwijs vanuit een
+// AppImage, Flatpak of losse bundel nooit naar een andere installatie.
+@visibleForTesting
+String? linuxAudienceCommand({required String executable, String? display}) =>
+    executable == '/usr/lib/ocideck/ocideck' &&
+        display?.trim().isNotEmpty == true
+    ? 'GDK_BACKEND=x11 /usr/bin/ocideck'
+    : null;
+
+Widget _screenChoiceText(
+  BuildContext context,
+  _AudienceSupport support, {
+  required bool htmlNeedsSave,
+}) {
+  final l10n = context.l10n;
+  final requiresX11 = support == _AudienceSupport.requiresX11;
+  final command = requiresX11 && isLinuxDesktop
+      ? linuxAudienceCommand(
+          executable: Platform.resolvedExecutable,
+          display: Platform.environment['DISPLAY'],
+        )
+      : null;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        requiresX11
+            ? l10n.d(
+                'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.',
+              )
+            : l10n.d(
+                'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.',
+              ),
+      ),
+      if (htmlNeedsSave) ...[
+        const SizedBox(height: 12),
+        Text(l10n.d('Eerst opslaan. Daarna kun je exporteren.')),
+      ],
+      if (command != null) ...[
+        const SizedBox(height: 12),
+        Text(
+          l10n.d(
+            'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.',
+          ),
+        ),
+        const SizedBox(height: 8),
+        SelectableText(command, textDirection: TextDirection.ltr),
+      ],
+    ],
+  );
 }
 
 Future<_PresentationScreens?> _choosePresentationScreens(
   BuildContext context, {
-  bool document = false,
+  bool htmlNeedsSave = false,
   Future<void> Function()? onHtmlExport,
 }) async {
-  if (await _canCreateNativeAudience()) return _PresentationScreens.dual;
-  if (!context.mounted) return null;
-  final l10n = context.l10n;
-  final choice = await showDialog<_WaylandChoice>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.d('Presenteren')),
-      content: Text(
-        document
-            ? l10n.d('ander scherm: niet bereikbaar')
-            : l10n.d(
-                "Het andere scherm doet niet mee. De dia's staan op dit scherm.",
-              ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
-          child: Text(
-            MaterialLocalizations.of(dialogContext).cancelButtonLabel,
-          ),
+  while (context.mounted) {
+    final support = await _nativeAudienceSupport();
+    if (!context.mounted) return null;
+    if (support == _AudienceSupport.available) return _PresentationScreens.dual;
+    final l10n = context.l10n;
+    final choice = await showDialog<_WaylandChoice>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.d('Presenteren')),
+        content: _screenChoiceText(
+          dialogContext,
+          support,
+          htmlNeedsSave: htmlNeedsSave && onHtmlExport == null,
         ),
-        if (onHtmlExport != null)
+        actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, _WaylandChoice.html),
-            child: Text(l10n.t('exportAsHtml')),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(
+              MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+            ),
           ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, _WaylandChoice.single),
-          child: Text(l10n.d('Doorgaan')),
-        ),
-      ],
-    ),
-  );
-  if (choice == _WaylandChoice.html && context.mounted) {
-    await onHtmlExport?.call();
+          if (support == _AudienceSupport.unknown)
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, _WaylandChoice.retry),
+              child: Text(l10n.d('Opnieuw proberen')),
+            ),
+          if (onHtmlExport != null)
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, _WaylandChoice.html),
+              child: Text(l10n.t('exportAsHtml')),
+            ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, _WaylandChoice.single),
+            child: Text(l10n.d('Doorgaan')),
+          ),
+        ],
+      ),
+    );
+    if (choice == _WaylandChoice.retry) continue;
+    if (choice == _WaylandChoice.html && context.mounted) {
+      await onHtmlExport?.call();
+    }
+    return choice == _WaylandChoice.single
+        ? _PresentationScreens.waylandFallback
+        : null;
   }
-  return choice == _WaylandChoice.single
-      ? _PresentationScreens.waylandFallback
-      : null;
+  return null;
 }
 
 typedef _AudienceSyncSnapshot = ({

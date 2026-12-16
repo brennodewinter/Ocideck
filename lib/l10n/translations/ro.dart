@@ -2099,6 +2099,12 @@ const _dutchSourceAddRo = <String, String>{
       'Sala vede acest diapozitiv pe celălalt ecran.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Celălalt ecran nu participă. Diapozitivele sunt pe acest ecran.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck a detectat mai multe ecrane. Pe Linux, pentru a deschide o fereastră separată pentru public este nevoie de X11 sau XWayland. Dacă alegeți „Continuă”, prezentarea se va afișa doar pe acest ecran.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Salvați-vă munca și închideți complet OciDeck. Apoi porniți OciDeck dintr-un terminal folosind această comandă.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck nu a putut verifica modul de afișare. Încercați din nou sau alegeți „Continuă” pentru a afișa prezentarea doar pe acest ecran.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Ecranele nu au fost schimbate. Notițele sunt încă aici.',
   'Notities aan of uit': 'Notițe pornite sau oprite',

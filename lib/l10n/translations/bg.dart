@@ -2108,6 +2108,12 @@ const _dutchSourceAddBg = <String, String>{
       'Публиката вижда този слайд на другия екран.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Другият екран не участва. Слайдовете са на този екран.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck откри няколко екрана. За отделен прозорец за публиката под Linux е необходим X11 или XWayland. Ако изберете „Продължи“, ще презентирате само на този екран.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Запазете работата си и затворете напълно OciDeck. След това стартирайте OciDeck от терминал с тази команда.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck не успя да провери режима на екрана. Опитайте отново или изберете „Продължи“, за да презентирате само на този екран.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Екраните не бяха разменени. Бележките са още тук.',
   'Notities aan of uit': 'Бележки включени или изключени',

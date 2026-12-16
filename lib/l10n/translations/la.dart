@@ -2095,6 +2095,12 @@ const _dutchSourceAddLa = <String, String>{
       'Audientes hanc imaginem in altero scrinione vident.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Alterum scrinium non participat. Imagines in hoc scrinione sunt.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck plura scrinia deprehendit. Ut in Linux fenestra separata audientibus aperiatur, X11 vel XWayland opus est. Si «Perge» elegeris, praesentatio in hoc tantum scrinio apparebit.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Opus tuum serva et OciDeck omnino claude. Deinde OciDeck hoc mandato e terminali incipe.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck modum ostendendi verificare non potuit. Iterum conare aut «Perge» elige ut praesentatio in hoc tantum scrinio appareat.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Scrinia non commutata sunt. Annotationes adhuc hic stant.',
   'Notities aan of uit': 'Annotationes inpositae an exemptae',

@@ -17,6 +17,19 @@ SCRIPTS = ROOT / 'scripts'
 
 @unittest.skipUnless(importlib.util.find_spec('PIL'), 'requires Pillow')
 class WindowProbeTest(unittest.TestCase):
+    def test_presenter_clicks_the_button_instead_of_the_explanation(self):
+        with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
+            import linux_window_probe as probe
+
+        rect = probe.Rect(10, 20, 800, 600)
+        rows = [dict(text='Doorgaan', left=50, top=20, width=70, height=14),
+                dict(text='offline)', left=250, top=120, width=60, height=14)]
+        self.assertIsNone(probe.presentation_choices(rect, rows))
+        for top in (119, 164):
+            button = dict(rows[0], left=350, top=top)
+            self.assertEqual(probe.presentation_choices(rect, rows + [button]),
+                             ((290, 147), (395, 27 + top)))
+
     def test_xwayland_failure_keeps_unmatched_roles_and_each_headless_output(self):
         with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
             import linux_window_probe as probe

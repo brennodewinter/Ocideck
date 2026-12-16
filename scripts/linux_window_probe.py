@@ -379,6 +379,22 @@ def xwayland_failure(driver, pid, evidence, error):
         print(f'Failed to save XWayland failure details: {exc}')
 
 
+def presentation_choices(rect, rows):
+    # The explanation also mentions Doorgaan. Only the button sits beside
+    # the HTML action or below it if the actions wrap onto separate lines.
+    def positions(name):
+        for row in rows:
+            if name in re.findall(r'[a-z0-9]+', row['text'].casefold()):
+                yield (rect.x + int(row['left']) + int(row['width']) // 2,
+                       rect.y + int(row['top']) + int(row['height']) // 2)
+
+    for html in positions('offline'):
+        for proceed in positions('doorgaan'):
+            if proceed[1] >= html[1] - 8:
+                return html, proceed
+    return None
+
+
 def exercise_presentation(driver, app, evidence, *, xwayland=False):
     rows = []
     report = evidence / 'presentation-displays.json'
@@ -439,11 +455,13 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         driver.motion(rect.x + 25, rect.y + 80)
         if xwayland:
             return
-        proceed = wait_for('single-screen Doorgaan choice',
-                           lambda: text_position(rect, 'doorgaan'), app)
-        html = wait_for('offline HTML choice',
-                        lambda: text_position(rect, 'offline'), app)
-        driver.capture(rect).save(evidence / f'choices-{len(rows)}.png')
+
+        def choices():
+            frame = driver.capture(rect)
+            frame.save(evidence / f'choices-{len(rows)}.png')
+            return presentation_choices(rect, recognized(frame))
+
+        html, proceed = wait_for('offline HTML and Doorgaan buttons', choices, app)
         windows = driver.windows(app.pid)
         note('display-choice', windows)
         if len(windows) != 1 or windows[0]['id'] != main:

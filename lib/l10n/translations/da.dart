@@ -2082,6 +2082,12 @@ const _dutchSourceAddDa = <String, String>{
       'Salen ser dette slide på den anden skærm.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Den anden skærm deltager ikke. Slidesne er på denne skærm.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck har registreret flere skærme. Et separat vindue til publikum kræver X11 eller XWayland på Linux. Hvis du vælger »Fortsæt«, vises præsentationen kun på denne skærm.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Gem dit arbejde, og luk OciDeck helt. Start derefter OciDeck fra en terminal med denne kommando.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck kunne ikke kontrollere skærmtilstanden. Prøv igen, eller vælg »Fortsæt« for kun at vise præsentationen på denne skærm.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Skærmene blev ikke byttet. Noterne er stadig her.',
   'Notities aan of uit': 'Noter til eller fra',

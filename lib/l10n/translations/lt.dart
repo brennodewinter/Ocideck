@@ -2088,6 +2088,12 @@ const _dutchSourceAddLt = <String, String>{
       'Salė mato šią skaidrę kitame ekrane.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Kitas ekranas nedalyvauja. Skaidrės yra šiame ekrane.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      '„OciDeck“ aptiko kelis ekranus. Norint „Linux“ sistemoje atverti atskirą langą auditorijai, reikia X11 arba XWayland. Pasirinkus „Tęsti“, pateiktis bus rodoma tik šiame ekrane.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Įrašykite savo darbą ir visiškai užverkite „OciDeck“. Tada paleiskite „OciDeck“ terminale šia komanda.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      '„OciDeck“ nepavyko patikrinti rodymo režimo. Bandykite dar kartą arba pasirinkite „Tęsti“, kad pateiktis būtų rodoma tik šiame ekrane.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Ekranai nebuvo sukeisti. Užrašai vis dar čia.',
   'Notities aan of uit': 'Užrašai įjungti arba išjungti',

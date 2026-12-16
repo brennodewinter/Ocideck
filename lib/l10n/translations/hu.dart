@@ -2085,6 +2085,12 @@ const _dutchSourceAddHu = <String, String>{
       'A közönség ezt a diát a másik képernyőn látja.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'A másik képernyő nem vesz részt. A diák ezen a képernyőn vannak.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'Az OciDeck több képernyőt észlelt. A közönségnek szánt külön ablakhoz Linuxon X11 vagy XWayland szükséges. Ha a „Folytatás” lehetőséget választja, a bemutató csak ezen a képernyőn jelenik meg.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Mentse a munkáját, és lépjen ki teljesen az OciDeck alkalmazásból. Ezután indítsa el az OciDeck alkalmazást a terminálban ezzel a paranccsal.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'Az OciDeck nem tudta ellenőrizni a megjelenítési módot. Próbálja újra, vagy válassza a „Folytatás” lehetőséget, ha csak ezen a képernyőn szeretne előadást tartani.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'A képernyők nem lettek felcserélve. A jegyzetek még itt vannak.',
   'Notities aan of uit': 'Jegyzetek be- vagy kikapcsolva',

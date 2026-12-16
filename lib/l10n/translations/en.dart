@@ -1253,6 +1253,12 @@ const _dutchSourceAddEn = {
       'The audience sees this slide on the other screen.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'The other screen is not taking part. The slides are on this screen.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck detected multiple screens. A separate audience window on Linux requires X11 or XWayland. If you choose Continue, the presentation will appear only on this screen.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Save your work and quit OciDeck completely. Then run this command in a terminal to start OciDeck.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck could not check the display mode. Try again or choose Continue to present only on this screen.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'The screens were not swapped. The notes are still here.',
   'Notities aan of uit': 'Notes on or off',

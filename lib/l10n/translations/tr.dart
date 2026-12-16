@@ -2919,6 +2919,12 @@ const _dutchSourceAddTr = <String, String>{
       'İzleyiciler bu slaytı diğer ekranda görüyor.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Diğer ekran katılmıyor. Slaytlar bu ekranda.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck birden fazla ekran algıladı. Linux’ta izleyiciler için ayrı bir pencere açmak üzere X11 veya XWayland gerekir. “Devam et” seçeneğini belirlerseniz sunum yalnızca bu ekranda gösterilir.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Çalışmanızı kaydedin ve OciDeck’i tamamen kapatın. Ardından bu komutla OciDeck’i terminalden başlatın.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck görüntüleme modunu kontrol edemedi. Tekrar deneyin veya sunumu yalnızca bu ekranda göstermek için “Devam et” seçeneğini belirleyin.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Ekranlar değiştirilmedi. Notlar hâlâ burada.',
   'Notities aan of uit': 'Notlar açık veya kapalı',

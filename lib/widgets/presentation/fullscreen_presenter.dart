@@ -320,6 +320,7 @@ class FullscreenPresenter extends StatefulWidget {
     ValueChanged<Slide>? onSessionEdit,
     Future<void> Function(PlaybackReport report)? onPlaybackFinished,
     Future<void> Function()? onHtmlExport,
+    bool htmlNeedsSave = false,
     Map<String, String> initialUserNotes = const {},
     void Function(Map<String, String>)? onUserNotesChanged,
   }) => _presentOnce(context, () async {
@@ -348,7 +349,11 @@ class FullscreenPresenter extends StatefulWidget {
     );
     if (!context.mounted) return null;
     final screens = dual && !rehearsalMode
-        ? await _choosePresentationScreens(context, onHtmlExport: onHtmlExport)
+        ? await _choosePresentationScreens(
+            context,
+            onHtmlExport: onHtmlExport,
+            htmlNeedsSave: htmlNeedsSave,
+          )
         : _PresentationScreens.single;
     if (screens == null || !context.mounted) return null;
     // Het kostenstartscherm (#2436, #2438) hoort bij live presenteren. Wie

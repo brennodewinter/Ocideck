@@ -2079,6 +2079,12 @@ const _dutchSourceAddCs = <String, String>{
       'Publikum vidí tento snímek na druhé obrazovce.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Druhá obrazovka se neúčastní. Snímky jsou na této obrazovce.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck rozpoznal více obrazovek. Samostatné okno pro publikum vyžaduje v Linuxu X11 nebo XWayland. Pokud zvolíte „Pokračovat“, budete prezentovat pouze na této obrazovce.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Uložte svou práci a úplně ukončete OciDeck. Poté spusťte OciDeck z terminálu tímto příkazem.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck nemohl ověřit režim zobrazení. Zkuste to znovu nebo zvolte „Pokračovat“ a prezentujte pouze na této obrazovce.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Obrazovky nebyly prohozeny. Poznámky jsou stále zde.',
   'Notities aan of uit': 'Poznámky zapnuté nebo vypnuté',

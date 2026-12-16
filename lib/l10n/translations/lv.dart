@@ -2076,6 +2076,12 @@ const _dutchSourceAddLv = <String, String>{
       'Zāle redz šo slaidu uz otra ekrāna.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Otrais ekrāns nepiedalās. Slaidi ir uz šī ekrāna.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck atrada vairākus ekrānus. Lai Linux vidē atvērtu atsevišķu logu auditorijai, nepieciešams X11 vai XWayland. Izvēloties “Turpināt”, prezentācija būs redzama tikai šajā ekrānā.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Saglabājiet savu darbu un pilnībā aizveriet OciDeck. Pēc tam palaidiet OciDeck terminālī ar šo komandu.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck neizdevās pārbaudīt attēlošanas režīmu. Mēģiniet vēlreiz vai izvēlieties “Turpināt”, lai rādītu prezentāciju tikai šajā ekrānā.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Ekrāni netika samainīti. Piezīmes joprojām ir šeit.',
   'Notities aan of uit': 'Piezīmes ieslēgtas vai izslēgtas',

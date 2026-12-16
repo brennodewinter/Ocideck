@@ -1164,6 +1164,12 @@ const _dutchSourceAddFy = {
       'De seal sjocht dizze dia op it oare skerm.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'It oare skerm docht net mei. De dia\'s steane op dit skerm.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck sjocht mear as ien skerm. Foar in apart finster foar it publyk is op Linux X11 of XWayland nedich. Mei ‘Trochgean’ presintearrest allinnich op dit skerm.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Bewarje dyn wurk en slút OciDeck hielendal ôf. Start OciDeck dêrnei út in terminal wei mei dit kommando.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck koe de skermmodus net kontrolearje. Besykje it nochris of kies ‘Trochgean’ om allinnich op dit skerm te presintearjen.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'De skermen binne net wiksele. De notysjes steane noch hjir.',
   'Notities aan of uit': 'Notysjes oan of út',

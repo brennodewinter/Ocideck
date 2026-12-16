@@ -2115,6 +2115,12 @@ const _dutchSourceAddEl = <String, String>{
       'Το κοινό βλέπει αυτή τη διαφάνεια στην άλλη οθόνη.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Η άλλη οθόνη δεν συμμετέχει. Οι διαφάνειες είναι σε αυτή την οθόνη.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'Το OciDeck εντόπισε πολλές οθόνες. Για ξεχωριστό παράθυρο για το κοινό στο Linux απαιτείται X11 ή XWayland. Αν επιλέξετε «Συνέχεια», η παρουσίαση θα εμφανίζεται μόνο σε αυτή την οθόνη.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Αποθηκεύστε την εργασία σας και κλείστε εντελώς το OciDeck. Στη συνέχεια, εκκινήστε το OciDeck από ένα τερματικό με αυτή την εντολή.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'Το OciDeck δεν μπόρεσε να ελέγξει τη λειτουργία προβολής. Δοκιμάστε ξανά ή επιλέξτε «Συνέχεια» για να εμφανιστεί η παρουσίαση μόνο σε αυτή την οθόνη.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Οι οθόνες δεν εναλλάχθηκαν. Οι σημειώσεις είναι ακόμη εδώ.',
   'Notities aan of uit': 'Σημειώσεις ενεργές ή ανενεργές',
