@@ -23,11 +23,9 @@ publicatie en verificatie. De volgende wachttijden overlapten elkaar.
 
 Meet een nieuwe kandidaat vanaf de eerste dispatch voor de vastgelegde bron.
 Bewaar per poort en kanaal de tijd van aanvraag, start en einde, plus de
-terminalstatus, bron-SHA en artefactcontrole. De bronpoort draait op de
-algemene runner met vier testworkers en vier geverifieerde CPU's. Als de
-algemene runner bezet is en `linux-serial` vrij is, kies dan `linux-serial`
-als `release_runner` bij de dispatch op de vastgelegde kandidaatref. De
-vier-CPU-proef startte op die runner één seconde na aanvraag. Na 16 minuten
+terminalstatus, bron-SHA en artefactcontrole. De bronpoort gebruikt per suite
+vier testworkers en vier geverifieerde CPU's. De historische vier-CPU-proef
+startte op `linux-serial` één seconde na aanvraag. Na 16 minuten
 en 53 seconden Flutter telde de proef met vier CPU's 3.345 geslaagde tests.
 De proef met twee CPU's telde na dezelfde tijd 2.175 geslaagde tests. De suite
 van 0.7.24 voltooide 16.428 tests in 84 minuten en 23 seconden met vier
@@ -68,7 +66,24 @@ tijd om het JSON-rapport te bewaren. De andere shard loopt door. De eindpoort
 vereist succes van beide shards en de statische controles. De losse
 native opnameproef blijft WAV en het bronmanifest controleren.
 
-## Huidige configuratie op 9 december 2026
+## Kritieke pad van 0.7.31 op 15 en 16 december 2026 (#3668)
+
+De eerste dispatch was om 16.52.52 CET. Het laatste kanaalbewijs was om
+23.47.57 CET bevestigd en de openbare verificatie was op 16 december om
+00.56.51 CET klaar. De wachttijden van de bronpoort en de pakketten liepen
+grotendeels tegelijk.
+
+| Stap | Meting en ingreep |
+| --- | --- |
+| [Linux-bronpoort](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/8897) | 6 uur en 12 minuten. De statische job duurde 40 minuten en de suitejobs duurden 2 uur en 44 minuten en 2 uur en 22 minuten. Op `linux-serial` liepen ze achter elkaar. De standaard releaseconfiguratie verdeelt de suites over beide bestaande runnerlabels. |
+| [Tar](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/8908) en [AppImage](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/8911) | De tar-bouw was om 19.32 CET klaar. AppImage startte om 23.27 CET en had 6 uur en 33 minuten gewacht sinds de dispatch. Deb, RPM en AppImage kunnen voortaan vanaf het einde van de tar-bouwjob de exacte cache gebruiken terwijl de installatieproeven en bewijsvorming overlappen. |
+| [Downloadpagina](https://pawprint.vigilis.online/LibreKAT/website/actions/runs/180) | Acht afzonderlijke website-uitrollen volgden elkaar op. De release was om 23.48 CET openbaar en de eindcontrole was circa 69 minuten later klaar. Een volledige desktoprelease gebruikt voortaan één websitecommit en uitrol, met verificatie van elk getekend kanaal. |
+
+Meet de nieuwe opzet bij de volgende echte release. Beide Linux-runners delen
+de capaciteit van de server; de overlappende tijd is geen belofte over de
+besparing. De vieruurdoelstelling en de vereiste bewijzen gelden onverkort.
+
+## Runnerconfiguratie op 9 december 2026
 
 De algemene en de seriële Docker-runner op Pawprint hebben een ingestelde
 jobgrens van 12 uur. Forgejo 17.0.2 heeft `ENDLESS_TASK_TIMEOUT` op 14 uur

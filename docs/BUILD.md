@@ -979,8 +979,8 @@ build-package versions. An exact hit skips Flutter compilation. Packaging checks
 the bundle's source revision, version and file hashes before using it. Each
 format still has its own consumer test and candidate manifest. The build log
 reports the bundle manifest hash and whether the cache was hit, so timings and
-payload identity can be compared between channel runs. These four formats share
-a build queue so the first can fill the cache for the others. Debian 13 and
+payload identity can be compared between channel runs. Cold builds share a
+queue. Cache-only builds can overlap once tar has filled the cache. Debian 13 and
 Flatpak use separate build queues and their own dependency sets. Flatpak checks
 its direct source package versions in the signed APT index before compiling.
 
@@ -1020,10 +1020,11 @@ Before publication, every channel needs successful `static-gate.yml` and
 `linux-gate.yml`, and macOS requires `macos-gate.yml`. Web requires the
 candidate's `make check-web` and Windows requires its verified native cohort.
 Dispatch Linux verification on the frozen candidate ref to use four CPU cores.
-The workflow uses `docker` by default. Select `linux-serial` in `release_runner`
-when the general runner is busy and the serial runner is available. The
-workflow applies the same checks and CPU limit on either runner. The nightly
-suite runs on `linux-serial`.
+The default `release_runner: split` puts one suite on `linux-serial` and the
+other on `docker`. Choose `docker` or `linux-serial` if only that runner is
+available. Both suites keep the same checks and CPU limits. The benchmark and
+package job waits for both suites and the static gate. The nightly suite runs
+on `linux-serial`.
 When `linux-serial` is idle at dispatch, the channel controller assigns package
 consumer checks, release evidence jobs and Windows orchestration to it.
 Otherwise those jobs use `docker`. The selected runner label is recorded in
@@ -1907,6 +1908,23 @@ and asks for evidence archiving and a capacity review; it never deletes them.
 
 
 ### Publieke vervolgstappen per kanaal
+
+Start `linux-tar` als eerste voor de gedeelde Ubuntu-bundel. Zodra de
+`build`-job van tar groen is, start je `linux-deb`, `linux-rpm` en
+`linux-appimage` met `start --reuse-linux-bundle` in dezelfde release-state.
+Hun installatieproeven en kandidaatbewijzen kunnen elkaar overlappen. Bij een
+ontbrekende exacte cache stopt de bouwjob. Herstel zo nodig de tar-bouwjob op
+dezelfde bron en hervat alleen de getroffen jobs. Een normale `start` houdt
+de seriële bouwroute beschikbaar.
+
+Bij een volledige release publiceer je de negen getekende kanalen met
+`publish --assets-only` zodra alle verplichte controles groen zijn. Voer
+daarna één keer `website-release --state-dir PAD --tag vX.Y.Z --sha SHA` uit.
+Deze opdracht laat de website alle acht desktopmanifesten controleren, de
+verwijzingen samen uitrollen en alle primaire downloadlinks in negen talen
+teruglezen. Hervat dezelfde opdracht bij een onderbreking. Gebruik daarna de
+bestaande `public`-opdrachten voor de webdemo en Homebrew en de openbare
+totaalcontrole `overview`.
 
 `release_channel_controller.py publish` werkt de downloadpagina direct bij
 zodra het gekozen kanaal groen is en de getekende bestanden op Pawprint zijn
