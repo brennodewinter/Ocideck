@@ -14,12 +14,13 @@ OWNER="${DEBIAN_PACKAGE_OWNER:-LibreKAT}"
 DISTRIBUTION="${DEBIAN_DISTRIBUTION:-stable}"
 COMPONENT="${DEBIAN_COMPONENT:-main}"
 TOKEN="${PACKAGE_TOKEN:-}"
+unset PACKAGE_TOKEN
 
 if [ -z "$PACKAGE_FILE" ] || [ ! -f "$PACKAGE_FILE" ]; then
   echo "usage: PACKAGE_TOKEN=... $0 <ocideck.deb>" >&2
   exit 1
 fi
-if [ -z "$TOKEN" ]; then
+if [[ -z "$TOKEN" || "$TOKEN" == *$'\n'* || "$TOKEN" == *$'\r'* ]]; then
   echo "PACKAGE_TOKEN is required (use a Forgejo token with write:package)." >&2
   exit 1
 fi
@@ -41,6 +42,11 @@ if [ -z "$PACKAGE_VERSION" ]; then
 fi
 
 EXPECTED_SHA256="$(sha256sum "$PACKAGE_FILE" | cut -d ' ' -f 1)"
+if [[ "${EXPECTED_DEB_VERSION:-$PACKAGE_VERSION}" != "$PACKAGE_VERSION" ||
+      "${EXPECTED_DEB_SHA256:-$EXPECTED_SHA256}" != "$EXPECTED_SHA256" ]]; then
+  echo "Refusing Debian package with unexpected version or digest." >&2
+  exit 1
+fi
 UPLOAD_URL="$SERVER_URL/api/packages/$OWNER/debian/pool/$DISTRIBUTION/$COMPONENT/upload"
 RESPONSE="$(mktemp)"
 trap 'rm -f "$RESPONSE"' EXIT
@@ -55,9 +61,9 @@ GET_MAX_TIME="${OCI_CURL_GET_MAX_TIME:-60}"
 # De exit-status van curl wordt apart bewaard; zonder dat zou `set -e` bij een
 # transportfout afbreken voordat onderscheid tussen timeout en mislukking kan.
 CURL_RC=0
-HTTP_CODE="$(curl -sS -o "$RESPONSE" -w '%{http_code}' \
+HTTP_CODE="$(curl --disable -sS -o "$RESPONSE" -w '%{http_code}' \
   --connect-timeout "$CONNECT_TIMEOUT" --max-time "$PUT_MAX_TIME" -X PUT \
-  -H "Authorization: token $TOKEN" \
+  -H @- <<<"Authorization: token $TOKEN" \
   --upload-file "$PACKAGE_FILE" \
   "$UPLOAD_URL")" || CURL_RC=$?
 
@@ -78,9 +84,9 @@ fi
 # nooit terug: de PUT kan tóch gelukt zijn) — reconcileert eerst read-only op
 # package-SHA. Pas daarna mag duidelijk worden of herhalen veilig is.
 FILES_URL="$SERVER_URL/api/v1/packages/$OWNER/debian/$PACKAGE_NAME/$PACKAGE_VERSION/files"
-if REMOTE_SHA256="$(curl -fsSL \
+if REMOTE_SHA256="$(curl --disable -fsS \
     --connect-timeout "$CONNECT_TIMEOUT" --max-time "$GET_MAX_TIME" \
-    -H "Authorization: token $TOKEN" "$FILES_URL" \
+    -H @- <<<"Authorization: token $TOKEN" "$FILES_URL" \
     | jq -r --arg expected "$EXPECTED_SHA256" \
       '.[] | select(.sha256 == $expected) | .sha256' \
     | head -n 1)"; then
