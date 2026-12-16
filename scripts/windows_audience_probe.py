@@ -90,6 +90,8 @@ def exercise(child, conn, stream, skip_pixels):
     hwnd = runner_window(user, child.pid)
     if user.IsWindowVisible(hwnd):
         raise RuntimeError('Audience was visible before placement')
+    if user.GetForegroundWindow() == hwnd:
+        raise RuntimeError('Hidden audience took focus before placement')
     monitors = monitor_bounds(user)
     source = user.MonitorFromWindow(hwnd, 2)  # MONITOR_DEFAULTTONEAREST
     target = next((m for m in monitors if m != source), source)
@@ -128,6 +130,8 @@ def exercise(child, conn, stream, skip_pixels):
     audience.call(6, 'w', 'show', {})
     if not user.IsWindowVisible(hwnd):
         raise RuntimeError('Runner remained hidden after show')
+    if user.GetForegroundWindow() == hwnd:
+        raise RuntimeError('Audience took focus during show')
     audience.call(7, 'w', 'close', {})
     try:
         code = child.wait(timeout=5)

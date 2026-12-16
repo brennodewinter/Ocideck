@@ -94,7 +94,9 @@ class FlutterWindowWrapper {
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
     if (method == "window_show") {
       if (hwnd_) {
-        ::ShowWindow(hwnd_, SW_SHOW);
+        const bool passive =
+            (::GetWindowLongPtr(hwnd_, GWL_EXSTYLE) & WS_EX_NOACTIVATE) != 0;
+        ::ShowWindow(hwnd_, passive ? SW_SHOWNOACTIVATE : SW_SHOW);
       }
       result->Success();
     } else if (method == "window_hide") {
@@ -267,7 +269,7 @@ class FlutterWindowWrapper {
         ::SetWindowLongPtr(hwnd_, GWL_EXSTYLE,
                            (::GetWindowLongPtr(hwnd_, GWL_EXSTYLE) &
                             ~WS_EX_WINDOWEDGE) |
-                               WS_EX_TOPMOST);
+                               WS_EX_TOPMOST | WS_EX_NOACTIVATE);
       }
       const BOOL placed = ::SetWindowPos(
           hwnd_, moving ? nullptr : HWND_TOPMOST, bounds.left, bounds.top,

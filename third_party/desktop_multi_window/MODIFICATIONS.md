@@ -75,6 +75,8 @@ audience placement verify that the window is visible on the requested
 monitor. Moves use the full monitor bounds, including the taskbar area, so
 the presenter stays fullscreen after a swap. A failed audience placement
 hides the window before returning an error so the presenter can recover.
+Audience popups use `WS_EX_NOACTIVATE` and retain that behaviour when shown
+again. The presenter's keyboard focus stays in the main window.
 
 ## Keeping it honest
 
