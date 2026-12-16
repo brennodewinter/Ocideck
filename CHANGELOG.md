@@ -8,6 +8,22 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.32] — 2026-12-16
+
+### Fixed
+
+- Het publieksvenster op Windows opent op het gekozen scherm en laat de
+  bediening bij de presentator. Na het loskoppelen van de projector komt
+  het overgebleven scherm weer vrij (#3667).
+- Op macOS blijft het publieksvenster tijdens het opstarten beschikbaar.
+  Op Linux controleert OciDeck of het venster echt schermvullend op de
+  gekozen monitor staat, ook bij opnieuw presenteren (#3666, #3667).
+- Als het publieksvenster niet meer reageert, verschijnt een waarschuwing
+  boven de dia. De knoppen voor navigatie en afsluiten blijven bereikbaar.
+  Een dubbelklik bij het starten opent maar één presentatie (#3667).
+- Op macOS gebruikt het startscript voor lokale AI de gedeelde appmap.
+  Bij een mislukte start is meer diagnostiek beschikbaar (#3670).
+
 ## [0.7.31] — 2026-12-15
 
 ### Added
