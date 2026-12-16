@@ -8,6 +8,14 @@ on:
         type: choice
         options: [extra, pawprint]
         default: extra
+      suite:
+        description: Linux-controle
+        type: choice
+        options: [source, flutter]
+        default: source
+
+env:
+  LINUX_EXTRA_SUITE: ${{ inputs.suite || 'source' }}
 
 permissions:
   contents: read
@@ -20,7 +28,7 @@ concurrency:
 jobs:
   controle:
     runs-on: ${{ inputs.route == 'pawprint' && 'docker' || 'ocideck-linux-extra' }}
-    timeout-minutes: 15
+    timeout-minutes: 165
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
       options: --cpus 4 --memory 8g
@@ -29,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - id: tests
-        name: Releasekanalen en Linux-broncode
+        name: Gekozen Linux-controle
         run: sh scripts/check_linux_extra.sh
       - name: Einde op de runner
         if: ${{ always() }}
@@ -41,7 +49,7 @@ jobs:
   hervatten:
     if: ${{ inputs.route != 'pawprint' }}
     runs-on: ocideck-linux-reserve
-    timeout-minutes: 50
+    timeout-minutes: 355
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
       options: --cpus 4 --memory 8g

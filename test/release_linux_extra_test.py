@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LinuxExtraTests(unittest.TestCase):
-    def run_checks(self, *, wrong_head=False, fail=''):
+    def run_checks(self, *, wrong_head=False, fail='', suite='source'):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             for name in ('make', 'python3'):
@@ -38,7 +38,8 @@ class LinuxExtraTests(unittest.TestCase):
             calls.touch()
             env = dict(os.environ, HOME=tmp, PATH=tmp + os.pathsep + os.environ['PATH'],
                        GITHUB_OUTPUT=str(output), GITHUB_WORKSPACE=str(ROOT),
-                       GITHUB_SHA='0' * 40 if wrong_head else sha, FAIL=fail)
+                       GITHUB_SHA='0' * 40 if wrong_head else sha, FAIL=fail,
+                       LINUX_EXTRA_SUITE=suite)
             result = subprocess.run(['sh', 'scripts/check_linux_extra.sh'], cwd=ROOT,
                                     capture_output=True, text=True, env=env)
             return result.returncode, output.read_text(), calls.read_text().splitlines()
@@ -51,6 +52,9 @@ class LinuxExtraTests(unittest.TestCase):
 
     def test_changed_source_never_runs_checks(self):
         self.assertEqual(self.run_checks(wrong_head=True), (1, '', []))
+
+    def test_unknown_suite_never_runs_another_command(self):
+        self.assertEqual(self.run_checks(suite='unsupported'), (1, 'resultaat=rood\n', []))
 
     def test_test_failure_produces_an_explicit_verdict(self):
         for command in ('make', 'python3'):

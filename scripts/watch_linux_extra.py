@@ -57,7 +57,8 @@ def decision(run_id, sha, read=get):
 def main():
     run_id = int(os.environ['GITHUB_RUN_ID'])
     sha = os.environ['GITHUB_SHA']
-    end = time.monotonic() + 30 * 60
+    minutes = 180
+    end = time.monotonic() + minutes * 60
     while time.monotonic() < end:
         try:
             state = decision(run_id, sha)
@@ -70,7 +71,7 @@ def main():
                 print(f'action={state}', file=stream)
             return
         time.sleep(15)
-    sys.exit('Geen betrouwbare eindstand binnen 30 minuten')
+    sys.exit(f'Geen betrouwbare eindstand binnen {minutes} minuten')
 
 
 if __name__ == '__main__':
