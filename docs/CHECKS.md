@@ -2337,7 +2337,7 @@ release candidates follow their own workflows and triggers.
 | [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `push` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `native/**`, `packaging/linux/**`, `Makefile`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-start-smoke.yml`, `scripts/prepare_linux_probe.sh`, `scripts/run_linux_window_probe.sh`, `scripts/linux_window_probe.py`, `scripts/linux_start_probe.sh`, `scripts/linux_startup_log.py`, `scripts/linux_wayland_log.py`, `scripts/run_release_linux_build.sh`, `scripts/wayland_probe_pointer.c`, `tool/check_toolchain.dart`, `tool/check_upstream_workarounds.dart`, `test/linux_session_workflow_test.dart`, `test/linux_probes_test.py`, `test/release_linux_sessions_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic on push to main |
 | [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `native/**`, `packaging/linux/**`, `Makefile`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-start-smoke.yml`, `scripts/prepare_linux_probe.sh`, `scripts/run_linux_window_probe.sh`, `scripts/linux_window_probe.py`, `scripts/linux_start_probe.sh`, `scripts/linux_startup_log.py`, `scripts/linux_wayland_log.py`, `scripts/run_release_linux_build.sh`, `scripts/wayland_probe_pointer.c`, `tool/check_toolchain.dart`, `tool/check_upstream_workarounds.dart`, `test/linux_session_workflow_test.dart`, `test/linux_probes_test.py`, `test/release_linux_sessions_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
 | [`macos-build.yml`](../.forgejo/workflows/macos-build.yml) | `workflow_dispatch` | On demand |
-| [`macos-build.yml`](../.forgejo/workflows/macos-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `macos/**`, `third_party/**`, `.tool-versions`, `.forgejo/workflows/macos-build.yml`, `scripts/macos_window_probe.swift`, `scripts/notarize_macos.sh`, `scripts/bundle_media_decoder.sh`, `scripts/build_media_decoder.sh`, `tool/check_macos_architectures.py`, `Makefile`, `!**/*.md` | Automatic on push to main |
+| [`macos-build.yml`](../.forgejo/workflows/macos-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `macos/**`, `third_party/**`, `.tool-versions`, `.forgejo/workflows/macos-build.yml`, `scripts/macos_window_probe.swift`, `scripts/audience_probe.py`, `scripts/macos_audience_probe.py`, `scripts/macos_audience_window.swift`, `lib/platform/beamer_link_io.dart`, `scripts/notarize_macos.sh`, `scripts/bundle_media_decoder.sh`, `scripts/build_media_decoder.sh`, `tool/check_macos_architectures.py`, `Makefile`, `!**/*.md` | Automatic on push to main |
 | [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `workflow_dispatch` | On demand |
 | [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `macos/**`, `native/**`, `Makefile`, `dart_test.yaml`, `test/golden/**`, `test/flutter_test_config.dart`, `test/support/**`, `test/meetings/fakes/**`, `test/openkat_wizard_test_fakes.dart`, `test/slide_fixtures.dart`, `scripts/prune_stale_hook_cache.sh`, `.forgejo/workflows/macos-gate.yml`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
 | [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `push` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `macos/**`, `native/**`, `Makefile`, `dart_test.yaml`, `test/golden/**`, `test/flutter_test_config.dart`, `test/support/**`, `test/meetings/fakes/**`, `test/openkat_wizard_test_fakes.dart`, `test/slide_fixtures.dart`, `scripts/prune_stale_hook_cache.sh`, `.forgejo/workflows/macos-gate.yml`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic on push to main |
@@ -2784,6 +2784,10 @@ project's own Forgejo registry from `.forgejo/ci-image/scans.Dockerfile`.
   to `main` that touched `pubspec.yaml`, `pubspec.lock`, `.tool-versions`,
   `macos/` or `third_party/` — the same reasoning, the same failure it prevents.
   When no Mac runner is online the run waits.
+- With the `desktop_window` input, the interactive job also starts the hidden
+  audience process, checks placement, sends slide updates and closes it.
+  To check the actual slide colours on an unlocked desktop, run
+  `python3 scripts/macos_audience_probe.py <path-to-OciDeck.app>`.
 
 ### `.forgejo/workflows/toolchain-rehearsal.yml` — on a pull request that changes `.tool-versions`
 - **rehearsal** — dispatches the mirror's full `ci.yml` against *this branch*
@@ -2805,8 +2809,13 @@ project's own Forgejo registry from `.forgejo/ci-image/scans.Dockerfile`.
   forge, so without this the first Windows build of a change was the release
   chain — and Windows has the same history as Linux here (an MSVC clash with
   dartcv4's prebuilt OpenCV once forced a `windows-2022` pin, #870).
-- It builds and throws the result away: this is a check, not a delivery. The
-  candidate bundle users get is built by `release.yml` before tagging.
+- The audience probe checks that the Windows presenter retains focus while
+  the audience window opens, covers the requested monitor and reopens.
+  CI skips pixel sampling. On an unlocked desktop with two monitors, run
+  `python scripts/windows_audience_probe.py build/windows/x64/runner/Release/ocideck.exe`
+  and check for `distinct target=True` and `pixels=verified`.
+- The job discards the test build. The candidate bundle is built by
+  `release.yml` before tagging.
 
 The three path filters are themselves guarded by
 `test/native_build_triggers_test.dart`: a build that no longer fires guards
