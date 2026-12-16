@@ -18,7 +18,7 @@ jobs:
   controle:
     runs-on: ${{ (inputs.route == 'pawprint' || github.ref_name == 'codex/3677-pawprint-proef') && 'docker' || 'ocideck-linux-extra' }}
     timeout-minutes: 15
-    container: &omgeving
+    container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
       options: --cpus 4 --memory 8g
     outputs:
@@ -30,31 +30,21 @@ jobs:
       - name: Tijdvenster om de laptophulp te onderbreken
         if: ${{ inputs.route == 'uitvalproef' || github.ref_name == 'codex/3677-uitvalproef' }}
         run: sleep 90
-      - &controle
-        id: tests
+      - id: tests
         name: Releasekanalen en Linux-broncode
         run: |
-          set -eu
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          echo "Bron $GITHUB_SHA"
-          start=$(date +%s)
-          if make check-release-channels && python3 -m unittest discover -s test/python; then
-            echo 'resultaat=groen' >> "$GITHUB_OUTPUT"
-            echo "Testduur $(( $(date +%s) - start )) s"
-          else
-            echo 'resultaat=rood' >> "$GITHUB_OUTPUT"
-            exit 1
-          fi
+          sh scripts/check_linux_extra.sh
 
   hervatten:
     needs: controle
     if: ${{ always() && needs.controle.result == 'failure' && needs.controle.outputs.resultaat == '' && inputs.route != 'pawprint' }}
     runs-on: docker
     timeout-minutes: 15
-    container: *omgeving
+    container:
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+      options: --cpus 4 --memory 8g
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - *controle
+      - run: sh scripts/check_linux_extra.sh
