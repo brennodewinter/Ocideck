@@ -132,22 +132,31 @@ def attest(cid, image, key):
     print(f"Linux-worker taak {receipt['task']} gecontroleerd", flush=True)
 
 
+def poll(active, attempts, image, key):
+    # De Docker-daemon kan bij het ontwaken nog onbereikbaar zijn.
+    # Probeer opnieuw met volledige hercontrole. Overschrijf nooit een bewijs.
+    for cid in attempts.keys() - set(active):
+        del attempts[cid]
+    for cid in active:
+        count = attempts.get(cid, 0)
+        if count < 4:
+            attempts[cid] = count + 1
+            attest(cid, image, key)
+            attempts[cid] = 4
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--image', required=True)
     parser.add_argument('--key', required=True, type=Path)
     args = parser.parse_args()
     require(IMAGE.fullmatch(args.image) and args.key.is_absolute(), 'serviceconfiguratie')
-    seen = set()
+    attempts = {}
     while True:
         try:
             active = docker('ps', '--no-trunc', '--quiet', '--filter',
                             'name=^/FORGEJO-ACTIONS-TASK-.*_JOB-linux-worker$').decode().splitlines()
-            seen.intersection_update(active)
-            for cid in active:
-                if cid not in seen:
-                    seen.add(cid)
-                    attest(cid, args.image, args.key)
+            poll(active, attempts, args.image, args.key)
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
             # Laat geen containerinhoud, procesargumenten of sleutels in het log komen.
             reason = str(error) if type(error) is ValueError else type(error).__name__

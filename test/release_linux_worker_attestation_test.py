@@ -109,6 +109,23 @@ class WorkerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 host.sign(receipt, key)
 
+    def test_retry_after_interruption_stops_on_success_or_after_four_attempts(self):
+        attempts = {}
+        with patch.object(host, 'attest', side_effect=[TimeoutError(), None]) as issue:
+            with self.assertRaises(TimeoutError):
+                host.poll([CID], attempts, IMAGE, None)
+            for _ in range(6):
+                host.poll([CID], attempts, IMAGE, None)
+            self.assertEqual(issue.call_count, 2)
+        host.poll([], attempts, IMAGE, None)
+        self.assertEqual(attempts, {})
+        with patch.object(host, 'attest', side_effect=TimeoutError()) as issue:
+            for _ in range(4):
+                with self.assertRaises(TimeoutError):
+                    host.poll([CID], attempts, IMAGE, None)
+            host.poll([CID], attempts, IMAGE, None)
+            self.assertEqual(issue.call_count, 4)
+
     def test_worker_verifier(self):
         result = subprocess.run(['node', '--test', 'test/release_linux_worker_attestation_test.cjs'],
                                 cwd=ROOT, capture_output=True, text=True, timeout=60)
