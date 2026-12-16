@@ -113,6 +113,9 @@ Exec=env GDK_BACKEND=x11 /usr/bin/ocideck
 ACTION
   install -Dm0644 "$ICON_SRC" \
     "$root/usr/share/icons/hicolor/512x512/apps/$APP_ID.png"
+
+  # cp -a preserves runner permissions. Keep executables and skip symlinks.
+  find "${root:?}/usr" \( -type d -o -type f \) -exec chmod a-s,u=rwX,go=rX {} +
 }
 
 # --- .deb ---------------------------------------------------------------------

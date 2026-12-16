@@ -63,4 +63,7 @@ EOF
 
   install -Dm0644 "${srcdir}/ocideck-${pkgver}/data/icons/app_icon.png" \
     "${pkgdir}/usr/share/icons/hicolor/512x512/apps/com.dewinter.ocideck.png"
+
+  # As in stage_fhs, keep executables but never inherit writable release modes.
+  find "${pkgdir:?}/usr" \( -type d -o -type f \) -exec chmod a-s,u=rwX,go=rX {} +
 }
