@@ -84,6 +84,45 @@ Meet de nieuwe opzet bij de volgende echte release. Beide Linux-runners delen
 de capaciteit van de server; de overlappende tijd is geen belofte over de
 besparing. De vieruurdoelstelling en de vereiste bewijzen gelden onverkort.
 
+## APT-publicatie (#3680)
+
+Bij `publish` van `linux-deb` hoort ook de controle van de APT-bron, zelfs
+met `--assets-only`. Installeer `gpg` en `gpgv` op de controller. De
+controller leest de al openbare, getekende releasebestanden terug. Als de
+versie ontbreekt, start hij één keer `publish-apt.yml` op de gecontroleerde
+commit van `main`. Pawprint haalt dezelfde bestanden op, controleert beide
+minisign-handtekeningen en vergelijkt de manifesthash met de vastgelegde
+kandidaat. De upload gebruikt alleen het bestaande pakketgeheim.
+
+Controleer bij een storing de volgende gegevens.
+
+1. Houd de releasecommit, kandidaat en handtekeningen intact. Bekijk
+   `linux-deb-candidate/apt-dispatch.json` in de statusmap van de versie.
+   Vergelijk `operation_id`, `publisher_sha`, `source_sha` en
+   `manifest_sha256` met de uitvoering op Pawprint.
+2. Bij een verloren antwoord leest dezelfde publicatieopdracht de bestaande
+   poging terug. Bij een afgebroken job herstel je de oorzaak en herkans je
+   die job in dezelfde run. Wacht bij een onbekende toestand op verificatie
+   van de oorspronkelijke aanvraag. Start geen tweede upload en verwijder
+   het vastgelegde verzoek niet. Bij een afgebroken lokale publicatie
+   gelden ook de bestaande controles op de publicatielease en het journaal.
+   Na een expliciete weigering of een aantoonbaar overgeslagen taak
+   bij een intussen gewijzigde `main` bewaart de controller de aanvraag als
+   `apt-not-started-<operation_id>.json`. Alleen in deze gevallen mag een
+   nieuwe publicatieopdracht de code opnieuw controleren en een nieuwe
+   aanvraag doen. Plan Windows eerst als beide kanalen klaar zijn. Het
+   publicatieslot voor de tag blijft tijdens de APT-controle in gebruik.
+3. Herhaal `publish` met dezelfde kandidaat. Een aanwezig pakket met dezelfde
+   bytes wordt hergebruikt. Een conflict op versienummer blokkeert afronding.
+   De alleen-lezen controle `--verify-only` kan geen upload starten.
+4. De controller verifieert de handtekening van `dists/stable/InRelease` met
+   primaire vingerafdruk `D73A575A0612E6BF62F8D781F511E50F5E3E9997`.
+   De grootte en SHA-256 van `main/binary-amd64/Packages` moeten kloppen.
+   Voor `ocideck` controleert hij exact één regelgroep voor de releaseversie,
+   architectuur `amd64`, het pad `pool/stable/main/ocideck_VERSIE_amd64.deb`
+   en de grootte en SHA-256 van het openbare bestand. Bij sleutelrotatie
+   moet de nieuwe vingerafdruk eerst onafhankelijk worden bevestigd.
+
 ## Automatische Linux-tests bij releases (#3679)
 
 Zodra de releasecontroller de nieuwe branch
