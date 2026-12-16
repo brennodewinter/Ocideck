@@ -35,6 +35,7 @@ void main() {
     expect(session['needs'], 'linux-start');
     expect(session['strategy']['matrix']['backend'], ['x11', 'wayland']);
     expect(session['strategy']['fail-fast'], isFalse);
+    expect(session['container']['options'], contains('--shm-size=256m'));
     final buildSteps = (build['steps'] as YamlList).cast<YamlMap>();
     final steps = (session['steps'] as YamlList).cast<YamlMap>();
     final diagnosticTools = buildSteps.singleWhere(

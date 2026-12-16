@@ -34,9 +34,12 @@ class WindowProbeTest(unittest.TestCase):
             with self.subTest(missing=missing), tempfile.TemporaryDirectory() as work:
                 evidence = Path(work)
                 frames = [subprocess.CalledProcessError(1, 'grim') if missing else b'one', b'two']
-                with mock.patch.object(probe, 'run', side_effect=frames) as capture:
+                space = mock.Mock(f_bavail=4, f_blocks=16384, f_frsize=4096)
+                with mock.patch.object(probe, 'run', side_effect=frames) as capture, \
+                        mock.patch.object(os, 'statvfs', return_value=space, create=True):
                     probe.xwayland_failure(driver, 42, evidence, RuntimeError('mapping failed'))
                 report = json.loads((evidence / 'xwayland-failure.json').read_text())
+                self.assertEqual(report['shm_bytes'], {'available': 16384, 'total': 67108864})
                 self.assertEqual(report['error'], 'mapping failed')
                 self.assertEqual(report['outputs'], outputs)
                 self.assertEqual(report['windows'][1]['window_role'], 'ocideck-audience')

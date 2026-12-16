@@ -355,6 +355,12 @@ def xwayland_failure(driver, pid, evidence, error):
     # Do not let a failed IPC query or a missing output conceal the original
     # failure. Capture each output by name even if no window passed the filter.
     report = {'error': str(error), 'pid': pid}
+    try:
+        shm = os.statvfs('/dev/shm')
+        report['shm_bytes'] = {'available': shm.f_bavail * shm.f_frsize,
+                               'total': shm.f_blocks * shm.f_frsize}
+    except OSError as exc:
+        report['shm_error'] = str(exc)
     for key, query in [('windows', lambda: driver.windows(None)),
                        ('outputs', lambda: driver.msg('-t', 'get_outputs'))]:
         try:
