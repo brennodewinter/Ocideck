@@ -321,6 +321,32 @@ exit 17
                         build.index('Gekozen kanaal bouwen'))
         self.assertIn('test "$CACHE_HIT" = true', build)
 
+    def test_flatpak_retries_an_unavailable_package_with_a_fresh_index(self):
+        workflow = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
+        block = workflow.split('case "$CHANNEL" in\n', 1)[1].split('            linux-debian13)', 1)[0]
+        for failures, expected in ((1, ['update', 'upgrade', 'update', 'upgrade', 'install', 'verify']),
+                                   (3, ['update', 'upgrade'] * 3)):
+            with self.subTest(failures=failures):
+                shell = f'''set -eu
+failures={failures}
+apt-get() {{
+  case "$*" in
+    *update) echo update ;;
+    *upgrade*) echo upgrade; if [ "$failures" -gt 0 ]; then failures=$((failures - 1)); return 100; fi ;;
+    install*) echo install ;;
+  esac
+}}
+pkg-config() {{ echo verify; }}
+sleep() {{ :; }}
+CHANNEL=linux-flatpak
+case "$CHANNEL" in
+{block}
+esac'''
+                result = subprocess.run(['bash', '-c', shell], text=True, capture_output=True,
+                                        timeout=SCRIPT_TIMEOUT_S)
+                self.assertEqual(result.returncode, int(failures == 3))
+                self.assertEqual(result.stdout.splitlines(), expected)
+
     def test_exact_linux_gate_routes_to_either_runner_with_same_cpu_guard(self):
         workflow = (ROOT / '.forgejo/workflows/linux-gate.yml').read_text()
         self.assertRegex(workflow, r'release_runner:\n(?:        [^\n]+\n)*?'

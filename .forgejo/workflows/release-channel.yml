@@ -137,12 +137,19 @@ jobs:
           case "$CHANNEL" in
             linux-flatpak)
               # De native bouwpakketten zitten al in het gepinde Ubuntu-image.
-              apt-get -o APT::Update::Error-Mode=any update
               # Het Flatpak-bronarchief gebruikt de exacte versies van indirecte Ubuntu-bibliotheken.
-              apt-get -o APT::Get::Always-Include-Phased-Updates=true upgrade -y --with-new-pkgs --no-install-recommends
-              apt-get install -y --no-install-recommends \
-                liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libmpv-dev file flatpak \
-                libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
+              for attempt in 1 2 3; do
+                if apt-get -o APT::Update::Error-Mode=any update &&
+                   apt-get -o APT::Get::Always-Include-Phased-Updates=true upgrade -y --with-new-pkgs --no-install-recommends &&
+                   apt-get install -y --no-install-recommends \
+                     liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libmpv-dev file flatpak \
+                     libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav; then
+                  break
+                fi
+                test "$attempt" -lt 3 || exit 1
+                echo "Ubuntu-pakketten onbereikbaar. Vernieuw de pakketindex en probeer opnieuw." >&2
+                sleep 15
+              done
               pkg-config --print-errors --exists gstreamer-1.0 libpulse libpulse-simple
               ;;
             linux-debian13)
