@@ -3,10 +3,12 @@
 // ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
 // Change: implemented window_close, window_setFrame and window_coverScreen on GTK.
 // Change: confirm audience placement after the X11 window manager maps it.
+// Change: republish the X11 role before mapping and retry a wrong output once.
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #include "flutter_window.h"
 #include "../display_selection.h"
+#include "audience_placement.h"
 
 #include <cmath>
 #include <cstring>
@@ -16,6 +18,17 @@ namespace {
 
 constexpr char kPendingCover[] = "ocideck-pending-cover";
 
+// XWayland may start observing properties after GTK initially sets the role
+// at realize time. Send WM_WINDOW_ROLE again before the map request so the
+// window manager can apply its assignment rule to this same X11 window.
+void MapAudience(GtkWidget* widget) {
+  GtkWindow* window = GTK_WINDOW(widget);
+  GdkWindow* surface = gtk_widget_get_window(widget);
+  const char* role = gtk_window_get_role(window);
+  if (surface && role) gdk_window_set_role(surface, role);
+  gtk_widget_show(widget);
+}
+
 // X11 window managers can miss the first fullscreen request while a newly
 // shown or parked window is being mapped. Keep GTK responsive and wait for
 // the actual state before telling the presenter it can switch screens.
@@ -24,7 +37,7 @@ struct PendingCover {
   GdkMonitor* target;
   FlMethodCall* call;
   gint64 deadline;
-  int checks = 0;
+  AudiencePlacement placement;
 
   ~PendingCover() {
     if (g_object_get_data(G_OBJECT(widget), kPendingCover) == this) {
@@ -41,7 +54,8 @@ gboolean CheckCover(gpointer data) {
   GtkWidget* widget = pending->widget;
   GdkWindow* surface = gtk_widget_get_window(widget);
   if (g_object_get_data(G_OBJECT(widget), kPendingCover) != pending ||
-      !surface || !gtk_widget_get_visible(widget)) {
+      !surface || (!gtk_widget_get_visible(widget) &&
+                   !pending->placement.awaiting_remap())) {
     fl_method_call_respond_error(pending->call, "-1", "placement cancelled",
                                  nullptr, nullptr);
     return G_SOURCE_REMOVE;
@@ -50,20 +64,39 @@ gboolean CheckCover(gpointer data) {
   GdkDisplay* display = gtk_widget_get_display(widget);
   for (int i = 0; i < gdk_display_get_n_monitors(display); ++i) {
     if (gdk_display_get_monitor(display, i) != pending->target) continue;
-    if (gtk_widget_get_mapped(widget) &&
-        (gdk_window_get_state(surface) & GDK_WINDOW_STATE_FULLSCREEN) &&
-        gdk_display_get_monitor_at_window(display, surface) == pending->target) {
+    if (g_get_monotonic_time() >= pending->deadline) break;
+    auto action = pending->placement.Check(
+        gtk_widget_get_mapped(widget),
+        gdk_window_get_state(surface) & GDK_WINDOW_STATE_FULLSCREEN,
+        gdk_display_get_monitor_at_window(display, surface) == pending->target);
+    using Action = AudiencePlacement::Action;
+    if (action == Action::kPlaced) {
       fl_method_call_respond_success(pending->call, nullptr, nullptr);
       return G_SOURCE_REMOVE;
     }
-    if (g_get_monotonic_time() >= pending->deadline) break;
-    ++pending->checks;
-    if (pending->checks == 3 || pending->checks == 12) {
-      gtk_window_fullscreen_on_monitor(GTK_WINDOW(widget),
-                                       gtk_widget_get_screen(widget), i);
+    GtkWindow* window = GTK_WINDOW(widget);
+    if (action == Action::kHide) {
+      // Allow the compositor to process the unmap before the next tick.
+      // An explicit Hide() meanwhile clears kPendingCover and cancels remap.
+      gtk_window_unfullscreen(window);
+      gtk_widget_hide(widget);
+      gdk_display_flush(display);
+    } else if (action == Action::kRemap) {
+      GdkRectangle bounds;
+      gdk_monitor_get_geometry(pending->target, &bounds);
+      if (bounds.width <= 0 || bounds.height <= 0) break;
+      gtk_window_move(window, bounds.x, bounds.y);
+      gtk_window_resize(window, bounds.width, bounds.height);
+      MapAudience(widget);
+      // Let the new mapping paint before requesting fullscreen again.
+      // Otherwise GTK can still report the old fullscreen state.
+      gtk_widget_queue_draw(widget);
+    } else if (action == Action::kFullscreen) {
+      gtk_window_fullscreen_on_monitor(window, gtk_widget_get_screen(widget), i);
     }
     return G_SOURCE_CONTINUE;
   }
+  gtk_window_unfullscreen(GTK_WINDOW(widget));
   gtk_widget_hide(widget);
   fl_method_call_respond_error(pending->call, "-1",
                                "audience not fullscreen on requested display",
@@ -310,13 +343,13 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
       gtk_window_resize(window, bounds.width, bounds.height);
       // Map a parked X11 audience before asking its window manager to
       // fullscreen it. A request sent while unmapped can be lost on restore.
-      if (is_audience_) gtk_widget_show(window_);
+      if (is_audience_) MapAudience(window_);
       gtk_window_fullscreen_on_monitor(window, screen, target_monitor);
       if (is_audience_ && !moving) {
         auto* pending = new PendingCover{
             GTK_WIDGET(g_object_ref(window_)), GDK_MONITOR(g_object_ref(target)),
             FL_METHOD_CALL(g_object_ref(method_call)),
-            g_get_monotonic_time() + 2 * G_TIME_SPAN_SECOND};
+            g_get_monotonic_time() + 2 * G_TIME_SPAN_SECOND, {}};
         g_object_set_data(G_OBJECT(window_), kPendingCover, pending);
         g_timeout_add_full(G_PRIORITY_DEFAULT, 50, CheckCover, pending,
                            [](gpointer p) { delete static_cast<PendingCover*>(p); });
