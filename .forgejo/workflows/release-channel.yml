@@ -1,9 +1,9 @@
 # Alleen handmatig; maakt kandidaatbestanden, nooit tags of publieke releases.
 name: Onafhankelijke releasekandidaat
 concurrency:
-  # Eén koude bouw voor tar, deb, RPM en AppImage. Debian 13 en Flatpak
-  # gebruiken andere afhankelijkheden en kunnen tegelijkertijd bouwen.
-  group: release-channel-${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && 'linux-packages' || inputs.channel }}
+  # Cache-only builds cannot start a second cold compilation. Full builds
+  # retain the shared queue, including recovery when the exact cache is absent.
+  group: release-channel-${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && inputs.bundle_cache_only != true && inputs.bundle_cache_only != 'true' && 'linux-packages' || inputs.channel }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
@@ -30,6 +30,10 @@ on:
         type: choice
         options: [docker, linux-serial]
         default: docker
+      bundle_cache_only:
+        description: Package deb, RPM or AppImage without compiling on a cache miss
+        type: boolean
+        default: false
       channel:
         type: choice
         options: [macos, windows, web, linux-debian13, linux-tar, linux-deb, linux-rpm, linux-appimage, linux-flatpak]
@@ -172,6 +176,14 @@ jobs:
         with:
           path: source/build/linux/x64/release/bundle
           key: ${{ steps.bundle_key.outputs.key }}
+      - name: Verplicht de exacte Linux-bundel in de parallelle pakketroute
+        if: ${{ inputs.bundle_cache_only == true || inputs.bundle_cache_only == 'true' }}
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          CACHE_HIT: ${{ steps.bundle_cache.outputs.cache-hit }}
+        run: |
+          case "$CHANNEL" in linux-deb|linux-rpm|linux-appimage) ;; *) exit 2 ;; esac
+          test "$CACHE_HIT" = true || { echo 'Exacte bundel ontbreekt. Herstel de tar-bouwjob en hervat deze job.' >&2; exit 1; }
       - name: Pub-cache voor de vastgelegde toolchain
         if: ${{ inputs.channel != 'windows' && inputs.channel != 'linux-debian13' && steps.bundle_cache.outputs.cache-hit != 'true' }}
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
