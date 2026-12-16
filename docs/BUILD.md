@@ -1478,18 +1478,23 @@ design and the remaining phases (an rpm repo; Snap) are in
   only ships a rolling `continuous` tag — there is no version to monitor, so the
   hash is the pin. A drift fails the build loudly; to re-pin, fetch the new digest
   (see [`../packaging/README.md`](../packaging/README.md)) and update the job.
-- **APT publication.** After the release assets exist,
-  `scripts/publish_debian_package.sh` uploads that exact `.deb` to distribution
-  `stable`, component `main` at
-  `https://pawprint.vigilis.online/api/packages/LibreKAT/debian`. Forgejo signs
-  the generated repository metadata with its public `repository.key`. A retry
-  is accepted only when the existing package has the same sha256; the same
-  version with different bytes fails closed.
-- **One least-privilege secret.** The release reuses the existing repository
-  Actions secret `CI_IMAGE_TOKEN`: its Forgejo token has only `write:package`
-  and already publishes the project's CI images. A missing or rejected token
-  fails the release instead of leaving the apt source silently behind. Never
-  replace it with a broad personal token.
+- **APT publication.** The independent `linux-deb` publisher verifies
+  the public release assets and their minisign signatures before updating
+  [LibreKAT's APT repository](https://pawprint.vigilis.online/api/packages/LibreKAT/debian/dists/stable/InRelease).
+  Install GnuPG (`gpg` and `gpgv`) on the controller. Even `--assets-only`
+  requires the signed `stable/main` index and a download of the same
+  `ocideck` version for `amd64`, with exactly the sealed size and SHA-256.
+  The combined `website-release` and individual public checks repeat this
+  readback. The Debian 13 tar archive has its own channel.
+- **Package-only credential.** When the version is absent, the controller
+  dispatches [publish-apt.yml](../.forgejo/workflows/publish-apt.yml) on
+  a reviewed commit of `main`. Only the upload step receives the existing
+  `CI_IMAGE_TOKEN` as `PACKAGE_TOKEN` with `write:package`. The job checks
+  the frozen tag, signed manifest, signed checksums, package identity and
+  bytes before calling `scripts/publish_debian_package.sh`. Keep that
+  credential on Pawprint. A missing signature, conflicting version or
+  unavailable public package blocks completion. For recovery see
+  [the APT procedure](RELEASE_OPERATIONS.md#apt-publicatie-3680).
 - **Consumer-verified before publication.** The `.deb`, `.rpm`, and AppImage
   jobs install the packages in pinned, bare distro images, link-check the binary
   with `ldd`, and start it under Xvfb. The Flatpak job installs the GNOME runtime
