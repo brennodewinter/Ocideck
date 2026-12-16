@@ -84,6 +84,76 @@ Meet de nieuwe opzet bij de volgende echte release. Beide Linux-runners delen
 de capaciteit van de server; de overlappende tijd is geen belofte over de
 besparing. De vieruurdoelstelling en de vereiste bewijzen gelden onverkort.
 
+## Extra Linux-runner op de MacBook (#3677)
+
+Kies in Pawprint Actions **Linux-hulp** en selecteer de branch. De
+workflow controleert de uitgecheckte SHA en publiceert niets. Start
+`extra` voor de extra capaciteit of `pawprint` voor een meting op de
+vaste Docker-runner. Kies dezelfde SHA en suite om tijden te vergelijken.
+
+| Suite | Wat de runner uitvoert |
+| --- | --- |
+| `source` | `make check-release-channels` en de Python-tests in `test/python` |
+| `flutter` | De toolchain controleren, de afhankelijkheden ophalen en `make test-unit-suite` met vier parallelle testers uitvoeren |
+
+De releasepoorten, ondertekening en publicatie gebruiken deze diagnose
+niet. Laat `docker`, `linux-serial` en de macOS-labels van de extra
+Linux-runner af. Een macOS-taak vereist een beschikbare Mac. Een lokaal
+gestarte releasecontroller pauzeert mee met de laptop.
+
+### Bij uitval
+
+De repositoryrunner op de Mac vraagt om de vijf seconden werk met het label
+`ocideck-linux-extra` op. De reserve op Pawprint doet dat om de 45 seconden.
+De eerste beschikbare runner die de controle ophaalt krijgt de taak.
+Wachttijd kan oplopen wanneer de runners bezet zijn.
+
+De reserve heeft een extra plaats voor de bewaking en als enige het label
+`ocideck-linux-reserve`. De groep `linux-extra` laat één uitvoering tegelijk
+toe. De bewaker leest de openbare status van de oorspronkelijke run. Hij
+gebruikt geen beheertoken en houdt geen plaats op de algemene runner bezet.
+
+1. Bij een slapende Mac haalt de reserve ook de nieuwe controle op.
+2. Bij verlies van de verbinding tijdens het werk wacht de bewaker op de
+   eindstand van de oorspronkelijke taak. Forgejo kan na een afgebroken
+   verbinding een afhankelijke taak geblokkeerd laten. Daarom start de
+   bewaking onafhankelijk.
+3. Bij een afgebroken poging controleert de bewaker de SHA, taak en poging.
+   Alleen als Forgejo de actieve stap en de eindstap tegelijk als mislukt
+   heeft gesloten en de runner zijn laatste stap niet bereikte, draait
+   `hervatten` de controle op dezelfde commit opnieuw. Dit is een nieuwe
+   uitvoering van die controle. Er wordt geen procesgeheugen overgezet.
+4. Controleer de log van `hervatten` op de SHA en het testresultaat. De
+   oorspronkelijke fout blijft zichtbaar, ook na geslaagd herstel. Bij een
+   normale testfout, annulering of onduidelijke eindstand stopt de bewaker
+   zonder een groene uitslag te suggereren.
+
+### Beheer
+
+Het Colima-profiel `ocideck-ci` heeft acht virtuele cores, 12 GiB geheugen,
+een eigen schijf van 80 GiB en geen gedeelde thuismap of SSH-agent.
+De job draait met vier cores en 8 GiB. De runner gebruikt de gepinde
+x86-64-image via Rosetta met `?platform=linux/amd64` achter het Docker-label.
+De job krijgt geen Docker-socket, hostvolumes of gedeelde buildcache.
+De reserve gebruikt de bestaande Docker-in-Docker-omgeving van Pawprint.
+Houd de hostvermelding voor Pawprint in de reserve én de job gelijk aan
+die van de vaste runner.
+
+De LaunchAgent `online.vigilis.ocideck.linux-extra` start alleen dit
+profiel bij aanmelding. Controleer op Pawprint of de runner vrij is
+voordat je hem voor onderhoud stopt.
+
+```sh
+colima ssh --profile ocideck-ci -- docker ps
+colima stop --profile ocideck-ci
+colima start --profile ocideck-ci --activate=false --mount none
+```
+
+Controleer daarna in de runnerlijst van de repository of
+`ocideck-macbook-linux` en `ocideck-pawprint-standby` beschikbaar zijn.
+Bij definitieve verwijdering moeten ook beide runnerregistraties
+in Pawprint worden ingetrokken. Houd de registratiegegevens buiten Git.
+
 ## Runnerconfiguratie op 9 december 2026
 
 De algemene en de seriële Docker-runner op Pawprint hebben een ingestelde
