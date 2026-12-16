@@ -693,6 +693,36 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Windows forwards Escape without claiming native focus (#3667)', (
+    tester,
+  ) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final keys = <int>[];
+    messenger.setMockMethodCallHandler(_bridge, (call) async {
+      if (call.method != 'invokeMethod') return null;
+      final message = call.arguments as Map;
+      if (message['method'] == 'key') {
+        keys.add((message['arguments'] as Map)['keyId'] as int);
+      }
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(_bridge, null));
+    tester.platformDispatcher.resetFocusedViewTestValues();
+    addTearDown(tester.platformDispatcher.resetFocusedViewTestValues);
+    const app = AudienceWindowApp(args: {'markdown': _deckMarkdown});
+    await tester.pumpWidget(
+      windowsAudienceView(tester.view, app),
+      wrapWithView: false,
+    );
+    await tester.pump();
+    expect(tester.platformDispatcher.testFocusEvents, isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(keys, [LogicalKeyboardKey.escape.keyId]);
+    expect(tester.platformDispatcher.testFocusEvents, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Ctrl/Cmd + W asks the presenter to close the presentation', (
     tester,
   ) async {

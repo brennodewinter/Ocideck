@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show FlutterView;
 
 import 'presentation_key_scope.dart';
 
@@ -38,6 +39,18 @@ import '../../models/presentation_cost.dart';
 import 'audience_protocol.dart';
 
 export 'audience_protocol.dart' show audienceChannel, presenterChannel;
+
+/// Houd de Flutter-focus binnen het aparte Windows-publieksproces (#3667).
+/// De gewone View vertaalt focus van de eerste route naar Win32 SetFocus,
+/// zelfs als het venster met SWP_NOACTIVATE verschijnt. Met RawView blijven
+/// de sneltoetsen intern werken zonder de presentator te deactiveren.
+Widget windowsAudienceView(FlutterView view, Widget child) => RawView(
+  view: view,
+  child: MediaQuery.fromView(
+    view: view,
+    child: FocusTraversalGroup(child: FocusScope(child: child)),
+  ),
+);
 
 /// Het veld waaronder het stijlprofiel in de openings-envelop van het
 /// publieksvenster zit. Eén constante, gedeeld door de verzender en de

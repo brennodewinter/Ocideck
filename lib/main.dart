@@ -66,8 +66,15 @@ void _runAudienceWindow(String raw) {
   }
 }
 
-void _runAudienceApp(Map<String, Object?> args) =>
-    runApp(AudienceWindowApp(args: args));
+void _runAudienceApp(Map<String, Object?> args) {
+  final app = AudienceWindowApp(args: args);
+  if (!kIsWeb && Platform.isWindows) {
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView!;
+    runWidget(windowsAudienceView(view, app));
+  } else {
+    runApp(app);
+  }
+}
 
 /// Kindzijde van de beamerlink (#3648): verbind met de ouder, wissel de
 /// protocolekanalen om naar de socketvarianten en routeer de venster-
