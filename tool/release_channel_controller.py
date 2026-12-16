@@ -281,7 +281,10 @@ def read_operation(args):
     if path.is_symlink() or not path.is_file():
         raise ValueError('no saved operation; start must reserve one first')
     data = json.loads(path.read_text(), object_pairs_hook=release_channel.no_duplicates)
-    if data != identity(args):
+    expected = identity(args)
+    if isinstance(data, dict) and data.get('bundle_cache_only') is True and args.channel in ('linux-deb', 'linux-rpm', 'linux-appimage'):
+        expected['bundle_cache_only'] = True
+    if data != expected:
         raise ValueError('saved operation identity differs')
     return data
 
@@ -293,6 +296,8 @@ def reserve(args):
         if path.exists() or path.is_symlink():
             raise ValueError('operation already reserved; use hervat, never start again')
         data = identity(args)
+        if getattr(args, 'reuse_linux_bundle', False):
+            data['bundle_cache_only'] = True
         root = Path(__file__).resolve().parent.parent
         workflow_digest = release_channel_control.pinned_workflow_digest(root, args.controller_sha)
         release_channel.immutable_write(path, release_channel.encoded(data))
@@ -317,6 +322,7 @@ def run_matches(run, wanted):
     if not isinstance(inputs, dict):
         return False
     continuation = inputs.get('attempt_id', '')
+    cache_only = inputs.get('bundle_cache_only')
     refs = (claim_name(wanted), 'refs/heads/' + claim_name(wanted)) if continuation else ('main', 'refs/heads/main')
     return (event.get('ref') in refs
             and event.get('workflow') in (None, WORKFLOW, '.forgejo/workflows/' + WORKFLOW)
@@ -324,7 +330,8 @@ def run_matches(run, wanted):
             and inputs.get('tag') == wanted['tag']
             and inputs.get('source_sha') == wanted['source']
             and inputs.get('frozen_ref') == wanted['frozen_ref']
-            and inputs.get('channel') == wanted['channel'])
+            and inputs.get('channel') == wanted['channel']
+            and (cache_only is True or cache_only == 'true') == wanted.get('bundle_cache_only', False))
 
 
 def runs(api, wanted, allow_controller_drift=False):
@@ -440,10 +447,12 @@ def dispatch_reserved(args, api, wanted):
         verification_runner = capabilities.verification_runner(api)
         require_main(args, api, 'main moved from reserved controller SHA; dispatch not attempted')
         claim(args, api, wanted)
+        cache_input = {'bundle_cache_only': 'true'} if wanted.get('bundle_cache_only') else {}
         api.post('/actions/workflows/' + WORKFLOW + '/dispatches',
                  {'ref': 'main', 'inputs': {'tag': args.tag, 'source_sha': args.sha,
                     'frozen_ref': wanted['frozen_ref'], 'channel': args.channel,
                     'verification_runner': verification_runner,
+                    **cache_input,
                     'operation_id': args.operation_id}})
     return snapshot(api, wanted)
 
@@ -451,9 +460,28 @@ def dispatch_reserved(args, api, wanted):
 def start(args, api):
     require_main(args, api, 'main differs from requested controller SHA; dispatch not attempted')
     require_build_readiness(api, identity(args))
+    if getattr(args, 'reuse_linux_bundle', False):
+        require_linux_bundle(args, api)
     wanted = reserve(args)
     print(json.dumps({'operation_id': args.operation_id, 'state': 'reserved'}, sort_keys=True), flush=True)
     return dispatch_reserved(args, api, wanted)
+
+
+def require_linux_bundle(args, api):
+    from types import SimpleNamespace
+    if args.channel not in ('linux-deb', 'linux-rpm', 'linux-appimage'):
+        raise ValueError('only deb, RPM and AppImage can use the shared bundle fast path')
+    tar = SimpleNamespace(**dict(vars(args), channel='linux-tar'))
+    path = operation_path(tar)
+    if not path.is_file() or path.is_symlink():
+        raise ValueError('start linux-tar to populate the exact bundle cache')
+    seed = json.loads(path.read_text(), object_pairs_hook=release_channel.no_duplicates)
+    tar.operation_id = seed['operation_id']
+    tar.controller_sha = seed['controller']
+    registered = runs(api, read_operation(tar))
+    if len(registered) != 1 or not any(job.get('name') == 'build' and job.get('status') == 'success'
+                                      for job in jobs(api, registered[0])):
+        raise ValueError('wait for the linux-tar build job before starting cache-only channels')
 
 
 def status(args, api):
@@ -521,10 +549,7 @@ def overview_readback(args):
                 surfaces.extract_web(archive, bundle, args.tag[1:])
                 surfaces.verify_web(bundle)
         else:
-            _, receipt = surfaces.phase_paths(args, 'website')
-            proof = surfaces.read_json(receipt)
-            if proof.get('tag') != args.tag or proof.get('channel') != args.channel:
-                raise ValueError('website receipt identity differs')
+            proof = surfaces.website_completed(args)
             surfaces.verify_pages(proof, surfaces.selected_urls(args))
             if args.channel == 'macos':
                 manifest = surfaces.read_json(args.evidence / 'channel-manifest-macos.json')
@@ -799,7 +824,7 @@ def publish(args, api):
     if args.create_release:
         command.append('--create-release')
     result = subprocess.run(command, timeout=3600)
-    if result.returncode == 0:
+    if result.returncode == 0 and not getattr(args, 'assets_only', False):
         import release_channel_surfaces
         website = SimpleNamespace(**dict(vars(args), website=True))
         print(json.dumps(release_channel_surfaces.public(website, api), sort_keys=True))
@@ -808,7 +833,8 @@ def publish(args, api):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['capabilities', 'plan', 'start', 'status', 'overview', 'stop', 'hervat', 'publish', 'public', 'rollback'])
+    parser.add_argument('command', choices=['capabilities', 'plan', 'start', 'status', 'overview',
+                                           'stop', 'hervat', 'publish', 'public', 'rollback', 'website-release'])
     parser.add_argument('--state-dir', type=Path, required=True)
     for name in ('tag', 'sha'):
         parser.add_argument('--' + name, required=True)
@@ -821,21 +847,31 @@ def main():
     parser.add_argument('--run-id')
     parser.add_argument('--release-id', default='auto')
     parser.add_argument('--create-release', action='store_true')
+    parser.add_argument('--assets-only', action='store_true',
+                        help='Publish immutable assets, leaving website, web demo and Homebrew for separate steps')
+    parser.add_argument('--reuse-linux-bundle', action='store_true',
+                        help='Start deb, RPM or AppImage after the linux-tar build, before its consumer check')
     parser.add_argument('--website', action='store_true',
                         help='Publish and verify this channel on the website without waiting for other channels')
     parser.add_argument('--dist', type=Path)
     parser.add_argument('--evidence', type=Path)
     args = parser.parse_args()
+    if args.assets_only and (args.command != 'publish' or args.website):
+        parser.error('--assets-only requires publish without --website')
+    if args.reuse_linux_bundle and args.command != 'start':
+        parser.error('--reuse-linux-bundle requires start')
+    if args.command == 'website-release' and (args.rollback_from or args.channel or args.operation_id):
+        parser.error('website-release updates all desktop channels and assigns its own operation ID')
     if args.website and args.command not in ('publish', 'public'):
         parser.error('--website requires publish or public')
     if args.command == 'overview':
         if not args.expected_channels:
             parser.error('overview requires explicit --expected-channels')
-    elif not args.channel or not args.controller_sha:
+    elif args.command != 'website-release' and (not args.channel or not args.controller_sha):
         parser.error('--channel and --controller-sha are required for this command')
     if args.command == 'start':
         args.operation_id = args.operation_id or uuid4().hex
-    elif args.command not in ('plan', 'capabilities', 'overview') and not args.operation_id:
+    elif args.command not in ('plan', 'capabilities', 'overview', 'website-release') and not args.operation_id:
         path = operation_path(args)
         if path.is_symlink() or not path.is_file():
             parser.error('saved operation ID missing')
@@ -843,6 +879,9 @@ def main():
     try:
         if args.command == 'overview':
             result = overview(args, Forgejo())
+        elif args.command == 'website-release':
+            import release_channel_surfaces
+            result = release_channel_surfaces.website_release(args, Forgejo())
         elif args.command == 'capabilities':
             args.operation_id = args.operation_id or 'planned'
             result = capabilities.inspect(Forgejo(), identity(args), args.phase)

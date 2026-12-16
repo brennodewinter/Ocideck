@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       channel:
-        description: Download channel, or all for the legacy complete release
+        description: Download channel, desktop for all signed desktop channels, or all for a legacy release
         required: false
         default: all
         type: string
@@ -47,7 +47,11 @@ jobs:
           [[ -z "$OPERATION_ID" || "$OPERATION_ID" =~ ^[A-Za-z0-9_-]{1,100}$ ]] || exit 2
           [[ -z "$OCIDECK_EXPECTED_CURRENT_TAG" || "$OCIDECK_EXPECTED_CURRENT_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 2
           [[ -z "$OCIDECK_EXPECTED_CURRENT_TAG" || -n "$OPERATION_ID" ]] || exit 2
-          case "$CHANNEL" in all|macos|windows|web|linux-tar|linux-debian13|linux-deb|linux-rpm|linux-appimage|linux-flatpak) ;; *) exit 2;; esac
+          case "$CHANNEL" in
+            desktop) [[ -n "$OPERATION_ID" && -z "$OCIDECK_EXPECTED_CURRENT_TAG" ]] || exit 2 ;;
+            all|macos|windows|web|linux-tar|linux-debian13|linux-deb|linux-rpm|linux-appimage|linux-flatpak) ;;
+            *) exit 2 ;;
+          esac
       - name: Install pinned website tools
         env:
           HUGO_SHA256: 787f100057328824f38c6ad7c87ff10d6451ae0a7bc39cedaad0dd2bcde17e53
@@ -101,6 +105,12 @@ jobs:
           VERSION="${RELEASE_TAG#v}"
           if [ "$CHANNEL" = all ]; then
             scripts/bump-ocideck.sh "$VERSION"
+          elif [ "$CHANNEL" = desktop ]; then
+            # Every channel verifies its signed manifest and exact source.
+            # Changes stay in this temporary checkout until all eight pass.
+            for package in macos windows linux-tar linux-debian13 linux-deb linux-rpm linux-appimage linux-flatpak; do
+              scripts/bump-ocideck.sh "$VERSION" "$package"
+            done
           else
             scripts/bump-ocideck.sh "$VERSION" "$CHANNEL"
           fi

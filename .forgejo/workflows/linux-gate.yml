@@ -65,8 +65,8 @@
 #
 # Nachtelijke runs en gewone diagnoses delen `linux-serial` (capacity 1).
 # Een vastgelegde releasekandidaat heeft een eigen seriële groep en een
-# bewezen grens van vier CPU's. De algemene runner is de standaard. Kies bij
-# een bezette algemene runner de seriële runner wanneer die vrij is (#3387).
+# bewezen grens van vier CPU's per job. Verdeel de suites over `docker` en
+# `linux-serial`; kies één runnerlabel als alleen die runner beschikbaar is.
 # De dekkingsvloer hoort op de machine van de committer, zie docs/CHECKS.md.
 name: linux-gate
 
@@ -82,10 +82,10 @@ on:
         type: string
         required: false
       release_runner:
-        description: Runner for the full check on a frozen release candidate
+        description: Split the two suites across runners, or use one runner label
         type: choice
-        options: [docker, linux-serial]
-        default: docker
+        options: [split, docker, linux-serial]
+        default: split
   schedule:
     # 02:11 UTC. Ruim vóór de andere geplande controles (05:17 tap-mirror,
     # 05:33 tijdsvervallend), want deze run trekt de machine een uur lang leeg
@@ -110,7 +110,7 @@ jobs:
   gate-linux:
     if: ${{ inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
     name: ${{ matrix.part == 'full' && 'gate-linux' || format('gate-linux-{0}', matrix.part) }}
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.release_runner != 'linux-serial' && 'docker' || 'linux-serial' }}
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && (inputs.release_runner == 'docker' || (inputs.release_runner != 'linux-serial' && matrix.part != 'suite-0')) && 'docker' || 'linux-serial' }}
     # Een releasepoort houdt het resultaat per onderdeel vast. Bij een
     # runneronderbreking kan Forgejo alleen de getroffen job herkansen.
     strategy:
@@ -249,7 +249,7 @@ jobs:
     name: gate-linux
     if: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-') && inputs.pagination_profile != true && inputs.pagination_profile != 'true' }}
     needs: gate-linux
-    runs-on: ${{ inputs.release_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.release_runner == 'docker' && 'docker' || 'linux-serial' }}
     container:
       options: --cpus 4 --memory 8g
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66

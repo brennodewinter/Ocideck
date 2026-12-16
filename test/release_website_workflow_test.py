@@ -32,11 +32,20 @@ class WebsiteWorkflowTest(unittest.TestCase):
         body = '\n'.join(line[10:] for line in body.splitlines())
         for tag, channel, success in [('v0.7.7', 'windows', True), ('v1.2.3', 'all', True),
                                       ('v01.2.3', 'web', False), ('v1.2.3; touch /tmp/no', 'all', False),
+                                      ('v1.2.3', 'desktop', False),
                                       ('v1.2.3', 'windows; true', False), ('v1.2.3-rc1', 'all', False)]:
             with self.subTest(tag=tag, channel=channel):
                 result = subprocess.run(['bash', '-c', body], env={'RELEASE_TAG': tag, 'CHANNEL': channel,
                     'OPERATION_ID': '', 'OCIDECK_EXPECTED_CURRENT_TAG': ''})
                 self.assertEqual(result.returncode == 0, success)
+
+    def test_batch_runs_eight_signed_updates_before_one_website_push(self):
+        text = (ROOT / '.forgejo/workflows/website-downloads.yml').read_text()
+        batch, rest = text.split('elif [ "$CHANNEL" = desktop ]; then', 1)[1].split('else', 1)
+        self.assertIn('for package in macos windows linux-tar linux-debian13 linux-deb linux-rpm linux-appimage linux-flatpak;', batch)
+        self.assertIn('scripts/bump-ocideck.sh "$VERSION" "$package"', batch)
+        self.assertNotIn('git push', batch)
+        self.assertEqual(rest.count('git push origin HEAD:refs/heads/main'), 1)
 
     def test_rollback_requires_canonical_current_tag_and_operation(self):
         text = (ROOT / '.forgejo/workflows/website-downloads.yml').read_text()

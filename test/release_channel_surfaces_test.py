@@ -352,6 +352,36 @@ class PublicSurfacesTest(unittest.TestCase):
             self.assertEqual(len(api.posts), 1)
             self.assertEqual(api.posts[0][1]['inputs']['pin'], 'false')
 
+    def test_complete_desktop_release_verifies_all_rows_with_one_operation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = SimpleNamespace(state_dir=Path(directory), tag='v1.2.3', sha='a' * 40)
+            api = Mock()
+            api.get.side_effect = [
+                {'tag_name': args.tag, 'draft': False, 'prerelease': False},
+                {'commit': {'sha': args.sha}},
+            ] * 2
+            with patch.object(surfaces, 'selected_urls', side_effect=lambda a: {a.channel: 'signed URL'}), \
+                 patch.object(surfaces, 'verify_pages') as verify:
+                # The verified bundle receipts are already on disk after asset publication.
+                directory = args.state_dir / args.tag
+                directory.mkdir()
+                for channel in surfaces.ROW_KEYS:
+                    (directory / (channel + '-operation.json')).write_text(json.dumps({'controller': 'b' * 40}))
+                proof = {'tag': args.tag, 'channel': 'desktop', 'pages': dict.fromkeys(surfaces.LANGUAGES, 'c' * 64)}
+                def one_website(batch, _api, expected):
+                    self.assertEqual(batch.channel, 'desktop')
+                    self.assertEqual(set(expected), set(surfaces.ROW_KEYS))
+                    _, receipt = surfaces.phase_paths(batch, 'website')
+                    receipt.write_text(json.dumps(proof))
+                    return proof
+                with patch.object(surfaces, 'website', side_effect=one_website) as website:
+                    self.assertEqual(surfaces.website_release(args, api), proof)
+                    self.assertEqual(surfaces.website_release(args, api), proof)
+                    website.assert_called_once()
+                self.assertEqual(set(verify.call_args.args[1]), set(surfaces.ROW_KEYS))
+                macos = SimpleNamespace(**vars(args), channel='macos')
+                self.assertEqual(surfaces.website_completed(macos), proof)
+
     def test_new_main_reuses_only_identical_reviewed_website_workflow(self):
         import base64
         with tempfile.TemporaryDirectory() as directory:
