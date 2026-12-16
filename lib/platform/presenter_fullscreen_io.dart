@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:nativeapi/nativeapi.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 
@@ -67,18 +68,63 @@ Future<void> _cancelDisplayMoves() async {
 // en herstel steeds het venster dat we zelf schermvullend hebben gemaakt.
 Window? _windowsPresenter;
 
-Window? _presenterWindow() =>
-    _windowsPresenter ?? WindowManager.instance.getCurrent();
+@visibleForTesting
+Window? Function()? debugLinuxActiveWindow;
+
+// GTK kiest het actieve venster. Op X11 kan het publiek al focus hebben
+// zodra coverScreen terugkeert. Bewaar ook het ontbreken van een venster,
+// zodat een latere focuswisseling nooit het publiek tot presentator maakt.
+class _LinuxPresenter {
+  _LinuxPresenter(this.window);
+  final Window? window;
+  bool fullscreenRequested = false;
+}
+
+_LinuxPresenter? _linuxPresenter;
+
+Window? currentPresenterWindow() {
+  final session = _linuxPresenter;
+  if (session != null) return session.window;
+  return (debugLinuxActiveWindow ?? WindowManager.instance.getCurrent)();
+}
+
+Future<T> withPresenterWindow<T>(Future<T> Function() present) async {
+  if ((!Platform.isLinux && debugLinuxActiveWindow == null) ||
+      _linuxPresenter != null) {
+    return present();
+  }
+  Window? window;
+  try {
+    window = currentPresenterWindow();
+  } catch (e) {
+    logWarning('Presenter: GTK window unavailable', e);
+  }
+  final session = _linuxPresenter = _LinuxPresenter(window);
+  try {
+    return await present();
+  } finally {
+    try {
+      // Ook bij een afgebroken start zonder normale presenter-exit.
+      if (session.fullscreenRequested) await setPresenterFullscreen(false);
+    } finally {
+      _linuxPresenter = null;
+      window?.dispose();
+    }
+  }
+}
 
 /// Desktop: het native venster naar (uit) volledig scherm. Best-effort — een
 /// fout mag het presenteren niet blokkeren.
 Future<void> setPresenterFullscreen(bool fullscreen) async {
   if (!fullscreen && _displayMoves.isNotEmpty) await _cancelDisplayMoves();
   try {
-    final window = _presenterWindow();
+    final window = _windowsPresenter ?? currentPresenterWindow();
     if (window == null) return;
     window.isFullScreen = fullscreen;
-    if (fullscreen && Platform.isWindows) _windowsPresenter = window;
+    _linuxPresenter?.fullscreenRequested = fullscreen;
+    if (fullscreen && Platform.isWindows && _linuxPresenter == null) {
+      _windowsPresenter = window;
+    }
   } catch (e) {
     logWarning('setPresenterFullscreen: nativeapi niet beschikbaar', e);
   } finally {
@@ -88,7 +134,7 @@ Future<void> setPresenterFullscreen(bool fullscreen) async {
 
 bool isPresenterFullscreen() {
   try {
-    final window = _presenterWindow();
+    final window = _windowsPresenter ?? currentPresenterWindow();
     return window?.isFullScreen ?? false;
   } catch (e) {
     logWarning('isPresenterFullscreen: nativeapi niet beschikbaar', e);

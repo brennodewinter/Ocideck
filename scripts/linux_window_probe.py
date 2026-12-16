@@ -540,6 +540,16 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         first = wait_for_slide('first', 'dualprobe')
         note('first-xwayland-audience', driver.windows(app.pid))
         driver.capture(Rect(**first['rect'])).save(evidence / 'audience-first.png')
+        # A correct first slide can still disappear when the presenter
+        # regains focus (#3688). Check both directions in the live session.
+        for key, title in [('Right', 'freshprobe'), ('Left', 'dualprobe')]:
+            focus_presenter()
+            press_keys('-k', key)
+            slide = wait_for(f'live audience after {key}', lambda: audience_for(title), app)
+            if slide['xid'] != first['xid']:
+                raise RuntimeError(f'Navigation with {key} replaced the audience window')
+            note(f'live-{key}', driver.windows(app.pid))
+            driver.capture(Rect(**slide['rect'])).save(evidence / f'audience-{key}.png')
         close_toplevel(first['id'])
         time.sleep(0.5)  # Let the X11 client handle the asynchronous close event.
         wait_for('audience survives a window-manager close request',

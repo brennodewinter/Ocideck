@@ -28,7 +28,7 @@ List<DisplayInfo> getAllDisplays() {
 
 Offset? getCurrentWindowCenter() {
   try {
-    final window = WindowManager.instance.getCurrent();
+    final window = presenter.currentPresenterWindow();
     if (window == null) return null;
     return window.bounds.center;
   } catch (e) {
