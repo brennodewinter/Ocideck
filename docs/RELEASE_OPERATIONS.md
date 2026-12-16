@@ -106,6 +106,12 @@ Controleer bij een storing de volgende gegevens.
    van de oorspronkelijke aanvraag. Start geen tweede upload en verwijder
    het vastgelegde verzoek niet. Bij een afgebroken lokale publicatie
    gelden ook de bestaande controles op de publicatielease en het journaal.
+   Na een expliciete weigering of een aantoonbaar overgeslagen taak
+   bij een intussen gewijzigde `main` bewaart de controller de aanvraag als
+   `apt-not-started-<operation_id>.json`. Alleen in deze gevallen mag een
+   nieuwe publicatieopdracht de code opnieuw controleren en een nieuwe
+   aanvraag doen. Plan Windows eerst als beide kanalen klaar zijn. Het
+   publicatieslot voor de tag blijft tijdens de APT-controle in gebruik.
 3. Herhaal `publish` met dezelfde kandidaat. Een aanwezig pakket met dezelfde
    bytes wordt hergebruikt. Een conflict op versienummer blokkeert afronding.
    De alleen-lezen controle `--verify-only` kan geen upload starten.

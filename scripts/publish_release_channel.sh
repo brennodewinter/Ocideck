@@ -212,6 +212,10 @@ def main():
             if result.returncode == 28 and size is not None:
                 direction = 'upload' if upload is not None else 'readback'
                 raise ValueError(f'Forgejo asset {direction} timed out within its {seconds}s budget')
+            if (path == '/actions/workflows/publish-apt.yml/dispatches' and payload is not None
+                    and not result.returncode and result.stdout in (b'401', b'403', b'404', b'422')):
+                from release_apt_control import DispatchNotStarted
+                raise DispatchNotStarted('APT dispatch refused by Forgejo (HTTP ' + result.stdout.decode() + ')')
             if result.returncode or (result.stdout != expected.encode() if expected else not re.fullmatch(rb'2[0-9][0-9]', result.stdout)):
                 raise ValueError('Forgejo request failed; reconcile release before retry')
             return bounded_read(destination, 2097152) if output is None else None

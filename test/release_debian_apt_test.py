@@ -178,6 +178,42 @@ class AptTest(unittest.TestCase):
             post.assert_called_once()
             self.assertEqual(post.call_args.args[0], '/actions/workflows/publish-apt.yml/dispatches')
 
+    def test_retry_only_after_explicit_refusal_or_skipped_job_on_advanced_main(self):
+        (self.work / 'dist').mkdir()
+        self.package.rename(self.work / 'dist' / NAME)
+        (self.work / 'evidence').mkdir()
+        (self.work / 'evidence' / 'channel-manifest-linux-deb.json').write_bytes(self.manifest)
+        args = SimpleNamespace(verify_only=False, tag='v1.2.3', sha=SOURCE)
+        post = Mock(side_effect=[control.DispatchNotStarted('HTTP 403'), None, None])
+        main = 'e' * 40
+        advanced = 'f' * 40
+        task = 0
+
+        def data(path):
+            inputs = post.call_args.kwargs['payload']['inputs']
+            if path.startswith('/actions/runs?'):
+                self.assertNotIn('head_sha=', path)
+                return {'workflow_runs': [{'id': 42}]}
+            if path.endswith('/jobs'):
+                return [{'name': 'publish-apt', 'status': 'skipped', 'task_id': task}]
+            return {'id': 42, 'commit_sha': advanced, 'event_payload': json.dumps({'inputs': inputs}),
+                    'trigger_event': 'workflow_dispatch', 'prettyref': 'main',
+                    'workflow_id': 'publish-apt.yml', 'status': 'success'}
+
+        with patch.object(control, 'reviewed_main', return_value=main), \
+                patch.object(control, 'registry_contains', return_value=False):
+            for message in ('HTTP 403', 'main moved'):
+                with self.assertRaisesRegex(ValueError, message):
+                    control.ensure(args, self.proof, self.work, data, post)
+                self.assertFalse((self.work / 'apt-dispatch.json').exists())
+            self.assertEqual(len(list(self.work.glob('apt-not-started-*.json'))), 2)
+            task = 124
+            for _ in range(2):
+                with self.assertRaisesRegex(ValueError, 'source differs'):
+                    control.ensure(args, self.proof, self.work, data, post)
+                self.assertTrue((self.work / 'apt-dispatch.json').is_file())
+            self.assertEqual(post.call_count, 3)
+
     def test_separate_main_only_workflow_holds_package_credential(self):
         workflow = (ROOT / '.forgejo/workflows/publish-apt.yml').read_text()
         self.assertIn("github.ref == 'refs/heads/main' && github.sha == inputs.publisher_sha", workflow)
