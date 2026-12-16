@@ -228,9 +228,14 @@ class Wayland:
         def visit(node, output=None):
             if node['type'] == 'output':
                 output = node['name']
-            if node.get('pid') == pid and output in self.outputs:
+            # On failure include X11 windows whose PID could not be resolved
+            # by Sway. Only the probe's private compositor is queried.
+            matches = node.get('window') if pid is None else node.get('pid') == pid
+            if matches and output in self.outputs:
                 yield {'id': node['id'], 'output': output, 'rect': node['rect'],
                        'fullscreen': node.get('fullscreen_mode', 0),
+                       'pid': node.get('pid'), 'visible': node.get('visible'),
+                       'window_role': (node.get('window_properties') or {}).get('window_role'),
                        'xid': node.get('window')}
             for child in node.get('nodes', []) + node.get('floating_nodes', []):
                 yield from visit(child, output)
@@ -346,6 +351,28 @@ def presentation_deck(profile):
     return fixture
 
 
+def xwayland_failure(driver, pid, evidence, error):
+    # Do not let a failed IPC query or a missing output conceal the original
+    # failure. Capture each output by name even if no window passed the filter.
+    report = {'error': str(error), 'pid': pid}
+    for key, query in [('windows', lambda: driver.windows(None)),
+                       ('outputs', lambda: driver.msg('-t', 'get_outputs'))]:
+        try:
+            report[key] = query()
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            report[key + '_error'] = str(exc)
+    for output in driver.outputs:
+        try:
+            image = run('grim', '-o', output, '-s', '1', '-')
+            (evidence / f'xwayland-failure-{output}.png').write_bytes(image)
+        except (OSError, subprocess.SubprocessError) as exc:
+            report[output + '_error'] = str(exc)
+    try:
+        (evidence / 'xwayland-failure.json').write_text(json.dumps(report, indent=2) + '\n')
+    except OSError as exc:
+        print(f'Failed to save XWayland failure details: {exc}')
+
+
 def exercise_presentation(driver, app, evidence, *, xwayland=False):
     rows = []
     report = evidence / 'presentation-displays.json'
@@ -378,6 +405,8 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         return None
 
     main, rect, _ = wait_for('opened deck on left output', open_deck, app, seconds=60)
+    if xwayland:
+        note('xwayland-editor', driver.windows(app.pid))
 
     def focus_presenter():
         if xwayland:
@@ -464,16 +493,27 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         driver.click()
 
     if xwayland:
-        def audience_for(title):
+        def audience_for(title=None, *, placed=True):
             for window in driver.windows(app.pid):
-                if (window['output'] == driver.outputs[1] and window['fullscreen']
-                        and window['xid'] and
-                        text_position(Rect(**window['rect']), title, min_height=36)):
+                if window['id'] == main or not window['xid']:
+                    continue
+                if placed and (window['output'] != driver.outputs[1] or not window['fullscreen']):
+                    continue
+                if title is None or text_position(Rect(**window['rect']), title, min_height=36):
                     return window
             return None
 
+        def wait_for_slide(step, title):
+            # GTK can return success before Sway has mapped the window.
+            # Separate mapping, actual placement and painted slide evidence.
+            wait_for(f'{step} audience mapped', lambda: audience_for(placed=False), app)
+            note(f'{step}-xwayland-mapped', driver.windows(app.pid))
+            wait_for(f'{step} audience fullscreen on {driver.outputs[1]}', audience_for, app)
+            note(f'{step}-xwayland-fullscreen', driver.windows(app.pid))
+            return wait_for(f'{step} audience slide pixels', lambda: audience_for(title), app)
+
         start('dual')
-        first = wait_for('first audience slide pixels', lambda: audience_for('dualprobe'), app)
+        first = wait_for_slide('first', 'dualprobe')
         note('first-xwayland-audience', driver.windows(app.pid))
         driver.capture(Rect(**first['rect'])).save(evidence / 'audience-first.png')
         close_toplevel(first['id'])
@@ -486,9 +526,10 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         press_keys('-k', 'Escape')
         verify_editor('xwayland-editor-after-parking')
         wait_for('audience is hidden', lambda: len(driver.windows(app.pid)) == 1, app)
+        note('xwayland-parked', driver.windows(app.pid))
         select_slide('freshprobe')
         start('dual')
-        second = wait_for('fresh audience slide pixels', lambda: audience_for('freshprobe'), app)
+        second = wait_for_slide('fresh', 'freshprobe')
         if second['xid'] != first['xid']:
             raise RuntimeError('The second presentation created a new audience window')
         note('reused-xwayland-audience', driver.windows(app.pid))
@@ -612,7 +653,12 @@ def exercise(args, profile):
             session.update(first_frame=True, stayed_running=True)
             (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
             if presentation:
-                exercise_presentation(driver, app, args.evidence, xwayland=args.xwayland_audience)
+                try:
+                    exercise_presentation(driver, app, args.evidence, xwayland=args.xwayland_audience)
+                except Exception as error:
+                    if args.xwayland_audience:
+                        xwayland_failure(driver, app.pid, args.evidence, error)
+                    raise
                 startup_frame(log, native_log)
                 return
             try:

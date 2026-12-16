@@ -1,6 +1,7 @@
 """Regression fixtures for the Linux package and startup probes."""
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -16,6 +17,73 @@ SCRIPTS = ROOT / 'scripts'
 
 @unittest.skipUnless(importlib.util.find_spec('PIL'), 'requires Pillow')
 class WindowProbeTest(unittest.TestCase):
+    def test_xwayland_failure_keeps_unmatched_roles_and_each_headless_output(self):
+        with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
+            import linux_window_probe as probe
+
+        driver = object.__new__(probe.Wayland)
+        outputs = [{'name': name, 'scale': i} for i, name in enumerate(driver.outputs, 1)]
+        tree = {'type': 'output', 'name': 'HEADLESS-1', 'floating_nodes': [
+            {'type': 'con', 'id': 5, 'pid': 42, 'window': 77, 'rect': {}},
+            {'type': 'con', 'id': 6, 'pid': None, 'window': 78, 'rect': {},
+             'visible': True, 'window_properties': {'window_role': 'ocideck-audience'}},
+        ]}
+        driver.msg = lambda _, query: tree if query == 'get_tree' else outputs
+        self.assertEqual([w['id'] for w in driver.windows(42)], [5])
+        for missing in (False, True):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as work:
+                evidence = Path(work)
+                frames = [subprocess.CalledProcessError(1, 'grim') if missing else b'one', b'two']
+                with mock.patch.object(probe, 'run', side_effect=frames) as capture:
+                    probe.xwayland_failure(driver, 42, evidence, RuntimeError('mapping failed'))
+                report = json.loads((evidence / 'xwayland-failure.json').read_text())
+                self.assertEqual(report['error'], 'mapping failed')
+                self.assertEqual(report['outputs'], outputs)
+                self.assertEqual(report['windows'][1]['window_role'], 'ocideck-audience')
+                self.assertEqual(report['windows'][1]['output'], 'HEADLESS-1')
+                self.assertEqual([call.args[2] for call in capture.call_args_list], list(driver.outputs))
+                if missing:
+                    self.assertIn('HEADLESS-1_error', report)
+                else:
+                    self.assertEqual((evidence / 'xwayland-failure-HEADLESS-1.png').read_bytes(), b'one')
+                self.assertEqual((evidence / 'xwayland-failure-HEADLESS-2.png').read_bytes(), b'two')
+
+    def test_xwayland_distinguishes_mapping_placement_and_slide_pixels(self):
+        from PIL import Image
+        with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
+            import linux_window_probe as probe
+
+        def once(label, action, process, **kwargs):
+            value = action()
+            if not value:
+                raise RuntimeError(label)
+            return value
+
+        driver = mock.Mock(outputs=probe.Wayland.outputs)
+        driver.window.return_value = (7, probe.Rect(0, 0, 16, 10), 'HEADLESS-1')
+        driver.capture.return_value = Image.new('RGB', (16, 10), 'black')
+        driver.msg.side_effect = lambda *args: [] if args[0] == '-t' else [{'success': True}]
+        # A fullscreen presenter is never a substitute for the audience.
+        main = {'id': 7, 'xid': 20, 'output': 'HEADLESS-2', 'fullscreen': 1,
+                'rect': {'x': 16, 'y': 0, 'width': 14, 'height': 9}}
+        audience = dict(main, id=8, xid=21)
+        labels = [dict(text=label, height=35, left=0, top=0, width=8)
+                  for label in ('opsommingsteken', 'commando', 'presenteren', 'dualprobe')]
+        for windows, failure, last in [
+            ([main], 'mapped', 'xwayland-editor'),
+            ([main, dict(audience, output='HEADLESS-1')], 'fullscreen', 'first-xwayland-mapped'),
+            ([main, dict(audience, fullscreen=0)], 'fullscreen', 'first-xwayland-mapped'),
+            ([main, audience], 'slide pixels', 'first-xwayland-fullscreen'),
+        ]:
+            with (self.subTest(windows=windows), tempfile.TemporaryDirectory() as work,
+                  mock.patch.object(probe, 'wait_for', once), mock.patch.object(probe, 'run'),
+                  mock.patch.object(probe, 'recognized', return_value=labels)):
+                driver.windows.return_value = windows
+                with self.assertRaisesRegex(RuntimeError, 'first audience ' + failure):
+                    probe.exercise_presentation(driver, mock.Mock(pid=42), Path(work), xwayland=True)
+                steps = json.loads((Path(work) / 'presentation-displays.json').read_text())
+                self.assertEqual(steps[-1]['step'], last)
+
     def test_move_during_capture_uses_the_new_window_position(self):
         from PIL import Image
         with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
