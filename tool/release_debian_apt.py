@@ -46,9 +46,11 @@ def authenticated_release(directory):
     result = subprocess.run(['gpgv', '--homedir', directory, '--keyring', ring,
                              '--status-fd', '2', '--output', '-', signed],
                             capture_output=True, timeout=15)
-    signatures = [line.split() for line in result.stderr.decode().splitlines()
-                  if line.startswith('[GNUPG:] VALIDSIG ')]
-    if result.returncode or len(signatures) != 1 or signatures[0][-1] != FINGERPRINT:
+    # GnuPG 2.4 may emit raw non-UTF-8 octets in NOTATION_DATA. Compare
+    # only VALIDSIG records and the primary fingerprint as ASCII bytes.
+    signatures = [line.split() for line in result.stderr.splitlines()
+                  if line.startswith(b'[GNUPG:] VALIDSIG ')]
+    if result.returncode or len(signatures) != 1 or signatures[0][-1] != FINGERPRINT.encode('ascii'):
         raise ValueError('Invalid APT signature or unexpected registry fingerprint')
     return result.stdout.decode()
 
