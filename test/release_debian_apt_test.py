@@ -75,7 +75,8 @@ class AptTest(unittest.TestCase):
             with self.subTest(result=result, fingerprint=fingerprint), patch.object(apt, 'download'), \
                  patch.object(apt.subprocess, 'run', side_effect=[
                     Mock(returncode=0), Mock(returncode=result, stdout=b'authenticated data',
-                                            stderr=f'[GNUPG:] VALIDSIG {fingerprint} ... {fingerprint}\n'.encode())]):
+                                            stderr=(b'[GNUPG:] NOTATION_DATA IN$C?B\xed\xd8%18\xa8^\xd3\n'
+                                                    + f'[GNUPG:] VALIDSIG {fingerprint} ... {fingerprint}\n'.encode()))]):
                 if result or fingerprint != apt.FINGERPRINT:
                     with self.assertRaisesRegex(ValueError, 'signature'):
                         apt.authenticated_release(self.work)
