@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'native Windows/Linux identity resolver rejects stale snapshots',
+    'native display selection rejects stale IDs and retries a misplaced Linux audience once',
     () async {
       final temp = Directory.systemTemp.createTempSync(
         'ocideck-display-selection-',

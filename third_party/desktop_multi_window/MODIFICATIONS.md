@@ -74,6 +74,11 @@ handler verifies fullscreen state on the chosen monitor. It retries missed
 requests during mapping and fails within two seconds. Hiding or replacing
 the window cancels an outstanding check.
 
+In `linux/flutter_window.cc` the X11 audience republishes its window role
+before mapping. If the compositor makes it fullscreen on the wrong monitor,
+`linux/audience_placement.h` permits one unmap and remap of the same window
+within that deadline (#3675). The original monitor identity must still match.
+
 ## Windows audience process (#3667)
 
 `windows/flutter_window_wrapper.h` requires a top-level window for display
