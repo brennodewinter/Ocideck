@@ -1,0 +1,54 @@
+# Deze job mag uitvallen of in de wachtrij blijven. De verplichte linux-gate
+# draait op Pawprint en controleert het resultaat vóór hergebruik.
+name: Linux-worker
+on:
+  push:
+    branches: ['codex/release-candidate-v*']
+permissions:
+  contents: read
+
+jobs:
+  linux-worker:
+    runs-on: ocideck-linux-release
+    timeout-minutes: 165
+    container:
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+      options: --cpus 4 --memory 8g
+    env:
+      PUB_CACHE: /home/ubuntu/.pub-cache
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Runner controleren
+        env:
+          FORGEJO_TOKEN: ${{ github.token }}
+          EXPECTED_IMAGE: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+        run: node tool/enforce_linux_worker.cjs
+      - name: Afhankelijkheden ophalen
+        run: |
+          set -eu
+          install -d -o ubuntu -g ubuntu "$PUB_CACHE"
+          chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE" "$PUB_CACHE" \
+            /opt/flutter/packages/flutter_tools/.dart_tool
+          runuser --user ubuntu --preserve-environment -- env \
+            HOME=/home/ubuntu sh -ec 'make check-toolchain && flutter pub get'
+      - name: Linux-tests
+        run: |
+          runuser --user ubuntu --preserve-environment -- env \
+            HOME=/home/ubuntu python3 scripts/linux_release_suite.py worker
+      - name: Testrapport bewaren
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        with:
+          name: linux-worker-${{ github.sha }}
+          path: build/test-report.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Resultaat bevestigen
+        run: |
+          runuser --user ubuntu --preserve-environment -- env \
+            HOME=/home/ubuntu python3 scripts/linux_release_suite.py confirm
+      - name: Einde op de runner
+        if: ${{ always() }}
+        run: echo 'De runner heeft zijn laatste stap bereikt.'
