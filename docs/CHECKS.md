@@ -2331,6 +2331,7 @@ release candidates follow their own workflows and triggers.
 | [`debian13-build.yml`](../.forgejo/workflows/debian13-build.yml) | `push` · `branches` `main` · `paths` `.forgejo/workflows/debian13-build.yml`, `scripts/debian13_builder/**`, `scripts/build_debian13_release.sh`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `!**/*.md` | Automatic on push to main |
 | [`linux-build.yml`](../.forgejo/workflows/linux-build.yml) | `workflow_dispatch` | On demand |
 | [`linux-build.yml`](../.forgejo/workflows/linux-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `linux/**`, `third_party/**`, `native/audio_tools/**`, `.tool-versions`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-build.yml`, `scripts/package_linux.sh`, `scripts/flatpak*.py`, `scripts/linux_source_bundle.py`, `scripts/apt_source_download.py`, `packaging/linux/**`, `!**/*.md` | Automatic on push to main |
+| [`linux-extra.yml`](../.forgejo/workflows/linux-extra.yml) | `workflow_dispatch` | On demand |
 | [`linux-gate.yml`](../.forgejo/workflows/linux-gate.yml) | `workflow_dispatch` | On demand |
 | [`linux-gate.yml`](../.forgejo/workflows/linux-gate.yml) | `schedule` · `11 2 * * *` | Automatic on the default branch, on schedule |
 | [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `workflow_dispatch` | On demand |
@@ -2559,6 +2560,16 @@ not simulate a physical runner or server outage.
   user's project. Compiler, renderer, worker and zero-third-party-startup-request checks
   retain their startup scope. Later journey requests are recorded separately;
   the existing dynamic-font fallback exception in SECURITY_DESIGN still applies.
+
+### `.forgejo/workflows/linux-extra.yml` — on demand
+
+Choose `source` to check the release channels and Python code, or `flutter`
+for the unit and widget suite. The `extra` route uses the MacBook's Linux
+VM or the standby runner on Pawprint. A separate job on Pawprint watches the
+same run and can repeat an interrupted check on the original commit. Inspect
+both job results, as the first failure remains visible. Choose `pawprint`
+to compare with the regular Docker runner. These diagnostics are independent
+of the required release gates. See [runner operations](RELEASE_OPERATIONS.md).
 
 ### `.forgejo/workflows/linux-gate.yml` — nightly `schedule` **and on demand** (`workflow_dispatch`)
 - **gate-linux** — the gate that `ci.yml` used to be, now on the prebaked CI
