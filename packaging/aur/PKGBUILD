@@ -53,6 +53,12 @@ Categories=Office;Presentation;
 Keywords=presentation;slides;markdown;marp;deck;
 StartupNotify=true
 StartupWMClass=com.dewinter.ocideck
+Actions=TwoScreensX11;
+
+[Desktop Action TwoScreensX11]
+Name=Two screens (X11)
+Name[nl]=Twee schermen (X11)
+Exec=env GDK_BACKEND=x11 /usr/bin/ocideck
 EOF
 
   install -Dm0644 "${srcdir}/ocideck-${pkgver}/data/icons/app_icon.png" \

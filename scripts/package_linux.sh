@@ -102,6 +102,15 @@ WRAP
   chmod 0755 "$root/usr/bin/ocideck"
 
   install -Dm0644 "$DESKTOP" "$root/usr/share/applications/$APP_ID.desktop"
+  # Alleen de geïnstalleerde pakketten hebben de launcher in /usr/bin.
+  cat >> "$root/usr/share/applications/$APP_ID.desktop" <<'ACTION'
+Actions=TwoScreensX11;
+
+[Desktop Action TwoScreensX11]
+Name=Two screens (X11)
+Name[nl]=Twee schermen (X11)
+Exec=env GDK_BACKEND=x11 /usr/bin/ocideck
+ACTION
   install -Dm0644 "$ICON_SRC" \
     "$root/usr/share/icons/hicolor/512x512/apps/$APP_ID.png"
 }
