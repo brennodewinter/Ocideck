@@ -126,6 +126,7 @@ build_deb() {
   stage_fhs "$root"
 
   install -d "$root/DEBIAN"
+  install -m0755 "$REPO_ROOT/packaging/linux/preinst" "$root/DEBIAN/preinst"
   local size_kb
   size_kb="$(du -sk "$root/usr" | cut -f1)"
   # Alternatives on the GTK/secret names bridge Debian and Ubuntu 24.04+, which

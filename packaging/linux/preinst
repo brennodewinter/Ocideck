@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+
+[ "${1:-}" = upgrade ] || exit 0
+
+refuse() {
+    echo "ocideck: unsafe directory or dpkg-statoverride for $1" >&2
+    exit 1
+}
+
+# Never operate on the host for a chrootless install into another root.
+[ -z "${DPKG_ROOT:-}" ] || refuse DPKG_ROOT
+for parent in /usr /usr/lib; do
+    case "$(stat -c '%u:%g:%F:%a' "$parent")" in
+        0:0:directory:[0-7][0145][0145]) ;;
+        *) refuse "$parent" ;;
+    esac
+done
+
+# dpkg keeps existing directory permissions. Secure each parent before
+# inspecting a child, including on retries after an interrupted upgrade.
+base=/usr/lib/ocideck
+for dir in "$base" "$base/data" "$base/data/icons" \
+           "$base/share" "$base/share/doc" "$base/share/doc/ocideck"; do
+    [ ! -L "$dir" ] || refuse "$dir"
+    [ -e "$dir" ] || continue
+    [ "$(stat -c '%u:%g:%F' "$dir")" = 0:0:directory ] || refuse "$dir"
+    if override=$(dpkg-statoverride --list "$dir"); then
+        case "$override" in
+            "root root "[0-7][0145][0145]" $dir") ;;
+            *) refuse "$dir" ;;
+        esac
+    else
+        [ "$?" = 1 ] || refuse "$dir"
+    fi
+    chmod a-st,go-w "$dir"
+done
