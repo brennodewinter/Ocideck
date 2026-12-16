@@ -917,6 +917,16 @@ of the `ocideck-audience` window role to the second output. A successful
 probe establishes rendering and reuse under that policy. It cannot
 establish placement under an arbitrary compositor policy.
 
+For #3687, repeat the XWayland probe in a private Sway session with the
+`assign` line removed from the probe's temporary configuration. Inspect
+both outputs. If the role maps to the presenter's output, OciDeck should
+hide that window, show the slide in the original window and return to the
+editor on Escape. Verify this separately from successful two-screen use.
+In a new session without that line, issue the user guide's `swaymsg`
+command for `HEADLESS-2` before launching OciDeck. Both slides should now
+appear there under the same X11 window ID. Repeat with the editor on
+`HEADLESS-2` and the assignment targeting `HEADLESS-1`.
+
 To remove the workaround, confirm that the pinned stable Flutter engine
 contains `8efc67209cec5790e967f7bb4b906442104a5d19` or an equivalent fix.
 With the guard removed in a test build, run successive native Wayland
