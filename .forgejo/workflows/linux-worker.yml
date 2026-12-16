@@ -37,6 +37,11 @@ jobs:
         run: |
           runuser --user ubuntu --preserve-environment -- env \
             HOME=/home/ubuntu python3 scripts/linux_release_suite.py worker
+      - name: Testfout bevestigd
+        if: failure()
+        run: |
+          runuser --user ubuntu --preserve-environment -- env \
+            HOME=/home/ubuntu python3 scripts/linux_release_suite.py failed
       - name: Testrapport bewaren
         if: ${{ always() }}
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1

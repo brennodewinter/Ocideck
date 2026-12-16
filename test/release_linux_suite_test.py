@@ -1,6 +1,7 @@
 """De Linux-poort moet alle testbestanden afdekken, ook bij runneruitval."""
 from contextlib import contextmanager, redirect_stdout
 import hashlib
+from http.client import IncompleteRead
 from io import BytesIO, StringIO
 import json
 import os
@@ -78,8 +79,8 @@ class LinuxSuiteTests(unittest.TestCase):
         for states, waits, recover in [
             (['done'], 0, False),
             (['busy', 'busy', 'done'], 1, False),
-            (['busy', 'local'], 0, True),
-            (['busy'] * 22, 20, True),
+            (['busy', 'local', 'local'], 0, True),
+            (['busy'] * 23, 20, True),
         ]:
             with self.subTest(states=states):
                 execute, pause = Mock(), Mock()
@@ -94,7 +95,13 @@ class LinuxSuiteTests(unittest.TestCase):
                 self.assertEqual(pause.call_args_list, [call(30)] * (waits * 2))
 
     def test_a_real_failure_is_never_retried_as_runner_loss(self):
-        for states, calls in [(['failed'], []), (['busy', 'failed'], [call(PARTS[0])])]:
+        for states, calls in [
+            (['failed'], []),
+            (['busy', 'failed'], [call(PARTS[0])]),
+            (['local', 'failed'], [call(PARTS[0] + PARTS[2])]),
+            (['busy', 'local', 'failed'], [call(PARTS[0]), call(PARTS[2], RECOVERY)]),
+            (['busy'] * 22 + ['failed'], [call(PARTS[0]), call(PARTS[2], RECOVERY)]),
+        ]:
             execute = Mock()
             with self.subTest(states=states), self.assertRaises(SystemExit):
                 suite.server(0, PARTS, Mock(side_effect=states), execute, Mock())
@@ -114,8 +121,9 @@ class WorkerResultTests(unittest.TestCase):
         self.job = dict(id=19, run_id=45, task_id=88, attempt=2, repo_id=4, name='linux-worker',
                         runs_on=['ocideck-linux-release'], status='success')
         self.steps = [dict(number=i, name=name, status='success') for i, name in enumerate([
-            'Runner controleren', 'Linux-tests', 'Testrapport bewaren',
+            'Runner controleren', 'Linux-tests', 'Testfout bevestigd', 'Testrapport bewaren',
             'Resultaat bevestigen', 'Einde op de runner'], 2)]
+        self.steps[2]['status'] = 'skipped'
         self.detail = dict(self.job, steps=self.steps)
         self.proof = dict(source=SHA, run=45, files=suite.digest(REMOTE), tests=4, report='c' * 64)
         self.lines = [suite.PREFIX + json.dumps(self.proof)]
@@ -128,7 +136,7 @@ class WorkerResultTests(unittest.TestCase):
 
     def read(self, path, logs=False):
         if logs:
-            self.assertEqual(path, '/jobs/19/logs?attempt=2&step=5&format=ndjson')
+            self.assertEqual(path, '/jobs/19/logs?attempt=2&step=6&format=ndjson')
             return self.lines
         self.assertIn(path, self.rows)
         return self.rows[path]
@@ -139,6 +147,7 @@ class WorkerResultTests(unittest.TestCase):
 
     def test_offline_pending_running_and_interrupted_worker(self):
         self.assertEqual(self.status(Mock(side_effect=TimeoutError)), 'local')
+        self.assertEqual(self.status(Mock(side_effect=IncompleteRead(b'partial'))), 'local')
         self.assertEqual(self.status(lambda path: {'workflow_runs': []}), 'local')
         for status, expected in [('waiting', 'local'), ('running', 'busy'), ('failure', 'local')]:
             self.execution['status'] = self.job['status'] = self.detail['status'] = status
@@ -147,6 +156,17 @@ class WorkerResultTests(unittest.TestCase):
         self.steps[-1]['status'] = 'cancelled'
         self.assertEqual(self.status(), 'local')
         self.steps[-1]['status'] = 'success'
+        self.assertEqual(self.status(), 'local')
+        self.steps[2]['status'] = 'failure'
+        self.assertEqual(self.status(), 'local')
+        self.steps[2]['status'] = 'success'
+        self.assertEqual(self.status(), 'failed')
+        # Ook tijdens de upload en bij verlies van de runner na de bevestiging.
+        self.execution['status'] = self.job['status'] = self.detail['status'] = 'running'
+        self.steps[-1]['status'] = 'waiting'
+        self.assertEqual(self.status(), 'failed')
+        self.execution['status'] = self.job['status'] = self.detail['status'] = 'failure'
+        self.steps[-1]['status'] = 'cancelled'
         self.assertEqual(self.status(), 'failed')
 
     def test_wrong_candidate_job_or_attempt_cannot_pass(self):
@@ -169,7 +189,7 @@ class WorkerResultTests(unittest.TestCase):
         self.assertEqual(self.status(), 'local')
 
     def test_missing_ambiguous_or_mismatched_confirmation_forces_local_work(self):
-        for step in self.steps[:4]:
+        for step in self.steps[:2] + self.steps[3:5]:
             with self.subTest(step=step['name']), patch.dict(step, status='skipped'):
                 self.assertEqual(self.status(), 'local')
         for lines in ([], self.lines * 2, [suite.PREFIX + '{'], ['unknown']):
@@ -202,6 +222,36 @@ class WorkerResultTests(unittest.TestCase):
                 with self.subTest(name=name), patch.object(subprocess, 'run',
                         side_effect=lambda *a, **kw: write_report(REMOTE + [name])), self.assertRaises(ValueError):
                     suite.run_tests(REMOTE)
+
+    def test_only_a_reported_test_failure_can_mark_a_failed_worker_as_red(self):
+        with workspace():
+            suite.REPORT.parent.mkdir()
+            for event in ({'type': 'error', 'isFailure': True},
+                          {'type': 'testDone', 'result': 'failure'}, {'type': 'testDone', 'result': 'error'}):
+                with self.subTest(event=event):
+                    suite.REPORT.write_text(json.dumps(event) + '\n{')
+                    suite.confirm_failure()
+                    with self.assertRaisesRegex(ValueError, 'testfout'):
+                        suite.report_result(REMOTE, suite.REPORT)
+            for report in ('', '{', '{"type":"done","success":false}', '{"type":"testDone","result":"success"}'):
+                suite.REPORT.write_text(report)
+                with self.subTest(report=report), self.assertRaises(SystemExit):
+                    suite.confirm_failure()
+
+    def test_confirmation_rechecks_report_and_identity_after_upload(self):
+        with workspace(), patch.dict(os.environ, GITHUB_RUN_ID='45'), \
+                patch.object(subprocess, 'run', side_effect=lambda *a, **kw: write_report(REMOTE)), \
+                redirect_stdout(StringIO()) as output:
+            suite.worker(REMOTE, SHA)
+            output.seek(0)
+            output.truncate()
+            with self.assertRaises(ValueError):
+                suite.confirm(REMOTE, 'b' * 40)
+            # Het aantal tests, de bestandslijst en het eindoordeel blijven gelijk.
+            suite.REPORT.write_bytes(b' ' + suite.REPORT.read_bytes())
+            with self.assertRaisesRegex(ValueError, 'gewijzigd'):
+                suite.confirm(REMOTE, SHA)
+            self.assertEqual(output.getvalue(), '')
 
     def test_incomplete_or_stale_reports_cannot_produce_a_receipt(self):
         test = '{"type":"testDone","hidden":false}\n'

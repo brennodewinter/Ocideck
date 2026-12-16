@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verdeel de unittests op de vastgelegde bron en neem ontbrekend werk lokaal over."""
 import hashlib
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -67,13 +68,40 @@ def run_tests(files, report=REPORT):
                     'CMAKE_BUILD_PARALLEL_LEVEL=2', f'TEST_REPORT={report}',
                     f'SUITE_REPORT=--reporter=expanded --file-reporter json:{report}',
                     'TEST_SHARD_FLAGS=--fail-fast ' + ' '.join(sorted(files))], check=True)
+    return report_result(files, report)
+
+
+def failed_event(event):
+    return (event.get('type') == 'error' or
+            (event.get('type') == 'testDone' and event.get('result') in ('failure', 'error')))
+
+
+def confirm_failure():
+    # Alleen een expliciet gefaalde test is fataal voor de server. Bij een
+    # afgebroken laatste regel blijft een eerdere fout in het rapport geldig.
+    with REPORT.open('rb') as stream:
+        for line in stream:
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(event, dict) and failed_event(event):
+                return
+    sys.exit('Geen bevestigde Flutter-testfout')
+
+
+def report_result(files, report):
+    hasher = hashlib.sha256()
     last = {}
     count = 0
     loaded = set()
     root = Path.cwd()
-    with report.open() as stream:
+    with report.open('rb') as stream:
         for line in stream:
+            hasher.update(line)
             last = json.loads(line)
+            if failed_event(last):
+                raise ValueError('Linux-testrapport bevat een testfout')
             if last['type'] == 'suite':
                 path = Path(last['suite']['path'])
                 loaded.add(str(path.relative_to(root) if path.is_absolute() else path))
@@ -84,13 +112,25 @@ def run_tests(files, report=REPORT):
     missing = [name for name in set(files) - loaded if not optional_on_vm(name)]
     if missing or loaded - set(files):
         raise ValueError(f'Linux-testrapport wijkt af, {len(missing)} bestanden ontbreken')
-    return dict(report=hashlib.sha256(report.read_bytes()).hexdigest(), tests=count)
+    return dict(report=hasher.hexdigest(), tests=count)
+
+
+def receipt(files, sha, result):
+    return dict(result, source=sha, run=int(os.environ['GITHUB_RUN_ID']), files=digest(files))
 
 
 def worker(files, sha):
-    result = run_tests(files)
-    result.update(source=sha, run=int(os.environ['GITHUB_RUN_ID']), files=digest(files))
+    RECEIPT.unlink(missing_ok=True)
+    result = receipt(files, sha, run_tests(files))
     RECEIPT.write_text(json.dumps(result, sort_keys=True))
+
+
+def confirm(files, sha):
+    # De upload ligt tussen de twee lezingen van hetzelfde rapport.
+    result = receipt(files, sha, report_result(files, REPORT))
+    if json.loads(RECEIPT.read_bytes()) != result:
+        raise ValueError('Workerbewijs of testrapport is gewijzigd')
+    print(PREFIX + json.dumps(result, sort_keys=True))
 
 
 def get(path, logs=False):
@@ -130,21 +170,20 @@ def status(sha, ref, files, read=get):
                 or job['name'] != 'linux-worker' or job['runs_on'] != ['ocideck-linux-release']
                 or not job['task_id'] or not job['attempt']):
             return 'local'
-        if job['status'] == run['status'] == 'running':
-            return 'busy'
         detail = read(f"/jobs/{job['id']}")
         if any(detail[key] != job[key] for key in ('id', 'run_id', 'task_id', 'attempt', 'status')):
             return 'local'
-        steps = detail['steps']
-        ok = {step['name'] for step in steps if step['status'] == 'success'}
-        if ('Einde op de runner' in ok
+        steps = detail.get('steps') or []
+        if (any(s['name'] == 'Testfout bevestigd' and s['status'] == 'success' for s in steps)
                 and any(s['name'] == 'Linux-tests' and s['status'] == 'failure' for s in steps)):
             return 'failed'
+        if job['status'] == run['status'] == 'running':
+            return 'busy'
         if (job['status'] == run['status'] == 'success'
                 and verified(run, job, steps, sha, files, read)):
             print(f"Linux-worker bevestigd op {sha}, uitvoering {run['index_in_repo']}", flush=True)
             return 'done'
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+    except (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError) as error:
         print(f'Geen bevestigd workerresultaat ({type(error).__name__})', flush=True)
     return 'local'
 
@@ -161,6 +200,7 @@ def server(index, parts, state, execute=run_tests, pause=time.sleep):
     print(f'Linux-worker bij start: {first}', flush=True)
     if first == 'local':
         execute(own + reserve)
+        check()
         return
     execute(own)
     if first == 'done':
@@ -176,6 +216,7 @@ def server(index, parts, state, execute=run_tests, pause=time.sleep):
         pause(30)
     print('Pawprint neemt het ontbrekende deel over', flush=True)
     execute(reserve, Path('build/test-report-recovery.json'))
+    check()
 
 
 def main():
@@ -186,7 +227,9 @@ def main():
     if part == 'worker':
         worker(files, sha)
     elif part == 'confirm':
-        print(PREFIX + RECEIPT.read_text())
+        confirm(files, sha)
+    elif part == 'failed':
+        confirm_failure()
     elif part in ('suite-0', 'suite-1'):
         server(int(part[-1]), parts, lambda: status(sha, os.environ['GITHUB_REF'], files))
     else:

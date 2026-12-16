@@ -106,7 +106,7 @@ Het JSON-testrapport staat bij de uitvoering op de MacBook.
 | Niet gestart of geen bereikbaar resultaat | Beide jobs nemen meteen elk hun eigen groep en één extra groep mee. |
 | Gestart en nog bezig | Na de eerste groep controleert elke job de uitkomst opnieuw. Zolang de worker nog actief lijkt, volgt hoogstens tien minuten aan wachttijd plus de API-aanroepen. |
 | Uitgevallen, ongeldige bevestiging of geen tijdige uitslag | De job draait alleen zijn ontbrekende groep op dezelfde commit. De lokale rapporten blijven apart beschikbaar als `test-report.json` en `test-report-recovery.json`. |
-| Bevestigde testfout met geslaagde eindstap | De verplichte suitejob faalt. Bekijk de fout in de workerlog. |
+| Mislukte Linux-tests met geslaagde stap **Testfout bevestigd** | De verplichte suitejob faalt. Bekijk de fout in de workerlog. |
 
 De MacBook mag voor dit Linux-werk slapen. Het opnieuw opstarten van een
 onderbroken testgroep gebeurt op Pawprint. Een wachtrij of afgebroken
