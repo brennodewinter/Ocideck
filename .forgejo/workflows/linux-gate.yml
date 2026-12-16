@@ -222,9 +222,8 @@ jobs:
             full) set -- "$@" check-no-coverage ;;
             static) set -- "$@" check-static ;;
             suite-0|suite-1)
-              # Na de eerste fout is deze shard al rood. Laat Flutter het
-              # rapport afronden zolang de runner nog tijd heeft voor upload.
-              set -- "$@" test-unit-suite "TEST_SHARD_FLAGS=--total-shards=2 --shard-index=${RELEASE_GATE_PART#suite-} --fail-fast" ;;
+              exec runuser --user ubuntu --preserve-environment -- env \
+                HOME=/home/ubuntu python3 scripts/linux_release_suite.py "$RELEASE_GATE_PART" ;;
             finishing) set -- "$@" test-benchmarks test-packages ;;
             *) echo "Onbekend onderdeel van de Linux-poort: $RELEASE_GATE_PART" >&2; exit 1 ;;
           esac
@@ -239,7 +238,7 @@ jobs:
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
           name: linux-gate-report-${{ github.sha }}${{ env.RELEASE_GATE_PART != 'full' && format('-{0}', env.RELEASE_GATE_PART) || '' }}
-          path: build/test-report.json
+          path: build/test-report*.json
           if-no-files-found: warn
           retention-days: 7
 

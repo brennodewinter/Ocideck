@@ -2337,6 +2337,7 @@ release candidates follow their own workflows and triggers.
 | [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `workflow_dispatch` | On demand |
 | [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `push` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `native/**`, `packaging/linux/**`, `Makefile`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-start-smoke.yml`, `scripts/prepare_linux_probe.sh`, `scripts/run_linux_window_probe.sh`, `scripts/linux_window_probe.py`, `scripts/linux_start_probe.sh`, `scripts/linux_startup_log.py`, `scripts/linux_wayland_log.py`, `scripts/run_release_linux_build.sh`, `scripts/wayland_probe_pointer.c`, `tool/check_toolchain.dart`, `tool/check_upstream_workarounds.dart`, `test/linux_session_workflow_test.dart`, `test/linux_probes_test.py`, `test/release_linux_sessions_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic on push to main |
 | [`linux-start-smoke.yml`](../.forgejo/workflows/linux-start-smoke.yml) | `pull_request` · `branches` `main` · `paths` `lib/**`, `packages/**`, `third_party/**`, `assets/**`, `pubspec.yaml`, `pubspec.lock`, `.tool-versions`, `linux/**`, `native/**`, `packaging/linux/**`, `Makefile`, `.forgejo/ci-image/**`, `.forgejo/workflows/linux-start-smoke.yml`, `scripts/prepare_linux_probe.sh`, `scripts/run_linux_window_probe.sh`, `scripts/linux_window_probe.py`, `scripts/linux_start_probe.sh`, `scripts/linux_startup_log.py`, `scripts/linux_wayland_log.py`, `scripts/run_release_linux_build.sh`, `scripts/wayland_probe_pointer.c`, `tool/check_toolchain.dart`, `tool/check_upstream_workarounds.dart`, `test/linux_session_workflow_test.dart`, `test/linux_probes_test.py`, `test/release_linux_sessions_test.py`, `!**/*.md`, `assets/templates/**`, `assets/document_templates/**`, `assets/improvement/**` | Automatic before merge |
+| [`linux-worker.yml`](../.forgejo/workflows/linux-worker.yml) | `push` · `branches` `codex/release-candidate-v*` | Automatic on matching push |
 | [`macos-build.yml`](../.forgejo/workflows/macos-build.yml) | `workflow_dispatch` | On demand |
 | [`macos-build.yml`](../.forgejo/workflows/macos-build.yml) | `push` · `branches` `main` · `paths` `pubspec.yaml`, `pubspec.lock`, `macos/**`, `third_party/**`, `.tool-versions`, `.forgejo/workflows/macos-build.yml`, `scripts/macos_window_probe.swift`, `scripts/audience_probe.py`, `scripts/macos_audience_probe.py`, `scripts/macos_audience_window.swift`, `lib/platform/beamer_link_io.dart`, `scripts/notarize_macos.sh`, `scripts/bundle_media_decoder.sh`, `scripts/build_media_decoder.sh`, `tool/check_macos_architectures.py`, `Makefile`, `!**/*.md` | Automatic on push to main |
 | [`macos-gate.yml`](../.forgejo/workflows/macos-gate.yml) | `workflow_dispatch` | On demand |
@@ -2571,6 +2572,14 @@ same run and can repeat an interrupted check on the original commit. Inspect
 both job results, as the first failure remains visible. Choose `pawprint`
 to compare with the regular Docker runner. These diagnostics are independent
 of the required release gates. See [runner operations](RELEASE_OPERATIONS.md).
+
+### `.forgejo/workflows/linux-worker.yml` — release candidate push
+
+The MacBook VM runs a deterministic portion of the Linux test files.
+Both required Linux suite jobs remain on Pawprint. Each server job runs
+its share of the extra work if the worker has no verified result on the
+same source. The worker runs independently so a sleeping laptop cannot
+block the required jobs. See [runner operations](RELEASE_OPERATIONS.md).
 
 ### `.forgejo/workflows/linux-gate.yml` — nightly `schedule` **and on demand** (`workflow_dispatch`)
 - **gate-linux** — the gate that `ci.yml` used to be, now on the prebaked CI

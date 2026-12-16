@@ -18,7 +18,7 @@ SCRIPT_TIMEOUT_S = 90
 
 
 class ResourceToolchainTest(unittest.TestCase):
-    def test_only_release_shards_stop_after_the_first_flutter_failure(self):
+    def test_only_release_shards_use_linux_suite_driver(self):
         workflow = (ROOT / '.forgejo/workflows/linux-gate.yml').read_text()
         gate = dedent(workflow.split('- name: De poort\n        run: |\n', 1)[1].split('\n\n', 1)[0])
         with tempfile.TemporaryDirectory() as temporary:
@@ -36,12 +36,13 @@ class ResourceToolchainTest(unittest.TestCase):
                                  RELEASE_GATE_PART=part,
                                  RELEASE_CANDIDATE='false' if part == 'full' else 'true'),
                         capture_output=True, text=True, timeout=SCRIPT_TIMEOUT_S)
-                    flags = [arg for arg in result.stdout.splitlines() if arg.startswith('TEST_SHARD_FLAGS=')]
+                    self.assertNotIn('TEST_SHARD_FLAGS=', result.stdout)
                     if part.startswith('suite-'):
-                        self.assertEqual(flags, [f'TEST_SHARD_FLAGS=--total-shards=2 --shard-index={part[-1]} --fail-fast'])
+                        self.assertEqual(result.stdout.splitlines()[-3:],
+                                         ['python3', 'scripts/linux_release_suite.py', part])
                     else:
-                        self.assertEqual(flags, [])
-                    self.assertIn('--file-reporter json:build/test-report.json', result.stdout)
+                        self.assertNotIn('scripts/linux_release_suite.py', result.stdout)
+                        self.assertIn('--file-reporter json:build/test-report.json', result.stdout)
         self.assertIn('fail-fast: false', workflow)
 
     def test_macos_clean_restores_locked_packages_before_build_checks(self):
@@ -363,7 +364,7 @@ esac'''
         self.assertIn('fail-fast: false', job)
         self.assertIn('["static","suite-0","suite-1"]', job)
         self.assertIn('static) set -- "$@" check-static', job)
-        self.assertIn('TEST_SHARD_FLAGS=--total-shards=2 --shard-index=${RELEASE_GATE_PART#suite-}', job)
+        self.assertIn('python3 scripts/linux_release_suite.py "$RELEASE_GATE_PART"', job)
         self.assertIn('finishing) set -- "$@" test-benchmarks test-packages', job)
         finishing = job.split('\n  finish-release-gate:\n', 1)[1]
         self.assertIn('name: gate-linux', finishing)
