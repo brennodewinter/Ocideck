@@ -97,10 +97,12 @@ def public_status(args):
     result = {}
     for phase in phases:
         intent, receipt = phase_paths(args, phase)
-        if receipt.exists() or receipt.is_symlink():
+        batch = receipt.parent / 'desktop-website-completed.json'
+        if (receipt.exists() or receipt.is_symlink() or
+                (phase == 'website' and not getattr(args, 'rollback_from', None) and batch.exists())):
             try:
-                data = read_json(receipt)
-                if data.get('tag') != args.tag or data.get('channel') != args.channel:
+                data = website_completed(args) if phase == 'website' else read_json(receipt)
+                if phase != 'website' and (data.get('tag') != args.tag or data.get('channel') != args.channel):
                     raise ValueError('public phase identity differs')
                 result[phase] = 'recorded_completed_live_unverified'
             except (ValueError, OSError):
@@ -114,7 +116,7 @@ def matching_runs(api, nonce, tag, channel, controller, expected_current=''):
     from release_channel_controller import payload
     matches = []
     for page in range(1, 51):
-        response = api.get(f'/actions/runs?workflow_id={WORKFLOW}&limit=100&page={page}')
+        response = api.get(f'/actions/runs?workflow_id={WORKFLOW}&head_sha={controller}&limit=100&page={page}')
         runs = response.get('workflow_runs') if isinstance(response, dict) else None
         if not isinstance(runs, list):
             raise ValueError('invalid website run listing')
@@ -295,8 +297,30 @@ def site_deployment(api, source):
     raise ValueError('website deployment ancestry exceeds inspection bound')
 
 
-def website(args, api):
-    intent, _ = phase_paths(args, 'website')
+def website_completed(args):
+    _, receipt = phase_paths(args, 'website')
+    proof_channel = args.channel
+    phase = args.state_dir.resolve() / args.tag
+    batch = phase / 'desktop-website-completed.json'
+    if (args.channel in ROW_KEYS and not getattr(args, 'rollback_from', None)
+            and not receipt.exists() and not receipt.is_symlink()):
+        receipt, proof_channel = batch, 'desktop'
+    proof = read_json(receipt)
+    if proof.get('tag') != args.tag or proof.get('channel') != proof_channel:
+        raise ValueError('website receipt identity differs')
+    return proof
+
+
+def website(args, api, expected=None):
+    intent, receipt = phase_paths(args, 'website')
+    desktop = args.channel == 'desktop'
+    if (not desktop and args.channel in ROW_KEYS and not getattr(args, 'rollback_from', None)
+            and not intent.exists() and not intent.is_symlink()):
+        batch = intent.parent / 'desktop-website-completed.json'
+        if batch.exists() or batch.is_symlink():
+            proof = website_completed(args)
+            verify_pages(proof, selected_urls(args))
+            return proof
     wait = WEBSITE_WAIT_SECONDS if getattr(args, 'website', False) else None
     rollback_from = getattr(args, 'rollback_from', '') or ''
     nonce = (sha256((args.operation_id + rollback_from).encode()).hexdigest()[:32]
@@ -320,7 +344,10 @@ def website(args, api):
         if found:
             raise ValueError('website operation exists without local ownership receipt')
         wanted['controller'] = controller
-        begin(args, 'website', wanted)
+        if desktop:
+            release_channel.immutable_write(intent, release_channel.encoded(wanted))
+        else:
+            begin(args, 'website', wanted)
         if api.get('/git/refs/heads/main').get('object', {}).get('sha') != controller:
             raise ValueError('website controller main moved; intent remains unknown, never redispatch')
         api.post('/actions/workflows/' + WORKFLOW + '/dispatches',
@@ -348,8 +375,37 @@ def website(args, api):
 
     deploy = wait_for_website_run(site, lambda: site_deployment(site, proof['commit']), wait, 'website deployment',
                                   'website deployment for exact source commit unavailable')
-    verify_pages(proof, selected_urls(args))
-    return save(args, 'website', dict(proof, deploy_run_id=deploy['id'], deployed_commit=deploy['commit_sha']))
+    verify_pages(proof, selected_urls(args) if expected is None else expected)
+    proof = dict(proof, deploy_run_id=deploy['id'], deployed_commit=deploy['commit_sha'])
+    if desktop:
+        release_channel.immutable_write(receipt, release_channel.encoded(proof))
+        return proof
+    return save(args, 'website', proof)
+
+
+def website_release(args, api):
+    release_channel.identity(args.tag, args.sha, 'web')
+    state = args.state_dir.resolve() / args.tag
+    expected = {}
+    with release_journal.locked(state / 'desktop-public'):
+        release = api.get('/releases/tags/' + args.tag)
+        if (release.get('tag_name') != args.tag or release.get('draft') is not False
+                or release.get('prerelease') is not False
+                or api.get('/tags/' + args.tag).get('commit', {}).get('sha') != args.sha):
+            raise ValueError('website update requires a stable public tag on the exact source')
+        for channel in ROW_KEYS:
+            operation = read_json(state / (channel + '-operation.json'))
+            expected.update(selected_urls(SimpleNamespace(tag=args.tag, sha=args.sha, channel=channel,
+                controller_sha=operation['controller'], evidence=state / (channel + '-candidate') / 'evidence')))
+        nonce = sha256((args.tag + args.sha).encode()).hexdigest()[:32]
+        selected = SimpleNamespace(state_dir=args.state_dir, tag=args.tag, sha=args.sha,
+                                   channel='desktop', website=True, operation_id=nonce)
+        receipt = phase_paths(selected, 'website')[1]
+        if receipt.exists() or receipt.is_symlink():
+            proof = website_completed(selected)
+            verify_pages(proof, expected)
+            return proof
+        return website(selected, api, expected)
 
 
 WEB_MEMBER_LIMIT = 100000
@@ -618,7 +674,7 @@ def homebrew(args, root):
         raise ValueError('Homebrew dispatch intent differs')
     matches = []
     for page in range(1, 51):
-        listing = api.get(f'/actions/runs?workflow_id={workflow}&limit=100&page={page}')['workflow_runs']
+        listing = api.get(f'/actions/runs?workflow_id={workflow}&head_sha={saved["controller"]}&limit=100&page={page}')['workflow_runs']
         for run in listing:
             if payload(run).get('inputs', {}).get('operation_id') != nonce:
                 continue

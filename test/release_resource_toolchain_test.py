@@ -288,6 +288,7 @@ exit 17
     def test_docker_guards_precede_source_and_candidate_execution(self):
         text = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
         self.assertIn("&& 'linux-packages' || inputs.channel", text)
+        self.assertIn("inputs.bundle_cache_only != true && inputs.bundle_cache_only != 'true'", text)
         self.assertIn('cancel-in-progress: false', text)
         jobs = dict(re.findall(r'^  ([a-z][a-z0-9-]*):\n(.*?)(?=^  [a-z][a-z0-9-]*:\n|\Z)',
                                text, flags=re.M | re.S))
@@ -313,16 +314,49 @@ exit 17
                 else:
                     self.assertLess(guard, steps.index('actions/download-artifact@'))
         self.assertIn("inputs.channel == 'windows' && '4' || '8'", containers['build'])
+        build = containers['build']
+        self.assertLess(build.index('Exacte Linux-bundel herstellen'),
+                        build.index('Verplicht de exacte Linux-bundel'))
+        self.assertLess(build.index('Verplicht de exacte Linux-bundel'),
+                        build.index('Gekozen kanaal bouwen'))
+        self.assertIn('test "$CACHE_HIT" = true', build)
+
+    def test_flatpak_retries_an_unavailable_package_with_a_fresh_index(self):
+        workflow = (ROOT / '.forgejo/workflows/release-channel.yml').read_text()
+        block = workflow.split('case "$CHANNEL" in\n', 1)[1].split('            linux-debian13)', 1)[0]
+        for failures, expected in ((1, ['update', 'upgrade', 'update', 'upgrade', 'install', 'verify']),
+                                   (3, ['update', 'upgrade'] * 3)):
+            with self.subTest(failures=failures):
+                shell = f'''set -eu
+failures={failures}
+apt-get() {{
+  case "$*" in
+    *update) echo update ;;
+    *upgrade*) echo upgrade; if [ "$failures" -gt 0 ]; then failures=$((failures - 1)); return 100; fi ;;
+    install*) echo install ;;
+  esac
+}}
+pkg-config() {{ echo verify; }}
+sleep() {{ :; }}
+CHANNEL=linux-flatpak
+case "$CHANNEL" in
+{block}
+esac'''
+                result = subprocess.run(['bash', '-c', shell], text=True, capture_output=True,
+                                        timeout=SCRIPT_TIMEOUT_S)
+                self.assertEqual(result.returncode, int(failures == 3))
+                self.assertEqual(result.stdout.splitlines(), expected)
 
     def test_exact_linux_gate_routes_to_either_runner_with_same_cpu_guard(self):
         workflow = (ROOT / '.forgejo/workflows/linux-gate.yml').read_text()
         self.assertRegex(workflow, r'release_runner:\n(?:        [^\n]+\n)*?'
-                         r'        options: \[docker, linux-serial\]\n        default: docker\n')
+                         r'        options: \[split, docker, linux-serial\]\n        default: split\n')
         job = workflow.split('\n  gate-linux:\n', 1)[1].split('\n  pagination-profile:\n', 1)[0]
         runner = re.search(r'^    runs-on: (.+)$', job, re.M).group(1)
         self.assertIn("github.event_name == 'workflow_dispatch' && "
                       "startsWith(github.ref, 'refs/heads/codex/release-candidate-')", runner)
-        self.assertIn("inputs.release_runner != 'linux-serial' && 'docker' || 'linux-serial'", runner)
+        self.assertIn("inputs.release_runner == 'docker'", runner)
+        self.assertIn("inputs.release_runner != 'linux-serial' && matrix.part != 'suite-0'", runner)
         self.assertIn("'--cpus 4 --memory 8g'", job)
         self.assertIn('node tool/enforce_release_cpu.cjs linux-gate', job)
         self.assertIn('full) set -- "$@" check-no-coverage', job)

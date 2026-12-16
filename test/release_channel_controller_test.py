@@ -142,6 +142,28 @@ class ControllerTest(unittest.TestCase):
             control.start(self.args, api)
         self.assertEqual(1, len(api.posts))
 
+    def test_parallel_package_dispatch_waits_for_exact_tar_build_not_its_consumer(self):
+        self.args.channel = 'linux-appimage'
+        self.args.reuse_linux_bundle = True
+        tar = SimpleNamespace(**dict(vars(self.args), channel='linux-tar',
+                                     operation_id='tar-seed', reuse_linux_bundle=False))
+        api = FakeForge(self.run_info(channel='linux-tar', operation_id='tar-seed'))
+        with self.assertRaisesRegex(ValueError, 'populate'):
+            control.start(self.args, api)
+        control.reserve(tar)
+        api.jobs = [{'name': 'build', 'status': 'running'}]
+        with self.assertRaisesRegex(ValueError, 'wait for'):
+            control.start(self.args, api)
+        self.assertFalse(api.posts)
+        self.assertFalse(control.operation_path(self.args).exists())
+        api.jobs = [{'name': 'build', 'status': 'success'}, {'name': 'consumer-tar', 'status': 'running'}]
+        control.start(self.args, api)
+        self.assertEqual(api.posts[0][1]['inputs']['bundle_cache_only'], 'true')
+        self.args.reuse_linux_bundle = False
+        wanted = control.read_operation(self.args)
+        self.assertTrue(control.run_matches(self.run_info(bundle_cache_only=True), wanted))
+        self.assertFalse(control.run_matches(self.run_info(), wanted))
+
     def test_dispatch_sends_idle_serial_runner_choice(self):
         api = FakeForge()
         original = api.get
