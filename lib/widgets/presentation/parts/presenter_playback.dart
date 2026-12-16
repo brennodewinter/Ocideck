@@ -211,6 +211,7 @@ extension _PresenterPlayback on _FullscreenPresenterState {
 
   Future<void> _exit({bool completed = false}) async {
     if (_exiting) return;
+    noteWork('presentatie: afsluiten');
     _exiting = true;
     _advanceTimer?.cancel();
     // De mic vrijgeven vóór het eindscherm: het oefenoverzicht kan even open

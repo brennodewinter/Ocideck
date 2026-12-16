@@ -2,6 +2,7 @@
 // Original: desktop_multi_window (c) 2021 Mixin, Apache License 2.0 (see
 // ../LICENSE), commit 0c9aa50455106503cacfdb54ef1acfd217af2614.
 // Change: implemented window_close, window_setFrame and window_coverScreen on GTK.
+// Change: confirm audience placement after the X11 window manager maps it.
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #include "flutter_window.h"
@@ -12,6 +13,63 @@
 #include <limits>
 
 namespace {
+
+constexpr char kPendingCover[] = "ocideck-pending-cover";
+
+// X11 window managers can miss the first fullscreen request while a newly
+// shown or parked window is being mapped. Keep GTK responsive and wait for
+// the actual state before telling the presenter it can switch screens.
+struct PendingCover {
+  GtkWidget* widget;
+  GdkMonitor* target;
+  FlMethodCall* call;
+  gint64 deadline;
+  int checks = 0;
+
+  ~PendingCover() {
+    if (g_object_get_data(G_OBJECT(widget), kPendingCover) == this) {
+      g_object_set_data(G_OBJECT(widget), kPendingCover, nullptr);
+    }
+    g_object_unref(call);
+    g_object_unref(target);
+    g_object_unref(widget);
+  }
+};
+
+gboolean CheckCover(gpointer data) {
+  auto* pending = static_cast<PendingCover*>(data);
+  GtkWidget* widget = pending->widget;
+  GdkWindow* surface = gtk_widget_get_window(widget);
+  if (g_object_get_data(G_OBJECT(widget), kPendingCover) != pending ||
+      !surface || !gtk_widget_get_visible(widget)) {
+    fl_method_call_respond_error(pending->call, "-1", "placement cancelled",
+                                 nullptr, nullptr);
+    return G_SOURCE_REMOVE;
+  }
+
+  GdkDisplay* display = gtk_widget_get_display(widget);
+  for (int i = 0; i < gdk_display_get_n_monitors(display); ++i) {
+    if (gdk_display_get_monitor(display, i) != pending->target) continue;
+    if (gtk_widget_get_mapped(widget) &&
+        (gdk_window_get_state(surface) & GDK_WINDOW_STATE_FULLSCREEN) &&
+        gdk_display_get_monitor_at_window(display, surface) == pending->target) {
+      fl_method_call_respond_success(pending->call, nullptr, nullptr);
+      return G_SOURCE_REMOVE;
+    }
+    if (g_get_monotonic_time() >= pending->deadline) break;
+    ++pending->checks;
+    if (pending->checks == 3 || pending->checks == 12) {
+      gtk_window_fullscreen_on_monitor(GTK_WINDOW(widget),
+                                       gtk_widget_get_screen(widget), i);
+    }
+    return G_SOURCE_CONTINUE;
+  }
+  gtk_widget_hide(widget);
+  fl_method_call_respond_error(pending->call, "-1",
+                               "audience not fullscreen on requested display",
+                               nullptr, nullptr);
+  return G_SOURCE_REMOVE;
+}
 
 bool ReadExternalArgument(FlValue* arguments) {
   if (arguments == nullptr ||
@@ -83,6 +141,7 @@ void FlutterWindow::Show() {
 void FlutterWindow::Hide() {
   if (window_) {
     if (is_audience_) {
+      g_object_set_data(G_OBJECT(window_), kPendingCover, nullptr);
       gtk_window_unfullscreen(GTK_WINDOW(window_));
     }
     gtk_widget_hide(GTK_WIDGET(window_));
@@ -253,6 +312,16 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
       // fullscreen it. A request sent while unmapped can be lost on restore.
       if (is_audience_) gtk_widget_show(window_);
       gtk_window_fullscreen_on_monitor(window, screen, target_monitor);
+      if (is_audience_ && !moving) {
+        auto* pending = new PendingCover{
+            GTK_WIDGET(g_object_ref(window_)), GDK_MONITOR(g_object_ref(target)),
+            FL_METHOD_CALL(g_object_ref(method_call)),
+            g_get_monotonic_time() + 2 * G_TIME_SPAN_SECOND};
+        g_object_set_data(G_OBJECT(window_), kPendingCover, pending);
+        g_timeout_add_full(G_PRIORITY_DEFAULT, 50, CheckCover, pending,
+                           [](gpointer p) { delete static_cast<PendingCover*>(p); });
+        return;
+      }
       if (!is_audience_) gtk_widget_show(window_);
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
     }

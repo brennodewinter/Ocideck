@@ -386,6 +386,21 @@ void main() {
       },
     );
 
+    testWidgets('no Windows display reply falls back to one screen (#3667)', (
+      tester,
+    ) async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      debugGetAllDisplays = () => [laptop, beamer];
+      final response = Completer<String>();
+      messenger.setMockMethodCallHandler(channel, (_) => response.future);
+      final snapshot = captureDisplaySnapshot();
+      await tester.pump(const Duration(seconds: 2));
+      expect((await snapshot).canPresentAudience, isFalse);
+      response.complete('laptop');
+      await tester.pump();
+      expect((await captureDisplaySnapshot()).canPresentAudience, isTrue);
+    });
+
     test('one monitor cannot open a separate audience window', () async {
       debugGetAllDisplays = () => [laptop];
       messenger.setMockMethodCallHandler(channel, (_) async => laptop.nativeId);

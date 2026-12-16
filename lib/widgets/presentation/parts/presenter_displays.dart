@@ -77,22 +77,36 @@ Future<void> _movePresenterToDisplay(
         '_FullscreenPresenterState: audience restore failed',
         restoreError,
       );
+      // Na de eerste verplaatsing kan het publieksvenster nog boven de
+      // bediening liggen. Sluit het ook als de projector intussen weg is.
+      if (state.mounted && !state._exiting) {
+        state._audienceSync.disconnected();
+      }
+      await audience?.close();
     }
     logError('_FullscreenPresenterState._moveToDisplay: failed', e);
-    if (state.mounted) {
-      ScaffoldMessenger.of(state.context).showSnackBar(
-        SnackBar(
-          content: Text(
-            state.context.l10n.d(
-              'De schermen zijn niet gewisseld. De notities staan nog hier.',
-            ),
-          ),
+    if (state.mounted && !state._exiting) {
+      _showDisplayNotice(
+        state.context,
+        state.context.l10n.d(
+          'De schermen zijn niet gewisseld. De notities staan nog hier.',
         ),
       );
     }
   } finally {
     state._displayGuard.switching = false;
   }
+}
+
+// Laat ruimte voor de knoppen, ook als de bedieningsbalk twee regels beslaat.
+void _showDisplayNotice(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 128),
+    ),
+  );
 }
 
 extension _PresenterDisplays on _FullscreenPresenterState {
@@ -109,6 +123,7 @@ extension _PresenterDisplays on _FullscreenPresenterState {
 
   Future<void> _cycleDisplay() async {
     if (!widget.useNativeFullscreen || _displayGuard.switching) return;
+    noteWork('presentatie: scherm wisselen');
     final snapshot = await captureDisplaySnapshot();
     if (!mounted || _exiting || _displayGuard.switching) return;
     _rebuild(

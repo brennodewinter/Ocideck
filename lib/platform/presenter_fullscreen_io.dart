@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:nativeapi/nativeapi.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 
@@ -19,13 +21,18 @@ Future<void> movePresenterToDisplay({
   final request = _DisplayMoveRequest();
   _displayMoves.add(request);
   try {
-    final controller = await WindowController.fromCurrentEngine();
+    final controller = await WindowController.fromCurrentEngine().timeout(
+      const Duration(seconds: 2),
+    );
     if (request.cancelled) throw StateError('Display move cancelled');
     request.controller = controller;
-    await controller.moveToDisplay(
-      presenterDisplay: presenterDisplay,
-      targetDisplay: targetDisplay,
-    );
+    // AppKit kan acht seconden nodig hebben om een Space te wisselen.
+    await controller
+        .moveToDisplay(
+          presenterDisplay: presenterDisplay,
+          targetDisplay: targetDisplay,
+        )
+        .timeout(const Duration(seconds: 10));
     if (request.cancelled) throw StateError('Display move cancelled');
   } finally {
     _displayMoves.remove(request);
@@ -55,22 +62,33 @@ Future<void> _cancelDisplayMoves() async {
   );
 }
 
+// Op Windows gebruikt getCurrent() GetActiveWindow. Bij een klik in het
+// publieksproces heeft de presentator tijdelijk geen actief venster. Toets
+// en herstel steeds het venster dat we zelf schermvullend hebben gemaakt.
+Window? _windowsPresenter;
+
+Window? _presenterWindow() =>
+    _windowsPresenter ?? WindowManager.instance.getCurrent();
+
 /// Desktop: het native venster naar (uit) volledig scherm. Best-effort — een
 /// fout mag het presenteren niet blokkeren.
 Future<void> setPresenterFullscreen(bool fullscreen) async {
   if (!fullscreen && _displayMoves.isNotEmpty) await _cancelDisplayMoves();
   try {
-    final window = WindowManager.instance.getCurrent();
+    final window = _presenterWindow();
     if (window == null) return;
     window.isFullScreen = fullscreen;
+    if (fullscreen && Platform.isWindows) _windowsPresenter = window;
   } catch (e) {
     logWarning('setPresenterFullscreen: nativeapi niet beschikbaar', e);
+  } finally {
+    if (!fullscreen) _windowsPresenter = null;
   }
 }
 
 bool isPresenterFullscreen() {
   try {
-    final window = WindowManager.instance.getCurrent();
+    final window = _presenterWindow();
     return window?.isFullScreen ?? false;
   } catch (e) {
     logWarning('isPresenterFullscreen: nativeapi niet beschikbaar', e);

@@ -33,6 +33,15 @@ bool FlutterWindow::OnCreate() {
   if (!flutter_controller_->engine() || !flutter_controller_->view()) {
     return false;
   }
+
+  // Flutter starts the view under HWND_MESSAGE. desktop_multi_window caches
+  // its GA_ROOT during registration. Attach first so cover, move and close
+  // all target this runner, including in the hidden audience process (#3667).
+  const HWND view = flutter_controller_->view()->GetNativeWindow();
+  SetChildContent(view);
+  if (::GetAncestor(view, GA_ROOT) != GetHandle()) {
+    return false;
+  }
   RegisterPlugins(flutter_controller_->engine());
   // Dezelfde naam als het macOS-kanaal: OpenFileChannel.activate luistert
   // hier naar `openFiles`, waar WM_COPYDATA van een tweede starter landt.
@@ -69,7 +78,6 @@ bool FlutterWindow::OnCreate() {
         reinterpret_cast<flutter::FlutterViewController*>(controller);
     RegisterPlugins(flutter_view_controller->engine());
   });
-  SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   // Het beamer-kind (#3648) mag niet bij het eerste frame zichtbaar worden:
   // de presentator toont het pas ná plaatsing via de link.
@@ -105,6 +113,15 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // When the projector is unplugged, Windows can move our topmost popup
+  // over the controls on the only remaining screen. Release it immediately.
+  if (message == WM_DISPLAYCHANGE && hidden_start_ &&
+      ::IsWindowVisible(hwnd) && ::GetSystemMetrics(SM_CMONITORS) < 2) {
+    ::ShowWindow(hwnd, SW_HIDE);
+    ::PostMessageW(hwnd, WM_CLOSE, 0, 0);
+    return 0;
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

@@ -11,6 +11,8 @@ import 'display_info_io.dart'
     if (dart.library.js_interop) 'display_info_web.dart'
     as impl;
 
+const _displayQueryTimeout = Duration(seconds: 2);
+
 /// Geeft alle schermen terug, of een lege lijst op web / als het faalt.
 @visibleForTesting
 List<DisplayInfo> Function()? debugGetAllDisplays;
@@ -96,9 +98,9 @@ Future<DisplaySnapshot> captureDisplaySnapshot() async {
         defaultTargetPlatform == TargetPlatform.macOS &&
         debugGetAllDisplays == null;
     final macSnapshot = useMacSnapshot
-        ? await const MethodChannel(
-            'ocideck/window',
-          ).invokeMapMethod<String, Object?>('getPresentationDisplays')
+        ? await const MethodChannel('ocideck/window')
+              .invokeMapMethod<String, Object?>('getPresentationDisplays')
+              .timeout(_displayQueryTimeout)
         : null;
     final displays = useMacSnapshot
         ? (macSnapshot?['displays'] as List<Object?>? ?? const []).map((value) {
@@ -134,9 +136,9 @@ Future<DisplaySnapshot> captureDisplaySnapshot() async {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
       // Individually scaled Win32 coordinates can overlap at different DPIs.
       // Use the monitor of the actual presenter window (#3507).
-      final presenterId = await const MethodChannel(
-        'ocideck/window',
-      ).invokeMethod<String>('getPresentationDisplayId');
+      final presenterId = await const MethodChannel('ocideck/window')
+          .invokeMethod<String>('getPresentationDisplayId')
+          .timeout(_displayQueryTimeout);
       return DisplaySnapshot(displays, null, presenterDisplayId: presenterId);
     }
     return DisplaySnapshot(displays, _windowCenter());

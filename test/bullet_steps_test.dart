@@ -211,6 +211,8 @@ void main() {
                 _slide(type),
                 Slide.create(SlideType.title).copyWith(title: 'Volgende dia'),
               ],
+              // Deze proef gebruikt de echte navigatie zonder native venster.
+              useNativeFullscreen: false,
               projectPath: null,
               themeProfile: const ThemeProfile(),
               initialIndex: 0,

@@ -11,7 +11,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 abstract class AudienceWindowController {
   String get windowId;
 
-  /// False zodra de verbinding met het publieksvenster dood is — bij het
+  /// True zodra de verbinding met het publieksvenster dood is — bij het
   /// kindproces betekent dat: het proces is weg (gesloten én gecrasht).
   bool get isGone => false;
 

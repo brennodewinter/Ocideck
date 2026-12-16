@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import 'package:ocideck/services/markdown_service.dart';
 import 'package:ocideck/widgets/presentation/annotation_overlay.dart';
 import 'package:ocideck/widgets/presentation/audience_window.dart';
 import 'package:ocideck/widgets/presentation/cost_overlay.dart';
+import 'package:ocideck/widgets/presentation/display_info.dart';
 import 'package:ocideck/widgets/presentation/fullscreen_presenter.dart';
 import 'package:ocideck/widgets/slides/slide_preview.dart';
 import 'package:ocideck/widgets/slides/previews/slide_preview_support.dart';
@@ -110,6 +112,243 @@ void _mockBridge(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('late X11 creation is parked and reused after timeout (#3667)', (
+    tester,
+  ) async {
+    const channel = MethodChannel('mixin.one/desktop_multi_window');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final created = Completer<String>();
+    var creates = 0;
+    var hides = 0;
+    final reopened = <Object?>[];
+    messenger.setMockMethodCallHandler(_bridge, (call) async {
+      if (call.method == 'invokeMethod' &&
+          (call.arguments as Map)['method'] == 'reopen') {
+        reopened.add(((call.arguments as Map)['arguments'] as Map)['envelope']);
+      }
+      return null;
+    });
+    AudienceWindowHandle.debugForceInProcessAudience = true;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method.startsWith('create')) {
+        creates++;
+        return created.future;
+      }
+      if (call.method == 'window_hide') hides++;
+      return null;
+    });
+    addTearDown(() {
+      AudienceWindowHandle.debugForceInProcessAudience = false;
+      AudienceWindowHandle.debugClearParked();
+      messenger.setMockMethodCallHandler(channel, null);
+      messenger.setMockMethodCallHandler(_bridge, null);
+    });
+    final failed = expectLater(
+      AudienceWindowHandle.open('{}', parkOnClose: true),
+      throwsA(isA<TimeoutException>()),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await failed;
+    // De gebruiker begint opnieuw voordat de eerste engine is aangekomen.
+    final retry = AudienceWindowHandle.open('{"index":1}', parkOnClose: true);
+    await tester.pump();
+    expect(creates, 1);
+    expect(reopened, isEmpty);
+    created.complete('late');
+    await tester.pump();
+    final next = await retry;
+    expect(hides, 2);
+    expect(next.controller.windowId, 'late');
+    expect(creates, 1);
+    expect(reopened, [
+      {'index': 1},
+    ]);
+    await next.close();
+  });
+
+  testWidgets('a stalled X11 creation bounds retries until it fails (#3667)', (
+    tester,
+  ) async {
+    const channel = MethodChannel('mixin.one/desktop_multi_window');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final created = Completer<String>();
+    var creates = 0;
+    AudienceWindowHandle.debugForceInProcessAudience = true;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (!call.method.startsWith('create')) return null;
+      if (++creates == 1) return created.future;
+      return 'new';
+    });
+    addTearDown(() {
+      AudienceWindowHandle.debugForceInProcessAudience = false;
+      AudienceWindowHandle.debugClearParked();
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    Future<AudienceWindowHandle> open() =>
+        AudienceWindowHandle.open('{}', parkOnClose: true);
+    final first = expectLater(open(), throwsA(isA<TimeoutException>()));
+    await tester.pump(const Duration(seconds: 5));
+    await first;
+    final retry = expectLater(open(), throwsA(isA<TimeoutException>()));
+    await expectLater(open(), throwsStateError);
+    await tester.pump(const Duration(seconds: 2));
+    await retry;
+    expect(creates, 1);
+    created.completeError(PlatformException(code: 'CREATE_FAILED'));
+    await tester.pump();
+    final next = await open();
+    expect(next.controller.windowId, 'new');
+    expect(creates, 2);
+    await next.close();
+  });
+
+  testWidgets('only loss of a chosen display ends the audience (#3667)', (
+    tester,
+  ) async {
+    const channel = MethodChannel('mixin.one/desktop_multi_window');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => null);
+    const desk = DisplayInfo(
+      nativeId: 'desk',
+      x: 0,
+      y: 0,
+      width: 900,
+      height: 600,
+    );
+    const wall = DisplayInfo(
+      nativeId: 'wall',
+      x: 900,
+      y: 0,
+      width: 900,
+      height: 600,
+    );
+    const spare = DisplayInfo(
+      nativeId: 'spare',
+      x: -900,
+      y: 0,
+      width: 900,
+      height: 600,
+    );
+    final initial = DisplaySnapshot([desk, wall, spare], Offset.zero);
+    var displays = initial.displays;
+    debugGetAllDisplays = () => displays;
+    debugGetCurrentWindowCenter = () => Offset.zero;
+    addTearDown(() {
+      debugGetAllDisplays = null;
+      debugGetCurrentWindowCenter = null;
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    const tick = Duration(seconds: 1);
+    for (final remaining in [
+      [desk],
+      [desk, spare],
+      [spare, wall],
+    ]) {
+      var lost = 0;
+      var closed = 0;
+      final handle = AudienceWindowHandle(
+        InProcessAudienceController(WindowController.fromWindowId('display')),
+        closeImpl: (_) async {
+          closed++;
+        },
+      );
+      await handle.cover(initial, target: wall);
+      handle.onDisconnect(() => lost++);
+      displays = [];
+      await tester.pump(tick);
+      displays = [desk, wall];
+      await tester.pump(tick);
+      expect(lost, 0);
+      expect(closed, 0);
+      await handle.cover(initial, presenter: wall, target: desk);
+      await tester.pump(tick);
+      expect(handle.isClosed, isFalse);
+      displays = remaining;
+      await tester.pump(tick);
+      await tester.pump(tick);
+      expect(lost, 1);
+      expect(closed, 1);
+      expect(handle.isClosed, isTrue);
+    }
+  });
+
+  testWidgets('a late cover cannot overwrite the next placement (#3667)', (
+    tester,
+  ) async {
+    const channel = MethodChannel('mixin.one/desktop_multi_window');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final stalled = Completer<void>();
+    var covers = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'window_coverScreen' && ++covers == 1) {
+        await stalled.future;
+      }
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    const laptop = DisplayInfo(
+      nativeId: 'laptop',
+      x: 0,
+      y: 0,
+      width: 900,
+      height: 600,
+    );
+    const projector = DisplayInfo(
+      nativeId: 'projector',
+      x: -1200,
+      y: 0,
+      width: 1200,
+      height: 900,
+    );
+    final screens = DisplaySnapshot([laptop, projector], Offset.zero);
+    final handle = AudienceWindowHandle(
+      InProcessAudienceController(WindowController.fromWindowId('late')),
+      parkOnClose: false,
+    );
+    final failed = expectLater(
+      handle.cover(screens),
+      throwsA(isA<TimeoutException>()),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await failed;
+    expect(handle.displayId, isNull);
+    await handle.cover(screens, presenter: projector);
+    stalled.complete();
+    await tester.pump();
+    expect(handle.displayId, 'laptop');
+    await handle.close();
+  });
+
+  testWidgets(
+    'document does not poll absent presenter on open or reuse (#3667)',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      var ready = 0;
+      messenger.setMockMethodCallHandler(_bridge, (call) async {
+        if (call.method == 'invokeMethod' &&
+            (call.arguments as Map)['method'] == 'ready') {
+          ready++;
+          throw PlatformException(code: 'CHANNEL_UNREGISTERED');
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(_bridge, null));
+      const document = {'kind': 'document', 'markdown': '# Document'};
+      await _pumpAudience(tester, document);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(ready, 0);
+      await _fromPresenter(tester, 'reopen', {
+        'envelope': {'markdown': _twoSlideMarkdown},
+      });
+      await tester.pump();
+      expect(ready, 1);
+      await _fromPresenter(tester, 'reopen', {'envelope': document});
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(ready, 1);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   for (final type in [SlideType.bullets, SlideType.bulletsImage]) {
     testWidgets('publiek volgt bulletstappen en terugstappen: $type', (
       tester,
@@ -451,6 +690,36 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Welkom'), findsOneWidget);
 
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Windows forwards Escape without claiming native focus (#3667)', (
+    tester,
+  ) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final keys = <int>[];
+    messenger.setMockMethodCallHandler(_bridge, (call) async {
+      if (call.method != 'invokeMethod') return null;
+      final message = call.arguments as Map;
+      if (message['method'] == 'key') {
+        keys.add((message['arguments'] as Map)['keyId'] as int);
+      }
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(_bridge, null));
+    tester.platformDispatcher.resetFocusedViewTestValues();
+    addTearDown(tester.platformDispatcher.resetFocusedViewTestValues);
+    const app = AudienceWindowApp(args: {'markdown': _deckMarkdown});
+    await tester.pumpWidget(
+      windowsAudienceView(tester.view, app),
+      wrapWithView: false,
+    );
+    await tester.pump();
+    expect(tester.platformDispatcher.testFocusEvents, isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(keys, [LogicalKeyboardKey.escape.keyId]);
+    expect(tester.platformDispatcher.testFocusEvents, isEmpty);
     await tester.pumpWidget(const SizedBox());
   });
 

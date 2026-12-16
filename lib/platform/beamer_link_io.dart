@@ -27,7 +27,7 @@ import 'beamer_channel.dart';
 /// (kind→ouder), `w` = venstercommando's die het kind op zijn eigen venster
 /// uitvoert via de bestaande desktop_multi_window-pluginroute.
 class BeamerLink {
-  BeamerLink._() {
+  BeamerLink._(this._rpcTimeout) {
     // Deze twee completers worden maar aan één kant geawait: het kind wacht
     // op de envelop, de ouder op de handdruk. Zonder afleider eindigde een
     // completeError aan de niet-wachtende kant als onbehandelde zone-fout —
@@ -36,6 +36,8 @@ class BeamerLink {
     unawaited(_hello.future.catchError((_) {}));
   }
 
+  static const _defaultRpcTimeout = Duration(seconds: 5);
+  final Duration _rpcTimeout;
   Socket? _socket;
   ServerSocket? _server;
   String _token = '';
@@ -57,8 +59,9 @@ class BeamerLink {
   static Future<BeamerLink> listen({
     ServerSocket? server,
     String? token,
+    Duration rpcTimeout = _defaultRpcTimeout,
   }) async {
-    final link = BeamerLink._();
+    final link = BeamerLink._(rpcTimeout);
     link._server =
         server ?? await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     link._token =
@@ -75,8 +78,9 @@ class BeamerLink {
     required int port,
     required String token,
     Duration timeout = const Duration(seconds: 10),
+    Duration rpcTimeout = _defaultRpcTimeout,
   }) async {
-    final link = BeamerLink._();
+    final link = BeamerLink._(rpcTimeout);
     link._attach(
       await Socket.connect(
         InternetAddress.loopbackIPv4,
@@ -98,32 +102,53 @@ class BeamerLink {
   set envelope(Map<String, Object?> value) => _outgoingEnvelope = value;
 
   /// Wacht op de socket van het kind en toets de handdruk. Alleen ouderzijde.
-  Future<void> accept({Duration timeout = const Duration(seconds: 15)}) async {
+  /// Eén tijdsgrens voor verbinden en aanmelden samen. Een kind dat al tijdens
+  /// de start stopt, hoeft die grens niet af te wachten (#3667).
+  Future<void> accept({
+    Duration timeout = const Duration(seconds: 15),
+    Future<int>? childExit,
+  }) async {
     final server = _server;
     if (server == null) throw StateError('accept is alleen voor de ouder');
+    void failHandshake(Object error) {
+      if (!_hello.isCompleted) _hello.completeError(error);
+    }
+
+    if (childExit != null) {
+      unawaited(
+        childExit.then<void>(
+          (code) => failHandshake(
+            StateError('beamerkind gestopt vóór de handdruk (exit $code)'),
+          ),
+          onError: failHandshake,
+        ),
+      );
+    }
     // Niet server.first: de listener-stream kan ná de eerste aankomst nog een
     // verbindingsfout melden (RST op een andere aankomst in de backlog), en
     // die belandt als onbehandelde zone-fout in het log. De subscription
     // blijft daarom bewust hangen — hij overlijdt met server.close() — zodat
     // onError die restfouten blijft inslikken.
-    final arrived = Completer<Socket>();
     server.listen(
       (socket) {
-        if (!arrived.isCompleted) arrived.complete(socket);
+        if (_closed || _socket != null) {
+          socket.destroy();
+          return;
+        }
+        _attach(socket);
       },
       onError: (Object e) {
-        if (!arrived.isCompleted) arrived.completeError(e);
+        if (_socket == null) failHandshake(e);
       },
       cancelOnError: true,
     );
     try {
-      _attach(await arrived.future.timeout(timeout));
+      await _hello.future.timeout(timeout);
       _server = null;
       await server.close();
-      await _hello.future.timeout(timeout);
       _sendRaw({'env': _outgoingEnvelope});
+      if (_closed) throw StateError('beamerlink sloot tijdens de handdruk');
     } catch (e) {
-      await server.close();
       _tearDown();
       rethrow;
     }
@@ -134,6 +159,11 @@ class BeamerLink {
 
   void _attach(Socket socket) {
     _socket = socket;
+    // Bij een reset kan de schrijfkant apart van de leesstream falen,
+    // ook als add() al zonder fout is teruggekeerd.
+    unawaited(
+      socket.done.then<void>((_) {}, onError: (Object _) => _tearDown()),
+    );
     socket
         .cast<List<int>>()
         .transform(utf8.decoder)
@@ -147,7 +177,7 @@ class BeamerLink {
   }
 
   void _onFrame(String line) {
-    if (line.isEmpty) return;
+    if (_closed || line.isEmpty) return;
     final Object? decoded;
     try {
       decoded = jsonDecode(line);
@@ -166,8 +196,9 @@ class BeamerLink {
     }
 
     if (frame.containsKey('hello')) {
+      if (_hello.isCompleted) return;
       if (frame['hello'] == _token) {
-        if (!_hello.isCompleted) _hello.complete();
+        _hello.complete();
       } else {
         _hello.completeError(StateError('beamer-handdruk: ongeldig token'));
       }
@@ -234,7 +265,18 @@ class BeamerLink {
     final completer = Completer<dynamic>();
     _pending[id] = completer;
     _sendRaw({'id': id, 'ch': ch, 'm': method, 'args': args});
-    return completer.future;
+    // Een vastgelopen kind houdt zijn socket open. Laat een laat antwoord op
+    // dit id vervallen, zonder andere kanalen of latere verzoeken te storen.
+    return completer.future.timeout(
+      _rpcTimeout,
+      onTimeout: () {
+        _pending.remove(id);
+        throw TimeoutException(
+          'beamerlink: geen antwoord op $ch/$method',
+          _rpcTimeout,
+        );
+      },
+    );
   }
 
   void _sendRaw(Map<String, Object?> frame) {
@@ -318,9 +360,10 @@ class BeamerLink {
     final socket = _socket;
     _socket = null;
     try {
-      await socket?.close();
+      await socket?.close().timeout(const Duration(milliseconds: 250));
     } on Object {
-      // Sluiten van een al weggevallen socket: niets om nog netjes te doen.
+      // De ander kan ook zijn gestopt met lezen terwijl er nog data wacht.
+      socket?.destroy();
     }
     if (!_done.isCompleted) _done.complete();
   }
@@ -334,19 +377,17 @@ class BeamerLink {
 /// socket en markeert deze controller dood in plaats van de presentator mee
 /// te nemen.
 class SocketAudienceController implements AudienceWindowController {
-  SocketAudienceController(this.link, this.process) {
-    unawaited(link.done.then((_) => _gone = true));
-  }
+  SocketAudienceController(this.link, this.process);
 
   final BeamerLink link;
   final Process process;
-  bool _gone = false;
+  Future<void>? _closing;
 
   @override
   String get windowId => 'pid:${process.pid}';
 
   @override
-  bool get isGone => _gone;
+  bool get isGone => link._closed;
 
   @override
   Future<void> show() => link.invokeWindowOp('show', const {});
@@ -355,14 +396,19 @@ class SocketAudienceController implements AudienceWindowController {
   Future<void> hide() => link.invokeWindowOp('hide', const {});
 
   @override
-  Future<void> close() async {
+  Future<void> close() => _closing ??= _close();
+
+  Future<void> _close() async {
     try {
-      await link.invokeWindowOp('close', const {});
-      // Het kind sluit zichzelf via WM_CLOSE af; zonder exit binnen de grens
-      // blijft een vastgelopen engine als zombievenster achter.
-      await process.exitCode.timeout(const Duration(seconds: 2));
+      // WM_CLOSE kan het proces al beëindigen vóór de bevestiging. Wacht
+      // alleen op de exit en houd binnen de twee seconden van de presentator
+      // ruimte voor het opruimen van de socket, ook bij een stil kind.
+      unawaited(link.invokeWindowOp('close', const {}).catchError((_) => null));
+      await process.exitCode.timeout(const Duration(milliseconds: 1500));
     } on Object {
-      process.kill();
+      process.kill(ProcessSignal.sigkill);
+    } finally {
+      await link.close();
     }
   }
 

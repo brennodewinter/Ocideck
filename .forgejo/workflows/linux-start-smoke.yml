@@ -189,6 +189,8 @@ jobs:
         backend: [x11, wayland]
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+      # Sway, XWayland en grim delen buffers voor twee schermen tot 2880 × 1800.
+      options: --shm-size=256m
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -199,6 +201,7 @@ jobs:
           path: desktop-bundle
       - name: Runtime en sessiegereedschap installeren
         run: |
+          df -h /dev/shm
           apt-get update
           bash scripts/prepare_linux_probe.sh desktop
           apt-get install -y --no-install-recommends openbox xdotool x11-utils python3-pil tesseract-ocr sway grim wtype xwayland libwayland-dev libsecret-1-0 libayatana-appindicator3-1 libwebkit2gtk-4.1-0 libpulse0 libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv2 libgl1-mesa-dri libegl-mesa0

@@ -253,7 +253,10 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-    return true
+    // AppKit vraagt dit ook bij orderOut van het enige venster (#3667).
+    // Het beamerkind moet verborgen kunnen starten en tijdelijk verdwijnen.
+    // MainFlutterWindow.close() of het wegvallen van de ouder stopt het kind.
+    return !isBeamerChild
   }
 
   override func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

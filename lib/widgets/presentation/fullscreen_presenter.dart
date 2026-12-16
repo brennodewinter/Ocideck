@@ -322,7 +322,7 @@ class FullscreenPresenter extends StatefulWidget {
     Future<void> Function()? onHtmlExport,
     Map<String, String> initialUserNotes = const {},
     void Function(Map<String, String>)? onUserNotesChanged,
-  }) async {
+  }) => _presentOnce(context, () async {
     // Alles wat de render nodig heeft, komt uit het geprojecteerde deck.
     final slides = audienceDeck.slides;
     final deck = audienceDeck.deck;
@@ -430,7 +430,7 @@ class FullscreenPresenter extends StatefulWidget {
         costSeed: costSeed,
       );
     }
-  }
+  });
 
   static Future<String?> show(
     BuildContext context, {
@@ -611,13 +611,10 @@ class FullscreenPresenter extends StatefulWidget {
     if (audienceHandle == null) {
       if (context.mounted) {
         // #2741: geen stille terugval — zeg dat de zaal dit scherm deelt.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.d(
-                "Het andere scherm doet niet mee. De dia's staan op dit scherm.",
-              ),
-            ),
+        _showDisplayNotice(
+          context,
+          context.l10n.d(
+            "Het andere scherm doet niet mee. De dia's staan op dit scherm.",
           ),
         );
         return await show(
@@ -892,20 +889,9 @@ class _FullscreenPresenterState extends State<FullscreenPresenter> {
   @override
   void initState() {
     super.initState();
-    // #2741: met twee schermen hoort de zaal de dia te zien — zeg in één
-    // regel waar hij staat in plaats van het stil te laten.
-    if (widget.audience != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.d('De zaal ziet deze dia op het andere scherm.'),
-            ),
-          ),
-        );
-      });
-    }
+    widget.audience?.onDisconnect(() {
+      if (mounted && !_exiting) _audienceSync.disconnected();
+    });
     _index = widget.presentationTiming.enabled ? 0 : widget.initialIndex;
     _timedSession = _TimedPresentationSession(
       config: widget.presentationTiming,
@@ -1030,6 +1016,7 @@ class _FullscreenPresenterState extends State<FullscreenPresenter> {
     _fullscreenGuard?.cancel();
     _fixFlashTimer?.cancel();
     _questionTimer?.cancel();
+    widget.audience?.stopWatching();
     _audienceSync.dispose();
     _gridScroll.dispose();
     _mermaidView.dispose();

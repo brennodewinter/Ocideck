@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show FlutterView;
 
 import 'presentation_key_scope.dart';
 
@@ -38,6 +39,18 @@ import '../../models/presentation_cost.dart';
 import 'audience_protocol.dart';
 
 export 'audience_protocol.dart' show audienceChannel, presenterChannel;
+
+/// Houd de Flutter-focus binnen het aparte Windows-publieksproces (#3667).
+/// De gewone View vertaalt focus van de eerste route naar Win32 SetFocus,
+/// zelfs als het venster met SWP_NOACTIVATE verschijnt. Met RawView blijven
+/// de sneltoetsen intern werken zonder de presentator te deactiveren.
+Widget windowsAudienceView(FlutterView view, Widget child) => RawView(
+  view: view,
+  child: MediaQuery.fromView(
+    view: view,
+    child: FocusTraversalGroup(child: FocusScope(child: child)),
+  ),
+);
 
 /// Het veld waaronder het stijlprofiel in de openings-envelop van het
 /// publieksvenster zit. Eén constante, gedeeld door de verzender en de
@@ -118,7 +131,7 @@ class AudienceWindowApp extends StatefulWidget {
 }
 
 class _AudienceWindowAppState extends State<AudienceWindowApp> {
-  final Completer<bool> _presenterReady = Completer<bool>();
+  var _presenterReady = Completer<bool>();
   List<Slide> _slides = const [];
   String _reportLanguage = '';
   ThemeProfile _theme = const ThemeProfile();
@@ -352,15 +365,19 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
   /// `AudienceWindowHandle.open`, dus zonder retry zou het meldingsmoment
   /// verdwenen zijn voordat er een ontvanger was.
   Future<void> _announceReady() async {
-    while (mounted) {
+    // Documenten ontvangen alleen pagina's. Hun presentator registreert
+    // geen terugkanaal, ook niet bij hergebruik van een X11-venster.
+    if (_docMode) return;
+    final ready = _presenterReady;
+    while (mounted && identical(ready, _presenterReady)) {
       try {
         await PresenterMethod.ready.send();
-        if (!_presenterReady.isCompleted) _presenterReady.complete(true);
+        if (!ready.isCompleted) ready.complete(true);
         return;
       } catch (e) {
         if (_permanentChannelFailure(e)) {
           logWarning('AudienceWindowApp: presenter connection failed', e);
-          if (!_presenterReady.isCompleted) _presenterReady.complete(false);
+          if (!ready.isCompleted) ready.complete(false);
           return;
         }
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -425,6 +442,8 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
         // de hele sessietoestand, en de gereed-melding laat de presentator
         // zijn volledige toestand opnieuw sturen — dezelfde handdruk als bij
         // een vers venster.
+        if (!_presenterReady.isCompleted) _presenterReady.complete(false);
+        _presenterReady = Completer<bool>();
         setState(() {
           _applyEnvelope(Map<String, dynamic>.from(m['envelope'] as Map));
         });
@@ -646,6 +665,7 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
   }
 
   void _send(PresenterMethod method, [Map<String, Object?>? arguments]) {
+    if (_docMode) return;
     unawaited(_sendWhenReady(method, arguments));
   }
 

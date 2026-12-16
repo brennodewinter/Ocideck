@@ -5,6 +5,7 @@
 // Change (2026-11-10): prepare a GTK overlay for native video without reparenting FlView.
 // Change (2026-12-10): clear GDK's current GL context before fl_view_new so the
 // second view's compositor can claim an EGL context on X11 (#3540).
+// Change: realize the hidden audience renderer before GTK draws again (#3666).
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #include "multi_window_manager.h"
@@ -141,6 +142,14 @@ std::string MultiWindowManager::Create(FlValue* args, bool is_audience) {
   gtk_widget_show(video_overlay);
   g_object_set_data(G_OBJECT(window), "ocideck-webview-container", webview_layer);
   gtk_container_add(GTK_CONTAINER(window), video_overlay);
+
+  if (is_audience && config.hidden_at_launch) {
+    // The compositor is created in FlView::realize, not in fl_view_new.
+    // Waiting for window_coverScreen lets another GTK draw bind GLX again
+    // between those two calls. Prepare the view now without mapping it.
+    gdk_gl_context_clear_current();
+    gtk_widget_realize(GTK_WIDGET(fl_view));
+  }
 
   if (!is_audience) {
     // Generic secondary windows may close without quitting the app. Match
