@@ -352,6 +352,19 @@ class PublicSurfacesTest(unittest.TestCase):
             self.assertEqual(len(api.posts), 1)
             self.assertEqual(api.posts[0][1]['inputs']['pin'], 'false')
 
+    def test_desktop_website_requires_read_only_deb_and_apt_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            stage = Path(directory)
+            selected = SimpleNamespace(channel='linux-deb', evidence=stage)
+            (stage / 'channel-manifest-linux-deb.json').write_text(json.dumps({'run_id': '42'}))
+            with patch.object(surfaces, 'release_channel_control_publish', return_value=1) as check:
+                with self.assertRaisesRegex(ValueError, 'live APT'):
+                    surfaces.verify_desktop_apt(selected, stage, stage)
+                request = check.call_args.args[0]
+                self.assertTrue(request.status)
+                self.assertFalse(request.create_release)
+                self.assertEqual(request.run_id, '42')
+
     def test_complete_desktop_release_verifies_all_rows_with_one_operation(self):
         with tempfile.TemporaryDirectory() as directory:
             args = SimpleNamespace(state_dir=Path(directory), tag='v1.2.3', sha='a' * 40)
@@ -361,6 +374,7 @@ class PublicSurfacesTest(unittest.TestCase):
                 {'commit': {'sha': args.sha}},
             ] * 2
             with patch.object(surfaces, 'selected_urls', side_effect=lambda a: {a.channel: 'signed URL'}), \
+                 patch.object(surfaces, 'verify_desktop_apt') as apt, \
                  patch.object(surfaces, 'verify_pages') as verify:
                 # The verified bundle receipts are already on disk after asset publication.
                 directory = args.state_dir / args.tag
@@ -378,6 +392,8 @@ class PublicSurfacesTest(unittest.TestCase):
                     self.assertEqual(surfaces.website_release(args, api), proof)
                     self.assertEqual(surfaces.website_release(args, api), proof)
                     website.assert_called_once()
+                self.assertEqual(apt.call_count, 2)
+                self.assertEqual(apt.call_args.args[0].channel, 'linux-deb')
                 self.assertEqual(set(verify.call_args.args[1]), set(surfaces.ROW_KEYS))
                 macos = SimpleNamespace(**vars(args), channel='macos')
                 self.assertEqual(surfaces.website_completed(macos), proof)

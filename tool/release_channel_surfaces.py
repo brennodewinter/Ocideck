@@ -383,6 +383,15 @@ def website(args, api, expected=None):
     return save(args, 'website', proof)
 
 
+def verify_desktop_apt(selected, state_dir, stage):
+    # The combined website route does not call public() for individual rows.
+    manifest = read_json(selected.evidence / 'channel-manifest-linux-deb.json')
+    verify = SimpleNamespace(**vars(selected), state_dir=state_dir, dist=stage / 'dist',
+                             run_id=manifest['run_id'], release_id='auto', create_release=False, status=True)
+    if release_channel_control_publish(verify):
+        raise ValueError('Signed Debian release or live APT package differs')
+
+
 def website_release(args, api):
     release_channel.identity(args.tag, args.sha, 'web')
     state = args.state_dir.resolve() / args.tag
@@ -395,8 +404,12 @@ def website_release(args, api):
             raise ValueError('website update requires a stable public tag on the exact source')
         for channel in ROW_KEYS:
             operation = read_json(state / (channel + '-operation.json'))
-            expected.update(selected_urls(SimpleNamespace(tag=args.tag, sha=args.sha, channel=channel,
-                controller_sha=operation['controller'], evidence=state / (channel + '-candidate') / 'evidence')))
+            stage = state / (channel + '-candidate')
+            selected = SimpleNamespace(tag=args.tag, sha=args.sha, channel=channel,
+                controller_sha=operation['controller'], evidence=stage / 'evidence')
+            expected.update(selected_urls(selected))
+            if channel == 'linux-deb':
+                verify_desktop_apt(selected, args.state_dir, stage)
         nonce = sha256((args.tag + args.sha).encode()).hexdigest()[:32]
         selected = SimpleNamespace(state_dir=args.state_dir, tag=args.tag, sha=args.sha,
                                    channel='desktop', website=True, operation_id=nonce)

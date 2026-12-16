@@ -19,6 +19,16 @@ from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 args=sys.argv[1:]
 assert 'secret-test-token' not in ' '.join(args)
+if args[0]=='--disable':
+    assert 'secret-test-token' not in sys.stdin.read()
+    prefix='https://pawprint.vigilis.online/api/packages/LibreKAT/debian/'
+    assert args[-1].startswith(prefix)
+    path=args[-1][len(prefix):]
+    fixture={'dists/stable/main/binary-amd64/Packages':'TEST_INDEX',
+             'pool/stable/main/ocideck_0.7.7_amd64.deb':'TEST_POOL',
+             'repository.key':'TEST_RELEASE','dists/stable/InRelease':'TEST_RELEASE'}[path]
+    Path(args[args.index('--output')+1]).write_bytes(Path(os.environ[fixture]).read_bytes())
+    print('200',end='');sys.exit()
 config=sys.stdin.read()
 assert 'secret-test-token' in config
 state_path=Path(os.environ['FAKE_STATE']); s=json.loads(state_path.read_text())
@@ -180,6 +190,58 @@ class PublishTests(unittest.TestCase):
         self.state = json.loads(self.state_file.read_text())
         self.assertNotIn('secret-test-token', result.stdout + result.stderr)
         return result
+
+    def test_deb_requires_signed_apt_pool_before_receipt_and_during_read_only_resume(self):
+        self.channel = 'linux-deb'
+        for path in [*self.dist.iterdir(), *self.proof.iterdir()]:
+            path.unlink()
+        (self.dist / 'ocideck-linux-amd64-0.7.7.deb').write_bytes(b'deb bytes')
+        subprocess.run(['python3', str(ROOT / 'tool/release_channel.py'), 'create', '--tag', 'v0.7.7',
+                        '--sha', SHA, '--controller-sha', CONTROLLER, '--channel', self.channel, '--run-id', '9',
+                        '--dist', str(self.dist), '--output', str(self.proof / 'channel-manifest-linux-deb.json')],
+                       check=True, capture_output=True)
+        for name in ('channel-manifest-linux-deb.json', 'SHA256SUMS.linux-deb'):
+            (self.proof / (name + '.minisig')).write_bytes(b'signature')
+        gate = str(self.state['quality_runs']['linux-gate.yml'][0]['id'])
+        self.state['quality_jobs_by_run'] = {gate: [{'name': 'gate-linux', 'status': 'success'}]}
+        self.state['jobs'].append({'name': '.deb proef op een schone Ubuntu', 'status': 'success'})
+        binary = self.path / 'bin'
+        (binary / 'gpg').write_text('#!/bin/sh\nexit 0\n')
+        (binary / 'gpgv').write_text("""#!/bin/sh
+echo '[GNUPG:] VALIDSIG D73A575A0612E6BF62F8D781F511E50F5E3E9997' >&2
+cat "$TEST_RELEASE"
+""")
+        (binary / 'gpg').chmod(0o755)
+        (binary / 'gpgv').chmod(0o755)
+        release = self.path / 'Release'
+        index = self.path / 'Packages'
+        pool = self.path / 'public.deb'
+        self.env.update(TEST_RELEASE=str(release), TEST_INDEX=str(index), TEST_POOL=str(pool))
+        digest = hashlib.sha256(b'deb bytes').hexdigest()
+        index.write_text('Package: ocideck\nArchitecture: amd64\nVersion: 0.7.7\n'
+                         'Filename: pool/stable/main/ocideck_0.7.7_amd64.deb\n'
+                         f'Size: 9\nSHA256: {digest}\n')
+        release.write_text('Suite: stable\nCodename: stable\nComponents: main\nArchitectures: amd64\n'
+                           f'SHA256:\n {hashlib.sha256(index.read_bytes()).hexdigest()} '
+                           f'{index.stat().st_size} main/binary-amd64/Packages\n')
+        pool.write_bytes(b'wrong deb')
+        result = self.run_publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Public APT package bytes differ', result.stderr)
+        self.assertFalse((self.path / 'receipt.json').exists())
+        self.assertFalse(self.state['locked'])
+        uploads = self.state['upload_attempts'].copy()
+        pool.write_bytes(b'deb bytes')
+        result = self.run_publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.state['upload_attempts'], uploads)
+        self.assertTrue((self.path / 'receipt.json').is_file())
+        self.verify_only = True
+        pool.write_bytes(b'wrong deb')
+        result = self.run_publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Public APT package bytes differ', result.stderr)
+        self.assertEqual(self.state['lease_posts'], 2)
 
     def test_debian13_requires_its_own_successful_consumer(self):
         self.channel = 'linux-debian13'

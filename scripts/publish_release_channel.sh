@@ -369,6 +369,16 @@ def main():
             raise ValueError('publish lease ownership not proven; inspect remote lock')
         lease_owned = True
 
+    def release_lease():
+        if data(lock_path).get('commit', {}).get('id') != args.controller_sha:
+            raise ValueError('remote publish lease changed; inspect before unlocking')
+        request(lock_path, method='DELETE', expected='204')
+
+    def check_apt(stage):
+        if args.channel == 'linux-deb':
+            from release_apt_control import ensure
+            ensure(args, verified, stage, data, request)
+
     with tempfile.TemporaryDirectory(prefix='ocideck-publish-') as temp:
         require_space(Path(temp).resolve() if args.verify_only else Path(args.staging_dir),
                       sum(file.stat().st_size for file in files))
@@ -413,6 +423,7 @@ def main():
                 readback(current[file.name], Path(temp) / 'status-download', file.stat().st_size)
                 if channel.file_hash(Path(temp) / 'status-download') != channel.file_hash(file):
                     raise ValueError('public asset readback differs')
+            check_apt(stage)
             print(json.dumps({'status': 'verified', 'release_id': args.release_id,
                               'source': args.sha, 'controller_sha': args.controller_sha,
                               'run_id': args.run_id, 'channel': args.channel, 'mirror_source': args.sha}, sort_keys=True))
@@ -512,6 +523,13 @@ def main():
             readback(current[file.name], Path(temp) / 'public-download', file.stat().st_size)
             if channel.file_hash(Path(temp) / 'public-download') != channel.file_hash(file):
                 raise ValueError('public asset readback differs')
+        # Public assets are immutable and fully reconciled at this point.
+        # A separate, serialized package writer owns the APT transaction.
+        try:
+            check_apt(stage)
+        except Exception:
+            release_lease()
+            raise
         receipt = {'schema': 1, 'release_id': args.release_id, 'run_id': args.run_id,
                    'tag': args.tag, 'source': args.sha, 'controller_sha': args.controller_sha,
                    'channel': args.channel, 'mirror_source': args.sha, 'files': {file.name: channel.file_hash(file) for file in snapshots}}
@@ -539,9 +557,7 @@ def main():
                 os.close(directory)
         finally:
             pending.unlink()
-        if data(lock_path).get('commit', {}).get('id') != args.controller_sha:
-            raise ValueError('remote publish lease changed; inspect before unlocking')
-        request(lock_path, method='DELETE', expected='204')
+        release_lease()
         print(json.dumps(receipt, sort_keys=True))
 
 try:
