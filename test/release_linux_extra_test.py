@@ -58,3 +58,58 @@ class LinuxExtraTests(unittest.TestCase):
                 code, output, _ = self.run_checks(fail=command)
                 self.assertNotEqual(code, 0)
                 self.assertEqual(output, 'resultaat=rood\n')
+
+
+class WatchLinuxExtraTests(unittest.TestCase):
+    def setUp(self):
+        from scripts import watch_linux_extra
+        self.watch = watch_linux_extra
+        self.run = dict(id=19, workflow_id='linux-extra.yml', commit_sha='a' * 40)
+        self.job = dict(id=12, run_id=19, task_id=20, attempt=1, name='controle',
+                        runs_on=['ocideck-linux-extra'], status='failure')
+        self.detail = dict(self.job, steps=[
+            dict(name='Tests', status='failure', started='19:02:22', stopped='19:14:25'),
+            dict(name=watch_linux_extra.END_STEP, status='cancelled', started=None, stopped=None),
+            dict(name='Complete job', status='failure', started='19:14:25', stopped='19:14:25'),
+        ])
+        self.rows = {
+            '/runs/19': self.run,
+            '/runs/19/jobs': [self.job],
+            '/jobs/12': self.detail,
+        }
+
+    def check(self):
+        return self.watch.decision(19, 'a' * 40, self.rows.__getitem__)
+
+    def test_only_interrupted_work_is_repeated(self):
+        self.assertEqual(self.check(), 'retry')
+        self.detail['steps'][1]['status'] = 'success'
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_incomplete_or_conflicting_evidence_does_not_trigger_a_retry(self):
+        self.detail['steps'][-1]['stopped'] = '19:14:30'
+        with self.assertRaises(ValueError):
+            self.check()
+        self.detail['steps'] = []
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_success_in_progress_and_cancellation(self):
+        for status in ('running', 'waiting', 'blocked'):
+            self.job['status'] = status
+            self.assertEqual(self.check(), 'wait')
+        self.job['status'] = 'success'
+        self.assertEqual(self.check(), 'done')
+        self.job['status'] = 'cancelled'
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_different_source_or_attempt_never_retried(self):
+        self.detail['attempt'] += 1
+        with self.assertRaises(ValueError):
+            self.check()
+        self.detail['attempt'] = 1
+        self.run['commit_sha'] = '0' * 40
+        with self.assertRaises(ValueError):
+            self.check()

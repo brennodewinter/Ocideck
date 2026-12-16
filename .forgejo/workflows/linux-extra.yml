@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# Houd bij een slapende Mac een plaats vrij voor de controle naast de bewaking.
+concurrency:
+  group: linux-extra
+  cancel-in-progress: false
+
 jobs:
   controle:
     runs-on: ${{ inputs.route == 'pawprint' && 'docker' || 'ocideck-linux-extra' }}
@@ -19,8 +24,6 @@ jobs:
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
       options: --cpus 4 --memory 8g
-    outputs:
-      resultaat: ${{ steps.tests.outputs.resultaat }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -28,14 +31,17 @@ jobs:
       - id: tests
         name: Releasekanalen en Linux-broncode
         run: sh scripts/check_linux_extra.sh
+      - name: Einde op de runner
+        if: ${{ always() }}
+        run: echo 'De runner heeft zijn laatste stap bereikt.'
 
-  # Een echte testfout blijft rood. Laat hoogstens één keer de vaste runner
-  # dezelfde commit controleren als de extra runner geen uitslag kon leveren.
+  # Bij verlies van de heartbeat laat Forgejo een job met needs geblokkeerd.
+  # Bewaak deze uitvoering daarom zelfstandig op de reserve, zonder toegang
+  # tot de releasegeheimen en zonder een algemene Docker-plaats te bezetten.
   hervatten:
-    needs: controle
-    if: ${{ always() && needs.controle.result == 'failure' && needs.controle.outputs.resultaat == '' && inputs.route != 'pawprint' }}
-    runs-on: docker
-    timeout-minutes: 15
+    if: ${{ inputs.route != 'pawprint' }}
+    runs-on: ocideck-linux-reserve
+    timeout-minutes: 50
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
       options: --cpus 4 --memory 8g
@@ -43,4 +49,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - run: sh scripts/check_linux_extra.sh
+      - id: bewaking
+        run: python3 scripts/watch_linux_extra.py
+      - name: Controleer de eindstand en herstel alleen bij uitval
+        env:
+          ACTION: ${{ steps.bewaking.outputs.action }}
+        run: |
+          case "$ACTION" in
+            done) echo 'Eerste controle geslaagd.' ;;
+            retry) sh scripts/check_linux_extra.sh ;;
+            *) echo 'Geen betrouwbare eindstand.' >&2; exit 1 ;;
+          esac
