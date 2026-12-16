@@ -84,6 +84,55 @@ Meet de nieuwe opzet bij de volgende echte release. Beide Linux-runners delen
 de capaciteit van de server; de overlappende tijd is geen belofte over de
 besparing. De vieruurdoelstelling en de vereiste bewijzen gelden onverkort.
 
+## Automatische Linux-tests bij releases (#3679)
+
+Zodra de releasecontroller de nieuwe branch
+`codex/release-candidate-vX.Y.Z-<40 hexadecimale tekens>` naar Pawprint
+pusht, start `linux-worker.yml` op de MacBook. De SHA in de naam moet de
+uitgecheckte commit zijn. De twee verplichte suitejobs van `linux-gate.yml`
+draaien altijd op Pawprint. De statische controle, benchmarks en pakketproeven
+blijven op hun eigen plaats. De nachtelijke controle draait de gewone suite.
+
+`scripts/linux_release_suite.py` leest alle `test/**/*_test.dart` uit de
+Git-boom en verdeelt de bestanden op grootte over vier groepen. Beide
+serverjobs draaien één groep. De MacBook draait de andere twee samen.
+Alle jobs gebruiken dezelfde uitsluitingen en stoppen bij de eerste fout.
+De server controleert vóór hergebruik de bron, uitvoering, taak, poging,
+runner, geslaagde stappen en de bevestiging met de hash van de bestandslijst.
+Het JSON-testrapport staat bij de uitvoering op de MacBook.
+
+| Toestand van de MacBook | Gedrag van Pawprint |
+| --- | --- |
+| Niet gestart of geen bereikbaar resultaat | Beide jobs nemen meteen elk hun eigen groep en één extra groep mee. |
+| Gestart en nog bezig | Na de eerste groep controleert elke job de uitkomst opnieuw. Zolang de worker nog actief lijkt, volgt hoogstens tien minuten aan wachttijd plus de API-aanroepen. |
+| Uitgevallen, ongeldige bevestiging of geen tijdige uitslag | De job draait alleen zijn ontbrekende groep op dezelfde commit. De lokale rapporten blijven apart beschikbaar als `test-report.json` en `test-report-recovery.json`. |
+| Bevestigde testfout met geslaagde eindstap | De verplichte suitejob faalt. Bekijk de fout in de workerlog. |
+
+De MacBook mag voor dit Linux-werk slapen. Het opnieuw opstarten van een
+onderbroken testgroep gebeurt op Pawprint. Een wachtrij of afgebroken
+worker op de MacBook blokkeert de serverjobs niet. De macOS-bouw en lokale
+releasebesturing hebben wél een actieve Mac nodig. Meet de volledige release
+tot en met de laatste openbare verificatie afzonderlijk.
+
+### Beheer van de releaseworker
+
+Alleen de geïsoleerde Linux-VM van de MacBook heeft het extra label
+`ocideck-linux-release`. De systemd-service `ocideck-linux-release.service`
+draait buiten de job als root in die VM. De service voert
+`scripts/attest_linux_worker.py --image <gepinde image met digest> --key /etc/ocideck-linux-release/worker.key`
+uit. De private Ed25519-sleutel blijft in de VM met modus 0600. De service
+bevestigt de identiteit van de container, diens isolatie en de grenzen van
+vier CPU's en 8 GiB. De job vergelijkt de handtekening met de publieke
+sleutel in `tool/enforce_linux_worker.cjs`, de kernelgrenzen en de actuele
+taak in Forgejo. De job krijgt geen toegang tot Docker of ondertekensleutels.
+
+Werk bij een nieuwe Flutter-pin zowel de twee runnerlabels als het
+servicedigest bij. Vervang bij een nieuwe VM ook de publieke sleutel via
+review. Controleer `systemctl status ocideck-linux-release` in het
+Colima-profiel `ocideck-ci` en controleer bij de eerstvolgende kandidaat
+de stap **Runner controleren**. Gebruik de handmatige diagnose hieronder
+voor een losse prestatietest.
+
 ## Extra Linux-runner op de MacBook (#3677)
 
 Kies in Pawprint Actions **Linux-hulp** en selecteer de branch. De

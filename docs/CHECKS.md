@@ -2572,6 +2572,14 @@ both job results, as the first failure remains visible. Choose `pawprint`
 to compare with the regular Docker runner. These diagnostics are independent
 of the required release gates. See [runner operations](RELEASE_OPERATIONS.md).
 
+### `.forgejo/workflows/linux-worker.yml` — release candidate push
+
+The MacBook VM runs a deterministic portion of the Linux test files.
+Both required Linux suite jobs remain on Pawprint. Each server job runs
+its share of the extra work if the worker has no verified result on the
+same source. The worker runs independently so a sleeping laptop cannot
+block the required jobs. See [runner operations](RELEASE_OPERATIONS.md).
+
 ### `.forgejo/workflows/linux-gate.yml` — nightly `schedule` **and on demand** (`workflow_dispatch`)
 - **gate-linux** — the gate that `ci.yml` used to be, now on the prebaked CI
   image (`pawprint.vigilis.online/librekat/ocideck-ci:flutter-<pin>`, same as
