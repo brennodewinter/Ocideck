@@ -50,6 +50,15 @@ def digest(files):
     return hashlib.sha256('\n'.join(sorted(files)).encode()).hexdigest()
 
 
+def optional_on_vm(name):
+    # Flutter rapporteert voor volledig uitgesloten bibliotheken geen suite.
+    # Vraag álle paden aan en accepteer uitsluitend de expliciete uitzonderingen
+    # uit de testopdracht wanneer een pad niet in het rapport voorkomt.
+    source = Path(name).read_text()
+    return re.search(r"""^@(?:TestOn\(['"]browser['"]\)|Tags\(\[['"](?:golden|codec-matrix|benchmark)['"]\]\))$""",
+                     source, re.MULTILINE) is not None
+
+
 def run_tests(files, report=REPORT):
     report.parent.mkdir(exist_ok=True)
     report.unlink(missing_ok=True)
@@ -60,13 +69,21 @@ def run_tests(files, report=REPORT):
                     'TEST_SHARD_FLAGS=--fail-fast ' + ' '.join(sorted(files))], check=True)
     last = {}
     count = 0
+    loaded = set()
+    root = Path.cwd()
     with report.open() as stream:
         for line in stream:
             last = json.loads(line)
+            if last['type'] == 'suite':
+                path = Path(last['suite']['path'])
+                loaded.add(str(path.relative_to(root) if path.is_absolute() else path))
             if last['type'] == 'testDone' and not last['hidden']:
                 count += 1
     if not count or last['type'] != 'done' or last.get('success') is not True:
         raise ValueError('Onvolledig Linux-testrapport')
+    missing = [name for name in set(files) - loaded if not optional_on_vm(name)]
+    if missing or loaded - set(files):
+        raise ValueError(f'Linux-testrapport wijkt af, {len(missing)} bestanden ontbreken')
     return dict(report=hashlib.sha256(report.read_bytes()).hexdigest(), tests=count)
 
 
@@ -92,7 +109,8 @@ def verified(run, job, steps, sha, files, read):
     lines = read(f"/jobs/{job['id']}/logs?attempt={job['attempt']}&step={step['number']}&format=ndjson", logs=True)
     proof, = [json.loads(line[len(PREFIX):]) for line in lines if line.startswith(PREFIX)]
     return (proof['source'] == sha and proof['run'] == run['id'] and proof['files'] == digest(files)
-            and proof['tests'] > 0 and re.fullmatch('[a-f0-9]{64}', proof['report']))
+            and type(proof['tests']) is int and proof['tests'] > 0
+            and re.fullmatch('[a-f0-9]{64}', proof['report']))
 
 
 def status(sha, ref, files, read=get):
