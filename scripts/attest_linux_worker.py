@@ -100,6 +100,10 @@ def check_container(cid, image):
     else:
         require(before['HostConfig.NanoCpus'] == NANO_CPUS and four, 'bestaande CPU-grens')
     after = inspect(cid)
+    # Docker levert volumes in willekeurige volgorde. Vergelijk elk volledig
+    # volume en blijf wijzigingen van bron, type of bestemming afwijzen.
+    for snapshot in (before, after):
+        snapshot['Mounts'] = sorted(snapshot['Mounts'], key=lambda m: m['Destination'])
     require(after == {**before, 'HostConfig.NanoCpus': NANO_CPUS}
             and kernel_limits(after['State.Pid'], cid)[1], 'hercontrole')
     return dict(schema='ocideck-linux-worker-v1', container=cid, hostname=after['Config.Hostname'],

@@ -66,6 +66,14 @@ class WorkerTests(unittest.TestCase):
         docker.assert_not_called()
         self.assertNotIn('.Config.Env', host.INSPECT)
 
+    def test_mount_order_may_change_but_volume_identity_must_match(self):
+        swapped = valid()
+        swapped['Mounts'].reverse()
+        self.assertEqual(self.check(valid(), swapped)['task'], 123)
+        swapped['Mounts'][0]['Source'] = '/other'
+        with self.assertRaises(ValueError):
+            self.check(valid(), swapped)
+
     def test_kernel_belongs_to_inspected_process(self):
         for scope in (CID, 'docker-' + CID + '.scope'):
             with patch.object(Path, 'read_text', side_effect=[
