@@ -98,7 +98,7 @@ Future<void> importDocument(
       );
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         _notImportedSummary(l10n, result.notImported) ??
             l10n.d('Document geïmporteerd.'),
       ),
@@ -308,9 +308,7 @@ String documentImportLabel(AppLocalizations l10n) =>
 /// De melding-met-uitweg als een mislukte "Openen" een document of spreadsheet
 /// bleek (`.docx`/`.odt`/`.xlsx`/`.ods`), als kant-en-klare [SnackBar] — of
 /// `null` wanneer [sourceName] er geen is (dan blijft de gewone open-fout
-/// staan). Eenvoudiger dan de presentatie-variant: de documentimport zit niet
-/// achter de module Importeren, dus er is maar één uitweg — de knop
-/// [onImport] die het al-gekozen bestand converteert.
+/// staan). De knop [onImport] converteert het al gekozen bestand.
 SnackBar? documentOpenRescueSnackBar(
   AppLocalizations l10n,
   String sourceName, {
@@ -318,7 +316,7 @@ SnackBar? documentOpenRescueSnackBar(
 }) {
   if (!isImportableDocumentName(sourceName)) return null;
   return SnackBar(
-    content: Text(
+    content: CopyableMessage(
       l10n.d('OciDeck kan dit bestand importeren naar een nieuw document.'),
     ),
     duration: const Duration(seconds: 8),
@@ -327,11 +325,8 @@ SnackBar? documentOpenRescueSnackBar(
   );
 }
 
-/// Het omgekeerde van de import-gedachte: [name] zelf bepaalt welke importeur
-/// hem oppakt — een document of spreadsheet gaat naar [importDocument], een
-/// presentatie naar [importPresentation]. Gedeeld door elke plek waar de
-/// bestandsnaam de enige verdachte is: de uitweg-snackbar van een mislukte
-/// "Openen" en de bestand-uit-een-drop.
+/// De bestandsnaam kiest de importeur voor de al gelezen bytes. Presentaties
+/// gaan direct naar de import, documenten via de actie in de melding.
 Future<void> importNamedFile(
   BuildContext context,
   WidgetRef ref, {
@@ -340,7 +335,7 @@ Future<void> importNamedFile(
 }) async {
   if (isImportableDocumentName(name)) {
     await importDocument(context, fileOverride: (bytes: bytes, name: name));
-  } else {
+  } else if (isImportablePresentationName(name)) {
     await importPresentation(
       context,
       ref,

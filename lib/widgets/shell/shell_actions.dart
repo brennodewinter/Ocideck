@@ -15,31 +15,20 @@ void _reportOpenFailure(
   OpenResult result, {
   OpenFailure? reason,
   String? sourceName,
-  bool importModuleAvailable = false,
   VoidCallback? onImport,
-  VoidCallback? onOpenSettings,
   Future<void> Function()? onRecover,
 }) {
-  // Koos de gebruiker via "Openen" eigenlijk een presentatie of een
-  // kantoorbestand, dan is import de bedoeling: een melding mét uitweg, niet
-  // doodlopen op "OciDeck opent Markdown". Dezelfde [onImport] dient beiden —
-  // hij kiest zelf zijn importeur aan de naam.
+  // Een document of spreadsheet kan alsnog via de actie worden geïmporteerd.
+  // Presentaties zijn al vóór de Markdown-lezing naar hun importeur gegaan.
   if (sourceName != null &&
+      onImport != null &&
       (result == OpenResult.unreadable ||
           result == OpenResult.notAPresentation)) {
-    final bar =
-        presentationOpenRescueSnackBar(
-          l10n,
-          sourceName,
-          importModuleAvailable: importModuleAvailable,
-          onImport: onImport ?? () {},
-          onOpenSettings: onOpenSettings ?? () {},
-        ) ??
-        documentOpenRescueSnackBar(
-          l10n,
-          sourceName,
-          onImport: onImport ?? () {},
-        );
+    final bar = documentOpenRescueSnackBar(
+      l10n,
+      sourceName,
+      onImport: onImport,
+    );
     if (bar != null) {
       messenger.showSnackBar(bar);
       return;
@@ -65,7 +54,9 @@ void _reportOpenFailure(
         (reason == OpenFailure.unreadable || reason == OpenFailure.corrupt);
     messenger.showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: CopyableMessage(message),
+        duration: const Duration(seconds: 8),
+        persist: false,
         action: recoverable
             ? SnackBarAction(
                 label: l10n.d('Herstel een kopie'),
@@ -94,7 +85,7 @@ Future<void> recoverDeckCopy(
     final copy = result.recoveredMarkdownPath;
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           copy != null
               ? l10n.d(
                   'Herstelkopie staat in een nieuwe map naast het origineel.',
@@ -312,6 +303,30 @@ Future<void> _openPdfBytes(
   await PdfEvidenceViewer.open(context, bytes: bytes, fileName: fileName);
 }
 
+/// Importeer het al gekozen bestand zonder de bestandskiezer te heropenen.
+Future<void> _importOfficePath(
+  BuildContext context,
+  WidgetRef ref,
+  String path,
+) async {
+  final Uint8List bytes;
+  try {
+    bytes = await File(path).readAsBytes();
+  } on FileSystemException catch (error) {
+    logWarning('Importeren: bestand niet leesbaar', error);
+    if (context.mounted) {
+      _reportOpenFailure(
+        ScaffoldMessenger.of(context),
+        context.l10n,
+        OpenResult.unreadable,
+      );
+    }
+    return;
+  }
+  if (!context.mounted) return;
+  await importNamedFile(context, ref, bytes: bytes, name: p.basename(path));
+}
+
 /// Open elk gekozen bestand in zijn eigen tabblad, in de gekozen volgorde; het
 /// laatste blijft het actieve. Eén onleesbaar bestand mag de rest niet
 /// afbreken — dezelfde afspraak als bij sleep-en-neerzetten.
@@ -329,11 +344,8 @@ Future<void> _openPickedPaths(
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final tabs = ref.read(tabsProvider.notifier);
-  // Wacht op de geladen module-stand vóór de melding gekozen wordt: vlak na de
-  // start leest de reveal anders nog de ladende default (#1209).
-  final importModuleAvailable = await importModuleRevealedWhenReady(ref);
-  if (!context.mounted) return;
   for (final path in paths) {
+    if (!context.mounted) return;
     if (p.extension(path).toLowerCase() == '.pdf') {
       await _openPdfPath(context, path);
       if (!context.mounted) return;
@@ -344,6 +356,10 @@ Future<void> _openPickedPaths(
     // (#2932). Annuleren daar is afgehandeld — de volgende keuze volgt.
     if (await openHandoffOrMedia(context, ref, path)) continue;
     if (!context.mounted) return;
+    if (isImportablePresentationName(path)) {
+      await _importOfficePath(context, ref, path);
+      continue;
+    }
     final openResult = await tabs.openFileByPath(
       path,
       selectIndex: single ? selectIndex : null,
@@ -359,29 +375,12 @@ Future<void> _openPickedPaths(
       openResult,
       reason: ref.read(openFailureProvider),
       sourceName: single ? path : null,
-      importModuleAvailable: importModuleAvailable,
       // #2880: de herstelroute is er alleen voor een plat pad — een
       // pakket-import of een versie uit git heeft hier geen bronmap.
       onRecover: p.extension(path).toLowerCase() == '.md'
           ? () => recoverDeckCopy(context, ref, path)
           : null,
-      // Pad al bekend: importeer zonder de bestandskiezer opnieuw te openen.
-      // De naam bepaalt welke importeur — een `.docx`/`.xlsx` hoort bij de
-      // documentimport, een `.pptx`/`.odp` bij de presentatie-import.
-      onImport: single
-          ? () async {
-              final bytes = await File(path).readAsBytes();
-              if (context.mounted) {
-                await importNamedFile(
-                  context,
-                  ref,
-                  bytes: bytes,
-                  name: p.basename(path),
-                );
-              }
-            }
-          : null,
-      onOpenSettings: () => SettingsDialog.show(context),
+      onImport: single ? () => _importOfficePath(context, ref, path) : null,
     );
   }
 }
@@ -453,7 +452,7 @@ Future<({OpenResult result, bool routed})> _importUrlWeb(
   // browser mag alleen lezen van servers die dat expliciet toestaan.
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         '${l10n.d('Kon van deze URL geen bestand ophalen.')}\n'
         '${l10n.d('Let op: de webversie kan alleen ophalen van servers die dit toestaan (CORS).')}',
       ),
@@ -524,19 +523,23 @@ Future<void> _openFromGit(
   } on GitForgeException catch (e) {
     // De uitzondering draagt al een uitlegbare tekst; die is voor de gebruiker
     // bedoeld, dus toon hem in plaats van een eigen samenvatting.
-    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    messenger.showSnackBar(SnackBar(content: CopyableMessage(e.message)));
   } on GitCliException catch (e) {
     // Het native plane faalt met git's stderr in een GitCliException. Zonder
     // deze tak verdween een clone-fout (verkeerd token, repo weg, foute of lege
     // branch) stil in runZonedGuarded en opende er niets. Classificeer de stderr
     // naar dezelfde begrijpelijke melding als de REST-weg.
     logWarning('shell: git clone/openen mislukt', e);
-    messenger.showSnackBar(SnackBar(content: Text(userFacingError(l10n, e))));
+    messenger.showSnackBar(
+      SnackBar(content: CopyableMessage(userFacingError(l10n, e))),
+    );
   } catch (e, s) {
     // Vangnet: een niet-git-fout (een schrijffout in de clone, een te groot
     // pakket) mag evenmin stil eindigen — dan opent er niets zonder reden.
     logError('shell: git openen mislukt', e, s);
-    messenger.showSnackBar(SnackBar(content: Text(userFacingError(l10n, e))));
+    messenger.showSnackBar(
+      SnackBar(content: CopyableMessage(userFacingError(l10n, e))),
+    );
   }
 }
 

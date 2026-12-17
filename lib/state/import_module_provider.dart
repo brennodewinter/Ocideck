@@ -62,22 +62,6 @@ final importModuleRevealProvider = Provider<bool>((ref) {
       ref.watch(importHasContentProvider);
 });
 
-/// De reveal-stand, maar pas nádat de opgeslagen voorkeur is geladen (#1209).
-///
-/// Waarom niet gewoon [importModuleRevealProvider] lezen: de schakelaar wordt
-/// asynchroon uit `SharedPreferences` geladen, dus vlak na de start leest hij
-/// nog de veilige default (uit). Een éénmalige beslissing die dán valt — de
-/// "wat nu"-melding bij het openen of slepen van een `.pptx`/`.odp`/`.key` —
-/// zou de module als uit zien terwijl hij aan staat, en de gebruiker naar de
-/// instellingen sturen voor iets dat al aan is. De banier-nudges toetsen dit al
-/// op `state.loading`; deze helper geeft de open-paden dezelfde zekerheid door
-/// eerst op het laden te wachten. Is het laden al klaar, dan keert hij in
-/// dezelfde microtaak terug — geen merkbare vertraging in het gewone geval.
-Future<bool> importModuleRevealedWhenReady(WidgetRef ref) async {
-  await ref.read(importModuleProvider.notifier).ready;
-  return ref.read(importModuleRevealProvider);
-}
-
 class ImportModuleState {
   /// Of de module aan staat. Standaard uit.
   final bool enabled;
@@ -100,8 +84,16 @@ class ImportModuleNotifier extends Notifier<ImportModuleState> {
   final Completer<void> _ready = Completer<void>();
 
   /// Wacht tot de opgeslagen stand geladen is; keert meteen terug als dat al zo
-  /// is. Zie [importModuleRevealedWhenReady].
+  /// is.
   Future<void> get ready => _ready.future;
+
+  /// Een expliciet geopende presentatie activeert ook de menu-ingang (#3706).
+  /// Laat de opgeslagen voorkeur eerst binnenkomen zodat die een vroege
+  /// activering bij het openen van een link niet meer kan overschrijven.
+  Future<void> enableForPresentation() async {
+    await ready;
+    if (ref.mounted && !state.enabled) await setEnabled(true);
+  }
 
   @override
   ImportModuleState build() {
@@ -112,6 +104,7 @@ class ImportModuleNotifier extends Notifier<ImportModuleState> {
   Future<void> _initialize() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (!ref.mounted) return;
       state = ImportModuleState(
         enabled: prefs.getBool(_enabledKey) ?? false,
         loading: false,
@@ -120,7 +113,7 @@ class ImportModuleNotifier extends Notifier<ImportModuleState> {
       // Onleesbare voorkeuren: de module blijft uit — de veilige kant — maar
       // het laden stopt wél, anders blijft de kaart hangen.
       logError('ImportModuleNotifier._initialize: read module state', e, s);
-      state = state.copyWith(loading: false);
+      if (ref.mounted) state = state.copyWith(loading: false);
     } finally {
       // Ongeacht de uitkomst is de stand nu vastgesteld: wie erop wachtte mag
       // door. Alleen de eerste keer — build() draait per container één keer,

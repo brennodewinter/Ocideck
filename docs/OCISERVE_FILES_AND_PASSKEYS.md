@@ -23,9 +23,15 @@ inhouds-URL van een organisatiebestand of een gedeeld bestand op dezelfde HTTPS-
 OciDeck haalt de inhoud rechtstreeks op met de huidige browsersessie. De server
 controleert de rechten opnieuw en levert de naam in `Content-Disposition`.
 
+Bij het eerste bezoek blijft de bestandskeuze in het geopende tabblad bewaard
+terwijl je de licentie en privacyinformatie leest. Na akkoord opent OciDeck
+het gekozen bestand automatisch. Is je sessie intussen verlopen, meld je dan
+opnieuw aan bij Bestanden en klik weer op de bestandsnaam.
+
 Tekst en OciDeck-pakketten openen in een tabblad. Office-, OpenDocument- en
-Keynote-bestanden en CSV volgen de gewone importstappen. Voor presentatie-import
-gelden de module-instelling en de bevestiging van de gebruiker. Een pdf opent in
+Keynote-bestanden en CSV volgen de gewone importstappen. Bij een presentatie
+bevestig je de import. OciDeck schakelt de module Importeren automatisch in
+zodra het de presentatie met succes heeft gelezen. Een pdf opent in
 de lezer, een afbeelding als dia en audio of video in de transcriptievoorbeschouwing.
 Opslaan in de browser maakt een download. Het gedeelde origineel blijft intact.
 

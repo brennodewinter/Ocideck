@@ -99,9 +99,9 @@ Future<Uint8List?> readDroppedBytes(DropItem file) async {
   }
 }
 
-/// De importkant van een drop, gedeeld door de desktop- en webhandler: splitst
-/// [files] op naam en stuurt presentaties via de wachtrijroute (met
-/// modulepoort) en documenten/spreadsheets elk in een eigen tabblad — zie
+/// De importkant van een drop of OciServe-link. Splitst [files] op naam en
+/// stuurt presentaties via de wachtrijroute en documenten/spreadsheets elk
+/// in een eigen tabblad — zie
 /// [importDroppedDocuments]. Een lege lijst is een no-op; [context] wordt pas
 /// aangeraakt als er werk is.
 Future<void> importDroppedFiles(
@@ -113,10 +113,14 @@ Future<void> importDroppedFiles(
   final presentations = <PickedPresentation>[];
   final documents = <PickedPresentation>[];
   for (final file in files) {
-    (isImportableDocumentName(file.name) ? documents : presentations).add(file);
+    if (isImportableDocumentName(file.name)) {
+      documents.add(file);
+    } else if (isImportablePresentationName(file.name)) {
+      presentations.add(file);
+    }
   }
   if (presentations.isNotEmpty) {
-    await importDroppedPresentations(context, ref, presentations);
+    await importPresentation(context, ref, filesOverride: presentations);
   }
   if (!context.mounted) return;
   await importDroppedDocuments(context, documents);

@@ -15,6 +15,7 @@ import 'package:ocideck/services/web_asset_store.dart';
 import 'package:ocideck/state/import_module_provider.dart';
 import 'package:ocideck/state/settings_provider.dart';
 import 'package:ocideck/state/tabs_provider.dart';
+import 'package:ocideck/widgets/shell/dropped_files.dart';
 import 'package:ocideck/widgets/shell/presentation_import_action.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -405,6 +406,10 @@ void main() {
       await tester.pumpAndSettle();
       await future;
 
+      expect(
+        (await SharedPreferences.getInstance()).getBool('importModuleEnabled'),
+        isNull,
+      );
       // De leesstap zit in runAsync: het aanmaken van `TabsNotifier` start een
       // periodieke timer, en een FakeTimer blijft na de test hangen.
       var opened = true;
@@ -433,6 +438,10 @@ void main() {
     await tester.tap(find.text('Annuleren'));
     await tester.pumpAndSettle();
     await done;
+    expect(
+      (await SharedPreferences.getInstance()).getBool('importModuleEnabled'),
+      isNull,
+    );
 
     // De leestap zit in runAsync omdat `TabsNotifier` bij aanmaak een
     // periodieke timer start; een FakeTimer blijft na de test hangen.
@@ -451,7 +460,7 @@ void main() {
     await container.read(importModuleProvider.notifier).setEnabled(true);
     // Slepen deelt de route met "Presentaties importeren…": de bytes zijn al
     // gelezen, dus dit gaat rechtstreeks door de conversie naar een nieuwe tab.
-    final future = importDroppedPresentations(ctx, ref, [
+    final future = importDroppedFiles(ctx, ref, [
       (bytes: pptx(titel: 'Gesleept'), name: 'gesleept.pptx'),
     ]);
     await tester.pumpAndSettle();
@@ -471,62 +480,85 @@ void main() {
     container.dispose();
   });
 
-  testWidgets('een sleep vlak na de start ziet de opgeslagen module-stand (#1209)', (
+  testWidgets(
+    'een sleep vlak na de start ziet de opgeslagen module-stand (#1209)',
+    (tester) async {
+      // De voorkeur zegt "aan", maar wordt asynchroon geladen. kwoot's bug: een
+      // sleep/open vlak na de start valt op de nog-ladende default (uit) en toont
+      // "zet de module aan" terwijl hij al aan staat. De race zit in de
+      // reveal-beslissing en is formaat-onafhankelijk; .odp deelt exact dit pad,
+      // dus de pptx-fixture toetst hem net zo goed.
+      SharedPreferences.setMockInitialValues({
+        dismissedKey: true,
+        'importModuleEnabled': true,
+      });
+      final (container, ctx, ref) = await pump(tester);
+      // Niets wat de module-provider vooraf laadt: importDroppedFiles is
+      // het eerste dat hem raakt, precies zoals bij een verse start.
+      final future = importDroppedFiles(ctx, ref, [
+        (bytes: pptx(titel: 'Verse start'), name: 'verse-start.pptx'),
+      ]);
+      await tester.pumpAndSettle();
+      // De import-rename-dialoog verschijnt ná de conversie — bevestig de titel.
+      await tester.tap(find.text('Openen'));
+      await tester.pumpAndSettle();
+      await future;
+
+      // De helper wachtte op het laden en zag de module aan: import, geen
+      // doodlopende "zet de module aan"-melding.
+      final deck = container
+          .read(tabsProvider)
+          .current
+          ?.deckNotifier
+          .currentState
+          .deck;
+      expect(deck, isNotNull);
+      expect(deck!.slides.any((s) => s.title.contains('Verse start')), isTrue);
+      expect(find.byType(SnackBarAction), findsNothing);
+      container.dispose();
+    },
+  );
+
+  testWidgets(
+    'OciServe en slepen openen de presentatie ook met de module uit',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'importModuleEnabled': false});
+      final (container, ctx, ref) = await pump(tester);
+      final future = importDroppedFiles(ctx, ref, [
+        (bytes: pptx(titel: 'Kustvogels'), name: 'Vogelgids.PPTX'),
+      ]);
+      await tester.pumpAndSettle();
+      expect(find.text('Presentatie importeren'), findsOneWidget);
+      expect(find.byType(SnackBarAction), findsNothing);
+      await tester.tap(find.text('Importeren'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Openen'));
+      await tester.pumpAndSettle();
+      await future;
+      final deck = _openDeck(container);
+      expect(deck!.slides.any((s) => s.title.contains('Kustvogels')), isTrue);
+      expect(container.read(importModuleRevealProvider), isTrue);
+      expect(
+        (await SharedPreferences.getInstance()).getBool('importModuleEnabled'),
+        isTrue,
+      );
+      container.dispose();
+    },
+  );
+
+  testWidgets('een bestand buiten de importformaten laat de module uit', (
     tester,
   ) async {
-    // De voorkeur zegt "aan", maar wordt asynchroon geladen. kwoot's bug: een
-    // sleep/open vlak na de start valt op de nog-ladende default (uit) en toont
-    // "zet de module aan" terwijl hij al aan staat. De race zit in de
-    // reveal-beslissing en is formaat-onafhankelijk; .odp deelt exact dit pad,
-    // dus de pptx-fixture toetst hem net zo goed.
-    SharedPreferences.setMockInitialValues({
-      dismissedKey: true,
-      'importModuleEnabled': true,
-    });
     final (container, ctx, ref) = await pump(tester);
-    // Niets wat de module-provider vooraf laadt: importDroppedPresentations is
-    // het eerste dat hem raakt, precies zoals bij een verse start.
-    final future = importDroppedPresentations(ctx, ref, [
-      (bytes: pptx(titel: 'Verse start'), name: 'verse-start.pptx'),
-    ]);
+    await importDroppedFiles(ctx, ref, [(bytes: pptx(), name: 'ander.bin')]);
     await tester.pumpAndSettle();
-    // De import-rename-dialoog verschijnt ná de conversie — bevestig de titel.
-    await tester.tap(find.text('Openen'));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(
+      (await SharedPreferences.getInstance()).getBool('importModuleEnabled'),
+      isNull,
+    );
+    expect(container.read(importModuleEnabledProvider), isFalse);
     await tester.pumpAndSettle();
-    await future;
-
-    // De helper wachtte op het laden en zag de module aan: import, geen
-    // doodlopende "zet de module aan"-melding.
-    final deck = container
-        .read(tabsProvider)
-        .current
-        ?.deckNotifier
-        .currentState
-        .deck;
-    expect(deck, isNotNull);
-    expect(deck!.slides.any((s) => s.title.contains('Verse start')), isTrue);
-    expect(find.byType(SnackBarAction), findsNothing);
-    container.dispose();
-  });
-
-  testWidgets('een gesleepte presentatie zonder module wijst naar instellingen', (
-    tester,
-  ) async {
-    // De module staat standaard uit; niets aanzetten.
-    final (container, ctx, ref) = await pump(tester);
-    // Staat de module uit, dan importeert slepen niet stil: dezelfde uitweg als
-    // bij "Openen" — een melding met een knop naar de instellingen, geen tab.
-    await importDroppedPresentations(ctx, ref, [
-      (bytes: pptx(), name: 'gesleept.pptx'),
-    ]);
-    await tester.pump();
-
-    var opened = true;
-    await tester.runAsync(() async {
-      opened = _openDeck(container) != null;
-    });
-    expect(opened, isFalse);
-    expect(find.byType(SnackBarAction), findsOneWidget);
   });
 
   test('het menulabel komt uit de vertaling, niet uit de aanroeper', () {

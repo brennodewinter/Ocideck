@@ -226,8 +226,8 @@ staan bij de [release-downloads](https://pawprint.vigilis.online/LibreKAT/Ocidec
 - **Beginnen vanuit een presentatie die je al hebt**: een PowerPoint-, Keynote- of
   Impress-bestand kan worden omgezet naar een bewerkbaar OciDeck-deck — zie
   [Presentaties importeren](#presentaties-importeren-powerpoint-keynote-impress)
-  voor wat die omzetting wel en niet overleeft. Het zit achter de optionele module
-  *Importeren*, dus je ziet het pas als je die inschakelt.
+  voor de mogelijkheden. Bij het openen van een ondersteunde presentatie gaat
+  de module *Importeren* automatisch aan.
 - **Openen via URL**: kies **Openen via URL…** — op het welkomstscherm, achter
   *Importeren…* in het `…`-menu, of via het commandopalet — en plak de link naar
   een `.md`-bestand (opent als presentatie of document) of een `.ocideck`-pakket.
@@ -2280,15 +2280,11 @@ bijwerking fail-closed en laat het bestaande deck ongewijzigd.
 
 **… → Presentaties importeren…** maakt van een PowerPoint-bestand (`.pptx` of
 een `.potx`-sjabloon met voorbeelddia's), LibreOffice Impress-bestand (`.odp`)
-of Apple Keynote-bestand (`.key`) een echt OciDeck-deck:
-getypeerde dia's die je kunt bewerken, in gewone Marp-Markdown, geen stapel foto's
-van andermans dia's. Het zit achter de **Importeren**-module (**Instellingen →
-Uitbreidingen → Importeren**, standaard uit), dus het menu-item verschijnt zodra
-die module is aangezet. *(Gewijzigd 2026-08-03, #1158: de Importeren-module dekt nu
-alleen deze presentatie-import; OpenKAT is verhuisd naar zijn eigen integratie,
-hierboven beschreven.)* Anders dan de OpenKAT-import leest hij de bytes van het
-bestand dat je koos in plaats van een map op schijf, dus deze bestaat ook in de
-browserversie.
+of Apple Keynote-bestand (`.key`) bewerkbare dia's in Marp-Markdown. De module
+**Importeren** bepaalt of je de menuknop ziet. De module gaat automatisch aan
+als je een presentatie opent. Je kunt de instelling zelf aanpassen via
+**Instellingen → Uitbreidingen → Importeren**. Dit werkt ook in de browser.
+OpenKAT heeft een eigen integratie.
 
 **Een PowerPoint-sjabloon zonder dia's wordt een herbruikbare stijl.** Kies het
 `.potx` via dezelfde importactie. OciDeck toont eerst een voorbeeld van de
@@ -2305,26 +2301,17 @@ voorbeelddia's volgt de gewone presentatie-import; controleer de dia's en hun
 opmaak na conversie. Een leeg `.potx` in een importwachtrij wordt niet als leeg
 deck opgeslagen: importeer dat bestand afzonderlijk om de stijl te beoordelen.
 
-**Als je in plaats daarvan naar "Openen…" grijpt, wijst OciDeck je de goede kant
-op.** *(Toegevoegd 2026-08-03, #1175.)* "Openen…" is voor Markdown- en
-`.ocideck`-bestanden, dus daar een `.pptx`/`.potx`/`.odp`/`.key` kiezen liep
-vroeger dood
-op "dit bestand is geen leesbare tekst — OciDeck opent Markdown", zonder enige hint
-dat een import überhaupt bestaat. Nu herkent die melding de presentatie en biedt
-een uitweg: met de **Importeren**-module aan draagt de melding een
-**Importeren**-knop die de conversie op het net gekozen bestand start — geen noodzaak
-het menu-item te vinden of het bestand opnieuw te kiezen. Met de module nog uit
-benoemt hij wat je koos en stuurt je naar **Instellingen** om de module aan te
-zetten, in plaats van hem stilletjes in te schakelen.
+**Open de presentatie rechtstreeks.** Kies je bestand via **Openen…** of klik
+op de naam in OciServe. OciDeck start de import met het gekozen bestand.
+Verschijnt er een waarschuwing over de conversie, kies dan **Importeren** om
+door te gaan. Zodra OciDeck een geldige presentatie herkent, zet het de module
+aan en bewaart het die voorkeur. Annuleer je de waarschuwing of blijkt het
+bestand onleesbaar, dan blijft je instelling ongewijzigd.
 
-**Je kunt presentaties ook rechtstreeks op het venster slepen.** *(Toegevoegd
-2026-08-03, #1175.)* Een of meer `.pptx`/`.potx`/`.odp`/`.key`-bestanden op OciDeck laten
-vallen stuurt ze naar dezelfde import — één bestand opent direct, meerdere gaan naar
-het wachtrijdialoog (volgorde en bestemming), precies als het menu-item. Een
-gemengde sleep is prima: Markdown, afbeeldingen en presentaties nemen elk hun eigen
-route. Met de **Importeren**-module uit toont een neergelaten presentatie dezelfde
-wijzer naar **Instellingen** in plaats van stilletjes te importeren. Werkt op
-desktop en in de browser.
+**Je kunt presentaties ook naar het venster slepen.** Eén presentatie opent
+direct. Sleep je er meerdere, dan kies je de volgorde en de doelmap in de
+importwachtrij. Zowel op de desktop als in de browser kun je Markdown,
+afbeeldingen en presentaties tegelijk naar het venster slepen.
 
 Het formaat wordt bepaald door *in* het bestand te kijken, niet aan de extensie:
 een `.pptx` wordt herkend aan het presentatiedeel dat het altijd draagt, een `.odp`

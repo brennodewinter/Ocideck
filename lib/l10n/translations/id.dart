@@ -5570,10 +5570,6 @@ const _dutchSourceAddId = <String, String>{
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'Slide tujuan sudah tidak ada — presentasi hanya melanjutkan dari sini.',
   'Bewerk deze dia als markdown-bron': 'Edit slide ini sebagai sumber markdown',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Ini presentasi, bukan berkas Markdown. OciDeck dapat mengimpornya ke deck baru.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Ini presentasi, bukan berkas Markdown. Aktifkan modul Impor untuk mengubahnya menjadi deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Daftar kelemahan (78): id, judul, kategori MASVS, platform, tautan CWE, dan deskripsi singkat. Ditambah jembatan dari penomoran beta lama (hingga 0119) ke id kanonik, sehingga referensi silang MASTG tetap sesuai.',
   'Alle integraties': 'Semua integrasi',

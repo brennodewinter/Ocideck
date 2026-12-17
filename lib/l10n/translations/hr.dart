@@ -5573,10 +5573,6 @@ const _dutchSourceAddHr = <String, String>{
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'Ciljni slajd više ne postoji — prezentacija se ovdje jednostavno nastavlja.',
   'Bewerk deze dia als markdown-bron': 'Uredi ovaj slajd kao markdown izvor',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Ovo je prezentacija, a ne Markdown datoteka. OciDeck je može uvesti u novi deck.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Ovo je prezentacija, a ne Markdown datoteka. Uključite modul Uvezi da biste je pretvorili u deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Popis slabosti (78): id, naslov, MASVS kategorija, platforma, CWE poveznica i kratak opis. Uz to most od starog beta numeriranja (do 0119) do kanonskih id-ova, tako da unakrsna referenca MASTG i dalje odgovara.',
   'Alle integraties': 'Sve integracije',
