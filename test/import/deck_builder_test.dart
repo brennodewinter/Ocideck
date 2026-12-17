@@ -49,9 +49,12 @@ SourceImage _img(
   caption: caption,
 );
 
-SourceImage _positionedPng(int color, SourceImagePlacement placement) {
+SourceImage _positionedPng(
+  img.ColorRgba8 color,
+  SourceImagePlacement placement,
+) {
   final image = img.Image(width: 20, height: 20, numChannels: 4);
-  img.fill(image, color: img.ColorUint32(color));
+  img.fill(image, color: color);
   return SourceImage(
     bytes: Uint8List.fromList(img.encodePng(image)),
     ext: 'png',
@@ -173,7 +176,7 @@ void main() {
         title: 'Vier perspectieven',
         images: [
           _positionedPng(
-            0xff0000ff,
+            img.ColorRgba8(255, 0, 0, 255),
             const SourceImagePlacement(
               left: .05,
               top: .20,
@@ -182,7 +185,7 @@ void main() {
             ),
           ),
           _positionedPng(
-            0x00ff00ff,
+            img.ColorRgba8(0, 255, 0, 255),
             const SourceImagePlacement(
               left: .05,
               top: .45,
@@ -191,7 +194,7 @@ void main() {
             ),
           ),
           _positionedPng(
-            0x0000ffff,
+            img.ColorRgba8(0, 0, 255, 255),
             const SourceImagePlacement(
               left: .05,
               top: .70,
@@ -200,7 +203,7 @@ void main() {
             ),
           ),
           _positionedPng(
-            0xffffffff,
+            img.ColorRgba8(255, 255, 255, 255),
             const SourceImagePlacement(
               left: .52,
               top: .20,
@@ -221,6 +224,16 @@ void main() {
       expect(classified, hasLength(1));
       expect(classified.single.source.images, hasLength(1));
       expect(classified.single.source.images.single.isComposite, isTrue);
+      final grid = img.decodePng(classified.single.source.images.single.bytes)!;
+      final left = grid.width ~/ 4;
+      final right = 3 * grid.width ~/ 4;
+      final top = grid.height ~/ 6;
+      final middle = grid.height ~/ 2;
+      final bottom = 5 * grid.height ~/ 6;
+      expect(grid.getPixel(left, top).toList(), [255, 0, 0, 255]);
+      expect(grid.getPixel(left, middle).toList(), [0, 255, 0, 255]);
+      expect(grid.getPixel(left, bottom).toList(), [0, 0, 255, 255]);
+      expect(grid.getPixel(right, middle).toList(), [255, 255, 255, 255]);
       expect(built.deck.slides, hasLength(1));
       expect(built.deck.slides.single.type, SlideType.image);
       expect(built.deck.slides.single.imageTitleAbove, isTrue);
