@@ -8,11 +8,24 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.33] — 2026-12-17
+
+### Added
+
+- Op Linux kun je via **Twee schermen (X11)** in het snelmenu van de
+  geïnstalleerde app voor één sessie X11 of XWayland gebruiken (#3684).
+
 ### Fixed
 
+- Op Linux blijft de presentatie actief als het publieksvenster de focus
+  krijgt. Je kunt vanuit beide vensters door de dia's bladeren (#3688).
 - Bij presenteren via XWayland kan OciDeck onder Sway het publieksvenster
   zonder vooraf ingestelde regel op de zaaluitgang plaatsen. Ook bij
-  wisselen met **S** controleert OciDeck beide vensters (#3687, #3689).
+  wisselen met **S** controleert OciDeck beide vensters (#3675, #3687, #3689).
+- De Linux-pakketten voor deb, rpm en AUR herstellen de toegangsrechten
+  van de programmamappen. Dit geldt ook bij een Debian-upgrade (#3685).
+- Bij publicatie van het Debian-pakket controleert OciDeck of de ondertekende
+  APT-bron precies hetzelfde pakket aanbiedt (#3680).
 
 ## [0.7.32] — 2026-12-16
 
