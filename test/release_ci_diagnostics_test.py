@@ -32,7 +32,21 @@ class GateDiagnosticsTest(unittest.TestCase):
                               capture_output=True, text=True, timeout=10, **kwargs)
 
     def test_success_keeps_both_streams_and_heartbeat(self):
-        result = self.invoke('import sys,time; print("out"); print("err",file=sys.stderr); time.sleep(.16)')
+        # A loaded runner may deschedule the wrapper for longer than a tick.
+        # Keep the child alive until it has actually observed two heartbeats.
+        result = self.invoke("""
+from pathlib import Path
+import sys, time
+
+print("out")
+print("err", file=sys.stderr)
+log = Path("probe.heartbeat.log")
+deadline = time.monotonic() + 5
+while not log.exists() or log.read_text().count("running") < 2:
+    if time.monotonic() >= deadline:
+        sys.exit("missing heartbeat")
+    time.sleep(.01)
+""", cwd=self.directory)
         self.assertEqual(result.returncode, 0, result.stderr)
         status = self.status()
         self.assertEqual(status['state'], 'passed')
