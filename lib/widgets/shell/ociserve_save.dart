@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/markdown_document.dart';
+import '../../platform/platform_features.dart';
 import '../../state/deck_provider.dart';
 import '../../state/document_provider.dart';
 import '../../state/ociserve_edit.dart';
@@ -38,7 +40,10 @@ class OciServeFileBar extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [
-            Icon(Icons.cloud_outlined, size: 18, color: colors.primary),
+            if (file.filesUri case final files?)
+              _OciServeLinks(file: file, files: files)
+            else
+              Icon(Icons.cloud_outlined, size: 18, color: colors.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Tooltip(
@@ -81,6 +86,58 @@ class OciServeFileBar extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+final _keikoLink = FutureProvider.autoDispose.family<Uri?, OciServeEdit>(
+  (ref, file) => file.keikoUri(),
+);
+
+class _OciServeLinks extends ConsumerWidget {
+  const _OciServeLinks({required this.file, required this.files});
+
+  final OciServeEdit file;
+  final Uri files;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final admin = isWebPlatform
+        ? ref.watch(_keikoLink(file)).asData?.value
+        : null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: const Key('ociserve-files'),
+          tooltip: l10n.d('Bestanden'),
+          icon: const Icon(Icons.folder_open_outlined, size: 20),
+          onPressed: () => _open(context, files),
+        ),
+        if (admin != null)
+          IconButton(
+            key: const Key('ociserve-keiko'),
+            tooltip: l10n.d('Beheer in Keiko (nieuw tabblad)'),
+            icon: const Icon(Icons.admin_panel_settings_outlined, size: 20),
+            onPressed: () => _open(context, admin),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _open(BuildContext context, Uri uri) async {
+    try {
+      if (await launchUrl(uri, webOnlyWindowName: '_blank')) return;
+    } on Exception {
+      // Laat de editor en eventuele wijzigingen open.
+    }
+    if (context.mounted) {
+      showErrorSnackBar(
+        ScaffoldMessenger.of(context),
+        context.l10n,
+        context.l10n.d('De actie is niet gelukt. Probeer het opnieuw.'),
+      );
+    }
   }
 }
 

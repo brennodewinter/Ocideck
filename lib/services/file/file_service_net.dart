@@ -124,6 +124,52 @@ class OciServeFileSource {
   String? get name => _name;
   bool get canWrite => _etag != null && (!_account || _csrf != null);
 
+  /// Een gast keert terug naar de eigen lijst. Een account mag de
+  /// organisatie voorstellen, zonder de bestandsnaam of sessie mee te geven.
+  Uri get filesUri => uri.resolve(
+    _account ? '/files/#organization=${uri.pathSegments[3]}' : '/files/',
+  );
+
+  /// Lees de rechten los van de inhoud, zodat een mislukte controle het
+  /// openen van een document nooit blokkeert. De server controleert de
+  /// gekozen organisatie opnieuw bij het starten van Keiko.
+  Future<Uri?> keikoUri({@visibleForTesting http.Client? client}) async {
+    if (!_account || name == null) return null;
+    final org = uri.pathSegments[3];
+    final c = client ?? http.Client();
+    try {
+      final result = await _fetchCapped(
+        c,
+        uri.resolve('/api/v1/me'),
+        512 * 1024,
+        timeout: const Duration(seconds: 6),
+        followRedirects: false,
+      );
+      final data = result.bytes;
+      if (data == null) return null;
+      final profile = jsonDecode(utf8.decode(data));
+      if (profile is! Map || profile['keiko_available'] != true) return null;
+      final memberships = profile['memberships'];
+      if (memberships is! List) return null;
+      for (final m in memberships) {
+        if (m is! Map ||
+            m['organization_id'] != org ||
+            m['status'] != 'active') {
+          continue;
+        }
+        final caps = m['effective_capabilities'];
+        if (caps is List && caps.contains('org:admin')) {
+          return uri.resolve('/keiko/?organization=$org');
+        }
+      }
+      return null;
+    } on FormatException {
+      return null;
+    } finally {
+      if (client == null) c.close();
+    }
+  }
+
   /// Alleen de gevalideerde accountbron mag het beheer in Bestanden
   /// aanbieden. De UUID's identificeren het bestand maar verlenen geen
   /// toegang. Bestanden controleert de sessie en rechten opnieuw.
@@ -311,6 +357,7 @@ Future<({Uint8List? bytes, ImportFailure? failure})> _fetchCapped(
   Uri uri,
   int maxBytes, {
   Duration timeout = const Duration(seconds: 30),
+  bool followRedirects = true,
   void Function(http.StreamedResponse)? onFileResponse,
 }) async {
   try {
@@ -322,7 +369,7 @@ Future<({Uint8List? bytes, ImportFailure? failure})> _fetchCapped(
     }
 
     final request = http.Request('GET', uri)
-      ..followRedirects = onFileResponse == null;
+      ..followRedirects = followRedirects && onFileResponse == null;
     final response = await withinTimeout(c.send(request));
     onFileResponse?.call(response);
     final ImportFailure? earlyFailure;

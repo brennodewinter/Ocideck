@@ -28,6 +28,8 @@ class OciServeEdit {
   // Ook als de import niet kan worden teruggeschreven, mag de eigenaar
   // de opgeslagen versie delen. Een schrijfrecht als gast volstaat nooit.
   Uri? get shareUri => _source?.shareUri;
+  Uri? get filesUri => _source?.filesUri;
+  Future<Uri?> keikoUri() async => _source?.keikoUri();
   OciServeWriter? _write;
   OciServeImportSave? _import;
   bool _unsupported = false;

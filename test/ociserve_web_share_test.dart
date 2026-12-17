@@ -75,6 +75,67 @@ Future<OciServeFileSource> _read({
 }
 
 void main() {
+  test('De bestandsbron bindt beheer aan de gekozen organisatie', () async {
+    final file = await _read(canShare: 'false');
+    final guest = await _read(guest: true);
+    expect(file.filesUri.toString(), '$_host/files/#organization=$_org');
+    expect(guest.filesUri.toString(), '$_host/files/');
+    var calls = 0;
+    final membership = {
+      'organization_id': _org,
+      'status': 'active',
+      'effective_capabilities': ['org:admin'],
+    };
+    Future<Uri?> check(
+      OciServeFileSource source, {
+      Object available = true,
+      Map<String, Object>? entry,
+      int status = 200,
+      String? response,
+    }) => source.keikoUri(
+      client: MockClient((req) async {
+        calls++;
+        expect(req.url.toString(), '$_host/api/v1/me');
+        expect(req.followRedirects, isFalse);
+        expect(req.headers.containsKey('Authorization'), isFalse);
+        expect(req.headers.containsKey('X-CSRF-Token'), isFalse);
+        return http.Response(
+          response ??
+              jsonEncode({
+                'keiko_available': available,
+                'memberships': [
+                  {...membership, 'organization_id': _other},
+                  entry ?? membership,
+                ],
+              }),
+          status,
+        );
+      }),
+    );
+    expect(await check(guest), isNull);
+    expect(calls, 0);
+    expect((await check(file)).toString(), '$_host/keiko/?organization=$_org');
+    expect(await check(file, status: 401), isNull);
+    expect(await check(file, status: 302), isNull);
+    expect(await check(file, response: '<html>'), isNull);
+    expect(await check(file, available: 'true'), isNull);
+    expect(await check(file, available: false), isNull);
+    expect(
+      await check(file, entry: {...membership, 'status': 'suspended'}),
+      isNull,
+    );
+    expect(
+      await check(
+        file,
+        entry: {
+          ...membership,
+          'effective_capabilities': ['content:edit'],
+        },
+      ),
+      isNull,
+    );
+  });
+
   test('Opslaan kan deelrecht alleen behouden of intrekken', () async {
     Future<void> save(OciServeFileSource source, String? share) async {
       final result = await source.save(
@@ -165,6 +226,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(_button), findsNothing);
+    await tester.tap(find.byKey(const Key('ociserve-files')));
+    await tester.pumpAndSettle();
+    expect(launcher.opened.single, '$_host/files/');
+    launcher.opened.clear();
     tabs.selectTab(2);
     await tester.pumpAndSettle();
     expect(find.byKey(_button), findsNothing);
@@ -173,6 +238,10 @@ void main() {
     await tester.pumpAndSettle();
     first.documentNotifier!.edit('Concept');
     await tester.pump();
+    await tester.tap(find.byKey(const Key('ociserve-files')));
+    await tester.pumpAndSettle();
+    expect(launcher.opened.single, '$_host/files/#organization=$_org');
+    launcher.opened.clear();
     expect(find.text(_label), findsOneWidget);
     await tester.tap(find.byKey(_button));
     await tester.pumpAndSettle();
