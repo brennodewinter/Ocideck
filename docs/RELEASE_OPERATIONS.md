@@ -129,6 +129,42 @@ Controleer bij een storing de volgende gegevens.
    en de grootte en SHA-256 van het openbare bestand. Bij sleutelrotatie
    moet de nieuwe vingerafdruk eerst onafhankelijk worden bevestigd.
 
+## Aparte runner voor de statische releasecontrole (#3697)
+
+`static-gate.yml` gebruikt standaard `docker`. Kies bij de handmatige
+aanvraag alleen `release_check=ocideck-release-check` als de runner met dat
+label op Pawprint vrij is en de Mac tijdens de controle actief blijft.
+De route geldt alleen voor `LibreKAT/Ocideck` op
+`codex/release-candidate-vX.Y.Z-<volledige SHA>`. De SHA in de branchnaam,
+de uitvoering en de werkkopie moeten overeenkomen. Beide routes draaien
+`make check-static` en `make check-registrations` in dezelfde gepinde image.
+Bij een onderbroken opdracht controleer je eerst de eindstatus en de bron.
+Start alleen de getroffen statische controle opnieuw op diezelfde ref met
+`release_check=docker` als de Mac niet beschikbaar is.
+
+Het aparte Colima-profiel `ocideck-release-check` heeft vier virtuele
+CPU’s, 10 GiB RAM en 36 GiB schijf. Rosetta draait de amd64-image. De
+repositoryrunner `ocideck-macbook-release-check` heeft alleen het label
+`ocideck-release-check` met `?platform=linux/amd64` achter de image en
+accepteert één job van 8 GiB tegelijk. De Docker-socket van de VM is alleen
+voor de runner. Gebruik in de runnerconfiguratie `docker_host: "-"`,
+`privileged: false`, `valid_volumes: []` en geen gedeelde cache.
+Bewaar de registratie alleen in de VM onder
+`/var/lib/ocideck-release-check/config.yml` met modus 0600. Controleer bij
+een nieuwe Flutter-pin ook het imagedigest in het runnerlabel.
+
+Start het bestaande profiel en controleer de runnerstatus op Pawprint.
+Stop het profiel pas zodra de runner vrij is en er geen werk meer op wacht.
+Andere Colima-profielen blijven draaien.
+
+```sh
+colima start --profile ocideck-release-check --activate=false --mount none --ssh-agent=false
+colima ssh --profile ocideck-release-check -- docker ps
+colima stop --profile ocideck-release-check
+```
+
+Trek bij definitieve verwijdering ook de registratie bij de repository in.
+
 ## Automatische Linux-tests bij releases (#3679)
 
 Zodra de releasecontroller de nieuwe branch
