@@ -589,6 +589,19 @@ class _ExportDialogState extends State<ExportDialog> {
     );
   }
 
+  // Het resultaat is meestal een pad dat je wilt kunnen overnemen (#646).
+  Widget _resultMessage(String text) => _success
+      ? SelectableText(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: AppTheme.successFg),
+        )
+      : CopyableMessage(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: AppTheme.dangerFg),
+        );
+
   Widget _content() {
     final l10n = context.l10n;
     if (_loading) {
@@ -633,22 +646,7 @@ class _ExportDialogState extends State<ExportDialog> {
             size: 36,
           ),
           const SizedBox(height: 12),
-          // Selecteerbaar, want dit is meestal een pad. Het stond in een gewone
-          // Text: je zag waar je bestand terechtkwam en kon er niets mee — niet
-          // klikken, niet kopiëren, dus overtypen (#646). Een pad is precies het
-          // soort tekst dat je ergens anders nodig hebt.
-          if (_success)
-            SelectableText(
-              _result!,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppTheme.successFg),
-            )
-          else
-            CopyableMessage(
-              _result!,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppTheme.dangerFg),
-            ),
+          _resultMessage(_result!),
           if (_success && _outputPath != null) ...[
             const SizedBox(height: 8),
             TextButton.icon(

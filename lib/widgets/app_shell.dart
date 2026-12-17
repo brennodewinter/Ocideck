@@ -915,69 +915,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     registerFeedListeners(ref, context);
 
-    // Een instelling kon niet naar schijf worden weggeschreven: niet-blokkerend
-    // melden. De wijziging geldt wel voor deze sessie (de state is al
-    // bijgewerkt), maar ging mogelijk verloren voor de volgende start.
-    ref.listen(settingsPersistErrorProvider, (_, next) {
-      if (!next.hasValue) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: CopyableMessage(
-            context.l10n.d('Instelling opslaan is mislukt.'),
-          ),
-        ),
-      );
-    });
-
-    // Een beschadigd instellingenbestand is in quarantaine gezet en de app
-    // draait op standaardwaarden (#2628). De quarantaine gebeurde bij het
-    // laden van de prefs — vóórdat deze listener kan bestaan — dus de
-    // eerste melding lezen we ook als waarde, niet alleen als overgang.
-    void showCorruptionNotice(String path) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: CopyableMessage(
-            path.isEmpty
-                ? context.l10n.d(
-                    'Je instellingen waren beschadigd en zijn teruggezet.',
-                  )
-                : context.l10n
-                      .d(
-                        'Je instellingen waren beschadigd en zijn teruggezet; een kopie staat in {pad}.',
-                      )
-                      .replaceAll('{pad}', path),
-          ),
-        ),
-      );
-      ref.read(settingsCorruptionNoticeProvider.notifier).state = null;
-    }
-
-    final pendingCorruption = ref.read(settingsCorruptionNoticeProvider);
-    if (pendingCorruption != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) showCorruptionNotice(pendingCorruption);
-      });
-    }
-    ref.listen(settingsCorruptionNoticeProvider, (_, path) {
-      if (path != null) showCorruptionNotice(path);
-    });
-
-    // Een geheim kon niet in de sleutelhanger worden bewaard. Apart van de
-    // melding hierboven, want hier komt de fout later terug vermomd als een
-    // afgewezen wachtwoord — zeg er daarom bij wat er straks gebeurt.
-    ref.listen(settingsSecretErrorProvider, (_, next) {
-      if (!next.hasValue) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: CopyableMessage(
-            context.l10n.d(
-              'Opslaan in de sleutelhanger is mislukt. De verbinding blijft om je wachtwoord vragen tot dit lukt.',
-            ),
-          ),
-        ),
-      );
-    });
-
+    _listenSettingsErrors(context, ref);
     _listenImprovementModulePrompt(context);
 
     _listenChartDataWarning(context, ref);
@@ -1070,4 +1008,69 @@ class _AppShellState extends ConsumerState<AppShell> {
       assetBase: 'docs/SHORTCUTS.md',
     ),
   );
+}
+
+void _listenSettingsErrors(BuildContext context, WidgetRef ref) {
+  // Een instelling kon niet naar schijf worden weggeschreven: niet-blokkerend
+  // melden. De wijziging geldt wel voor deze sessie (de state is al
+  // bijgewerkt), maar ging mogelijk verloren voor de volgende start.
+  ref.listen(settingsPersistErrorProvider, (_, next) {
+    if (!next.hasValue) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: CopyableMessage(
+          context.l10n.d('Instelling opslaan is mislukt.'),
+        ),
+      ),
+    );
+  });
+
+  // Een beschadigd instellingenbestand is in quarantaine gezet en de app
+  // draait op standaardwaarden (#2628). De quarantaine gebeurde bij het
+  // laden van de prefs — vóórdat deze listener kan bestaan — dus de
+  // eerste melding lezen we ook als waarde, niet alleen als overgang.
+  void showCorruptionNotice(String path) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: CopyableMessage(
+          path.isEmpty
+              ? context.l10n.d(
+                  'Je instellingen waren beschadigd en zijn teruggezet.',
+                )
+              : context.l10n
+                    .d(
+                      'Je instellingen waren beschadigd en zijn teruggezet; een kopie staat in {pad}.',
+                    )
+                    .replaceAll('{pad}', path),
+        ),
+      ),
+    );
+    ref.read(settingsCorruptionNoticeProvider.notifier).state = null;
+  }
+
+  final pendingCorruption = ref.read(settingsCorruptionNoticeProvider);
+  if (pendingCorruption != null) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) showCorruptionNotice(pendingCorruption);
+    });
+  }
+  ref.listen(settingsCorruptionNoticeProvider, (_, path) {
+    if (path != null) showCorruptionNotice(path);
+  });
+
+  // Een geheim kon niet in de sleutelhanger worden bewaard. Apart van de
+  // melding hierboven, want hier komt de fout later terug vermomd als een
+  // afgewezen wachtwoord — zeg er daarom bij wat er straks gebeurt.
+  ref.listen(settingsSecretErrorProvider, (_, next) {
+    if (!next.hasValue) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: CopyableMessage(
+          context.l10n.d(
+            'Opslaan in de sleutelhanger is mislukt. De verbinding blijft om je wachtwoord vragen tot dit lukt.',
+          ),
+        ),
+      ),
+    );
+  });
 }

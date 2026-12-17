@@ -13,6 +13,8 @@ import 'package:ocideck/widgets/app_shell.dart';
 import 'package:ocideck/widgets/dialogs/consent_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/pump_until.dart';
+
 void main() {
   const id = '12345678-90ab-cdef-0123-456789abcdef';
   const file = 'https://files.test/files/shared/$id/nodes/$id/content';
@@ -70,10 +72,12 @@ void main() {
               find.widgetWithText(ElevatedButton, 'Akkoord gaan'),
             );
           }
-          await tester.pump();
-          await tester.pump();
-          await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-          await tester.pump();
+          await pumpUntil(
+            tester,
+            () =>
+                container.read(tabsProvider).current?.documentNotifier != null,
+            reason: 'Het gekozen bestand is na het akkoord niet geopend.',
+          );
           expect(find.byType(AppShell), findsOneWidget);
           expect(launch.pending, isFalse);
           expect(requests, [Uri.parse(file)]);
