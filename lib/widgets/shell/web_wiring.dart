@@ -49,6 +49,12 @@ Future<void> _openDeckDeepLink(
   if (!isWebPlatform || !isMounted()) return;
   final deckUrl = deckDeepLinkFrom(Uri.base);
   if (deckUrl == null) return;
+  final file = OciServeFileSource.from(Uri.base, deckUrl);
+  if (file != null) {
+    replaceAddressBar(withoutDeckParam(Uri.base));
+    await _openOciServeFile(context, ref, file);
+    return;
+  }
   if (isOciServeShareUrl(deckUrl)) {
     replaceAddressBar(withoutDeckParam(Uri.base));
     await tryOpenOciServeShare(context, ref, deckUrl);
@@ -64,6 +70,81 @@ Future<void> _openDeckDeepLink(
   if (result == OpenResult.opened) {
     replaceAddressBar(withoutDeckParam(Uri.base));
   }
+}
+
+/// Bestanden levert een naam naast de bytes. Gebruik dezelfde poorten
+/// als bij kiezen en slepen, inclusief de importmodule en bevestiging.
+Future<void> _openOciServeFile(
+  BuildContext context,
+  WidgetRef ref,
+  OciServeFileSource source,
+) async {
+  final file = await source.read();
+  if (!context.mounted) return;
+  if (file == null) {
+    _reportOpenFailure(
+      ScaffoldMessenger.of(context),
+      context.l10n,
+      OpenResult.unreadable,
+    );
+    return;
+  }
+  final (:bytes, :name) = file;
+  final ext = p.posix.extension(name).toLowerCase();
+  if (ext == '.pdf') {
+    await _openPdfBytes(context, bytes, name);
+    return;
+  }
+  switch (droppedKind(name)) {
+    case DroppedKind.document:
+    case DroppedKind.presentation:
+      await importDroppedFiles(context, ref, [file]);
+      return;
+    case DroppedKind.media:
+      if (await openMediaBytesIfMedia(context, bytes, name)) return;
+    case DroppedKind.image:
+      final accepted = prepareImportedImageBytes(bytes, name: name);
+      if (accepted != null) {
+        final image = ImageService.storeWebImage(accepted, name: name);
+        final path = image.path;
+        if (path == null) {
+          showErrorSnackBar(
+            ScaffoldMessenger.of(context),
+            context.l10n,
+            webAssetBudgetMessage(context.l10n),
+          );
+          return;
+        }
+        ref
+            .read(tabsProvider.notifier)
+            .newDeckInNewTab(
+              stemOfFileName(name),
+              slides: [Slide.create(SlideType.image).copyWith(imagePath: path)],
+            );
+        return;
+      }
+    case DroppedKind.deck:
+    case null when ext == '.markdown' || ext == '.txt':
+      final result = await ref
+          .read(tabsProvider.notifier)
+          .openDeckFromBytes(bytes, name, remoteOrigin: source.uri.toString());
+      if (!context.mounted) return;
+      _reportOpenFailure(
+        ScaffoldMessenger.of(context),
+        context.l10n,
+        result,
+        reason: ref.read(openFailureProvider),
+      );
+      return;
+    case null:
+      break;
+  }
+  if (!context.mounted) return;
+  _reportOpenFailure(
+    ScaffoldMessenger.of(context),
+    context.l10n,
+    OpenResult.unreadable,
+  );
 }
 
 /// Start de postMessage-browserkoppeling (#2827): luistert naar een

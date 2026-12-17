@@ -108,6 +108,84 @@ extension FileServiceNet on FileService {
   }
 }
 
+/// De twee leesroutes van OciServe Bestanden. Alleen binnen de bijbehorende
+/// webapp mag de browser de bestaande sessie hiervoor gebruiken. Controleer
+/// het onbewerkte pad vóór Uri.parse eventuele puntsegmenten normaliseert.
+class OciServeFileSource {
+  OciServeFileSource._(this.uri);
+
+  final Uri uri;
+  static const _id = r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';
+  static final _content = RegExp(
+    '^/(?:files/shared/$_id/nodes|api/v1/organizations/$_id/files)/$_id/content\$',
+  );
+
+  static OciServeFileSource? from(Uri page, String url) {
+    if (page.scheme != 'https' ||
+        page.host.isEmpty ||
+        (page.path != '/ocideck/' && page.path != '/ocideck/index.html') ||
+        !url.startsWith(page.origin) ||
+        !_content.hasMatch(url.substring(page.origin.length))) {
+      return null;
+    }
+    return OciServeFileSource._(Uri.parse(url));
+  }
+
+  /// Geen redirects, proxy of tweede poging buiten de eigen sessie.
+  Future<({Uint8List bytes, String name})?> read({
+    @visibleForTesting http.Client? client,
+  }) async {
+    final c = client ?? http.Client();
+    try {
+      String? name;
+      final result = await _fetchCapped(
+        c,
+        uri,
+        FileService.maxPackageBytes,
+        onAttachment: (header) => name = _attachmentName(header),
+      );
+      final bytes = result.bytes;
+      final filename = name;
+      if (bytes == null || filename == null) return null;
+      return (bytes: bytes, name: filename);
+    } finally {
+      if (client == null) c.close();
+    }
+  }
+
+  // De drie vormen van Go mime.FormatMediaType: token, quoted-string of
+  // RFC 5987. Een pad of extra parameter kan hier nooit een naam worden.
+  static String? _attachmentName(String? header) {
+    if (header == null) return null;
+    const encoded = "attachment; filename*=utf-8''";
+    final String name;
+    if (header.startsWith(encoded)) {
+      final raw = header.substring(encoded.length);
+      if (raw.contains(';')) return null;
+      try {
+        name = Uri.decodeComponent(raw);
+      } on FormatException {
+        return null;
+      }
+    } else {
+      final match = RegExp(
+        r'^attachment; filename=(?:"((?:[^"\\]|\\.)*)"|([^";\s]+))$',
+      ).firstMatch(header);
+      if (match == null) return null;
+      name =
+          match[1]?.replaceAllMapped(RegExp(r'\\(.)'), (m) => m[1]!) ??
+          match[2]!;
+    }
+    if (name.isEmpty ||
+        name == '.' ||
+        name == '..' ||
+        RegExp(r'[/\\\x00-\x1f\x7f]').hasMatch(name)) {
+      return null;
+    }
+    return name;
+  }
+}
+
 /// Eén begrensde GET: 200-only, harde bytecap. Geeft de bytes, of de reden
 /// waarom niet — een niet-200 status via [_classifyUrlImportStatus] (404 →
 /// notFound), een overschreden cap als [ImportFailure.tooLarge], en elke
@@ -118,6 +196,7 @@ Future<({Uint8List? bytes, ImportFailure? failure})> _fetchCapped(
   Uri uri,
   int maxBytes, {
   Duration timeout = const Duration(seconds: 30),
+  void Function(String?)? onAttachment,
 }) async {
   try {
     final clock = Stopwatch()..start();
@@ -127,7 +206,10 @@ Future<({Uint8List? bytes, ImportFailure? failure})> _fetchCapped(
       return operation.timeout(remaining);
     }
 
-    final response = await withinTimeout(c.send(http.Request('GET', uri)));
+    final request = http.Request('GET', uri)
+      ..followRedirects = onAttachment == null;
+    final response = await withinTimeout(c.send(request));
+    onAttachment?.call(response.headers['content-disposition']);
     final ImportFailure? earlyFailure;
     if (response.statusCode != 200) {
       earlyFailure = _classifyUrlImportStatus(response.statusCode);
@@ -156,7 +238,10 @@ Future<({Uint8List? bytes, ImportFailure? failure})> _fetchCapped(
       await chunks.cancel();
     }
   } catch (e) {
-    logError('FileService._fetchCapped: download failed', e);
+    logError(
+      'FileService._fetchCapped: download failed',
+      onAttachment == null ? e : e.runtimeType,
+    );
     return (bytes: null, failure: ImportFailure.network);
   }
 }

@@ -15,6 +15,20 @@ server, organisatie, bestands-ID, naam en ETag. Opslaan schrijft geen serverbest
 terug. Een lokaal bestand moet bewust buiten dit leespad naar de organisatie
 worden gepubliceerd voordat het als organisatiebestand kan worden gedeeld.
 
+## Openen vanuit de webinterface van OciServe
+
+De bestandslijst op `/files/` leest de ondersteunde extensies uit de gebundelde
+`/ocideck/ociserve-formats.json`. De koppeling naar `/ocideck/` bevat alleen de
+inhouds-URL van een organisatiebestand of een gedeeld bestand op dezelfde HTTPS-host.
+OciDeck haalt de inhoud rechtstreeks op met de huidige browsersessie. De server
+controleert de rechten opnieuw en levert de naam in `Content-Disposition`.
+
+Tekst en OciDeck-pakketten openen in een tabblad. Office-, OpenDocument- en
+Keynote-bestanden en CSV volgen de gewone importstappen. Voor presentatie-import
+gelden de module-instelling en de bevestiging van de gebruiker. Een pdf opent in
+de lezer, een afbeelding als dia en audio of video in de transcriptievoorbeschouwing.
+Opslaan in de browser maakt een download. Het gedeelde origineel blijft intact.
+
 ## Delen en beheren
 
 De Delen-knop naast een bestand of map, of Delen via OciServe bij een geopend
