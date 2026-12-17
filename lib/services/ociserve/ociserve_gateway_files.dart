@@ -78,7 +78,8 @@ mixin _OciServeFiles on OciServeGatewayBase {
 
   static final _fileTag = RegExp(r'^"[0-9a-f]{64}"$');
 
-  Future<({Uint8List bytes, String? writableVersion})> openCatalogContent({
+  Future<({Uint8List bytes, String? writableVersion, bool canShare})>
+  openCatalogContent({
     required String accessToken,
     required String organizationId,
     required CatalogEntry entry,
@@ -109,10 +110,12 @@ mixin _OciServeFiles on OciServeGatewayBase {
     return (
       bytes: _fileBytes(response, entry),
       writableVersion: writable ? version : null,
+      canShare:
+          entry.canShare && response.headers['x-ociserve-can-share'] == 'true',
     );
   }
 
-  Future<String> replaceCatalogContent({
+  Future<({String version, bool canShare})> replaceCatalogContent({
     required String accessToken,
     required String organizationId,
     required CatalogEntry entry,
@@ -150,7 +153,11 @@ mixin _OciServeFiles on OciServeGatewayBase {
         !_fileTag.hasMatch(next)) {
       throw const OciServeException('invalid_response');
     }
-    return next;
+    return (
+      version: next,
+      canShare:
+          entry.canShare && response.headers['x-ociserve-can-share'] == 'true',
+    );
   }
 
   @override
@@ -212,6 +219,9 @@ mixin _OciServeFiles on OciServeGatewayBase {
     bool clearPassword = false,
     bool rotate = false,
   }) async {
+    if (!share.canShare) {
+      throw const OciServeException('forbidden', statusCode: 403);
+    }
     fileId(share.id);
     validateShareExpiry(expiresAt, DateTime.now().toUtc());
     if (password != null) validateSharePassword(password);

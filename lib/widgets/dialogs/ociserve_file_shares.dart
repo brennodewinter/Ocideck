@@ -92,10 +92,27 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
     });
   });
 
+  bool get _canCreate {
+    final session = ref.read(ociServeProvider);
+    final target = widget.target;
+    return !_invalidated &&
+        target != null &&
+        target.id != 'root' &&
+        target.canShare &&
+        session.authenticated &&
+        session.memberships.any(
+          (m) =>
+              m.organizationId == widget.organizationId &&
+              m.isActive &&
+              m.canShareFiles,
+        );
+  }
+
   Future<void> _create() async {
+    if (!_canCreate) return;
     final options = await _ShareOptions.show(context, target: widget.target);
     if (options == null) return;
-    if (!mounted || _invalidated) {
+    if (!mounted || !_canCreate) {
       options.clear();
       return;
     }
@@ -113,7 +130,7 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
         );
         if (!mounted || _invalidated) return;
         setState(() {
-          _link = result.link;
+          _link = result.canShare ? result.link : null;
           _shares = [result, ..._shares.where((s) => s.id != result.id)];
           _uncertainCreate = true;
         });
@@ -127,6 +144,7 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
   }
 
   Future<void> _update(ManagedFileShare share, {bool rotate = false}) async {
+    if (!share.canShare) return;
     if (rotate &&
         !await _confirm(
           'Nieuwe link uitgeven?',
@@ -158,7 +176,7 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
         );
         if (!mounted || _invalidated) return;
         setState(() {
-          _link = result.link;
+          _link = result.canShare ? result.link : null;
           _shares = [for (final s in _shares) s.id == result.id ? result : s];
         });
       } finally {
@@ -337,14 +355,16 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
                                 }
                               },
                               itemBuilder: (_) => [
-                                PopupMenuItem(
-                                  value: 'edit',
-                                  child: Text(l10n.d('Aanpassen')),
-                                ),
-                                PopupMenuItem(
-                                  value: 'rotate',
-                                  child: Text(l10n.d('Nieuwe link uitgeven')),
-                                ),
+                                if (share.canShare)
+                                  PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text(l10n.d('Aanpassen')),
+                                  ),
+                                if (share.canShare)
+                                  PopupMenuItem(
+                                    value: 'rotate',
+                                    child: Text(l10n.d('Nieuwe link uitgeven')),
+                                  ),
                                 PopupMenuItem(
                                   value: 'revoke',
                                   child: Text(l10n.d('Intrekken')),
@@ -368,7 +388,7 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
       actions: [
         if (state.errorCode == 'web_step_up_required')
           OciServePasskeysButton(enabled: !_busy),
-        if (widget.target != null)
+        if (_canCreate)
           FilledButton(
             onPressed: _busy || _invalidated || _uncertainCreate
                 ? null

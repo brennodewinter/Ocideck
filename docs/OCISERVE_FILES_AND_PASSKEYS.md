@@ -54,7 +54,7 @@ Keynote, pdf en andere voorvertoningen bieden geen opslag in de bron.
 
 ## Een opgeslagen versie per e-mail delen vanuit de webeditor
 
-Open een organisatiebestand vanuit **Bestanden**. Kies in de bestandsbalk
+Open een eigen bestand vanuit **Bestanden**. Kies in de bestandsbalk
 **Laatst opgeslagen versie delen**. Op een klein scherm staat er een
 deelicoon. OciDeck opent het deelvenster in een nieuw tabblad op dezelfde
 server. Het stuurt alleen de organisatie- en bestands-ID in het URL-fragment
@@ -69,11 +69,17 @@ die in een voorvertoning openen de deelknop in **Bestanden**.
 
 ## Delen en beheren
 
-De Delen-knop naast een bestand of map, of Delen via OciServe bij een geopend
-organisatiebestand, opent het beheer. Effectieve `content:create`- en
-`content:edit`-rechten bepalen welke beheeringangen de catalogus toont; de server
-blijft de autoriteit. Het overzicht bevat de shares die de maker of beheerder
-volgens het servercontract mag beheren.
+Je kunt alleen eigen bestanden en mappen delen. OciServe controleert
+het eigendom en de bevoegdheden van je organisatie. De catalogus vereist
+`can_share` per item. Het tabblad van een geopend bestand vereist ook
+`X-OciServe-Can-Share: true` bij het ophalen van de inhoud. Zonder die
+bevestiging ontbreekt de deelknop. Je kunt dan nog wel opslaan als je
+schrijfrechten hebt. Een opslagactie verleent nooit een nieuw deelrecht.
+
+Bij **Deellinks beheren** kun je als maker of beheerder eerder uitgegeven
+links intrekken. Voor aanpassen, verlengen of het uitgeven van een nieuwe
+link moet OciServe het deelrecht voor die deling bevestigen. Dit geldt ook
+voor delingen waarvoor het eigendom nog niet is vastgelegd.
 
 De server legt bij aanmaak de gepubliceerde versie vast. Lokale wijzigingen worden
 niet geüpload. Een map wordt een vaste snapshot, inclusief lege submappen, met

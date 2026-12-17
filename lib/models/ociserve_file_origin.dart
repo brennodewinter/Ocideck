@@ -7,8 +7,26 @@ class OciServeFileOrigin {
     required this.name,
     this.etag = '',
     this.publicShare = false,
+    this.sharing,
   });
   final String server, fileId, name, etag;
   final String? organizationId;
   final bool publicShare;
+  final OciServeShareAccess? sharing;
+
+  bool get canShare =>
+      !publicShare &&
+      fileId != 'root' &&
+      organizationId != null &&
+      sharing?.active == true;
+}
+
+/// De catalogus en de inhoudsroute moeten het deelrecht beide bevestigen.
+/// Een opslagactie mag dit recht alleen intrekken, nooit toevoegen.
+class OciServeShareAccess {
+  OciServeShareAccess(this.accountId);
+  final String accountId;
+  bool _active = true;
+  bool get active => _active;
+  void revoke() => _active = false;
 }

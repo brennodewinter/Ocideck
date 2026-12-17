@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ociserve_file_contract/ociserve_file_contract.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/ociserve_file_origin.dart';
 import '../../services/ociserve/ociserve_gateway.dart';
 import '../../state/ociserve_provider.dart';
 import '../../state/tabs_provider.dart';
@@ -100,6 +101,19 @@ Future<bool> tryOpenOciServeShare(
   return true;
 }
 
+bool canShareOciServeCatalog(WidgetRef ref, OciServeFileOrigin? origin) {
+  if (origin == null || !origin.canShare) return false;
+  final session = ref.read(ociServeProvider);
+  return session.authenticated &&
+      origin.sharing?.accountId == session.account?.id &&
+      session.settings.isConfigured &&
+      Uri.parse(session.settings.normalizedBaseUrl).origin ==
+          Uri.parse(origin.server).origin &&
+      session.memberships.any(
+        (m) => m.organizationId == origin.organizationId && m.canShareFiles,
+      );
+}
+
 Future<void> shareOciServeCurrent(BuildContext context, WidgetRef ref) async {
   final tab = ref.read(tabsProvider).current;
   final file = tab?.serverFile;
@@ -123,7 +137,7 @@ Future<void> shareOciServeCurrent(BuildContext context, WidgetRef ref) async {
     return;
   }
   final origin = tab?.ociServeOrigin;
-  if (origin == null || origin.publicShare || origin.organizationId == null) {
+  if (origin == null) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: CopyableMessage(
@@ -135,14 +149,15 @@ Future<void> shareOciServeCurrent(BuildContext context, WidgetRef ref) async {
     );
     return;
   }
-  final settings = ref.read(ociServeProvider).settings;
-  if (!settings.isConfigured ||
-      Uri.parse(settings.normalizedBaseUrl).origin !=
-          Uri.parse(origin.server).origin) {
+  if (!canShareOciServeCatalog(ref, origin)) {
     showErrorSnackBar(
       ScaffoldMessenger.of(context),
       context.l10n,
-      context.l10n.d('Meld u aan bij de oorspronkelijke OciServe-server.'),
+      origin.canShare
+          ? context.l10n.d('Meld u aan bij de oorspronkelijke OciServe-server.')
+          : context.l10n.d(
+              'U hebt geen toegang tot deze bestanden of deze actie.',
+            ),
     );
     return;
   }
@@ -156,6 +171,7 @@ Future<void> shareOciServeCurrent(BuildContext context, WidgetRef ref) async {
       name: origin.name,
       directory: false,
       etag: origin.etag,
+      canShare: origin.canShare,
     ),
   );
 }

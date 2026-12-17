@@ -246,7 +246,11 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
     });
     try {
       final opened = _public
-          ? (bytes: await widget.publicFiles!.download(entry), save: null)
+          ? (
+              bytes: await widget.publicFiles!.download(entry),
+              save: null,
+              sharing: null,
+            )
           : await ref
                 .read(ociServeProvider.notifier)
                 .openCatalogEntry(org!, entry, _scope);
@@ -263,6 +267,7 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
             name: entry.name,
             etag: entry.etag,
             publicShare: _public,
+            sharing: opened.sharing,
           ),
           save: opened.save,
         ),
@@ -470,7 +475,10 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
     enabled: !_busy && (entry.directory || entry.supported),
     onTap: () => _open(entry),
     trailing:
-        !_public && membership?.canShareFiles == true && entry.id != 'root'
+        !_public &&
+            membership?.canShareFiles == true &&
+            entry.id != 'root' &&
+            entry.canShare
         ? IconButton(
             tooltip: context.l10n.d('Delen'),
             icon: const Icon(Icons.share_outlined),

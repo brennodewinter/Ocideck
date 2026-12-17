@@ -401,11 +401,9 @@ extension _MainLayoutMenu on _MainLayoutState {
         Icons.cloud_outlined,
         l10n.d('OciServe-bestanden'),
       ),
-      if (!isWebPlatform ||
+      if ((!isWebPlatform && file == null && catalog == null) ||
           shareFromBrowser ||
-          (catalog != null &&
-              !catalog.publicShare &&
-              catalog.organizationId != null))
+          canShareOciServeCatalog(ref, catalog))
         shellMenuItem(
           'share_ociserve',
           Icons.share_outlined,

@@ -414,13 +414,13 @@ in the meantime, your edits stay in the tab. Open the latest version
 separately to compare them. Signing in with an organisation account in the
 browser requires OciServe support on the OciDeck site you use.
 
-When you open an organisation file from **Files** in OciDeck Web, choose
+You can only share files you own. Open your file from **Files** in OciDeck Web and choose
 **Share last saved version** in the file bar. The sharing dialog opens in a
 new tab. Enter the recipient’s email address and set an expiry date and time.
 Access is read-only by default. Allow editing separately if needed. Save any
 changes you want to share before opening the dialog.
 
-If you have permission, choose **Share** beside a published file or folder.
+If you have permission, choose **Share** beside a published file or folder you own.
 The link uses the version currently on the server. Choose an expiry and add a
 password if you need one. To open a link you received, use **Open via URL…**
 and enter the password if asked. Create a new link when the recipient needs

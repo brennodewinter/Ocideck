@@ -17,6 +17,7 @@ import '../models/ociserve_evidence_item.dart';
 import '../models/ociserve_exam.dart';
 import '../models/ociserve_exam_result.dart';
 import '../models/ociserve_models.dart';
+import '../models/ociserve_file_origin.dart';
 import '../models/ociserve_settings.dart';
 import '../models/ociserve_theme.dart';
 import '../models/playback.dart';
@@ -881,6 +882,8 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
       if (identical(_refreshInFlight, refresh)) _refreshInFlight = null;
     }
   }
+
+  String? get _fileAccountId => state.authenticated ? state.account?.id : null;
 
   void _requireMembership(String organizationId) {
     if (!state.memberships.any(

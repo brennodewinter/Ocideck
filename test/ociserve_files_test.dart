@@ -27,6 +27,7 @@ Map<String, Object?> share({String? url}) => {
   'expires_at': '2099-01-01T00:00:00Z',
   'status': 'active',
   'password_protected': true,
+  'can_share': true,
   'revision': 2,
   'link': ?url,
 };
@@ -69,6 +70,50 @@ Matcher code(String value) =>
     isA<OciServeException>().having((e) => e.code, 'code', value);
 void main() {
   test(
+    'Alleen een expliciet deelbaar catalogusitem mag deelbeheer openen',
+    () async {
+      final t = Transport();
+      final api = OciServeGateway(
+        settings: const OciServeSettings(
+          enabled: true,
+          baseUrl: 'https://files.example',
+        ),
+        transport: t,
+      );
+      for (final flag in [true, false, 'true', null]) {
+        final item = {...entry(), 'can_share': ?flag};
+        final source = CatalogEntry.fromJson(item);
+        expect(source.canShare, flag == true);
+        final public = CatalogPage.fromJson({
+          'node': item,
+          'items': [item],
+        }, public: true);
+        expect(public.folder.canShare, isFalse);
+        expect(public.items.single.canShare, isFalse);
+        for (final header in ['true', 'false', null]) {
+          t.responses.add(
+            OciServeHttpResponse(
+              statusCode: 200,
+              body: Uint8List.fromList([35, 32, 65]),
+              headers: {
+                'content-type': 'text/markdown',
+                'etag': source.etag,
+                'x-ociserve-can-share': ?header,
+              },
+            ),
+          );
+          final read = await api.openCatalogContent(
+            accessToken: 'user',
+            organizationId: id,
+            entry: source,
+          );
+          expect(read.canShare, flag == true && header == 'true');
+        }
+      }
+    },
+  );
+
+  test(
     'catalogus leest schrijfrecht en vervangt dezelfde versie via het account',
     () async {
       final t = Transport();
@@ -99,6 +144,7 @@ void main() {
         entry: file,
       );
       expect(read.writableVersion, first);
+      expect(read.canShare, isFalse);
       t.responses.add(
         OciServeHttpResponse(
           statusCode: 204,
@@ -113,7 +159,8 @@ void main() {
         version: read.writableVersion!,
         bytes: Uint8List.fromList([35, 32, 66]),
       );
-      expect(result, second);
+      expect(result.version, second);
+      expect(result.canShare, isFalse);
       expect(t.urls.first, t.urls.last);
       expect(t.bodies.last, [35, 32, 66]);
       expect(t.headersSent.last['if-match'], first);
@@ -274,6 +321,18 @@ void main() {
         password: 'canary-password',
       );
       expect(t.headersSent.last['idempotency-key'], 'same-key');
+      final old = ManagedFileShare.fromJson(share()..remove('can_share'));
+      expect(old.canShare, isFalse);
+      await expectLater(
+        api.updateFileShare(
+          accessToken: 't',
+          organizationId: id,
+          share: old,
+          rotate: true,
+        ),
+        throwsA(code('forbidden')),
+      );
+      expect(t.urls.length, 1);
       expect(result.toString(), isNot(contains(secret)));
       expect(t.urls.last.toString(), isNot(contains('canary-password')));
       t.responses.add(json(share(url: link())));

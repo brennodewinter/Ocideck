@@ -24,6 +24,7 @@ const file = CatalogEntry(
 const folder = CatalogEntry(
   id: '12345678-1234-4234-8234-123456789abd',
   name: 'Lesmateriaal',
+  canShare: true,
   directory: true,
 );
 const root = CatalogEntry(id: 'root', name: '', directory: true);
@@ -177,6 +178,22 @@ Future<ProviderContainer> host(
 }
 
 void main() {
+  for (final target in [file, folder]) {
+    testWidgets('Deelvenster bewaakt eigendom van ${target.name}', (
+      tester,
+    ) async {
+      await host(
+        tester,
+        Api(),
+        OciServeFileShares(organizationId: 'org-a', target: target),
+      );
+      expect(
+        find.text('Deellink maken'),
+        target.canShare ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
   testWidgets(
     'account passkey action is capability driven and explicitly opens the provider',
     (tester) async {
@@ -230,9 +247,11 @@ void main() {
         onSelection: (value) => selection = value,
       );
       expect(find.text('Team A'), findsOneWidget);
+      expect(find.byTooltip('Delen'), findsOneWidget);
       await tester.tap(find.text('Lesmateriaal'));
       await tester.pumpAndSettle();
       expect(find.text('Veilig.md'), findsOneWidget);
+      expect(find.byTooltip('Delen'), findsNothing);
       await tester.tap(find.text('Volgende pagina'));
       await tester.pumpAndSettle();
       expect(api.cursor, 'page2');
@@ -331,6 +350,8 @@ void main() {
       expect(find.textContaining('Met wachtwoord'), findsOneWidget);
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
+      expect(find.text('Aanpassen'), findsNothing);
+      expect(find.text('Nieuwe link uitgeven'), findsNothing);
       await tester.tap(find.text('Intrekken'));
       await tester.pumpAndSettle();
       expect(api.revoked, false);

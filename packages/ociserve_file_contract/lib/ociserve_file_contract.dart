@@ -63,15 +63,19 @@ class CatalogEntry {
     this.size = 0,
     this.contentType = '',
     this.etag = '',
+    this.canShare = false,
   });
   final String id, name, contentType, etag;
-  final bool directory;
+  final bool directory, canShare;
   final int size;
   bool get supported =>
       !directory &&
       (name.toLowerCase().endsWith('.md') ||
           name.toLowerCase().endsWith('.ocideck'));
-  factory CatalogEntry.fromJson(Map<String, Object?> json) {
+  factory CatalogEntry.fromJson(
+    Map<String, Object?> json, {
+    bool public = false,
+  }) {
     final kind = json['kind'];
     final size = json['size'];
     if (kind != 'directory' && kind != 'file' || size is! int || size < 0) {
@@ -81,6 +85,7 @@ class CatalogEntry {
       id: fileId(json['id'], root: true),
       name: json['name'] as String,
       directory: kind == 'directory',
+      canShare: !public && json['id'] != 'root' && json['can_share'] == true,
       size: size,
       contentType: json['content_type'] as String? ?? '',
       etag: json['etag'] as String? ?? '',
@@ -109,9 +114,12 @@ class CatalogPage {
     final items = json['items'] as List;
     if (items.length > 100) throw const FormatException('oversized listing');
     return CatalogPage(
-      CatalogEntry.fromJson(fileObject(json[public ? 'node' : 'folder'])),
+      CatalogEntry.fromJson(
+        fileObject(json[public ? 'node' : 'folder']),
+        public: public,
+      ),
       items
-          .map((v) => CatalogEntry.fromJson(fileObject(v)))
+          .map((v) => CatalogEntry.fromJson(fileObject(v), public: public))
           .toList(growable: false),
       ((json['breadcrumbs'] as List?) ?? [])
           .map((v) {
@@ -140,10 +148,11 @@ class ManagedFileShare {
     this.targetKind = '',
     this.snapshotItems = 0,
     this.snapshotBytes = 0,
+    this.canShare = false,
   });
   final String id, rootId, status;
   final DateTime expiresAt;
-  final bool passwordProtected;
+  final bool passwordProtected, canShare;
   final int revision;
   final String? link;
   final String targetName, targetKind;
@@ -156,6 +165,7 @@ class ManagedFileShare {
         expiresAt: DateTime.parse(json['expires_at'] as String).toUtc(),
         status: json['status'] as String,
         passwordProtected: json['password_protected'] as bool,
+        canShare: json['can_share'] == true,
         revision: json['revision'] as int,
         link: json['link'] as String?,
         targetName: json['target_name'] as String? ?? '',
