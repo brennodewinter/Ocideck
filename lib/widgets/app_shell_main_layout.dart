@@ -431,7 +431,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
     if (count == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d('Er zijn geen aangevinkte checklist-items om te legen.'),
           ),
         ),
@@ -529,7 +529,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d(
               'Deze slide kan geen afbeelding ontvangen. Kies eerst een afbeeldingsslide.',
             ),
@@ -604,7 +604,9 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
     if (slides.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(emptyAudienceReason(l10n, deck, forExport: true)),
+          content: CopyableMessage(
+            emptyAudienceReason(l10n, deck, forExport: true),
+          ),
         ),
       );
       return;
@@ -770,7 +772,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
     if (blocking.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             '${context.l10n.d('Verzegelen kan pas als alle concepten en verplichte velden zijn afgerond. Nog te controleren op dia:')} ${blocking.join(', ')}',
           ),
         ),

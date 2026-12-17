@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../models/ociserve_evidence_item.dart';
 import '../../models/ociserve_portfolio_import.dart';
 import '../../services/ociserve/ociserve_http.dart';
@@ -111,11 +112,13 @@ class _OciServePortfolioLinkState extends ConsumerState<OciServePortfolioLink> {
                   isDense: true,
                   hintText: l10n.d('https://…'),
                   border: const OutlineInputBorder(),
-                  errorText: _error == 'link_invalid'
-                      ? l10n.d(
-                          'Dat is geen geldige HTTPS-link naar een credential.',
-                        )
-                      : null,
+                  error: copyableFieldError(
+                    _error == 'link_invalid'
+                        ? l10n.d(
+                            'Dat is geen geldige HTTPS-link naar een credential.',
+                          )
+                        : null,
+                  ),
                 ),
                 keyboardType: TextInputType.url,
                 onSubmitted: (_) => _fetchLink(),
@@ -136,7 +139,7 @@ class _OciServePortfolioLinkState extends ConsumerState<OciServePortfolioLink> {
         ),
         if (_error != null && _error != 'link_invalid') ...[
           const SizedBox(height: 12),
-          Text(
+          CopyableMessage(
             _errorText(l10n, _error!),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.error,
@@ -248,7 +251,7 @@ class _OciServePortfolioLinkState extends ConsumerState<OciServePortfolioLink> {
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text(
+          CopyableMessage(
             _errorText(l10n, _error!),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.error,

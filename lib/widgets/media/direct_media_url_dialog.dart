@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/media/downloaded_media.dart';
 import '../../services/media/media_transcript.dart';
@@ -131,7 +132,7 @@ class _DirectMediaUrlDialogState extends ConsumerState<DirectMediaUrlDialog> {
                 ),
               if (_busy) const LinearProgressIndicator(),
               if (_error != null)
-                Text(
+                CopyableMessage(
                   youtubeSourceError(l10n, _error!),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),

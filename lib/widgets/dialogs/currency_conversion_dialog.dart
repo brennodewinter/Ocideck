@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/exchange_rate.dart';
 import '../../models/presentation_cost.dart';
@@ -182,7 +183,7 @@ class _CurrencyConversionDialogState extends State<CurrencyConversionDialog> {
                             decoration: InputDecoration(
                               prefixText: '€ ',
                               isDense: true,
-                              errorText: _errorFor(c.code),
+                              error: copyableFieldError(_errorFor(c.code)),
                             ),
                             onChanged: (_) => setState(() {}),
                           ),
@@ -204,7 +205,7 @@ class _CurrencyConversionDialogState extends State<CurrencyConversionDialog> {
                       ),
                     ),
                 if (_fetchFailed)
-                  Text(
+                  CopyableMessage(
                     l10n.d(
                       'Ophalen mislukt — vul de koers zelf in of ga zonder koers verder.',
                     ),

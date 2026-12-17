@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/transcription/capture_source.dart';
 import '../../services/transcription/transcription_engine.dart';
@@ -273,7 +274,7 @@ class _RecordMicrophoneDialogState
             ],
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(
+              CopyableMessage(
                 _errorText(_error!, l10n),
                 style: TextStyle(color: AppTheme.dangerFg),
               ),

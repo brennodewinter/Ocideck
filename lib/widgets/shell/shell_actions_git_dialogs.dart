@@ -714,9 +714,11 @@ class _TagDialogState extends State<_TagDialog> {
               decoration: InputDecoration(
                 labelText: l10n.d('Versie'),
                 hintText: l10n.d('v1.0'),
-                errorText: version.isEmpty || valid
-                    ? null
-                    : l10n.d('Gebruik vX, bijvoorbeeld v1.0.'),
+                error: copyableFieldError(
+                  version.isEmpty || valid
+                      ? null
+                      : l10n.d('Gebruik vX, bijvoorbeeld v1.0.'),
+                ),
                 isDense: true,
                 border: const OutlineInputBorder(),
               ),
@@ -798,11 +800,13 @@ class _GitSaveDialogState extends State<_GitSaveDialog> {
                 helperText: l10n.d(
                   'Wordt de map decks/<naam> in de repository',
                 ),
-                errorText: name.isEmpty || valid
-                    ? null
-                    : l10n.d(
-                        'Alleen letters, cijfers, punt, streep en liggend streepje',
-                      ),
+                error: copyableFieldError(
+                  name.isEmpty || valid
+                      ? null
+                      : l10n.d(
+                          'Alleen letters, cijfers, punt, streep en liggend streepje',
+                        ),
+                ),
                 isDense: true,
                 border: const OutlineInputBorder(),
               ),

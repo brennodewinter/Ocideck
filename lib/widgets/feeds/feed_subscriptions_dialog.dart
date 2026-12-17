@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/feeds/feed_store.dart';
 import '../../services/file_service.dart' show ImportFailure;
@@ -200,7 +201,7 @@ class _FeedSubscriptionsDialog extends ConsumerWidget {
       );
     } on ImportFailure catch (failure) {
       messenger.showSnackBar(
-        SnackBar(content: Text(importFailureMessage(l10n, failure))),
+        SnackBar(content: CopyableMessage(importFailureMessage(l10n, failure))),
       );
     }
   }

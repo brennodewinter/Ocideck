@@ -99,7 +99,7 @@ Future<void> shareOciServeCurrent(BuildContext context, WidgetRef ref) async {
   if (origin == null || origin.publicShare || origin.organizationId == null) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d(
             'Delen vereist een gepubliceerd OciServe-bestand. Sla een lokaal bestand eerst bewust op bij de organisatie en open het via OciServe.',
           ),

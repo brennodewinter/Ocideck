@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/slide.dart';
 import '../../services/ai_client_service.dart';
@@ -149,7 +150,7 @@ class _AiCondenseDialogState extends State<AiCondenseDialog> {
             ],
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(
+              CopyableMessage(
                 _error!,
                 style: TextStyle(fontSize: 12, color: AppTheme.dangerFg),
               ),

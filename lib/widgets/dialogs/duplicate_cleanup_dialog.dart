@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/platform_features.dart';
 import '../../services/trash_service.dart';
@@ -193,7 +194,7 @@ class _DuplicateCleanupDialogState
     } else {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             permanent
                 ? l10n.d('Verwijderen is niet gelukt. Probeer het opnieuw.')
                 : l10n.d('Kon niet naar de prullenbak verplaatsen.'),

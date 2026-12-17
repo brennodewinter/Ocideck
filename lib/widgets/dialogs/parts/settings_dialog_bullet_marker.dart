@@ -98,7 +98,7 @@ Future<String?> _pickCustomBulletSvgFile(BuildContext context) async {
 
   void reject(String message) => ScaffoldMessenger.of(
     context,
-  ).showSnackBar(SnackBar(content: Text(context.l10n.d(message))));
+  ).showSnackBar(SnackBar(content: CopyableMessage(context.l10n.d(message))));
 
   final length = await file.length();
   if (!context.mounted) return null;

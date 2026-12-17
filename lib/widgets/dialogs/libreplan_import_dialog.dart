@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/libreplan/libreplan_client.dart';
 import '../../services/libreplan/libreplan_import.dart';
@@ -109,7 +110,7 @@ class _LibreplanImportDialogState extends ConsumerState<LibreplanImportDialog> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(
+            CopyableMessage(
               _error!,
               style: TextStyle(fontSize: 12, color: AppTheme.dangerFg),
             ),
@@ -227,7 +228,9 @@ class _LibreplanImportDialogState extends ConsumerState<LibreplanImportDialog> {
       final warning = result.hasWarnings ? ' ${result.warnings.first}' : '';
       messenger.showSnackBar(
         SnackBar(
-          content: Text('$count ${l10n.d("dia's geïmporteerd.")}$warning'),
+          content: CopyableMessage(
+            '$count ${l10n.d("dia's geïmporteerd.")}$warning',
+          ),
         ),
       );
     } catch (e) {

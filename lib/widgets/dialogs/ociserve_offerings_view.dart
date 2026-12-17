@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../models/ociserve_models.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../state/ociserve_provider.dart';
@@ -368,7 +369,7 @@ class _OciServeOfferingsViewState extends ConsumerState<OciServeOfferingsView> {
               if (_submitError != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(
+                  child: CopyableMessage(
                     _submitError!,
                     style: TextStyle(color: AppTheme.dangerFg, fontSize: 12.5),
                   ),
@@ -376,7 +377,7 @@ class _OciServeOfferingsViewState extends ConsumerState<OciServeOfferingsView> {
               if (stillBlocked)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(
+                  child: CopyableMessage(
                     l10n
                         .d(
                           'Te veel pogingen — probeer het over {seconden} seconden opnieuw.',
@@ -543,7 +544,7 @@ class _OciServeOfferingsViewState extends ConsumerState<OciServeOfferingsView> {
         if (text.isNotEmpty && !looksValid)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(
+            child: CopyableMessage(
               l10n.d(
                 'Deze code klopt niet — controleer de code op typefouten.',
               ),
@@ -839,7 +840,10 @@ class _OciServeOfferingsViewState extends ConsumerState<OciServeOfferingsView> {
         children: [
           Icon(icon, size: 44, color: palette.mutedText),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
+          if (action == null)
+            Text(message, textAlign: TextAlign.center)
+          else
+            CopyableMessage(message, textAlign: TextAlign.center),
           if (action != null) ...[const SizedBox(height: 14), action],
         ],
       ),

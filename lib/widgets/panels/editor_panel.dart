@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../utils/error_snackbar.dart';
 import '../../platform/platform_features.dart';
 import '../../models/gallery_layout.dart';
 import '../../models/deck.dart';

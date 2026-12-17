@@ -98,7 +98,7 @@ extension _SettingsLibreplan on _SettingsDialogState {
             size: 16,
             color: _libreplanTestOk! ? AppTheme.accentFg : AppTheme.dangerFg,
           ),
-          Text(
+          CopyableMessage(
             _libreplanTestMessage ?? '',
             style: TextStyle(
               fontSize: 11,

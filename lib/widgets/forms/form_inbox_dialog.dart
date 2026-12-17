@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart' show FormUnsealIssue;
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/platform_features.dart';
 import '../../services/form/form_import.dart';
@@ -570,7 +571,10 @@ class _FormInboxDialogState extends ConsumerState<FormInboxDialog> {
                   _formButtons(l10n),
                   if (_formMessage != null) ...[
                     const SizedBox(height: 8),
-                    Semantics(liveRegion: true, child: Text(_formMessage!)),
+                    Semantics(
+                      liveRegion: true,
+                      child: CopyableMessage(_formMessage!),
+                    ),
                   ],
                   const SizedBox(height: 20),
                   _section(theme, l10n.d('Inzendingen')),
@@ -652,7 +656,11 @@ class _FormInboxDialogState extends ConsumerState<FormInboxDialog> {
                           : theme.colorScheme.error,
                     ),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(line.text)),
+                    Expanded(
+                      child: line.ok
+                          ? Text(line.text)
+                          : CopyableMessage(line.text),
+                    ),
                   ],
                 ),
               ),

@@ -791,7 +791,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
+            content: CopyableMessage(
               context.l10n.d(
                 'Open eerst een presentatie om afbeeldingen toe te voegen.',
               ),
@@ -922,7 +922,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (!next.hasValue) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.l10n.d('Instelling opslaan is mislukt.')),
+          content: CopyableMessage(
+            context.l10n.d('Instelling opslaan is mislukt.'),
+          ),
         ),
       );
     });
@@ -934,7 +936,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     void showCorruptionNotice(String path) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             path.isEmpty
                 ? context.l10n.d(
                     'Je instellingen waren beschadigd en zijn teruggezet.',
@@ -967,7 +969,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (!next.hasValue) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             context.l10n.d(
               'Opslaan in de sleutelhanger is mislukt. De verbinding blijft om je wachtwoord vragen tot dit lukt.',
             ),

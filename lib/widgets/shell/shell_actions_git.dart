@@ -28,7 +28,7 @@ GitConnection? _originConnection(
   if (connection == null) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d(
             'De git-verbinding van dit deck is verwijderd of gewijzigd. Open het deck opnieuw of kies “Opslaan naar…”.',
           ),
@@ -92,7 +92,7 @@ Future<void> _reportGitSaveResult(
       } else {
         messenger.showSnackBar(
           SnackBar(
-            content: Text(
+            content: CopyableMessage(
               l10n.d(
                 'De branch is verplaatst; herlaad het deck en sla opnieuw op.',
               ),
@@ -175,7 +175,7 @@ Future<bool> _saveToGit(
       latest.repo.storageSlug != config.storageSlug) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d(
             'De git-verbinding van dit deck is verwijderd of gewijzigd. Open het deck opnieuw of kies “Opslaan naar…”.',
           ),
@@ -648,7 +648,7 @@ Future<void> _openForReview(BuildContext context, WidgetRef ref) async {
     case ReviewStatus.notOnWorkBranch:
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d(
               'Er is nog geen concept om uit te brengen — sla eerst een wijziging op.',
             ),
@@ -704,7 +704,7 @@ Future<void> _mergeConcept(BuildContext context, WidgetRef ref) async {
     case MergeStatus.noPullRequest:
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d('Nog geen review — breng het concept eerst uit ter review.'),
           ),
         ),
@@ -718,7 +718,9 @@ Future<void> _mergeConcept(BuildContext context, WidgetRef ref) async {
       );
     case MergeStatus.notOnWorkBranch:
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.d('Er is geen concept om te mergen.'))),
+        SnackBar(
+          content: CopyableMessage(l10n.d('Er is geen concept om te mergen.')),
+        ),
       );
     case MergeStatus.failed:
       showErrorSnackBar(
@@ -777,14 +779,16 @@ Future<void> _tagRelease(BuildContext context, WidgetRef ref) async {
     case ReleaseStatus.invalidVersion:
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d('Ongeldige versie — gebruik vX, bijvoorbeeld v1.0.'),
           ),
         ),
       );
     case ReleaseStatus.noDeck:
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.d('Geen deck om vast te leggen.'))),
+        SnackBar(
+          content: CopyableMessage(l10n.d('Geen deck om vast te leggen.')),
+        ),
       );
     case ReleaseStatus.failed:
       showErrorSnackBar(
@@ -938,7 +942,7 @@ Future<void> _insertToolsAppendix(BuildContext context, WidgetRef ref) async {
   if (deck.toolsUsed.isEmpty) {
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           l10n.d(
             'Nog geen hulpmiddelen vastgelegd — vul ze in bij Presentatie-info.',
           ),
@@ -967,7 +971,7 @@ Future<void> _insertToolsAppendix(BuildContext context, WidgetRef ref) async {
   final incomplete = deck.toolsUsed.where((t) => t.isIncomplete).length;
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         incomplete == 0
             ? l10n.d('Bijlage met hulpmiddelen toegevoegd.')
             // Niet blokkeren, wel melden: de eis vraagt beschrijving, versie én

@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import '../../utils/error_snackbar.dart';
 import '../../models/library_folder.dart';
 import '../../models/slide.dart';
 import '../../models/slide_format.dart';
@@ -184,7 +185,9 @@ class _SlideFinderDialogState extends State<SlideFinderDialog> {
       if (e is WebAssetBudgetExceeded && !_budgetErrorShown) {
         _budgetErrorShown = true;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(webAssetBudgetMessage(context.l10n))),
+          SnackBar(
+            content: CopyableMessage(webAssetBudgetMessage(context.l10n)),
+          ),
         );
       }
       setState(() {

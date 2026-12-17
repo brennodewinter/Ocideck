@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ociserve_file_contract/ociserve_file_contract.dart';
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../models/ociserve_file_origin.dart';
 import '../../models/ociserve_models.dart';
 import '../../services/ociserve/ociserve_gateway.dart';
@@ -369,7 +370,7 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
             if (_error != null)
               Semantics(
                 liveRegion: true,
-                child: Text(
+                child: CopyableMessage(
                   _error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),

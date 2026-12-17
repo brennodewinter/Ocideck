@@ -12,6 +12,7 @@ import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/ociserve_intake.dart';
 import '../../services/form/form_intake_context.dart';
@@ -472,14 +473,14 @@ class _FormIntakeSendDialogState extends State<FormIntakeSendDialog> {
                 ),
           ),
           if (!form.accepting)
-            Text(
+            CopyableMessage(
               l10n.d('Dit formulier neemt nu geen nieuwe inzendingen aan.'),
               style: TextStyle(color: theme.colorScheme.error),
             ),
           const SizedBox(height: 8),
         ],
         if (!_standalone && form == null && _error != null)
-          Text(
+          CopyableMessage(
             l10n.d(
               'Het formulier kon niet worden opgehaald. Je kunt je werk alsnog opslaan als zip.',
             ),

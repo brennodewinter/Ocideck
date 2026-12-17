@@ -666,5 +666,5 @@ class _DossierController {
 
   void _dossierMessage(String message) => ScaffoldMessenger.of(
     context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  ).showSnackBar(SnackBar(content: CopyableMessage(message)));
 }

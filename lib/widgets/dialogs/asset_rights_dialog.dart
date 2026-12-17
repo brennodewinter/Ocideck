@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/asset_rights.dart';
 import '../../services/git/asset_rights_index.dart';
@@ -48,7 +49,7 @@ class _AssetRightsDialogState extends State<AssetRightsDialog> {
               '${widget.initial.newlyScanned} ${l10n.d('nieuw gescand')}',
             ),
             if (widget.initial.unreadable.isNotEmpty)
-              Text(
+              CopyableMessage(
                 '${widget.initial.unreadable.length} ${l10n.d('bestanden konden niet veilig worden beoordeeld')}',
                 style: TextStyle(color: AppTheme.dangerFg),
               ),
@@ -159,7 +160,7 @@ class _AssetRightsDialogState extends State<AssetRightsDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
+            content: CopyableMessage(
               context.l10n.d(
                 'De afdoening kon niet worden opgeslagen. Scan opnieuw en probeer het nogmaals.',
               ),

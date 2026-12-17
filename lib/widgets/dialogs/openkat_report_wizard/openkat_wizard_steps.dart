@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/error_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/openkat/openkat_models.dart';
 import '../../../models/openkat/openkat_reporting_models.dart';
@@ -913,7 +914,9 @@ class _Message extends StatelessWidget {
             Icon(icon, color: foreground),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(text, style: TextStyle(color: foreground)),
+              child: error || warning
+                  ? CopyableMessage(text, style: TextStyle(color: foreground))
+                  : Text(text, style: TextStyle(color: foreground)),
             ),
           ],
         ),

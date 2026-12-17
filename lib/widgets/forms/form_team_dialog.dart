@@ -11,6 +11,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/form/form_keys.dart' show FormKeyProblem, FormKeyService;
 import '../../services/form/form_team_actions.dart';
@@ -276,7 +277,11 @@ class _FormTeamDialogState extends State<FormTeamDialog> {
       ..._adding(l10n, theme),
       if (_message != null) ...[
         const SizedBox(height: 16),
-        Semantics(key: _messageKey, liveRegion: true, child: Text(_message!)),
+        Semantics(
+          key: _messageKey,
+          liveRegion: true,
+          child: CopyableMessage(_message!),
+        ),
       ],
       const SizedBox(height: 20),
       ..._editors(l10n, theme, team.team),

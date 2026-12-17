@@ -6,6 +6,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/form/form_submission_actions.dart';
 import '../../services/form/form_workspace.dart';
@@ -360,13 +361,15 @@ class _WithdrawDialogState extends State<_WithdrawDialog> {
             autofocus: true,
             decoration: InputDecoration(
               labelText: l10n.d('Dag (jjjj-mm-dd)'),
-              errorText: _invalid
-                  ? l10n
-                        .d(
-                          'Ongeldige dag. Gebruik jaar-maand-dag, bijvoorbeeld {voorbeeld}.',
-                        )
-                        .replaceAll('{voorbeeld}', widget.example)
-                  : null,
+              error: copyableFieldError(
+                _invalid
+                    ? l10n
+                          .d(
+                            'Ongeldige dag. Gebruik jaar-maand-dag, bijvoorbeeld {voorbeeld}.',
+                          )
+                          .replaceAll('{voorbeeld}', widget.example)
+                    : null,
+              ),
             ),
             onChanged: (_) {
               if (_invalid) setState(() => _invalid = false);

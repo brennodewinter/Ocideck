@@ -5,6 +5,7 @@
 // panels alleen hun formaat-specifieke velden hoeven te bouwen.
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/error_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 
@@ -93,7 +94,7 @@ class ConnectionTestSection extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
+                  child: CopyableMessage(
                     testMsg,
                     style: const TextStyle(
                       fontSize: 12,

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../state/ociserve_provider.dart';
 import 'ociserve_file_browser.dart' show ociServeFileError;
 
@@ -44,7 +45,11 @@ class OciServePasskeysButton extends ConsumerWidget {
               } catch (error) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(ociServeFileError(context, error))),
+                    SnackBar(
+                      content: CopyableMessage(
+                        ociServeFileError(context, error),
+                      ),
+                    ),
                   );
                 }
               }

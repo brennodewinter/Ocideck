@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../meetings/meeting_event.dart';
 import '../../meetings/meeting_media_core.dart'
@@ -314,7 +315,7 @@ class _EndedCall extends StatelessWidget {
             Icon(Icons.call_end_outlined, size: 18, color: AppTheme.dangerFg),
             const SizedBox(width: 8),
             Flexible(
-              child: Text(
+              child: CopyableMessage(
                 error?.message ?? l10n.d('De vergadering is beëindigd.'),
                 style: TextStyle(fontSize: 12, color: AppTheme.slate600),
               ),
@@ -343,7 +344,7 @@ class _ErrorLine extends StatelessWidget {
           const Icon(Icons.error_outline, size: 16, color: AppTheme.amber600),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: CopyableMessage(
               message,
               style: TextStyle(fontSize: 11, color: AppTheme.slate600),
             ),

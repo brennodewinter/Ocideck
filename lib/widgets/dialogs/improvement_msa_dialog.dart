@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/improvement/improvement_analysis_helpers.dart';
 import '../../theme/app_theme.dart';
@@ -155,7 +156,7 @@ class _ImprovementMsaDialogState extends State<ImprovementMsaDialog> {
               ],
               if (_refusal != null) ...[
                 const SizedBox(height: 16),
-                Text(
+                CopyableMessage(
                   _refusal!,
                   style: TextStyle(color: AppTheme.danger600, fontSize: 12),
                 ),

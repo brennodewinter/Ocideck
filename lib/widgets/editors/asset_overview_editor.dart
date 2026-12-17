@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/asset_overview_spec.dart';
 import '../../models/slide.dart';
@@ -227,7 +228,7 @@ class _AssetOverviewEditorState extends State<AssetOverviewEditor> {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
+                  child: CopyableMessage(
                     l10n.d(
                       'Een deelgetal is groter dan het totaal van zijn soort. De slide toont het zoals ingevuld — controleer de bron.',
                     ),

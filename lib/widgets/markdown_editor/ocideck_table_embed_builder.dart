@@ -5,6 +5,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
 import 'package:markdown_quill/markdown_quill.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/settings.dart' show ThemeProfile;
 import '../../services/markdown_table_codec.dart';
@@ -199,7 +200,7 @@ class _EditableOciMarkedTableState extends State<_EditableOciMarkedTable> {
     if (block == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d('Deze projectie past niet bij de methode van de bron.'),
           ),
         ),
@@ -239,7 +240,7 @@ class _EditableOciMarkedTableState extends State<_EditableOciMarkedTable> {
     if (rows == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             context.l10n.d('De brontabel van deze weergave is niet gevonden.'),
           ),
         ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/cpe_certificate_service.dart';
 import '../../services/file_service.dart' show readStyleLogoBytes;
@@ -127,7 +128,7 @@ class _CpeIssueDialogState extends ConsumerState<CpeIssueDialog> {
               ),
             ),
             if (_error != null)
-              Text(
+              CopyableMessage(
                 _error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),

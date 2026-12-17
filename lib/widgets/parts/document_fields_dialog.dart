@@ -178,7 +178,7 @@ class _DocumentFieldsDialogState extends State<_DocumentFieldsDialog> {
               ),
               const SizedBox(height: 12),
               if (duplicateNames.isNotEmpty) ...[
-                Text(
+                CopyableMessage(
                   l10n.d('Naam is ongeldig, gereserveerd of niet uniek.'),
                   key: const Key('document-fields-duplicate-warning'),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
@@ -186,7 +186,7 @@ class _DocumentFieldsDialogState extends State<_DocumentFieldsDialog> {
                 const SizedBox(height: 10),
               ],
               if (tooMany || _custom.length >= kMaxDocumentFields) ...[
-                Text(
+                CopyableMessage(
                   l10n.d(
                     'Een document kan maximaal 100 vrije velden bevatten.',
                   ),
@@ -210,11 +210,13 @@ class _DocumentFieldsDialogState extends State<_DocumentFieldsDialog> {
                   maxLengthEnforcement: MaxLengthEnforcement.none,
                   decoration: InputDecoration(
                     labelText: '${_label(l10n, entry.key)} · {${entry.key}}',
-                    errorText: _tooLong(entry.value)
-                        ? l10n.d(
-                            'Een veldwaarde mag maximaal 4096 tekens bevatten.',
-                          )
-                        : null,
+                    error: copyableFieldError(
+                      _tooLong(entry.value)
+                          ? l10n.d(
+                              'Een veldwaarde mag maximaal 4096 tekens bevatten.',
+                            )
+                          : null,
+                    ),
                     isDense: true,
                   ),
                 ),
@@ -276,9 +278,11 @@ class _DocumentFieldsDialogState extends State<_DocumentFieldsDialog> {
               decoration: InputDecoration(
                 labelText: l10n.d('Naam'),
                 hintText: l10n.d('Bijvoorbeeld project-id'),
-                errorText: invalid
-                    ? l10n.d('Naam is ongeldig, gereserveerd of niet uniek.')
-                    : null,
+                error: copyableFieldError(
+                  invalid
+                      ? l10n.d('Naam is ongeldig, gereserveerd of niet uniek.')
+                      : null,
+                ),
                 isDense: true,
               ),
             ),
@@ -294,11 +298,13 @@ class _DocumentFieldsDialogState extends State<_DocumentFieldsDialog> {
               maxLengthEnforcement: MaxLengthEnforcement.none,
               decoration: InputDecoration(
                 labelText: l10n.d('Waarde'),
-                errorText: _tooLong(row.value)
-                    ? l10n.d(
-                        'Een veldwaarde mag maximaal 4096 tekens bevatten.',
-                      )
-                    : null,
+                error: copyableFieldError(
+                  _tooLong(row.value)
+                      ? l10n.d(
+                          'Een veldwaarde mag maximaal 4096 tekens bevatten.',
+                        )
+                      : null,
+                ),
                 isDense: true,
               ),
             ),

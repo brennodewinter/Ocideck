@@ -41,7 +41,7 @@ Widget _documentPagesLayout(
             children: [
               if (invalidReason != null)
                 MaterialBanner(
-                  content: Text(
+                  content: CopyableMessage(
                     context.l10n.d(
                       'De paginaopmaak in dit document bevat ongeldige waarden en is genegeerd. De instellingen worden gebruikt.',
                     ),

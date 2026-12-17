@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../utils/error_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/browser_deck_store.dart';
 import '../../../state/tabs_provider.dart';
@@ -35,7 +36,7 @@ class _BrowserStorageSectionState extends ConsumerState<BrowserStorageSection> {
           future: _entries,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return Text(
+              return CopyableMessage(
                 l10n.d(
                   'Browseropslag mislukt. Download uw presentatie als bestand.',
                 ),
@@ -134,7 +135,7 @@ class _BrowserStorageSectionState extends ConsumerState<BrowserStorageSection> {
 
   void _failed() => ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         context.l10n.d(
           'Browseropslag mislukt. Download uw presentatie als bestand.',
         ),

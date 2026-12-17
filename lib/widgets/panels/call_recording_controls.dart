@@ -16,6 +16,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../meetings/call_recording.dart';
 import '../../meetings/meeting_event.dart';
@@ -110,7 +111,7 @@ class _CallRecordingSectionState extends ConsumerState<CallRecordingSection> {
               if (message.isNotEmpty)
                 Semantics(
                   liveRegion: live,
-                  child: Text(
+                  child: CopyableMessage(
                     message,
                     style: TextStyle(fontSize: 11, color: AppTheme.slate600),
                   ),

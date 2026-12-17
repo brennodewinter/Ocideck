@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../utils/error_snackbar.dart';
 import '../../services/caption_service.dart';
 import '../../services/description_service.dart';
 import '../../models/asset_origin.dart';
@@ -652,7 +653,7 @@ class ImagePickerBar extends ConsumerWidget {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(
+                        content: CopyableMessage(
                           ok
                               ? l10n.d('Afbeelding gekopieerd naar klembord.')
                               : l10n.d('Kopiëren naar klembord mislukt.'),
@@ -950,7 +951,9 @@ void reportImageImportFailure(
     ImageImportFailure.writeFailed => l10n.d('Kon de afbeelding niet opslaan.'),
     ImageImportFailure.memoryBudgetExceeded => webAssetBudgetMessage(l10n),
   };
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: CopyableMessage(message)));
 }
 
 /// Gedeelde sterktebediening bij de bestaande waasschakelaar.

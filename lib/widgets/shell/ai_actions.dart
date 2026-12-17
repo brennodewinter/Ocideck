@@ -118,7 +118,7 @@ Future<void> translateDeckWithAi(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         result.failedSlides == 0
             ? l10n.d('Vertaalde kopie geopend in nieuw tabblad.')
             : '${l10n.d('Vertaalde kopie geopend in nieuw tabblad.')} '

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/document_signature.dart';
 import '../../models/slide.dart';
@@ -163,7 +164,7 @@ class _SignOffEditorState extends ConsumerState<SignOffEditor>
     if (blocking.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             '${l10n.d('Verzegelen kan pas als alle concepten en verplichte velden zijn afgerond. Nog te controleren op dia:')} ${blocking.join(', ')}',
           ),
         ),

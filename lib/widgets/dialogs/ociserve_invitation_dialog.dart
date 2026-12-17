@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../state/ociserve_provider.dart';
 import '../../theme/app_theme.dart';
@@ -289,7 +290,7 @@ class _OciServeInvitationDialogState
             if (_step == _InvitationStep.done) ..._doneStep(l10n),
             if (_error != null) ...[
               const SizedBox(height: 10),
-              Text(
+              CopyableMessage(
                 _error!,
                 style: TextStyle(
                   fontSize: 12,

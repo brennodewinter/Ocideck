@@ -84,6 +84,7 @@ class _PresentationImportProgressDialogState
   /// voortgang naar foutweergave.
   ImportFailure? _failure;
   bool _copied = false;
+  bool _copyFailed = false;
 
   @override
   void initState() {
@@ -115,9 +116,17 @@ class _PresentationImportProgressDialogState
     final text =
         '${importFailureText(l10n, _failure!)}\n\n'
         '${importFailureDetail(_failure!)}';
-    await Clipboard.setData(ClipboardData(text: text));
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+    } on Exception {
+      if (mounted) setState(() => _copyFailed = true);
+      return;
+    }
     if (!mounted) return;
-    setState(() => _copied = true);
+    setState(() {
+      _copied = true;
+      _copyFailed = false;
+    });
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _copied = false);
     });
@@ -202,6 +211,11 @@ class _PresentationImportProgressDialogState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(importFailureText(l10n, failure)),
+          if (_copyFailed)
+            Semantics(
+              liveRegion: true,
+              child: Text(l10n.d('Kopiëren mislukt.')),
+            ),
           const SizedBox(height: 12),
           // Technische detail: diagnostische tekst (Nederlands, niet vertaald)
           // die de gebruiker kan kopiëren om door te sturen. Scrollbaar voor

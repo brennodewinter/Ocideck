@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/marp_compatibility_localization.dart';
 import '../../models/markdown_validation.dart';
@@ -54,7 +55,7 @@ class _MarpIncompatibleDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            CopyableMessage(
               l10n.d(
                 'Markdown kon niet worden verwerkt. Controleer de syntax.',
               ),

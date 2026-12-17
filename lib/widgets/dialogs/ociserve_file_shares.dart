@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ociserve_file_contract/ociserve_file_contract.dart';
 import 'package:uuid/uuid.dart';
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../utils/log.dart';
 import '../../services/ociserve/ociserve_gateway.dart';
 import '../../state/ociserve_provider.dart';
@@ -293,7 +294,7 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
             ),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null)
-              Semantics(liveRegion: true, child: Text(_error!)),
+              Semantics(liveRegion: true, child: CopyableMessage(_error!)),
             if (_uncertainCreate)
               Text(
                 l10n.d(
@@ -514,7 +515,7 @@ class _ShareOptionsState extends State<_ShareOptions> {
                 'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.',
               ),
             ),
-            if (_error != null) Text(_error!),
+            if (_error != null) CopyableMessage(_error!),
           ],
         ),
       ),

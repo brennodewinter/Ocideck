@@ -235,7 +235,7 @@ class _PlayOnlyScreen extends ConsumerWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
-          child: Text(
+          child: CopyableMessage(
             emptyAudienceReason(l10n, deck, forExport: false),
             textAlign: TextAlign.center,
             style: TextStyle(color: palette.mutedText),

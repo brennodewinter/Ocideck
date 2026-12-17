@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 
@@ -157,7 +158,7 @@ class _PasteMarkdownDialogState extends State<PasteMarkdownDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(
+              CopyableMessage(
                 _error!,
                 style: TextStyle(
                   fontSize: 12,

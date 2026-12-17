@@ -104,7 +104,7 @@ Future<void> _movePresenterToDisplay(
 void _showDisplayNotice(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(message),
+      content: CopyableMessage(message),
       behavior: SnackBarBehavior.floating,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 128),
     ),

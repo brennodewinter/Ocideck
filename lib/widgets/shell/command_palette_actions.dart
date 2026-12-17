@@ -214,9 +214,9 @@ void listenCollabAuthorityChange(
 ) {
   ref.listen(collabSessionProvider, (prev, next) {
     if (next.error == 'send-failed' && prev?.error != next.error) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.d('Samenwerking mislukt.'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: CopyableMessage(l10n.d('Samenwerking mislukt.'))),
+      );
     }
     if (prev?.isTemporaryAuthority == next.isTemporaryAuthority) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -299,7 +299,7 @@ Future<void> _beginCollab(
   } else {
     message = l10n.d('Samenwerking mislukt.');
   }
-  messenger.showSnackBar(SnackBar(content: Text(message)));
+  messenger.showSnackBar(SnackBar(content: CopyableMessage(message)));
 }
 
 Future<void> _leaveCollab(
@@ -343,7 +343,7 @@ void _listenChartDataWarning(BuildContext context, WidgetRef ref) {
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 8),
-        content: Text(
+        content: CopyableMessage(
           '${l10n.d('Grafiekdata kon niet worden gelezen; die grafieken blijven leeg:')} '
           '$sources',
         ),
@@ -421,7 +421,7 @@ void _listenImportHomeUnavailable(BuildContext context, WidgetRef ref) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 8),
-        content: Text(
+        content: CopyableMessage(
           '${l10n.d('De ingestelde map is niet beschikbaar; de presentatie is in de documentenmap geopend:')} '
           '$unavailable',
         ),
