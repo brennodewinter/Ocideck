@@ -64,9 +64,10 @@ class CatalogEntry {
     this.contentType = '',
     this.etag = '',
     this.canShare = false,
+    this.canWrite = false,
   });
   final String id, name, contentType, etag;
-  final bool directory, canShare;
+  final bool directory, canShare, canWrite;
   final int size;
   bool get supported =>
       !directory &&
@@ -81,11 +82,14 @@ class CatalogEntry {
     if (kind != 'directory' && kind != 'file' || size is! int || size < 0) {
       throw const FormatException('invalid catalog entry');
     }
+    final id = fileId(json['id'], root: true);
+    final accountEntry = !public && id != 'root';
     return CatalogEntry(
-      id: fileId(json['id'], root: true),
+      id: id,
       name: json['name'] as String,
       directory: kind == 'directory',
-      canShare: !public && json['id'] != 'root' && json['can_share'] == true,
+      canShare: accountEntry && json['can_share'] == true,
+      canWrite: accountEntry && json['can_write'] == true,
       size: size,
       contentType: json['content_type'] as String? ?? '',
       etag: json['etag'] as String? ?? '',
@@ -149,30 +153,43 @@ class ManagedFileShare {
     this.snapshotItems = 0,
     this.snapshotBytes = 0,
     this.canShare = false,
+    this.emailShare = false,
+    this.canWrite = false,
   });
   final String id, rootId, status;
   final DateTime expiresAt;
-  final bool passwordProtected, canShare;
+  final bool passwordProtected, canShare, emailShare, canWrite;
   final int revision;
   final String? link;
   final String targetName, targetKind;
   final int snapshotItems, snapshotBytes;
   String get etag => '"$revision"';
-  factory ManagedFileShare.fromJson(Map<String, Object?> json) =>
-      ManagedFileShare(
-        id: fileId(json['id']),
-        rootId: fileId(json['root_id']),
-        expiresAt: DateTime.parse(json['expires_at'] as String).toUtc(),
-        status: json['status'] as String,
-        passwordProtected: json['password_protected'] as bool,
-        canShare: json['can_share'] == true,
-        revision: json['revision'] as int,
-        link: json['link'] as String?,
-        targetName: json['target_name'] as String? ?? '',
-        targetKind: json['target_kind'] as String? ?? '',
-        snapshotItems: json['snapshot_items'] as int? ?? 0,
-        snapshotBytes: json['snapshot_bytes'] as int? ?? 0,
-      );
+  factory ManagedFileShare.fromJson(Map<String, Object?> json) {
+    final active = json['status'] == 'active';
+    final emailShare = json['email_share'] == true;
+    final passwordProtected = json['password_protected'] as bool;
+    if (emailShare && passwordProtected) {
+      throw const FormatException('incompatible share types');
+    }
+    return ManagedFileShare(
+      id: fileId(json['id']),
+      rootId: fileId(json['root_id']),
+      expiresAt: DateTime.parse(json['expires_at'] as String).toUtc(),
+      status: json['status'] as String,
+      passwordProtected: passwordProtected,
+      canShare: active && json['can_share'] == true,
+      emailShare: emailShare,
+      canWrite: active && emailShare && json['can_write'] == true,
+      revision: json['revision'] as int,
+      // Een e-maildeling gebruikt de aanmeldpagina, geen geheime deellink.
+      link: emailShare ? null : json['link'] as String?,
+      targetName: json['target_name'] as String? ?? '',
+      targetKind: json['target_kind'] as String? ?? '',
+      snapshotItems: json['snapshot_items'] as int? ?? 0,
+      snapshotBytes: json['snapshot_bytes'] as int? ?? 0,
+    );
+  }
+
   @override
   String toString() => 'ManagedFileShare(redacted)';
 }
@@ -197,6 +214,21 @@ void validateShareExpiry(DateTime? value, DateTime now) {
           value.isAfter(now.add(const Duration(days: 90))))) {
     throw const FormatException('expiry must be within ninety days');
   }
+}
+
+/// Een leeg adres mag nooit stilzwijgend een openbare deellink opleveren.
+/// OciServe controleert de volledige adresnotatie bij het delen.
+String validateShareRecipient(String value) {
+  final address = value.trim();
+  final parts = address.split('@');
+  if (utf8.encode(address).length > 254 ||
+      RegExp(r'[\x00-\x1f\x7f]').hasMatch(value) ||
+      RegExp(r'[\s<>(),:;"\\]').hasMatch(address) ||
+      parts.length != 2 ||
+      parts.any((part) => part.split('.').contains(''))) {
+    throw const FormatException('invalid share recipient');
+  }
+  return address;
 }
 
 void validateSharePassword(String value) {
