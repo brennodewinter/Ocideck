@@ -1161,6 +1161,12 @@ const _dutchSourceAddPap = {
       'E sala ta mirá e slajt aki riba e otro pantaya.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'E otro pantaya no ta partisipá. E slajtnan ta riba e pantaya aki.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck a detektá mas ku un pantaya. Riba Linux bo tin mester di X11 òf XWayland pa habri un bentana apart pa públiko. Si bo skohe “Sigui”, e presentashon ta aparesé solamente riba e pantaya aki.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Warda bo trabou i sera OciDeck kompletamente. Despues habri OciDeck for di un terminal ku e komando aki.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck no a por kontrolá e modo di pantaya. Purba atrobe òf skohe “Sigui” pa mustra e presentashon solamente riba e pantaya aki.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'E pantayanan no a wissel. E notanan ta inda aki.',
   'Notities aan of uit': 'Notanan ativá òf no',

@@ -86,11 +86,7 @@ Future<DocumentPresentationResult?> presentDocument(
   Future<void> Function()? onHtmlExport,
 }) => _presentOnce(context, () async {
   final screens = dualScreen
-      ? await _choosePresentationScreens(
-          context,
-          document: true,
-          onHtmlExport: onHtmlExport,
-        )
+      ? await _choosePresentationScreens(context, onHtmlExport: onHtmlExport)
       : _PresentationScreens.single;
   if (screens == null || !context.mounted) return null;
   final useNativeFullscreen = screens != _PresentationScreens.waylandFallback;

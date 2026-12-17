@@ -117,8 +117,9 @@ void main() {
     const channel = MethodChannel('mixin.one/desktop_multi_window');
     const wakelockChannel = MethodChannel('wakelock_plus_macos');
     const html = 'HTML-bestand (werkt offline)';
-    const notice =
-        "Het andere scherm doet niet mee. De dia's staan op dit scherm.";
+    const notice = 'OciDeck ziet meerdere schermen.';
+    const saveHint = 'Eerst opslaan. Daarna kun je exporteren.';
+    const retry = 'Opnieuw proberen';
     final methods = <String>[];
     final fullscreen = <bool>[];
     final displayMoves = <int>[];
@@ -126,11 +127,13 @@ void main() {
     Future<void> start(
       WidgetTester tester, {
       Future<void> Function()? onHtmlExport,
+      bool htmlNeedsSave = false,
+      Future<bool> Function()? check,
     }) async {
       methods.clear();
       fullscreen.clear();
       displayMoves.clear();
-      debugCanCreateLinuxAudience = () async => false;
+      debugCanCreateLinuxAudience = check ?? () async => false;
       debugSetPresenterFullscreen = (value) async => fullscreen.add(value);
       debugMoveToDisplay = (index, _) => displayMoves.add(index);
       debugGetAllDisplays = () => const [
@@ -180,6 +183,7 @@ void main() {
                   initialIndex: 0,
                   showRehearsalSummary: false,
                   onHtmlExport: onHtmlExport,
+                  htmlNeedsSave: htmlNeedsSave,
                 ),
                 child: const Text('open'),
               ),
@@ -189,7 +193,11 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.text(notice), findsOneWidget);
+      if (check == null) {
+        expect(find.textContaining(notice), findsOneWidget);
+        expect(find.textContaining('X11 of XWayland'), findsOneWidget);
+        expect(find.text(retry), findsNothing);
+      }
       expect(find.byType(FullscreenPresenter), findsNothing);
     }
 
@@ -197,6 +205,77 @@ void main() {
       expect(methods.where((name) => name.startsWith('create')), isEmpty);
       expect(fullscreen, isEmpty);
       expect(displayMoves, isEmpty);
+    });
+
+    test('only show an installed launcher with an X11 display', () {
+      const installed = '/usr/lib/ocideck/ocideck';
+      expect(
+        linuxAudienceCommand(executable: installed, display: ':0'),
+        'GDK_BACKEND=x11 /usr/bin/ocideck',
+      );
+      for (final display in [null, '', '  ']) {
+        expect(
+          linuxAudienceCommand(executable: installed, display: display),
+          isNull,
+        );
+      }
+      for (final executable in ['/app/lib/ocideck/ocideck', '/tmp/ocideck']) {
+        expect(
+          linuxAudienceCommand(executable: executable, display: ':0'),
+          isNull,
+        );
+      }
+    });
+
+    testWidgets('an edited deck explains how to unlock HTML and stays open', (
+      tester,
+    ) async {
+      await start(tester, htmlNeedsSave: true);
+      expect(find.text(saveHint), findsOneWidget);
+      expect(find.text(html), findsNothing);
+      final context = tester.element(find.byType(AlertDialog));
+      await tester.tap(
+        find.text(MaterialLocalizations.of(context).cancelButtonLabel),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('open'), findsOneWidget);
+      expect(find.byType(FullscreenPresenter), findsNothing);
+    });
+
+    testWidgets('a failed GTK check can be retried without assuming Wayland', (
+      tester,
+    ) async {
+      var calls = 0;
+      await start(
+        tester,
+        check: () async {
+          if (++calls == 1) throw MissingPluginException();
+          return false;
+        },
+      );
+      expect(find.textContaining('XWayland'), findsNothing);
+      expect(find.text(retry), findsOneWidget);
+      await tester.tap(find.text(retry));
+      await tester.pumpAndSettle();
+      expect(calls, 2);
+      expect(find.text(retry), findsNothing);
+      expect(find.textContaining(notice), findsOneWidget);
+      expect(find.byType(FullscreenPresenter), findsNothing);
+    });
+
+    testWidgets('a late GTK reply cannot open a window behind the dialog', (
+      tester,
+    ) async {
+      final result = Completer<bool>();
+      await start(tester, check: () => result.future);
+      await tester.pump(const Duration(milliseconds: 501));
+      await tester.pumpAndSettle();
+      expect(find.text(retry), findsOneWidget);
+      result.complete(true);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('XWayland'), findsNothing);
+      expect(find.text(retry), findsOneWidget);
+      expect(find.byType(FullscreenPresenter), findsNothing);
     });
 
     testWidgets('HTML export leaves the deck editor open', (tester) async {
@@ -213,6 +292,7 @@ void main() {
       tester,
     ) async {
       await start(tester);
+      expect(find.text(saveHint), findsNothing);
       expect(find.text(html), findsNothing);
       await tester.tap(find.text('Doorgaan'));
       final presenter = find.byType(FullscreenPresenter);

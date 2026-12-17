@@ -2116,6 +2116,12 @@ const _dutchSourceAddPt = <String, String>{
       'A plateia vê este diapositivo no outro ecrã.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'O outro ecrã não participa. Os diapositivos estão neste ecrã.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'O OciDeck detetou vários ecrãs. Para abrir uma janela separada para o público no Linux, é necessário ter X11 ou XWayland. Se escolher «Continuar», a apresentação será exibida apenas neste ecrã.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Guarde o seu trabalho e feche o OciDeck por completo. Depois, inicie o OciDeck a partir de um terminal com este comando.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'O OciDeck não conseguiu verificar o modo de visualização. Tente novamente ou escolha «Continuar» para mostrar a apresentação apenas neste ecrã.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Os ecrãs não foram trocados. As notas ainda estão aqui.',
   'Notities aan of uit': 'Notas ligadas ou desligadas',

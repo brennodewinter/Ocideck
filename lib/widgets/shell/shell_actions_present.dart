@@ -99,6 +99,7 @@ void presentDeck(
   bool fromStart = false,
   bool rehearsalMode = false,
   Future<void> Function()? onHtmlExport,
+  bool htmlNeedsSave = false,
 }) {
   final deckNotifier = ref.read(deckProvider.notifier);
   final editorNotifier = ref.read(editorProvider.notifier);
@@ -161,6 +162,7 @@ void presentDeck(
     cockpitColorScheme: settings.cockpitColorScheme,
     initialIndex: renderInitial,
     onHtmlExport: onHtmlExport,
+    htmlNeedsSave: htmlNeedsSave,
     showClassificationWatermark: settings.classificationWatermarkEnabled,
     allowRemoteMedia: settings.allowRemoteMedia,
     showRehearsalSummary: deck.showRehearsalSummary,

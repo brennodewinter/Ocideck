@@ -2071,6 +2071,12 @@ const _dutchSourceAddEt = <String, String>{
       'Saal näeb seda slaidi teisel ekraanil.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Teine ekraan ei osale. Slaidid on sellel ekraanil.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck tuvastas mitu ekraani. Linuxis nõuab eraldi publikuaken keskkonda X11 või XWayland. Kui valite „Jätka“, kuvatakse esitus ainult sellel ekraanil.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Salvestage oma töö ja sulgege OciDeck täielikult. Seejärel käivitage OciDeck terminalis selle käsuga.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck ei saanud kuvarežiimi kontrollida. Proovige uuesti või valige „Jätka“, et kuvada esitus ainult sellel ekraanil.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Ekraane ei vahetatud. Märkmed on ikka siin.',
   'Notities aan of uit': 'Märkmed sees või väljas',

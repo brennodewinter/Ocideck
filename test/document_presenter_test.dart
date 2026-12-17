@@ -187,7 +187,11 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.text('ander scherm: niet bereikbaar'), findsOneWidget);
+      expect(find.textContaining('X11 of XWayland'), findsOneWidget);
+      expect(
+        find.text('Eerst opslaan. Daarna kun je exporteren.'),
+        findsNothing,
+      );
       expect(find.byType(DocumentPresenterScreen), findsNothing);
     }
 

@@ -102,8 +102,20 @@ WRAP
   chmod 0755 "$root/usr/bin/ocideck"
 
   install -Dm0644 "$DESKTOP" "$root/usr/share/applications/$APP_ID.desktop"
+  # Alleen de geïnstalleerde pakketten hebben de launcher in /usr/bin.
+  cat >> "$root/usr/share/applications/$APP_ID.desktop" <<'ACTION'
+Actions=TwoScreensX11;
+
+[Desktop Action TwoScreensX11]
+Name=Two screens (X11)
+Name[nl]=Twee schermen (X11)
+Exec=env GDK_BACKEND=x11 /usr/bin/ocideck
+ACTION
   install -Dm0644 "$ICON_SRC" \
     "$root/usr/share/icons/hicolor/512x512/apps/$APP_ID.png"
+
+  # cp -a preserves runner permissions. Keep executables and skip symlinks.
+  find "${root:?}/usr" \( -type d -o -type f \) -exec chmod a-s,u=rwX,go=rX {} +
 }
 
 # --- .deb ---------------------------------------------------------------------
@@ -114,6 +126,7 @@ build_deb() {
   stage_fhs "$root"
 
   install -d "$root/DEBIAN"
+  install -m0755 "$REPO_ROOT/packaging/linux/preinst" "$root/DEBIAN/preinst"
   local size_kb
   size_kb="$(du -sk "$root/usr" | cut -f1)"
   # Alternatives on the GTK/secret names bridge Debian and Ubuntu 24.04+, which

@@ -15,6 +15,10 @@ Future<void> Function(bool fullscreen)? debugSetPresenterFullscreen;
 @visibleForTesting
 bool Function()? debugIsPresenterFullscreen;
 
+/// Houd het venster van de presentator vast zolang de sessie loopt.
+Future<T> withPresenterWindow<T>(Future<T> Function() present) =>
+    impl.withPresenterWindow(present);
+
 /// Zet de app in of uit volledig scherm voor de presentatiemodus.
 ///
 /// Op desktop stuurt dit het native venster aan (nativeapi); op web de

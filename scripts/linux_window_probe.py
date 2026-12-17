@@ -16,7 +16,7 @@ import subprocess
 import tempfile
 import time
 
-from PIL import Image, ImageGrab, ImageOps, ImageStat
+from PIL import Image, ImageChops, ImageFilter, ImageGrab, ImageOps, ImageStat
 
 from linux_startup_log import startup_frame
 from linux_wayland_log import close_events, cursor_state
@@ -379,6 +379,35 @@ def xwayland_failure(driver, pid, evidence, error):
         print(f'Failed to save XWayland failure details: {exc}')
 
 
+def presentation_choices(rect, rows):
+    # The explanation also mentions Doorgaan. Only the button sits beside
+    # the HTML action or below it if the actions wrap onto separate lines.
+    def positions(name):
+        for row in rows:
+            if name in re.findall(r'[a-z0-9]+', row['text'].casefold()):
+                yield (rect.x + int(row['left']) + int(row['width']) // 2,
+                       rect.y + int(row['top']) + int(row['height']) // 2)
+
+    for html in positions('offline'):
+        for proceed in positions('doorgaan'):
+            if proceed[1] >= html[1] - 8:
+                return html, proceed
+    return None
+
+
+def presentation_buttons(rect, frame):
+    words = recognized(frame)
+    buttons = presentation_choices(rect, words)
+    if buttons:
+        return buttons
+    # Tesseract can read the explanation but miss the light text on the
+    # filled action. Subtract the local background to isolate light strokes.
+    gray = frame.convert('L')
+    background = gray.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+    light_text = ImageOps.invert(ImageChops.subtract(gray, background))
+    return presentation_choices(rect, words + recognized(light_text))
+
+
 def exercise_presentation(driver, app, evidence, *, xwayland=False):
     rows = []
     report = evidence / 'presentation-displays.json'
@@ -439,11 +468,13 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         driver.motion(rect.x + 25, rect.y + 80)
         if xwayland:
             return
-        proceed = wait_for('single-screen Doorgaan choice',
-                           lambda: text_position(rect, 'doorgaan'), app)
-        html = wait_for('offline HTML choice',
-                        lambda: text_position(rect, 'offline'), app)
-        driver.capture(rect).save(evidence / f'choices-{len(rows)}.png')
+
+        def choices():
+            frame = driver.capture(rect)
+            frame.save(evidence / f'choices-{len(rows)}.png')
+            return presentation_buttons(rect, frame)
+
+        html, proceed = wait_for('offline HTML and Doorgaan buttons', choices, app)
         windows = driver.windows(app.pid)
         note('display-choice', windows)
         if len(windows) != 1 or windows[0]['id'] != main:
@@ -522,6 +553,16 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         first = wait_for_slide('first', 'dualprobe')
         note('first-xwayland-audience', driver.windows(app.pid))
         driver.capture(Rect(**first['rect'])).save(evidence / 'audience-first.png')
+        # A correct first slide can still disappear when the presenter
+        # regains focus (#3688). Check both directions in the live session.
+        for key, title in [('Right', 'freshprobe'), ('Left', 'dualprobe')]:
+            focus_presenter()
+            press_keys('-k', key)
+            slide = wait_for(f'live audience after {key}', lambda: audience_for(title), app)
+            if slide['xid'] != first['xid']:
+                raise RuntimeError(f'Navigation with {key} replaced the audience window')
+            note(f'live-{key}', driver.windows(app.pid))
+            driver.capture(Rect(**slide['rect'])).save(evidence / f'audience-{key}.png')
         close_toplevel(first['id'])
         time.sleep(0.5)  # Let the X11 client handle the asynchronous close event.
         wait_for('audience survives a window-manager close request',

@@ -15,7 +15,7 @@ Future<T?> _presentOnce<T>(
   if (_presenting[navigator] == true) return null;
   _presenting[navigator] = true;
   try {
-    return await present();
+    return await withPresenterWindow(present);
   } finally {
     _presenting[navigator] = null;
   }

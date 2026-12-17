@@ -2107,6 +2107,12 @@ const _dutchSourceAddMt = <String, String>{
       'Is-sala tara din l-islejd fuq l-iskrin l-ieħor.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'L-iskrin l-ieħor mhux qed jieħu sehem. L-islejds huma fuq dan l-iskrin.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck sab aktar minn skrin wieħed. Fuq Linux, jeħtieġlek X11 jew XWayland biex tiftaħ tieqa separata għall-udjenza. Jekk tagħżel “Kompli”, il-preżentazzjoni tidher biss fuq dan l-iskrin.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Issejvja x-xogħol tiegħek u agħlaq OciDeck għalkollox. Imbagħad iftaħ OciDeck minn terminal b’dan il-kmand.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck ma setax jiċċekkja l-mod kif jintwera l-kontenut fuq l-iskrin. Erġa’ pprova jew agħżel “Kompli” biex turi l-preżentazzjoni fuq dan l-iskrin biss.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'L-iskrinjiet ma ġewx ikkambjati. In-noti għadhom hawn.',
   'Notities aan of uit': 'Noti mixgħula jew mitfi',

@@ -2071,6 +2071,12 @@ const _dutchSourceAddId = <String, String>{
       'Peserta melihat slide ini di layar lainnya.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Layar lain tidak ikut. Slidenya ada di layar ini.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck mendeteksi beberapa layar. Di Linux, jendela terpisah untuk audiens memerlukan X11 atau XWayland. Jika Anda memilih Lanjutkan, presentasi hanya akan tampil di layar ini.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Simpan pekerjaan Anda dan tutup OciDeck sepenuhnya. Kemudian jalankan perintah ini di terminal untuk memulai OciDeck.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck tidak dapat memeriksa mode tampilan. Coba lagi atau pilih Lanjutkan untuk menampilkan presentasi hanya di layar ini.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Layar tidak ditukar. Catatan masih di sini.',
   'Notities aan of uit': 'Catatan aktif atau nonaktif',

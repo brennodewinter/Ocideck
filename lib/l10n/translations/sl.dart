@@ -2081,6 +2081,12 @@ const _dutchSourceAddSl = <String, String>{
       'Dvornana vidi ta slide na drugem zaslonu.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Drugi zaslon ne sodeluje. Slajdi so na tem zaslonu.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck je zaznal več zaslonov. Za ločeno okno za občinstvo v Linuxu potrebujete X11 ali XWayland. Če izberete »Nadaljuj«, bo predstavitev prikazana samo na tem zaslonu.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Shranite svoje delo in povsem zaprite OciDeck. Nato v terminalu s tem ukazom zaženite OciDeck.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck ni mogel preveriti načina prikaza. Poskusite znova ali izberite »Nadaljuj«, da bo predstavitev prikazana samo na tem zaslonu.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Zaslona se nista zamenjala. Zapiski so še tukaj.',
   'Notities aan of uit': 'Zapiski vklopljeni ali izklopljeni',

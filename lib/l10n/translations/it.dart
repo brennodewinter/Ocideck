@@ -1166,6 +1166,12 @@ const _dutchSourceAddIt = {
       'Il pubblico vede questa diapositiva sull\'altro schermo.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'L\'altro schermo non partecipa. Le diapositive sono su questo schermo.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck ha rilevato più schermi. Su Linux, per aprire una finestra separata per il pubblico serve X11 o XWayland. Se scegli «Continua», la presentazione apparirà solo su questo schermo.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Salva il lavoro e chiudi completamente OciDeck. Poi avvia OciDeck da un terminale con questo comando.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck non ha potuto verificare la modalità di visualizzazione. Riprova o scegli «Continua» per mostrare la presentazione solo su questo schermo.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Gli schermi non sono stati scambiati. Le note sono ancora qui.',
   'Notities aan of uit': 'Note attive o disattivate',

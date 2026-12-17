@@ -448,8 +448,8 @@ The source inventory below counts Dart tokens in `lib/` and calls to
 | `AlignmentDirectional` | 0 |
 | `BorderDirectional` | 0 |
 | `EdgeInsets.only(left: / right:)` | 79 |
-| `TextDirection` | 25 |
-| `TextDirection.ltr` | 20 |
+| `TextDirection` | 26 |
+| `TextDirection.ltr` | 21 |
 
 <!-- END RTL INVENTORY -->
 

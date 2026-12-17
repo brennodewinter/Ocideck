@@ -2083,6 +2083,12 @@ const _dutchSourceAddFi = <String, String>{
       'Yleisö näkee tämän dian toisella näytöllä.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Toinen näyttö ei ole mukana. Diat ovat tällä näytöllä.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck havaitsi useita näyttöjä. Erillinen yleisöikkuna edellyttää Linuxissa X11- tai XWayland-ympäristöä. Jos valitset Jatka, esitys näkyy vain tällä näytöllä.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Tallenna työsi ja sulje OciDeck kokonaan. Käynnistä sitten OciDeck päätteessä tällä komennolla.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck ei voinut tarkistaa näyttötilaa. Yritä uudelleen tai valitse Jatka, jos haluat näyttää esityksen vain tällä näytöllä.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Näyttöjä ei vaihdettu. Muistiinpanot ovat edelleen täällä.',
   'Notities aan of uit': 'Muistiinpanot päällä tai pois',

@@ -4,6 +4,8 @@ import 'package:web/web.dart' as web;
 
 import '../utils/log.dart';
 
+Future<T> withPresenterWindow<T>(Future<T> Function() present) => present();
+
 /// Web: de browser-Fullscreen-API. `requestFullscreen` moet vanuit een
 /// gebruikersgebaar komen (de presenteer-knop is dat), anders weigert de
 /// browser stil — daarom is dit best-effort en blokkeert een weigering het

@@ -551,6 +551,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
   void _presentDeck() => presentDeck(
     context,
     ref,
+    htmlNeedsSave: !_canExport,
     onHtmlExport: _canExport
         ? () => _exportDeck(format: ExportFormat.html)
         : null,

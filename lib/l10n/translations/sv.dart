@@ -2080,6 +2080,12 @@ const _dutchSourceAddSv = <String, String>{
       'Publiken ser den här bilden på den andra skärmen.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'Den andra skärmen deltar inte. Bilderna är på den här skärmen.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck har upptäckt flera skärmar. Ett separat fönster för publiken kräver X11 eller XWayland på Linux. Om du väljer Fortsätt visas presentationen bara på den här skärmen.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Spara ditt arbete och avsluta OciDeck helt. Starta sedan OciDeck från en terminal med det här kommandot.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck kunde inte kontrollera visningsläget. Försök igen eller välj Fortsätt för att bara visa presentationen på den här skärmen.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'Skärmarna byttes inte. Anteckningarna finns kvar här.',
   'Notities aan of uit': 'Anteckningar på eller av',

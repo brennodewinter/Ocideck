@@ -582,6 +582,28 @@ void main() {
       );
     });
 
+    test('only installed launchers offer an opt-in X11 action', () {
+      const action = '''
+Actions=TwoScreensX11;
+
+[Desktop Action TwoScreensX11]
+Name=Two screens (X11)
+Name[nl]=Twee schermen (X11)
+Exec=env GDK_BACKEND=x11 /usr/bin/ocideck
+''';
+      final fhs = script.split('stage_fhs() {').last.split('\n}').first;
+      expect(fhs, contains(action));
+      expect(pkgbuild, contains('$desktop$action'));
+      expect(desktop, contains('Exec=ocideck %f\n'));
+      for (final portable in [
+        desktop,
+        appRun,
+        script.split('build_appimage() {').last,
+      ]) {
+        expect(portable, isNot(contains('GDK_BACKEND')));
+      }
+    });
+
     test('AppRun execs the bundle binary', () {
       expect(
         RegExp(r'exec\s+"\$\{?HERE\}?/ocideck"').hasMatch(appRun),

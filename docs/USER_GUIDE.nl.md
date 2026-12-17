@@ -3615,11 +3615,34 @@ Op je eigen scherm staan je huidige en volgende dia, notities en klok.
 Bij het afsluiten worden beide vensters hersteld. De pijltjestoetsen en
 `Esc` werken vanuit beide vensters.
 
-**Linux met Wayland.** Kies **Doorgaan** om in het huidige venster te
-presenteren. Kies **HTML-bestand (werkt offline)** als die optie beschikbaar is
-en je een apart publieksscherm wilt gebruiken. Sla de export op, open die in
-een browser op dat scherm en blader daar door de dia's. Bij een document
-opent het exportvenster met HTML geselecteerd.
+**Linux met Wayland.** OciDeck kan meerdere schermen herkennen en toch
+geen apart publieksvenster openen. Kies **Doorgaan** om alleen in het
+huidige venster te presenteren. Je hebt twee mogelijkheden voor de zaal.
+
+- **Met presentatorweergave.** Gebruik een uitgebreid bureaublad. Als X11
+  of XWayland beschikbaar is, sla je werk op en sluit OciDeck volledig af.
+  Kies in het snelmenu van de geïnstalleerde app **Twee schermen (X11)**.
+  Ontbreekt het snelmenu, start dan bij een installatie via deb, rpm of AUR
+  `GDK_BACKEND=x11 /usr/bin/ocideck` in een terminal. Open de presentatie
+  opnieuw. De keuze geldt alleen voor deze start. De vensterbeheerder
+  bepaalt uiteindelijk waar het publieksvenster verschijnt.
+- **Met een browser.** Sla een nieuwe of gewijzigde presentatie eerst op.
+  Kies opnieuw **Presenteren** en, indien beschikbaar, **HTML-bestand
+  (werkt offline)**. Open het geëxporteerde bestand op het andere scherm
+  in een browser. Bij een document staat HTML al geselecteerd.
+
+**Alleen bij Sway met XWayland.** Blijft het zaalbeeld op je eigen scherm?
+Sluit OciDeck volledig af. Zoek met `swaymsg -t get_outputs` de naam van de
+uitgang voor het publiek. Vervang hieronder `HDMI-A-1` door die naam en
+voer de opdracht uit in een terminal binnen Sway.
+
+```sh
+swaymsg 'assign [window_role="^ocideck-audience$"] output HDMI-A-1'
+```
+
+Start OciDeck vervolgens met **Twee schermen (X11)**. De regel geldt voor
+nieuwe publieksvensters in deze Sway-sessie en laat je configuratiebestand
+ongemoeid. Test met een proefdia voordat je de zaal binnenlaat.
 
 ### Tekstalternatief voor een diagram
 

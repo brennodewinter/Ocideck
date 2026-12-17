@@ -2086,6 +2086,12 @@ const _dutchSourceAddGsw = <String, String>{
       'De Saal gseet die Foli uf em andere Bildschirm.',
   'Het andere scherm doet niet mee. De dia\'s staan op dit scherm.':
       'De ander Bildschirm macht nid mit. Die Folie sind uf däm Bildschirm.',
+  'OciDeck ziet meerdere schermen. Voor een apart publieksvenster op Linux is X11 of XWayland nodig. Met Doorgaan presenteer je alleen op dit scherm.':
+      'OciDeck het mehri Bildschirm erkennt. Für es eigets Fänschter fürs Publikum bruuchsch uf Linux X11 oder XWayland. Mit «Wytermache» präsentiersch nume uf däm Bildschirm.',
+  'Sla je werk op en sluit OciDeck volledig af. Start OciDeck daarna vanuit een terminal met deze opdracht.':
+      'Speicher dini Arbet und mach OciDeck ganz zue. Start OciDeck dänn mit däm Befähl im Terminal.',
+  'OciDeck kon de schermmodus niet controleren. Probeer het opnieuw of kies Doorgaan om alleen op dit scherm te presenteren.':
+      'OciDeck het de Aazeigemodus nid chönne prüefe. Probiers nomal oder wähl «Wytermache», zum nume uf däm Bildschirm z präsentiere.',
   'De schermen zijn niet gewisseld. De notities staan nog hier.':
       'D\'Bildschirm sind nid gwächslet worde. D\'Notize sind no do.',
   'Notities aan of uit': 'Notize aa oder us',

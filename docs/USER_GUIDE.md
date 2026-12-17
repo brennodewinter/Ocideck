@@ -3528,10 +3528,34 @@ Your own screen shows the current and next slides, notes and clock. Leaving
 the presentation restores both windows. The arrow keys and `Esc` work from
 either window.
 
-**Linux with Wayland.** Choose **Continue** to present in the current window.
-If **HTML file (works offline)** is available and you want an audience screen,
-save the export, open it in a browser on that screen and move through the slides.
-For a document, the export dialog opens with HTML selected.
+**Linux with Wayland.** OciDeck can detect multiple displays even when it
+cannot open a separate audience window. Choose **Continue** to present in
+the current window. There are two ways to show slides on another display.
+
+- **With presenter view.** Extend your desktop. If X11 or XWayland is
+  available, save your work and quit OciDeck completely. Choose **Two
+  screens (X11)** from the installed app’s shortcut menu. If your desktop
+  has no shortcut menu and you installed the deb, rpm or AUR package, run
+  `GDK_BACKEND=x11 /usr/bin/ocideck` in a terminal. Reopen the presentation.
+  This choice applies to one launch. Your window manager has the final say
+  on audience window placement.
+- **With a browser.** Save a new or edited presentation first. Choose
+  **Presenting** again, then **HTML file (works offline)** if available.
+  Open the exported file in a browser on the other screen. For documents,
+  the export dialog opens with HTML selected.
+
+**Sway with XWayland only.** If the slides stay on your own display, quit
+OciDeck completely. Run `swaymsg -t get_outputs` to find the audience
+output name. Replace `HDMI-A-1` below with that name and run the command
+in a terminal inside Sway.
+
+```sh
+swaymsg 'assign [window_role="^ocideck-audience$"] output HDMI-A-1'
+```
+
+Then start OciDeck with **Two screens (X11)**. The rule applies to new
+audience windows in this Sway session and leaves your configuration file
+unchanged. Check a test slide before the audience arrives.
 
 ### Text alternative for a diagram
 
