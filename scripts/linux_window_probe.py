@@ -471,11 +471,12 @@ def exercise_presentation(driver, app, evidence):
 
     main, rect, _ = wait_for(f'opened deck on {driver.outputs[0]}', open_deck, app, seconds=60)
     if xwayland:
-        note('xwayland-editor', driver.windows(app.pid))
+        editor = driver.windows(app.pid)
+        note('xwayland-editor', editor)
 
-    def focus_presenter():
+    def focus_presenter(workspace=None):
         if xwayland:
-            driver.msg('workspace', driver.presenter_workspace)
+            driver.msg('workspace', workspace or driver.presenter_workspace)
         replies = driver.msg(f'[con_id={main}]', 'focus')
         if not replies or not all(reply.get('success') for reply in replies):
             raise RuntimeError(f'Sway could not focus the presenter: {replies}')
@@ -606,7 +607,30 @@ def exercise_presentation(driver, app, evidence):
                 raise RuntimeError(f'Navigation with {key} replaced the audience window')
             note(f'live-{key}', driver.windows(app.pid))
             driver.capture(Rect(**slide['rect'])).save(evidence / f'audience-{key}.png')
-        close_toplevel(first['id'])
+        if xwayland == 'automatic':
+            # Sway can assign new container IDs on remap. Follow the two
+            # original X11 windows across both live display swaps (#3689).
+            presenter_xid = next(w['xid'] for w in editor if w['id'] == main)
+
+            def switched(outputs):
+                windows = {w['xid']: w for w in driver.windows(app.pid)}
+                presenter, audience = windows.get(presenter_xid), windows.get(first['xid'])
+                if (presenter and audience and
+                        (presenter['output'], audience['output']) == outputs and
+                        all(w['fullscreen'] and w['visible'] for w in (presenter, audience)) and
+                        text_position(Rect(**audience['rect']), 'dualprobe', min_height=36)):
+                    return presenter, audience
+                return None
+
+            for step, workspace, targets in [('swap', '1', driver.outputs[::-1]),
+                                             ('restore', '2', driver.outputs)]:
+                focus_presenter(workspace)
+                press_keys('-k', 's')
+                presenter, slide = wait_for(f'live {step} to {targets}', lambda: switched(targets), app)
+                main = presenter['id']
+                note(f'live-{step}', [presenter, slide])
+                driver.capture(Rect(**slide['rect'])).save(evidence / f'audience-{step}.png')
+        close_toplevel(slide['id'])
         time.sleep(0.5)  # Let the X11 client handle the asynchronous close event.
         wait_for('audience survives a window-manager close request',
                  lambda: (window := audience_for('dualprobe')) and

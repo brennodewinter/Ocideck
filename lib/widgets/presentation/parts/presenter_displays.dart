@@ -16,7 +16,9 @@ class _DisplayTransitionGuard {
 
   bool ignoresFullscreenLoss(bool fullscreen) {
     final until = _until;
-    if (until == null || !DateTime.now().isBefore(until)) return false;
+    // Sway can drop presenter fullscreen as soon as the audience takes
+    // its workspace, while cover() is still pending and before arm().
+    if (until == null || !DateTime.now().isBefore(until)) return switching;
     if (!fullscreen) {
       _sawExit = true;
       return true;

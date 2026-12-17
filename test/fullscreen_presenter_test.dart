@@ -639,6 +639,7 @@ void main() {
     const bridge = MethodChannel('mixin.one/desktop_multi_window/channels');
     const windows = MethodChannel('mixin.one/desktop_multi_window');
     final covers = <Map<String, dynamic>>[];
+    final audiencePlaced = Completer<void>();
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       bridge,
       (call) async => null,
@@ -648,6 +649,7 @@ void main() {
     ) async {
       if (call.method == 'window_coverScreen') {
         covers.add(Map<String, dynamic>.from(call.arguments as Map));
+        await audiencePlaced.future;
       }
       return null;
     });
@@ -692,6 +694,16 @@ void main() {
       ),
       (_) {},
     );
+    // On Sway the audience takes over the old workspace before the
+    // presenter can move. A fullscreen poll during that gap must not exit.
+    await tester.pump();
+    expect(covers, hasLength(1));
+    fullscreen = false;
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(moved, isEmpty);
+    expect(find.text('open'), findsNothing);
+    fullscreen = true;
+    audiencePlaced.complete();
     await tester.pumpAndSettle();
     expect(moved, [1]);
     expect(

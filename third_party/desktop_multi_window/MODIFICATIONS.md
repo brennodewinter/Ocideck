@@ -52,8 +52,9 @@ on the native UI thread. macOS waits for its native fullscreen-exit event and
 revalidates the already selected Core Graphics display IDs before moving and
 re-entering fullscreen; a three-second deadline bounds that transition.
 `window_cancelDisplayMove` cancels pending Mac transitions on presentation exit
-or window close, removes their observer, and prevents late placement. GTK and
-Win32 acknowledge cancellation after their synchronous UI-thread moves. Windows uses the
+or window close, removes their observer, and prevents late placement. GTK
+cancels pending Sway moves. Other GTK and Win32 moves are synchronous.
+Windows uses the
 `HMONITOR` value, GTK the `GdkMonitor` object, and AppKit the `NSScreen` object
 address already exposed by nativeapi. These identities are scoped to one
 configuration/action, never saved or used as persistent hardware identifiers.
@@ -76,7 +77,7 @@ the window cancels an outstanding check.
 
 In `linux/flutter_window.cc` the X11 audience republishes its window role
 before mapping. If the compositor makes it fullscreen on the wrong monitor,
-`linux/audience_placement.h` permits one unmap and remap of the same window
+`linux/fullscreen_placement.h` permits one unmap and remap of the same window
 within that deadline (#3675). The original monitor identity must still match.
 
 If the remapped audience is still fullscreen on the wrong output under
@@ -86,6 +87,11 @@ connector and a nonblocking connection to `SWAYSOCK`. It changes no rules.
 Two consecutive GTK samples on the requested monitor are still required.
 Missing IPC or a refused move leaves the original deadline and single-screen
 fallback in force.
+
+On a live swap with Sway (#3689), the presenter moves to its selected
+output before requesting fullscreen there. GTK verifies placement within
+two seconds. A failed or cancelled move keeps the main window mapped so
+the presenter can recover.
 
 ## Windows audience process (#3667)
 

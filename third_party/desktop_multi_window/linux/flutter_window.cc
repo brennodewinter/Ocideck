@@ -5,11 +5,12 @@
 // Change: confirm audience placement after the X11 window manager maps it.
 // Change: republish the X11 role before mapping and retry a wrong output once.
 // Change: move a persistently misplaced XWayland audience on Sway (#3687).
+// Change: confirm live presenter swaps on Sway before reporting success (#3689).
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #include "flutter_window.h"
 #include "../display_selection.h"
-#include "audience_placement.h"
+#include "fullscreen_placement.h"
 
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -39,15 +40,21 @@ void MapAudience(GtkWidget* widget) {
 }
 
 #ifdef GDK_WINDOWING_X11
-// Sway fullscreens XWayland clients in their current workspace, ignoring
-// GTK's position request. Move only this window, without installing a rule.
-GSocket* RequestSwayMove(GdkWindow* surface, GdkMonitor* target) {
+const char* SwaySocketPath(GdkDisplay* display) {
   const char* path = g_getenv("SWAYSOCK");
   if (!path || !g_path_is_absolute(path) ||
       std::strlen(path) >= sizeof(sockaddr_un::sun_path) ||
-      !GDK_IS_X11_WINDOW(surface)) {
+      !GDK_IS_X11_DISPLAY(display)) {
     return nullptr;
   }
+  return path;
+}
+
+// Sway fullscreens XWayland clients in their current workspace, ignoring
+// GTK's position request. Move only this window, without installing a rule.
+GSocket* RequestSwayMove(GdkWindow* surface, GdkMonitor* target) {
+  const char* path = SwaySocketPath(gdk_window_get_display(surface));
+  if (!path || !GDK_IS_X11_WINDOW(surface)) return nullptr;
   // GTK 3's X11 backend uses the RandR output name as the monitor model.
   const char* name = gdk_monitor_get_model(target);
   if (!name) return nullptr;
@@ -80,7 +87,7 @@ struct PendingCover {
   GdkMonitor* target;
   FlMethodCall* call;
   gint64 deadline;
-  AudiencePlacement placement;
+  FullscreenPlacement placement;
   GSocket* sway_socket = nullptr;
 
   ~PendingCover() {
@@ -114,7 +121,7 @@ gboolean CheckCover(gpointer data) {
         gtk_widget_get_mapped(widget),
         gdk_window_get_state(surface) & GDK_WINDOW_STATE_FULLSCREEN,
         gdk_display_get_monitor_at_window(display, surface) == pending->target);
-    using Action = AudiencePlacement::Action;
+    using Action = FullscreenPlacement::Action;
     if (action == Action::kPlaced) {
       fl_method_call_respond_success(pending->call, nullptr, nullptr);
       return G_SOURCE_REMOVE;
@@ -145,12 +152,28 @@ gboolean CheckCover(gpointer data) {
     }
     return G_SOURCE_CONTINUE;
   }
-  gtk_window_unfullscreen(GTK_WINDOW(widget));
-  gtk_widget_hide(widget);
-  fl_method_call_respond_error(pending->call, "-1",
-                               "audience not fullscreen on requested display",
-                               nullptr, nullptr);
+  if (!pending->placement.presenter()) {
+    gtk_window_unfullscreen(GTK_WINDOW(widget));
+    gtk_widget_hide(widget);
+  }
+  fl_method_call_respond_error(
+      pending->call, "-1",
+      pending->placement.presenter()
+          ? "presenter not fullscreen on requested display"
+          : "audience not fullscreen on requested display",
+      nullptr, nullptr);
   return G_SOURCE_REMOVE;
+}
+
+void WatchPlacement(GtkWidget* widget, GdkMonitor* target, FlMethodCall* call,
+                    FullscreenPlacement::Role role) {
+  auto* pending = new PendingCover{
+      GTK_WIDGET(g_object_ref(widget)), GDK_MONITOR(g_object_ref(target)),
+      FL_METHOD_CALL(g_object_ref(call)),
+      g_get_monotonic_time() + 2 * G_TIME_SPAN_SECOND, FullscreenPlacement(role)};
+  g_object_set_data(G_OBJECT(widget), kPendingCover, pending);
+  g_timeout_add_full(G_PRIORITY_DEFAULT, 50, CheckCover, pending,
+                     [](gpointer p) { delete static_cast<PendingCover*>(p); });
 }
 
 bool ReadExternalArgument(FlValue* arguments) {
@@ -265,7 +288,10 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
     }
   } else if (strcmp(method, "window_cancelDisplayMove") == 0) {
-    // GTK moves finish synchronously on this UI thread.
+    // Stop the pending Sway move before leaving presentation mode.
+    if (window_ && !is_audience_) {
+      g_object_set_data(G_OBJECT(window_), kPendingCover, nullptr);
+    }
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (strcmp(method, "window_coverScreen") == 0 ||
              strcmp(method, "window_moveToDisplay") == 0) {
@@ -386,6 +412,13 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
         fl_method_call_respond(method_call, response, nullptr);
         return;
       }
+#ifdef GDK_WINDOWING_X11
+      if (moving && !is_audience_ && SwaySocketPath(display)) {
+        WatchPlacement(window_, target, method_call,
+                       FullscreenPlacement::Role::kPresenter);
+        return;
+      }
+#endif
       gtk_window_unfullscreen(window);
       if (!moving) gtk_window_set_decorated(window, FALSE);
       gtk_window_move(window, bounds.x, bounds.y);
@@ -395,13 +428,8 @@ void FlutterWindow::HandleWindowMethod(const gchar* method,
       if (is_audience_) MapAudience(window_);
       gtk_window_fullscreen_on_monitor(window, screen, target_monitor);
       if (is_audience_ && !moving) {
-        auto* pending = new PendingCover{
-            GTK_WIDGET(g_object_ref(window_)), GDK_MONITOR(g_object_ref(target)),
-            FL_METHOD_CALL(g_object_ref(method_call)),
-            g_get_monotonic_time() + 2 * G_TIME_SPAN_SECOND, {}};
-        g_object_set_data(G_OBJECT(window_), kPendingCover, pending);
-        g_timeout_add_full(G_PRIORITY_DEFAULT, 50, CheckCover, pending,
-                           [](gpointer p) { delete static_cast<PendingCover*>(p); });
+        WatchPlacement(window_, target, method_call,
+                       FullscreenPlacement::Role::kAudience);
         return;
       }
       if (!is_audience_) gtk_widget_show(window_);

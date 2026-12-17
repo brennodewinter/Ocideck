@@ -1,5 +1,5 @@
 #include "../../third_party/desktop_multi_window/display_selection.h"
-#include "../../third_party/desktop_multi_window/linux/audience_placement.h"
+#include "../../third_party/desktop_multi_window/linux/fullscreen_placement.h"
 #include "../../third_party/desktop_multi_window/linux/sway_window_move.h"
 #include <cassert>
 #include <cstring>
@@ -22,9 +22,9 @@ static void TestSwayWindowMove() {
   }
 }
 
-static void TestAudiencePlacement() {
-  using Action = AudiencePlacement::Action;
-  AudiencePlacement routed;
+static void TestFullscreenPlacement() {
+  using Action = FullscreenPlacement::Action;
+  FullscreenPlacement routed;
   assert(routed.Check(false, true, true) == Action::kWait);
   assert(routed.Check(true, true, false) == Action::kWait);
   assert(routed.Check(true, true, true) == Action::kWait);
@@ -33,7 +33,7 @@ static void TestAudiencePlacement() {
   assert(routed.Check(true, true, true) == Action::kPlaced);
 
   // Sway initially made the audience fullscreen on the presenter's output.
-  AudiencePlacement wrong;
+  FullscreenPlacement wrong;
   assert(wrong.Check(true, true, false) == Action::kWait);
   assert(wrong.Check(true, true, false) == Action::kWait);
   assert(wrong.Check(true, true, false) == Action::kHide);
@@ -66,14 +66,14 @@ static void TestAudiencePlacement() {
                                                 : Action::kWait));
     }
   }
-  AudiencePlacement missed;
+  FullscreenPlacement missed;
   assert(missed.Check(false, false, false) == Action::kWait);
   assert(missed.Check(true, false, true) == Action::kWait);
   assert(missed.Check(true, false, true) == Action::kFullscreen);
   assert(missed.Check(true, true, true) == Action::kWait);
   assert(missed.Check(true, true, true) == Action::kPlaced);
 
-  AudiencePlacement slow;
+  FullscreenPlacement slow;
   assert(slow.Check(false, false, false) == Action::kWait);
   assert(slow.Check(false, false, false) == Action::kWait);
   assert(slow.Check(true, true, false) == Action::kFullscreen);
@@ -81,9 +81,28 @@ static void TestAudiencePlacement() {
   assert(slow.Check(true, true, false) == Action::kHide);
 }
 
+static void TestPresenterSwap() {
+  using Action = FullscreenPlacement::Action;
+  FullscreenPlacement presenter(FullscreenPlacement::Role::kPresenter);
+  assert(presenter.Check(false, false, false) == Action::kWait);
+  assert(presenter.Check(true, false, false) == Action::kMove);
+
+  // A refused move cannot hide the editor or displace the audience.
+  auto refused = presenter;
+  for (int tick = 0; tick < 40; ++tick) {
+    assert(refused.Check(true, tick % 2 == 0, false) == Action::kWait);
+  }
+  assert(presenter.Check(true, false, true) == Action::kFullscreen);
+  assert(presenter.Check(true, true, true) == Action::kWait);
+  assert(presenter.Check(true, true, false) == Action::kWait);
+  assert(presenter.Check(true, true, true) == Action::kWait);
+  assert(presenter.Check(true, true, true) == Action::kPlaced);
+}
+
 int main() {
-  TestAudiencePlacement();
+  TestFullscreenPlacement();
   TestSwayWindowMove();
+  TestPresenterSwap();
   assert(FindAudienceDisplay({}, "a", "b") == -1);
   assert(FindAudienceDisplay({"a"}, "a", "b") == -1);
   assert(FindAudienceDisplay({"a", "c"}, "a", "b") == -1);
