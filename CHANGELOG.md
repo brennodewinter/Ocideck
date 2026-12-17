@@ -8,6 +8,23 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.7.34] — 2026-12-17
+
+### Fixed
+
+- Onder Xorg met Openbox kun je met **S** het presentator- en publieksvenster
+  ook weer terugwisselen. OciDeck wisselt bij het loslaten van de toets,
+  zodat één aanslag in hetzelfde venster wordt afgehandeld (#3695, #3696).
+
+### Changed
+
+- De Windows-build en de gedeelde Linux-bundel starten tegelijk. De
+  releasecontroles en pakketproeven kunnen op meer runners tegelijk draaien
+  (#3697, #3698, #3699).
+- De publicatie van APT, de downloadpagina en Homebrew krijgt eigen
+  capaciteit. Bij een aantoonbaar verbroken runnerverbinding kan de getroffen
+  Windows-testgroep één keer automatisch worden hervat (#3700, #3701).
+
 ## [0.7.33] — 2026-12-17
 
 ### Added
