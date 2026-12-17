@@ -1733,6 +1733,7 @@ const _dutchSourceAddPt = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Os links só ficam visíveis quando criados ou girados. O ajuste quebra os desbloqueios existentes.',
   'Alleen-lezen': 'Só de leitura',
+  'Laatst opgeslagen versie delen': 'Partilhar a última versão guardada',
   'Opslaan in OciServe': 'Guardar no OciServe',
   'Opgeslagen in OciServe.': 'Guardado no OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

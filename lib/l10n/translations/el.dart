@@ -1732,6 +1732,8 @@ const _dutchSourceAddEl = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Οι σύνδεσμοι είναι ορατοί μόνο όταν δημιουργούνται ή περιστρέφονται. Η προσαρμογή διακόπτει τα υπάρχοντα ξεκλειδώματα.',
   'Alleen-lezen': 'Μόνο ανάγνωση',
+  'Laatst opgeslagen versie delen':
+      'Κοινοποίηση της τελευταίας αποθηκευμένης έκδοσης',
   'Opslaan in OciServe': 'Αποθήκευση στο OciServe',
   'Opgeslagen in OciServe.': 'Αποθηκεύτηκε στο OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

@@ -781,6 +781,7 @@ const _dutchSourceAddDe = {
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Links sind nur sichtbar, wenn sie erstellt oder gedreht werden. Durch das Anpassen werden bestehende Entsperrungen unterbrochen.',
   'Alleen-lezen': 'Schreibgeschützt',
+  'Laatst opgeslagen versie delen': 'Zuletzt gespeicherte Version teilen',
   'Opslaan in OciServe': 'In OciServe speichern',
   'Opgeslagen in OciServe.': 'In OciServe gespeichert.',
   'U hebt geen schrijfrechten voor dit bestand.':

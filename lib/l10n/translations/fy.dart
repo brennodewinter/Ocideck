@@ -780,6 +780,7 @@ const _dutchSourceAddFy = {
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Keppelings binne allinnich sichtber as oanmakke of rotearre. It oanpassen brekt besteande ûntsluten.',
   'Alleen-lezen': 'Allinnich lêze',
+  'Laatst opgeslagen versie delen': 'Lêst bewarre ferzje diele',
   'Opslaan in OciServe': 'Bewarje yn OciServe',
   'Opgeslagen in OciServe.': 'Bewarre yn OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

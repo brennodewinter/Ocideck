@@ -1702,6 +1702,7 @@ const _dutchSourceAddLv = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Saites ir redzamas tikai tad, kad tās ir izveidotas vai pagrieztas. Pielāgošana pārtrauc esošās atbloķēšanas iespējas.',
   'Alleen-lezen': 'Tikai lasāms',
+  'Laatst opgeslagen versie delen': 'Kopīgot pēdējo saglabāto versiju',
   'Opslaan in OciServe': 'Saglabāt OciServe',
   'Opgeslagen in OciServe.': 'Saglabāts OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

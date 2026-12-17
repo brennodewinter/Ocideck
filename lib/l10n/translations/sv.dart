@@ -1703,6 +1703,7 @@ const _dutchSourceAddSv = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Länkar är bara synliga när de skapas eller roteras. Justering bryter befintliga upplåsningar.',
   'Alleen-lezen': 'Skrivskyddad',
+  'Laatst opgeslagen versie delen': 'Dela den senast sparade versionen',
   'Opslaan in OciServe': 'Spara i OciServe',
   'Opgeslagen in OciServe.': 'Sparat i OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

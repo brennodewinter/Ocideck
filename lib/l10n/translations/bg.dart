@@ -1723,6 +1723,7 @@ const _dutchSourceAddBg = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Връзките се виждат само когато са създадени или завъртани. Регулирането прекъсва съществуващите отключвания.',
   'Alleen-lezen': 'Само за четене',
+  'Laatst opgeslagen versie delen': 'Споделяне на последната запазена версия',
   'Opslaan in OciServe': 'Запазване в OciServe',
   'Opgeslagen in OciServe.': 'Запазено в OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

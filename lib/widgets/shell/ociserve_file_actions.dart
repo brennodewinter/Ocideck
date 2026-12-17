@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ociserve_file_contract/ociserve_file_contract.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/ociserve/ociserve_gateway.dart';
 import '../../state/ociserve_provider.dart';
@@ -100,7 +101,28 @@ Future<bool> tryOpenOciServeShare(
 }
 
 Future<void> shareOciServeCurrent(BuildContext context, WidgetRef ref) async {
-  final origin = ref.read(tabsProvider).current?.ociServeOrigin;
+  final tab = ref.read(tabsProvider).current;
+  final file = tab?.serverFile;
+  final uri = file?.shareUri;
+  if (uri != null) {
+    if (file!.busy) return;
+    // Open direct tijdens de klik, zonder eerst iets op te slaan. De
+    // weblauncher gebruikt noopener en noreferrer voor het nieuwe tabblad.
+    try {
+      if (await launchUrl(uri, webOnlyWindowName: '_blank')) return;
+    } on Exception {
+      // De melding bevat geen bronadres of sessiegegevens.
+    }
+    if (context.mounted) {
+      showErrorSnackBar(
+        ScaffoldMessenger.of(context),
+        context.l10n,
+        context.l10n.d('Delen is niet gelukt. Probeer het opnieuw.'),
+      );
+    }
+    return;
+  }
+  final origin = tab?.ociServeOrigin;
   if (origin == null || origin.publicShare || origin.organizationId == null) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

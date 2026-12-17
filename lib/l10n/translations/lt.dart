@@ -1710,6 +1710,7 @@ const _dutchSourceAddLt = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Nuorodos matomos tik sukurtos arba pasuktos. Reguliuojant sulaužomi esami atrakinti.',
   'Alleen-lezen': 'Tik skaityti',
+  'Laatst opgeslagen versie delen': 'Bendrinti paskutinę išsaugotą versiją',
   'Opslaan in OciServe': 'Įrašyti į „OciServe“',
   'Opgeslagen in OciServe.': 'Įrašyta į „OciServe“.',
   'U hebt geen schrijfrechten voor dit bestand.':

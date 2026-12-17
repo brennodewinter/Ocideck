@@ -1690,6 +1690,7 @@ const _dutchSourceAddId = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Tautan hanya terlihat saat dibuat atau diputar. Menyesuaikan jeda pembukaan kunci yang ada.',
   'Alleen-lezen': 'Hanya baca',
+  'Laatst opgeslagen versie delen': 'Bagikan versi terakhir yang disimpan',
   'Opslaan in OciServe': 'Simpan ke OciServe',
   'Opgeslagen in OciServe.': 'Disimpan ke OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

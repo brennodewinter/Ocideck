@@ -9,6 +9,7 @@ import '../../state/ociserve_edit.dart';
 import '../../state/save_progress_provider.dart';
 import '../../state/tabs_provider.dart';
 import '../../utils/error_snackbar.dart';
+import 'ociserve_file_actions.dart';
 
 String ociServeSaveLabel(AppLocalizations l10n, OciServeEdit file) =>
     file.canWrite
@@ -49,6 +50,7 @@ class OciServeFileBar extends ConsumerWidget {
                 ),
               ),
             ),
+            if (file.shareUri != null) _ShareButton(file: file),
             const SizedBox(width: 6),
             Flexible(
               child: Tooltip(
@@ -76,6 +78,44 @@ class OciServeFileBar extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShareButton extends ConsumerWidget {
+  const _ShareButton({required this.file});
+
+  final OciServeEdit file;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final label = context.l10n.d('Laatst opgeslagen versie delen');
+    void share() {
+      if (identical(ref.read(tabsProvider).current?.serverFile, file)) {
+        shareOciServeCurrent(context, ref);
+      }
+    }
+
+    const icon = Icon(Icons.share_outlined, size: 18);
+    const key = Key('ociserve-share');
+    if (MediaQuery.sizeOf(context).width < 700) {
+      return IconButton(
+        key: key,
+        tooltip: label,
+        onPressed: file.busy ? null : share,
+        icon: icon,
+      );
+    }
+    return Flexible(
+      child: Tooltip(
+        message: label,
+        child: TextButton.icon(
+          key: key,
+          onPressed: file.busy ? null : share,
+          icon: icon,
+          label: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
         ),
       ),
     );

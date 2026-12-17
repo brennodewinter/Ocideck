@@ -1705,6 +1705,7 @@ const _dutchSourceAddHu = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'A hivatkozások csak létrehozva vagy elforgatva láthatók. A beállítás megszakítja a meglévő feloldásokat.',
   'Alleen-lezen': 'Csak olvasható',
+  'Laatst opgeslagen versie delen': 'Legutóbb mentett verzió megosztása',
   'Opslaan in OciServe': 'Mentés az OciServe-be',
   'Opgeslagen in OciServe.': 'Mentve az OciServe-be.',
   'U hebt geen schrijfrechten voor dit bestand.':

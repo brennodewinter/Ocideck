@@ -1717,6 +1717,7 @@ const _dutchSourceAddLa = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Vincula tantum visibilia sunt, quando creata vel rotata sunt. Adjusting reserat existentium reserat.',
   'Alleen-lezen': 'Ad legendum tantum',
+  'Laatst opgeslagen versie delen': 'Versionem postremo servatam communica',
   'Opslaan in OciServe': 'In OciServe serva',
   'Opgeslagen in OciServe.': 'In OciServe servatum.',
   'U hebt geen schrijfrechten voor dit bestand.':

@@ -378,6 +378,11 @@ extension _MainLayoutMenu on _MainLayoutState {
   }
 
   List<PopupMenuEntry<String>> _moreMenuItems(AppLocalizations l10n) {
+    final tab = ref.read(tabsProvider).current;
+    final file = tab?.serverFile;
+    final catalog = tab?.ociServeOrigin;
+    final shareFromBrowser =
+        file != null && file.shareUri != null && !file.busy;
     return [
       shellMenuItem(
         'command_palette',
@@ -396,11 +401,18 @@ extension _MainLayoutMenu on _MainLayoutState {
         Icons.cloud_outlined,
         l10n.d('OciServe-bestanden'),
       ),
-      shellMenuItem(
-        'share_ociserve',
-        Icons.share_outlined,
-        l10n.d('Delen via OciServe…'),
-      ),
+      if (!isWebPlatform ||
+          shareFromBrowser ||
+          (catalog != null &&
+              !catalog.publicShare &&
+              catalog.organizationId != null))
+        shellMenuItem(
+          'share_ociserve',
+          Icons.share_outlined,
+          shareFromBrowser
+              ? l10n.d('Laatst opgeslagen versie delen')
+              : l10n.d('Delen via OciServe…'),
+        ),
       // Eén ingang per richting, ongeacht de soort opslag. De vraag is "waar
       // staat mijn presentatie", niet "welk protocol draait daar" — en met
       // precies één verbinding stelt de kiezer de vraag helemaal niet.

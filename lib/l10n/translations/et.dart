@@ -1694,6 +1694,7 @@ const _dutchSourceAddEt = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Lingid on nähtavad ainult loomisel või pööramisel. Reguleerimine katkestab olemasolevad lukud.',
   'Alleen-lezen': 'Kirjutuskaitstud',
+  'Laatst opgeslagen versie delen': 'Jaga viimati salvestatud versiooni',
   'Opslaan in OciServe': 'Salvesta OciServe’i',
   'Opgeslagen in OciServe.': 'Salvestatud OciServe’i.',
   'U hebt geen schrijfrechten voor dit bestand.':

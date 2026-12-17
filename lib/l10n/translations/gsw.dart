@@ -1706,6 +1706,7 @@ const _dutchSourceAddGsw = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Links sind nur bim Erstelle oder Erneuere sichtbar. Änderige hebe bestehendi Freischaltige uf.',
   'Alleen-lezen': 'Nume läse',
+  'Laatst opgeslagen versie delen': 'Zletscht gspeichereti Version teile',
   'Opslaan in OciServe': 'In OciServe spichere',
   'Opgeslagen in OciServe.': 'In OciServe gspicheret.',
   'U hebt geen schrijfrechten voor dit bestand.':

@@ -1735,6 +1735,8 @@ const _dutchSourceAddGa = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Níl naisc le feiceáil ach amháin nuair a chruthaítear nó nuair a rothlaíonn siad. Má dhéantar é a choigeartú, briseann sé na díghlasálacha atá ann cheana féin.',
   'Alleen-lezen': 'Inléite amháin',
+  'Laatst opgeslagen versie delen':
+      'Comhroinn an leagan deireanach a sábháladh',
   'Opslaan in OciServe': 'Sábháil in OciServe',
   'Opgeslagen in OciServe.': 'Sábháilte in OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

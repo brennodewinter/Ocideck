@@ -435,6 +435,12 @@ in het tabblad staan. Open de actuele versie apart om ze te vergelijken.
 Aanmelden met een organisatieaccount op het web vraagt om
 OciServe-ondersteuning op die OciDeck-website.
 
+Open je een organisatiebestand vanuit **Bestanden** in OciDeck Web? Kies
+**Laatst opgeslagen versie delen** in de bestandsbalk. Het deelvenster opent
+in een nieuw tabblad. Vul het e-mailadres van de ontvanger in en kies de
+vervaldatum en tijd. De ontvanger mag standaard alleen lezen. Sta bewerken
+apart toe als dat nodig is. Sla je wijzigingen eerst op als je ze wilt delen.
+
 Met de juiste rechten kun je bij een gepubliceerd bestand of een gepubliceerde map
 **Delen** kiezen. De link verwijst naar de versie die op dat moment op de server
 staat. Kies een eindtijd en voeg desgewenst een wachtwoord toe. Heb je een link

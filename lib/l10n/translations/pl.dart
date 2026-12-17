@@ -1717,6 +1717,7 @@ const _dutchSourceAddPl = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linki są widoczne tylko po utworzeniu lub obróceniu. Dostosowanie przerywa istniejące odblokowania.',
   'Alleen-lezen': 'Tylko do odczytu',
+  'Laatst opgeslagen versie delen': 'Udostępnij ostatnią zapisaną wersję',
   'Opslaan in OciServe': 'Zapisz w OciServe',
   'Opgeslagen in OciServe.': 'Zapisano w OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

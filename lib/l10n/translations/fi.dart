@@ -1704,6 +1704,7 @@ const _dutchSourceAddFi = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linkit näkyvät vain luotuina tai kierrettyinä. Säätäminen katkaisee olemassa olevat lukitukset.',
   'Alleen-lezen': 'Vain luku',
+  'Laatst opgeslagen versie delen': 'Jaa viimeksi tallennettu versio',
   'Opslaan in OciServe': 'Tallenna OciServeen',
   'Opgeslagen in OciServe.': 'Tallennettu OciServeen.',
   'U hebt geen schrijfrechten voor dit bestand.':

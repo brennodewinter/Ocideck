@@ -1704,6 +1704,7 @@ const _dutchSourceAddCs = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Odkazy jsou viditelné pouze při vytvoření nebo otočení. Úprava přeruší stávající odemknutí.',
   'Alleen-lezen': 'Jen pro čtení',
+  'Laatst opgeslagen versie delen': 'Sdílet poslední uloženou verzi',
   'Opslaan in OciServe': 'Uložit do OciServe',
   'Opgeslagen in OciServe.': 'Uloženo do OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

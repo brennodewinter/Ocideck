@@ -1720,6 +1720,7 @@ const _dutchSourceAddRo = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linkurile sunt vizibile numai atunci când sunt create sau rotite. Ajustarea întrerupe deblochările existente.',
   'Alleen-lezen': 'Doar citire',
+  'Laatst opgeslagen versie delen': 'Distribuie ultima versiune salvată',
   'Opslaan in OciServe': 'Salvați în OciServe',
   'Opgeslagen in OciServe.': 'Salvat în OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

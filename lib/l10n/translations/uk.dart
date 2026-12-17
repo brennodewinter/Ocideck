@@ -1719,6 +1719,7 @@ const _dutchSourceAddUk = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Посилання відображаються лише під час створення або обертання. Налаштування руйнує наявні розблокування.',
   'Alleen-lezen': 'Лише читання',
+  'Laatst opgeslagen versie delen': 'Поділитися останньою збереженою версією',
   'Opslaan in OciServe': 'Зберегти в OciServe',
   'Opgeslagen in OciServe.': 'Збережено в OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

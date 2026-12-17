@@ -914,6 +914,7 @@ const _dutchSourceAddEn = {
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Links are only visible when created or rotated. Adjusting breaks existing unlocks.',
   'Alleen-lezen': 'Read only',
+  'Laatst opgeslagen versie delen': 'Share last saved version',
   'Opslaan in OciServe': 'Save to OciServe',
   'Opgeslagen in OciServe.': 'Saved to OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

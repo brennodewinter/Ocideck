@@ -1710,6 +1710,7 @@ const _dutchSourceAddHr = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linkovi su vidljivi samo kada su kreirani ili rotirani. Podešavanjem se prekidaju postojeća otključavanja.',
   'Alleen-lezen': 'Samo za čitanje',
+  'Laatst opgeslagen versie delen': 'Podijeli posljednju spremljenu verziju',
   'Opslaan in OciServe': 'Spremi u OciServe',
   'Opgeslagen in OciServe.': 'Spremljeno u OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

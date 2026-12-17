@@ -780,6 +780,7 @@ const _dutchSourceAddPap = {
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linknan ta visibel solamente ora nan ta wòrdu kreá òf rotá. Ahustando ta kibra e desblokeonan eksistente.',
   'Alleen-lezen': 'Solamente pa lesa',
+  'Laatst opgeslagen versie delen': 'Kompartí e último vershon wardá',
   'Opslaan in OciServe': 'Warda den OciServe',
   'Opgeslagen in OciServe.': 'Wardá den OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

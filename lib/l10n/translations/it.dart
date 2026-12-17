@@ -780,6 +780,7 @@ const _dutchSourceAddIt = {
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'I collegamenti sono visibili solo quando vengono creati o ruotati. La regolazione interrompe gli sblocchi esistenti.',
   'Alleen-lezen': 'Sola lettura',
+  'Laatst opgeslagen versie delen': 'Condividi l’ultima versione salvata',
   'Opslaan in OciServe': 'Salva in OciServe',
   'Opgeslagen in OciServe.': 'Salvato in OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

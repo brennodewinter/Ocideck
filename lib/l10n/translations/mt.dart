@@ -1723,6 +1723,7 @@ const _dutchSourceAddMt = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Il-links huma viżibbli biss meta maħluqa jew imdawra. Aġġustament waqfiet unlocks eżistenti.',
   'Alleen-lezen': 'Għall-qari biss',
+  'Laatst opgeslagen versie delen': 'Aqsam l-aħħar verżjoni ssejvjata',
   'Opslaan in OciServe': 'Issejvja f’OciServe',
   'Opgeslagen in OciServe.': 'Issejvjat f’OciServe.',
   'U hebt geen schrijfrechten voor dit bestand.':

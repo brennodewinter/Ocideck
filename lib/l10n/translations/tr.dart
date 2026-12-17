@@ -2545,6 +2545,7 @@ const _dutchSourceAddTr = <String, String>{
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Bağlantılar yalnızca oluşturulduğunda veya döndürüldüğünde görünür. Ayarlama mevcut kilidi açar.',
   'Alleen-lezen': 'Salt okunur',
+  'Laatst opgeslagen versie delen': 'Son kaydedilen sürümü paylaş',
   'Opslaan in OciServe': 'OciServe’e kaydet',
   'Opgeslagen in OciServe.': 'OciServe’e kaydedildi.',
   'U hebt geen schrijfrechten voor dit bestand.':

@@ -52,6 +52,21 @@ niet eenduidig of wijkt het resultaat af, dan blijft het origineel intact.
 Deze controle is begrensd op 32 MiB invoer en 64 MiB uitgepakte inhoud.
 Keynote, pdf en andere voorvertoningen bieden geen opslag in de bron.
 
+## Een opgeslagen versie per e-mail delen vanuit de webeditor
+
+Open een organisatiebestand vanuit **Bestanden**. Kies in de bestandsbalk
+**Laatst opgeslagen versie delen**. Op een klein scherm staat er een
+deelicoon. OciDeck opent het deelvenster in een nieuw tabblad op dezelfde
+server. Het stuurt alleen de organisatie- en bestands-ID in het URL-fragment
+mee. De editor behoudt eventuele niet-opgeslagen tekst.
+
+Bestanden controleert je sessie en rechten opnieuw. Geef het e-mailadres op,
+kies een lokale vervaldatum en tijd en bepaal of de ontvanger mag bewerken.
+De standaardtermijn is zeven dagen, het maximum is negentig dagen. De
+ontvanger krijgt standaard leesrechten en meldt zich aan met een e-mailcode.
+Ook een gast met schrijfrechten krijgt geen deelknop. Gebruik voor bestanden
+die in een voorvertoning openen de deelknop in **Bestanden**.
+
 ## Delen en beheren
 
 De Delen-knop naast een bestand of map, of Delen via OciServe bij een geopend
