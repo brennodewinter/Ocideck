@@ -1294,15 +1294,17 @@ loss or SIGKILL may require explicit reconciliation; no automatic redispatch is
 performed after a lost response. Previously running work owned by another
 operation is never cancelled by this operation.
 
-When a Windows suite job ends while its last step is still marked running, the worker
-reports the exact job URL and leaves the operation pending with both original
-run IDs. The other workflow can finish. Check the job annotation on GitHub.
-For a confirmed runner disconnect, rerun the affected job on the original run
-with `gh run rerun <run-id> --job <job-id> --repo brennodewinter/Ocideck`.
-After GitHub accepts that rerun, resume collection with the existing Windows
-operation's `hervat` command. The worker still requires terminal success for
-the native build and suite jobs. A reported step failure needs investigation
-and blocks collection.
+Run `tool/release_schedule.py windows-step` periodically from the trusted
+release controller with the original operation parameters and
+`GH_DISPATCH_TOKEN`. Use a credential that can read check annotations and
+rerun jobs. The first worker frees its slot after saving both native run IDs.
+The controller waits for both successes before continuing collection. If the
+only failed suite job lost its runner, the active controller checks the stalled
+step and exact hosted-runner annotation on attempt 1. It records
+`windows-rerun-<run-id>.json` before one targeted rerun. An uncertain response,
+a changed run or any other failure requires inspection. Keep the saved intent
+and check the original GitHub job before taking further action. The read-only
+`status` command cannot trigger a rerun.
 
 The Windows cohort travels back as an authenticated **GitHub Actions build
 artifact** from the exact successful Windows run. The mirror also keeps a draft
@@ -1888,7 +1890,7 @@ For Windows/macOS with an authenticated
 using the original create-only claim branch and controller SHA even when main
 has advanced. Each continuation has its own saved attempt nonce and exact
 predecessor; a lost response is reconciled by readback, never another POST.
-Windows polls for at most 20 minutes and collects for at most 30 minutes within
+Windows waits up to 20 minutes for the two IDs and collects for up to 30 minutes within
 a 90-minute Forgejo job. Other Docker channels use 175 minutes, below the
 measured three-hour runner limit; an earlier complete Linux build/consumer
 cycle took 124m48s, which is context for the margin rather than a proven cold

@@ -319,3 +319,51 @@ Deze waarden zijn begrensde beginbudgetten voor aanroepen, geen snelheidsbelofte
 De Macrunnerconfig is afzonderlijk gelezen:24h. De jobgrens van240min en de bovenstaande richtbegroting van150min zijn daarmee nog geen bewezen maximale bouwduur of volledige serverruimte. De blijvende Maccache heeft een afzonderlijk toelatingsbeleid: maximaal twee kandidaatbomen,16GiB extra vrije ruimte per aanroep en32GiB cachebudget inclusief die reservering. Een cachebrede lease bewaakt toelating en uitvoering; weigering verwijdert geen pending bewijs. Deze conservatieve beleidsreservering moet op de aangewezen Mac worden gekalibreerd en is geen gemeten bouwmaximum.
 
 De beoogde totale releasehandeling volgt één gekozen OS/kanaal, met dezelfde onveranderlijkebron en candidatebytes. Een andereOSjob die nogpendingis verhindert geen afgerond kanaal, maar het publieke statusoverzicht noemt perOS eerlijk beschikbaar/pending/gefaald.
+
+## Volledige release met gereserveerde capaciteit (#3697–#3701)
+
+Gebruik één vaste bron en één statusmap. Controleer vóór aanvang de beschikbaarheid
+van de algemene plaatsen, de seriële Linux-plaats, de Mac en de drie
+publicatierunners. De releasebesturing blijft actief tot na de openbare controle.
+Meet vanaf de eerste brongebonden taak, ook wanneer een tweede poging nodig is.
+
+1. Zet de vaste kandidaatref op Pawprint en controleer ook de Windows-spiegel.
+   Start direct de eerste groep met `python3 tool/release_schedule.py early
+   --state-dir "$STATE" --tag "$TAG" --sha "$SOURCE" --controller-sha "$CONTROLLER"`.
+   Windows en het Linux-tar-archief starten parallel. De argumenten blijven voor
+   alle volgende groepen gelijk. Gebruik de gecontroleerde main-commit van vóór
+   de versie-merge als controller van deze groepen.
+2. Start de exacte broncontroles en de versie-PR. Start daarna `other` voor
+   Flatpak, Debian 13 en web. Gebruik `cached` zodra de bouwtaak van tar is
+   geslaagd. Deb, RPM en AppImage gebruiken uitsluitend de bijbehorende bundel.
+   Een herhaalde opdracht leest bestaande reserveringen en uitvoeringen terug.
+   Onderzoek een onbekende verzending via de kanaalbesturing op dezelfde bron.
+3. Roep ongeveer iedere minuut `windows-step` aan met dezelfde argumenten en met
+   het GitHub-token in de omgeving van die stap. Die opdracht kan één bewezen
+   verbindingsverlies van een testgroep herstellen en de bekende resultaten
+   ophalen. Controleer de SHA, resultaten en handtekeningen van alle kanalen.
+   Start macOS pas na de versie-merge en de vereiste controles.
+4. Gebruik na de volledige vrijgavecontrole de volgorde van
+   `release_schedule.publish_assets` met de bestaande publicatieopdracht per
+   kanaal. Zo blokkeert een wachtende APT-opdracht geen andere upload.
+   Hervat een bestaande APT-aanvraag via haar opgeslagen identiteit. Laat
+   de downloadpagina voor alle desktops in één keer bijwerken. Controleer
+   website, webdemo, Homebrew en de openbare bytes met `overview`.
+
+### Publicatieplaatsen
+
+De repositories OciDeck en homebrew-ocideck hebben op Pawprint elk een eigen
+runner met capaciteit één en uitsluitend het label `ocideck-publication`.
+De website heeft voor haar eigen uitrol een extra repositoryrunner met het
+bestaande label `docker`. De drie runners gebruiken de vertrouwde Docker-in-Docker-
+omgeving op Pawprint. Zij delen de fysieke server met andere taken. Ze voeren
+geen code uit op de laptop. Controleer voor onderhoud in de betreffende
+repository dat geen taak meer draait. De containernamen beginnen met
+`ocideck-publication-`, gevolgd door de repositorynaam in kleine letters.
+Bewaar de afzonderlijke registratiegegevens alleen op de host.
+
+Als een publicatieplaats uitvalt, herstel dan de oorspronkelijke plaats en
+controleer het oorspronkelijke uitvoeringsnummer en het fasejournaal. Geef geen
+tweede schrijfopdracht bij een onbekend antwoord. Houd per workflow de
+aanvraag-, start- en eindtijd bij. Twee minuten tot de start is het meetdoel
+voor APT, de downloadpagina, de website-uitrol en de expliciete tapupdate.
