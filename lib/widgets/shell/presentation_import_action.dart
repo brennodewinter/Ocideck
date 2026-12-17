@@ -69,7 +69,7 @@ Future<void> importPresentation(
   BuildContext context,
   WidgetRef ref, {
   PickedPresentation? fileOverride,
-  ({OciServeWriter? write})? server,
+  OciServeFileSource? server,
   List<PickedPresentation>? filesOverride,
   String? targetDirectoryOverride,
   PathExistsProbe? pathExists,
@@ -104,7 +104,7 @@ Future<void> _importSinglePresentation(
   BuildContext context,
   WidgetRef ref,
   PickedPresentation chosen,
-  ({OciServeWriter? write})? server,
+  OciServeFileSource? server,
 ) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -701,7 +701,7 @@ Future<void> _openImportedDeck(
   BuildContext context,
   WidgetRef ref, {
   required Deck deck,
-  required ({OciServeWriter? write})? server,
+  required OciServeFileSource? server,
   required PickedPresentation source,
   required int problemCount,
   required ScaffoldMessengerState messenger,
@@ -731,7 +731,7 @@ Future<void> _openImportedDeck(
     notifier.serverFile = OciServeEdit.imported(
       source.name,
       source.bytes,
-      write: server.write,
+      source: server,
       deck: notifier.currentState.deck,
     );
     refreshServerTab(tabs);

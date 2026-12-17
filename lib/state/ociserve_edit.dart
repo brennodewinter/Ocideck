@@ -16,9 +16,18 @@ typedef OciServeWriter = Future<int> Function(Uint8List bytes);
 /// In het geheugen van één geopend bestand. Een mislukte opslag valt nooit
 /// terug op het lokale bestandssysteem of een browserdownload.
 class OciServeEdit {
-  OciServeEdit._(this.name, this._write);
+  OciServeEdit._(this.name, this._source, [OciServeWriter? write])
+    : _write = _source == null
+          ? write
+          : _source.canWrite
+          ? _source.save
+          : null;
 
   final String name;
+  final OciServeFileSource? _source;
+  // Ook als de import niet kan worden teruggeschreven, mag de eigenaar
+  // de opgeslagen versie delen. Een schrijfrecht als gast volstaat nooit.
+  Uri? get shareUri => _source?.shareUri;
   OciServeWriter? _write;
   OciServeImportSave? _import;
   bool _unsupported = false;
@@ -33,9 +42,11 @@ class OciServeEdit {
     String name,
     Uint8List bytes, {
     OciServeWriter? write,
+    OciServeFileSource? source,
   }) {
-    final edit = OciServeEdit._(name, write);
-    if (write == null) return edit;
+    assert(source == null || write == null);
+    final edit = OciServeEdit._(name, source, write);
+    if (edit._write == null) return edit;
     final zip = FileService.looksLikeZipBytes(bytes);
     switch (p.posix.extension(name).toLowerCase()) {
       case '.md':
@@ -59,12 +70,12 @@ class OciServeEdit {
   factory OciServeEdit.imported(
     String name,
     Uint8List bytes, {
-    required OciServeWriter? write,
+    required OciServeFileSource source,
     Deck? deck,
     MarkdownDocument? document,
   }) {
-    final edit = OciServeEdit._(name, write);
-    if (write != null) {
+    final edit = OciServeEdit._(name, source);
+    if (edit._write != null) {
       edit._import = OciServeImportSave.open(
         name,
         bytes,

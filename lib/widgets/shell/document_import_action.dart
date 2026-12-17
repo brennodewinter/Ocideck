@@ -46,7 +46,7 @@ import 'presentation_import_action.dart';
 Future<void> importDocument(
   BuildContext context, {
   ({Uint8List bytes, String name})? fileOverride,
-  ({OciServeWriter? write})? server,
+  OciServeFileSource? server,
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -104,7 +104,7 @@ Future<void> importDocument(
     notifier.serverFile = OciServeEdit.imported(
       picked.name,
       picked.bytes,
-      write: server.write,
+      source: server,
       document: notifier.currentState.document,
     );
     refreshServerTab(tabs);

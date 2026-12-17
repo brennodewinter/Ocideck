@@ -122,6 +122,18 @@ class OciServeFileSource {
   bool get _account => uri.path.startsWith('/api/v1/');
   String? get name => _name;
   bool get canWrite => _etag != null && (!_account || _csrf != null);
+
+  /// Alleen de gevalideerde accountbron mag het beheer in Bestanden
+  /// aanbieden. De UUID's identificeren het bestand maar verlenen geen
+  /// toegang. Bestanden controleert de sessie en rechten opnieuw.
+  Uri? get shareUri {
+    if (!_account || !canWrite) return null;
+    final path = uri.pathSegments;
+    final org = Uri.encodeComponent(path[3]);
+    final file = Uri.encodeComponent(path[5]);
+    return uri.resolve('/files/#share=$org/$file');
+  }
+
   static final _version = RegExp(r'^"[0-9a-f]{64}"$');
   static const _id = r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';
   static final _content = RegExp(

@@ -123,7 +123,6 @@ Future<void> _openOciServeFile(
     return;
   }
   final (:bytes, :name) = file;
-  final write = source.canWrite ? source.save : null;
   final ext = p.posix.extension(name).toLowerCase();
   if (ext == '.pdf') {
     await _openPdfBytes(context, bytes, name);
@@ -131,14 +130,14 @@ Future<void> _openOciServeFile(
   }
   switch (droppedKind(name)) {
     case DroppedKind.document:
-      await importDocument(context, fileOverride: file, server: (write: write));
+      await importDocument(context, fileOverride: file, server: source);
       return;
     case DroppedKind.presentation:
       await importPresentation(
         context,
         ref,
         fileOverride: file,
-        server: (write: write),
+        server: source,
       );
       return;
     case DroppedKind.media:
@@ -162,7 +161,7 @@ Future<void> _openOciServeFile(
           slides: [Slide.create(SlideType.image).copyWith(imagePath: path)],
         );
         final notifier = tabs.currentState.current!.deckNotifier;
-        notifier.serverFile = OciServeEdit.open(name, bytes, write: write);
+        notifier.serverFile = OciServeEdit.open(name, bytes, source: source);
         final state = notifier.currentState;
         notifier.markBrowserSaved(state.deck!, state.revision);
         refreshServerTab(tabs);
@@ -176,7 +175,7 @@ Future<void> _openOciServeFile(
             bytes,
             name,
             remoteOrigin: source.uri.toString(),
-            serverFile: OciServeEdit.open(name, bytes, write: write),
+            serverFile: OciServeEdit.open(name, bytes, source: source),
           );
       if (!context.mounted) return;
       _reportOpenFailure(
