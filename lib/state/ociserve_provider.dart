@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ociserve_file_contract/ociserve_file_contract.dart'
+    show CatalogEntry;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -37,6 +39,7 @@ part 'ociserve_provider_exams.dart';
 part 'ociserve_provider_intake.dart';
 part 'ociserve_provider_evidence_items.dart';
 part 'ociserve_provider_account.dart';
+part 'ociserve_provider_files.dart';
 part 'ociserve_provider_skills.dart';
 part 'ociserve_provider_portfolio.dart';
 part 'ociserve_provider_certificates.dart';

@@ -68,6 +68,58 @@ class Transport implements OciServeHttpTransport, OciServeClosableTransport {
 Matcher code(String value) =>
     isA<OciServeException>().having((e) => e.code, 'code', value);
 void main() {
+  test(
+    'catalogus leest schrijfrecht en vervangt dezelfde versie via het account',
+    () async {
+      final t = Transport();
+      final api = OciServeGateway(
+        settings: const OciServeSettings(
+          enabled: true,
+          baseUrl: 'https://files.example',
+        ),
+        transport: t,
+      );
+      final first = '"${'1' * 64}"';
+      final second = '"${'2' * 64}"';
+      final file = CatalogEntry.fromJson({...entry(), 'etag': first});
+      t.responses.add(
+        OciServeHttpResponse(
+          statusCode: 200,
+          body: Uint8List.fromList([35, 32, 65]),
+          headers: {
+            'content-type': 'text/markdown',
+            'etag': first,
+            'x-ociserve-can-write': 'true',
+          },
+        ),
+      );
+      final read = await api.openCatalogContent(
+        accessToken: 'user',
+        organizationId: id,
+        entry: file,
+      );
+      expect(read.writableVersion, first);
+      t.responses.add(
+        OciServeHttpResponse(
+          statusCode: 204,
+          body: Uint8List(0),
+          headers: {'etag': second},
+        ),
+      );
+      final result = await api.replaceCatalogContent(
+        accessToken: 'user',
+        organizationId: id,
+        entry: file,
+        version: read.writableVersion!,
+        bytes: Uint8List.fromList([35, 32, 66]),
+      );
+      expect(result, second);
+      expect(t.urls.first, t.urls.last);
+      expect(t.bodies.last, [35, 32, 66]);
+      expect(t.headersSent.last['if-match'], first);
+      expect(t.headersSent.last['authorization'], 'Bearer user');
+    },
+  );
   test('public native transport cancels pending and future requests', () async {
     final transport = createPublicOciServeHttpTransport();
     (transport as OciServeClosableTransport).close();

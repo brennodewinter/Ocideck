@@ -14,7 +14,8 @@ import 'ociserve_file_shares.dart';
 import 'ociserve_passkeys_button.dart';
 
 class OciServeFileSelection {
-  const OciServeFileSelection(this.bytes, this.entry, this.origin);
+  const OciServeFileSelection(this.bytes, this.entry, this.origin, {this.save});
+  final Future<int> Function(Uint8List)? save;
   final Uint8List bytes;
   final CatalogEntry entry;
   final OciServeFileOrigin origin;
@@ -244,24 +245,16 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
       _error = null;
     });
     try {
-      final bytes = _public
-          ? await widget.publicFiles!.download(entry)
+      final opened = _public
+          ? (bytes: await widget.publicFiles!.download(entry), save: null)
           : await ref
                 .read(ociServeProvider.notifier)
-                .fileOperation(
-                  org!,
-                  (api, token) => api.fileContent(
-                    accessToken: token,
-                    organizationId: org,
-                    entry: entry,
-                  ),
-                  scope: _scope,
-                );
+                .openCatalogEntry(org!, entry, _scope);
       if (!mounted || epoch != _epoch || org != _org) return;
       Navigator.pop(
         context,
         OciServeFileSelection(
-          bytes,
+          opened.bytes,
           entry,
           OciServeFileOrigin(
             server: server,
@@ -271,6 +264,7 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
             etag: entry.etag,
             publicShare: _public,
           ),
+          save: opened.save,
         ),
       );
     } catch (e) {

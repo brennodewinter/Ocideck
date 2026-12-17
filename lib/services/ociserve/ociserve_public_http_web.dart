@@ -147,6 +147,7 @@ Map<String, String> ociServeBrowserResponseHeaders(web.Headers headers) => {
     'content-type',
     'content-length',
     'etag',
+    'x-ociserve-can-write',
     'retry-after',
     'www-authenticate',
     'cache-control',

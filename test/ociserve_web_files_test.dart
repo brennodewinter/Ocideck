@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -16,6 +17,89 @@ void main() {
   const shared = '$host/files/shared/$id/nodes/$id/content';
   const account = '$host/api/v1/organizations/$id/files/$id/content';
   final page = Uri.parse('$host/ocideck/');
+  final initial = '"${'a' * 64}"';
+  final updated = '"${'b' * 64}"';
+  final edits = Uint8List.fromList(utf8.encode('# Getij'));
+  for (final url in [shared, account]) {
+    test(
+      'Opslaan gebruikt de juiste sessie en actuele versie voor $url',
+      () async {
+        final source = OciServeFileSource.from(page, url)!;
+        var puts = 0;
+        final client = MockClient((req) async {
+          expect(req.followRedirects, isFalse);
+          if (req.url.path == '/api/v1/auth/web/me') {
+            expect(url, account);
+            expect(req.headers['X-OciServe-Client'], 'files');
+            return http.Response('{"csrf_token":"test-session"}', 200);
+          }
+          expect(req.url.toString(), url);
+          if (req.method == 'GET') {
+            return http.Response(
+              '# Zee',
+              200,
+              headers: {
+                'content-disposition': 'attachment; filename=test.md',
+                'x-ociserve-can-write': 'true',
+                'etag': initial,
+              },
+            );
+          }
+          expect(req.method, 'PUT');
+          expect(
+            req.headers['X-CSRF-Token'],
+            url == account ? 'test-session' : null,
+          );
+          expect(req.headers['If-Match'], puts == 0 ? initial : updated);
+          expect(req.bodyBytes, edits);
+          puts++;
+          if (puts == 1) {
+            return http.Response('', 204, headers: {'etag': updated});
+          }
+          return http.Response('', puts == 2 ? 412 : 403);
+        });
+        expect(await source.save(edits, client: client), 403);
+        await source.read(client: client);
+        expect(source.canWrite, isTrue);
+        expect(source.name, 'test.md');
+        expect(await source.save(edits, client: client), 204);
+        expect(await source.save(edits, client: client), 412);
+        expect(await source.save(edits, client: client), 403);
+        expect(source.canWrite, isFalse);
+        expect(await source.save(edits, client: client), 403);
+        expect(puts, 3);
+      },
+    );
+  }
+
+  test(
+    'Zonder expliciet schrijfrecht, versie en zo nodig CSRF volgt geen PUT',
+    () async {
+      for (final headers in [
+        <String, String>{},
+        {'etag': initial, 'x-ociserve-can-write': 'false'},
+        {'etag': '*', 'x-ociserve-can-write': 'true'},
+        {'etag': initial, 'x-ociserve-can-write': 'true'},
+      ]) {
+        final source = OciServeFileSource.from(page, account)!;
+        final client = MockClient((req) async {
+          expect(req.method, 'GET');
+          if (req.url.path.endsWith('/me')) return http.Response('{}', 200);
+          return http.Response(
+            '# Zee',
+            200,
+            headers: {
+              'content-disposition': 'attachment; filename=test.md',
+              ...headers,
+            },
+          );
+        });
+        expect(await source.read(client: client), isNotNull);
+        expect(source.canWrite, isFalse);
+        expect(await source.save(edits, client: client), 403);
+      }
+    },
+  );
 
   test('OciServe kan alleen eigen bestandsroutes zonder geheimen openen', () {
     for (final url in [shared, account]) {

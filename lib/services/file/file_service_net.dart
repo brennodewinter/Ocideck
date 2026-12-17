@@ -115,6 +115,14 @@ class OciServeFileSource {
   OciServeFileSource._(this.uri);
 
   final Uri uri;
+  String? _etag;
+  String? _csrf;
+  String? _name;
+  bool _saving = false;
+  bool get _account => uri.path.startsWith('/api/v1/');
+  String? get name => _name;
+  bool get canWrite => _etag != null && (!_account || _csrf != null);
+  static final _version = RegExp(r'^"[0-9a-f]{64}"$');
   static const _id = r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';
   static final _content = RegExp(
     '^/(?:files/shared/$_id/nodes|api/v1/organizations/$_id/files)/$_id/content\$',
@@ -136,9 +144,12 @@ class OciServeFileSource {
     void Function(int status)? onStatus,
     @visibleForTesting http.Client? client,
   }) async {
+    if (_saving) return null;
+    _etag = _csrf = _name = null;
     final c = client ?? http.Client();
     try {
       String? name;
+      String? version;
       final result = await _fetchCapped(
         c,
         uri,
@@ -146,13 +157,93 @@ class OciServeFileSource {
         onFileResponse: (response) {
           onStatus?.call(response.statusCode);
           name = _attachmentName(response.headers['content-disposition']);
+          final etag = response.headers['etag'];
+          if (response.headers['x-ociserve-can-write'] == 'true' &&
+              etag != null &&
+              _version.hasMatch(etag)) {
+            version = etag;
+          }
         },
       );
       final bytes = result.bytes;
       final filename = name;
       if (bytes == null || filename == null) return null;
+      _name = filename;
+      if (version != null && _account) _csrf = await _sessionToken(c);
+      _etag = version;
       return (bytes: bytes, name: filename);
     } finally {
+      if (client == null) c.close();
+    }
+  }
+
+  // Alleen voor de ingelogde catalogus. Bewaar dit token bij de oorspronkelijke
+  // openopdracht, zodat een volgende sessie geen oud tabblad kan overnemen.
+  Future<String?> _sessionToken(http.Client client) async {
+    try {
+      final request = http.Request('GET', uri.resolve('/api/v1/auth/web/me'))
+        ..followRedirects = false
+        ..headers['X-OciServe-Client'] = 'files';
+      final response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 15));
+      final raw = await response.stream.bytesToString().timeout(
+        const Duration(seconds: 15),
+      );
+      if (response.statusCode != 200 || raw.length > 65536) return null;
+      final body = jsonDecode(raw);
+      if (body is! Map<String, dynamic>) return null;
+      final token = body['csrf_token'];
+      if (token is String &&
+          RegExp(r'^[A-Za-z0-9_-]{1,256}$').hasMatch(token)) {
+        return token;
+      }
+    } on Exception {
+      return null;
+    }
+    return null;
+  }
+
+  /// Vervang uitsluitend het geopende bestand en alleen op de gelezen versie.
+  /// Een onzekere uitkomst mag nooit alsnog tot een lokale download leiden.
+  Future<int> save(
+    Uint8List bytes, {
+    @visibleForTesting http.Client? client,
+  }) async {
+    if (!canWrite) return 403;
+    if (_saving) return 409;
+    if (bytes.length > FileService.maxPackageBytes) return 413;
+    _saving = true;
+    final c = client ?? http.Client();
+    try {
+      final request = http.Request('PUT', uri)
+        ..followRedirects = false
+        ..headers.addAll({
+          'Content-Type': 'application/octet-stream',
+          'If-Match': _etag!,
+          'X-CSRF-Token': ?_csrf,
+        })
+        ..bodyBytes = bytes;
+      final response = await c
+          .send(request)
+          .timeout(const Duration(minutes: 2));
+      await response.stream.drain<void>().timeout(const Duration(seconds: 15));
+      final status = response.statusCode;
+      if (status == 204) {
+        final etag = response.headers['etag'];
+        if (etag == null || !_version.hasMatch(etag)) {
+          _etag = null;
+          return 0;
+        }
+        _etag = etag;
+      } else if (const {401, 403, 404, 410}.contains(status)) {
+        _etag = _csrf = null;
+      }
+      return status;
+    } on Exception {
+      return 0;
+    } finally {
+      _saving = false;
       if (client == null) c.close();
     }
   }

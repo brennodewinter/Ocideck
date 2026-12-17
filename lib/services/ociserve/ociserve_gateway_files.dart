@@ -68,6 +68,21 @@ mixin _OciServeFiles on OciServeGatewayBase {
     required String organizationId,
     required CatalogEntry entry,
   }) async {
+    final opened = await openCatalogContent(
+      accessToken: accessToken,
+      organizationId: organizationId,
+      entry: entry,
+    );
+    return opened.bytes;
+  }
+
+  static final _fileTag = RegExp(r'^"[0-9a-f]{64}"$');
+
+  Future<({Uint8List bytes, String? writableVersion})> openCatalogContent({
+    required String accessToken,
+    required String organizationId,
+    required CatalogEntry entry,
+  }) async {
     fileId(entry.id);
     _checkFileEntry(entry);
     final response = await _send(
@@ -86,7 +101,56 @@ mixin _OciServeFiles on OciServeGatewayBase {
       },
       cap: maxFileBytes,
     );
-    return _fileBytes(response, entry);
+    final version = response.headers['etag'];
+    final writable =
+        response.headers['x-ociserve-can-write'] == 'true' &&
+        version != null &&
+        _fileTag.hasMatch(version);
+    return (
+      bytes: _fileBytes(response, entry),
+      writableVersion: writable ? version : null,
+    );
+  }
+
+  Future<String> replaceCatalogContent({
+    required String accessToken,
+    required String organizationId,
+    required CatalogEntry entry,
+    required String version,
+    required Uint8List bytes,
+  }) async {
+    fileId(entry.id);
+    _checkFileEntry(entry);
+    if (!_fileTag.hasMatch(version)) {
+      throw const OciServeException('file_changed');
+    }
+    if (bytes.length > maxFileBytes) {
+      throw const OciServeException('response_too_large');
+    }
+    final response = await _send(
+      method: 'PUT',
+      accessToken: accessToken,
+      url: _api([
+        'organizations',
+        organizationId,
+        'files',
+        entry.id,
+        'content',
+      ]),
+      headers: {
+        'content-type': 'application/octet-stream',
+        'if-match': version,
+      },
+      body: bytes,
+      cap: 65536,
+    );
+    final next = response.headers['etag'];
+    if (response.statusCode != 204 ||
+        next == null ||
+        !_fileTag.hasMatch(next)) {
+      throw const OciServeException('invalid_response');
+    }
+    return next;
   }
 
   @override
