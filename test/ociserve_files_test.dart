@@ -39,6 +39,7 @@ OciServeHttpResponse json(Object value, {int status = 200}) =>
 
 class Transport implements OciServeHttpTransport, OciServeClosableTransport {
   final responses = <OciServeHttpResponse>[];
+  final methods = <String>[];
   final urls = <Uri>[];
   final headersSent = <Map<String, String>>[];
   final bodies = <List<int>?>[];
@@ -57,6 +58,7 @@ class Transport implements OciServeHttpTransport, OciServeClosableTransport {
     int maxResponseBytes = 0,
     Duration timeout = Duration.zero,
   }) async {
+    methods.add(method);
     urls.add(url);
     headersSent.add(headers);
     bodies.add(body);
@@ -356,6 +358,216 @@ void main() {
       );
     },
   );
+  group('Delen met een e-mailadres', () {
+    const recipient = 'invitee@example.test';
+    const shareId = '22345678-1234-4234-8234-123456789abc';
+    final expiry = DateTime.now().toUtc().add(const Duration(days: 3));
+    final invitation = {
+      ...share(),
+      'id': shareId,
+      'email_share': true,
+      'can_write': false,
+      'password_protected': false,
+      'expires_at': expiry.toIso8601String(),
+    };
+    late Transport t;
+    late OciServeGateway api;
+    setUp(() {
+      t = Transport();
+      api = OciServeGateway(
+        settings: const OciServeSettings(
+          enabled: true,
+          baseUrl: 'https://files.example',
+        ),
+        transport: t,
+      );
+    });
+    Future<ManagedFileShare> create({
+      String? address = recipient,
+      bool canWrite = false,
+      String password = '',
+    }) => api.createFileShare(
+      accessToken: 'user',
+      organizationId: id,
+      fileId: id,
+      requestKey: 'same-request',
+      recipientEmail: address,
+      canWrite: canWrite,
+      password: password,
+      expiresAt: expiry.toLocal(),
+    );
+    Object? payload() => jsonDecode(utf8.decode(t.bodies.last!));
+
+    test(
+      'Standaard alleen lezen, met optioneel schrijven en UTC-verval',
+      () async {
+        for (final writable in [false, true]) {
+          t.responses.add(
+            json({
+              ...invitation,
+              'can_write': writable,
+              if (writable) 'link': 'https://files.example/files/',
+            }, status: 201),
+          );
+          final result = writable
+              ? await create(address: ' $recipient ', canWrite: true)
+              : await create();
+          expect(result.emailShare, isTrue);
+          expect(result.canWrite, writable);
+          expect(result.canShare, isTrue);
+          expect(result.expiresAt, expiry);
+          expect(result.link, isNull);
+          expect(result.toString(), isNot(contains(recipient)));
+          expect(t.methods.last, 'POST');
+          expect(
+            t.urls.last.toString(),
+            'https://files.example/api/v1/organizations/$id/file-shares',
+          );
+          expect(t.headersSent.last['idempotency-key'], 'same-request');
+          expect(t.headersSent.last.toString(), isNot(contains(recipient)));
+          expect(payload(), {
+            'file_id': id,
+            'recipient_email': recipient,
+            'can_write': writable,
+            'expires_at': expiry.toIso8601String(),
+          });
+        }
+      },
+    );
+
+    test('Elke wijziging gebruikt de laatst ontvangen revisie', () async {
+      t.responses.add(
+        json({
+          'items': [invitation],
+        }),
+      );
+      final page = await api.fileShares(
+        accessToken: 'user',
+        organizationId: id,
+      );
+      var current = page.items.single;
+      final extended = expiry.add(const Duration(days: 1));
+      for (final write in <bool?>[true, null, false]) {
+        final expected = write ?? current.canWrite;
+        t.responses.add(
+          json({
+            ...invitation,
+            'can_write': expected,
+            'revision': current.revision + 1,
+            'expires_at': (write == true ? expiry : extended).toIso8601String(),
+          }),
+        );
+        final previous = current;
+        current = await api.updateFileShare(
+          accessToken: 'user',
+          organizationId: id,
+          share: previous,
+          canWrite: write,
+          expiresAt: write == null ? extended : null,
+        );
+        expect(current.canWrite, expected);
+        expect(t.methods.last, 'PUT');
+        expect(
+          t.urls.last.path,
+          '/api/v1/organizations/$id/file-shares/$shareId',
+        );
+        expect(t.headersSent.last['if-match'], previous.etag);
+        expect(payload(), {
+          if (write != null)
+            'can_write': write
+          else
+            'expires_at': extended.toIso8601String(),
+        });
+      }
+      t.responses.add(json({'detail': recipient}, status: 412));
+      await expectLater(
+        api.updateFileShare(
+          accessToken: 'user',
+          organizationId: id,
+          share: current,
+          canWrite: true,
+        ),
+        throwsA(
+          isA<OciServeException>()
+              .having((error) => error.statusCode, 'status', 412)
+              .having(
+                (error) => error.toString(),
+                'melding',
+                isNot(contains(recipient)),
+              ),
+        ),
+      );
+      expect(t.methods, ['GET', 'PUT', 'PUT', 'PUT', 'PUT']);
+      expect(current.canWrite, isFalse);
+    });
+
+    test('Geen onbedoelde link, wachtwoord of schrijfbevoegdheid', () async {
+      await expectLater(create(address: ''), throwsFormatException);
+      await expectLater(
+        create(address: null, canWrite: true),
+        throwsFormatException,
+      );
+      await expectLater(
+        create(password: 'test-password'),
+        throwsFormatException,
+      );
+      final email = ManagedFileShare.fromJson(invitation);
+      for (final action in ['rotate', 'password', 'clear', 'link']) {
+        await expectLater(
+          api.updateFileShare(
+            accessToken: 'user',
+            organizationId: id,
+            share: action == 'link'
+                ? ManagedFileShare.fromJson(share())
+                : email,
+            rotate: action == 'rotate',
+            password: action == 'password' ? 'test-password' : null,
+            clearPassword: action == 'clear',
+            canWrite: action == 'link' ? true : null,
+          ),
+          throwsFormatException,
+        );
+      }
+      final denied = ManagedFileShare.fromJson({
+        ...invitation,
+        'can_share': false,
+      });
+      await expectLater(
+        api.updateFileShare(
+          accessToken: 'user',
+          organizationId: id,
+          share: denied,
+          canWrite: true,
+        ),
+        throwsA(code('forbidden')),
+      );
+      expect(t.urls, isEmpty);
+    });
+
+    test(
+      'Verkeerd bestand, deeltype of rechten gelden nooit als bevestiging',
+      () async {
+        for (final response in [
+          share(url: link()),
+          {...invitation, 'root_id': shareId},
+          {...invitation, 'can_write': true},
+        ]) {
+          t.responses.add(json(response));
+          await expectLater(create(), throwsA(code('invalid_response')));
+        }
+        t.responses.add(json({...invitation, 'id': id, 'can_write': true}));
+        await expectLater(
+          api.updateFileShare(
+            accessToken: 'user',
+            organizationId: id,
+            share: ManagedFileShare.fromJson(invitation),
+            canWrite: true,
+          ),
+          throwsA(code('invalid_response')),
+        );
+      },
+    );
+  });
   test(
     'public grants are origin scoped and never use the signed-in account protocol',
     () async {
