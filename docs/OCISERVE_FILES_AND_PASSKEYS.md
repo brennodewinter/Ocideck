@@ -25,6 +25,12 @@ terwijl je de licentie en privacyinformatie leest. Na akkoord opent OciDeck
 het gekozen bestand automatisch. Is je sessie intussen verlopen, meld je dan
 opnieuw aan bij Bestanden en klik weer op de bestandsnaam.
 
+Het mappictogram in de bestandsbalk opent **Bestanden** in een nieuw
+tabblad. Voor een organisatiebestand wordt de huidige organisatie
+voorgeselecteerd. Bij een e-maildeling opent **Gedeeld met mij**.
+Beheerders kunnen vanuit een organisatiebestand ook **Beheer in Keiko**
+kiezen. OciServe controleert de bevoegdheid opnieuw bij het openen.
+
 Tekst en OciDeck-pakketten openen in een tabblad. Office-, OpenDocument- en
 Keynote-bestanden en CSV volgen de gewone importstappen. Bij een presentatie
 bevestig je de import. OciDeck schakelt de module Importeren automatisch in
@@ -67,7 +73,16 @@ ontvanger krijgt standaard leesrechten en meldt zich aan met een e-mailcode.
 Ook een gast met schrijfrechten krijgt geen deelknop. Gebruik voor bestanden
 die in een voorvertoning openen de deelknop in **Bestanden**.
 
-## Delen en beheren
+## Delen en beheren vanuit de OciServe-catalogus
+
+Kies **Delen via e-mailcode** om een eigen bestand of map te delen.
+Vul het e-mailadres van de ontvanger in en kies de lokale einddatum en
+tijd. De ontvanger meldt zich aan bij Bestanden met een e-mailcode.
+Standaard krijgt de ontvanger leesrechten. Met **Bewerken toestaan**
+kan die ook de originele bestanden wijzigen. Bij een map geldt dit voor
+de bestaande bestanden in de map en submappen. Bewaar de korte referentie
+om de deling terug te vinden. Je kunt later de looptijd wijzigen,
+schrijfrechten terugnemen of de toegang intrekken.
 
 Je kunt alleen eigen bestanden en mappen delen. OciServe controleert
 het eigendom en de bevoegdheden van je organisatie. De catalogus vereist
@@ -87,9 +102,9 @@ maximaal 2.000 items. De virtuele root kan niet worden gedeeld. Beheer toont de 
 serverantwoord. Later toegevoegd materiaal valt buiten een bestaande
 snapshot.
 
-Zonder ingevuld eindtijdstip geldt zeven dagen; maximaal negentig dagen. Het
-invoerveld accepteert ISO-datum/tijd in de getoonde lokale zone of met expliciete
-UTC-offset. Het beheer toont het lokale tijdstip met zone én de UTC-instant.
+De standaardtermijn is zeven dagen. Je kunt een eindtijdstip tot maximaal
+negentig dagen vooruit kiezen. Het beheer toont het lokale tijdstip met
+zone én het tijdstip in UTC.
 Een optioneel wachtwoord bevat 8–256 UTF-8-bytes. Het wachtwoord blijft alleen in
 het invoervenster en het lopende verzoek; het wordt geen voorkeur, exportveld of
 logbericht. Leeg laten bij aanpassen behoudt het bestaande wachtwoord; verwijderen
