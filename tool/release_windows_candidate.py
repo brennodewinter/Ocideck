@@ -468,6 +468,10 @@ def fetch_locked(api, root, dist, tag, sha, ref, operation_id, state, saved, sbo
                 return None
             if all(run and run.get('status') == 'completed' for run in runs.values()):
                 break
+            # The Forge worker uploads this journal before exiting. Once both
+            # IDs are durable the controller can monitor GitHub off-runner.
+            if set(saved['selected_runs']) == set(WORKFLOWS):
+                return None
             remaining = api.deadline - time.monotonic()
             if remaining <= 0:
                 return None

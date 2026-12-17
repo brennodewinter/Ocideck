@@ -359,8 +359,11 @@ class WindowsCandidateTest(unittest.TestCase):
                             run.update(status='in_progress', conclusion=None)
                 if 'windows-test-check.yml/dispatches' in path:
                     self.api.runs['windows-test-check.yml'].append(foreign)
+                else:
+                    # Interrupt after both POSTs, before either ID is bound.
+                    raise KeyboardInterrupt
             return result
-        with patch.object(self.api, 'data', side_effect=pending), patch.object(windows.time, 'sleep', side_effect=KeyboardInterrupt):
+        with patch.object(self.api, 'data', side_effect=pending):
             with self.assertRaises(KeyboardInterrupt):
                 self.fetch()
         cancellations = [path for path, _ in self.api.calls if path.endswith('/cancel')]
@@ -531,7 +534,6 @@ class WindowsCandidateTest(unittest.TestCase):
         self.assertFalse(hasattr(self.api, 'deadline'))
 
     def pending_fetch(self):
-        clock = [0.0]
         original = self.api.data
         def pending(path, payload=None):
             result = original(path, payload)
@@ -541,14 +543,12 @@ class WindowsCandidateTest(unittest.TestCase):
                         run.update(status='in_progress', conclusion=None)
             return result
         with patch.object(self.api, 'data', side_effect=pending), \
-             patch.object(windows.time, 'monotonic', side_effect=lambda: clock[0]), \
-             patch.object(windows.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)):
+             patch.object(windows.time, 'sleep', side_effect=AssertionError('held runner after binding IDs')):
             result = windows.fetch(self.api, ROOT, self.dist, TAG, SHA, REF, 'op-test',
                 Path(self.temp.name) / 'operation.json', 123, SHA)
-        self.assertEqual(20 * 60, clock[0])
         return result
 
-    def test_bounded_wait_preserves_pending_ids_without_cancel_or_close(self):
+    def test_immediate_handoff_preserves_pending_ids_without_cancel_or_close(self):
         self.assertEqual('pending', self.pending_fetch()['status'])
         saved = json.loads((Path(self.temp.name) / 'operation.json').read_text())
         self.assertFalse(saved['closed'])
@@ -560,6 +560,12 @@ class WindowsCandidateTest(unittest.TestCase):
         self.assertFalse(proof['unknown'])
         self.assertFalse(proof['terminal'])
         self.assertFalse(proof['selected_verified'])
+
+    def test_restarting_after_handoff_only_observes_the_same_native_runs(self):
+        first = self.pending_fetch()
+        self.api.calls.clear()
+        self.assertEqual(first, self.pending_fetch())
+        self.assertFalse(any(body is not None for _, body in self.api.calls))
 
     def test_newly_dispatched_run_may_be_missing_from_first_listing(self):
         original = self.api.data
