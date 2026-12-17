@@ -38,6 +38,7 @@ on:
       - 'tool/check_toolchain.dart'
       - 'tool/check_upstream_workarounds.dart'
       - 'test/linux_session_workflow_test.dart'
+      - 'test/fixtures/linux_presentation_window.cc'
       - 'test/linux_probes_test.py'
       - 'test/release_linux_sessions_test.py'
       # Markdown-sjablonen zijn app-invoer.
@@ -205,6 +206,12 @@ jobs:
           apt-get update
           bash scripts/prepare_linux_probe.sh desktop
           apt-get install -y --no-install-recommends openbox xdotool x11-utils python3-pil tesseract-ocr sway grim wtype xwayland libwayland-dev libsecret-1-0 libayatana-appindicator3-1 libwebkit2gtk-4.1-0 libpulse0 libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv2 libgl1-mesa-dri libegl-mesa0
+      - name: Controleer de presentatorpositie binnen een verplaatst X11-kader
+        if: ${{ matrix.backend == 'x11' }}
+        run: |
+          c++ -std=c++14 -Wall -Werror test/fixtures/linux_presentation_window.cc \
+            -o /tmp/presentation-window $(pkg-config --cflags --libs gtk+-3.0 x11)
+          GDK_BACKEND=x11 xvfb-run -a /tmp/presentation-window
       - name: De gedeelde releasebundel uitpakken
         run: tar -C desktop-bundle -xzf desktop-bundle/linux-desktop-bundle.tar.gz
       - name: Start, venster, schaal en muis op ${{ matrix.backend }}
