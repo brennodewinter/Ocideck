@@ -30,6 +30,27 @@ class WindowProbeTest(unittest.TestCase):
             self.assertEqual(probe.presentation_choices(rect, rows + [button]),
                              ((290, 147), (395, 27 + top)))
 
+    def test_presenter_recovers_light_button_text_only_when_needed(self):
+        from PIL import Image
+        with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
+            import linux_window_probe as probe
+
+        rect = probe.Rect(0, 0, 200, 80)
+        frame = Image.new('L', (200, 80), 255)
+        frame.paste(40, (90, 40, 190, 70))
+        frame.paste(255, (120, 50, 122, 60))
+        explanation = dict(text='Doorgaan', left=10, top=5, width=60, height=10)
+        html = dict(explanation, text='offline)', top=50)
+        button = dict(explanation, left=110, top=50)
+        with mock.patch.object(probe, 'recognized',
+                               side_effect=[[explanation, html], [button]]) as ocr:
+            self.assertEqual(probe.presentation_buttons(rect, frame), ((40, 55), (140, 55)))
+            isolated = ocr.call_args.args[0]
+            self.assertLess(isolated.getpixel((120, 55)), isolated.getpixel((115, 55)))
+        with mock.patch.object(probe, 'recognized', return_value=[html, button]) as ocr:
+            self.assertEqual(probe.presentation_buttons(rect, frame), ((40, 55), (140, 55)))
+            ocr.assert_called_once_with(frame)
+
     def test_xwayland_failure_keeps_unmatched_roles_and_each_headless_output(self):
         with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
             import linux_window_probe as probe

@@ -16,7 +16,7 @@ import subprocess
 import tempfile
 import time
 
-from PIL import Image, ImageGrab, ImageOps, ImageStat
+from PIL import Image, ImageChops, ImageFilter, ImageGrab, ImageOps, ImageStat
 
 from linux_startup_log import startup_frame
 from linux_wayland_log import close_events, cursor_state
@@ -395,6 +395,19 @@ def presentation_choices(rect, rows):
     return None
 
 
+def presentation_buttons(rect, frame):
+    words = recognized(frame)
+    buttons = presentation_choices(rect, words)
+    if buttons:
+        return buttons
+    # Tesseract can read the explanation but miss the light text on the
+    # filled action. Subtract the local background to isolate light strokes.
+    gray = frame.convert('L')
+    background = gray.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+    light_text = ImageOps.invert(ImageChops.subtract(gray, background))
+    return presentation_choices(rect, words + recognized(light_text))
+
+
 def exercise_presentation(driver, app, evidence, *, xwayland=False):
     rows = []
     report = evidence / 'presentation-displays.json'
@@ -459,7 +472,7 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         def choices():
             frame = driver.capture(rect)
             frame.save(evidence / f'choices-{len(rows)}.png')
-            return presentation_choices(rect, recognized(frame))
+            return presentation_buttons(rect, frame)
 
         html, proceed = wait_for('offline HTML and Doorgaan buttons', choices, app)
         windows = driver.windows(app.pid)
