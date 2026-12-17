@@ -44,7 +44,7 @@ def inspect(api, wanted, phase='build'):
     needed = {'GH_DISPATCH_TOKEN'} if phase == 'build' and wanted['channel'] == 'windows' else set()
     if phase == 'website':
         needed = {'WEBSITE_REPO_KEY_V1', 'WEBSITE_REPO_KNOWN_HOSTS_V1'}
-        label = 'docker'
+        label = 'ocideck-publication'
     blockers = []
     try:
         repository = api.get('')

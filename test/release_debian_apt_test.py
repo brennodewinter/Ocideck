@@ -217,6 +217,7 @@ class AptTest(unittest.TestCase):
 
     def test_separate_main_only_workflow_holds_package_credential(self):
         workflow = (ROOT / '.forgejo/workflows/publish-apt.yml').read_text()
+        self.assertIn('runs-on: ocideck-publication', workflow)
         self.assertIn("github.ref == 'refs/heads/main' && github.sha == inputs.publisher_sha", workflow)
         self.assertIn('PACKAGE_TOKEN: ${{ secrets.CI_IMAGE_TOKEN }}', workflow)
         self.assertIn('persist-credentials: false', workflow)

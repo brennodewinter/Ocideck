@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class WebsiteWorkflowTest(unittest.TestCase):
     def test_workflow_is_linux_trusted_main_and_uses_scoped_credentials(self):
         text = (ROOT / '.forgejo/workflows/website-downloads.yml').read_text()
-        for expected in ("github.ref == 'refs/heads/main'", 'runs-on: docker',
+        for expected in ("github.ref == 'refs/heads/main'", 'runs-on: ocideck-publication',
                          'WEBSITE_REPO_KEY_V1', 'WEBSITE_REPO_KNOWN_HOSTS_V1',
                          'StrictHostKeyChecking yes', 'Port 2222', 'chmod 700',
                          'git clone --depth 1 --single-branch --branch main',

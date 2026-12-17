@@ -91,6 +91,13 @@ class CapabilitiesTest(TestCase):
         self.assertEqual(result['required_secret_names'], ['WEBSITE_REPO_KEY_V1', 'WEBSITE_REPO_KNOWN_HOSTS_V1'])
         self.assertFalse(result['ready'])
 
+    def test_website_reserves_its_own_runner_even_when_docker_is_idle(self):
+        api, wanted = self.api(secrets=['WEBSITE_REPO_KEY_V1', 'WEBSITE_REPO_KNOWN_HOSTS_V1'])
+        self.assertFalse(subject.inspect(api, wanted, 'website')['ready'])
+        api.get('/actions/runners?visible=true&limit=100&page=1').append(
+            {'status': 'idle', 'labels': ['ocideck-publication:docker://pinned']})
+        self.assertTrue(subject.inspect(api, wanted, 'website')['ready'])
+
     def test_first_error_is_found_before_long_successful_tail(self):
         self.assertEqual(subject.first_failure('before\n::error::first\n' + 'ok\n' * 10000)['line'], 2)
         self.assertEqual(subject.first_failure('2026-11-03T17:29:35Z Traceback (most recent call last):\n' + 'cleanup\n' * 10000)['line'], 1)
