@@ -8,6 +8,12 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+### Fixed
+
+- Bij presenteren via XWayland kan OciDeck onder Sway het publieksvenster
+  zonder vooraf ingestelde regel op de zaaluitgang plaatsen. Ook bij
+  wisselen met **S** controleert OciDeck beide vensters (#3687, #3689).
+
 ## [0.7.32] — 2026-12-16
 
 ### Fixed

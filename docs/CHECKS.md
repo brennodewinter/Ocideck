@@ -912,20 +912,23 @@ The dialog should explain the need to save before export. Cancel, save and
 present again to check that the HTML action returns. A failed GTK query
 offers a retry. The installed deb, rpm and AUR desktop action **Two screens
 (X11)** selects X11 for a single launch after quitting the editor. Verify
-the normal launcher separately. The Sway probe uses an explicit assignment
-of the `ocideck-audience` window role to the second output. A successful
-probe establishes rendering and reuse under that policy. It cannot
-establish placement under an arbitrary compositor policy.
+the normal launcher separately.
 
-For #3687, repeat the XWayland probe in a private Sway session with the
-`assign` line removed from the probe's temporary configuration. Inspect
-both outputs. If the role maps to the presenter's output, OciDeck should
-hide that window, show the slide in the original window and return to the
-editor on Escape. Verify this separately from successful two-screen use.
-In a new session without that line, issue the user guide's `swaymsg`
-command for `HEADLESS-2` before launching OciDeck. Both slides should now
-appear there under the same X11 window ID. Repeat with the editor on
-`HEADLESS-2` and the assignment targeting `HEADLESS-1`.
+For #3687 and #3689, run `scripts/run_linux_window_probe.sh wayland APP
+EVIDENCE FLAG` once per row with a fresh evidence directory. Each run
+starts its own Sway session with XWayland and two virtual outputs.
+
+| Flag | Expected result |
+| --- | --- |
+| `--xwayland-audience` | A fixed assignment of the `ocideck-audience` role to the second output isolates drawing, navigation, native close handling and reuse. |
+| `--xwayland-automatic` | Without a rule, slides appear on the 200% output. Pressing S twice swaps the two visible fullscreen windows and restores them with the same X11 IDs. |
+| `--xwayland-swapped` | Without a rule, the editor starts on the 200% output and slides appear on the 100% output. |
+| `--xwayland-fallback` | Without a rule or app access to `SWAYSOCK`, the misplaced window disappears. The original window shows the slide and Escape restores the editor. The log must contain exactly one placement error and no other errors. |
+
+Both automatic placement runs also disconnect the audience output after
+reuse. Only the original presenter may remain before Escape returns to the
+editor. Inspect `session.json`, `presentation-displays.json` and the slide
+screenshots together to check the selected outputs and the pixels shown.
 
 To remove the workaround, confirm that the pinned stable Flutter engine
 contains `8efc67209cec5790e967f7bb4b906442104a5d19` or an equivalent fix.

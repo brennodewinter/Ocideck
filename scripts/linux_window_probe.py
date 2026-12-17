@@ -758,9 +758,9 @@ def exercise(args, profile):
                 'wayland_display': os.environ.get('WAYLAND_DISPLAY'),
             }
             app_env = dict(os.environ)
-            if args.xwayland_audience == 'fallback':
-                # The probe keeps its connection to the private compositor.
-                # Only the application loses the option to move its window.
+            if args.xwayland_audience in ('assigned', 'fallback'):
+                # Isolate the role assignment from automatic recovery. The
+                # probe retains its own connection to the compositor.
                 app_env.pop('SWAYSOCK')
             if args.xwayland_audience:
                 session.update(xwayland_mode=args.xwayland_audience,
