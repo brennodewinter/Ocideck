@@ -24,7 +24,7 @@ def verification_runner(api, channel, *, continuation=False):
     if channel == 'linux-appimage':
         statuses = {'idle', 'active'}
     elif channel == 'macos' or (channel == 'windows' and continuation):
-        # A first Windows dispatch can spend 20 minutes waiting for GitHub.
+        # Leave the slot available for suite-0 at the initial Windows dispatch.
         statuses = {'idle'}
     else:
         return 'docker'
