@@ -119,6 +119,7 @@ class OciServeFileSource {
   String? _csrf;
   String? _name;
   bool _saving = false;
+  bool _canShare = false;
   bool get _account => uri.path.startsWith('/api/v1/');
   String? get name => _name;
   bool get canWrite => _etag != null && (!_account || _csrf != null);
@@ -127,7 +128,7 @@ class OciServeFileSource {
   /// aanbieden. De UUID's identificeren het bestand maar verlenen geen
   /// toegang. Bestanden controleert de sessie en rechten opnieuw.
   Uri? get shareUri {
-    if (!_account || !canWrite) return null;
+    if (!_account || !_canShare || !canWrite) return null;
     final path = uri.pathSegments;
     final org = Uri.encodeComponent(path[3]);
     final file = Uri.encodeComponent(path[5]);
@@ -158,10 +159,12 @@ class OciServeFileSource {
   }) async {
     if (_saving) return null;
     _etag = _csrf = _name = null;
+    _canShare = false;
     final c = client ?? http.Client();
     try {
       String? name;
       String? version;
+      var share = false;
       final result = await _fetchCapped(
         c,
         uri,
@@ -174,6 +177,7 @@ class OciServeFileSource {
               etag != null &&
               _version.hasMatch(etag)) {
             version = etag;
+            share = response.headers['x-ociserve-can-share'] == 'true';
           }
         },
       );
@@ -183,6 +187,7 @@ class OciServeFileSource {
       _name = filename;
       if (version != null && _account) _csrf = await _sessionToken(c);
       _etag = version;
+      _canShare = _account && canWrite && share;
       return (bytes: bytes, name: filename);
     } finally {
       if (client == null) c.close();
@@ -242,6 +247,9 @@ class OciServeFileSource {
       await response.stream.drain<void>().timeout(const Duration(seconds: 15));
       final status = response.statusCode;
       if (status == 204) {
+        // Opslaan kan een deelrecht laten vervallen, nooit toekennen.
+        _canShare =
+            _canShare && response.headers['x-ociserve-can-share'] == 'true';
         final etag = response.headers['etag'];
         if (etag == null || !_version.hasMatch(etag)) {
           _etag = null;

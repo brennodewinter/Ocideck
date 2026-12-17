@@ -42,6 +42,7 @@ Future<OciServeFileSource> _read({
   String id = _id,
   bool guest = false,
   bool writable = true,
+  String? canShare = 'true',
 }) async {
   final path = guest
       ? '/files/shared/$_org/nodes/$id/content'
@@ -64,6 +65,7 @@ Future<OciServeFileSource> _read({
         headers: {
           'content-disposition': 'attachment; filename=bron.md',
           'x-ociserve-can-write': writable.toString(),
+          'x-ociserve-can-share': ?canShare,
           'etag': '"${'a' * 64}"',
         },
       );
@@ -73,6 +75,39 @@ Future<OciServeFileSource> _read({
 }
 
 void main() {
+  test('Opslaan kan deelrecht alleen behouden of intrekken', () async {
+    Future<void> save(OciServeFileSource source, String? share) async {
+      final result = await source.save(
+        utf8.encode('Bewerkt'),
+        client: MockClient((req) async {
+          expect(req.method, 'PUT');
+          return http.Response(
+            '',
+            204,
+            headers: {'etag': '"${'b' * 64}"', 'x-ociserve-can-share': ?share},
+          );
+        }),
+      );
+      expect(result, 204);
+      expect(source.canWrite, isTrue);
+    }
+
+    for (final denied in [null, 'false', '1', 'true, false']) {
+      final writer = await _read(canShare: denied);
+      expect(writer.canWrite, isTrue);
+      expect(writer.shareUri, isNull);
+      await save(writer, 'true');
+      expect(writer.shareUri, isNull);
+      final owner = await _read();
+      await save(owner, 'true');
+      expect(owner.shareUri, isNotNull);
+      await save(owner, denied);
+      expect(owner.shareUri, isNull);
+      await save(owner, 'true');
+      expect(owner.shareUri, isNull);
+    }
+  });
+
   test('Alleen de bevoegde accountbron opent deelbeheer', () async {
     final guest = await _read(guest: true);
     expect(guest.canWrite, isTrue);
@@ -118,6 +153,7 @@ void main() {
 
     final first = await open((await tester.runAsync(_read))!);
     await open((await tester.runAsync(() => _read(id: _other)))!);
+    await open((await tester.runAsync(() => _read(canShare: 'false')))!);
     await open((await tester.runAsync(() => _read(guest: true)))!);
     await tester.binding.setSurfaceSize(const Size(1500, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -129,6 +165,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(_button), findsNothing);
+    tabs.selectTab(2);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_button), findsNothing);
+    expect(tabs.currentState.current!.serverFile!.canWrite, isTrue);
     tabs.selectTab(0);
     await tester.pumpAndSettle();
     first.documentNotifier!.edit('Concept');
