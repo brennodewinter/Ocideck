@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +9,31 @@ typedef PresentationKeyHandler =
       bool control,
       bool shift,
     });
+
+/// Openbox kan tijdens het wisselen al de focus naar het andere venster
+/// verplaatsen. Dan mist de eerste Flutter-engine het loslaten en ziet hij
+/// de volgende S als herhaling. Wacht per venster op de echte loslaatmelding
+/// voordat de wissel begint (#3695).
+class PresentationKeyboard {
+  PhysicalKeyboardKey? _pendingSwap;
+
+  bool accepts(KeyEvent event) {
+    // Een andere toets kan intussen een invoerveld of overlay sluiten.
+    if (event is KeyDownEvent) _pendingSwap = null;
+    if (kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.linux ||
+        event.logicalKey != LogicalKeyboardKey.keyS) {
+      return event is KeyDownEvent;
+    }
+    if (event is KeyDownEvent && !event.synthesized) {
+      _pendingSwap = event.physicalKey;
+    } else if (event is KeyUpEvent && event.physicalKey == _pendingSwap) {
+      _pendingSwap = null;
+      return !event.synthesized;
+    }
+    return false;
+  }
+}
 
 /// The current slide may forward native child-window keys through the same
 /// logical route as Flutter keys. Deliberately absent around editor/next views.

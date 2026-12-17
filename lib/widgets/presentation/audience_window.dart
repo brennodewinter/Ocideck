@@ -131,6 +131,7 @@ class AudienceWindowApp extends StatefulWidget {
 }
 
 class _AudienceWindowAppState extends State<AudienceWindowApp> {
+  late PresentationKeyboard _keyboard;
   var _presenterReady = Completer<bool>();
   List<Slide> _slides = const [];
   String _reportLanguage = '';
@@ -236,6 +237,7 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
   /// vorige sessie meekomt — geen streep, vraag, hover, kostenregel of
   /// volgnummer.
   void _applyEnvelope(Map<String, dynamic> args) {
+    _keyboard = PresentationKeyboard();
     _index = 0;
     _richTextPage = 0;
     _menuCategory = 0;
@@ -712,7 +714,7 @@ class _AudienceWindowAppState extends State<AudienceWindowApp> {
   /// [HardwareKeyboard] aan de presenterkant weet niets van wat hier ingedrukt
   /// staat.
   KeyEventResult _handleKey(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (!_keyboard.accepts(event)) return KeyEventResult.ignored;
     final keys = HardwareKeyboard.instance;
     return _handleLogicalKey(
       event.logicalKey,

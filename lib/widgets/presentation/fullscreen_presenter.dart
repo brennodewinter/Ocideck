@@ -710,6 +710,7 @@ class _FullscreenPresenterState extends State<FullscreenPresenter> {
   /// Werkelijk gelopen route (#1162): voorwaarts duwt, "terug" popt. Zie `_prev`.
   final List<int> _jumpHistory = [];
   late FocusNode _focusNode;
+  final _keyboard = PresentationKeyboard();
   Timer? _advanceTimer;
   Timer? _fullscreenGuard;
 

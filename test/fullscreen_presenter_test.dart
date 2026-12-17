@@ -598,6 +598,42 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Linux waits for S release before moving the focused presenter (#3695)',
+    (tester) async {
+      final moved = <int>[];
+      debugGetAllDisplays = () => const [
+        DisplayInfo(nativeId: 'desk', x: 0, y: 0, width: 1280, height: 800),
+        DisplayInfo(nativeId: 'hall', x: 1280, y: 0, width: 1280, height: 800),
+      ];
+      debugGetCurrentWindowCenter = () =>
+          Offset(moved.lastOrNull == 1 ? 1920 : 640, 400);
+      debugMoveToDisplay = (index, _) => moved.add(index);
+      debugIsPresenterFullscreen = () => true;
+      addTearDown(() {
+        debugGetAllDisplays = null;
+        debugGetCurrentWindowCenter = null;
+        debugMoveToDisplay = null;
+        debugIsPresenterFullscreen = null;
+      });
+      await tester.pumpWidget(_host(slides));
+      await tester.pumpAndSettle();
+      const key = LogicalKeyboardKey.keyS;
+      await tester.sendKeyDownEvent(key);
+      await tester.sendKeyRepeatEvent(key);
+      await tester.pumpAndSettle();
+      expect(moved, isEmpty);
+      await tester.sendKeyUpEvent(key);
+      await tester.pumpAndSettle();
+      expect(moved, [1]);
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      expect(moved, [1, 0]);
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.linux),
+  );
+
   testWidgets('S swaps both windows without ending the presentation', (
     tester,
   ) async {

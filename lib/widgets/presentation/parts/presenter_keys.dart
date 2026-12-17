@@ -67,7 +67,7 @@ KeyEventResult? _handleTimedPresentationKey(
 
 extension _PresenterKeys on _FullscreenPresenterState {
   KeyEventResult _handleKey(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (!_keyboard.accepts(event)) return KeyEventResult.ignored;
     final hw = HardwareKeyboard.instance;
     return _handleLogicalKey(
       event.logicalKey,
