@@ -133,6 +133,7 @@ class OciServeFileSource {
 
   /// Geen redirects, proxy of tweede poging buiten de eigen sessie.
   Future<({Uint8List bytes, String name})?> read({
+    void Function(int status)? onStatus,
     @visibleForTesting http.Client? client,
   }) async {
     final c = client ?? http.Client();
@@ -142,7 +143,10 @@ class OciServeFileSource {
         c,
         uri,
         FileService.maxPackageBytes,
-        onAttachment: (header) => name = _attachmentName(header),
+        onFileResponse: (response) {
+          onStatus?.call(response.statusCode);
+          name = _attachmentName(response.headers['content-disposition']);
+        },
       );
       final bytes = result.bytes;
       final filename = name;
@@ -196,7 +200,7 @@ Future<({Uint8List? bytes, ImportFailure? failure})> _fetchCapped(
   Uri uri,
   int maxBytes, {
   Duration timeout = const Duration(seconds: 30),
-  void Function(String?)? onAttachment,
+  void Function(http.StreamedResponse)? onFileResponse,
 }) async {
   try {
     final clock = Stopwatch()..start();
@@ -207,9 +211,9 @@ Future<({Uint8List? bytes, ImportFailure? failure})> _fetchCapped(
     }
 
     final request = http.Request('GET', uri)
-      ..followRedirects = onAttachment == null;
+      ..followRedirects = onFileResponse == null;
     final response = await withinTimeout(c.send(request));
-    onAttachment?.call(response.headers['content-disposition']);
+    onFileResponse?.call(response);
     final ImportFailure? earlyFailure;
     if (response.statusCode != 200) {
       earlyFailure = _classifyUrlImportStatus(response.statusCode);
@@ -240,7 +244,7 @@ Future<({Uint8List? bytes, ImportFailure? failure})> _fetchCapped(
   } catch (e) {
     logError(
       'FileService._fetchCapped: download failed',
-      onAttachment == null ? e : e.runtimeType,
+      onFileResponse == null ? e : e.runtimeType,
     );
     return (bytes: null, failure: ImportFailure.network);
   }

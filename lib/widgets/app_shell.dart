@@ -261,9 +261,10 @@ part 'shell/shell_overlays.dart';
 part 'shell/native_quit.dart';
 
 class AppShell extends ConsumerStatefulWidget {
-  const AppShell({super.key, this.intakeInvitation});
+  const AppShell({super.key, this.intakeInvitation, this.webDeck});
 
   final String? intakeInvitation;
+  final PendingWebDeck? webDeck;
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -276,6 +277,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   late final OpenFileChannel _openFileChannel;
   late final NativeShortcutChannel _nativeShortcuts;
   bool _closeInProgress = false;
+  late bool _openingWebFile = widget.webDeck?.pending ?? false;
+
+  void _finishWebLaunch() {
+    if (mounted) setState(() => _openingWebFile = false);
+  }
 
   AppLifecycleListener? _desktopExitListener;
 
@@ -335,15 +341,14 @@ class _AppShellState extends ConsumerState<AppShell> {
         closeLearningTabsLocally(ref.read(tabsProvider.notifier));
     _initMarkdownTransfer(ref, () => mounted);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _maybeRestore();
+      if (!mounted) return;
+      if (!isWebPlatform) unawaited(_maybeRestore());
       // Open any file the app was launched with, and start listening for files
       // opened from Finder while the app is running.
       _openFileChannel.start();
       // Windows/Linux: bestandsassociatie-argumenten van deze start.
       _openLaunchFiles();
-      unawaited(
-        _openWebDeepLink(context, ref, () => mounted, widget.intakeInvitation),
-      );
+      unawaited(_openWebDeepLink());
     });
   }
 
@@ -1019,6 +1024,13 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: Stack(
                 children: [
                   _dossierController._dossierWorkspace(tabsState),
+                  if (_openingWebFile)
+                    const Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: LinearProgressIndicator(),
+                    ),
                   if (_dragging) const _DropOverlay(),
                   const MermaidRenderHostLayer(),
                 ],
