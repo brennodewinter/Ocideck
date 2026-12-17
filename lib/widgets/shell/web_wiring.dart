@@ -123,6 +123,7 @@ Future<void> _openOciServeFile(
     return;
   }
   final (:bytes, :name) = file;
+  final write = source.canWrite ? source.save : null;
   final ext = p.posix.extension(name).toLowerCase();
   if (ext == '.pdf') {
     await _openPdfBytes(context, bytes, name);
@@ -130,8 +131,15 @@ Future<void> _openOciServeFile(
   }
   switch (droppedKind(name)) {
     case DroppedKind.document:
+      await importDocument(context, fileOverride: file, server: (write: write));
+      return;
     case DroppedKind.presentation:
-      await importDroppedFiles(context, ref, [file]);
+      await importPresentation(
+        context,
+        ref,
+        fileOverride: file,
+        server: (write: write),
+      );
       return;
     case DroppedKind.media:
       if (await openMediaBytesIfMedia(context, bytes, name)) return;
@@ -148,19 +156,28 @@ Future<void> _openOciServeFile(
           );
           return;
         }
-        ref
-            .read(tabsProvider.notifier)
-            .newDeckInNewTab(
-              stemOfFileName(name),
-              slides: [Slide.create(SlideType.image).copyWith(imagePath: path)],
-            );
+        final tabs = ref.read(tabsProvider.notifier);
+        tabs.newDeckInNewTab(
+          stemOfFileName(name),
+          slides: [Slide.create(SlideType.image).copyWith(imagePath: path)],
+        );
+        final notifier = tabs.currentState.current!.deckNotifier;
+        notifier.serverFile = OciServeEdit.open(name, bytes, write: write);
+        final state = notifier.currentState;
+        notifier.markBrowserSaved(state.deck!, state.revision);
+        refreshServerTab(tabs);
         return;
       }
     case DroppedKind.deck:
     case null when ext == '.markdown' || ext == '.txt':
       final result = await ref
           .read(tabsProvider.notifier)
-          .openDeckFromBytes(bytes, name, remoteOrigin: source.uri.toString());
+          .openDeckFromBytes(
+            bytes,
+            name,
+            remoteOrigin: source.uri.toString(),
+            serverFile: OciServeEdit.open(name, bytes, write: write),
+          );
       if (!context.mounted) return;
       _reportOpenFailure(
         ScaffoldMessenger.of(context),

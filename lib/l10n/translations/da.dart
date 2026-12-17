@@ -1702,8 +1702,18 @@ const _dutchSourceAddDa = <String, String>{
       'Kopiering mislykkedes. Vælg og kopier linket manuelt.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Links er kun synlige, når de oprettes eller roteres. Justering bryder eksisterende oplåsninger.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Lokal kopi åbnet. At gemme ændrer ikke OciServe-filen.',
+  'Alleen-lezen': 'Skrivebeskyttet',
+  'Opslaan in OciServe': 'Gem i OciServe',
+  'Opgeslagen in OciServe.': 'Gemt i OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Du har ikke skriveadgang til denne fil.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Filen er ændret i OciServe. Dine ændringer blev ikke gemt.',
+  'Opslaan in OciServe is mislukt.': 'Kunne ikke gemme i OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Dette filformat kan ikke overskrives sikkert.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Der blev foretaget flere ændringer under lagringen. Gem igen.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Log ind på den originale OciServe-server.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

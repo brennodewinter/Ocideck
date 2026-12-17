@@ -1706,8 +1706,18 @@ const _dutchSourceAddSk = <String, String>{
       'Kopírovanie zlyhalo. Vyberte a skopírujte odkaz ručne.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Odkazy sú viditeľné iba pri vytvorení alebo otočení. Úprava preruší existujúce odomknutia.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Miestna kópia bola otvorená. Uložením sa súbor OciServe nezmení.',
+  'Alleen-lezen': 'Iba na čítanie',
+  'Opslaan in OciServe': 'Uložiť do OciServe',
+  'Opgeslagen in OciServe.': 'Uložené do OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Nemáte právo zapisovať do tohto súboru.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Súbor sa v OciServe zmenil. Vaše zmeny sa neuložili.',
+  'Opslaan in OciServe is mislukt.': 'Uloženie do OciServe zlyhalo.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Tento formát súboru nemožno bezpečne prepísať.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Počas ukladania nastali ďalšie zmeny. Uložte znova.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Prihláste sa na pôvodný server OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

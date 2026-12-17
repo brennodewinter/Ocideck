@@ -1703,8 +1703,18 @@ const _dutchSourceAddCs = <String, String>{
       'Kopírování se nezdařilo. Vyberte a zkopírujte odkaz ručně.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Odkazy jsou viditelné pouze při vytvoření nebo otočení. Úprava přeruší stávající odemknutí.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Místní kopie otevřena. Uložením se soubor OciServe nezmění.',
+  'Alleen-lezen': 'Jen pro čtení',
+  'Opslaan in OciServe': 'Uložit do OciServe',
+  'Opgeslagen in OciServe.': 'Uloženo do OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Nemáte právo zápisu do tohoto souboru.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Soubor se v OciServe změnil. Vaše změny nebyly uloženy.',
+  'Opslaan in OciServe is mislukt.': 'Uložení do OciServe se nezdařilo.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Tento formát souboru nelze bezpečně přepsat.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Během ukládání došlo k dalším změnám. Uložte znovu.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Přihlaste se k původnímu serveru OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

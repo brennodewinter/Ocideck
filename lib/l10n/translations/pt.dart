@@ -1732,8 +1732,18 @@ const _dutchSourceAddPt = <String, String>{
       'Falha na cópia. Selecione e copie o link manualmente.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Os links só ficam visíveis quando criados ou girados. O ajuste quebra os desbloqueios existentes.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Cópia local aberta. Salvar não modifica o arquivo OciServe.',
+  'Alleen-lezen': 'Só de leitura',
+  'Opslaan in OciServe': 'Guardar no OciServe',
+  'Opgeslagen in OciServe.': 'Guardado no OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Não tem permissão para escrever neste ficheiro.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'O ficheiro foi alterado no OciServe. As suas alterações não foram guardadas.',
+  'Opslaan in OciServe is mislukt.': 'Não foi possível guardar no OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Não é seguro substituir o ficheiro neste formato.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Foram feitas mais alterações durante a gravação. Guarde novamente.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Faça login no servidor OciServe original.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

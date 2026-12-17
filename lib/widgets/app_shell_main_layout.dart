@@ -291,11 +291,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
       // Uitgeschakeld zolang er een opslag loopt: de knop deed er tot nu toe
       // niets aan af dat een tweede poging stil werd genegeerd, en zag er dus
       // uit alsof er niets gebeurde.
-      IconButton(
-        tooltip: labelWithShortcut(l10n, 'Opslaan', 'S'),
-        icon: const Icon(Icons.save_outlined, size: 18),
-        onPressed: ref.watch(saveProgressProvider) == null ? _saveDeck : null,
-      ),
+      _deckSaveButton(ref, l10n, _saveDeck),
       const _ActionsDivider(),
       // ── Overig (minder vaak gebruikt) ───────────────────────────
       // De vergadering-ingang is een knop, geen permanent paneel: de

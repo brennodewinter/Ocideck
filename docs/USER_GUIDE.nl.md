@@ -428,8 +428,11 @@ De netwerksoorten worden hieronder volledig beschreven.
 Kies **OciServe-bestanden** op het welkomstscherm of gebruik **Bestand → OciServe**.
 Meld je aan via de systeembrowser, kies je organisatie en open een Markdown-bestand
 of `.ocideck`-pakket. Aanmelden met een passkey kan als je server dat aanbiedt.
-OciDeck opent een lokale kopie. Opslaan in de editor schrijft niet terug naar je
-organisatie. Aanmelden met een organisatieaccount op het web vraagt om
+Als je schrijfrechten hebt, bewaart **Opslaan in OciServe** de wijzigingen
+in hetzelfde bestand. Bij **Alleen-lezen** is Opslaan uitgeschakeld.
+Heeft iemand anders het bestand intussen gewijzigd, dan blijft jouw versie
+in het tabblad staan. Open de actuele versie apart om ze te vergelijken.
+Aanmelden met een organisatieaccount op het web vraagt om
 OciServe-ondersteuning op die OciDeck-website.
 
 Met de juiste rechten kun je bij een gepubliceerd bestand of een gepubliceerde map

@@ -1705,8 +1705,18 @@ const _dutchSourceAddGsw = <String, String>{
       'Kopiere isch fehlgschlage. Wähled Si de Link uus und kopiered Si en vo Hand.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Links sind nur bim Erstelle oder Erneuere sichtbar. Änderige hebe bestehendi Freischaltige uf.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Lokali Kopie göffnet. Speichere änderet d OciServe-Datei nöd.',
+  'Alleen-lezen': 'Nume läse',
+  'Opslaan in OciServe': 'In OciServe spichere',
+  'Opgeslagen in OciServe.': 'In OciServe gspicheret.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Du hesch kei Schriibrächt für die Datei.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Die Datei isch in OciServe gänderet worde. Dini Änderige sind nöd gspicheret.',
+  'Opslaan in OciServe is mislukt.': 'Spichere in OciServe isch fehlgschlage.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Das Dateiformat cha nöd sicher zruggschribe werde.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Bim Spichere hät sich no öppis gänderet. Spicher nomal.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Mälded Si sich bim ursprüngliche OciServe-Server aa.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

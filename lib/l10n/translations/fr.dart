@@ -780,8 +780,18 @@ const _dutchSourceAddFr = {
       'La copie a échoué. Sélectionnez et copiez le lien manuellement.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Les liens ne sont visibles que lorsqu\'ils sont créés ou pivotés. L\'ajustement interrompt les déverrouillages existants.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Copie locale ouverte. L\'enregistrement ne modifie pas le fichier OciServe.',
+  'Alleen-lezen': 'Lecture seule',
+  'Opslaan in OciServe': 'Enregistrer dans OciServe',
+  'Opgeslagen in OciServe.': 'Enregistré dans OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Vous n’avez pas le droit de modifier ce fichier.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Le fichier a changé dans OciServe. Vos modifications n’ont pas été enregistrées.',
+  'Opslaan in OciServe is mislukt.': 'Échec de l’enregistrement dans OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Ce format ne permet pas de remplacer le fichier sans risque.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'D’autres modifications ont été apportées pendant l’enregistrement. Enregistrez à nouveau.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Connectez-vous au serveur OciServe d\'origine.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

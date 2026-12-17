@@ -1719,8 +1719,18 @@ const _dutchSourceAddRo = <String, String>{
       'Copierea eșuată. Selectați și copiați manual linkul.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linkurile sunt vizibile numai atunci când sunt create sau rotite. Ajustarea întrerupe deblochările existente.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Copie locală deschisă. Salvarea nu modifică fișierul OciServe.',
+  'Alleen-lezen': 'Doar citire',
+  'Opslaan in OciServe': 'Salvați în OciServe',
+  'Opgeslagen in OciServe.': 'Salvat în OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Nu aveți drepturi de scriere pentru acest fișier.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Fișierul a fost modificat în OciServe. Modificările dvs. nu au fost salvate.',
+  'Opslaan in OciServe is mislukt.': 'Salvarea în OciServe a eșuat.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Acest format de fișier nu poate fi suprascris în siguranță.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Au apărut alte modificări în timpul salvării. Salvați din nou.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Conectați-vă la serverul original OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

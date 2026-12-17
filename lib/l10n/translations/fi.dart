@@ -1703,8 +1703,18 @@ const _dutchSourceAddFi = <String, String>{
       'Kopiointi epäonnistui. Valitse ja kopioi linkki manuaalisesti.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linkit näkyvät vain luotuina tai kierrettyinä. Säätäminen katkaisee olemassa olevat lukitukset.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Paikallinen kopio avattu. Tallentaminen ei muuta OciServe-tiedostoa.',
+  'Alleen-lezen': 'Vain luku',
+  'Opslaan in OciServe': 'Tallenna OciServeen',
+  'Opgeslagen in OciServe.': 'Tallennettu OciServeen.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Sinulla ei ole kirjoitusoikeutta tähän tiedostoon.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Tiedosto on muuttunut OciServessä. Muutoksiasi ei tallennettu.',
+  'Opslaan in OciServe is mislukt.': 'Tallennus OciServeen epäonnistui.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Tätä tiedostomuotoa ei voi korvata turvallisesti.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Tallennuksen aikana tehtiin lisää muutoksia. Tallenna uudelleen.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Kirjaudu sisään alkuperäiseen OciServe-palvelimeen.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

@@ -408,8 +408,10 @@ The network kinds are described in full below.
 Choose **OciServe files** on the welcome screen or use **File → OciServe**.
 Sign in using your system browser, choose your organisation, then open a
 Markdown file or `.ocideck` package. You can use a passkey if your server offers
-one. OciDeck opens a local copy. Saving in the editor does not write changes
-back to your organisation. Signing in with an organisation account in the
+one. With write access, **Save to OciServe** updates the original file.
+For **Read only** files, Save is disabled. If somebody has changed the file
+in the meantime, your edits stay in the tab. Open the latest version
+separately to compare them. Signing in with an organisation account in the
 browser requires OciServe support on the OciDeck site you use.
 
 If you have permission, choose **Share** beside a published file or folder.

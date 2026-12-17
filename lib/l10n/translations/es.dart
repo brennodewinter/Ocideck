@@ -777,8 +777,18 @@ const _dutchSourceAddEs = {
       'La copia falló. Seleccione y copie el enlace manualmente.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Los enlaces sólo son visibles cuando se crean o se rotan. El ajuste rompe los desbloqueos existentes.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Se abrió la copia local. Guardar no modifica el archivo OciServe.',
+  'Alleen-lezen': 'Solo lectura',
+  'Opslaan in OciServe': 'Guardar en OciServe',
+  'Opgeslagen in OciServe.': 'Guardado en OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'No tiene permiso de escritura en este archivo.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'El archivo ha cambiado en OciServe. No se han guardado sus cambios.',
+  'Opslaan in OciServe is mislukt.': 'No se ha podido guardar en OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'No es seguro sobrescribir este formato de archivo.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Se hicieron más cambios mientras se guardaba. Vuelva a guardar.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Inicie sesión en el servidor OciServe original.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

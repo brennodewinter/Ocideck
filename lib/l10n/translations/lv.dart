@@ -1701,8 +1701,18 @@ const _dutchSourceAddLv = <String, String>{
       'Kopēšana neizdevās. Atlasiet un manuāli kopējiet saiti.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Saites ir redzamas tikai tad, kad tās ir izveidotas vai pagrieztas. Pielāgošana pārtrauc esošās atbloķēšanas iespējas.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Vietējā kopija ir atvērta. Saglabāšana nemaina OciServe failu.',
+  'Alleen-lezen': 'Tikai lasāms',
+  'Opslaan in OciServe': 'Saglabāt OciServe',
+  'Opgeslagen in OciServe.': 'Saglabāts OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Jums nav tiesību rakstīt šajā failā.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Fails ir mainīts OciServe. Jūsu izmaiņas netika saglabātas.',
+  'Opslaan in OciServe is mislukt.': 'Neizdevās saglabāt OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Šo faila formātu nevar droši pārrakstīt.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Saglabāšanas laikā veiktas papildu izmaiņas. Saglabājiet vēlreiz.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Piesakieties oriģinālajā OciServe serverī.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

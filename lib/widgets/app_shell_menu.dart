@@ -412,11 +412,12 @@ extension _MainLayoutMenu on _MainLayoutState {
           Icons.cloud_download_outlined,
           l10n.d('Openen uit…'),
         ),
-        shellMenuItem(
-          'save_remote',
-          Icons.cloud_upload_outlined,
-          l10n.d('Opslaan naar…'),
-        ),
+        if (ref.read(deckProvider.notifier).serverFile == null)
+          shellMenuItem(
+            'save_remote',
+            Icons.cloud_upload_outlined,
+            l10n.d('Opslaan naar…'),
+          ),
       ],
       const PopupMenuDivider(),
       // ── Importeren en exporteren ──────────────────────────────────

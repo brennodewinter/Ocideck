@@ -779,8 +779,18 @@ const _dutchSourceAddIt = {
       'Copia non riuscita. Seleziona e copia il collegamento manualmente.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'I collegamenti sono visibili solo quando vengono creati o ruotati. La regolazione interrompe gli sblocchi esistenti.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Copia locale aperta. Il salvataggio non modifica il file OciServe.',
+  'Alleen-lezen': 'Sola lettura',
+  'Opslaan in OciServe': 'Salva in OciServe',
+  'Opgeslagen in OciServe.': 'Salvato in OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Non hai i permessi di scrittura per questo file.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Il file è cambiato in OciServe. Le modifiche non sono state salvate.',
+  'Opslaan in OciServe is mislukt.': 'Salvataggio in OciServe non riuscito.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Questo formato non può essere sovrascritto in sicurezza.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Altre modifiche durante il salvataggio. Salva di nuovo.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Accedere al server OciServe originale.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

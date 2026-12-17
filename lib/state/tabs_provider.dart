@@ -65,6 +65,7 @@ import 'deck_provider.dart';
 import 'deck_quality_provider.dart';
 import 'document_provider.dart';
 import 'editor_provider.dart';
+import 'ociserve_edit.dart';
 import 'privacy_provider.dart';
 import 'settings_provider.dart';
 import 'asset_rights_module_provider.dart';
@@ -650,12 +651,13 @@ class TabsNotifier extends StateNotifier<TabsState> {
   /// want gescand en geparsed wordt exact dezelfde in-memory string. Ontbreekt
   /// `marp: true`, dan routeert deze methode — net als [openFileByPath] —
   /// door naar [newDocumentFromMarkdown] i.p.v. het stil te weigeren (#1637).
-  /// Het tabblad krijgt geen bestandspad, dus opslaan wordt een download.
+  /// Alleen een expliciet meegegeven serverbestand kan terug naar OciServe.
   /// [name] labelt het importalarm en de logregels (bestandsnaam of URL).
   Future<OpenResult> openDeckFromBytes(
     Uint8List bytes,
     String name, {
     String? remoteOrigin,
+    OciServeEdit? serverFile,
   }) async {
     _clearOpenFailure(_ref, mounted);
     if (FileService.looksLikeZipBytes(bytes)) {
@@ -664,6 +666,7 @@ class TabsNotifier extends StateNotifier<TabsState> {
         bytes,
         name,
         remoteOrigin: remoteOrigin,
+        serverFile: serverFile,
       );
     }
     if (isDocumentPackagePath(name)) {
@@ -692,6 +695,7 @@ class TabsNotifier extends StateNotifier<TabsState> {
         _placeDocumentTab(
           this,
           MarkdownDocument.parse(decoded.text, hasUtf8Bom: decoded.hasBom),
+          serverFile: serverFile,
         );
         return OpenResult.opened;
       }
@@ -701,7 +705,12 @@ class TabsNotifier extends StateNotifier<TabsState> {
     _warnUnfilledChartData(deck);
     await warmDeckAnalysisBeforePlace(this, deck);
     if (!mounted) return OpenResult.unreadable;
-    _placeDeckInTab(this, deck, remoteOrigin: remoteOrigin);
+    _placeDeckInTab(
+      this,
+      deck,
+      remoteOrigin: remoteOrigin,
+      serverFile: serverFile,
+    );
     return OpenResult.opened;
   }
 

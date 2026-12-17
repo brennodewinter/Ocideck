@@ -37,6 +37,7 @@ import '../services/slide_anchors.dart';
 import '../services/file_service.dart';
 import '../services/image_service.dart';
 import '../services/markdown_service.dart';
+import 'ociserve_edit.dart';
 import '../services/quality_autofix.dart';
 import '../services/user_notes_codec.dart';
 import '../platform/platform_features.dart';
@@ -248,6 +249,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
 
   /// Identiteit van de bewust in dit browserprofiel bewaarde pakketkopie.
   String? browserStorageId;
+  OciServeEdit? serverFile;
 
   /// Latere bewerkingen mogen niet schoon worden door een oudere schrijfbeurt.
   bool markBrowserSaved(Deck snapshot, int revision) {
@@ -346,6 +348,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
       projectPath: projectPath,
     );
     _clearHistory();
+    serverFile = null;
     _localMerge.clear();
     state = DeckState(deck: deck, isDirty: true);
   }
@@ -379,6 +382,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
       return;
     }
     _clearHistory();
+    serverFile = null;
     _localMerge.base = deck;
     state = DeckState(deck: deck, filePath: path, isDirty: false);
   }
@@ -408,6 +412,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
   Future<bool> reloadFromDisk() => _localMerge.reloadFromDisk();
 
   Future<bool> save({String? initialDirectory}) async {
+    if (serverFile != null) return false;
     // Wijs een tweede gelijktijdige opslag af — twee schrijfbeurten door
     // elkaar is erger — maar onthoud hem: ná de eerste opslag opnieuw
     // proberen als het tabblad nog vuil is (#1952).
@@ -419,7 +424,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
     try {
       // Web kent geen schrijfbaar bestandssysteem: opslaan is daar de
       // gegenereerde markdown als bestand laten downloaden.
-      if (!supportsLocalProjectFolders) return _saveAsDownload();
+      if (!supportsLocalProjectFolders) return _saveAsDownload(this);
       if (state.filePath != null) {
         return await _saveToPath(state.filePath!);
       } else {
@@ -436,34 +441,8 @@ class DeckNotifier extends StateNotifier<DeckState> {
     }
   }
 
-  /// Web-opslagpad: start een browserdownload van de deck-markdown. Het deck
-  /// wordt daarna als schoon gemarkeerd — het bestand is aan de gebruiker
-  /// overhandigd; verdere wijzigingen maken het gewoon weer dirty. [filePath]
-  /// blijft null, zodat elke volgende save opnieuw een download start; de
-  /// gedownloade bestandsnaam onthouden we wél voor de statusbalk.
-  ///
-  /// #1954: een deck met `mem:`-afbeeldingen reist niet mee in een kale `.md`.
-  /// Het tabblad vuil houden na zo'n download, zodat de waarschuwing bij de
-  /// volgende save opnieuw komt en de afsluitlus opnieuw vraagt — anders denkt
-  /// de gebruiker dat hij opgeslagen heeft, sluit de tab, en is het beeld kwijt.
-  bool _saveAsDownload() {
-    final deck = state.deck;
-    if (deck == null) return false;
-    final name = _file.downloadDeckAsFile(deck);
-    if (name == null) {
-      state = state.copyWith(error: 'Opslaan als download mislukt.');
-      return false;
-    }
-    final carriesMemAssets = deckCarriesMemoryAssets(deck);
-    state = state.copyWith(isDirty: carriesMemAssets, downloadName: name);
-    // Opslaan is een natuurlijk opschoonmoment: een afbeelding die is vervangen
-    // laat zijn oude mem:-bytes achter zonder dat er een dia is verwijderd.
-    // Bij mem:-assets niet vegen: die zijn nu juist nog nodig.
-    if (!carriesMemAssets) onSweepWebAssets?.call();
-    return true;
-  }
-
   Future<bool> saveAs({String? initialDirectory}) async {
+    if (serverFile != null) return false;
     final deck = state.deck;
     if (deck == null) return false;
     final undoLenBefore = _undoStack.length;
@@ -572,6 +551,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
   }
 
   void closeDeck() {
+    serverFile = null;
     _clearHistory();
     _localMerge.clear();
     state = const DeckState();

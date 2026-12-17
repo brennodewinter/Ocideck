@@ -1703,8 +1703,18 @@ const _dutchSourceAddSl = <String, String>{
       'Kopiranje ni uspelo. Ročno izberite in kopirajte povezavo.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Povezave so vidne le, ko so ustvarjene ali obrnjene. Prilagoditev prekine obstoječa odklepanja.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Lokalna kopija je odprta. Shranjevanje ne spremeni datoteke OciServe.',
+  'Alleen-lezen': 'Samo za branje',
+  'Opslaan in OciServe': 'Shrani v OciServe',
+  'Opgeslagen in OciServe.': 'Shranjeno v OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Nimate pravic za pisanje v to datoteko.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Datoteka se je v OciServe spremenila. Vaše spremembe niso shranjene.',
+  'Opslaan in OciServe is mislukt.': 'Shranjevanje v OciServe ni uspelo.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Te oblike datoteke ni mogoče varno prepisati.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Med shranjevanjem je prišlo do dodatnih sprememb. Shranite znova.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Prijavite se v izvirni strežnik OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

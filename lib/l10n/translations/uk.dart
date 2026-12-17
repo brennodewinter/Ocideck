@@ -1718,8 +1718,18 @@ const _dutchSourceAddUk = <String, String>{
       'Помилка копіювання. Виберіть і скопіюйте посилання вручну.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Посилання відображаються лише під час створення або обертання. Налаштування руйнує наявні розблокування.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Відкрито локальну копію. Збереження не змінює файл OciServe.',
+  'Alleen-lezen': 'Лише читання',
+  'Opslaan in OciServe': 'Зберегти в OciServe',
+  'Opgeslagen in OciServe.': 'Збережено в OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'У вас немає прав на запис у цей файл.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Файл змінено в OciServe. Ваші зміни не збережено.',
+  'Opslaan in OciServe is mislukt.': 'Не вдалося зберегти в OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Цей формат файлу неможливо безпечно перезаписати.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Під час збереження внесено додаткові зміни. Збережіть ще раз.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Увійдіть на вихідний сервер OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

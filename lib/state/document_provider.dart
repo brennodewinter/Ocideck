@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../models/markdown_document.dart';
+import 'ociserve_edit.dart';
 import '../utils/visual_markdown_flush.dart';
 import '../services/document_integrity.dart';
 import '../services/document_image_targets.dart';
@@ -206,7 +207,10 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
   bool get canUndo => _undoStack.isNotEmpty;
   bool get canRedo => _redoStack.isNotEmpty;
 
+  OciServeEdit? serverFile;
+
   void _clearHistory() {
+    serverFile = null;
     _undoStack.clear();
     _redoStack.clear();
     _lastEditAt = null;

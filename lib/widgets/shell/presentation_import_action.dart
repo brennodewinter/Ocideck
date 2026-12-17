@@ -27,6 +27,7 @@ import '../../state/deck_provider.dart';
 import '../../state/import_module_provider.dart';
 import '../../state/settings_provider.dart';
 import '../../state/tabs_provider.dart';
+import '../../state/ociserve_edit.dart';
 import '../../utils/error_snackbar.dart';
 import '../../utils/log.dart';
 import '../../utils/user_facing_error.dart';
@@ -68,6 +69,7 @@ Future<void> importPresentation(
   BuildContext context,
   WidgetRef ref, {
   PickedPresentation? fileOverride,
+  ({OciServeWriter? write})? server,
   List<PickedPresentation>? filesOverride,
   String? targetDirectoryOverride,
   PathExistsProbe? pathExists,
@@ -95,13 +97,14 @@ Future<void> importPresentation(
     );
     return;
   }
-  await _importSinglePresentation(context, ref, picked.first);
+  await _importSinglePresentation(context, ref, picked.first, server);
 }
 
 Future<void> _importSinglePresentation(
   BuildContext context,
   WidgetRef ref,
   PickedPresentation chosen,
+  ({OciServeWriter? write})? server,
 ) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -234,6 +237,8 @@ Future<void> _importSinglePresentation(
     context,
     ref,
     deck: deck,
+    server: server,
+    source: chosen,
     problemCount: built.problemSlides.length,
     messenger: messenger,
     l10n: l10n,
@@ -696,6 +701,8 @@ Future<void> _openImportedDeck(
   BuildContext context,
   WidgetRef ref, {
   required Deck deck,
+  required ({OciServeWriter? write})? server,
+  required PickedPresentation source,
   required int problemCount,
   required ScaffoldMessengerState messenger,
   required AppLocalizations l10n,
@@ -712,16 +719,23 @@ Future<void> _openImportedDeck(
       ? deck.copyWith(title: confirmedTitle)
       : deck;
 
-  ref.read(tabsProvider.notifier).newEmptyTab();
-  ref
-      .read(tabsProvider)
-      .current!
-      .deckNotifier
-      .loadDeck(
-        finalDeck,
-        isDirty: true,
-        preserveThemeProfile: preserveThemeProfile,
-      );
+  final tabs = ref.read(tabsProvider.notifier);
+  tabs.newEmptyTab();
+  final notifier = tabs.currentState.current!.deckNotifier;
+  notifier.loadDeck(
+    finalDeck,
+    isDirty: server == null,
+    preserveThemeProfile: preserveThemeProfile,
+  );
+  if (server != null) {
+    notifier.serverFile = OciServeEdit.imported(
+      source.name,
+      source.bytes,
+      write: server.write,
+      deck: notifier.currentState.deck,
+    );
+    refreshServerTab(tabs);
+  }
 
   messenger.showSnackBar(
     SnackBar(

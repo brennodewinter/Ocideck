@@ -779,8 +779,18 @@ const _dutchSourceAddFy = {
       'Kopiearje mislearre. Selektearje en kopiearje de keppeling manuell.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Keppelings binne allinnich sichtber as oanmakke of rotearre. It oanpassen brekt besteande ûntsluten.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Lokale kopy iepene. It bewarjen feroaret it OciServe-bestân net.',
+  'Alleen-lezen': 'Allinnich lêze',
+  'Opslaan in OciServe': 'Bewarje yn OciServe',
+  'Opgeslagen in OciServe.': 'Bewarre yn OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Jo hawwe gjin skriuwrjochten foar dit bestân.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Dit bestân is feroare yn OciServe. Jo wizigingen binne net bewarre.',
+  'Opslaan in OciServe is mislukt.': 'Bewarjen yn OciServe is mislearre.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Dit bestânsformaat kin net feilich weromskreaun wurde.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'By it bewarjen binne mear wizigingen makke. Bewarje opnij.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Oanmelde by de orizjinele OciServe-tsjinner.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

@@ -1702,8 +1702,18 @@ const _dutchSourceAddSv = <String, String>{
       'Kopieringen misslyckades. Välj och kopiera länken manuellt.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Länkar är bara synliga när de skapas eller roteras. Justering bryter befintliga upplåsningar.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Lokal kopia öppnad. Att spara ändrar inte OciServe-filen.',
+  'Alleen-lezen': 'Skrivskyddad',
+  'Opslaan in OciServe': 'Spara i OciServe',
+  'Opgeslagen in OciServe.': 'Sparat i OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Du saknar skrivbehörighet för den här filen.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Filen har ändrats i OciServe. Dina ändringar sparades inte.',
+  'Opslaan in OciServe is mislukt.': 'Det gick inte att spara i OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Det här filformatet kan inte skrivas över på ett säkert sätt.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Fler ändringar gjordes medan filen sparades. Spara igen.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Logga in på den ursprungliga OciServe-servern.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

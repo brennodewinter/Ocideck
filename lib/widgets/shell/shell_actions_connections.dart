@@ -126,6 +126,11 @@ Future<bool> saveDeckWithDestination(
     return false;
   }
 
+  final serverFile = deckNotifier.serverFile;
+  if (serverFile != null && !serverFile.canWrite) {
+    return saveOciServeFile(context, ref, serverFile, deck: deckNotifier);
+  }
+
   // Marp-compatibiliteit vóór élke opslaanroute (ook terug-naar-herkomst):
   // alleen harde fouten vragen om bevestiging. Aandachtspunten — geaccepteerd
   // of niet — slaan zonder dialoog op, en bij een uitgeschakelde controle
@@ -158,6 +163,14 @@ Future<bool> saveDeckWithDestination(
       }
       if (decision != MarpSaveDecision.saveAnyway) return false;
     }
+  }
+
+  if (serverFile != null) {
+    if (!deckNotifier.mounted ||
+        !identical(deckNotifier.serverFile, serverFile)) {
+      return false;
+    }
+    return saveOciServeFile(context, ref, serverFile, deck: deckNotifier);
   }
 
   // Waar het vandaan komt, gaat het naartoe terug. Een deck dat van WebDAV, S3
@@ -587,6 +600,7 @@ Future<void> _openFromConnection(BuildContext context, WidgetRef ref) async {
 /// herkomst (zie [saveDeckWithDestination]). Deze ingang bestaat voor het geval
 /// dat je het bewust wilt verplaatsen of kopiëren.
 Future<void> _saveToConnection(BuildContext context, WidgetRef ref) async {
+  if (ref.read(deckProvider.notifier).serverFile != null) return;
   final connections = _remoteConnections(ref);
   if (connections.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(

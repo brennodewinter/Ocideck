@@ -41,6 +41,7 @@ extension _MainLayoutCommandPalette on _MainLayoutState {
         label: l10n.d('Opslaan'),
         icon: Icons.save_outlined,
         shortcut: shortcutLabel(l10n, 'S'),
+        enabled: deckNotifier.serverFile?.canWrite ?? true,
         onInvoke: _saveDeck,
       ),
       ..._editCommands(l10n, deckNotifier),

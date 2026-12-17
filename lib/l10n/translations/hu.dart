@@ -1704,8 +1704,18 @@ const _dutchSourceAddHu = <String, String>{
       'A másolás nem sikerült. Válassza ki és másolja ki a hivatkozást manuálisan.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'A hivatkozások csak létrehozva vagy elforgatva láthatók. A beállítás megszakítja a meglévő feloldásokat.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Helyi másolat megnyitva. A mentés nem módosítja az OciServe fájlt.',
+  'Alleen-lezen': 'Csak olvasható',
+  'Opslaan in OciServe': 'Mentés az OciServe-be',
+  'Opgeslagen in OciServe.': 'Mentve az OciServe-be.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Nincs írási jogosultsága ehhez a fájlhoz.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'A fájl megváltozott az OciServe-ben. A módosításai nem lettek mentve.',
+  'Opslaan in OciServe is mislukt.': 'Nem sikerült menteni az OciServe-be.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Ez a fájlformátum nem írható felül biztonságosan.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Mentés közben további változások történtek. Mentse újra.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Jelentkezzen be az eredeti OciServe szerverre.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

@@ -27,6 +27,7 @@ import '../../services/web_asset_store.dart';
 import '../../state/deck_provider.dart' show fileServiceProvider;
 import '../../state/settings_provider.dart';
 import '../../state/tabs_provider.dart';
+import '../../state/ociserve_edit.dart';
 import '../../utils/document_front_matter.dart';
 import '../../utils/error_snackbar.dart';
 import '../../utils/file_extension.dart';
@@ -45,6 +46,7 @@ import 'presentation_import_action.dart';
 Future<void> importDocument(
   BuildContext context, {
   ({Uint8List bytes, String name})? fileOverride,
+  ({OciServeWriter? write})? server,
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -96,6 +98,17 @@ Future<void> importDocument(
         markdown,
         suggestedName: stemOfFileName(picked.name),
       );
+  if (server != null) {
+    final tabs = container.read(tabsProvider.notifier);
+    final notifier = tabs.currentState.current!.documentNotifier!;
+    notifier.serverFile = OciServeEdit.imported(
+      picked.name,
+      picked.bytes,
+      write: server.write,
+      document: notifier.currentState.document,
+    );
+    refreshServerTab(tabs);
+  }
   messenger.showSnackBar(
     SnackBar(
       content: CopyableMessage(

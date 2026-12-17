@@ -13,7 +13,9 @@ part of 'tabs_provider.dart';
 void swapEmptyDocumentForDeck(TabsNotifier notifier) {
   final tab = notifier.currentState.current;
   final content = tab?.content;
-  if (tab == null || content is! DocumentTabContent) return;
+  if (tab == null || tab.serverFile != null || content is! DocumentTabContent) {
+    return;
+  }
   final docState = content.documentNotifier.currentState;
   final doc = docState.document;
   if (doc == null || doc.body.trim().isNotEmpty) return;
@@ -39,7 +41,9 @@ void swapEmptyDocumentForDeck(TabsNotifier notifier) {
 void swapEmptyDeckForDocument(TabsNotifier notifier) {
   final tab = notifier.currentState.current;
   final content = tab?.content;
-  if (tab == null || content is! DeckTabContent) return;
+  if (tab == null || tab.serverFile != null || content is! DeckTabContent) {
+    return;
+  }
   final deck = content.deckNotifier.currentState.deck;
   if (deck == null || !DocumentDeckBridge.deckIsEmpty(deck)) return;
   // deckIsEmpty staat borg voor een lege body: daarom letterlijk `''`, niet

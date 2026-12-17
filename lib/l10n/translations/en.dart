@@ -913,8 +913,18 @@ const _dutchSourceAddEn = {
       'Copy failed. Select and copy the link manually.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Links are only visible when created or rotated. Adjusting breaks existing unlocks.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Local copy opened. Saving does not modify the OciServe file.',
+  'Alleen-lezen': 'Read only',
+  'Opslaan in OciServe': 'Save to OciServe',
+  'Opgeslagen in OciServe.': 'Saved to OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'You do not have permission to write to this file.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'This file has changed in OciServe. Your edits were not saved.',
+  'Opslaan in OciServe is mislukt.': 'Could not save to OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'This file format cannot be safely written back.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'There were further changes while saving. Save again.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Log in to the original OciServe server.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

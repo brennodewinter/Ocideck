@@ -1722,8 +1722,18 @@ const _dutchSourceAddBg = <String, String>{
       'Неуспешно копиране. Изберете и копирайте връзката ръчно.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Връзките се виждат само когато са създадени или завъртани. Регулирането прекъсва съществуващите отключвания.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Отворено локално копие. Запазването не променя файла OciServe.',
+  'Alleen-lezen': 'Само за четене',
+  'Opslaan in OciServe': 'Запазване в OciServe',
+  'Opgeslagen in OciServe.': 'Запазено в OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Нямате право да записвате в този файл.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Файлът е променен в OciServe. Промените ви не са запазени.',
+  'Opslaan in OciServe is mislukt.': 'Неуспешно запазване в OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Този файлов формат не може да бъде презаписан безопасно.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'По време на запазването бяха направени още промени. Запазете отново.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Влезте в оригиналния сървър на OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

@@ -38,6 +38,11 @@ class _DossierController {
         onClose: host._onCloseTab,
         onAdd: () => ref.read(tabsProvider.notifier).newEmptyTab(),
       ),
+      if (!_showDossier && tabsState.current?.serverFile != null)
+        OciServeFileBar(
+          file: tabsState.current!.serverFile!,
+          save: host._saveActive,
+        ),
       Expanded(
         child: Column(
           children: [

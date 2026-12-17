@@ -7,13 +7,10 @@ Volgende pagina laadt maximaal honderd volgende resultaten. Servers zonder deze
 catalogus en accounts zonder rechten krijgen een melding met een herhaalactie.
 Handmatige WebDAV-, Git-, S3-, lokale en gewone URL-bronnen behouden hun eigen pad.
 
-Openen maakt een lokale kopie. De bestaande bytespoort valideert tekst, pakketten
-en hun assets. Downloaden heeft een grens van 32 MiB en een totale native deadline
-van dertig seconden. Annuleren sluit de netwerkverbinding; een organisatie- of
-sessiewissel maakt eerder werk ongeldig. De tijdelijke herkomst draagt alleen
-server, organisatie, bestands-ID, naam en ETag. Opslaan schrijft geen serverbestand
-terug. Een lokaal bestand moet bewust buiten dit leespad naar de organisatie
-worden gepubliceerd voordat het als organisatiebestand kan worden gedeeld.
+OciDeck controleert de tekst, het pakket en de bijlagen bij het openen. In de
+ingebouwde catalogus is de download begrensd op 32 MiB en dertig seconden.
+Annuleren sluit de netwerkverbinding. Een ander account kan geen wijzigingen
+opslaan vanuit het tabblad van het vorige account.
 
 ## Openen vanuit de webinterface van OciServe
 
@@ -33,7 +30,27 @@ Keynote-bestanden en CSV volgen de gewone importstappen. Bij een presentatie
 bevestig je de import. OciDeck schakelt de module Importeren automatisch in
 zodra het de presentatie met succes heeft gelezen. Een pdf opent in
 de lezer, een afbeelding als dia en audio of video in de transcriptievoorbeschouwing.
-Opslaan in de browser maakt een download. Het gedeelde origineel blijft intact.
+
+## Opslaan in OciServe
+
+De balk bij het geopende bestand toont **Opslaan in OciServe** of **Alleen-lezen**.
+OciDeck vraagt de server bij het openen om het schrijfrecht en de actuele
+versie. Zonder beide blijft Opslaan uitgeschakeld, ook via de sneltoets.
+Een publieke deellink geeft altijd alleen leesrechten. Bij een deling via
+e-mail kiest de eigenaar in Bestanden of de ontvanger mag bewerken.
+
+Bij opslaan vervangt OciDeck hetzelfde bestand via `PUT` met `If-Match`.
+De server beoordeelt de rechten opnieuw. Na een geslaagde opslag gebruikt
+het tabblad de nieuwe versie voor de volgende wijziging. Is de serverversie
+gewijzigd of de toegang ingetrokken, houd het tabblad met je wijzigingen open.
+Open de actuele versie afzonderlijk om de verschillen te vergelijken.
+
+Behalve tekst en geschikte OciDeck-pakketten kunnen eenvoudige tekst- of
+celwijzigingen in DOCX, XLSX, PPTX, POTX, ODT, ODS, ODP en CSV terug naar de
+bron. OciDeck leest de aangepaste inhoud eerst opnieuw in. Is de wijziging
+niet eenduidig of wijkt het resultaat af, dan blijft het origineel intact.
+Deze controle is begrensd op 32 MiB invoer en 64 MiB uitgepakte inhoud.
+Keynote, pdf en andere voorvertoningen bieden geen opslag in de bron.
 
 ## Delen en beheren
 

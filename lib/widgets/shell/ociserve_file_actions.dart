@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/ociserve/ociserve_gateway.dart';
 import '../../state/ociserve_provider.dart';
 import '../../state/tabs_provider.dart';
+import '../../state/ociserve_edit.dart';
 import '../../utils/error_snackbar.dart';
 import '../dialogs/ociserve_file_browser.dart';
 import '../dialogs/ociserve_file_shares.dart';
@@ -29,21 +30,25 @@ Future<void> _openOciServeSelection(
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
+  final file = OciServeEdit.open(
+    selection.entry.name,
+    selection.bytes,
+    write: selection.origin.publicShare ? null : selection.save,
+  );
   final result = await ref
       .read(tabsProvider.notifier)
-      .openDeckFromBytes(selection.bytes, selection.entry.name);
+      .openDeckFromBytes(
+        selection.bytes,
+        selection.entry.name,
+        serverFile: file,
+      );
   if (!context.mounted) return;
   if (result == OpenResult.opened) {
-    ref.read(tabsProvider).current?.ociServeOrigin = selection.origin;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.d(
-            'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.',
-          ),
-        ),
-      ),
-    );
+    for (final tab in ref.read(tabsProvider).tabs) {
+      if (identical(tab.serverFile, file)) {
+        tab.ociServeOrigin = selection.origin;
+      }
+    }
   } else {
     if (result == OpenResult.unreadable ||
         result == OpenResult.notAPresentation) {

@@ -800,8 +800,9 @@ enum _CloseChoice { cancel, discard, save }
 
 Future<_CloseChoice> _confirmSaveBeforeCloseDialog(
   BuildContext context,
-  String message,
-) async {
+  String message, {
+  OciServeEdit? blocked,
+}) async {
   if (!context.mounted) return _CloseChoice.cancel;
   return await showDialog<_CloseChoice>(
         context: context,
@@ -810,7 +811,9 @@ Future<_CloseChoice> _confirmSaveBeforeCloseDialog(
           final l10n = ctx.l10n;
           return AlertDialog(
             title: Text(l10n.d('Niet-opgeslagen wijzigingen')),
-            content: Text(message),
+            content: blocked == null
+                ? Text(message)
+                : CopyableMessage(ociServeSaveLabel(l10n, blocked)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, _CloseChoice.cancel),
@@ -824,7 +827,9 @@ Future<_CloseChoice> _confirmSaveBeforeCloseDialog(
                 child: Text(l10n.d('Niet opslaan')),
               ),
               ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, _CloseChoice.save),
+                onPressed: blocked == null
+                    ? () => Navigator.pop(ctx, _CloseChoice.save)
+                    : null,
                 child: Text(l10n.d('Opslaan en sluiten')),
               ),
             ],
@@ -858,7 +863,11 @@ Future<void> requestCloseTab(
         : l10n.d(
             'Deze presentatie heeft niet-opgeslagen wijzigingen. Sla de presentatie op voordat het tabblad sluit.',
           );
-    final choice = await _confirmSaveBeforeCloseDialog(context, message);
+    final choice = await _confirmSaveBeforeCloseDialog(
+      context,
+      message,
+      blocked: tab.canSave ? null : tab.serverFile,
+    );
     if (!context.mounted) return;
     switch (choice) {
       case _CloseChoice.cancel:
@@ -882,5 +891,14 @@ Future<void> requestCloseTab(
           .catchError((_) {}),
     );
   }
-  ref.read(tabsProvider.notifier).closeTab(index);
+  final notifier = ref.read(tabsProvider.notifier);
+  final liveIndex = notifier.currentState.tabs.indexOf(tab);
+  if (liveIndex >= 0) notifier.closeTab(liveIndex);
+}
+
+OciServeEdit? _blockedServerFile(WidgetRef ref) {
+  for (final tab in ref.read(tabsProvider).tabs) {
+    if (tab.isDirty && !tab.canSave) return tab.serverFile;
+  }
+  return null;
 }

@@ -1716,8 +1716,18 @@ const _dutchSourceAddLa = <String, String>{
       'Exemplar defuit. Lego et effingo nexum manually.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Vincula tantum visibilia sunt, quando creata vel rotata sunt. Adjusting reserat existentium reserat.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Exemplar loci aperui. Servans tabellam OciServe non mutat.',
+  'Alleen-lezen': 'Ad legendum tantum',
+  'Opslaan in OciServe': 'In OciServe serva',
+  'Opgeslagen in OciServe.': 'In OciServe servatum.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Hunc fasciculum mutare tibi non licet.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Hic fasciculus in OciServe mutatus est. Mutationes tuae non sunt servatae.',
+  'Opslaan in OciServe is mislukt.': 'In OciServe servari non potuit.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Fasciculus huius formae tuto rescribi non potest.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Dum servabatur alia mutata sunt. Iterum serva.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Log in servo originali OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

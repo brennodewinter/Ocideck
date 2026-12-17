@@ -779,8 +779,18 @@ const _dutchSourceAddPap = {
       'Kopia no a logra. Selektá i kopia e link manualmente.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linknan ta visibel solamente ora nan ta wòrdu kreá òf rotá. Ahustando ta kibra e desblokeonan eksistente.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Kopia lokal a habri. Warda no ta modifiká e archivo OciServe.',
+  'Alleen-lezen': 'Solamente pa lesa',
+  'Opslaan in OciServe': 'Warda den OciServe',
+  'Opgeslagen in OciServe.': 'Wardá den OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Bo no tin permiso pa skirbi den e fail aki.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'E fail a kambia den OciServe. Bo kambionan no ta wardá.',
+  'Opslaan in OciServe is mislukt.': 'No por a warda den OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'No por skirbi e formato aki atrobe sin riesgo.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'A hasi mas kambio durante ku tabata warda. Warda atrobe.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Log in na e servidor original di OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

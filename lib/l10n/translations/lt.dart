@@ -1709,8 +1709,18 @@ const _dutchSourceAddLt = <String, String>{
       'Kopijuoti nepavyko. Pasirinkite ir nukopijuokite nuorodą rankiniu būdu.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Nuorodos matomos tik sukurtos arba pasuktos. Reguliuojant sulaužomi esami atrakinti.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Vietinė kopija atidaryta. Įrašant OciServe failas nepakeičiamas.',
+  'Alleen-lezen': 'Tik skaityti',
+  'Opslaan in OciServe': 'Įrašyti į „OciServe“',
+  'Opgeslagen in OciServe.': 'Įrašyta į „OciServe“.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Neturite teisės rašyti į šį failą.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Failas pakeistas „OciServe“. Jūsų pakeitimai neįrašyti.',
+  'Opslaan in OciServe is mislukt.': 'Nepavyko įrašyti į „OciServe“.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Šio formato failo negalima saugiai perrašyti.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Įrašant atlikta daugiau pakeitimų. Įrašykite dar kartą.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Prisijunkite prie pradinio OciServe serverio.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

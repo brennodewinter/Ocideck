@@ -1734,8 +1734,18 @@ const _dutchSourceAddGa = <String, String>{
       'Theip ar an gcóipeáil. Roghnaigh agus cóipeáil an nasc de láimh.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Níl naisc le feiceáil ach amháin nuair a chruthaítear nó nuair a rothlaíonn siad. Má dhéantar é a choigeartú, briseann sé na díghlasálacha atá ann cheana féin.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Osclaíodh cóip áitiúil. Ní athraíonn an sábháil an comhad OciServe.',
+  'Alleen-lezen': 'Inléite amháin',
+  'Opslaan in OciServe': 'Sábháil in OciServe',
+  'Opgeslagen in OciServe.': 'Sábháilte in OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Níl cead agat scríobh sa chomhad seo.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Athraíodh an comhad in OciServe. Níor sábháladh d’athruithe.',
+  'Opslaan in OciServe is mislukt.': 'Níorbh fhéidir sábháil in OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Ní féidir comhad den chineál seo a fhorscríobh go sábháilte.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Rinneadh tuilleadh athruithe le linn an tsábhála. Sábháil arís.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Logáil isteach ar an bhfreastalaí OciServe bunaidh.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

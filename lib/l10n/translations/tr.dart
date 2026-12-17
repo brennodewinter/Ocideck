@@ -2544,8 +2544,18 @@ const _dutchSourceAddTr = <String, String>{
       'Kopyalama başarısız oldu. Bağlantıyı manuel olarak seçip kopyalayın.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Bağlantılar yalnızca oluşturulduğunda veya döndürüldüğünde görünür. Ayarlama mevcut kilidi açar.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Yerel kopya açıldı. Kaydetme OciServe dosyasını değiştirmez.',
+  'Alleen-lezen': 'Salt okunur',
+  'Opslaan in OciServe': 'OciServe’e kaydet',
+  'Opgeslagen in OciServe.': 'OciServe’e kaydedildi.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Bu dosyaya yazma izniniz yok.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Dosya OciServe’de değişti. Değişiklikleriniz kaydedilmedi.',
+  'Opslaan in OciServe is mislukt.': 'OciServe’e kaydedilemedi.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Bu dosya biçiminin üzerine güvenle yazılamıyor.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Kaydetme sırasında başka değişiklikler yapıldı. Yeniden kaydedin.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Orijinal OciServe sunucusunda oturum açın.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

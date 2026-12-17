@@ -1731,8 +1731,18 @@ const _dutchSourceAddEl = <String, String>{
       'Η αντιγραφή απέτυχε. Επιλέξτε και αντιγράψτε τον σύνδεσμο με μη αυτόματο τρόπο.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Οι σύνδεσμοι είναι ορατοί μόνο όταν δημιουργούνται ή περιστρέφονται. Η προσαρμογή διακόπτει τα υπάρχοντα ξεκλειδώματα.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Άνοιξε το τοπικό αντίγραφο. Η αποθήκευση δεν τροποποιεί το αρχείο OciServe.',
+  'Alleen-lezen': 'Μόνο ανάγνωση',
+  'Opslaan in OciServe': 'Αποθήκευση στο OciServe',
+  'Opgeslagen in OciServe.': 'Αποθηκεύτηκε στο OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Δεν έχετε δικαίωμα εγγραφής σε αυτό το αρχείο.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Το αρχείο άλλαξε στο OciServe. Οι αλλαγές σας δεν αποθηκεύτηκαν.',
+  'Opslaan in OciServe is mislukt.': 'Η αποθήκευση στο OciServe απέτυχε.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Δεν είναι ασφαλής η αντικατάσταση αρχείου αυτής της μορφής.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Έγιναν επιπλέον αλλαγές κατά την αποθήκευση. Αποθηκεύστε ξανά.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Συνδεθείτε στον αρχικό διακομιστή OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

@@ -1722,8 +1722,18 @@ const _dutchSourceAddMt = <String, String>{
       'Il-kopja falliet. Agħżel u kkopja l-link manwalment.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Il-links huma viżibbli biss meta maħluqa jew imdawra. Aġġustament waqfiet unlocks eżistenti.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Kopja lokali miftuħa. L-iffrankar ma jimmodifikax il-fajl OciServe.',
+  'Alleen-lezen': 'Għall-qari biss',
+  'Opslaan in OciServe': 'Issejvja f’OciServe',
+  'Opgeslagen in OciServe.': 'Issejvjat f’OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'M’għandekx permess tikteb f’dan il-fajl.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Il-fajl inbidel f’OciServe. Il-bidliet tiegħek ma ġewx issejvjati.',
+  'Opslaan in OciServe is mislukt.': 'Ma setax jiġi ssejvjat f’OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Dan il-format ma jistax jinkiteb mill-ġdid mingħajr riskju.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Saru bidliet oħra waqt li l-fajl kien qed jiġi ssejvjat. Erġa’ ssejvja.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Idħol fis-server oriġinali ta\' OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

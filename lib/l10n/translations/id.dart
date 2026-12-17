@@ -1689,8 +1689,18 @@ const _dutchSourceAddId = <String, String>{
       'Penyalinan gagal. Pilih dan salin tautan secara manual.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Tautan hanya terlihat saat dibuat atau diputar. Menyesuaikan jeda pembukaan kunci yang ada.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Salinan lokal dibuka. Menyimpan tidak mengubah file OciServe.',
+  'Alleen-lezen': 'Hanya baca',
+  'Opslaan in OciServe': 'Simpan ke OciServe',
+  'Opgeslagen in OciServe.': 'Disimpan ke OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Anda tidak memiliki izin menulis ke berkas ini.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Berkas telah berubah di OciServe. Perubahan Anda tidak disimpan.',
+  'Opslaan in OciServe is mislukt.': 'Gagal menyimpan ke OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Format berkas ini tidak dapat ditimpa dengan aman.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Ada perubahan lain selama penyimpanan. Simpan lagi.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Masuk ke server OciServe asli.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

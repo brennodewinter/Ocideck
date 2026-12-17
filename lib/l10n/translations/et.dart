@@ -1693,8 +1693,18 @@ const _dutchSourceAddEt = <String, String>{
       'Kopeerimine ebaõnnestus. Valige ja kopeerige link käsitsi.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Lingid on nähtavad ainult loomisel või pööramisel. Reguleerimine katkestab olemasolevad lukud.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Avatud kohalik koopia. Salvestamine ei muuda OciServe\'i faili.',
+  'Alleen-lezen': 'Kirjutuskaitstud',
+  'Opslaan in OciServe': 'Salvesta OciServe’i',
+  'Opgeslagen in OciServe.': 'Salvestatud OciServe’i.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Sul puudub selle faili kirjutusõigus.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Fail on OciServe’is muutunud. Sinu muudatusi ei salvestatud.',
+  'Opslaan in OciServe is mislukt.': 'OciServe’i salvestamine nurjus.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Seda failivormingut ei saa turvaliselt üle kirjutada.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Salvestamise ajal tehti veel muudatusi. Salvesta uuesti.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Logige sisse algsesse OciServe serverisse.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':

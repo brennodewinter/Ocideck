@@ -126,6 +126,8 @@ import '../services/provenance_service.dart';
 import '../state/privacy_provider.dart';
 import '../state/provider_warmup.dart';
 import '../state/save_progress_provider.dart';
+import '../state/ociserve_edit.dart';
+import 'shell/ociserve_save.dart';
 import '../state/info_safety_provider.dart';
 import '../state/import_module_provider.dart';
 import '../state/openkat_provider.dart';
@@ -512,10 +514,12 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Future<void> _handleClose() async {
     if (ref.read(tabsProvider).anyDirty) {
-      final choice = await _confirmSaveBeforeClose(
+      final choice = await _confirmSaveBeforeCloseDialog(
+        context,
         context.l10n.d(
           'Er zijn bestanden met niet-opgeslagen wijzigingen. Sla ze op voordat de app sluit.',
         ),
+        blocked: _blockedServerFile(ref),
       );
       switch (choice) {
         case _CloseChoice.cancel:
@@ -592,9 +596,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       ],
     ),
   );
-
-  Future<_CloseChoice> _confirmSaveBeforeClose(String message) =>
-      _confirmSaveBeforeCloseDialog(context, message);
 
   Future<bool> _saveAllDirtyTabs() async {
     for (final tab in ref.read(tabsProvider).tabs) {
@@ -989,7 +990,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     newDossier: () => unawaited(_dossierController._newDossier()),
     openDossier: () => unawaited(_dossierController._openDossier()),
     open: _openActive,
-    save: _saveActive,
+    save: ref.watch(tabsProvider).current?.canSave == false
+        ? null
+        : _saveActive,
     find: ref.watch(tabsProvider).current?.documentNotifier == null
         ? null
         : () => _requestDocumentFind(showReplace: false),
