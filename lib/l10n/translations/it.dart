@@ -610,6 +610,24 @@ const _dutchSourceIt = {
 };
 
 const _dutchSourceAddIt = {
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'La condivisione via email non è disponibile per questa organizzazione.',
+  'Beheer in Keiko (nieuw tabblad)': 'Gestione in Keiko (nuova scheda)',
+  'Bestanden': 'File',
+  'E-mailadres ontvanger': 'Indirizzo email del destinatario',
+  'Bewerken toestaan': 'Consenti modifiche',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Il destinatario può modificare i file originali e vedere gli aggiornamenti. Sono inclusi i file già presenti nelle sottocartelle.',
+  'Kan bewerken': 'Può modificare',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Scegli una data e un’ora nei prossimi 90 giorni.',
+  'Delen via e-mailcode': 'Condividi via email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Chiedi al destinatario di selezionare «Email e codice» in OciServe.',
+  'Toegang intrekken': 'Revoca accesso',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Il destinatario può usare un codice ricevuto via email per visualizzare e scaricare la versione salvata.',
+  'Alleen lezen instellen': 'Imposta sola lettura',
   'Repository kiezen…': 'Scegli repository…',
   'Schrijfrechten': 'Permessi di scrittura',
   'De forge antwoordt niet op tijd.': 'Il server Git non ha risposto in tempo.',
@@ -735,8 +753,6 @@ const _dutchSourceAddIt = {
   'Vastgelegde versie': 'Versione fissa',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'La modifica invaliderà gli sblocchi esistenti. I destinatari devono riaprire il collegamento.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Sola lettura. Senza un\'ora di fine, un nuovo collegamento è valido per sette giorni; massimo novanta giorni.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Istantanea di sola lettura. È necessario ri-sbloccare dopo la chiusura o la scadenza.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -804,8 +820,6 @@ const _dutchSourceAddIt = {
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe non è stato in grado di completare la richiesta. Controlla la connessione e riprova.',
   'OciServe-deellink openen': 'Aprire il collegamento di condivisione OciServe',
-  'OciServe-deellinks beheren':
-      'Gestire i collegamenti di condivisione OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'I destinatari non saranno più in grado di recuperare i file in seguito. Le copie già scaricate continueranno ad esistere.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

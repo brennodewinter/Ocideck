@@ -1538,6 +1538,24 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Deling via e-mail er ikke tilgængelig for denne organisation.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administration i Keiko (ny fane)',
+  'Bestanden': 'Filer',
+  'E-mailadres ontvanger': 'Modtagerens e-mailadresse',
+  'Bewerken toestaan': 'Tillad redigering',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Modtageren kan ændre de oprindelige filer og se opdateringer. Det gælder også eksisterende filer i undermapper.',
+  'Kan bewerken': 'Kan redigere',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Vælg et tidspunkt inden for de næste 90 dage.',
+  'Delen via e-mailcode': 'Del via e-mail',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Bed modtageren om at vælge »E-mail og kode« i OciServe.',
+  'Toegang intrekken': 'Fjern adgang',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Modtageren kan bruge en kode fra en e-mail til at se og hente den gemte version.',
+  'Alleen lezen instellen': 'Gør skrivebeskyttet',
   'Repository kiezen…': 'Vælg repository…',
   'Schrijfrechten': 'Skriverettigheder',
   'De forge antwoordt niet op tijd.': 'Git-serveren svarede ikke i tide.',
@@ -1658,8 +1676,6 @@ const _dutchSourceAddDa = <String, String>{
   'Vastgelegde versie': 'Fast version',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Justering vil ugyldiggøre eksisterende oplåsninger. Modtagere skal genåbne linket.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Læsebeskyttet. Uden et sluttidspunkt er et nyt link gyldigt i syv dage; højst halvfems dage.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Skrivebeskyttet øjebliksbillede. Genoplåsning er påkrævet efter lukning eller udløb.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1727,7 +1743,6 @@ const _dutchSourceAddDa = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe kunne ikke fuldføre anmodningen. Kontroller forbindelsen, og prøv igen.',
   'OciServe-deellink openen': 'Åbn OciServe-delingslinket',
-  'OciServe-deellinks beheren': 'Administrer OciServe-delelinks',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Modtagere vil ikke længere kunne hente filer efterfølgende. Kopier, der allerede er downloadet, vil fortsat eksistere.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

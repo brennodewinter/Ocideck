@@ -1538,6 +1538,24 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Teile per E-Mail isch für die Organisation nöd verfüegbar.',
+  'Beheer in Keiko (nieuw tabblad)': 'Verwaltig i Keiko (neue Tab)',
+  'Bestanden': 'Dateie',
+  'E-mailadres ontvanger': 'E-Mail-Adrässe vom Empfänger',
+  'Bewerken toestaan': 'Bearbeite erlaube',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Wer d Freigab überchunnt, cha d Originaldateie ändere und gseht d Aktualisierige. Das gilt au für Dateie, wo scho i de Underordner sind.',
+  'Kan bewerken': 'Cha bearbeite',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Wähl en Ziitpunkt i de nöchschte 90 Täg.',
+  'Delen via e-mailcode': 'Per E-Mail teile',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Bitt de Empfänger, im OciServe «E-Mail und Code» uszwähle.',
+  'Toegang intrekken': 'Zuegriff entzieh',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Wer d Freigab überchunnt, cha mit em Code us de E-Mail d gspeichereti Version aluege und abelade.',
+  'Alleen lezen instellen': 'Uf «Nume läse» stelle',
   'Repository kiezen…': 'Repository uswähle…',
   'Schrijfrechten': 'Schriibrächt',
   'De forge antwoordt niet op tijd.':
@@ -1661,8 +1679,6 @@ const _dutchSourceAddGsw = <String, String>{
   'Vastgelegde versie': 'Feschtgleiti Version',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Änderige mache bestehendi Freischaltige ungültig. Empfänger müend de Link nomal öffne.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Nur läse. Ohni Ändziit gilt en nöie Link sibe Täg, höchstens nüünzg Täg.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Snapshot zum Läse. Nach em Schlüüsse oder Ablauf mues er nomal freigschaltet werde.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1731,7 +1747,6 @@ const _dutchSourceAddGsw = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe het d Aafrag nöd chöne abschlüüsse. Prüefed Si d Verbindig und versueched Si s nomal.',
   'OciServe-deellink openen': 'OciServe-Freigabelink öffne',
-  'OciServe-deellinks beheren': 'OciServe-Freigabelinks verwalte',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Empfänger chönd nachher kei Dateie meh abrüefe. Scho abeglade Kopie bliibed erhalte.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

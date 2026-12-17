@@ -611,6 +611,24 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'E organisacion aki no por comparti via e-mail.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administracion den Keiko (tab nobo)',
+  'Bestanden': 'Archivo',
+  'E-mailadres ontvanger': 'Adres di e-mail di e destinatario',
+  'Bewerken toestaan': 'Permití edishon',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'E persona ku ta risibí akseso por kambia e failnan original i mira aktualisashonnan. Esaki ta inkluí e failnan ku ya ta den submapanan.',
+  'Kan bewerken': 'Por editá',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Scoge un ora den e proximo 90 dia.',
+  'Delen via e-mailcode': 'Comparti via e-mail',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Pidi e destinatario pa scoge “E-mail y codigo” den OciServe.',
+  'Toegang intrekken': 'Retira acceso',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'E destinatario por uza un codigo cu e ta ricibi via e-mail pa mira y descarga e version warda.',
+  'Alleen lezen instellen': 'Permití solamente lesa',
   'Repository kiezen…': 'Skohe repositorio…',
   'Schrijfrechten': 'Pèrmit pa skibi',
   'De forge antwoordt niet op tijd.': 'E servidor Git no a kontestá na tempu.',
@@ -735,8 +753,6 @@ const _dutchSourceAddPap = {
   'Vastgelegde versie': 'Vershon fiho',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Ahustashon lo invalidá e desblokeonan eksistente. E destinatarionan mester habri e link bèk.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Lesa so. Sin un tempu di fin, un link nobo ta bálido pa shete dia; máksimo nobenta dia.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Instantánea pa lesamentu so. Re-desblokeo ta nesesario despues di sera òf kaduká.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -805,7 +821,6 @@ const _dutchSourceAddPap = {
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe no por a kompletá e petishon. Kontrolá e konekshon i purba atrobe.',
   'OciServe-deellink openen': 'Habri e link di kompartí OciServe',
-  'OciServe-deellinks beheren': 'Manehá linknan di kompartí OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'E destinatarionan lo no por rekuperá archivonan mas despues. Kopianan ku a wòrdu download kaba lo sigui eksistí.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

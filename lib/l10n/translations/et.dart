@@ -1530,6 +1530,24 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'See organisatsioon ei saa e-posti teel jagada.',
+  'Beheer in Keiko (nieuw tabblad)': 'Haldus Keikos (uus vahekaart)',
+  'Bestanden': 'Failid',
+  'E-mailadres ontvanger': 'Saaja e-posti aadress',
+  'Bewerken toestaan': 'Luba muuta',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Saaja saab muuta algfaile ja näha värskendusi. See kehtib ka alamkaustades juba olevate failide kohta.',
+  'Kan bewerken': 'Saab muuta',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Vali aeg järgmise 90 päeva jooksul.',
+  'Delen via e-mailcode': 'Jaga e-posti teel',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Palu saajal valida OciServe’is „E-post ja kood“.',
+  'Toegang intrekken': 'Tühista juurdepääs',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Saaja saab e-postiga saadetud koodi abil salvestatud versiooni vaadata ja alla laadida.',
+  'Alleen lezen instellen': 'Luba ainult lugemist',
   'Repository kiezen…': 'Vali hoidla…',
   'Schrijfrechten': 'Kirjutusõigused',
   'De forge antwoordt niet op tijd.': 'Giti server ei vastanud õigel ajal.',
@@ -1650,8 +1668,6 @@ const _dutchSourceAddEt = <String, String>{
   'Vastgelegde versie': 'Fikseeritud versioon',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Reguleerimine muudab olemasolevad avamised kehtetuks. Saajad peavad lingi uuesti avama.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Ainult lugemiseks. Without an end time, a new link is valid for seven days; maksimaalselt üheksakümmend päeva.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Kirjutuskaitstud hetktõmmis. Re-unlocking is required after closing or expiring.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1718,7 +1734,6 @@ const _dutchSourceAddEt = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe ei saanud taotlust täita. Kontrollige ühendust ja proovige uuesti.',
   'OciServe-deellink openen': 'Avage OciServe\'i jagamise link',
-  'OciServe-deellinks beheren': 'Hallake OciServe\'i jagamise linke',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Pärast seda ei saa saajad enam faile alla laadida. Juba allalaaditud koopiad jäävad alles.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

@@ -764,6 +764,24 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Email sharing is unavailable for this organization.',
+  'Beheer in Keiko (nieuw tabblad)': 'Admin in Keiko (new tab)',
+  'Bestanden': 'Files',
+  'E-mailadres ontvanger': 'Recipient’s email address',
+  'Bewerken toestaan': 'Allow editing',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'The recipient can change the original files and see updates. This includes existing files in subfolders.',
+  'Kan bewerken': 'Can edit',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Choose a time within the next 90 days.',
+  'Delen via e-mailcode': 'Share by email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Ask the recipient to select “Email and code” in OciServe.',
+  'Toegang intrekken': 'Revoke access',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'The recipient can use a code sent by email to view and download the saved version.',
+  'Alleen lezen instellen': 'Make read-only',
   'Repository kiezen…': 'Choose repository…',
   'Schrijfrechten': 'Write permissions',
   'De forge antwoordt niet op tijd.': 'The Git server did not respond in time.',
@@ -869,8 +887,6 @@ const _dutchSourceAddEn = {
   'Vastgelegde versie': 'Pinned version',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Adjusting will invalidate existing unlocks. Recipients must reopen the link.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Read only. Without an end time, a new link is valid for seven days; maximum ninety days.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Read-only snapshot. Re-unlocking is required after closing or expiring.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -938,7 +954,6 @@ const _dutchSourceAddEn = {
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe was unable to complete the request. Check the connection and try again.',
   'OciServe-deellink openen': 'Open OciServe share link',
-  'OciServe-deellinks beheren': 'Manage OciServe share links',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Recipients will no longer be able to retrieve files afterwards. Copies already downloaded will continue to exist.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

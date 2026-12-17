@@ -1548,6 +1548,24 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Udostępnianie przez e-mail jest niedostępne w tej organizacji.',
+  'Beheer in Keiko (nieuw tabblad)': 'Zarządzanie w Keiko (nowa karta)',
+  'Bestanden': 'Pliki',
+  'E-mailadres ontvanger': 'Adres e-mail odbiorcy',
+  'Bewerken toestaan': 'Zezwól na edycję',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Odbiorca może zmieniać oryginalne pliki i widzi aktualizacje. Dotyczy to również istniejących plików w podfolderach.',
+  'Kan bewerken': 'Może edytować',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Wybierz termin w ciągu najbliższych 90 dni.',
+  'Delen via e-mailcode': 'Udostępnij przez e-mail',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Poproś odbiorcę, aby wybrał w OciServe opcję „E-mail i kod”.',
+  'Toegang intrekken': 'Cofnij dostęp',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Odbiorca może użyć kodu otrzymanego e-mailem, aby wyświetlić i pobrać zapisaną wersję.',
+  'Alleen lezen instellen': 'Ustaw tylko do odczytu',
   'Repository kiezen…': 'Wybierz repozytorium…',
   'Schrijfrechten': 'Uprawnienia do zapisu',
   'De forge antwoordt niet op tijd.': 'Serwer Git nie odpowiedział na czas.',
@@ -1672,8 +1690,6 @@ const _dutchSourceAddPl = <String, String>{
   'Vastgelegde versie': 'Wersja naprawiona',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Dostosowanie unieważni istniejące odblokowania. Odbiorcy muszą ponownie otworzyć łącze.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Tylko do odczytu. Bez czasu zakończenia nowe łącze jest ważne przez siedem dni; maksymalnie dziewięćdziesiąt dni.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Zrzut ekranu tylko do odczytu. Po zamknięciu lub wygaśnięciu wymagane jest ponowne odblokowanie.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1741,7 +1757,6 @@ const _dutchSourceAddPl = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe nie mógł zrealizować żądania. Sprawdź połączenie i spróbuj ponownie.',
   'OciServe-deellink openen': 'Otwórz łącze udostępniania OciServe',
-  'OciServe-deellinks beheren': 'Zarządzaj łączami udostępniania OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Odbiorcy nie będą już mogli później odzyskać plików. Kopie już pobrane będą nadal istnieć.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

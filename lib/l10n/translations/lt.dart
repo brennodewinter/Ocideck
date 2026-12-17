@@ -1544,6 +1544,24 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Ši organizacija negali bendrinti failų el. paštu.',
+  'Beheer in Keiko (nieuw tabblad)': 'Valdymas „Keiko“ (naujame skirtuke)',
+  'Bestanden': 'Failai',
+  'E-mailadres ontvanger': 'Gavėjo el. pašto adresas',
+  'Bewerken toestaan': 'Leisti redaguoti',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Gavėjas gali keisti pradinius failus ir matyti atnaujinimus. Tai taikoma ir poaplankiuose jau esantiems failams.',
+  'Kan bewerken': 'Gali redaguoti',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Pasirinkite datą ir laiką per artimiausias 90 dienų.',
+  'Delen via e-mailcode': 'Bendrinti el. paštu',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Paprašykite gavėjo sistemoje „OciServe“ pasirinkti „El. paštas ir kodas“.',
+  'Toegang intrekken': 'Atšaukti prieigą',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Gavėjas gali peržiūrėti ir atsisiųsti įrašytą versiją naudodamas el. paštu gautą kodą.',
+  'Alleen lezen instellen': 'Leisti tik skaityti',
   'Repository kiezen…': 'Pasirinkite saugyklą…',
   'Schrijfrechten': 'Rašymo teisės',
   'De forge antwoordt niet op tijd.': '„Git“ serveris laiku neatsakė.',
@@ -1666,8 +1684,6 @@ const _dutchSourceAddLt = <String, String>{
   'Vastgelegde versie': 'Fiksuota versija',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Pakoreguojant esami atrakinti bus negaliojantys. Gavėjai turi iš naujo atidaryti nuorodą.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Tik skaityti. Be pabaigos laiko nauja nuoroda galioja septynias dienas; daugiausia devyniasdešimt dienų.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Tik skaitoma momentinė nuotrauka. Uždarius arba pasibaigus galiojimo laikui, reikia iš naujo atrakinti.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1735,7 +1751,6 @@ const _dutchSourceAddLt = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       '„OciServe“ negalėjo įvykdyti užklausos. Patikrinkite ryšį ir bandykite dar kartą.',
   'OciServe-deellink openen': 'Atidarykite „OciServe“ bendrinimo nuorodą',
-  'OciServe-deellinks beheren': 'Tvarkykite „OciServe“ bendrinimo nuorodas',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Vėliau gavėjai nebegalės nuskaityti failų. Jau atsisiųstos kopijos išliks.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

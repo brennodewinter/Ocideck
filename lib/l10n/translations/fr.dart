@@ -612,6 +612,25 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Le partage par e-mail est indisponible pour cette organisation.',
+  'Beheer in Keiko (nieuw tabblad)':
+      'Administration dans Keiko (nouvel onglet)',
+  'Bestanden': 'Fichiers',
+  'E-mailadres ontvanger': 'Adresse e-mail du destinataire',
+  'Bewerken toestaan': 'Autoriser la modification',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Le destinataire peut modifier les fichiers originaux et voir les mises à jour. Cela inclut les fichiers déjà présents dans les sous-dossiers.',
+  'Kan bewerken': 'Peut modifier',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Choisissez une date et une heure dans les 90 prochains jours.',
+  'Delen via e-mailcode': 'Partager par e-mail',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Demandez au destinataire de sélectionner « E-mail et code » dans OciServe.',
+  'Toegang intrekken': 'Révoquer l’accès',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Le destinataire peut consulter et télécharger la version enregistrée à l’aide d’un code reçu par e-mail.',
+  'Alleen lezen instellen': 'Passer en lecture seule',
   'Repository kiezen…': 'Choisir un dépôt…',
   'Schrijfrechten': 'Droits d’écriture',
   'De forge antwoordt niet op tijd.': 'Le serveur Git n’a pas répondu à temps.',
@@ -736,8 +755,6 @@ const _dutchSourceAddFr = {
   'Vastgelegde versie': 'Version fixe',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'L’ajustement invalidera les déverrouillages existants. Les destinataires doivent rouvrir le lien.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Lecture seule. Sans heure de fin, un nouveau lien est valable sept jours ; maximum quatre-vingt-dix jours.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Instantané en lecture seule. Le déverrouillage est requis après la fermeture ou l\'expiration.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -806,7 +823,6 @@ const _dutchSourceAddFr = {
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe n\'a pas pu terminer la demande. Vérifiez la connexion et réessayez.',
   'OciServe-deellink openen': 'Ouvrir le lien de partage OciServe',
-  'OciServe-deellinks beheren': 'Gérer les liens de partage OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Les destinataires ne pourront plus récupérer les fichiers par la suite. Les copies déjà téléchargées continueront d\'exister.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

@@ -1563,6 +1563,24 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'A partilha por email não está disponível para esta organização.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administração no Keiko (novo separador)',
+  'Bestanden': 'Ficheiros',
+  'E-mailadres ontvanger': 'Email do destinatário',
+  'Bewerken toestaan': 'Permitir edição',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'O destinatário pode alterar os ficheiros originais e ver as atualizações. Isto inclui os ficheiros já existentes nas subpastas.',
+  'Kan bewerken': 'Pode editar',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Escolha uma data e hora nos próximos 90 dias.',
+  'Delen via e-mailcode': 'Partilhar por email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Peça ao destinatário que selecione «Email e código» no OciServe.',
+  'Toegang intrekken': 'Revogar acesso',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'O destinatário pode usar um código recebido por e-mail para ver e transferir a versão guardada.',
+  'Alleen lezen instellen': 'Definir como só de leitura',
   'Repository kiezen…': 'Escolher repositório…',
   'Schrijfrechten': 'Permissões de escrita',
   'De forge antwoordt niet op tijd.': 'O servidor Git não respondeu a tempo.',
@@ -1688,8 +1706,6 @@ const _dutchSourceAddPt = <String, String>{
   'Vastgelegde versie': 'Versão fixa',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'O ajuste invalidará os desbloqueios existentes. Os destinatários devem reabrir o link.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Somente leitura. Sem horário de término, um novo link é válido por sete dias; máximo noventa dias.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Instantâneo somente leitura. O re-desbloqueio é necessário após fechar ou expirar.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1757,7 +1773,6 @@ const _dutchSourceAddPt = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'A OciServe não conseguiu concluir a solicitação. Verifique a conexão e tente novamente.',
   'OciServe-deellink openen': 'Abra o link de compartilhamento do OciServe',
-  'OciServe-deellinks beheren': 'Gerenciar links de compartilhamento OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Os destinatários não poderão mais recuperar arquivos posteriormente. As cópias já baixadas continuarão a existir.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

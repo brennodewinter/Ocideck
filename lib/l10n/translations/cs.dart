@@ -1538,6 +1538,24 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Sdílení e-mailem není pro tuto organizaci dostupné.',
+  'Beheer in Keiko (nieuw tabblad)': 'Správa v Keiko (nová karta)',
+  'Bestanden': 'Soubory',
+  'E-mailadres ontvanger': 'E-mailová adresa příjemce',
+  'Bewerken toestaan': 'Povolit úpravy',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Příjemce může měnit původní soubory a vidí aktualizace. Platí to i pro stávající soubory v podsložkách.',
+  'Kan bewerken': 'Může upravovat',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Vyberte datum a čas v příštích 90 dnech.',
+  'Delen via e-mailcode': 'Sdílet e-mailem',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Požádejte příjemce, aby v OciServe vybral možnost „E-mail a kód“.',
+  'Toegang intrekken': 'Odebrat přístup',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Pomocí kódu z e-mailu si příjemce může uloženou verzi prohlédnout a stáhnout.',
+  'Alleen lezen instellen': 'Nastavit jen pro čtení',
   'Repository kiezen…': 'Vyberte repozitář…',
   'Schrijfrechten': 'Oprávnění k zápisu',
   'De forge antwoordt niet op tijd.': 'Server Git neodpověděl včas.',
@@ -1659,8 +1677,6 @@ const _dutchSourceAddCs = <String, String>{
   'Vastgelegde versie': 'Opravená verze',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Úprava zruší stávající odemknutí. Příjemci musí odkaz znovu otevřít.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Pouze pro čtení. Bez času ukončení je nový odkaz platný sedm dní; maximálně devadesát dní.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Snímek pouze pro čtení. Po uzavření nebo vypršení platnosti je nutné opětovné odemknutí.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1728,7 +1744,6 @@ const _dutchSourceAddCs = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe nemohl dokončit požadavek. Zkontrolujte připojení a zkuste to znovu.',
   'OciServe-deellink openen': 'Otevřete odkaz sdílení OciServe',
-  'OciServe-deellinks beheren': 'Spravujte odkazy sdílení OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Příjemci již poté nebudou moci načíst soubory. Již stažené kopie budou nadále existovat.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

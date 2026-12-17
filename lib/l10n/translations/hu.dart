@@ -1539,6 +1539,24 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Ennél a szervezetnél nem érhető el az e-mailes megosztás.',
+  'Beheer in Keiko (nieuw tabblad)': 'Kezelés a Keiko alkalmazásban (új lapon)',
+  'Bestanden': 'Fájlok',
+  'E-mailadres ontvanger': 'A címzett e-mail-címe',
+  'Bewerken toestaan': 'Szerkesztés engedélyezése',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'A címzett módosíthatja az eredeti fájlokat, és látja a frissítéseket. Ez az almappákban már meglévő fájlokra is vonatkozik.',
+  'Kan bewerken': 'Szerkesztheti',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Válasszon egy időpontot a következő 90 napon belül.',
+  'Delen via e-mailcode': 'Megosztás e-mailben',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Kérje meg a címzettet, hogy az OciServe felületén válassza az „E-mail-cím és kód” lehetőséget.',
+  'Toegang intrekken': 'Hozzáférés visszavonása',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'A címzett az e-mailben kapott kóddal megtekintheti és letöltheti a mentett verziót.',
+  'Alleen lezen instellen': 'Beállítás csak olvashatóként',
   'Repository kiezen…': 'Kódtár kiválasztása…',
   'Schrijfrechten': 'Írási jogosultságok',
   'De forge antwoordt niet op tijd.': 'A Git-kiszolgáló nem válaszolt időben.',
@@ -1661,8 +1679,6 @@ const _dutchSourceAddHu = <String, String>{
   'Vastgelegde versie': 'Fix verzió',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'A módosítás érvényteleníti a meglévő feloldásokat. A címzetteknek újra meg kell nyitniuk a linket.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Csak olvasható. Befejezési idő nélkül az új hivatkozás hét napig érvényes; legfeljebb kilencven nap.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Csak olvasható pillanatkép. Zárás vagy lejárat után újra fel kell oldani.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1729,8 +1745,6 @@ const _dutchSourceAddHu = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'Az OciServe nem tudta teljesíteni a kérést. Ellenőrizze a kapcsolatot, és próbálja újra.',
   'OciServe-deellink openen': 'Nyissa meg az OciServe megosztási hivatkozását',
-  'OciServe-deellinks beheren':
-      'Az OciServe megosztási hivatkozásainak kezelése',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'A címzettek ezután már nem tudják letölteni a fájlokat. A már letöltött másolatok továbbra is léteznek.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

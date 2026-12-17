@@ -611,6 +611,24 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Das Teilen per E-Mail ist für diese Organisation nicht verfügbar.',
+  'Beheer in Keiko (nieuw tabblad)': 'Verwaltung in Keiko (neuer Tab)',
+  'Bestanden': 'Dateien',
+  'E-mailadres ontvanger': 'E-Mail-Adresse des Empfängers',
+  'Bewerken toestaan': 'Bearbeitung erlauben',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Der Empfänger kann die Originaldateien ändern und sieht Aktualisierungen. Das gilt auch für vorhandene Dateien in Unterordnern.',
+  'Kan bewerken': 'Kann bearbeiten',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Wähle einen Zeitpunkt innerhalb der nächsten 90 Tage.',
+  'Delen via e-mailcode': 'Per E-Mail teilen',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Bitte den Empfänger, in OciServe „E-Mail und Code“ auszuwählen.',
+  'Toegang intrekken': 'Zugriff entziehen',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Wer die Freigabe erhält, kann mit einem Code aus der E-Mail die gespeicherte Version ansehen und herunterladen.',
+  'Alleen lezen instellen': 'Auf „Nur lesen“ setzen',
   'Repository kiezen…': 'Repository auswählen…',
   'Schrijfrechten': 'Schreibrechte',
   'De forge antwoordt niet op tijd.':
@@ -736,8 +754,6 @@ const _dutchSourceAddDe = {
   'Vastgelegde versie': 'Feste Version',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Durch die Anpassung werden bestehende Freischaltungen ungültig. Empfänger müssen den Link erneut öffnen.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Nur lesen. Ohne Endzeit ist ein neuer Link sieben Tage gültig; maximal neunzig Tage.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Schreibgeschützter Schnappschuss. Nach dem Schließen oder Ablauf ist eine erneute Entsperrung erforderlich.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -806,7 +822,6 @@ const _dutchSourceAddDe = {
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe konnte die Anfrage nicht abschließen. Überprüfen Sie die Verbindung und versuchen Sie es erneut.',
   'OciServe-deellink openen': 'Öffnen Sie den OciServe-Freigabelink',
-  'OciServe-deellinks beheren': 'Verwalten Sie OciServe-Freigabelinks',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Empfänger können die Dateien danach nicht mehr abrufen. Bereits heruntergeladene Kopien bleiben weiterhin bestehen.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

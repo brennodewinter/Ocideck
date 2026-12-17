@@ -1534,6 +1534,24 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Šai organizācijai kopīgošana pa e-pastu nav pieejama.',
+  'Beheer in Keiko (nieuw tabblad)': 'Pārvaldība lietotnē Keiko (jaunā cilnē)',
+  'Bestanden': 'Faili',
+  'E-mailadres ontvanger': 'Saņēmēja e-pasta adrese',
+  'Bewerken toestaan': 'Atļaut rediģēt',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Saņēmējs var mainīt sākotnējos failus un redzēt atjauninājumus. Tas attiecas arī uz esošajiem failiem apakšmapēs.',
+  'Kan bewerken': 'Var rediģēt',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Izvēlieties laiku nākamo 90 dienu laikā.',
+  'Delen via e-mailcode': 'Kopīgot pa e-pastu',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Lūdziet saņēmēju pakalpojumā OciServe izvēlēties “E-pasts un kods”.',
+  'Toegang intrekken': 'Atsaukt piekļuvi',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Saņēmējs var apskatīt un lejupielādēt saglabāto versiju, izmantojot e-pastā saņemto kodu.',
+  'Alleen lezen instellen': 'Atļaut tikai lasīšanu',
   'Repository kiezen…': 'Izvēlieties repozitoriju…',
   'Schrijfrechten': 'Rakstīšanas atļaujas',
   'De forge antwoordt niet op tijd.': 'Git serveris neatbildēja laikā.',
@@ -1657,8 +1675,6 @@ const _dutchSourceAddLv = <String, String>{
   'Vastgelegde versie': 'Fiksētā versija',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Pielāgošana padarīs spēkā esošās atbloķēšanas nederīgas. Adresātiem ir atkārtoti jāatver saite.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Tikai lasāms. Bez beigu laika jauna saite ir derīga septiņas dienas; maksimāli deviņdesmit dienas.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Tikai lasāms momentuzņēmums. Pēc aizvēršanas vai derīguma termiņa beigām ir nepieciešama atkārtota atbloķēšana.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1726,7 +1742,6 @@ const _dutchSourceAddLv = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe nevarēja pabeigt pieprasījumu. Pārbaudiet savienojumu un mēģiniet vēlreiz.',
   'OciServe-deellink openen': 'Atveriet OciServe koplietošanas saiti',
-  'OciServe-deellinks beheren': 'Pārvaldiet OciServe koplietošanas saites',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Pēc tam adresāti vairs nevarēs izgūt failus. Jau lejupielādētās kopijas turpinās pastāvēt.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

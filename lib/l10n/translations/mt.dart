@@ -1554,6 +1554,24 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Din l-organizzazzjoni ma tistax taqsam fajls bl-email.',
+  'Beheer in Keiko (nieuw tabblad)': 'Amministrazzjoni f’Keiko (tab ġdida)',
+  'Bestanden': 'Fajls',
+  'E-mailadres ontvanger': 'Indirizz tal-email tar-riċevitur',
+  'Bewerken toestaan': 'Ħalli lir-riċevitur jeditja',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Ir-riċevitur jista’ jbiddel il-fajls oriġinali u jara l-aġġornamenti. Dan japplika wkoll għall-fajls li diġà jinsabu fis-sottofolders.',
+  'Kan bewerken': 'Jista’ jeditja',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Agħżel ħin fid-90 jum li ġejjin.',
+  'Delen via e-mailcode': 'Aqsam bl-email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Itlob lir-riċevitur jagħżel “Email u kodiċi” f’OciServe.',
+  'Toegang intrekken': 'Irrevoka l-aċċess',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Ir-riċevitur jista’ jara u jniżżel il-verżjoni ssejvjata b’kodiċi li jirċievi bl-email.',
+  'Alleen lezen instellen': 'Ħalli l-qari biss',
   'Repository kiezen…': 'Agħżel repożitorju…',
   'Schrijfrechten': 'Permessi tal-kitba',
   'De forge antwoordt niet op tijd.': 'Is-server Git ma weġibx fil-ħin.',
@@ -1678,8 +1696,6 @@ const _dutchSourceAddMt = <String, String>{
   'Vastgelegde versie': 'Verżjoni fissa',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'L-aġġustament jinvalida l-unlocks eżistenti. Ir-riċevituri jridu jerġgħu jiftħu l-link.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Aqra biss. Mingħajr ħin tat-tmiem, rabta ġdida hija valida għal sebat ijiem; massimu disgħin jum.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Snapshot għall-qari biss. Il-ftuħ mill-ġdid huwa meħtieġ wara li jagħlaq jew jiskadi.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1748,7 +1764,6 @@ const _dutchSourceAddMt = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe ma setax ilesti t-talba. Iċċekkja l-konnessjoni u erġa\' pprova.',
   'OciServe-deellink openen': 'Iftaħ il-link tal-ishma ta\' OciServe',
-  'OciServe-deellinks beheren': 'Immaniġġja l-links tal-ishma ta\' OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Ir-riċevituri mhux se jkunu jistgħu aktar jirkupraw fajls wara. Kopji diġà mniżżla se jkomplu jeżistu.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

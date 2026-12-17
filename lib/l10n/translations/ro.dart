@@ -1552,6 +1552,24 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Partajarea prin e-mail nu este disponibilă pentru această organizație.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administrare în Keiko (filă nouă)',
+  'Bestanden': 'Fișiere',
+  'E-mailadres ontvanger': 'Adresa de e-mail a destinatarului',
+  'Bewerken toestaan': 'Permite editarea',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Destinatarul poate modifica fișierele originale și poate vedea actualizările. Sunt incluse și fișierele deja existente în subfoldere.',
+  'Kan bewerken': 'Poate edita',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Alege o dată și o oră în următoarele 90 de zile.',
+  'Delen via e-mailcode': 'Partajează prin e-mail',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Roagă destinatarul să selecteze „E-mail și cod” în OciServe.',
+  'Toegang intrekken': 'Revocă accesul',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Destinatarul poate folosi un cod primit prin e-mail pentru a vedea și a descărca versiunea salvată.',
+  'Alleen lezen instellen': 'Permite doar citirea',
   'Repository kiezen…': 'Alege un depozit…',
   'Schrijfrechten': 'Permisiuni de scriere',
   'De forge antwoordt niet op tijd.': 'Serverul Git nu a răspuns la timp.',
@@ -1675,8 +1693,6 @@ const _dutchSourceAddRo = <String, String>{
   'Vastgelegde versie': 'Versiune fixă',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Ajustarea va invalida deblocările existente. Destinatarii trebuie să redeschidă linkul.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Numai citire. Fără oră de încheiere, un nou link este valabil timp de șapte zile; maxim nouăzeci de zile.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Instantaneu numai pentru citire. Re-deblocarea este necesară după închidere sau expirare.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1744,7 +1760,6 @@ const _dutchSourceAddRo = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe nu a putut finaliza solicitarea. Verificați conexiunea și încercați din nou.',
   'OciServe-deellink openen': 'Deschideți linkul de partajare OciServe',
-  'OciServe-deellinks beheren': 'Gestionați linkurile de partajare OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Destinatarii nu vor mai putea prelua fișierele ulterior. Copiile deja descărcate vor continua să existe.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

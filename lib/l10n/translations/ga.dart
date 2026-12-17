@@ -1566,6 +1566,24 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Níl comhroinnt trí ríomhphost ar fáil don eagraíocht seo.',
+  'Beheer in Keiko (nieuw tabblad)': 'Riarachán in Keiko (cluaisín nua)',
+  'Bestanden': 'Comhaid',
+  'E-mailadres ontvanger': 'Seoladh ríomhphoist an fhaighteora',
+  'Bewerken toestaan': 'Ceadaigh eagarthóireacht',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Is féidir leis an bhfaighteoir na comhaid bhunaidh a athrú agus nuashonruithe a fheiceáil. Baineann sé seo leis na comhaid atá sna fofhillteáin cheana féin freisin.',
+  'Kan bewerken': 'Is féidir eagarthóireacht a dhéanamh',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Roghnaigh am laistigh de na 90 lá atá romhainn.',
+  'Delen via e-mailcode': 'Comhroinn trí ríomhphost',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Iarr ar an bhfaighteoir “Ríomhphost agus cód” a roghnú in OciServe.',
+  'Toegang intrekken': 'Cúlghair an rochtain',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Is féidir leis an bhfaighteoir an leagan sábháilte a fheiceáil agus a íoslódáil le cód a sheoltar trí ríomhphost.',
+  'Alleen lezen instellen': 'Ceadaigh léamh amháin',
   'Repository kiezen…': 'Roghnaigh stór…',
   'Schrijfrechten': 'Ceadanna scríofa',
   'De forge antwoordt niet op tijd.': 'Níor fhreagair an freastalaí Git in am.',
@@ -1690,8 +1708,6 @@ const _dutchSourceAddGa = <String, String>{
   'Vastgelegde versie': 'Leagan seasta',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Déanfaidh coigeartú díghlasáil reatha neamhbhailí. Ní mór d’fhaighteoirí an nasc a athoscailt.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Léigh amháin. Gan am críochnaithe, tá nasc nua bailí ar feadh seacht lá; nócha lá ar a mhéad.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Léiriú inléite amháin. Tá gá le hathdhíghlasáil tar éis dúnadh nó dul in éag.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1760,7 +1776,6 @@ const _dutchSourceAddGa = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'Ní raibh OciServe in ann an t-iarratas a chomhlánú. Seiceáil an nasc agus bain triail eile as.',
   'OciServe-deellink openen': 'Oscail nasc comhroinnte OciServe',
-  'OciServe-deellinks beheren': 'Bainistigh naisc scaireanna OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Ní bheidh faighteoirí in ann comhaid a aisghabháil ina dhiaidh sin. Leanfaidh cóipeanna a íoslódáladh cheana de bheith ann.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

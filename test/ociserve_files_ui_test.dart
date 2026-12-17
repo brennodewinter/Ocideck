@@ -133,6 +133,9 @@ class Session extends OciServeNotifier {
     Future<T> Function(OciServeApi, String) operation, {
     OciServeRequestScope? scope,
   }) => operation(api, 'not-a-real-token');
+  void switchAccount() => state = initial.copyWith(
+    account: const OciServeAccount(id: 'b', memberships: memberships),
+  );
   void signOut() =>
       state = const OciServeState(status: OciServeStatus.signedOut);
 }
@@ -177,7 +180,250 @@ Future<ProviderContainer> host(
   return container;
 }
 
+const editable = CatalogEntry(
+  id: '12345678-1234-4234-8234-123456789abf',
+  name: 'Bron.md',
+  directory: false,
+  canShare: true,
+  canWrite: true,
+);
+
+class ShareApi extends Api {
+  String? recipient, password;
+  bool? write;
+  DateTime? expiry;
+  final requests = <String>[];
+  Completer<void>? pending;
+  int revision = 0;
+
+  ManagedFileShare get result => ManagedFileShare(
+    id: file.id,
+    rootId: editable.id,
+    targetName: editable.name,
+    expiresAt: expiry!,
+    status: 'active',
+    passwordProtected: password?.isNotEmpty == true,
+    revision: revision,
+    canShare: true,
+    emailShare: recipient != null,
+    canWrite: write ?? false,
+    link: 'https://files.example/secret',
+  );
+
+  @override
+  Future<ManagedSharePage> fileShares({
+    required String accessToken,
+    required String organizationId,
+    String? cursor,
+  }) async => ManagedSharePage([], null);
+
+  @override
+  Future<ManagedFileShare> createFileShare({
+    required String accessToken,
+    required String organizationId,
+    required String fileId,
+    required String requestKey,
+    DateTime? expiresAt,
+    String password = '',
+    String? recipientEmail,
+    bool canWrite = false,
+  }) async {
+    recipient = recipientEmail;
+    this.password = password;
+    write = canWrite;
+    expiry = expiresAt;
+    revision = 1;
+    requests.add(requestKey);
+    await pending?.future;
+    return result;
+  }
+
+  @override
+  Future<ManagedFileShare> updateFileShare({
+    required String accessToken,
+    required String organizationId,
+    required ManagedFileShare share,
+    DateTime? expiresAt,
+    String? password,
+    bool clearPassword = false,
+    bool rotate = false,
+    bool? canWrite,
+  }) async {
+    expect(share.revision, revision);
+    expect(password, isNull);
+    expect(clearPassword || rotate, isFalse);
+    if (expiresAt != null) expect(canWrite, isNull);
+    write = canWrite ?? write;
+    expiry = expiresAt ?? expiry;
+    revision++;
+    return result;
+  }
+}
+
+Future<void> tapControl(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  const sharing = OciServeFileShares(organizationId: 'org-a', target: editable);
+  const emailTitle = 'Delen via e-mailcode';
+  const email = 'editor@example.test';
+  const submit = 'Bevestigen';
+
+  testWidgets(
+    'E-maildeling is standaard alleen-lezen met een lokale eindtijd en een korte referentie',
+    (tester) async {
+      final api = ShareApi();
+      await host(tester, api, sharing);
+      await tapControl(tester, find.text(emailTitle));
+      expect(find.text('Optioneel wachtwoord'), findsNothing);
+      expect(
+        tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
+        isFalse,
+      );
+      await tapControl(tester, find.text(submit));
+      expect(find.text('Dit is geen geldig e-mailadres.'), findsOneWidget);
+      expect(api.requests, isEmpty);
+      await tester.enterText(find.byType(TextField), ' $email ');
+      await tapControl(tester, find.text(submit));
+      expect(api.recipient, email);
+      expect(api.password, isEmpty);
+      expect(api.write, isFalse);
+      expect(api.expiry!.isUtc, isTrue);
+      expect(
+        api.expiry!.difference(DateTime.now()).inMinutes,
+        closeTo(7 * 24 * 60, 2),
+      );
+      expect(find.textContaining('Alleen-lezen · #56789abc'), findsOneWidget);
+      expect(find.textContaining('Geldig tot'), findsOneWidget);
+      expect(find.textContaining('secret'), findsNothing);
+      expect(find.text('Deellink kopiëren'), findsNothing);
+      await tapControl(tester, find.byType(PopupMenuButton<String>));
+      expect(find.text('Alleen lezen instellen'), findsNothing);
+      expect(find.text('Nieuwe link uitgeven'), findsNothing);
+      await tapControl(tester, find.text('Intrekken'));
+      await tapControl(tester, find.text(submit));
+      expect(api.revoked, isTrue);
+      expect(find.textContaining('#56789abc'), findsNothing);
+    },
+  );
+  testWidgets(
+    'Datum en tijd aanpassen houdt schrijfrecht vast en terugzetten naar lezen gebruikt de laatste revisie',
+    (tester) async {
+      final api = ShareApi();
+      await host(tester, api, sharing);
+      await tapControl(tester, find.text(emailTitle));
+      await tester.enterText(find.byType(TextField), email);
+      await tapControl(tester, find.text('Bewerken toestaan'));
+      await tapControl(tester, find.text(submit));
+      expect(api.write, isTrue);
+      expect(api.password, isEmpty);
+      expect(find.textContaining('Kan bewerken'), findsOneWidget);
+      await tapControl(tester, find.byType(PopupMenuButton<String>));
+      await tapControl(tester, find.text('Einddatum en tijd'));
+      expect(find.byType(TextField), findsNothing);
+      final old = api.expiry!.toLocal();
+      final selected = DateTime(old.year, old.month, old.day + 1);
+      await tapControl(tester, find.byIcon(Icons.calendar_today_outlined));
+      final calendar = find.byType(CalendarDatePicker);
+      tester.widget<CalendarDatePicker>(calendar).onDateChanged(selected);
+      await tester.pump();
+      final ok = MaterialLocalizations.of(
+        tester.element(calendar),
+      ).okButtonLabel;
+      await tapControl(tester, find.text(ok));
+      await tapControl(tester, find.byIcon(Icons.access_time));
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      await tapControl(tester, find.text(ok));
+      await tapControl(tester, find.text(submit));
+      expect(api.revision, 2);
+      expect(api.write, isTrue);
+      expect(
+        api.expiry,
+        DateTime(
+          old.year,
+          old.month,
+          old.day + 1,
+          old.hour,
+          old.minute,
+        ).toUtc(),
+      );
+      await tapControl(tester, find.byType(PopupMenuButton<String>));
+      await tapControl(tester, find.text('Alleen lezen instellen'));
+      expect(api.write, isTrue);
+      await tapControl(tester, find.text(submit));
+      expect(api.revision, 3);
+      expect(api.write, isFalse);
+      expect(find.textContaining('Alleen-lezen'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'E-mail zonder schrijfrechten en wachtwoordlink blijven gescheiden',
+    (tester) async {
+      final api = ShareApi();
+      await host(
+        tester,
+        api,
+        const OciServeFileShares(organizationId: 'org-a', target: folder),
+      );
+      await tapControl(tester, find.text(emailTitle));
+      expect(find.text('Bewerken toestaan'), findsNothing);
+      await tester.enterText(find.byType(TextField), email);
+      await tapControl(tester, find.text(submit));
+      expect(api.write, isFalse);
+      await tapControl(tester, find.text('Deellink maken'));
+      expect(find.text('E-mailadres ontvanger'), findsNothing);
+      expect(find.text('Bewerken toestaan'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'test-only');
+      await tapControl(tester, find.text(submit));
+      expect(api.requests.toSet(), hasLength(2));
+      expect(api.write, isFalse);
+      expect(api.recipient, isNull);
+      expect(api.password, 'test-only');
+      expect(find.text('Deellink kopiëren'), findsOneWidget);
+    },
+  );
+  testWidgets('Accountwissel sluit het deelvenster met adres en datumkiezer', (
+    tester,
+  ) async {
+    final api = ShareApi();
+    final scope = await host(tester, api, sharing);
+    await tapControl(tester, find.text(emailTitle));
+    await tester.enterText(find.byType(TextField), email);
+    await tapControl(tester, find.byIcon(Icons.calendar_today_outlined));
+    (scope.read(ociServeProvider.notifier) as Session).switchAccount();
+    await tester.pumpAndSettle();
+    expect(find.byType(CalendarDatePicker), findsNothing);
+    expect(find.text(email), findsNothing);
+    expect(find.text(editable.name), findsNothing);
+    expect(
+      find.text('De sessie is gewijzigd. Open de bron opnieuw.'),
+      findsOneWidget,
+    );
+    expect(api.requests, isEmpty);
+  });
+  testWidgets('Laat antwoord na uitloggen toont geen deellink of referentie', (
+    tester,
+  ) async {
+    final api = ShareApi()..pending = Completer<void>();
+    final scope = await host(tester, api, sharing);
+    await tapControl(tester, find.text('Deellink maken'));
+    await tester.tap(find.text(submit));
+    await tester.pump();
+    expect(api.requests, hasLength(1));
+    (scope.read(ociServeProvider.notifier) as Session).signOut();
+    api.pending!.complete();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('#56789abc'), findsNothing);
+    expect(find.textContaining('secret'), findsNothing);
+    expect(
+      find.text('De sessie is gewijzigd. Open de bron opnieuw.'),
+      findsOneWidget,
+    );
+  });
+
   for (final target in [file, folder]) {
     testWidgets('Deelvenster bewaakt eigendom van ${target.name}', (
       tester,

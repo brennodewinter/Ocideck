@@ -2383,6 +2383,24 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Bu kuruluşta e-postayla paylaşım kullanılamıyor.',
+  'Beheer in Keiko (nieuw tabblad)': 'Yönetim için Keiko’yu aç (yeni sekme)',
+  'Bestanden': 'Dosyalar',
+  'E-mailadres ontvanger': 'Alıcının e-posta adresi',
+  'Bewerken toestaan': 'Düzenlemeye izin ver',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Alıcı orijinal dosyaları değiştirebilir ve güncellemeleri görebilir. Bu izin alt klasörlerdeki mevcut dosyalar için de geçerlidir.',
+  'Kan bewerken': 'Düzenleyebilir',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Önümüzdeki 90 gün içinde bir tarih ve saat seçin.',
+  'Delen via e-mailcode': 'E-postayla paylaş',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Alıcıdan OciServe’de “E-posta ve kod” seçeneğini seçmesini isteyin.',
+  'Toegang intrekken': 'Erişimi kaldır',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Alıcı, e-postayla gelen kodu kullanarak kaydedilen sürümü görüntüleyebilir ve indirebilir.',
+  'Alleen lezen instellen': 'Salt okunur yap',
   'Repository kiezen…': 'Depo seç…',
   'Schrijfrechten': 'Yazma izinleri',
   'De forge antwoordt niet op tijd.': 'Git sunucusu zamanında yanıt vermedi.',
@@ -2501,8 +2519,6 @@ const _dutchSourceAddTr = <String, String>{
   'Vastgelegde versie': 'Sabit versiyon',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Ayarlama mevcut kilit açma işlemlerini geçersiz kılacaktır. Alıcıların bağlantıyı yeniden açması gerekir.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Salt okunur. Bitiş zamanı olmadığında yeni bağlantı yedi gün boyunca geçerlidir; maksimum doksan gün.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Salt okunur anlık görüntü. Kapandıktan veya süresi dolduktan sonra yeniden kilit açma işlemi yapılması gerekir.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -2569,7 +2585,6 @@ const _dutchSourceAddTr = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe isteği tamamlayamadı. Bağlantıyı kontrol edip tekrar deneyin.',
   'OciServe-deellink openen': 'OciServe paylaşım bağlantısını açın',
-  'OciServe-deellinks beheren': 'OciServe paylaşım bağlantılarını yönetin',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Alıcılar artık dosyaları daha sonra alamayacaktır. Halihazırda indirilmiş olan kopyalar mevcut olmaya devam edecektir.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

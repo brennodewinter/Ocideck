@@ -1557,6 +1557,24 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Споделянето по имейл не е достъпно за тази организация.',
+  'Beheer in Keiko (nieuw tabblad)': 'Управление в Keiko (нов раздел)',
+  'Bestanden': 'Файлове',
+  'E-mailadres ontvanger': 'Имейл адрес на получателя',
+  'Bewerken toestaan': 'Разрешаване на редактиране',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Получателят може да променя оригиналните файлове и да вижда актуализациите. Това важи и за съществуващите файлове в подпапките.',
+  'Kan bewerken': 'Може да редактира',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Изберете дата и час през следващите 90 дни.',
+  'Delen via e-mailcode': 'Споделяне по имейл',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Помолете получателя да избере „Имейл и код“ в OciServe.',
+  'Toegang intrekken': 'Отнемане на достъпа',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'С кода, получен по имейл, получателят може да преглежда и изтегля запазената версия.',
+  'Alleen lezen instellen': 'Задаване само за четене',
   'Repository kiezen…': 'Изберете хранилище…',
   'Schrijfrechten': 'Права за запис',
   'De forge antwoordt niet op tijd.': 'Git сървърът не отговори навреме.',
@@ -1679,8 +1697,6 @@ const _dutchSourceAddBg = <String, String>{
   'Vastgelegde versie': 'Фиксирана версия',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Корекцията ще обезсили съществуващите отключвания. Получателите трябва да отворят отново връзката.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Само за четене. Без краен час нова връзка е валидна седем дни; максимум деветдесет дни.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Моментна снимка само за четене. Необходимо е повторно отключване след затваряне или изтичане.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1747,8 +1763,6 @@ const _dutchSourceAddBg = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe не успя да изпълни заявката. Проверете връзката и опитайте отново.',
   'OciServe-deellink openen': 'Отворете връзката за споделяне на OciServe',
-  'OciServe-deellinks beheren':
-      'Управление на връзките за споделяне на OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Получателите вече няма да могат да извличат файлове след това. Вече изтеглените копия ще продължат да съществуват.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

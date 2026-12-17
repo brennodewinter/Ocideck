@@ -8,6 +8,7 @@ import '../../utils/error_snackbar.dart';
 import '../../utils/log.dart';
 import '../../services/ociserve/ociserve_gateway.dart';
 import '../../state/ociserve_provider.dart';
+import '../../services/ociserve/ociserve_http.dart';
 import 'ociserve_file_browser.dart' show ociServeFileError;
 import 'ociserve_passkeys_button.dart';
 
@@ -34,33 +35,37 @@ class OciServeFileShares extends ConsumerStatefulWidget {
 
 class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
   List<ManagedFileShare> _shares = [];
-  String? _cursor, _error, _link;
+  String? _cursor, _error, _link, _receipt;
+  final _scope = OciServeRequestScope();
   bool _busy = false, _invalidated = false, _uncertainCreate = false;
+  bool _uncertainEmail = false;
   int _epoch = 0;
   // Retained across retries in this dialog. A lost response never creates a
   // second invisible link. Management recovers through list + rotation.
-  final _createKey = const Uuid().v4();
+  var _createKey = const Uuid().v4();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _load();
+      if (mounted && _authorized) _load();
     });
   }
 
   @override
   void dispose() {
     ++_epoch;
+    _scope.cancel();
     _link = null;
     super.dispose();
   }
 
   Future<T> _call<T>(Future<T> Function(OciServeApi, String) operation) => ref
       .read(ociServeProvider.notifier)
-      .fileOperation(widget.organizationId, operation);
+      .fileOperation(widget.organizationId, operation, scope: _scope);
 
   Future<void> _run(Future<void> Function() action) async {
+    if (!_authorized || _busy) return;
     final epoch = ++_epoch;
     setState(() {
       _busy = true;
@@ -89,28 +94,43 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
     setState(() {
       _shares = more ? [..._shares, ...page.items] : page.items;
       _cursor = page.nextCursor;
+      if (!more) {
+        _receipt = null;
+        if (_uncertainEmail) {
+          _uncertainCreate = _uncertainEmail = false;
+          _createKey = const Uuid().v4();
+        }
+      }
     });
   });
 
+  bool _hasAccess(OciServeState session) =>
+      session.authenticated &&
+      session.memberships.any(
+        (m) =>
+            m.organizationId == widget.organizationId &&
+            m.isActive &&
+            m.canShareFiles,
+      );
+
+  bool get _authorized =>
+      !_invalidated && _hasAccess(ref.read(ociServeProvider));
+
   bool get _canCreate {
-    final session = ref.read(ociServeProvider);
     final target = widget.target;
-    return !_invalidated &&
-        target != null &&
+    return target != null &&
         target.id != 'root' &&
         target.canShare &&
-        session.authenticated &&
-        session.memberships.any(
-          (m) =>
-              m.organizationId == widget.organizationId &&
-              m.isActive &&
-              m.canShareFiles,
-        );
+        _authorized;
   }
 
-  Future<void> _create() async {
-    if (!_canCreate) return;
-    final options = await _ShareOptions.show(context, target: widget.target);
+  Future<void> _create({required bool email}) async {
+    if (!_canCreate || _uncertainCreate) return;
+    final options = await _ShareOptions.show(
+      context,
+      target: widget.target,
+      email: email,
+    );
     if (options == null) return;
     if (!mounted || !_canCreate) {
       options.clear();
@@ -126,16 +146,38 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
             requestKey: _createKey,
             expiresAt: options.expiry,
             password: options.password ?? '',
+            recipientEmail: options.recipient,
+            canWrite: options.canWrite,
           ),
         );
         if (!mounted || _invalidated) return;
         setState(() {
-          _link = result.canShare ? result.link : null;
+          _link = !email && !result.emailShare && result.canShare
+              ? result.link
+              : null;
+          _receipt = email && result.emailShare ? result.id : null;
           _shares = [result, ..._shares.where((s) => s.id != result.id)];
-          _uncertainCreate = true;
+          _createKey = const Uuid().v4();
         });
       } catch (e) {
-        if (mounted) setState(() => _uncertainCreate = true);
+        if (!mounted || _invalidated) return;
+        final status = e is OciServeException ? e.statusCode : null;
+        if (email && status == 503) {
+          setState(() {
+            _link = _receipt = null;
+            _error = context.l10n.d(
+              'Delen via e-mail is niet beschikbaar voor deze organisatie.',
+            );
+          });
+          return;
+        }
+        if (status == null || status >= 500) {
+          setState(() {
+            _link = _receipt = null;
+            _uncertainCreate = true;
+            _uncertainEmail = email;
+          });
+        }
         rethrow;
       } finally {
         options.clear();
@@ -143,8 +185,19 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
     });
   }
 
-  Future<void> _update(ManagedFileShare share, {bool rotate = false}) async {
-    if (!share.canShare) return;
+  Future<void> _update(
+    ManagedFileShare share, {
+    bool rotate = false,
+    bool readOnly = false,
+  }) async {
+    if (!_authorized || !share.canShare || share.status != 'active') return;
+    if (rotate && share.emailShare) return;
+    if (readOnly &&
+        (!share.emailShare ||
+            !share.canWrite ||
+            !await _confirm('Alleen lezen instellen', _description(share)))) {
+      return;
+    }
     if (rotate &&
         !await _confirm(
           'Nieuwe link uitgeven?',
@@ -153,10 +206,14 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
       return;
     }
     if (!mounted || _invalidated) return;
-    final options = rotate
+    final options = rotate || readOnly
         ? null
-        : await _ShareOptions.show(context, share: share);
-    if (!rotate && options == null) return;
+        : await _ShareOptions.show(
+            context,
+            share: share,
+            email: share.emailShare,
+          );
+    if (!rotate && !readOnly && options == null) return;
     if (!mounted || _invalidated) {
       options?.clear();
       return;
@@ -169,6 +226,7 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
             organizationId: widget.organizationId,
             share: share,
             rotate: rotate,
+            canWrite: readOnly ? false : null,
             expiresAt: options?.expiry,
             password: options?.password,
             clearPassword: options?.clearPassword ?? false,
@@ -176,7 +234,10 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
         );
         if (!mounted || _invalidated) return;
         setState(() {
-          _link = result.canShare ? result.link : null;
+          _link = !share.emailShare && !result.emailShare && result.canShare
+              ? result.link
+              : null;
+          _receipt = null;
           _shares = [for (final s in _shares) s.id == result.id ? result : s];
         });
       } finally {
@@ -206,8 +267,9 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
       false;
 
   Future<void> _revoke(ManagedFileShare share) async {
+    if (!_authorized || share.status != 'active') return;
     if (!await _confirm(
-      'Deellink intrekken?',
+      share.emailShare ? 'Toegang intrekken' : 'Deellink intrekken?',
       'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.',
     )) {
       return;
@@ -223,7 +285,7 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
       );
       if (!mounted || _invalidated) return;
       setState(() {
-        _link = null;
+        _link = _receipt = null;
         _shares = [
           for (final s in _shares)
             if (s.id != share.id) s,
@@ -261,24 +323,145 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
     }
   }
 
+  String _description(ManagedFileShare share) {
+    final l10n = context.l10n;
+    final reference = _reference(share);
+    final access = share.emailShare
+        ? '${l10n.d('E-mail')} · ${l10n.d(share.canWrite ? 'Kan bewerken' : 'Alleen-lezen')}'
+        : l10n.d(
+            share.passwordProtected ? 'Met wachtwoord' : 'Zonder wachtwoord',
+          );
+    return '$access · $reference\n${_status(share.status)} · ${l10n.d('Geldig tot')} ${_localExpiry(context, share.expiresAt)}';
+  }
+
+  Widget _item(ManagedFileShare share) {
+    final l10n = context.l10n;
+    final description = _description(share);
+    final snapshot = l10n
+        .d('Momentopname: {items} onderdelen, {bytes} bytes')
+        .replaceAll('{items}', '${share.snapshotItems}')
+        .replaceAll('{bytes}', '${share.snapshotBytes}');
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: _receipt == share.id
+          ? Icon(Icons.check_circle_outline, semanticLabel: l10n.d('Gelukt'))
+          : null,
+      title: Text(
+        share.targetName.isEmpty
+            ? '${l10n.d('Vastgelegde versie')} ${share.rootId}'
+            : share.targetName,
+      ),
+      subtitle: Text('$description\n$snapshot'),
+      trailing: share.status == 'active'
+          ? PopupMenuButton<String>(
+              enabled: !_busy && _authorized,
+              tooltip: l10n.d(
+                share.emailShare ? 'Aanpassen' : 'Deellink beheren',
+              ),
+              onSelected: (action) {
+                if (!_authorized) return;
+                switch (action) {
+                  case 'edit':
+                    _update(share);
+                  case 'rotate':
+                    _update(share, rotate: true);
+                  case 'read':
+                    _update(share, readOnly: true);
+                  case 'revoke':
+                    _revoke(share);
+                }
+              },
+              itemBuilder: (_) => [
+                if (share.canShare)
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Text(
+                      l10n.d(
+                        share.emailShare ? 'Einddatum en tijd' : 'Aanpassen',
+                      ),
+                    ),
+                  ),
+                if (share.canShare && share.emailShare && share.canWrite)
+                  PopupMenuItem(
+                    value: 'read',
+                    child: Text(l10n.d('Alleen lezen instellen')),
+                  ),
+                if (share.canShare && !share.emailShare)
+                  PopupMenuItem(
+                    value: 'rotate',
+                    child: Text(l10n.d('Nieuwe link uitgeven')),
+                  ),
+                PopupMenuItem(
+                  value: 'revoke',
+                  child: Text(l10n.d('Intrekken')),
+                ),
+              ],
+            )
+          : null,
+    );
+  }
+
+  Widget _createButtons(CatalogEntry target) {
+    final l10n = context.l10n;
+    final enabled = !_busy && !_uncertainCreate;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(target.name, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          l10n.d(
+            'De server deelt de gepubliceerde versie. Lokale wijzigingen worden niet geüpload.',
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              onPressed: enabled ? () => _create(email: true) : null,
+              icon: const Icon(Icons.mail_outline),
+              label: Text(l10n.d('Delen via e-mailcode')),
+            ),
+            OutlinedButton.icon(
+              onPressed: enabled ? () => _create(email: false) : null,
+              icon: const Icon(Icons.link),
+              label: Text(l10n.d('Deellink maken')),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  void _invalidate() {
+    ++_epoch;
+    _scope.cancel();
+    setState(() {
+      _invalidated = true;
+      _link = _receipt = _cursor = null;
+      _shares = [];
+      _busy = _uncertainCreate = false;
+      _error = context.l10n.d('De sessie is gewijzigd. Open de bron opnieuw.');
+    });
+    // Ook invoer en datumkiezers boven dit venster horen bij de oude sessie.
+    final dialog = ModalRoute.of(context);
+    if (dialog != null && dialog.isActive && !dialog.isCurrent) {
+      Navigator.of(context).popUntil((route) => route == dialog);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(ociServeProvider, (old, next) {
-      if (old != null &&
+      if (!_invalidated &&
+          old != null &&
           (old.settings != next.settings ||
               old.account?.id != next.account?.id ||
-              old.authenticated != next.authenticated ||
-              old.status != next.status)) {
-        ++_epoch;
-        setState(() {
-          _invalidated = true;
-          _link = null;
-          _shares = [];
-          _busy = false;
-          _error = context.l10n.d(
-            'De sessie is gewijzigd. Open de bron opnieuw.',
-          );
-        });
+              old.status != next.status ||
+              !_hasAccess(next))) {
+        _invalidate();
       }
     });
     final l10n = context.l10n;
@@ -287,116 +470,60 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
         .where((m) => m.organizationId == widget.organizationId)
         .firstOrNull;
     return AlertDialog(
-      title: Text(l10n.d('OciServe-deellinks beheren')),
+      title: Text('${l10n.d('OciServe-bestanden')} · ${l10n.d('Delen')}'),
       content: SizedBox(
         width: 650,
         height: 440,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: ListView(
           children: [
-            Text(org?.name ?? widget.organizationId),
-            if (widget.target case final target?) ...[
-              Text(target.name),
-              Text(
-                l10n.d(
-                  target.directory
-                      ? 'De server legt deze map en maximaal 2.000 items vast als alleen-lezen snapshot. Latere wijzigingen vallen buiten deze link.'
-                      : 'De server deelt de gepubliceerde versie. Lokale wijzigingen worden niet geüpload.',
-                ),
-              ),
-            ],
-            Text(
-              l10n.d(
-                'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.',
-              ),
-            ),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null)
               Semantics(liveRegion: true, child: CopyableMessage(_error!)),
-            if (_uncertainCreate)
-              Text(
-                l10n.d(
-                  'Vernieuw de lijst als het resultaat onzeker is. Geef vanuit de bestaande share een nieuwe link uit; maak geen tweede share.',
+            if (!_invalidated && !_authorized)
+              CopyableMessage(
+                l10n.d('U hebt geen toegang tot deze bestanden of deze actie.'),
+              ),
+            if (_authorized) ...[
+              Text(org?.name ?? widget.organizationId),
+              if (_canCreate) _createButtons(widget.target!),
+              if (_uncertainCreate && !_uncertainEmail)
+                Text(
+                  l10n.d(
+                    'Vernieuw de lijst als het resultaat onzeker is. Geef vanuit de bestaande share een nieuwe link uit; maak geen tweede share.',
+                  ),
                 ),
-              ),
-            if (_link case final link?) ...[
-              SelectableText(link),
-              TextButton.icon(
-                onPressed: _copy,
-                icon: const Icon(Icons.copy),
-                label: Text(l10n.d('Deellink kopiëren')),
-              ),
-            ],
-            Expanded(
-              child: ListView(
-                children: [
-                  for (final share in _shares)
-                    ListTile(
-                      title: Text(
-                        share.targetName.isEmpty
-                            ? '${l10n.d('Vastgelegde versie')} ${share.rootId}'
-                            : share.targetName,
-                      ),
-                      subtitle: Text(
-                        '${_status(share.status)} · ${share.expiresAt.toLocal()} (${share.expiresAt.toLocal().timeZoneName})\n${share.expiresAt.toIso8601String()} · ${l10n.d(share.passwordProtected ? 'Met wachtwoord' : 'Zonder wachtwoord')} · ${l10n.d('Momentopname: {items} onderdelen, {bytes} bytes').replaceAll('{items}', '${share.snapshotItems}').replaceAll('{bytes}', '${share.snapshotBytes}')}',
-                      ),
-                      trailing: share.status == 'active'
-                          ? PopupMenuButton<String>(
-                              enabled: !_busy && !_invalidated,
-                              tooltip: l10n.d('Deellink beheren'),
-                              onSelected: (action) {
-                                switch (action) {
-                                  case 'edit':
-                                    _update(share);
-                                  case 'rotate':
-                                    _update(share, rotate: true);
-                                  case 'revoke':
-                                    _revoke(share);
-                                }
-                              },
-                              itemBuilder: (_) => [
-                                if (share.canShare)
-                                  PopupMenuItem(
-                                    value: 'edit',
-                                    child: Text(l10n.d('Aanpassen')),
-                                  ),
-                                if (share.canShare)
-                                  PopupMenuItem(
-                                    value: 'rotate',
-                                    child: Text(l10n.d('Nieuwe link uitgeven')),
-                                  ),
-                                PopupMenuItem(
-                                  value: 'revoke',
-                                  child: Text(l10n.d('Intrekken')),
-                                ),
-                              ],
-                            )
-                          : null,
+              if (_link case final link?) ...[
+                SelectableText(link),
+                TextButton.icon(
+                  onPressed: _copy,
+                  icon: const Icon(Icons.copy),
+                  label: Text(l10n.d('Deellink kopiëren')),
+                ),
+              ],
+              if (_receipt != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.d(
+                      'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.',
                     ),
-                  if (_cursor case final cursor?)
-                    if (cursor.isNotEmpty)
-                      TextButton(
-                        onPressed: _busy ? null : () => _load(more: true),
-                        child: Text(l10n.d('Volgende pagina')),
-                      ),
-                ],
-              ),
-            ),
+                  ),
+                ),
+              for (final share in _shares) _item(share),
+              if (_cursor?.isNotEmpty == true)
+                TextButton(
+                  onPressed: _busy ? null : () => _load(more: true),
+                  child: Text(l10n.d('Volgende pagina')),
+                ),
+            ],
           ],
         ),
       ),
       actions: [
         if (state.errorCode == 'web_step_up_required')
           OciServePasskeysButton(enabled: !_busy),
-        if (_canCreate)
-          FilledButton(
-            onPressed: _busy || _invalidated || _uncertainCreate
-                ? null
-                : _create,
-            child: Text(l10n.d('Deellink maken')),
-          ),
         TextButton(
-          onPressed: _busy || _invalidated ? null : _load,
+          onPressed: _busy || !_authorized ? null : _load,
           child: Text(l10n.d('Vernieuwen')),
         ),
         TextButton(
@@ -408,25 +535,44 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
   }
 }
 
+String _reference(ManagedFileShare share) {
+  final id = share.id;
+  return '#${id.length > 8 ? id.substring(id.length - 8) : id}';
+}
+
+String _localExpiry(BuildContext context, DateTime instant) {
+  final date = instant.toLocal();
+  final material = MaterialLocalizations.of(context);
+  return '${material.formatCompactDate(date)} ${TimeOfDay.fromDateTime(date).format(context)} (${date.timeZoneName})';
+}
+
 class _ShareInput {
-  _ShareInput(this.expiry, this.password, this.clearPassword);
-  final DateTime? expiry;
-  String? password;
-  final bool clearPassword;
-  void clear() => password = null;
+  _ShareInput(
+    this.expiry,
+    this.password,
+    this.clearPassword,
+    this.recipient,
+    this.canWrite,
+  );
+  final DateTime expiry;
+  String? password, recipient;
+  final bool clearPassword, canWrite;
+  void clear() => password = recipient = null;
 }
 
 class _ShareOptions extends StatefulWidget {
-  const _ShareOptions({this.target, this.share});
+  const _ShareOptions({this.target, this.share, required this.email});
   final CatalogEntry? target;
   final ManagedFileShare? share;
+  final bool email;
   static Future<_ShareInput?> show(
     BuildContext context, {
     CatalogEntry? target,
     ManagedFileShare? share,
+    required bool email,
   }) => showDialog<_ShareInput>(
     context: context,
-    builder: (_) => _ShareOptions(target: target, share: share),
+    builder: (_) => _ShareOptions(target: target, share: share, email: email),
   );
   @override
   State<_ShareOptions> createState() => _ShareOptionsState();
@@ -434,54 +580,256 @@ class _ShareOptions extends StatefulWidget {
 
 class _ShareOptionsState extends State<_ShareOptions> {
   final _password = TextEditingController();
-  late final _initialExpiry =
-      widget.share?.expiresAt.toLocal().toIso8601String() ?? '';
-  late final _expiry = TextEditingController(text: _initialExpiry);
-  bool _clear = false;
+  final _recipient = TextEditingController();
+  late DateTime _expiry = widget.share?.expiresAt.toLocal() ?? _defaultExpiry();
+  bool _clear = false, _write = false, _validTime = true;
   String? _error;
+
+  bool get _allowEdit =>
+      widget.email &&
+      widget.share == null &&
+      widget.target?.canWrite == true &&
+      widget.target?.canShare == true;
+
+  DateTime _defaultExpiry() {
+    final next = DateTime.now().add(const Duration(days: 7));
+    return next.subtract(
+      Duration(
+        seconds: next.second,
+        milliseconds: next.millisecond,
+        microseconds: next.microsecond,
+      ),
+    );
+  }
+
   @override
   void dispose() {
-    _password.clear();
     _password.dispose();
-    _expiry.dispose();
+    _recipient.dispose();
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final last = now.add(const Duration(days: 90));
+    final date = await showDatePicker(
+      context: context,
+      firstDate: now,
+      lastDate: last,
+      initialDate: _expiry.isAfter(last)
+          ? last
+          : _expiry.isBefore(now)
+          ? now
+          : _expiry,
+    );
+    if (!mounted || date == null) return;
+    _combine(date, TimeOfDay.fromDateTime(_expiry));
+  }
+
+  Future<void> _pickTime() async {
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_expiry),
+    );
+    if (!mounted || time == null) return;
+    _combine(_expiry, time);
+  }
+
+  void _combine(DateTime date, TimeOfDay time) {
+    // De parser weigert een lokale tijd die door de zomertijd niet bestaat.
+    final wall = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
     try {
-      final value = _expiry.text.trim();
-      final expiry = value.isEmpty
-          ? null
-          : widget.share != null && value == _initialExpiry
-          ? widget.share!.expiresAt
-          : parseShareExpiryInput(value);
-      if (value.isNotEmpty && !value.contains('T')) {
-        throw const FormatException();
-      }
-      validateShareExpiry(expiry, DateTime.now());
-      validateSharePassword(_password.text);
-      final result = _ShareInput(
-        expiry?.toUtc(),
-        _password.text.isEmpty ? null : _password.text,
-        _clear,
+      final result = parseShareExpiryInput(
+        wall.toIso8601String().substring(0, 16),
       );
-      _password.clear();
-      Navigator.pop(context, result);
+      setState(() {
+        _expiry = result;
+        _validTime = true;
+        _error = null;
+      });
     } on FormatException {
+      _validTime = false;
       setState(
         () => _error = context.l10n.d(
-          'Kies een tijdstip binnen 90 dagen en een wachtwoord van 8 tot 256 bytes, of laat het wachtwoord leeg.',
+          'Deze lokale tijd bestaat niet door de overgang naar zomertijd. Kies een andere tijd.',
         ),
       );
     }
   }
 
+  void _submit() {
+    String? recipient;
+    if (widget.email && widget.share == null) {
+      try {
+        recipient = validateShareRecipient(_recipient.text);
+      } on FormatException {
+        setState(
+          () => _error = context.l10n.d('Dit is geen geldig e-mailadres.'),
+        );
+        return;
+      }
+    }
+    try {
+      validateShareExpiry(_expiry, DateTime.now());
+      if (!widget.email) validateSharePassword(_password.text);
+      final result = _ShareInput(
+        _expiry.toUtc(),
+        widget.email || _password.text.isEmpty ? null : _password.text,
+        !widget.email && _clear,
+        recipient,
+        _allowEdit && _write,
+      );
+      _password.clear();
+      _recipient.clear();
+      Navigator.pop(context, result);
+    } on FormatException {
+      setState(
+        () => _error = context.l10n.d(
+          widget.email
+              ? 'Kies een tijdstip in de komende 90 dagen.'
+              : 'Kies een tijdstip binnen 90 dagen en een wachtwoord van 8 tot 256 bytes, of laat het wachtwoord leeg.',
+        ),
+      );
+    }
+  }
+
+  Widget _expiryFields() {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.d('Einddatum en tijd'),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _pickDate,
+              icon: const Icon(Icons.calendar_today_outlined),
+              label: Text(
+                MaterialLocalizations.of(context).formatCompactDate(_expiry),
+              ),
+            ),
+            OutlinedButton.icon(
+              onPressed: _pickTime,
+              icon: const Icon(Icons.access_time),
+              label: Text(TimeOfDay.fromDateTime(_expiry).format(context)),
+            ),
+          ],
+        ),
+        Text('${l10n.d('Lokale tijdzone')} · ${_expiry.timeZoneName}'),
+        Text(l10n.d('Kies een tijdstip in de komende 90 dagen.')),
+      ],
+    );
+  }
+
+  Widget _emailFields() {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.d(
+            'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.',
+          ),
+        ),
+        TextField(
+          controller: _recipient,
+          keyboardType: TextInputType.emailAddress,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: InputDecoration(
+            labelText: l10n.d('E-mailadres ontvanger'),
+          ),
+        ),
+        if (_allowEdit)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _write,
+            title: Text(l10n.d('Bewerken toestaan')),
+            subtitle: Text(
+              l10n.d(
+                'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.',
+              ),
+            ),
+            onChanged: (v) => setState(() => _write = v ?? false),
+          )
+        else
+          Text(l10n.d('Alleen-lezen')),
+      ],
+    );
+  }
+
+  Widget _linkFields() {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.target?.directory == true)
+          Text(
+            l10n.d(
+              'De server legt deze map en maximaal 2.000 items vast als alleen-lezen snapshot. Latere wijzigingen vallen buiten deze link.',
+            ),
+          ),
+        Text(
+          l10n.d(
+            widget.share == null
+                ? 'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.'
+                : 'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.',
+          ),
+        ),
+        TextField(
+          controller: _password,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          enabled: !_clear,
+          decoration: InputDecoration(
+            labelText: l10n.d(
+              widget.share == null
+                  ? 'Optioneel wachtwoord'
+                  : 'Nieuw wachtwoord (leeg = ongewijzigd)',
+            ),
+          ),
+        ),
+        if (widget.share?.passwordProtected == true)
+          CheckboxListTile(
+            value: _clear,
+            title: Text(l10n.d('Wachtwoord verwijderen')),
+            onChanged: (v) => setState(() {
+              _clear = v ?? false;
+              if (_clear) _password.clear();
+            }),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final share = widget.share;
     return AlertDialog(
+      scrollable: true,
       title: Text(
-        l10n.d(widget.share == null ? 'Deelopties' : 'Deellink aanpassen'),
+        l10n.d(
+          widget.email
+              ? 'Delen via e-mailcode'
+              : share == null
+              ? 'Deellink maken'
+              : 'Deellink aanpassen',
+        ),
       ),
       content: SizedBox(
         width: 480,
@@ -489,53 +837,19 @@ class _ShareOptionsState extends State<_ShareOptions> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.d(
-                'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.',
-              ),
-            ),
-            Text(
-              '${l10n.d('Lokale tijdzone')}: ${DateTime.now().timeZoneName}',
-            ),
-            TextField(
-              controller: _expiry,
-              decoration: InputDecoration(
-                labelText: l10n.d('Einddatum en tijd'),
-                hintText: DateTime.now()
-                    .add(const Duration(days: 7))
-                    .toLocal()
-                    .toIso8601String(),
-              ),
-            ),
-            TextField(
-              controller: _password,
-              obscureText: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              enabled: !_clear,
-              decoration: InputDecoration(
-                labelText: l10n.d(
-                  widget.share == null
-                      ? 'Optioneel wachtwoord'
-                      : 'Nieuw wachtwoord (leeg = ongewijzigd)',
-                ),
-              ),
-            ),
-            if (widget.share?.passwordProtected == true)
-              CheckboxListTile(
-                value: _clear,
-                title: Text(l10n.d('Wachtwoord verwijderen')),
-                onChanged: (v) => setState(() {
-                  _clear = v ?? false;
-                  if (_clear) _password.clear();
-                }),
-              ),
-            Text(
-              l10n.d(
-                'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.',
-              ),
-            ),
-            if (_error != null) CopyableMessage(_error!),
+            if (widget.target case final target?) Text(target.name),
+            if (share != null)
+              Text('${share.targetName} · ${_reference(share)}'),
+            if (!widget.email)
+              _linkFields()
+            else if (share == null)
+              _emailFields()
+            else
+              Text(l10n.d(share.canWrite ? 'Kan bewerken' : 'Alleen-lezen')),
+            const SizedBox(height: 16),
+            _expiryFields(),
+            if (_error != null)
+              Semantics(liveRegion: true, child: CopyableMessage(_error!)),
           ],
         ),
       ),
@@ -544,7 +858,10 @@ class _ShareOptionsState extends State<_ShareOptions> {
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.d('Annuleren')),
         ),
-        FilledButton(onPressed: _submit, child: Text(l10n.d('Bevestigen'))),
+        FilledButton(
+          onPressed: _validTime ? _submit : null,
+          child: Text(l10n.d('Bevestigen')),
+        ),
       ],
     );
   }

@@ -1549,6 +1549,24 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Haec societas per epistulam electronicam communicare non potest.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administratio in Keiko (in nova tabula)',
+  'Bestanden': 'Fasciculi',
+  'E-mailadres ontvanger': 'Inscriptio electronica accipientis',
+  'Bewerken toestaan': 'Permittere ut mutentur',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Is qui aditum accipit documenta originalia mutare et mutationes videre potest. Hoc etiam ad documenta iam in subdirectoriis posita pertinet.',
+  'Kan bewerken': 'Mutare potest',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Tempus intra proximos 90 dies elige.',
+  'Delen via e-mailcode': 'Per epistulam electronicam communicare',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Roga accipientem ut in OciServe «Epistula electronica et codex» eligat.',
+  'Toegang intrekken': 'Aditum revocare',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Accipiens codice per epistulam electronicam misso editionem servatam videre et detrahere potest.',
+  'Alleen lezen instellen': 'Lectionem tantum permittere',
   'Repository kiezen…': 'Repositorium eligere…',
   'Schrijfrechten': 'Iura scribendi',
   'De forge antwoordt niet op tijd.': 'Servus Git intra tempus non respondit.',
@@ -1673,8 +1691,6 @@ const _dutchSourceAddLa = <String, String>{
   'Vastgelegde versie': 'Certa versio',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Adaptans infirmare reserat existentium. Receptores nexum recludere debet.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Lege tantum. Sine fine temporis, nova ligatio per septem dies valet; maximam nonaginta dies.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Legere solum snapshot. Re- reserans non requiritur post claudendo vel exspirando.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1741,7 +1757,6 @@ const _dutchSourceAddLa = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe petitionem perficere potuit. Reprehendo nexum et iterum conare.',
   'OciServe-deellink openen': 'Open OciServe participes link',
-  'OciServe-deellinks beheren': 'Curo OciServe participes nexus',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Receptores imaginum postea recuperare amplius non poterunt. Codices iam receptae subsistent.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

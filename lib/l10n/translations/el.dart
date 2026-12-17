@@ -1561,6 +1561,24 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Η κοινοποίηση μέσω email δεν είναι διαθέσιμη για αυτόν τον οργανισμό.',
+  'Beheer in Keiko (nieuw tabblad)': 'Διαχείριση στο Keiko (νέα καρτέλα)',
+  'Bestanden': 'Αρχεία',
+  'E-mailadres ontvanger': 'Διεύθυνση email παραλήπτη',
+  'Bewerken toestaan': 'Να επιτρέπεται η επεξεργασία',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Ο παραλήπτης μπορεί να αλλάζει τα αρχικά αρχεία και να βλέπει ενημερώσεις. Αυτό ισχύει και για τα υπάρχοντα αρχεία σε υποφακέλους.',
+  'Kan bewerken': 'Μπορεί να επεξεργαστεί',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Επιλέξτε ημερομηνία και ώρα εντός των επόμενων 90 ημερών.',
+  'Delen via e-mailcode': 'Κοινοποίηση μέσω email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Ζητήστε από τον παραλήπτη να επιλέξει «Email και κωδικός» στο OciServe.',
+  'Toegang intrekken': 'Ανάκληση πρόσβασης',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Ο παραλήπτης μπορεί να δει και να κατεβάσει την αποθηκευμένη έκδοση με τον κωδικό που έλαβε μέσω email.',
+  'Alleen lezen instellen': 'Ορισμός μόνο για ανάγνωση',
   'Repository kiezen…': 'Επιλογή αποθετηρίου…',
   'Schrijfrechten': 'Δικαιώματα εγγραφής',
   'De forge antwoordt niet op tijd.':
@@ -1687,8 +1705,6 @@ const _dutchSourceAddEl = <String, String>{
   'Vastgelegde versie': 'Διορθωμένη έκδοση',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Η προσαρμογή θα ακυρώσει τα υπάρχοντα ξεκλειδώματα. Οι παραλήπτες πρέπει να ανοίξουν ξανά τον σύνδεσμο.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Μόνο για ανάγνωση. Χωρίς ώρα λήξης, ένας νέος σύνδεσμος ισχύει για επτά ημέρες. το πολύ ενενήντα ημέρες.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Στιγμιότυπο μόνο για ανάγνωση. Απαιτείται εκ νέου ξεκλείδωμα μετά το κλείσιμο ή τη λήξη.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1758,7 +1774,6 @@ const _dutchSourceAddEl = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'Το OciServe δεν μπόρεσε να ολοκληρώσει το αίτημα. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.',
   'OciServe-deellink openen': 'Ανοίξτε τον σύνδεσμο κοινής χρήσης OciServe',
-  'OciServe-deellinks beheren': 'Διαχείριση συνδέσμων κοινής χρήσης OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Οι παραλήπτες δεν θα μπορούν πλέον να ανακτούν αρχεία στη συνέχεια. Τα αντίγραφα που έχουν ήδη ληφθεί θα συνεχίσουν να υπάρχουν.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

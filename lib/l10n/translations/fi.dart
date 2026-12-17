@@ -1538,6 +1538,24 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Tässä organisaatiossa ei voi jakaa sähköpostitse.',
+  'Beheer in Keiko (nieuw tabblad)': 'Hallinta Keikossa (uusi välilehti)',
+  'Bestanden': 'Tiedostot',
+  'E-mailadres ontvanger': 'Vastaanottajan sähköpostiosoite',
+  'Bewerken toestaan': 'Salli muokkaus',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Vastaanottaja voi muokata alkuperäisiä tiedostoja ja nähdä päivitykset. Tämä koskee myös alikansioissa jo olevia tiedostoja.',
+  'Kan bewerken': 'Voi muokata',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Valitse ajankohta seuraavien 90 päivän ajalta.',
+  'Delen via e-mailcode': 'Jaa sähköpostitse',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Pyydä vastaanottajaa valitsemaan OciServessä ”Sähköposti ja koodi”.',
+  'Toegang intrekken': 'Poista käyttöoikeus',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Vastaanottaja voi katsella ja ladata tallennetun version sähköpostitse saamallaan koodilla.',
+  'Alleen lezen instellen': 'Salli vain luku',
   'Repository kiezen…': 'Valitse tietovarasto…',
   'Schrijfrechten': 'Kirjoitusoikeudet',
   'De forge antwoordt niet op tijd.': 'Git-palvelin ei vastannut ajoissa.',
@@ -1660,8 +1678,6 @@ const _dutchSourceAddFi = <String, String>{
   'Vastgelegde versie': 'Kiinteä versio',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Säätäminen mitätöi olemassa olevat lukituksen avaukset. Vastaanottajien on avattava linkki uudelleen.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Vain luku. Ilman päättymisaikaa uusi linkki on voimassa seitsemän päivää; enintään yhdeksänkymmentä päivää.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Vain luku -tilanne. Lukitus on avattava uudelleen sulkemisen tai vanhenemisen jälkeen.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1729,7 +1745,6 @@ const _dutchSourceAddFi = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe ei voinut suorittaa pyyntöä loppuun. Tarkista yhteys ja yritä uudelleen.',
   'OciServe-deellink openen': 'Avaa OciServe-jakolinkki',
-  'OciServe-deellinks beheren': 'Hallinnoi OciServe-jakolinkkejä',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Vastaanottajat eivät voi enää hakea tiedostoja jälkeenpäin. Jo ladatut kopiot ovat edelleen olemassa.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

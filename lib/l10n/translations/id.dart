@@ -1538,6 +1538,24 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Fitur berbagi melalui email tidak tersedia untuk organisasi ini.',
+  'Beheer in Keiko (nieuw tabblad)': 'Kelola di Keiko (tab baru)',
+  'Bestanden': 'Berkas',
+  'E-mailadres ontvanger': 'Alamat email penerima',
+  'Bewerken toestaan': 'Izinkan pengeditan',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Penerima dapat mengubah berkas asli dan melihat pembaruan. Ini juga berlaku untuk berkas yang sudah ada di subfolder.',
+  'Kan bewerken': 'Dapat mengedit',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Pilih waktu dalam 90 hari ke depan.',
+  'Delen via e-mailcode': 'Bagikan melalui email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Minta penerima memilih “Email dan kode” di OciServe.',
+  'Toegang intrekken': 'Cabut akses',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Penerima dapat menggunakan kode yang dikirim melalui email untuk melihat dan mengunduh versi yang tersimpan.',
+  'Alleen lezen instellen': 'Jadikan hanya baca',
   'Repository kiezen…': 'Pilih repositori…',
   'Schrijfrechten': 'Izin tulis',
   'De forge antwoordt niet op tijd.':
@@ -1646,8 +1664,6 @@ const _dutchSourceAddId = <String, String>{
   'Vastgelegde versie': 'Versi tetap',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Penyesuaian akan membatalkan pembukaan kunci yang ada. Penerima harus membuka kembali tautan tersebut.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Hanya baca. Tanpa batas waktu, tautan baru berlaku selama tujuh hari; maksimal sembilan puluh hari.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Cuplikan hanya-baca. Membuka kembali diperlukan setelah penutupan atau kedaluwarsa.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1715,7 +1731,6 @@ const _dutchSourceAddId = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe tidak dapat menyelesaikan permintaan tersebut. Periksa koneksi dan coba lagi.',
   'OciServe-deellink openen': 'Buka tautan berbagi OciServe',
-  'OciServe-deellinks beheren': 'Kelola tautan berbagi OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Penerima tidak lagi dapat mengambil file setelahnya. Salinan yang sudah diunduh akan terus ada.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

@@ -1552,6 +1552,24 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'У цій організації не можна надавати доступ через електронну пошту.',
+  'Beheer in Keiko (nieuw tabblad)': 'Керування в Keiko (нова вкладка)',
+  'Bestanden': 'Файли',
+  'E-mailadres ontvanger': 'Електронна адреса отримувача',
+  'Bewerken toestaan': 'Дозволити редагування',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Отримувач може змінювати оригінальні файли й бачити оновлення. Це стосується й наявних файлів у вкладених папках.',
+  'Kan bewerken': 'Може редагувати',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Виберіть дату й час у межах наступних 90 днів.',
+  'Delen via e-mailcode': 'Поділитися електронною поштою',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Попросіть отримувача вибрати в OciServe «Електронна пошта й код».',
+  'Toegang intrekken': 'Скасувати доступ',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'За допомогою коду з електронного листа отримувач може переглянути та завантажити збережену версію.',
+  'Alleen lezen instellen': 'Дозволити лише перегляд',
   'Repository kiezen…': 'Вибрати репозиторій…',
   'Schrijfrechten': 'Права на запис',
   'De forge antwoordt niet op tijd.': 'Сервер Git не відповів вчасно.',
@@ -1675,8 +1693,6 @@ const _dutchSourceAddUk = <String, String>{
   'Vastgelegde versie': 'Виправлена версія',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Налаштування призведе до скасування наявних розблокувань. Одержувачі повинні повторно відкрити посилання.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Тільки для читання. Без кінцевого часу нове посилання дійсне протягом семи днів; максимум дев\'яносто днів.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Знімок лише для читання. Потрібне повторне розблокування після закриття або закінчення терміну дії.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1745,8 +1761,6 @@ const _dutchSourceAddUk = <String, String>{
       'OciServe не вдалося виконати запит. Перевірте підключення та повторіть спробу.',
   'OciServe-deellink openen':
       'Відкрийте посилання для спільного використання OciServe',
-  'OciServe-deellinks beheren':
-      'Керуйте посиланнями спільного доступу OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Після цього одержувачі більше не зможуть отримати файли. Уже завантажені копії існуватимуть і надалі.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

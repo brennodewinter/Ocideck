@@ -1537,6 +1537,24 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Delning via e-post är inte tillgänglig för den här organisationen.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administration i Keiko (ny flik)',
+  'Bestanden': 'Filer',
+  'E-mailadres ontvanger': 'Mottagarens e-postadress',
+  'Bewerken toestaan': 'Tillåt redigering',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Mottagaren kan ändra originalfilerna och se uppdateringar. Det gäller även befintliga filer i undermappar.',
+  'Kan bewerken': 'Kan redigera',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Välj en tidpunkt inom de närmaste 90 dagarna.',
+  'Delen via e-mailcode': 'Dela via e-post',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Be mottagaren att välja ”E-post och kod” i OciServe.',
+  'Toegang intrekken': 'Ta bort åtkomst',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Mottagaren kan använda en kod som skickas via e-post för att visa och ladda ned den sparade versionen.',
+  'Alleen lezen instellen': 'Ändra till endast läsning',
   'Repository kiezen…': 'Välj kodförråd…',
   'Schrijfrechten': 'Skrivbehörighet',
   'De forge antwoordt niet op tijd.': 'Git-servern svarade inte i tid.',
@@ -1659,8 +1677,6 @@ const _dutchSourceAddSv = <String, String>{
   'Vastgelegde versie': 'Fast version',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Justering kommer att ogiltigförklara befintliga upplåsningar. Mottagarna måste öppna länken igen.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Endast läs. Utan en sluttid är en ny länk giltig i sju dagar; högst nittio dagar.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Skrivskyddad ögonblicksbild. Återupplåsning krävs efter stängning eller utgång.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1727,7 +1743,6 @@ const _dutchSourceAddSv = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe kunde inte slutföra begäran. Kontrollera anslutningen och försök igen.',
   'OciServe-deellink openen': 'Öppna OciServe delningslänk',
-  'OciServe-deellinks beheren': 'Hantera OciServe-dellänkar',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Mottagarna kommer inte längre att kunna hämta filer efteråt. Redan nedladdade kopior kommer att fortsätta att finnas.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':

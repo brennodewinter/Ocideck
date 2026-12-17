@@ -1538,6 +1538,25 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Deljenje po e-pošti za to organizacijo ni na voljo.',
+  'Beheer in Keiko (nieuw tabblad)':
+      'Upravljanje v aplikaciji Keiko (nov zavihek)',
+  'Bestanden': 'Datoteke',
+  'E-mailadres ontvanger': 'E-poštni naslov prejemnika',
+  'Bewerken toestaan': 'Dovoli urejanje',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Prejemnik lahko spreminja izvirne datoteke in vidi posodobitve. To velja tudi za obstoječe datoteke v podmapah.',
+  'Kan bewerken': 'Lahko ureja',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Izberite datum in uro v naslednjih 90 dneh.',
+  'Delen via e-mailcode': 'Deli po e-pošti',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Prosite prejemnika, naj v storitvi OciServe izbere »E-pošta in koda«.',
+  'Toegang intrekken': 'Prekliči dostop',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Prejemnik si lahko s kodo, ki jo prejme po e-pošti, ogleda in prenese shranjeno različico.',
+  'Alleen lezen instellen': 'Nastavi samo za branje',
   'Repository kiezen…': 'Izberite repozitorij…',
   'Schrijfrechten': 'Pravice za pisanje',
   'De forge antwoordt niet op tijd.': 'Strežnik Git se ni odzval pravočasno.',
@@ -1660,8 +1679,6 @@ const _dutchSourceAddSl = <String, String>{
   'Vastgelegde versie': 'Popravljena različica',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Prilagoditev bo razveljavila obstoječa odklepanja. Prejemniki morajo znova odpreti povezavo.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Samo za branje. Brez končnega časa je nova povezava veljavna sedem dni; največ devetdeset dni.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Posnetek samo za branje. Po zaprtju ali poteku je potrebno ponovno odklepanje.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1729,7 +1746,6 @@ const _dutchSourceAddSl = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe ni mogel dokončati zahteve. Preverite povezavo in poskusite znova.',
   'OciServe-deellink openen': 'Odprite povezavo za skupno rabo OciServe',
-  'OciServe-deellinks beheren': 'Upravljanje povezav za skupno rabo OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Prejemniki pozneje ne bodo mogli več pridobiti datotek. Že prenesene kopije bodo še naprej obstajale.',
   'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
