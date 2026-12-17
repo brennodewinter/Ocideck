@@ -79,6 +79,14 @@ before mapping. If the compositor makes it fullscreen on the wrong monitor,
 `linux/audience_placement.h` permits one unmap and remap of the same window
 within that deadline (#3675). The original monitor identity must still match.
 
+If the remapped audience is still fullscreen on the wrong output under
+Sway, `linux/sway_window_move.h` builds one IPC request scoped to the X11
+window ID and process ID (#3687). The GTK handler uses the selected RandR
+connector and a nonblocking connection to `SWAYSOCK`. It changes no rules.
+Two consecutive GTK samples on the requested monitor are still required.
+Missing IPC or a refused move leaves the original deadline and single-screen
+fallback in force.
+
 ## Windows audience process (#3667)
 
 `windows/flutter_window_wrapper.h` requires a top-level window for display

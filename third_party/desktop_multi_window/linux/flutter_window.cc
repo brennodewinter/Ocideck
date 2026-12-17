@@ -4,11 +4,20 @@
 // Change: implemented window_close, window_setFrame and window_coverScreen on GTK.
 // Change: confirm audience placement after the X11 window manager maps it.
 // Change: republish the X11 role before mapping and retry a wrong output once.
+// Change: move a persistently misplaced XWayland audience on Sway (#3687).
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #include "flutter_window.h"
 #include "../display_selection.h"
 #include "audience_placement.h"
+
+#ifdef GDK_WINDOWING_X11
+#include <gdk/gdkx.h>
+#include <gio/gunixsocketaddress.h>
+#include <sys/un.h>
+#include <unistd.h>
+#include "sway_window_move.h"
+#endif
 
 #include <cmath>
 #include <cstring>
@@ -29,6 +38,40 @@ void MapAudience(GtkWidget* widget) {
   gtk_widget_show(widget);
 }
 
+#ifdef GDK_WINDOWING_X11
+// Sway fullscreens XWayland clients in their current workspace, ignoring
+// GTK's position request. Move only this window, without installing a rule.
+GSocket* RequestSwayMove(GdkWindow* surface, GdkMonitor* target) {
+  const char* path = g_getenv("SWAYSOCK");
+  if (!path || !g_path_is_absolute(path) ||
+      std::strlen(path) >= sizeof(sockaddr_un::sun_path) ||
+      !GDK_IS_X11_WINDOW(surface)) {
+    return nullptr;
+  }
+  // GTK 3's X11 backend uses the RandR output name as the monitor model.
+  const char* name = gdk_monitor_get_model(target);
+  if (!name) return nullptr;
+  const auto message =
+      SwayWindowMove(gdk_x11_window_get_xid(surface), getpid(), name);
+  if (message.empty()) return nullptr;
+
+  g_autoptr(GSocketAddress) address = g_unix_socket_address_new(path);
+  g_autoptr(GSocket) socket = g_socket_new(
+      G_SOCKET_FAMILY_UNIX, G_SOCKET_TYPE_STREAM, G_SOCKET_PROTOCOL_DEFAULT,
+      nullptr);
+  if (!socket) return nullptr;
+  g_socket_set_blocking(socket, FALSE);
+  if (!g_socket_connect(socket, address, nullptr, nullptr) ||
+      g_socket_send(socket, message.data(), message.size(), nullptr, nullptr) !=
+          static_cast<gssize>(message.size())) {
+    return nullptr;
+  }
+  // Keep the connection alive until placement ends. Only the GTK checks
+  // below can confirm the result, regardless of Sway's reply.
+  return g_steal_pointer(&socket);
+}
+#endif
+
 // X11 window managers can miss the first fullscreen request while a newly
 // shown or parked window is being mapped. Keep GTK responsive and wait for
 // the actual state before telling the presenter it can switch screens.
@@ -38,11 +81,13 @@ struct PendingCover {
   FlMethodCall* call;
   gint64 deadline;
   AudiencePlacement placement;
+  GSocket* sway_socket = nullptr;
 
   ~PendingCover() {
     if (g_object_get_data(G_OBJECT(widget), kPendingCover) == this) {
       g_object_set_data(G_OBJECT(widget), kPendingCover, nullptr);
     }
+    g_clear_object(&sway_socket);
     g_object_unref(call);
     g_object_unref(target);
     g_object_unref(widget);
@@ -91,6 +136,10 @@ gboolean CheckCover(gpointer data) {
       // Let the new mapping paint before requesting fullscreen again.
       // Otherwise GTK can still report the old fullscreen state.
       gtk_widget_queue_draw(widget);
+#ifdef GDK_WINDOWING_X11
+    } else if (action == Action::kMove) {
+      pending->sway_socket = RequestSwayMove(surface, pending->target);
+#endif
     } else if (action == Action::kFullscreen) {
       gtk_window_fullscreen_on_monitor(window, gtk_widget_get_screen(widget), i);
     }

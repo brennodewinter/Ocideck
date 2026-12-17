@@ -9,7 +9,7 @@
 // Never reset the calling code's deadline when retrying.
 class AudiencePlacement {
  public:
-  enum class Action { kWait, kFullscreen, kHide, kRemap, kPlaced };
+  enum class Action { kWait, kFullscreen, kHide, kRemap, kMove, kPlaced };
 
   bool awaiting_remap() const { return remap_pending_; }
 
@@ -34,6 +34,12 @@ class AudiencePlacement {
       return Action::kHide;
     }
     if (checks_ == 3 || checks_ == 12) return Action::kFullscreen;
+    // Let an existing workspace assignment win, including on remap. Only
+    // ask the compositor to move a window that is still on the wrong output.
+    if (retried_ && wrong_ >= 3 && !move_requested_) {
+      move_requested_ = true;
+      return Action::kMove;
+    }
     return Action::kWait;
   }
 
@@ -43,4 +49,5 @@ class AudiencePlacement {
   int wrong_ = 0;
   bool retried_ = false;
   bool remap_pending_ = false;
+  bool move_requested_ = false;
 };
