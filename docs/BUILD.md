@@ -1025,11 +1025,17 @@ other on `docker`. Choose `docker` or `linux-serial` if only that runner is
 available. Both suites keep the same checks and CPU limits. The benchmark and
 package job waits for both suites and the static gate. The nightly suite runs
 on `linux-serial`.
-When `linux-serial` is idle at dispatch, the channel controller assigns package
-consumer checks, release evidence jobs and Windows orchestration to it.
-Otherwise those jobs use `docker`. The selected runner label is recorded in
-the dispatch inputs. Both use the same pinned containers and verification
-steps. Windows compilation and tests always run on GitHub's native runners.
+
+The channel controller assigns the AppImage consumer check and evidence to
+`linux-serial` when it is online, even if the first Linux suite is still
+running. Other package checks and evidence stay on `docker` so simultaneous
+dispatches cannot put all three cached packages on the same serial runner.
+macOS evidence and Windows continuations can use `linux-serial` when idle.
+The first Windows dispatch, web evidence and the fallback use `docker`.
+The dispatch inputs record the selected label. Both labels use the same
+pinned containers and verification steps. Windows compilation and tests
+always run on GitHub's native runners.
+
 Every job in each required source-gate run must be successful. The publisher
 selects the latest matching run, including through paginated history. Missing,
 unreadable, pending or failed required evidence blocks publication.

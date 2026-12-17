@@ -35,10 +35,16 @@ die Ubuntu-groep draaien. Bereid de gepinde Ubuntu-bouwcontainer vóór de
 release voor. Flatpak controleert zijn rechtstreekse bronversies vóór de
 compilatie en controleert het volledige bronarchief opnieuw bij het verpakken.
 In de 0.7.25-proef wachtte de tar-installatieproef ruim 70 minuten op `docker`
-nadat het pakket klaar was. De controller gebruikt voor installatieproeven en
-kandidaatbewijs `linux-serial` als die runner bij de dispatch vrij is. Anders
-gebruikt de workflow `docker`. De dispatch slaat het gekozen label op.
-De Windowscoördinatie kan dezelfde uitwijkroute gebruiken, ook bij hervatting.
+nadat het pakket klaar was.
+
+Bij 0.7.33 kozen de bijna gelijktijdige aanvragen voor deb, RPM en AppImage
+dezelfde vrije runner. Daarom stuurt de controller alleen de installatieproef
+en het bewijs van AppImage naar `linux-serial` als die online is, ook als de
+eerste Linux-suite nog draait. De overige pakketproeven en hun bewijzen
+gaan naar `docker`. Het macOS-bewijs en een hervatting van Windows mogen
+`linux-serial` gebruiken als die vrij is. De eerste Windows-aanvraag en het
+webbewijs gebruiken `docker`. Bij uitval van `linux-serial` kiest de controller
+bij de aanvraag `docker`. Het gekozen label staat in de workflow-invoer.
 De native Windows-bouw en tests blijven op GitHub draaien.
 
 Voor een proef die stopt bij de getekende kandidaat geeft de publicatiemeting

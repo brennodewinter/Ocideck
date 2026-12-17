@@ -23,24 +23,34 @@ class CapabilitiesTest(TestCase):
         api, wanted = self.api()
         self.assertTrue(subject.inspect(api, wanted)['ready'])
 
-    def test_idle_serial_runner_can_handle_release_verification(self):
-        api = SimpleNamespace(get=lambda _: [
-            {'status': 'active', 'labels': ['docker']},
-            {'status': 'idle', 'labels': ['linux-serial:docker://pinned']},
-        ])
-        self.assertEqual(subject.verification_runner(api), 'linux-serial')
+    def test_serial_slot_is_reserved_for_one_package_and_short_native_checks(self):
+        serial = {'status': 'idle', 'labels': ['linux-serial:docker://pinned']}
+        api = SimpleNamespace(get=lambda _: [{'status': 'active', 'labels': ['docker']}, serial])
+        for channel in ('linux-tar', 'linux-deb', 'linux-rpm', 'linux-flatpak',
+                        'linux-debian13', 'web', 'windows'):
+            with self.subTest(channel=channel):
+                self.assertEqual(subject.verification_runner(api, channel), 'docker')
+        for state, native_label in [('idle', 'linux-serial'), ('active', 'docker')]:
+            with self.subTest(state=state):
+                serial['status'] = state
+                self.assertEqual(subject.verification_runner(api, 'linux-appimage'), 'linux-serial')
+                self.assertEqual(subject.verification_runner(api, 'macos'), native_label)
+                self.assertEqual(subject.verification_runner(api, 'windows', continuation=True), native_label)
 
     def test_unavailable_serial_runner_leaves_release_verification_on_docker(self):
         for inventory in (None, [], [{'status': 'idle', 'labels': ['linux-serial-copy']}],
-                          [{'status': 'active', 'labels': ['linux-serial']}],
                           [{'status': 'offline', 'labels': ['linux-serial']}],
+                          [{'status': 'idle', 'labels': ['linux-serial']}] * 100,
                           [{'status': 'idle', 'labels': None}],
+                          [{'status': 'idle', 'labels': {'linux-serial': 'invalid'}}],
                           [{'status': 'idle', 'labels': [True]}]):
             with self.subTest(inventory=inventory):
                 api = SimpleNamespace(get=lambda _: inventory)
-                self.assertEqual(subject.verification_runner(api), 'docker')
+                self.assertEqual(subject.verification_runner(api, 'linux-appimage'), 'docker')
+                self.assertEqual(subject.verification_runner(api, 'macos'), 'docker')
+                self.assertEqual(subject.verification_runner(api, 'windows', continuation=True), 'docker')
         api = SimpleNamespace(get=lambda _: (_ for _ in ()).throw(OSError('unreachable')))
-        self.assertEqual(subject.verification_runner(api), 'docker')
+        self.assertEqual(subject.verification_runner(api, 'linux-appimage'), 'docker')
 
     def test_mac_requires_local_signing_runner_instead_of_other_laptop(self):
         api, wanted = self.api('macos')

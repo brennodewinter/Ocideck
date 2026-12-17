@@ -1,4 +1,5 @@
 """Offline fault tests for one release operation; no dispatch reaches a forge."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import io
 from pathlib import Path
@@ -164,13 +165,23 @@ class ControllerTest(unittest.TestCase):
         self.assertTrue(control.run_matches(self.run_info(bundle_cache_only=True), wanted))
         self.assertFalse(control.run_matches(self.run_info(), wanted))
 
-    def test_dispatch_sends_idle_serial_runner_choice(self):
-        api = FakeForge()
+    def test_parallel_package_dispatches_split_checks_with_identical_idle_inventory(self):
+        tar = SimpleNamespace(**dict(vars(self.args), channel='linux-tar', operation_id='tar-seed'))
+        control.reserve(tar)
+        api = FakeForge(self.run_info(channel='linux-tar', operation_id=tar.operation_id))
         original = api.get
         api.get = lambda path: ([{'status': 'idle', 'labels': ['linux-serial']}]
                                 + original(path) if path.startswith('/actions/runners?') else original(path))
-        control.start(self.args, api)
-        self.assertEqual('linux-serial', api.posts[0][1]['inputs']['verification_runner'])
+        channels = ('linux-appimage', 'linux-deb', 'linux-rpm')
+        requests = [SimpleNamespace(**dict(vars(self.args), channel=name, operation_id=name,
+                                           reuse_linux_bundle=True)) for name in channels]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            list(pool.map(lambda args: control.start(args, api), requests))
+        sent = [payload['inputs'] for _, payload in api.posts]
+        self.assertEqual(len(sent), 3)
+        self.assertTrue(all(item['bundle_cache_only'] == 'true' for item in sent))
+        self.assertEqual({item['channel']: item['verification_runner'] for item in sent},
+                         {'linux-appimage': 'linux-serial', 'linux-deb': 'docker', 'linux-rpm': 'docker'})
 
     def test_windows_continuation_can_use_idle_serial_runner(self):
         self.args.channel = 'windows'
