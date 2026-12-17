@@ -18,6 +18,45 @@ SCRIPT_TIMEOUT_S = 90
 
 
 class ResourceToolchainTest(unittest.TestCase):
+    def test_static_gate_uses_extra_runner_only_on_explicit_frozen_candidate(self):
+        workflow = (ROOT / '.forgejo/workflows/static-gate.yml').read_text()
+        self.assertIn('options: [docker, ocideck-release-check]\n        default: docker', workflow)
+        route = ("github.event_name == 'workflow_dispatch' && github.repository == 'LibreKAT/Ocideck'"
+                 " && startsWith(github.ref, 'refs/heads/codex/release-candidate-v')"
+                 " && endsWith(github.ref, format('-{0}', github.sha))"
+                 " && inputs.release_check == 'ocideck-release-check'")
+        self.assertIn("runs-on: ${{ " + route + " && 'ocideck-release-check' || 'docker' }}", workflow)
+        self.assertIn('persist-credentials: false', workflow)
+        self.assertEqual(re.findall(r'^        run: (make .+)$', workflow, re.M),
+                         ['make check-static', 'make check-registrations'])
+        check = dedent(workflow.split('if: ${{ ' + route + ' }}\n        run: |\n', 1)[1]
+                       .split('\n\n', 1)[0])
+        with tempfile.TemporaryDirectory() as temporary:
+            socket = Path(temporary) / 'docker.sock'
+            memory = Path(temporary) / 'memory.max'
+            memory.write_text('8589934592')
+            check = check.replace('/var/run/docker.sock', '"$SOCKET"').replace(
+                '/sys/fs/cgroup/memory.max', '"$LIMIT"')
+
+            def verify(**changes):
+                env = dict(os.environ, GITHUB_REF='refs/heads/codex/release-candidate-v1.2.3-' + SHA,
+                           GITHUB_SHA=SHA, HEAD=SHA, CPUS='4', LIMIT=str(memory),
+                           SOCKET=str(socket), SSH_AUTH_SOCK='')
+                env.update(changes)
+                script = 'git() { echo "$HEAD"; }\ngetconf() { echo "$CPUS"; }\n' + check
+                return subprocess.run(['sh', '-ec', script], env=env, timeout=SCRIPT_TIMEOUT_S).returncode
+
+            self.assertEqual(0, verify())
+            for change in (dict(GITHUB_REF='refs/heads/main'), dict(GITHUB_SHA='b' * 40),
+                           dict(HEAD='b' * 40), dict(CPUS='8'), dict(SSH_AUTH_SOCK='agent')):
+                with self.subTest(change=change):
+                    self.assertNotEqual(0, verify(**change))
+            socket.touch()
+            self.assertNotEqual(0, verify())
+            socket.unlink()
+            memory.write_text('max')
+            self.assertNotEqual(0, verify())
+
     def test_only_release_shards_use_linux_suite_driver(self):
         workflow = (ROOT / '.forgejo/workflows/linux-gate.yml').read_text()
         gate = dedent(workflow.split('- name: De poort\n        run: |\n', 1)[1].split('\n\n', 1)[0])

@@ -18,6 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tool'))
 import release_windows_candidate as windows
+import release_windows_recovery as recovery
 
 SHA = 'a' * 40
 TAG = 'v0.7.7'
@@ -85,6 +86,139 @@ class FakeGitHub:
                 archive.writestr(name, payload)
             for info, payload in self.extra:
                 archive.writestr(info, payload)
+
+
+class WindowsRecoveryTest(unittest.TestCase):
+    """Simulate a pending worker receipt and GitHub's hosted-runner diagnostics."""
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.args = SimpleNamespace(state_dir=Path(self.temp.name), tag=TAG, sha=SHA, channel='windows',
+                                    controller_sha='b' * 40, operation_id='op-test')
+        control = recovery.controller
+        wanted = control.identity(self.args)
+        path = control.operation_path(self.args)
+        path.parent.mkdir()
+        path.write_text(json.dumps(wanted))
+        branch = control.claim_name(wanted)
+        self.claim = control.claim_path(self.args, 'owned')
+        self.claim.write_text(json.dumps(dict(wanted, branch=branch)))
+        self.intent = path.parent / 'windows-rerun-10.json'
+        self.remote = {'name': branch, 'commit': {'id': self.args.controller_sha}}
+        self.forge = SimpleNamespace(get=lambda path: self.remote)
+        self.receipt = dict(schema=1, tag=TAG, operation_id=self.args.operation_id, closed=False,
+                            outcome='pending', selected_runs={'release.yml': 20, 'windows-test-check.yml': 10})
+        self.api = FakeGitHub(ROOT)
+        for workflow in windows.WORKFLOWS:
+            self.api.new_run(workflow, self.args.operation_id)
+        self.suite = self.api.runs['windows-test-check.yml'][0]
+        self.suite.update(conclusion='failure', run_attempt=1)
+        self.current = self.suite
+        self.build = self.api.runs['release.yml'][0]
+        self.job = dict(id=45, run_id=10, run_attempt=1, head_sha=SHA, name='Test (windows-2022, shard 2)',
+                        check_run_url=f'https://api.github.com/repos/{windows.REPO}/check-runs/45',
+                        status='completed', conclusion='failure',
+                        steps=[dict(status='completed', conclusion='success'),
+                               dict(status='in_progress', conclusion=None),
+                               dict(status='pending', conclusion=None)])
+        self.api.jobs[10].append(self.job)
+        self.annotation = dict(path='.github', annotation_level='failure', message=recovery.DISCONNECT)
+        self.annotations = [self.annotation]
+        self.posts = []
+        self.lost_response = False
+        original = self.api.data
+
+        def data(path, payload=None):
+            if payload is not None:
+                self.posts.append((path, payload))
+                self.assertEqual(json.loads(self.intent.read_text())['job_id'], 45)
+                if self.lost_response:
+                    raise TimeoutError('request outcome unknown')
+                return None
+            if path == '/actions/runs/10':
+                return self.current
+            if path == '/check-runs/45/annotations?per_page=100':
+                return self.annotations
+            return original(path)
+        self.api.data = data
+
+    def check(self):
+        with patch.object(windows, 'GitHub', return_value=self.api), \
+             patch.object(recovery.controller, 'windows_state', return_value=json.dumps(self.receipt)):
+            return recovery.ready_to_collect(self.args, self.forge, 123)
+
+    def test_only_disconnected_job_retries_then_collect_waits_for_both_runs(self):
+        self.build.update(status='in_progress', conclusion=None)
+        self.assertFalse(self.check())
+        self.assertFalse(self.check())  # Retry not yet visible.
+        self.suite.update(status='queued', conclusion=None, run_attempt=2)
+        self.assertFalse(self.check())
+        self.suite.update(status='completed', conclusion='success')
+        self.job.update(status='completed', conclusion='success')
+        self.assertFalse(self.check())
+        self.build.update(status='completed', conclusion='success')
+        self.assertTrue(self.check())
+        self.assertEqual(self.posts, [('/actions/jobs/45/rerun', {})])
+
+    def test_lost_response_never_repeats_a_post_even_across_restarts(self):
+        self.lost_response = True
+        with self.assertRaises(TimeoutError):
+            self.check()
+        self.assertFalse(self.check())
+        with patch.object(recovery.time, 'time', return_value=self.intent.stat().st_mtime + 121):
+            with self.assertRaisesRegex(ValueError, 'outcome unknown'):
+                self.check()
+        self.suite['run_attempt'] = 2
+        with self.assertRaisesRegex(ValueError, 'already retried'):
+            self.check()
+        self.assertEqual(self.posts, [('/actions/jobs/45/rerun', {})])
+
+    def test_unknown_or_ambiguous_annotation_cannot_trigger_retry(self):
+        for value in ([], [dict(self.annotation, path='test/file.dart')], [dict(self.annotation, message='failure')],
+                      [dict(self.annotation, annotation_level='warning')], [self.annotation, self.annotation]):
+            self.annotations = value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'disconnect'):
+                self.check()
+        self.assertFalse(self.posts)
+
+    def test_unknown_failed_foreign_or_repeated_work_is_not_retried(self):
+        for target, changes in (
+                (self.receipt, {'selected_runs': {'release.yml': 20}}),
+                (self.receipt, {'closed': True}),
+                (self.suite, {'head_sha': 'f' * 40}),
+                (self.suite, {'run_attempt': 2}),
+                (self.suite, {'conclusion': 'cancelled'}),
+                (self.suite, {'display_title': 'other [operation:foreign]'}),
+                (self.build, {'conclusion': 'failure'}),
+                (self.build, {'status': None}),
+                (self.job, {'run_id': 9}),
+                (self.job, {'head_sha': 'c' * 40}),
+                (self.job, {'run_attempt': 2}),
+                (self.job, {'check_run_url': 'https://other.invalid/check-runs/45'}),
+                (self.job, {'name': 'Build Windows'}),
+                (self.job['steps'][0], {'conclusion': 'failure'}),
+                (self.job['steps'][0], {'conclusion': None}),
+                (self.job['steps'][1], {'status': 'completed', 'conclusion': 'failure'}),
+                (self.remote['commit'], {'id': 'd' * 40})):
+            with self.subTest(changes=changes), patch.dict(target, changes), self.assertRaises(ValueError):
+                self.check()
+        self.assertFalse(self.posts)
+        self.assertFalse(self.intent.exists())
+
+    def test_concurrent_recovery_or_released_claim_blocks_retry(self):
+        self.current = dict(self.suite, run_attempt=2)
+        with self.assertRaisesRegex(ValueError, 'changed before retry'):
+            self.check()
+        self.claim.unlink()
+        with self.assertRaisesRegex(ValueError, 'active Windows operation'):
+            self.check()
+        self.assertFalse(self.posts)
+
+    def test_multiple_failed_jobs_need_investigation(self):
+        self.api.jobs[10].append(dict(self.job, id=46))
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            self.check()
+        self.assertFalse(self.posts)
 
 
 class WindowsCandidateTest(unittest.TestCase):
@@ -359,8 +493,11 @@ class WindowsCandidateTest(unittest.TestCase):
                             run.update(status='in_progress', conclusion=None)
                 if 'windows-test-check.yml/dispatches' in path:
                     self.api.runs['windows-test-check.yml'].append(foreign)
+                else:
+                    # Interrupt after both POSTs, before either ID is bound.
+                    raise KeyboardInterrupt
             return result
-        with patch.object(self.api, 'data', side_effect=pending), patch.object(windows.time, 'sleep', side_effect=KeyboardInterrupt):
+        with patch.object(self.api, 'data', side_effect=pending):
             with self.assertRaises(KeyboardInterrupt):
                 self.fetch()
         cancellations = [path for path, _ in self.api.calls if path.endswith('/cancel')]
@@ -531,7 +668,6 @@ class WindowsCandidateTest(unittest.TestCase):
         self.assertFalse(hasattr(self.api, 'deadline'))
 
     def pending_fetch(self):
-        clock = [0.0]
         original = self.api.data
         def pending(path, payload=None):
             result = original(path, payload)
@@ -541,14 +677,12 @@ class WindowsCandidateTest(unittest.TestCase):
                         run.update(status='in_progress', conclusion=None)
             return result
         with patch.object(self.api, 'data', side_effect=pending), \
-             patch.object(windows.time, 'monotonic', side_effect=lambda: clock[0]), \
-             patch.object(windows.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)):
+             patch.object(windows.time, 'sleep', side_effect=AssertionError('held runner after binding IDs')):
             result = windows.fetch(self.api, ROOT, self.dist, TAG, SHA, REF, 'op-test',
                 Path(self.temp.name) / 'operation.json', 123, SHA)
-        self.assertEqual(20 * 60, clock[0])
         return result
 
-    def test_bounded_wait_preserves_pending_ids_without_cancel_or_close(self):
+    def test_immediate_handoff_preserves_pending_ids_without_cancel_or_close(self):
         self.assertEqual('pending', self.pending_fetch()['status'])
         saved = json.loads((Path(self.temp.name) / 'operation.json').read_text())
         self.assertFalse(saved['closed'])
@@ -560,6 +694,12 @@ class WindowsCandidateTest(unittest.TestCase):
         self.assertFalse(proof['unknown'])
         self.assertFalse(proof['terminal'])
         self.assertFalse(proof['selected_verified'])
+
+    def test_restarting_after_handoff_only_observes_the_same_native_runs(self):
+        first = self.pending_fetch()
+        self.api.calls.clear()
+        self.assertEqual(first, self.pending_fetch())
+        self.assertFalse(any(body is not None for _, body in self.api.calls))
 
     def test_newly_dispatched_run_may_be_missing_from_first_listing(self):
         original = self.api.data

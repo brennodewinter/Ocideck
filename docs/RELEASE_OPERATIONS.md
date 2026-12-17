@@ -35,10 +35,16 @@ die Ubuntu-groep draaien. Bereid de gepinde Ubuntu-bouwcontainer vóór de
 release voor. Flatpak controleert zijn rechtstreekse bronversies vóór de
 compilatie en controleert het volledige bronarchief opnieuw bij het verpakken.
 In de 0.7.25-proef wachtte de tar-installatieproef ruim 70 minuten op `docker`
-nadat het pakket klaar was. De controller gebruikt voor installatieproeven en
-kandidaatbewijs `linux-serial` als die runner bij de dispatch vrij is. Anders
-gebruikt de workflow `docker`. De dispatch slaat het gekozen label op.
-De Windowscoördinatie kan dezelfde uitwijkroute gebruiken, ook bij hervatting.
+nadat het pakket klaar was.
+
+Bij 0.7.33 kozen de bijna gelijktijdige aanvragen voor deb, RPM en AppImage
+dezelfde vrije runner. Daarom stuurt de controller alleen de installatieproef
+en het bewijs van AppImage naar `linux-serial` als die online is, ook als de
+eerste Linux-suite nog draait. De overige pakketproeven en hun bewijzen
+gaan naar `docker`. Het macOS-bewijs en een hervatting van Windows mogen
+`linux-serial` gebruiken als die vrij is. De eerste Windows-aanvraag en het
+webbewijs gebruiken `docker`. Bij uitval van `linux-serial` kiest de controller
+bij de aanvraag `docker`. Het gekozen label staat in de workflow-invoer.
 De native Windows-bouw en tests blijven op GitHub draaien.
 
 Voor een proef die stopt bij de getekende kandidaat geeft de publicatiemeting
@@ -122,6 +128,42 @@ Controleer bij een storing de volgende gegevens.
    architectuur `amd64`, het pad `pool/stable/main/ocideck_VERSIE_amd64.deb`
    en de grootte en SHA-256 van het openbare bestand. Bij sleutelrotatie
    moet de nieuwe vingerafdruk eerst onafhankelijk worden bevestigd.
+
+## Aparte runner voor de statische releasecontrole (#3697)
+
+`static-gate.yml` gebruikt standaard `docker`. Kies bij de handmatige
+aanvraag alleen `release_check=ocideck-release-check` als de runner met dat
+label op Pawprint vrij is en de Mac tijdens de controle actief blijft.
+De route geldt alleen voor `LibreKAT/Ocideck` op
+`codex/release-candidate-vX.Y.Z-<volledige SHA>`. De SHA in de branchnaam,
+de uitvoering en de werkkopie moeten overeenkomen. Beide routes draaien
+`make check-static` en `make check-registrations` in dezelfde gepinde image.
+Bij een onderbroken opdracht controleer je eerst de eindstatus en de bron.
+Start alleen de getroffen statische controle opnieuw op diezelfde ref met
+`release_check=docker` als de Mac niet beschikbaar is.
+
+Het aparte Colima-profiel `ocideck-release-check` heeft vier virtuele
+CPU’s, 10 GiB RAM en 36 GiB schijf. Rosetta draait de amd64-image. De
+repositoryrunner `ocideck-macbook-release-check` heeft alleen het label
+`ocideck-release-check` met `?platform=linux/amd64` achter de image en
+accepteert één job van 8 GiB tegelijk. De Docker-socket van de VM is alleen
+voor de runner. Gebruik in de runnerconfiguratie `docker_host: "-"`,
+`privileged: false`, `valid_volumes: []` en geen gedeelde cache.
+Bewaar de registratie alleen in de VM onder
+`/var/lib/ocideck-release-check/config.yml` met modus 0600. Controleer bij
+een nieuwe Flutter-pin ook het imagedigest in het runnerlabel.
+
+Start het bestaande profiel en controleer de runnerstatus op Pawprint.
+Stop het profiel pas zodra de runner vrij is en er geen werk meer op wacht.
+Andere Colima-profielen blijven draaien.
+
+```sh
+colima start --profile ocideck-release-check --activate=false --mount none --ssh-agent=false
+colima ssh --profile ocideck-release-check -- docker ps
+colima stop --profile ocideck-release-check
+```
+
+Trek bij definitieve verwijdering ook de registratie bij de repository in.
 
 ## Automatische Linux-tests bij releases (#3679)
 
@@ -313,3 +355,51 @@ Deze waarden zijn begrensde beginbudgetten voor aanroepen, geen snelheidsbelofte
 De Macrunnerconfig is afzonderlijk gelezen:24h. De jobgrens van240min en de bovenstaande richtbegroting van150min zijn daarmee nog geen bewezen maximale bouwduur of volledige serverruimte. De blijvende Maccache heeft een afzonderlijk toelatingsbeleid: maximaal twee kandidaatbomen,16GiB extra vrije ruimte per aanroep en32GiB cachebudget inclusief die reservering. Een cachebrede lease bewaakt toelating en uitvoering; weigering verwijdert geen pending bewijs. Deze conservatieve beleidsreservering moet op de aangewezen Mac worden gekalibreerd en is geen gemeten bouwmaximum.
 
 De beoogde totale releasehandeling volgt één gekozen OS/kanaal, met dezelfde onveranderlijkebron en candidatebytes. Een andereOSjob die nogpendingis verhindert geen afgerond kanaal, maar het publieke statusoverzicht noemt perOS eerlijk beschikbaar/pending/gefaald.
+
+## Volledige release met gereserveerde capaciteit (#3697–#3701)
+
+Gebruik één vaste bron en één statusmap. Controleer vóór aanvang de beschikbaarheid
+van de algemene plaatsen, de seriële Linux-plaats, de Mac en de drie
+publicatierunners. De releasebesturing blijft actief tot na de openbare controle.
+Meet vanaf de eerste brongebonden taak, ook wanneer een tweede poging nodig is.
+
+1. Zet de vaste kandidaatref op Pawprint en controleer ook de Windows-spiegel.
+   Start direct de eerste groep met `python3 tool/release_schedule.py early
+   --state-dir "$STATE" --tag "$TAG" --sha "$SOURCE" --controller-sha "$CONTROLLER"`.
+   Windows en het Linux-tar-archief starten parallel. De argumenten blijven voor
+   alle volgende groepen gelijk. Gebruik de gecontroleerde main-commit van vóór
+   de versie-merge als controller van deze groepen.
+2. Start de exacte broncontroles en de versie-PR. Start daarna `other` voor
+   Flatpak, Debian 13 en web. Gebruik `cached` zodra de bouwtaak van tar is
+   geslaagd. Deb, RPM en AppImage gebruiken uitsluitend de bijbehorende bundel.
+   Een herhaalde opdracht leest bestaande reserveringen en uitvoeringen terug.
+   Onderzoek een onbekende verzending via de kanaalbesturing op dezelfde bron.
+3. Roep ongeveer iedere minuut `windows-step` aan met dezelfde argumenten en met
+   het GitHub-token in de omgeving van die stap. Die opdracht kan één bewezen
+   verbindingsverlies van een testgroep herstellen en de bekende resultaten
+   ophalen. Controleer de SHA, resultaten en handtekeningen van alle kanalen.
+   Start macOS pas na de versie-merge en de vereiste controles.
+4. Gebruik na de volledige vrijgavecontrole de volgorde van
+   `release_schedule.publish_assets` met de bestaande publicatieopdracht per
+   kanaal. Zo blokkeert een wachtende APT-opdracht geen andere upload.
+   Hervat een bestaande APT-aanvraag via haar opgeslagen identiteit. Laat
+   de downloadpagina voor alle desktops in één keer bijwerken. Controleer
+   website, webdemo, Homebrew en de openbare bytes met `overview`.
+
+### Publicatieplaatsen
+
+De repositories OciDeck en homebrew-ocideck hebben op Pawprint elk een eigen
+runner met capaciteit één en uitsluitend het label `ocideck-publication`.
+De website heeft voor haar eigen uitrol een extra repositoryrunner met het
+bestaande label `docker`. De drie runners gebruiken de vertrouwde Docker-in-Docker-
+omgeving op Pawprint. Zij delen de fysieke server met andere taken. Ze voeren
+geen code uit op de laptop. Controleer voor onderhoud in de betreffende
+repository dat geen taak meer draait. De containernamen beginnen met
+`ocideck-publication-`, gevolgd door de repositorynaam in kleine letters.
+Bewaar de afzonderlijke registratiegegevens alleen op de host.
+
+Als een publicatieplaats uitvalt, herstel dan de oorspronkelijke plaats en
+controleer het oorspronkelijke uitvoeringsnummer en het fasejournaal. Geef geen
+tweede schrijfopdracht bij een onbekend antwoord. Houd per workflow de
+aanvraag-, start- en eindtijd bij. Twee minuten tot de start is het meetdoel
+voor APT, de downloadpagina, de website-uitrol en de expliciete tapupdate.

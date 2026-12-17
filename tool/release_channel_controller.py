@@ -444,7 +444,7 @@ def dispatch_reserved(args, api, wanted):
             raise ValueError('dispatch reservation evidence differs')
         if runs(api, wanted):
             raise ValueError('operation already reached Forgejo; use hervat')
-        verification_runner = capabilities.verification_runner(api)
+        verification_runner = capabilities.verification_runner(api, args.channel)
         require_main(args, api, 'main moved from reserved controller SHA; dispatch not attempted')
         claim(args, api, wanted)
         cache_input = {'bundle_cache_only': 'true'} if wanted.get('bundle_cache_only') else {}
@@ -669,7 +669,7 @@ def continue_attempt(args, api, result):
                   'channel': args.channel, 'operation_id': args.operation_id, 'attempt_id': attempt,
                   'previous_run_id': str(current['id'])}
         if 'verification_runner' in current['inputs']:
-            inputs['verification_runner'] = capabilities.verification_runner(api)
+            inputs['verification_runner'] = capabilities.verification_runner(api, args.channel, continuation=True)
         release_channel.immutable_write(path, release_channel.encoded(receipt))
         api.post('/actions/workflows/' + WORKFLOW + '/dispatches', {'ref': branch, 'inputs': inputs})
         resumed = status(args, api)
