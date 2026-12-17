@@ -10,6 +10,7 @@
 
 #include "desktop_multi_window/desktop_multi_window_plugin.h"
 #include "flutter/generated_plugin_registrant.h"
+#include "presentation_window.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -62,12 +63,22 @@ static GtkWidget* find_renderer(FlView* view, const gchar* type_name);
 static void window_method_call_cb(FlMethodChannel* channel,
                                   FlMethodCall* method_call,
                                   gpointer user_data) {
-  if (strcmp(fl_method_call_get_name(method_call), "activate") != 0) {
+  GtkWindow* window = GTK_WINDOW(user_data);
+  const gchar* method = fl_method_call_get_name(method_call);
+  if (strcmp(method, "getPresentationWindowCenter") == 0) {
+    double center[2];
+    GdkWindow* surface = gtk_widget_get_window(GTK_WIDGET(window));
+    g_autoptr(FlValue) result = PresentationWindowCenter(surface, center)
+                                    ? fl_value_new_float_list(center, 2)
+                                    : fl_value_new_null();
+    fl_method_call_respond_success(method_call, result, nullptr);
+    return;
+  }
+  if (strcmp(method, "activate") != 0) {
     fl_method_call_respond_not_implemented(method_call, nullptr);
     return;
   }
 
-  GtkWindow* window = GTK_WINDOW(user_data);
   // Leave the initial show to the first-frame handler if startup is in progress.
   if (gtk_widget_get_visible(GTK_WIDGET(window))) {
     GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));

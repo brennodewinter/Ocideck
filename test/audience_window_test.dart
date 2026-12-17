@@ -723,6 +723,44 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets(
+    'Linux forwards S once on release and forgets it on reopen (#3695)',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final keys = <int>[];
+      messenger.setMockMethodCallHandler(_bridge, (call) async {
+        if (call.method != 'invokeMethod') return null;
+        final message = call.arguments as Map;
+        if (message['method'] == 'key') {
+          keys.add((message['arguments'] as Map)['keyId'] as int);
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(_bridge, null));
+      const args = {'markdown': _deckMarkdown};
+      await _pumpAudience(tester, args);
+      const key = LogicalKeyboardKey.keyS;
+      await tester.sendKeyDownEvent(key);
+      await tester.sendKeyRepeatEvent(key);
+      await tester.pump();
+      expect(keys, isEmpty);
+      await tester.sendKeyUpEvent(key);
+      await tester.pump();
+      expect(keys, [key.keyId]);
+      await tester.sendKeyDownEvent(key);
+      await _fromPresenter(tester, 'reopen', {'envelope': args});
+      await tester.pump();
+      await tester.sendKeyUpEvent(key);
+      await tester.pump();
+      expect(keys, [key.keyId]);
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+      expect(keys, [key.keyId, key.keyId]);
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.linux),
+  );
+
   testWidgets('Ctrl/Cmd + W asks the presenter to close the presentation', (
     tester,
   ) async {

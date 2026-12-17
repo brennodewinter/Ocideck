@@ -320,6 +320,68 @@ void main() {
     });
   });
 
+  group('Linux presenter desktop coordinates (#3695)', () {
+    const channel = MethodChannel('ocideck/window');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      debugGetAllDisplays = () => [laptop, beamer];
+    });
+    tearDown(() {
+      messenger.setMockMethodCallHandler(channel, null);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    test(
+      'a second swap reads the new desktop position of the presenter',
+      () async {
+        // Openbox places each client at (0, 0) inside its own fullscreen frame.
+        // Only the desktop origin changes when the frame moves to the right.
+        var center = const Offset(720, 450);
+        final queries = <String>[];
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          queries.add(call.method);
+          return Float64List.fromList([center.dx, center.dy]);
+        });
+
+        expect((await captureDisplaySnapshot()).next(), beamer);
+        center = const Offset(2400, 540);
+        final moved = await captureDisplaySnapshot();
+        expect(moved.presenter, beamer);
+        expect(moved.next(), laptop);
+        expect(queries, [
+          'getPresentationWindowCenter',
+          'getPresentationWindowCenter',
+        ]);
+      },
+    );
+
+    test(
+      'missing or ambiguous desktop coordinates cannot select a screen',
+      () async {
+        List<double>? point;
+        messenger.setMockMethodCallHandler(channel, (_) async => point);
+        expect((await captureDisplaySnapshot()).next(), isNull);
+        point = [720];
+        expect((await captureDisplaySnapshot()).next(), isNull);
+        point = [720, 450];
+        debugGetAllDisplays = () => [
+          laptop,
+          const DisplayInfo(
+            nativeId: 'mirror',
+            x: 0,
+            y: 0,
+            width: 1440,
+            height: 900,
+          ),
+        ];
+        expect((await captureDisplaySnapshot()).next(), isNull);
+      },
+    );
+  });
+
   group('Windows presenter monitor (#3507)', () {
     const channel = MethodChannel('ocideck/window');
     final messenger =

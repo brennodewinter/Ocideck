@@ -141,6 +141,21 @@ Future<DisplaySnapshot> captureDisplaySnapshot() async {
           .timeout(_displayQueryTimeout);
       return DisplaySnapshot(displays, null, presenterDisplayId: presenterId);
     }
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.linux &&
+        debugGetCurrentWindowCenter == null) {
+      // Onder Openbox zijn de nativeapi-coördinaten relatief aan het
+      // vensterkader. Vraag GTK naar de positie op het bureaublad (#3695).
+      final center = await const MethodChannel('ocideck/window')
+          .invokeListMethod<double>('getPresentationWindowCenter')
+          .timeout(_displayQueryTimeout);
+      return DisplaySnapshot(
+        displays,
+        center != null && center.length == 2
+            ? Offset(center[0], center[1])
+            : null,
+      );
+    }
     return DisplaySnapshot(displays, _windowCenter());
   } catch (error) {
     logWarning('captureDisplaySnapshot: display detection failed', error);
