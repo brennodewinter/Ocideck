@@ -139,24 +139,29 @@ class X11:
 class Wayland:
     outputs = ('HEADLESS-1', 'HEADLESS-2')
 
-    def __init__(self, profile, evidence, trace, *, xwayland=False):
-        self.trace = trace
-        self.xwayland = xwayland
-        runtime = Path(os.environ['XDG_RUNTIME_DIR'])
-        config = profile / 'sway.conf'
-        # Sway fullscreens X11 windows in their workspace. Assign the audience
-        # a workspace on the second output before the app asks for fullscreen.
+    @staticmethod
+    def sway_config(xwayland):
+        # The assigned run isolates rendering and reuse from placement. Both
+        # automatic runs leave the choice of audience output to OciDeck.
         audience_assignment = (
             'assign [window_role="^ocideck-audience$"] output HEADLESS-2\n'
-            if xwayland else ''
+            if xwayland == 'assigned' else ''
         )
-        config.write_text(
+        return (
             'output HEADLESS-1 mode --custom 1600x1000 position 0 0 scale 1\n'
             'output HEADLESS-2 mode --custom 2880x1800 position 1600 0 scale 2\n'
             'default_border none\nworkspace 1 output HEADLESS-1\nworkspace 2 output HEADLESS-2\n'
             f'seat seat0 fallback true\nxwayland {"enable" if xwayland else "disable"}\n'
             + audience_assignment
         )
+
+    def __init__(self, profile, evidence, trace, *, xwayland=None):
+        self.trace = trace
+        self.xwayland = xwayland
+        self.presenter_workspace = '2' if xwayland == 'swapped' else '1'
+        runtime = Path(os.environ['XDG_RUNTIME_DIR'])
+        config = profile / 'sway.conf'
+        config.write_text(self.sway_config(xwayland))
         env = dict(os.environ, WLR_BACKENDS='headless', WLR_HEADLESS_OUTPUTS='2',
                    WLR_RENDERER='pixman', WLR_LIBINPUT_NO_DEVICES='1')
         self.manager = subprocess.Popen(['sway', '-c', str(config)], env=env,
@@ -180,7 +185,11 @@ class Wayland:
                 return True
 
             wait_for('Sway outputs at the requested sizes and scales', outputs_ready, self.manager)
-            self.msg('workspace', '1')
+            # Keep the physical layout fixed. The rest of the probe expects
+            # outputs in presenter, audience order.
+            if xwayland == 'swapped':
+                self.outputs = self.outputs[::-1]
+            self.msg('workspace', self.presenter_workspace)
             if xwayland:
                 marker = profile / 'xwayland-display'
                 command = f'printf "%s" "$DISPLAY" > {shlex.quote(str(marker))}'
@@ -240,6 +249,26 @@ class Wayland:
             for child in node.get('nodes', []) + node.get('floating_nodes', []):
                 yield from visit(child, output)
         return list(visit(self.msg('-t', 'get_tree')))
+
+    def disconnect_audience(self, app, main):
+        presenter, audience = self.outputs
+        replies = self.msg('output', audience, 'disable')
+        if not replies or not all(reply.get('success') for reply in replies):
+            raise RuntimeError(f'Sway could not disable the audience output: {replies}')
+
+        def presenter_only():
+            active = [o['name'] for o in self.msg('-t', 'get_outputs') if o['active']]
+            if active != [presenter]:
+                return None
+            windows = self.windows(app.pid)
+            if (len(windows) == 1 and windows[0]['id'] == main and
+                    windows[0]['output'] == presenter):
+                return windows
+            return None
+
+        # Wait for the app to hide the displaced window before pressing
+        # Escape. Otherwise simply ending the presentation could mask it.
+        return wait_for('only the presenter after disconnect', presenter_only, app)
 
     @staticmethod
     def capture(rect):
@@ -408,7 +437,8 @@ def presentation_buttons(rect, frame):
     return presentation_choices(rect, words + recognized(light_text))
 
 
-def exercise_presentation(driver, app, evidence, *, xwayland=False):
+def exercise_presentation(driver, app, evidence):
+    xwayland = driver.xwayland
     rows = []
     report = evidence / 'presentation-displays.json'
 
@@ -435,17 +465,18 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
     def open_deck():
         state = driver.window(app.pid)
         # The title appears in both the slide and the editor. This label is editor-only.
-        if state and state[2] == 'HEADLESS-1' and text_position(state[1], 'opsommingsteken'):
+        if state and state[2] == driver.outputs[0] and text_position(state[1], 'opsommingsteken'):
             return state
         return None
 
-    main, rect, _ = wait_for('opened deck on left output', open_deck, app, seconds=60)
+    main, rect, _ = wait_for(f'opened deck on {driver.outputs[0]}', open_deck, app, seconds=60)
     if xwayland:
-        note('xwayland-editor', driver.windows(app.pid))
+        editor = driver.windows(app.pid)
+        note('xwayland-editor', editor)
 
-    def focus_presenter():
+    def focus_presenter(workspace=None):
         if xwayland:
-            driver.msg('workspace', '1')
+            driver.msg('workspace', workspace or driver.presenter_workspace)
         replies = driver.msg(f'[con_id={main}]', 'focus')
         if not replies or not all(reply.get('success') for reply in replies):
             raise RuntimeError(f'Sway could not focus the presenter: {replies}')
@@ -482,19 +513,19 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
         driver.motion(*(html if choice == 'html' else proceed))
         driver.click()
 
-    def current_window():
+    def current_window(*, fullscreen=False):
         windows = driver.windows(app.pid)
         if len(windows) != 1:
             return None
         window = windows[0]
         if (window['id'] != main or window['output'] != driver.outputs[0] or
-                window['fullscreen'] or Rect(**window['rect']) != rect):
+                bool(window['fullscreen']) != fullscreen or Rect(**window['rect']) != rect):
             return None
         return windows
 
     def wait_for_placement(step, title):
         def single_audience():
-            windows = current_window()
+            windows = current_window(fullscreen=xwayland == 'fallback')
             # Titles in the editor and underneath a modal are much smaller.
             if windows and text_position(rect, title, min_height=36):
                 return windows
@@ -550,6 +581,19 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
             return wait_for(f'{step} audience slide pixels', lambda: audience_for(title), app)
 
         start('dual')
+        if xwayland == 'fallback':
+            wait_for('audience mapped on the wrong output',
+                     lambda: (window := audience_for(placed=False)) and
+                     window['output'] == driver.outputs[0], app)
+            note('xwayland-misplaced', driver.windows(app.pid))
+            wait_for_placement('xwayland-single', 'dualprobe')
+            focus_presenter()
+            press_keys('-k', 'Escape')
+            verify_editor('xwayland-editor-missing-after-fallback')
+            note('xwayland-editor-after-fallback', driver.windows(app.pid))
+            driver.capture(rect).save(evidence / 'editor-after-fallback.png')
+            return
+
         first = wait_for_slide('first', 'dualprobe')
         note('first-xwayland-audience', driver.windows(app.pid))
         driver.capture(Rect(**first['rect'])).save(evidence / 'audience-first.png')
@@ -563,7 +607,30 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
                 raise RuntimeError(f'Navigation with {key} replaced the audience window')
             note(f'live-{key}', driver.windows(app.pid))
             driver.capture(Rect(**slide['rect'])).save(evidence / f'audience-{key}.png')
-        close_toplevel(first['id'])
+        if xwayland == 'automatic':
+            # Sway can assign new container IDs on remap. Follow the two
+            # original X11 windows across both live display swaps (#3689).
+            presenter_xid = next(w['xid'] for w in editor if w['id'] == main)
+
+            def switched(outputs):
+                windows = {w['xid']: w for w in driver.windows(app.pid)}
+                presenter, audience = windows.get(presenter_xid), windows.get(first['xid'])
+                if (presenter and audience and
+                        (presenter['output'], audience['output']) == outputs and
+                        all(w['fullscreen'] and w['visible'] for w in (presenter, audience)) and
+                        text_position(Rect(**audience['rect']), 'dualprobe', min_height=36)):
+                    return presenter, audience
+                return None
+
+            for step, workspace, targets in [('swap', '1', driver.outputs[::-1]),
+                                             ('restore', '2', driver.outputs)]:
+                focus_presenter(workspace)
+                press_keys('-k', 's')
+                presenter, slide = wait_for(f'live {step} to {targets}', lambda: switched(targets), app)
+                main = presenter['id']
+                note(f'live-{step}', [presenter, slide])
+                driver.capture(Rect(**slide['rect'])).save(evidence / f'audience-{step}.png')
+        close_toplevel(slide['id'])
         time.sleep(0.5)  # Let the X11 client handle the asynchronous close event.
         wait_for('audience survives a window-manager close request',
                  lambda: (window := audience_for('dualprobe')) and
@@ -581,6 +648,16 @@ def exercise_presentation(driver, app, evidence, *, xwayland=False):
             raise RuntimeError('The second presentation created a new audience window')
         note('reused-xwayland-audience', driver.windows(app.pid))
         driver.capture(Rect(**second['rect'])).save(evidence / 'audience-reused.png')
+        if xwayland != 'assigned':
+            remaining = driver.disconnect_audience(app, main)
+            note('xwayland-output-disabled', remaining)
+            # Removing the left output can shift the surviving output's origin.
+            rect = Rect(**remaining[0]['rect'])
+            focus_presenter()
+            press_keys('-k', 'Escape')
+            verify_editor('xwayland-editor-missing-after-disconnect')
+            note('xwayland-editor-after-disconnect', driver.windows(app.pid))
+            driver.capture(rect).save(evidence / 'editor-after-disconnect.png')
         return
 
     start('html')
@@ -680,8 +757,16 @@ def exercise(args, profile):
                 'display': os.environ.get('DISPLAY'),
                 'wayland_display': os.environ.get('WAYLAND_DISPLAY'),
             }
-            (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
             app_env = dict(os.environ)
+            if args.xwayland_audience in ('assigned', 'fallback'):
+                # Isolate the role assignment from automatic recovery. The
+                # probe retains its own connection to the compositor.
+                app_env.pop('SWAYSOCK')
+            if args.xwayland_audience:
+                session.update(xwayland_mode=args.xwayland_audience,
+                               app_swaysock='SWAYSOCK' in app_env,
+                               presenter_output=driver.outputs[0], audience_output=driver.outputs[1])
+            (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
             if args.backend == 'wayland':
                 app_env['WAYLAND_DEBUG'] = 'client'
             launch_args = [args.executable]
@@ -701,12 +786,13 @@ def exercise(args, profile):
             (args.evidence / 'session.json').write_text(json.dumps(session, indent=2) + '\n')
             if presentation:
                 try:
-                    exercise_presentation(driver, app, args.evidence, xwayland=args.xwayland_audience)
+                    exercise_presentation(driver, app, args.evidence)
+                    startup_frame(log, native_log,
+                                  expect_misplacement=args.xwayland_audience == 'fallback')
                 except Exception as error:
                     if args.xwayland_audience:
                         xwayland_failure(driver, app.pid, args.evidence, error)
                     raise
-                startup_frame(log, native_log)
                 return
             try:
                 window = wait_for('visible native window', lambda: driver.window(app.pid), app,
@@ -835,7 +921,13 @@ if __name__ == '__main__':
     parser.add_argument('evidence', type=Path)
     presentation = parser.add_mutually_exclusive_group()
     presentation.add_argument('--wayland-presentation-fallback', action='store_true')
-    presentation.add_argument('--xwayland-audience', action='store_true')
+    presentation.add_argument('--xwayland-audience', action='store_const', const='assigned')
+    presentation.add_argument('--xwayland-automatic', dest='xwayland_audience',
+                              action='store_const', const='automatic')
+    presentation.add_argument('--xwayland-swapped', dest='xwayland_audience',
+                              action='store_const', const='swapped')
+    presentation.add_argument('--xwayland-fallback', dest='xwayland_audience',
+                              action='store_const', const='fallback')
     args = parser.parse_args()
     if (args.wayland_presentation_fallback or args.xwayland_audience) and args.backend != 'wayland':
         parser.error('presentation probes require the Wayland compositor')

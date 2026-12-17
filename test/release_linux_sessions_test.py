@@ -43,6 +43,26 @@ class WaylandEvidenceTest(unittest.TestCase):
 
 
 class SessionStartupTest(unittest.TestCase):
+    def test_only_the_xwayland_negative_control_requires_one_placement_failure(self):
+        with tempfile.TemporaryDirectory() as work:
+            log = Path(work) / 'startup.log'
+            native_log = Path(work) / 'app.log'
+            native_log.touch()
+            frame = '2026-11-26T00:00:01 INFO opstart: eerste frame (+100 ms)\n'
+            misplaced = ('2026-11-26T00:00:02 ERROR FullscreenPresenter.showDualScreen: '
+                         'audience window setup failed | PlatformException(-1, '
+                         'audience not fullscreen on requested display, null, null)\n')
+            log.write_text(frame + misplaced)
+            with self.assertRaisesRegex(RuntimeError, 'startup error'):
+                probe.startup_frame(log, native_log)
+            self.assertTrue(probe.startup_frame(log, native_log, expect_misplacement=True))
+            for errors in ['', misplaced.replace('not fullscreen', 'cancelled'),
+                           misplaced * 2, misplaced + '2026-11-26T00:00:03 ERROR Uncaught zone error\n']:
+                with self.subTest(errors=errors):
+                    log.write_text(frame + errors)
+                    with self.assertRaises(RuntimeError):
+                        probe.startup_frame(log, native_log, expect_misplacement=True)
+
     def test_first_frame_is_required_and_fatal_errors_win_even_after_it(self):
         with tempfile.TemporaryDirectory() as work:
             log = Path(work) / 'startup.log'

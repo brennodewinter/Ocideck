@@ -3544,8 +3544,13 @@ the current window. There are two ways to show slides on another display.
   Open the exported file in a browser on the other screen. For documents,
   the export dialog opens with HTML selected.
 
-**Sway with XWayland only.** If the slides stay on your own display, quit
-OciDeck completely. Run `swaymsg -t get_outputs` to find the audience
+**Sway with XWayland only.** Start with **Two screens (X11)** and try a
+slide first. If the audience window opens on the wrong display, OciDeck
+asks Sway to move that window. Your Sway settings stay unchanged. Press
+**S** during the presentation to swap displays.
+
+If the slides stay on your own display, you can select the output yourself.
+Quit OciDeck completely. Run `swaymsg -t get_outputs` to find the audience
 output name. Replace `HDMI-A-1` below with that name and run the command
 in a terminal inside Sway.
 

@@ -221,6 +221,21 @@ jobs:
         env:
           OCIDECK_PROBE_SOURCE_COMMIT: ${{ github.sha }}
         run: scripts/run_linux_window_probe.sh wayland desktop-bundle/bundle/ocideck probe-evidence/wayland/xwayland-audience --xwayland-audience
+      - name: Sway zonder toewijzingsregel en daarna de zaaluitgang loskoppelen
+        if: ${{ matrix.backend == 'wayland' }}
+        env:
+          OCIDECK_PROBE_SOURCE_COMMIT: ${{ github.sha }}
+        run: scripts/run_linux_window_probe.sh wayland desktop-bundle/bundle/ocideck probe-evidence/wayland/xwayland-automatic --xwayland-automatic
+      - name: Sway met omgewisselde uitgangen zonder toewijzingsregel
+        if: ${{ matrix.backend == 'wayland' }}
+        env:
+          OCIDECK_PROBE_SOURCE_COMMIT: ${{ github.sha }}
+        run: scripts/run_linux_window_probe.sh wayland desktop-bundle/bundle/ocideck probe-evidence/wayland/xwayland-swapped --xwayland-swapped
+      - name: Sway zonder toegang tot de socket valt terug op één scherm
+        if: ${{ matrix.backend == 'wayland' }}
+        env:
+          OCIDECK_PROBE_SOURCE_COMMIT: ${{ github.sha }}
+        run: scripts/run_linux_window_probe.sh wayland desktop-bundle/bundle/ocideck probe-evidence/wayland/xwayland-fallback --xwayland-fallback
       - name: Sessiebewijs bewaren, ook bij fouten
         if: always()
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1

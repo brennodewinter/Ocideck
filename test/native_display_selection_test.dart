@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'native display selection rejects stale IDs and retries a misplaced Linux audience once',
+    'native display selection rejects stale IDs and checks Linux audience and presenter moves',
     () async {
       final temp = Directory.systemTemp.createTempSync(
         'ocideck-display-selection-',

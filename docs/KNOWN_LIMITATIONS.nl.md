@@ -369,10 +369,13 @@ GDK's huidige GL-context vóór het aanmaken van de view, en de presentator
 verbergt en hergebruikt het publieksvenster in plaats van het te vernietigen.
 Een XWayland-proef met twee virtuele schermen controleert de diabeelden,
 een sluitverzoek van de vensterbeheerder en hergebruik van het
-publieksvenster. De proef gebruikt Sway om het XWayland-venster op de tweede
-virtuele uitgang te plaatsen voordat de diabeelden worden gecontroleerd.
+publieksvenster. Automatisch verplaatsen onder Sway vereist toegang tot
+`SWAYSOCK` en een uitgangsnaam die Sway herkent vanuit XWayland. Blijft het
+publieksvenster op het verkeerde scherm, dan verbergt OciDeck het en gaat
+de presentatie op één scherm verder. De [handleiding](USER_GUIDE.nl.md)
+beschrijft hoe je de zaaluitgang voor één Sway-sessie kunt toewijzen.
 Native Wayland gebruikt de éénschermpresentatie of de offline HTML-export
-(#3323). *(Bijgewerkt 2026-12-13.)*
+(#3323). *(Bijgewerkt 2026-12-17.)*
 
 ## Bladeren… toont wat het systeemvenster toont
 

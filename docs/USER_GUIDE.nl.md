@@ -3631,7 +3631,13 @@ huidige venster te presenteren. Je hebt twee mogelijkheden voor de zaal.
   (werkt offline)**. Open het geëxporteerde bestand op het andere scherm
   in een browser. Bij een document staat HTML al geselecteerd.
 
-**Alleen bij Sway met XWayland.** Blijft het zaalbeeld op je eigen scherm?
+**Alleen bij Sway met XWayland.** Start met **Twee schermen (X11)** en
+probeer eerst een dia. Als het publieksvenster op het verkeerde scherm
+staat, vraagt OciDeck aan Sway om dat venster te verplaatsen. Je
+Sway-instellingen blijven ongewijzigd. Met **S** wissel je tijdens de
+presentatie de twee schermen om.
+
+Blijft het zaalbeeld op je eigen scherm? Dan kun je de uitgang zelf kiezen.
 Sluit OciDeck volledig af. Zoek met `swaymsg -t get_outputs` de naam van de
 uitgang voor het publiek. Vervang hieronder `HDMI-A-1` door die naam en
 voer de opdracht uit in een terminal binnen Sway.

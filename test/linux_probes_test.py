@@ -17,6 +17,43 @@ SCRIPTS = ROOT / 'scripts'
 
 @unittest.skipUnless(importlib.util.find_spec('PIL'), 'requires Pillow')
 class WindowProbeTest(unittest.TestCase):
+    def test_xwayland_automatic_probes_only_drop_the_audience_assignment(self):
+        with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
+            import linux_window_probe as probe
+
+        config = probe.Wayland.sway_config
+        automatic = config('automatic')
+        self.assertIn('xwayland enable\n', automatic)
+        self.assertNotIn('assign', automatic)
+        self.assertEqual(config('swapped'), automatic)
+        self.assertEqual(config('fallback'), automatic)
+        self.assertEqual(config('assigned'), automatic +
+                         'assign [window_role="^ocideck-audience$"] output HEADLESS-2\n')
+
+    def test_xwayland_disconnect_waits_for_the_original_presenter_alone(self):
+        with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
+            import linux_window_probe as probe
+
+        driver = object.__new__(probe.Wayland)
+        driver.outputs = ('HEADLESS-2', 'HEADLESS-1')
+        presenter = {'name': 'HEADLESS-2', 'active': True}
+        audience = {'name': 'HEADLESS-1', 'active': True}
+        main = {'id': 7, 'output': 'HEADLESS-2'}
+        displaced = {'id': 8, 'output': 'HEADLESS-2'}
+        driver.msg = mock.Mock(side_effect=[
+            [{'success': True}], [presenter, audience], [presenter], [presenter], [presenter],
+        ])
+        driver.windows = mock.Mock(side_effect=[[main, displaced], [displaced], [main]])
+        app = mock.Mock(pid=42)
+        app.poll.return_value = None
+        with mock.patch.object(probe.time, 'sleep'):
+            self.assertEqual(driver.disconnect_audience(app, 7), [main])
+        self.assertEqual(driver.msg.call_args_list, [
+            mock.call('output', 'HEADLESS-1', 'disable'),
+            *[mock.call('-t', 'get_outputs')] * 4,
+        ])
+        self.assertEqual(driver.windows.call_args_list, [mock.call(42)] * 3)
+
     def test_presenter_clicks_the_button_instead_of_the_explanation(self):
         with mock.patch.object(sys, 'path', [str(SCRIPTS), *sys.path]):
             import linux_window_probe as probe
@@ -96,7 +133,7 @@ class WindowProbeTest(unittest.TestCase):
                 raise RuntimeError(label)
             return value
 
-        driver = mock.Mock(outputs=probe.Wayland.outputs)
+        driver = mock.Mock(outputs=probe.Wayland.outputs, xwayland='assigned', presenter_workspace='1')
         driver.window.return_value = (7, probe.Rect(0, 0, 16, 10), 'HEADLESS-1')
         driver.capture.return_value = Image.new('RGB', (16, 10), 'black')
         driver.msg.side_effect = lambda *args: [] if args[0] == '-t' else [{'success': True}]
@@ -117,7 +154,7 @@ class WindowProbeTest(unittest.TestCase):
                   mock.patch.object(probe, 'recognized', return_value=labels)):
                 driver.windows.return_value = windows
                 with self.assertRaisesRegex(RuntimeError, 'first audience ' + failure):
-                    probe.exercise_presentation(driver, mock.Mock(pid=42), Path(work), xwayland=True)
+                    probe.exercise_presentation(driver, mock.Mock(pid=42), Path(work))
                 steps = json.loads((Path(work) / 'presentation-displays.json').read_text())
                 self.assertEqual(steps[-1]['step'], last)
 
