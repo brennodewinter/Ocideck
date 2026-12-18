@@ -170,7 +170,8 @@ class ControllerTest(unittest.TestCase):
         control.reserve(tar)
         api = FakeForge(self.run_info(channel='linux-tar', operation_id=tar.operation_id))
         original = api.get
-        api.get = lambda path: ([{'status': 'idle', 'labels': ['linux-serial']}]
+        api.get = lambda path: ([{'status': 'idle', 'labels': ['linux-serial']},
+                                 {'status': 'idle', 'labels': ['ocideck-appimage']}]
                                 + original(path) if path.startswith('/actions/runners?') else original(path))
         channels = ('linux-appimage', 'linux-deb', 'linux-rpm')
         requests = [SimpleNamespace(**dict(vars(self.args), channel=name, operation_id=name,
@@ -181,7 +182,25 @@ class ControllerTest(unittest.TestCase):
         self.assertEqual(len(sent), 3)
         self.assertTrue(all(item['bundle_cache_only'] == 'true' for item in sent))
         self.assertEqual({item['channel']: item['verification_runner'] for item in sent},
-                         {'linux-appimage': 'linux-serial', 'linux-deb': 'docker', 'linux-rpm': 'docker'})
+                         {'linux-appimage': 'ocideck-appimage', 'linux-deb': 'docker', 'linux-rpm': 'docker'})
+
+    def test_offline_appimage_runner_after_dispatch_does_not_duplicate_build(self):
+        self.args.channel = 'linux-appimage'
+        runner = {'status': 'idle', 'labels': ['ocideck-appimage']}
+        api = FakeForge()
+        original = api.get
+        api.get = lambda path: ([runner] + original(path)
+                                if path.startswith('/actions/runners?') else original(path))
+        control.start(self.args, api)
+        inputs = api.posts[0][1]['inputs']
+        self.assertEqual('ocideck-appimage', inputs['verification_runner'])
+        api.run = self.run_info('running', **inputs)
+        api.jobs.append({'name': 'consumer-appimage', 'status': 'waiting'})
+        runner['status'] = 'offline'
+        observed = control.hervat(self.args, api)
+        self.assertEqual([42], [run['id'] for run in observed['runs']])
+        self.assertEqual('unproven', observed['build_metadata'])
+        self.assertEqual(1, len(api.posts))
 
     def test_windows_continuation_can_use_idle_serial_runner(self):
         self.args.channel = 'windows'

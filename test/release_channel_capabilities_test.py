@@ -23,19 +23,61 @@ class CapabilitiesTest(TestCase):
         api, wanted = self.api()
         self.assertTrue(subject.inspect(api, wanted)['ready'])
 
-    def test_serial_slot_is_reserved_for_one_package_and_short_native_checks(self):
+    def test_serial_slot_is_reserved_for_short_native_checks(self):
         serial = {'status': 'idle', 'labels': ['linux-serial:docker://pinned']}
         api = SimpleNamespace(get=lambda _: [{'status': 'active', 'labels': ['docker']}, serial])
-        for channel in ('linux-tar', 'linux-deb', 'linux-rpm', 'linux-flatpak',
+        for channel in ('linux-tar', 'linux-deb', 'linux-rpm', 'linux-flatpak', 'linux-appimage',
                         'linux-debian13', 'web', 'windows'):
             with self.subTest(channel=channel):
                 self.assertEqual(subject.verification_runner(api, channel), 'docker')
         for state, native_label in [('idle', 'linux-serial'), ('active', 'docker')]:
             with self.subTest(state=state):
                 serial['status'] = state
-                self.assertEqual(subject.verification_runner(api, 'linux-appimage'), 'linux-serial')
                 self.assertEqual(subject.verification_runner(api, 'macos'), native_label)
                 self.assertEqual(subject.verification_runner(api, 'windows', continuation=True), native_label)
+
+    def test_dedicated_appimage_runner_even_when_active_and_serial_is_idle(self):
+        for state in ('idle', 'active'):
+            for label in ('ocideck-appimage', 'ocideck-appimage:docker://pinned'):
+                with self.subTest(state=state, label=label):
+                    api = SimpleNamespace(get=lambda _: [
+                        {'status': 'idle', 'labels': ['linux-serial']},
+                        {'status': state, 'labels': [label]}])
+                    self.assertEqual(subject.verification_runner(api, 'linux-appimage'), 'ocideck-appimage')
+                    for channel in ('linux-tar', 'linux-deb', 'linux-rpm', 'linux-debian13',
+                                    'linux-flatpak', 'web', 'windows'):
+                        self.assertEqual(subject.verification_runner(api, channel), 'docker')
+                    self.assertEqual(subject.verification_runner(api, 'macos'), 'linux-serial')
+
+    def test_appimage_falls_back_to_docker_before_dispatch_for_uncertain_inventory(self):
+        runner = {'status': 'idle', 'labels': ['ocideck-appimage']}
+        serial = {'status': 'idle', 'labels': ['linux-serial']}
+        for inventory in ([serial], [dict(runner, status='offline'), serial],
+                          [dict(runner, labels=['ocideck-appimage-copy'])],
+                          [dict(runner, labels=['ocideck-appimage:host'])],
+                          [dict(runner, labels=['ocideck-appimage', 'docker'])],
+                          [runner, runner], [runner] + [serial] * 99):
+            with self.subTest(inventory=inventory):
+                api = SimpleNamespace(get=lambda _: inventory)
+                self.assertEqual(subject.verification_runner(api, 'linux-appimage'), 'docker')
+
+    def test_appimage_runner_is_limited_to_its_probe_and_evidence(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / '.forgejo/workflows/release-channel.yml').read_text()
+        self.assertIn('options: [docker, linux-serial, ocideck-appimage]\n        default: docker', text)
+        jobs = dict(re.findall(r'^  ([a-z0-9-]+):\n(.*?)(?=^  [a-z0-9-]+:\n|\Z)',
+                               text.split('\njobs:\n', 1)[1], re.M | re.S))
+        selected = {name: re.search(r'^    runs-on: (.+)$', job, re.M).group(1)
+                    for name, job in jobs.items() if 'ocideck-appimage' in job}
+        route = ("inputs.channel == 'linux-appimage' && "
+                 "inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage'")
+        self.assertEqual(selected, {
+            'consumer-appimage': "${{ " + route + " || 'docker' }}",
+            'evidence': "${{ " + route + " || inputs.channel != 'linux-appimage' && "
+                        "inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}",
+        })
+        self.assertIn("needs.consumer-appimage.result == 'success'", jobs['evidence'])
+        self.assertIn('bash controller/scripts/probe_linux_package.sh appimage ', jobs['consumer-appimage'])
 
     def test_unavailable_serial_runner_leaves_release_verification_on_docker(self):
         for inventory in (None, [], [{'status': 'idle', 'labels': ['linux-serial-copy']}],

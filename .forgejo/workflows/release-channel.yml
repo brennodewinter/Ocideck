@@ -28,7 +28,7 @@ on:
       verification_runner:
         description: Runner label for verification and Windows orchestration
         type: choice
-        options: [docker, linux-serial]
+        options: [docker, linux-serial, ocideck-appimage]
         default: docker
       bundle_cache_only:
         description: Package deb, RPM or AppImage without compiling on a cache miss
@@ -455,7 +455,7 @@ jobs:
     name: AppImage proef op een schone Ubuntu
     needs: build
     if: ${{ inputs.channel == 'linux-appimage' }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.channel == 'linux-appimage' && inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-deb@sha256:9295c344d01f6f20bdea7b34fe9dbd6d8b2d9e2ed00bb0746c0b98274bf304b9
@@ -593,7 +593,7 @@ jobs:
   evidence:
     needs: [build, build-macos, consumer-deb, consumer-debian13, consumer-rpm, consumer-appimage, consumer-flatpak, consumer-tar]
     if: ${{ always() && (needs.build.result == 'success' || needs.build-macos.result == 'success') && ((inputs.channel == 'macos' && needs.build-macos.outputs.completed == 'true') || (inputs.channel == 'windows' && needs.build.outputs.completed == 'true') || inputs.channel == 'web' || needs.consumer-deb.result == 'success' || needs.consumer-debian13.result == 'success' || needs.consumer-rpm.result == 'success' || needs.consumer-appimage.result == 'success' || needs.consumer-flatpak.result == 'success' || needs.consumer-tar.result == 'success') }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.channel == 'linux-appimage' && inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage' || inputs.channel != 'linux-appimage' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
