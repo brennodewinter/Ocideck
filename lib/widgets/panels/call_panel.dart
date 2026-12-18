@@ -305,6 +305,7 @@ class _EndedCall extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = TextStyle(fontSize: 12, color: AppTheme.slate600);
     return Center(
       child: Semantics(
         liveRegion: true,
@@ -315,10 +316,9 @@ class _EndedCall extends StatelessWidget {
             Icon(Icons.call_end_outlined, size: 18, color: AppTheme.dangerFg),
             const SizedBox(width: 8),
             Flexible(
-              child: CopyableMessage(
-                error?.message ?? l10n.d('De vergadering is beëindigd.'),
-                style: TextStyle(fontSize: 12, color: AppTheme.slate600),
-              ),
+              child: error == null
+                  ? Text(l10n.d('De vergadering is beëindigd.'), style: style)
+                  : CopyableMessage(error!.message, style: style),
             ),
           ],
         ),
