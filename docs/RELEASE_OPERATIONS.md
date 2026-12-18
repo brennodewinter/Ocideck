@@ -444,3 +444,34 @@ controleer het oorspronkelijke uitvoeringsnummer en het fasejournaal. Geef geen
 tweede schrijfopdracht bij een onbekend antwoord. Houd per workflow de
 aanvraag-, start- en eindtijd bij. Twee minuten tot de start is het meetdoel
 voor APT, de downloadpagina, de website-uitrol en de expliciete tapupdate.
+
+### Proef zonder openbare publicatie (#3697)
+
+Gebruik een eigen statusmap en één onveranderlijke kandidaatref. Het
+versienummer komt uit `pubspec.yaml`. Maak geen nieuwe tag of
+bouwreservering. Meet vanaf de eerste aanvraag, inclusief de Linux-worker
+bij het pushen van de kandidaatref. Houd dezelfde klok bij een storing.
+
+Start `release-channel.yml` handmatig op
+`codex/release-candidate-vX.Y.Z-<volledige SHA>`. Kies `rehearsal=true`,
+`tag=vX.Y.Z`, `source_sha` gelijk aan de volledige SHA, `frozen_ref` gelijk
+aan die branchnaam en per kanaal een eigen `operation_id`. Laat de velden
+voor hervatting leeg. Start `linux-tar` als eerste kanaal naast de
+gesplitste Linux-broncontrole, de overige broncontroles en de versie-PR.
+Start vervolgens `linux-flatpak`, `linux-debian13` en `web`. Kies na een
+geslaagde tar-bouw voor `linux-appimage`, `linux-rpm` en `linux-deb`
+de optie `bundle_cache_only=true`. Kies voor AppImage na controle van
+de runner `verification_runner=ocideck-appimage`. De overige zes kanalen
+gebruiken `docker`.
+
+Lees per uitvoering het artefact `channel-rehearsal-<kanaal>` terug en
+controleer met `tool/release_channel.py verify --rehearsal` de bestanden,
+de bron, het kanaal en de controller. Vergelijk ook het uitvoeringsnummer
+met dat van de aanvraag. De proef gebruikt aparte caches en manifesten.
+De productiecontrole weigert deze manifesten.
+
+Meet de Windows-kandidaat en tests op de spiegel en de ad-hocbouw via
+`macos-build.yml` apart op dezelfde SHA. Noteer de tijd tot het laatste
+geslaagde resultaat. Rapporteer hoeveel tijd dan nog beschikbaar is voor
+ondertekening, notarisatie en de openbare controles. Alleen een werkelijke
+publicatie met de negen geverifieerde kanalen kan het vieruurdoel bevestigen.
