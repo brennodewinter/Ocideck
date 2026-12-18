@@ -41,11 +41,8 @@ info:
   contact:
     name: OciServe
     url: https://pawprint.vigilis.online
-  # No license field: a product license has not yet been chosen (see
-  # docs/CHECKS.md §5). Adding a license claim here before the governance
-  # decision is made would publish an unconfirmed legal claim in a
-  # machine-readable contract. When a license is chosen, set it once in a
-  # central metadata source and generate/validate it everywhere.
+  # See docs/LICENSE_STATUS.md for the server product notice and the review
+  # of applicable license metadata for this API description and generated clients.
 
 servers:
   - url: https://pawprint.vigilis.online
@@ -108,9 +105,11 @@ tags:
       shown to a client until the server marks it `clean`.
   - name: Privacy
     description: |
-      AVG-rechten van betrokkenen: export, verwijdering en anonimisering as
-      async requests. Access is gated by `checkPrivacyAccess` — own data
-      always, another's data requires `privacy:manage`.
+      Privacy operations for a participant, including direct self-view,
+      export, erasure and evidence anonymization. An authorized participant
+      can access their own data. Access to another participant's data
+      requires `privacy:manage` in the organization. A successful export,
+      erasure or anonymization POST returns a completed operation record.
   - name: PE
     description: |
       Permanente educatie: PE-regels en PE-toekenningen. Points are computed
@@ -162,6 +161,12 @@ tags:
       een verse IntakeGrant na mailboxverificatie. Challenge-initiatie
       antwoordt altijd generiek en verraadt niet of een formulier, locator of
       e-mailadres bestaat.
+      Bij een ontvangen browser-Origin controleert de server ook de exacte
+      weborigin van de redactionele inzendbus. Deze controle geldt bij het
+      formulier, de challenge, verificatie en elk gebruik van een grant.
+      Bestaande clients kunnen zonder Origin de respondent-API blijven gebruiken.
+      Een wijziging van de weborigin maakt browsercodes en browsergrants uit
+      de vorige configuratie onbruikbaar.
 
 paths:
   /health/live:
@@ -713,6 +718,344 @@ paths:
         "404":
           $ref: '#/components/responses/ProblemResponse'
 
+  /:
+    get:
+      tags: [Assets]
+      summary: Redirect to the file browser on the canonical OciServe host with the BFF enabled
+      security: []
+      responses:
+        "303": { description: Continue at /files/. }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/:
+    get:
+      tags: [Assets]
+      summary: Open the OciServe file browser
+      description: Public HTML only. Sign in with an account or an email verification code. Uses the selected language or Accept-Language, with Dutch as the fallback.
+      security: []
+      responses:
+        "200": { description: File browser, content: { text/html: { schema: { type: string } } } }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+
+  /keiko/:
+    get:
+      tags: [Assets]
+      summary: Open Keiko as an organization administrator
+      description: Requires an active org:admin membership in the selected organization, or in at least one organization when omitted. Uses the current Files account session on the canonical host. A configured standalone Keiko host handles its own sign-in.
+      security: [{ FilesAccount: [] }]
+      parameters:
+        - name: organization
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Keiko, content: { text/html: { schema: { type: string } } } }
+        "206": { description: Requested byte range }
+        "303": { description: Sign in at /files/ or continue to the configured standalone Keiko host }
+        "304": { description: Unchanged document }
+        "400": { description: Invalid organization or unsupported query }
+        "403": { description: Organization administrator required }
+        "404": { description: Unknown host or Keiko unavailable }
+
+  /keiko/{asset}:
+    get:
+      tags: [Assets]
+      summary: Read a resource of the bundled Keiko application
+      description: Requires a Files account with an active org:admin membership. The index.html entry point follows the same rules as /keiko/.
+      security: [{ FilesAccount: [] }]
+      parameters:
+        - name: asset
+          in: path
+          required: true
+          description: Relative file path in the Keiko distribution, including subdirectories.
+          schema: { type: string }
+      responses:
+        "200": { description: Resource with its original media type }
+        "206": { description: Requested byte range }
+        "303": { description: Redirect for index.html }
+        "304": { description: Unchanged resource }
+        "400": { description: Invalid query for index.html }
+        "401": { description: Files account session required }
+        "403": { description: Organization administrator required }
+        "404": { description: Unknown host or missing resource }
+
+  /ocideck/:
+    get:
+      tags: [Assets]
+      summary: Open the bundled OciDeck web application on the canonical Files host
+      description: Static shell only. The optional source must be a same-origin organization file or mailbox node content URL. The browser requests the content separately using the current session. OciDeck selects the reader or importer using the attachment name and file content. No public links or credentials are issued.
+      security: []
+      parameters:
+        - name: deck
+          in: query
+          schema: { type: string, format: uri }
+      responses:
+        "200": { description: OciDeck, content: { text/html: { schema: { type: string } } } }
+        "206": { description: Requested byte range }
+        "304": { description: Unchanged document }
+        "400": { description: Invalid source URL }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+
+  /ocideck/{asset}:
+    get:
+      tags: [Assets]
+      summary: Read a static resource of the bundled web application
+      description: The optional ociserve-formats.json resource declares the supported Files extensions as lowercase strings without dots in the extensions array (version 1). Older bundles open only text and OciDeck packages via this route.
+      security: []
+      parameters:
+        - name: asset
+          in: path
+          required: true
+          description: Relative file path in the OciDeck distribution, including subdirectories.
+          schema: { type: string }
+      responses:
+        "200": { description: Resource with its original media type }
+        "206": { description: Requested byte range }
+        "304": { description: Unchanged resource }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/language:
+    post:
+      tags: [Assets]
+      summary: Select the language for the file browser and verification email
+      description: Requires the configured HTTPS Origin. Sets a Secure HttpOnly language preference and returns interface text in the selected OciDeck language. Does not grant access or restart the code timer.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [language]
+              properties:
+                language:
+                  type: string
+                  enum: [nl, en, it, de, fr, es, fy, pap, la, id, pl, uk, gsw, el, da, sv, hr, cs, fi, bg, lv, lt, mt, et, hu, ga, pt, ro, sl, sk, tr]
+      responses:
+        "200":
+          description: File browser messages in the selected language.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: { type: string } }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "413": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/code:
+    post:
+      tags: [Assets]
+      summary: Request an email verification code for the file browser
+      security: []
+      description: Requires the configured HTTPS Origin. With an installation-wide relay, any valid address can sign in, including an empty mailbox. Without one, a share must identify the sending organization. The response reveals neither the availability of shares nor delivery status. Wait at least one minute before requesting a new code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: { type: string, format: email, writeOnly: true, maxLength: 254 }
+      responses:
+        "202":
+          description: Code deadline and server time. Returning to the same challenge during the cooldown preserves its original expiry.
+          headers:
+            Set-Cookie:
+              description: Secure, HttpOnly, SameSite=Strict __Host-ociserve_share_code cookie for this browser, valid for ten minutes.
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [expires_at, server_time]
+                properties:
+                  expires_at: { type: string, format: date-time }
+                  server_time: { type: string, format: date-time }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "413": { $ref: '#/components/responses/ProblemResponse' }
+        "429": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/verify:
+    post:
+      tags: [Assets]
+      summary: Verify the emailed code and start a read-only guest session
+      security: []
+      description: Requires the configured HTTPS Origin and the same browser and email address used to request the code. The code is valid once, with up to five attempts in ten minutes.
+      parameters:
+        - { name: __Host-ociserve_share_code, in: cookie, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, code]
+              properties:
+                email: { type: string, format: email, writeOnly: true, maxLength: 254 }
+                code: { type: string, pattern: '^[0-9]{6}$', writeOnly: true }
+      responses:
+        "200":
+          description: Guest access lasts up to fifteen minutes and is independent of account sessions and public link grants.
+          headers:
+            Set-Cookie:
+              description: Secure, HttpOnly, SameSite=Strict __Host-ociserve_files_mailbox cookie for access to /files/shared and its subpaths.
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [expires_at]
+                properties:
+                  expires_at: { type: string, format: date-time }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "413": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/logout:
+    post:
+      tags: [Assets]
+      summary: End the file browser guest session
+      security: []
+      description: Requires the configured HTTPS Origin. Clears the guest session and browser code cookies. Account sessions and public link grants remain active.
+      responses:
+        "204": { description: Signed out, even if the guest session had already expired. }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/shared:
+    get:
+      tags: [Assets]
+      summary: List active snapshots shared with the verified email address
+      security: [{ FilesMailbox: [] }]
+      description: |
+        Returns up to 100 snapshot roots per page, newest first. With a trusted
+        installation-wide SMTP relay, the guest can see shares from all organizations.
+        Otherwise the session only covers the organization that sent the code.
+        Expired, revoked and password-protected shares are excluded. A verified
+        mailbox with no current shares returns HTTP 200 with an empty items array.
+      parameters:
+        - { name: cursor, in: query, description: The next_cursor from the previous page., schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: The current guest session expiry and the matching snapshots.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FileMailboxPage' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/shared/{share_id}:
+    get:
+      tags: [Assets]
+      summary: Open the root of a snapshot shared with the verified email address
+      description: Checks the current recipient, share status and expiry on every request.
+      security: [{ FilesMailbox: [] }]
+      parameters:
+        - { name: share_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicFileShareNode' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "429": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/shared/{share_id}/nodes/{node_id}:
+    get:
+      tags: [Assets]
+      summary: Browse a node in a snapshot shared with the verified email address
+      description: The node must belong to the requested snapshot and the share must still be active for this recipient.
+      security: [{ FilesMailbox: [] }]
+      parameters:
+        - { name: share_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: node_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicFileShareNode' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "429": { $ref: '#/components/responses/ProblemResponse' }
+
+  /files/shared/{share_id}/nodes/{node_id}/content:
+    get:
+      tags: [Assets]
+      summary: Download a file shared with the verified email address
+      description: Checks the current recipient and share status for every download, including Range and HEAD requests. Download bandwidth, concurrency and duration are bounded per server instance.
+      security: [{ FilesMailbox: [] }]
+      parameters:
+        - { name: share_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: node_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Range, in: header, schema: { type: string } }
+      responses:
+        "200":
+          description: File bytes with the recorded media type.
+          headers:
+            ETag: { schema: { type: string }, description: Strong file version to use in If-Match. }
+            X-OciServe-Can-Write: { schema: { type: boolean }, description: Whether the current caller has write access. Absence means read-only. }
+            X-OciServe-Can-Share: { schema: { type: boolean }, description: Always false for a received share. }
+          content:
+            application/octet-stream: {}
+        "206":
+          description: Partial content.
+          content:
+            application/octet-stream: {}
+        "304": { description: File unchanged. }
+        "416": { description: Requested range is unsatisfiable. }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "429":
+          description: The download or request limit has been reached.
+          headers:
+            Retry-After: { schema: { type: integer }, description: Seconds before retrying. }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    put:
+      tags: [FileCatalog]
+      summary: Replace an existing file in a writable email share
+      description: Requires the canonical Origin, a current mailbox session, and an active edit grant for this exact node. Public links cannot write. Only files included in the original share may be replaced. Supply the complete bytes in the original format. This update also reaches active editable shares of the same version. Read-only snapshots stay unchanged.
+      security: [{ FilesMailbox: [] }]
+      parameters:
+        - { name: share_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: node_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Origin, in: header, required: true, schema: { type: string, format: uri } }
+        - { name: If-Match, in: header, required: true, schema: { type: string }, description: Single strong ETag returned by GET. Wildcards are rejected. }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "204":
+          description: The original file was replaced.
+          headers:
+            ETag: { schema: { type: string }, description: Strong file version to use in If-Match. }
+            X-OciServe-Can-Write: { schema: { type: boolean }, description: Whether the current caller has write access. Absence means read-only. }
+            X-OciServe-Can-Share: { schema: { type: boolean }, description: Always false for a received share. }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "413": { $ref: '#/components/responses/ProblemResponse' }
+        "415": { $ref: '#/components/responses/ProblemResponse' }
+        "429": { $ref: '#/components/responses/ProblemResponse' }
+
   /api/v1/auth/web/login:
     get:
       tags: [WebAuth]
@@ -726,8 +1069,10 @@ paths:
         parameters. When the server requires an ACR, it is sent as
         `acr_values`. Rate-limited per client IP.
       parameters:
-        - { name: application, in: query, schema: { type: string, enum: [ocideck] }, description: Optional configured OciDeck BFF flow. Omit for the existing Keiko flow. }
+        - { name: application, in: query, schema: { type: string, enum: [ocideck, files] }, description: Choose the OciDeck or the file browser BFF flow. Omit for Keiko. }
+        - { name: method, in: query, schema: { type: string, enum: [passkey] }, description: For files only. Select the dedicated passwordless client. Omit for password and OTP. }
         - { name: request_id, in: query, schema: { type: string, pattern: '^[a-zA-Z0-9_-]{20,80}$' }, description: Required for OciDeck. Correlates an interactive login without carrying credentials. }
+        - { name: editorial_return, in: query, schema: { type: string }, description: Optional UUID-only editorial landing path on the configured Keiko origin. Bound to the encrypted login state. }
 
         - name: login_hint
           in: query
@@ -780,6 +1125,40 @@ paths:
         "429":
           $ref: '#/components/responses/ProblemResponse'
 
+  /api/v1/auth/web/editorial-login:
+    get:
+      tags: [WebAuth]
+      summary: Open the reviewer sign-in page
+      description: On the configured Keiko HTTPS origin, when editorial email codes are enabled, shows the email-code form and the existing sign-in option.
+      parameters:
+        - { name: editorial_return, in: query, required: true, schema: { type: string }, description: UUID-only editorial submission landing path. }
+      responses:
+        "200": { description: Browser sign-in form, content: { text/html: { schema: { type: string } } } }
+        "404": { description: The feature, origin or landing path is unavailable. }
+    post:
+      tags: [WebAuth]
+      summary: Request or verify a reviewer email code
+      description: A valid one-time code starts an OIDC passkey sign-in for the same account. Each request requires a browser-bound CSRF token from the sign-in form.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [step, editorial_return, csrf]
+              properties:
+                step: { type: string, enum: [request, verify] }
+                editorial_return: { type: string }
+                csrf: { type: string }
+                email: { type: string, format: email, description: Provided for the request step. }
+                code: { type: string, pattern: '^[0-9]{6}$', description: Provided for the verify step. }
+      responses:
+        "200": { description: Browser form for code entry or retry, content: { text/html: { schema: { type: string } } } }
+        "303": { description: Start fresh passkey sign-in for the verified reviewer account. }
+        "400": { description: Invalid form. }
+        "403": { description: Origin or form token rejected. }
+        "404": { description: The feature, origin or landing path is unavailable. }
+
   /api/v1/auth/web/callback:
     get:
       tags: [WebAuth]
@@ -790,7 +1169,9 @@ paths:
         PKCE verifier), verifies the ID token (signature, issuer, audience,
         expiry, nonce), encrypts the tokens server-side, creates a session,
         and sets the session cookie. The state cookie is deleted (one-time
-        use). Redirects to Keiko with the CSRF token in the URL fragment,
+        use). The file browser requires fresh authentication and the requested
+        signed methods (pwd and otp, or swk) and returns to /files/ without
+        tokens in the URL. Keiko receives its CSRF token in the URL fragment,
         which is never sent to servers or request logs. Rate-limited per
         client IP. A successful callback is written once per provider
         `auth_time` and active organization membership to the durable audit
@@ -812,7 +1193,7 @@ paths:
           description: State parameter from the IdP, must match the state cookie.
       responses:
         "303":
-          description: Login successful. Session cookie set; redirect to Keiko.
+          description: Redirect to the selected application. Only successful logins create a session.
           headers:
             Set-Cookie:
               schema:
@@ -888,8 +1269,8 @@ paths:
       parameters:
         - name: X-OciServe-Client
           in: header
-          schema: { type: string, const: keiko }
-          description: Opt in to CSRF token recovery on the configured Keiko origin with Sec-Fetch-Site same-origin.
+          schema: { type: string, enum: [keiko, files] }
+          description: Recover the CSRF token for a matching session on the configured application origin with Sec-Fetch-Site same-origin. A files request without a matching file session receives 401.
       responses:
         "200":
           description: Current session info.
@@ -2247,7 +2628,17 @@ paths:
     post:
       tags: [Assets]
       summary: Share a file or directory snapshot
-      description: Requires content:create and content:edit. The HTTPS link is returned once. A repeated key does not create another share. Locate the previous share in the list and rotate it if the response was lost.
+      description: |
+        Requires content:create, content:edit and ownership of the named entry
+        and every descendant in the snapshot. Unknown owners and raw assets
+        cannot be shared. With recipient_email, the response
+        contains the generic HTTPS /files/ URL. The recipient signs in with their
+        email address and a verification code. No share secret is returned.
+        Otherwise the secret link is returned once. A repeated key does not create
+        another share. Use the share list to locate and rotate a lost secret link.
+        Shares are read-only by default. Write access is opt-in for email shares
+        of named catalog entries. In a shared folder it applies only to files
+        included when sharing. Later additions are outside the grant.
       parameters:
         - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
@@ -2278,6 +2669,7 @@ paths:
       description: A share creator or organization administrator with the required file capabilities can manage a share.
       parameters:
         - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: file_id, in: query, description: Limit results to shares rooted at this file or folder., schema: { type: string, format: uuid } }
         - { name: cursor, in: query, schema: { type: string } }
       responses:
         "200":
@@ -2311,8 +2703,17 @@ paths:
 
     put:
       tags: [Assets]
-      summary: Change share expiry, password or link
-      description: Applies supplied changes to an active share. Invalidates existing grants. Rotation returns the new link once.
+      summary: Change share access, expiry, password or link
+      description: |
+        Applies supplied changes to an active share and invalidates existing link grants.
+        Requires ownership of every entry in the snapshot. Permission to revoke
+        a share as its creator or an administrator does not confer ownership.
+        Use the share revision ETag here, separate from a file content ETag.
+        Setting can_write to false leaves an email recipient with read access.
+        Enabling write access on a stale snapshot returns 409. Create a new share
+        after reviewing the current files.
+        Rotation returns the new link once. Rotating the link or setting a password
+        permanently removes access through the recipient email address and resets can_write.
       parameters:
         - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: share_id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -2363,6 +2764,19 @@ paths:
           content:
             text/html: {}
 
+  /api/v1/public/file-shares/{share_id}/logout:
+    post:
+      tags: [Assets]
+      summary: Revoke the current browser grant for a file share and expire its cookie
+      security: []
+      description: Requires the configured HTTPS Origin. Other grants and the invitation remain valid.
+      parameters:
+        - { name: share_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Browser grant cleared. }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+
   /api/v1/public/file-shares/{share_id}/unlock:
     post:
       tags: [Assets]
@@ -2403,6 +2817,7 @@ paths:
               schema: { $ref: '#/components/schemas/PublicFileShareNode' }
         "400": { $ref: '#/components/responses/ProblemResponse' }
         "404": { $ref: '#/components/responses/ProblemResponse' }
+        "429": { $ref: '#/components/responses/ProblemResponse' }
 
   /api/v1/public/file-shares/{share_id}/nodes/{node_id}:
     get:
@@ -2422,12 +2837,13 @@ paths:
               schema: { $ref: '#/components/schemas/PublicFileShareNode' }
         "400": { $ref: '#/components/responses/ProblemResponse' }
         "404": { $ref: '#/components/responses/ProblemResponse' }
+        "429": { $ref: '#/components/responses/ProblemResponse' }
 
   /api/v1/public/file-shares/{share_id}/nodes/{node_id}/content:
     get:
       tags: [Assets]
       summary: Download a file from a shared snapshot
-      description: Requires the share grant from unlock, including for Range and HEAD requests.
+      description: Requires the share grant from unlock, including for Range and HEAD requests. Download bandwidth, concurrency and duration are bounded per server instance.
       security: []
       parameters:
         - { name: share_id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -2444,6 +2860,13 @@ paths:
         "304": { description: File unchanged. }
         "416": { description: Requested range is unsatisfiable. }
         "404": { $ref: '#/components/responses/ProblemResponse' }
+        "429":
+          description: The download or request limit has been reached.
+          headers:
+            Retry-After: { schema: { type: integer }, description: Seconds before retrying. }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /api/v1/organizations/{organization_id}/files:
     get:
@@ -2527,6 +2950,10 @@ paths:
       responses:
         "200":
           description: Original file bytes with the recorded media type.
+          headers:
+            ETag: { schema: { type: string }, description: Strong file version to use in If-Match. }
+            X-OciServe-Can-Write: { schema: { type: boolean }, description: Whether the current caller has write access. Absence means read-only. }
+            X-OciServe-Can-Share: { schema: { type: boolean }, description: True only when this account can share the owned file. Absence denies sharing. }
           content:
             application/octet-stream: {}
         "206":
@@ -2540,6 +2967,36 @@ paths:
         "403": { $ref: '#/components/responses/ProblemResponse' }
         "404": { $ref: '#/components/responses/ProblemResponse' }
         "409": { $ref: '#/components/responses/ProblemResponse' }
+    put:
+      tags: [FileCatalog]
+      summary: Replace an existing file by catalog ID
+      description: Requires content:create and content:edit. Browser sessions also require the original CSRF token. A legacy content hash or folder is not a writable file. Supply the complete bytes in the original format. This update also reaches active editable shares of the same version. Read-only snapshots stay unchanged.
+      parameters:
+        - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: file_id, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-Token, in: header, schema: { type: string } }
+        - { name: If-Match, in: header, required: true, schema: { type: string }, description: Single strong ETag returned by GET. Wildcards are rejected. }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "204":
+          description: The original file was replaced.
+          headers:
+            ETag: { schema: { type: string }, description: Strong file version to use in If-Match. }
+            X-OciServe-Can-Write: { schema: { type: boolean }, description: Whether the current caller has write access. Absence means read-only. }
+            X-OciServe-Can-Share: { schema: { type: boolean }, description: True only when this account can share the owned file. Absence denies sharing. }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "413": { $ref: '#/components/responses/ProblemResponse' }
+        "415": { $ref: '#/components/responses/ProblemResponse' }
+        "429": { $ref: '#/components/responses/ProblemResponse' }
 
   /api/v1/organizations/{organization_id}/assets:
     post:
@@ -8223,11 +8680,11 @@ paths:
       tags: [Participants]
       summary: Request privacy export
       description: |
-        Creates an async export request for the participant's personal data.
+        Exports the participant's personal data within the request.
         The actor must have privacy access (own data or `privacy:manage`).
-        Returns the created request; poll the detail endpoint to follow
-        progress. An `Idempotency-Key` is required; the server deduplicates on
-        (key + request digest) so a retry does not create a second request.
+        A successful response contains the completed request and its saved
+        JSON result. Use the authorized detail endpoint to retrieve that
+        saved result. Provide an `Idempotency-Key` and reuse it for an exact retry.
       parameters:
         - name: organization_id
           in: path
@@ -8248,7 +8705,7 @@ paths:
             type: string
       responses:
         "200":
-          description: Export request created.
+          description: Completed export request and its saved JSON result.
           content:
             application/json:
               schema:
@@ -8265,10 +8722,11 @@ paths:
       tags: [Participants]
       summary: Request privacy deletion
       description: |
-        Creates an async deletion request for the participant's personal
-        data. The actor must have privacy access. An `Idempotency-Key` is
-        required; the server deduplicates on (key + request digest) so a
-        retry cannot execute the irreversible mutation twice.
+        Performs the participant's privacy erasure within the request.
+        The actor must have privacy access. A successful response contains
+        the completed request and cleanup counts. An active controlled exam
+        can prevent erasure. Provide an `Idempotency-Key` and reuse it for an
+        exact retry.
       parameters:
         - name: organization_id
           in: path
@@ -8289,7 +8747,7 @@ paths:
             type: string
       responses:
         "200":
-          description: Deletion request created.
+          description: Completed erasure request and cleanup result.
           content:
             application/json:
               schema:
@@ -8306,10 +8764,10 @@ paths:
       tags: [Participants]
       summary: Request privacy anonymization
       description: |
-        Creates an async anonymization request for the participant's personal
-        data. The actor must have privacy access. An `Idempotency-Key` is
-        required; the server deduplicates on (key + request digest) so a
-        retry cannot execute the irreversible mutation twice.
+        Anonymizes the participant's evidence within the request. The actor
+        must have privacy access. A successful response contains the
+        completed request and cleanup counts. Provide an `Idempotency-Key`
+        and reuse it for an exact retry.
       parameters:
         - name: organization_id
           in: path
@@ -8330,7 +8788,7 @@ paths:
             type: string
       responses:
         "200":
-          description: Anonymization request created.
+          description: Completed evidence anonymization request and cleanup result.
           content:
             application/json:
               schema:
@@ -9807,6 +10265,14 @@ paths:
         problem body. Rate-limited per form, per e-mail bucket and per
         network bucket.
       security: []
+      parameters:
+        - name: Accept-Language
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Preferred mailbox-code language. A supported preference is kept for follow-up mail after verifying a new submission. The organization language and then Dutch are used as fallbacks.
+          example: id-ID, en;q=0.8
       requestBody:
         required: true
         content:
@@ -9899,9 +10365,9 @@ paths:
         Streams the respondent's draft package to the private intake object
         store. The package is opaque to the server (`application/octet-stream`);
         size and SHA-256 are computed server-side and returned. Requires an
-        IntakeGrant whose purpose permits drafting (`start`, `resume` or
-        `correct`). A draft may be replaced while the submission is still a
-        draft or an open correction; the previous object is cleaned up after
+        IntakeGrant whose purpose permits drafting (`start`, `resume`, `correct`
+        or `revise`). An editorial revision grant can update a retained
+        and unpublished submission. The previous object is cleaned up after
         a successful commit. Maximum payload size is 120 MiB —
         `Content-Length` is enforced before the body is read where possible.
         An aborted or oversized upload leaves no visible object.
@@ -9909,6 +10375,7 @@ paths:
         - IntakeGrant: []
       parameters:
         - { name: locator, in: path, required: true, schema: { type: string, minLength: 20, maxLength: 64 } }
+        - { name: If-Match, in: header, required: false, schema: { type: string }, description: The current `editorial_etag` from the own submission when using a `revise` grant. }
       requestBody:
         required: true
         content:
@@ -9924,6 +10391,7 @@ paths:
         "403": { $ref: '#/components/responses/ProblemResponse' }
         "404": { $ref: '#/components/responses/ProblemResponse' }
         "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
         "413": { $ref: '#/components/responses/RequestTooLarge' }
         "415": { $ref: '#/components/responses/UnsupportedMediaType' }
         "429": { $ref: '#/components/responses/RateLimited' }
@@ -9939,7 +10407,11 @@ paths:
         revision 1; a submit inside an open correction round produces
         revision n+1. A revision is never overwritten — a retry with the
         same Idempotency-Key returns the original outcome. Requires an
-        IntakeGrant for purpose `start`, `resume` or `correct`.
+        IntakeGrant for purpose `start`, `resume`, `correct` or `revise`.
+        A paused or closed form rejects the first definitive submission with
+        a 409 `intake-form-not-accepting` problem, including drafts started
+        before the pause. A revision of an already received submission
+        follows its bound conditions.
       security:
         - IntakeGrant: []
       parameters:
@@ -9947,7 +10419,7 @@ paths:
         - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 255 }, description: Required — a retry with the same key returns the same revision outcome and never creates a second revision. }
       requestBody:
         required: false
-        description: Checked clients supply both digests. A mismatch aborts before a revision is created. An empty body preserves compatibility with older clients.
+        description: Checked clients supply both digests. Editorial updates may supply the `editorial_etag` of the version being revised as part of their idempotent request. A mismatch aborts before a revision is created. An empty body preserves compatibility with older clients.
         content:
           application/json:
             schema:
@@ -9957,6 +10429,7 @@ paths:
               properties:
                 form_sha256: { type: string, pattern: '^[a-f0-9]{64}$', description: Displayed published snapshot hash without the surrounding ETag quotes. }
                 draft_sha256: { type: string, pattern: '^[a-f0-9]{64}$', description: SHA-256 of the successfully staged package. }
+                editorial_etag: { type: string, maxLength: 50, description: The quoted editorial ETag returned by the own submission routes. }
       responses:
         "201":
           description: Immutable revision created.
@@ -9967,6 +10440,7 @@ paths:
         "403": { $ref: '#/components/responses/ProblemResponse' }
         "404": { $ref: '#/components/responses/ProblemResponse' }
         "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
         "413": { $ref: '#/components/responses/RequestTooLarge' }
         "415": { $ref: '#/components/responses/UnsupportedMediaType' }
         "429": { $ref: '#/components/responses/RateLimited' }
@@ -10000,6 +10474,408 @@ paths:
         "429": { $ref: '#/components/responses/RateLimited' }
 
   # --- Managed Intake: organizer surface (ADR 0016) ---
+
+  /api/v1/organizations/{organization_id}/members/{membership_id}/editorial-delivery-address:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: membership_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Intake]
+      summary: Inspect editorial delivery verification for a membership
+      description: An active intake reader sees their own address and timestamps. An intake manager can see another tenant member's verification status only.
+      responses:
+        "200":
+          description: Current delivery address verification state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IntakeStaffDeliveryAddress' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /api/v1/organizations/{organization_id}/members/{membership_id}/editorial-delivery-address/challenge:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: membership_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Intake]
+      summary: Request a code at the member's proposed editorial delivery address
+      description: |
+        The caller must be the active membership and hold intake:read. The
+        organization's SMTP settings must pass the SMTP test. A new request
+        replaces the previous challenge and any existing proof for this
+        membership. Verification expires in 10 minutes. Resending is limited
+        to once per minute and five requests per hour per membership.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [address]
+              properties:
+                address: { type: string, format: email, maxLength: 254 }
+      responses:
+        "202":
+          description: Verification code queued for delivery.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IntakeStaffDeliveryAddress' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "429":
+          description: Verification requests are temporarily limited.
+          headers:
+            Retry-After: { schema: { type: integer, minimum: 1 } }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /api/v1/organizations/{organization_id}/members/{membership_id}/editorial-delivery-address/verify:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: membership_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Intake]
+      summary: Confirm the caller's editorial delivery address
+      description: The code is scoped to this membership, expires after 10 minutes and is consumed after success or five unsuccessful attempts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$', writeOnly: true }
+      responses:
+        "200":
+          description: The membership's delivery address was verified.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IntakeStaffDeliveryAddress' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /api/v1/organizations/{organization_id}/editorial-boxes:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Intake]
+      summary: List editorial boxes visible to the actor
+      description: |
+        Includes drafts created by the actor with intake:publish, boxes visible
+        through a form grant, and all box metadata for intake:manage. Existing
+        editorial forms are projected with their original form ID and public
+        reference. Source and submission content are excluded from the page.
+      parameters:
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: If-None-Match, in: header, schema: { type: string } }
+      responses:
+        "200":
+          description: Cursor-paginated box metadata.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, allowed_web_origins]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ManagedEditorialBox' } }
+                  next_cursor: { type: string }
+                  allowed_web_origins: { type: array, items: { type: string, format: uri } }
+        "304": { description: Page unchanged. }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+    post:
+      tags: [Intake]
+      summary: Create an unbound editorial box
+      description: |
+        Requires intake:publish or intake:manage. An unbound box is private and
+        has no live invitation. Retrying with the same key and request within
+        24 hours reproduces the original representation, Location and ETag.
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ManagedEditorialBoxCreate' }
+      responses:
+        "201":
+          description: The box with its first configuration revision.
+          headers:
+            ETag: { schema: { type: string } }
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedEditorialBox' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "413": { $ref: '#/components/responses/RequestTooLarge' }
+        "415": { $ref: '#/components/responses/UnsupportedMediaType' }
+
+  /api/v1/organizations/{organization_id}/editorial-boxes/{box_id}:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: box_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Intake]
+      summary: Read one editorial box
+      description: The draft creator with intake:publish or an intake manager can read the saved source of an unbound box. After linking the source requires intake:publish and a redacteur or beheerder form grant.
+      parameters:
+        - { name: If-None-Match, in: header, schema: { type: string } }
+      responses:
+        "200":
+          description: Box detail and, for authorized publishers, the saved draft snapshot.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedEditorialBox' }
+        "304": { description: Box unchanged. }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+    patch:
+      tags: [Intake]
+      summary: Edit an unbound box or save the next draft snapshot
+      description: |
+        Uses the exact ETag of the box. Saving a snapshot advances its draft
+        revision. The same key, input and If-Match replay the original response
+        and ETag within 24 hours. Mutating responses omit the draft source.
+        On a linked box, publishers with a form grant can save a next draft.
+        An intake manager with beheerder can change its name or approved
+        web origin. An open box needs current readiness to change origin.
+        The linked form retains its original profile.
+        A projected legacy box uses its existing form and editorial-config routes.
+      parameters:
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ManagedEditorialBoxPatch' }
+      responses:
+        "200":
+          description: The updated box metadata.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedEditorialBox' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "413": { $ref: '#/components/responses/RequestTooLarge' }
+        "415": { $ref: '#/components/responses/UnsupportedMediaType' }
+
+  /api/v1/organizations/{organization_id}/editorial-boxes/{box_id}/draft-preview:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: box_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Intake]
+      summary: Validate the selected private draft for preview
+      description: The preview uses the same validation and authorization as publication and returns the selected snapshot to the organizer.
+      parameters:
+        - { name: draft_revision, in: query, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The validated private snapshot for rendering by the organizer client.
+          headers:
+            Cache-Control: { schema: { type: string, const: 'private, no-store' } }
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IntakeFormSnapshot' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /api/v1/organizations/{organization_id}/editorial-boxes/{box_id}/publish:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: box_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Intake]
+      summary: Publish the selected editorial draft
+      description: |
+        Requires intake:publish and, after linking, a redacteur or beheerder form grant. The first publication links a paused form and bootstraps the publisher's beheerder grant. Later publications retain the form ID and invitation. The server validates the exact saved draft revision before publishing. Supply expected_active_version=0 for the first publication.
+        Use the current box ETag. A retry with the same key and request
+        reproduces the original response within 24 hours.
+      parameters:
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [draft_revision, expected_active_version]
+              properties:
+                draft_revision: { type: integer, minimum: 1 }
+                expected_active_version: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: The resulting box with its current configuration or immutable published version.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedEditorialBox' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /api/v1/organizations/{organization_id}/editorial-boxes/{box_id}/activate:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: box_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Intake]
+      summary: Open a published editorial box
+      description: |
+        Requires intake:manage, beheerder, a registered browser origin, the installed shared form validator and current Managed Intake readiness. A closed box cannot reopen.
+        Use the current box ETag. A retry with the same key and request
+        reproduces the original response within 24 hours.
+      parameters:
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      responses:
+        "200":
+          description: The resulting box with its current configuration or immutable published version.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedEditorialBox' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /api/v1/organizations/{organization_id}/editorial-boxes/{box_id}/pause:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: box_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Intake]
+      summary: Pause an editorial box
+      description: |
+        Requires intake:manage and beheerder. New starts and first submissions stop. Existing retained submissions can still be read, amended where allowed, and withdrawn.
+        Use the current box ETag. A retry with the same key and request
+        reproduces the original response within 24 hours.
+      parameters:
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      responses:
+        "200":
+          description: The resulting box with its current configuration or immutable published version.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedEditorialBox' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /api/v1/organizations/{organization_id}/editorial-boxes/{box_id}/close:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: box_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Intake]
+      summary: Close an editorial box
+      description: |
+        Requires intake:manage and beheerder. New starts and first submissions stop. Existing submissions retain their conditions.
+        Use the current box ETag. A retry with the same key and request
+        reproduces the original response within 24 hours.
+      parameters:
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      responses:
+        "200":
+          description: The resulting box with its current configuration or immutable published version.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedEditorialBox' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
+
+  /api/v1/organizations/{organization_id}/editorial-boxes/{box_id}/rotate-invitation:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: box_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Intake]
+      summary: Replace the public invitation of an editorial box
+      description: |
+        Requires intake:manage and beheerder. The previous invitation and its unused start codes no longer resolve. Form versions, verified grants and respondent return locators keep their identity.
+        Use the current box ETag. A retry with the same key and request
+        reproduces the original response within 24 hours.
+      parameters:
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      responses:
+        "200":
+          description: The resulting box with its current configuration or immutable published version.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedEditorialBox' }
+        "400": { $ref: '#/components/responses/ProblemResponse' }
+        "401": { $ref: '#/components/responses/ProblemResponse' }
+        "403": { $ref: '#/components/responses/ProblemResponse' }
+        "404": { $ref: '#/components/responses/ProblemResponse' }
+        "409": { $ref: '#/components/responses/ProblemResponse' }
+        "412": { $ref: '#/components/responses/ProblemResponse' }
+        "503": { $ref: '#/components/responses/ProblemResponse' }
 
   /api/v1/organizations/{organization_id}/intake-forms:
     get:
@@ -10280,7 +11156,7 @@ paths:
         - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
         - { name: state, in: query, required: false, schema: { type: string, enum: [draft, submitted, correction_open, withdrawn] } }
         - { name: editorial_status, in: query, required: false, schema: { type: string, enum: [any, submitted, approved, published, rejected] }, description: Include editorial status on box inbox items and optionally filter by it. }
-        - { name: score_by, in: query, schema: { type: string, enum: [ingredients, preparation, originality] }, description: Recipe boxes only. Sort by the current revision's average score, highest first, with unscored submissions last. }
+        - { name: score_by, in: query, schema: { type: string, enum: [ingredients, preparation, originality] }, description: "Recipe boxes only. Sort by the current revision's average score, highest first, with unscored submissions last." }
         - { name: handled, in: query, required: false, schema: { type: boolean } }
         - { name: If-None-Match, in: header, required: false, schema: { type: string }, description: ETag from a previous response; returns 304 if the page is unchanged. }
       responses:
@@ -10457,10 +11333,18 @@ paths:
       summary: List retained submissions for the verified mailbox in this editorial box
       security: [{ IntakeGrant: [] }]
       parameters:
-        - { name: cursor, in: query, required: false, schema: { type: string } }
+        - { name: cursor, in: query, required: false, description: Opaque cursor from the previous page and bound to this tenant and editorial mailbox., schema: { type: string, maxLength: 256 } }
         - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100 } }
       responses:
         "200": {"description": "Private page of the submitter\u2019s own items.", "content": {"application/json": {"schema": { $ref: '#/components/schemas/IntakeOwnPage' }}}}
+        default: { $ref: '#/components/responses/ProblemResponse' }
+  /api/v1/intake/own/session:
+    delete:
+      tags: [IntakeRespondent]
+      summary: Revoke the bearer session for mailbox history
+      security: [{ IntakeGrant: [] }]
+      responses:
+        "204": { description: The supplied mailbox history session is no longer usable. }
         default: { $ref: '#/components/responses/ProblemResponse' }
   /api/v1/intake/own/{submission_id}:
     parameters:
@@ -10470,7 +11354,7 @@ paths:
       summary: Read the exact bound form snapshot and revision of an owned submission
       security: [{ IntakeGrant: [] }]
       responses:
-        "200": {"description": "Bound form snapshot and source revision.", "content": {"application/json": {"schema": { $ref: '#/components/schemas/IntakeOwnSource' }}}}
+        "200": {"description": "Bound form snapshot, source revision and current editorial actions.", "content": {"application/json": {"schema": { $ref: '#/components/schemas/IntakeOwnSource' }}}}
         default: { $ref: '#/components/responses/ProblemResponse' }
   /api/v1/intake/own/{submission_id}/content:
     parameters:
@@ -10491,9 +11375,12 @@ paths:
       tags: [IntakeRespondent]
       summary: Issue a revision grant for an owned and unpublished current submission
       security: [{ IntakeGrant: [] }]
+      parameters:
+        - { name: If-Match, in: header, required: false, schema: { type: string }, description: The current `editorial_etag` from the own submission. }
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/IntakeOwnReviseRequest' } } } }
       responses:
         "201": {"description": "Short-lived grant bound to this source revision.", "content": {"application/json": {"schema": { $ref: '#/components/schemas/IntakeGrantResponse' }}}}
+        "412": { $ref: '#/components/responses/ProblemResponse' }
         default: { $ref: '#/components/responses/ProblemResponse' }
   /api/v1/organizations/{organization_id}/intake-forms/{form_id}/editorial-box:
     parameters:
@@ -10545,6 +11432,50 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/IntakeEditorialDecision' } } } }
       responses:
         "200": {"description": "Updated status. Requires intake.manage and a beheerder form grant.", "content": {"application/json": {"schema": { $ref: '#/components/schemas/IntakeEditorialItem' }}}, "headers": {"ETag": {"schema": {"type": "string"}}}}
+        default: { $ref: '#/components/responses/ProblemResponse' }
+  /api/v1/organizations/{organization_id}/intake-forms/{form_id}/submissions/{submission_id}/editorial/open:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: form_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: submission_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [IntakeOrganizer]
+      summary: Open the private browser link for an editorial submission
+      description: Requires current organization access and a processing grant. An anonymous browser is directed to sign in on the configured Keiko origin.
+      responses:
+        "200": { description: Private editorial availability status and workbench link, content: { text/html: { schema: { type: string } } } }
+        "303":
+          description: Continue on the configured Keiko origin or initiate sign-in there.
+          headers:
+            Location: { schema: { type: string } }
+        default: { $ref: '#/components/responses/ProblemResponse' }
+  /api/v1/organizations/{organization_id}/intake-forms/{form_id}/submissions/{submission_id}/editorial/mail-delivery/retry:
+    parameters:
+      - { name: organization_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: form_id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: submission_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [IntakeOrganizer]
+      summary: Retry failed staff notifications for an editorial dossier
+      description: |
+        Requires intake:manage and a beheerder form grant. OciServe requeues the
+        original logical messages for terminal delivery failures where the
+        recipient is still selected, can read the dossier, and retains the
+        original verified address proof. Expired or withdrawn dossiers are
+        unavailable. Privacy-cancelled messages cannot be retried.
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+      responses:
+        "200":
+          description: Number of existing messages restored to the outbox.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requeued]
+                additionalProperties: false
+                properties:
+                  requeued: { type: integer, minimum: 0, maximum: 20 }
         default: { $ref: '#/components/responses/ProblemResponse' }
   /api/v1/organizations/{organization_id}/intake-forms/{form_id}/submissions/{submission_id}/editorial/preview:
     parameters:
@@ -10895,9 +11826,10 @@ paths:
       tags: [Privacy]
       summary: List retention policies
       description: |
-        Returns the configured retention policies for the organization plus
-        the supported category → action matrix. The actor must hold
-        `privacy:manage`.
+        Returns the configured retention policies and supported actions. The
+        default view contains evidence policies for existing clients. Request
+        `include=categories` for the full category list and enforcement status.
+        The actor must hold `privacy:manage`.
       parameters:
         - name: organization_id
           in: path
@@ -10905,6 +11837,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: include
+          in: query
+          schema:
+            type: string
+            enum: [categories]
       responses:
         "200":
           description: The retention policies and supported actions.
@@ -12584,20 +13521,23 @@ components:
         file_id: { type: string, format: uuid }
         expires_at: { type: string, format: date-time, description: Defaults to seven days and can be at most ninety days away. }
         password: { type: string, writeOnly: true, description: Optional password of 8 to 256 bytes. }
+        recipient_email: { type: string, format: email, writeOnly: true, maxLength: 254, description: Grant access via an email verification code. Mutually exclusive with a password. Requires a verified SMTP relay. }
+        can_write: { type: boolean, default: false, description: Allow the email recipient to replace existing shared files with a matching ETag. Requires recipient_email. }
 
     FileShareUpdate:
       type: object
       properties:
         expires_at: { type: string, format: date-time }
+        can_write: { type: boolean, description: Enable or disable write access. Enabling requires an existing email share without a password or link rotation. }
         password: { type: string, writeOnly: true }
         clear_password: { type: boolean }
         rotate_link: { type: boolean }
 
     FileShare:
       type: object
-      required: [id, root_id, created_at, expires_at, password_protected, revision, status]
+      required: [id, root_id, created_at, expires_at, password_protected, email_share, can_write, can_share, revision, status]
       properties:
-        target_name: { type: string, description: Root name from the immutable snapshot; absent after snapshot erasure. }
+        target_name: { type: string, description: Root name at the time of sharing. Absent after snapshot erasure. }
         target_kind: { type: string, enum: [file, directory] }
         snapshot_items: { type: integer, format: int64, description: Snapshot nodes including the root and empty folders. }
         snapshot_bytes: { type: integer, format: int64 }
@@ -12607,9 +13547,12 @@ components:
         expires_at: { type: string, format: date-time }
         revoked_at: { type: string, format: date-time }
         password_protected: { type: boolean }
+        email_share: { type: boolean, description: This invitation is bound to an email address. The address and its digest are never returned. }
+        can_write: { type: boolean, description: True only for an active email share with explicit write permission. The content endpoint also checks the session and version at save time. }
+        can_share: { type: boolean, default: false, description: Whether the caller owns every entry in this active snapshot and may update the grant. Revocation is authorized separately. }
         revision: { type: integer, format: int64 }
         status: { type: string, enum: [active, expired, revoked] }
-        link: { type: string, format: uri, description: Sensitive HTTPS URL returned on first creation or rotation only. }
+        link: { type: string, format: uri, description: Generic HTTPS /files/ URL for recipient_email shares. For link shares the secret URL is returned only on creation or rotation. }
 
     FileSharePage:
       type: object
@@ -12633,6 +13576,23 @@ components:
         grant: { type: string, description: Short-lived credential for this share returned only in native mode. }
         expires_at: { type: string, format: date-time }
 
+    FileMailboxPage:
+      type: object
+      required: [expires_at, items]
+      properties:
+        expires_at: { type: string, format: date-time, description: Guest session expiry. }
+        items:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required: [share_id, expires_at, node]
+            properties:
+              share_id: { type: string, format: uuid }
+              expires_at: { type: string, format: date-time, description: Share expiry. }
+              node: { $ref: '#/components/schemas/FileCatalogEntry' }
+        next_cursor: { type: string, format: uuid }
+
     PublicFileShareNode:
       type: object
       required: [node, items]
@@ -12648,6 +13608,8 @@ components:
         id: { type: string, description: UUID or the virtual root identifier }
         name: { type: string }
         kind: { type: string, enum: [file, directory] }
+        can_write: { type: boolean, default: false, description: Permission to update existing files. Public snapshots are always read-only. }
+        can_share: { type: boolean, default: false, description: Explicit permission to share this owned entry including all descendants. Always false on received shares. }
         size: { type: integer, format: int64 }
         content_type: { type: string }
         etag: { type: string }
@@ -14463,6 +15425,19 @@ components:
             items:
               type: string
           description: Category → supported expiry actions.
+        categories:
+          type: object
+          description: Effective enforcement and expiry clock per data category, including categories with their own lifecycle.
+          additionalProperties:
+            type: object
+            required: [status]
+            properties:
+              status:
+                type: string
+                enum: [not_configured, active, worker_disabled, legal_hold, separate_lifecycle, not_supported]
+              clock_start:
+                type: string
+                enum: [created_at, terminal_at]
 
     RetentionPreviewResponse:
       type: object
@@ -15196,7 +16171,9 @@ components:
       type: object
       required: [subject]
       properties:
-        csrf_token: { type: string, description: Synchronizer token returned only to the same-origin Keiko client. Keep in memory. }
+        csrf_token: { type: string, description: Synchronizer token returned to the matching same-origin Keiko or file browser client. Keep in memory. }
+        expires_at: { type: string, format: date-time }
+        idle_expires_at: { type: string, format: date-time }
         subject:
           type: string
           description: OIDC subject identifier.
@@ -15642,6 +16619,10 @@ components:
         - provider_features
         - catalog_version
       properties:
+        keiko_available:
+          type: boolean
+          default: false
+          description: A Keiko destination is configured for this Files account. Only offer the link when the selected membership is active and includes org:admin.
         account:
           type: object
           nullable: true
@@ -16238,10 +17219,58 @@ components:
     # --- Managed Intake (ADR 0016) ---
 
 
+    ManagedEditorialBoxCreate:
+      type: object
+      additionalProperties: false
+      required: [name, profile, web_origin]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 300 }
+        profile: { type: string, enum: [recipe, article] }
+        web_origin: { type: string, format: uri, description: Exact approved HTTPS origin. }
+
+    ManagedEditorialBoxPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 300 }
+        profile: { type: string, enum: [recipe, article] }
+        web_origin: { type: string, format: uri, description: Exact approved HTTPS origin. }
+        draft_snapshot: { $ref: '#/components/schemas/IntakeFormSnapshot' }
+
+    ManagedEditorialBox:
+      type: object
+      required: [box_id, public_ref, name, profile, web_origin, status, config_revision, draft_revision, active_version, legacy]
+      properties:
+        box_id: { type: string, format: uuid }
+        form_id: { type: string, format: uuid, description: Present when bound to a Managed Intake form. }
+        public_ref: { type: string, description: The public reference becomes resolvable when attached to a published form. }
+        name: { type: string }
+        profile: { type: string, enum: [recipe, article] }
+        web_origin: { type: string }
+        status: { type: string, enum: [draft, open, paused, closed] }
+        config_revision: { type: integer, format: int64 }
+        draft_revision: { type: integer, format: int64 }
+        active_version: { type: integer, minimum: 0 }
+        active_form_sha256: { type: string, pattern: '^[0-9a-f]{64}$', description: The active immutable form snapshot SHA-256 digest. }
+        legacy: { type: boolean }
+        invite_url: { type: string, format: uri }
+        draft_snapshot: { $ref: '#/components/schemas/IntakeFormSnapshot' }
+
     IntakeEditorialStatus:
       type: string
       enum: [submitted, approved, published, rejected]
       description: Separate from the receipt lifecycle and handled flag.
+
+    IntakeStaffDeliveryAddress:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, enum: [unverified, pending, verified] }
+        address: { type: string, format: email, description: Visible only to the membership owner. }
+        challenge_expires_at: { type: string, format: date-time }
+        verified_at: { type: string, format: date-time }
 
     IntakeEditorialBoxInput:
       type: object
@@ -16250,7 +17279,7 @@ components:
       properties:
         profile: { type: string, enum: [recipe, article] }
         web_origin: { type: string, format: uri, description: Exact approved HTTPS origin. }
-        notification_members: { type: array, maxItems: 20, uniqueItems: true, items: { type: string, format: uuid } }
+        notification_members: { type: array, maxItems: 20, uniqueItems: true, items: { type: string, format: uuid }, description: New recipients need a verified delivery address for this membership. Existing selections are retained while unverified. }
         publication_host: { type: string, description: Exact public host allowed for article URLs. }
 
     IntakeEditorialBox:
@@ -16264,6 +17293,18 @@ components:
         publication_host: { type: string }
         allowed_web_origins: { type: array, items: { type: string, format: uri } }
         invite_url: { type: string, format: uri }
+        email_branding:
+          type: object
+          readOnly: true
+          additionalProperties: false
+          description: Operator-configured branding for this form. Empty when no branding is configured.
+          properties:
+            name: { type: string, maxLength: 80 }
+            logo_png:
+              type: string
+              format: byte
+              maxLength: 174764
+              description: Re-encoded PNG up to 128 KiB and 512 by 512 pixels, represented as standard base64.
 
     IntakeEditorialWorkInput:
       type: object
@@ -16304,6 +17345,7 @@ components:
         source_check: { type: string, enum: [queued, running, checked, invalid, failed], description: Background verification of the archive and exact published template binding. }
         can_decide: { type: boolean, description: Current caller may record a decision on this box. }
         profile: { type: string, enum: [recipe, article] }
+        profile_version: { type: integer, minimum: 1, description: Profile revision associated with the current submitted form version. }
         managed_publication_id: { type: string, format: uuid }
         can_add_recipe_lesson: { type: boolean }
         revision: { type: integer, minimum: 1 }
@@ -16319,6 +17361,7 @@ components:
             pending: { type: integer, minimum: 0 }
             delivered: { type: integer, minimum: 0 }
             failed: { type: integer, minimum: 0 }
+            retryable_staff: { type: integer, minimum: 0, description: Terminal staff delivery failures. The retry action rechecks the current recipient and address proof. }
         history:
           type: object
           description: The 50 most recent work versions and status transitions.
@@ -16330,6 +17373,9 @@ components:
                 properties:
                   version: { type: integer }
                   source_revision: { type: integer }
+                  source_form_version: { type: integer, minimum: 1 }
+                  profile: { type: string, enum: [recipe, article] }
+                  profile_version: { type: integer, minimum: 1 }
             decisions:
               type: array
               items:
@@ -16346,6 +17392,9 @@ components:
           required: [source_revision, version, title, body]
           properties:
             source_revision: { type: integer, minimum: 1 }
+            source_form_version: { type: integer, minimum: 1, description: Immutable form version used by this work version's source. }
+            profile: { type: string, enum: [recipe, article] }
+            profile_version: { type: integer, minimum: 1, description: Immutable editorial profile revision selected by the server. }
             version: { type: integer, minimum: 1 }
             title: { type: string }
             body: { type: string }
@@ -16413,25 +17462,36 @@ components:
           type: array
           items:
             type: object
-            required: [submission_id, editorial_status, revision, title, submitted_at]
+            required: [submission_id, editorial_status, revision, editorial_etag, title, submitted_at, allowed_actions]
             properties:
               submission_id: { type: string, format: uuid }
               editorial_status: { $ref: '#/components/schemas/IntakeEditorialStatus' }
               revision: { type: integer, minimum: 1 }
+              editorial_etag: { type: string, description: The current editorial version and source revision tag. }
               title: { type: string }
               submitted_at: { type: string, format: date-time }
               reason_for_submitter: { type: string }
               public_article_url: { type: string, format: uri }
+              allowed_actions: { $ref: '#/components/schemas/IntakeOwnActions' }
         next_cursor: { type: string, description: Empty for the final page. }
 
     IntakeOwnSource:
       type: object
       additionalProperties: false
-      required: [snapshot, revision, form_sha256]
+      required: [snapshot, revision, form_sha256, editorial_status, editorial_etag, allowed_actions]
       properties:
         snapshot: { type: object, additionalProperties: true }
         revision: { type: integer, minimum: 1 }
         form_sha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        editorial_status: { $ref: '#/components/schemas/IntakeEditorialStatus' }
+        editorial_etag: { type: string, description: The current editorial version and source revision tag. }
+        allowed_actions: { $ref: '#/components/schemas/IntakeOwnActions' }
+
+    IntakeOwnActions:
+      type: array
+      uniqueItems: true
+      description: Read the stored source or request a revision grant. The server checks current ownership, retention, organization activation and publication state before granting revision access.
+      items: { type: string, enum: [read, revise] }
 
     IntakeOwnReviseRequest:
       type: object
@@ -16921,6 +17981,22 @@ components:
             $ref: '#/components/schemas/Problem'
 
   securitySchemes:
+    FilesAccount:
+      type: apiKey
+      in: cookie
+      name: ociserve_sess
+      description: |
+        Browser session issued by the Files OIDC callback on the canonical HTTPS origin.
+        The cookie name is configurable. Email verification and bearer tokens do not
+        grant access to the Keiko application.
+    FilesMailbox:
+      type: apiKey
+      in: cookie
+      name: __Host-ociserve_files_mailbox
+      description: |
+        Read-only guest session issued by POST /files/verify on the canonical HTTPS origin.
+        Send the cookie without an Authorization header. The session is local to the
+        server process and ends on logout, restart or expiry after fifteen minutes.
     BearerAuth:
       type: http
       scheme: bearer
