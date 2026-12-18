@@ -37,8 +37,20 @@ class OciServeEdit {
   Set<String>? _members;
   bool busy = false;
 
-  bool get canWrite => _write != null && !_unsupported;
+  bool get canWrite =>
+      _write != null && !_unsupported && (_source?.canWrite ?? true);
   bool get unsupported => _unsupported && _write != null;
+  bool get limited => canWrite && _import != null;
+  bool get saveUnconfirmed => _source?.saveUnconfirmed ?? false;
+  OciServeFileSource? get source => _source;
+
+  /// Een structurele wijziging blijft lokaal staan, maar hoort niet stil naar
+  /// de bron. De controle bij het opslaan blijft de laatste grens.
+  bool editFits({Deck? deck, MarkdownDocument? document}) {
+    final converter = _import;
+    if (!canWrite || converter == null) return true;
+    return converter.acceptsEdit(deck: deck, document: document);
+  }
 
   factory OciServeEdit.open(
     String name,
@@ -159,7 +171,9 @@ class OciServeEdit {
   Future<int> replace(Uint8List bytes) async {
     if (!canWrite) return 403;
     final status = await _write!(bytes);
-    if (const {401, 403, 404, 410}.contains(status)) _write = null;
+    // 401 laat de koppeling staan: na opnieuw aanmelden kan dezelfde bron
+    // weer schrijven. Intrekken of een ontbrekend bestand niet.
+    if (const {403, 404, 410}.contains(status)) _write = null;
     return status;
   }
 }

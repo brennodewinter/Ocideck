@@ -48,8 +48,25 @@ e-mail kiest de eigenaar in Bestanden of de ontvanger mag bewerken.
 Bij opslaan vervangt OciDeck hetzelfde bestand via `PUT` met `If-Match`.
 De server beoordeelt de rechten opnieuw. Na een geslaagde opslag gebruikt
 het tabblad de nieuwe versie voor de volgende wijziging. Is de serverversie
-gewijzigd of de toegang ingetrokken, houd het tabblad met je wijzigingen open.
-Open de actuele versie afzonderlijk om de verschillen te vergelijken.
+gewijzigd, dan blijft de lokale tekst staan. **Actuele versie bekijken** haalt
+de servertekst op zonder die te vervangen. Alleen een bevestigde keuze schrijft
+opnieuw, en dan met de versie die op dat moment nog klopt. Verdwijnt het
+antwoord, dan blijft de opslag onbevestigd tot je **Controleren** kiest.
+OciDeck stuurt niet uit zichzelf een tweede `PUT`.
+
+Verloopt de sessie, dan blijft het tabblad open. **Opnieuw aanmelden** gebruikt
+de aanmeldpagina van dezelfde installatie. Terugschrijven blijft geblokkeerd
+zolang hetzelfde account of dezelfde e-maildeling niet opnieuw is vastgesteld.
+
+De balk noemt een bestand **Bewerkbaar** of **Beperkt bewerkbaar**. Bij een
+beperkt formaat kun je bestaande tekst of cellen vervangen. Een extra dia of
+rij blijft lokaal staan en gaat niet naar de bron. Een Office-bestand zonder
+schrijfrecht blijft alleen-lezen, los van die beperking.
+
+Relatieve afbeeldingen worden alleen opgehaald als ze in de listing van
+dezelfde deling staan. Een los gedeeld bestand geeft geen andere bestanden.
+Voor een accountbestand is daarvoor `parent_id` op de metadata nodig. Ontbreekt
+dat veld, dan blijven de verwijzingen onopgehaald in plaats van een gegokt pad.
 
 Behalve tekst en geschikte OciDeck-pakketten kunnen eenvoudige tekst- of
 celwijzigingen in DOCX, XLSX, PPTX, POTX, ODT, ODS, ODP en CSV terug naar de
@@ -82,7 +99,8 @@ Standaard krijgt de ontvanger leesrechten. Met **Bewerken toestaan**
 kan die ook de originele bestanden wijzigen. Bij een map geldt dit voor
 de bestaande bestanden in de map en submappen. Bewaar de korte referentie
 om de deling terug te vinden. Je kunt later de looptijd wijzigen,
-schrijfrechten terugnemen of de toegang intrekken.
+schrijfrecht toekennen of terugnemen, of de toegang intrekken. De lijst
+verandert pas nadat OciServe de nieuwe revisie bevestigt.
 
 Je kunt alleen eigen bestanden en mappen delen. OciServe controleert
 het eigendom en de bevoegdheden van je organisatie. De catalogus vereist

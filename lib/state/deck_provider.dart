@@ -262,6 +262,22 @@ class DeckNotifier extends StateNotifier<DeckState> {
     return false;
   }
 
+  /// De gebruiker heeft bevestigd dat de lokale tekst weg mag. Geen
+  /// ongedaan-stap: die zou de weggegooide tekst terughalen.
+  void adoptServerDeck(Deck deck) {
+    _undoStack.clear();
+    _redoStack.clear();
+    _lastMutationAt = null;
+    _lastCoalesceKey = null;
+    state = DeckState(
+      deck: deck,
+      filePath: state.filePath,
+      downloadName: state.downloadName,
+      remoteOrigin: state.remoteOrigin,
+      revision: state.revision + 1,
+    );
+  }
+
   set _replacementState(DeckState value) => state = value;
 
   bool get canUndo => _undoStack.isNotEmpty;

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../services/asset_staging.dart';
+import '../services/file/ociserve_assets.dart';
 
 /// Ask the filesystem about alternate spellings of existing paths.
 bool sameFilesystemEntry(String first, String second) {
@@ -204,6 +205,11 @@ String? remoteDeckUrlOrNull(String? deckUrl) {
 /// `data:` — die takken lopen eerder) en voor een [deckUrl] die geen absolute
 /// http(s)-URL is.
 String? resolveDeckAssetUrl(String? path, String? deckUrl) {
+  // Een OciServe-inhoudsadres eindigt op een bestands-id. De map ernaast
+  // staat niet in dat pad; alleen een listing van dezelfde deling telt.
+  if (isOciServeContentUrl(deckUrl)) {
+    return OciServeAssetIndex.lookup(deckUrl, path ?? '');
+  }
   if (remoteDeckUrlOrNull(deckUrl) == null) return null;
   final base = Uri.parse(deckUrl!.trim());
   final ref = path?.trim();

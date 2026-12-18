@@ -127,6 +127,7 @@ import '../state/privacy_provider.dart';
 import '../state/provider_warmup.dart';
 import '../state/save_progress_provider.dart';
 import '../state/ociserve_edit.dart';
+import 'shell/ociserve_conflict.dart';
 import 'shell/ociserve_save.dart';
 import '../state/info_safety_provider.dart';
 import '../state/import_module_provider.dart';

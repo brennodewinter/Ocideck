@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ocideck/services/file/ociserve_outcome.dart';
 import 'package:ocideck/services/file_service.dart';
 import 'package:ocideck/services/import/document_import_service.dart';
 import 'package:ocideck/services/transcription/media_sniff.dart';
@@ -71,6 +72,32 @@ void main() {
       },
     );
   }
+
+  test(
+    'een oudere server zonder expliciet schrijfrecht blijft alleen-lezen',
+    () async {
+      final source = OciServeFileSource.from(page, account)!;
+      var puts = 0;
+      final client = MockClient((req) async {
+        if (req.method == 'PUT') puts++;
+        if (req.url.path.endsWith('/me')) {
+          return http.Response('{"csrf_token":"test-session"}', 200);
+        }
+        return http.Response(
+          '# Zee',
+          200,
+          headers: {
+            'content-disposition': 'attachment; filename=test.md',
+            'etag': initial,
+          },
+        );
+      });
+      expect(await source.read(client: client), isNotNull);
+      expect(source.canWrite, isFalse);
+      expect(await source.save(edits, client: client), 403);
+      expect(puts, 0);
+    },
+  );
 
   test(
     'Zonder expliciet schrijfrecht, versie en zo nodig CSRF volgt geen PUT',
@@ -229,4 +256,111 @@ void main() {
       }
     }
   });
+
+  test('een verloren antwoord wordt niet stil opnieuw verzonden', () async {
+    final source = OciServeFileSource.from(page, account)!;
+    var puts = 0;
+    final client = MockClient((req) async {
+      if (req.url.path.endsWith('/me')) {
+        return http.Response(
+          '{"csrf_token":"test-session","subject":"user-a","issuer":"https://idp.example"}',
+          200,
+        );
+      }
+      if (req.method == 'GET' && req.url.toString() == account) {
+        return http.Response(
+          '# Zee',
+          200,
+          headers: {
+            'content-disposition': 'attachment; filename=test.md',
+            'x-ociserve-can-write': 'true',
+            'etag': initial,
+          },
+        );
+      }
+      if (req.method == 'PUT') {
+        puts++;
+        if (puts == 1) throw Exception('verbinding weg');
+        return http.Response('', 204, headers: {'etag': updated});
+      }
+      return http.Response('{}', 404);
+    });
+    await source.read(client: client);
+    expect(await source.save(edits, client: client), 0);
+    expect(source.saveUnconfirmed, isTrue);
+    expect(await source.save(edits, client: client), 0);
+    expect(puts, 1);
+    expect(await source.reconcile(client: client), OciServeReconcile.unchanged);
+    expect(await source.save(edits, client: client, confirmRetry: true), 204);
+    expect(source.saveUnconfirmed, isFalse);
+    expect(puts, 2);
+  });
+
+  test('een ander account houdt geen schrijfrecht op het open tabblad', () async {
+    final source = OciServeFileSource.from(page, account)!;
+    var subject = 'user-a';
+    final client = MockClient((req) async {
+      if (req.url.path.endsWith('/me')) {
+        return http.Response(
+          '{"csrf_token":"test-session","subject":"$subject","issuer":"https://idp.example"}',
+          200,
+        );
+      }
+      return http.Response(
+        '# Zee',
+        200,
+        headers: {
+          'content-disposition': 'attachment; filename=test.md',
+          'x-ociserve-can-write': 'true',
+          'etag': initial,
+        },
+      );
+    });
+    await source.read(client: client);
+    expect(source.canWrite, isTrue);
+    subject = 'user-b';
+    await source.read(client: client);
+    expect(source.canWrite, isFalse);
+    expect(await source.save(edits, client: client), 403);
+  });
+
+  test(
+    'een verlopen sessie schrijft pas opnieuw na een bevestigde identiteit',
+    () async {
+      final source = OciServeFileSource.from(page, account)!;
+      var puts = 0;
+      final client = MockClient((req) async {
+        if (req.url.path.endsWith('/me')) {
+          return http.Response(
+            '{"csrf_token":"test-session","subject":"user-a","issuer":"https://idp.example"}',
+            200,
+          );
+        }
+        if (req.method == 'PUT') {
+          puts++;
+          if (puts == 1) return http.Response('', 401);
+          return http.Response('', 204, headers: {'etag': updated});
+        }
+        return http.Response(
+          '# Zee',
+          200,
+          headers: {
+            'content-disposition': 'attachment; filename=test.md',
+            'x-ociserve-can-write': 'true',
+            'etag': puts == 0 ? initial : updated,
+          },
+        );
+      });
+      await source.read(client: client);
+      expect(await source.save(edits, client: client), 401);
+      expect(source.canWrite, isTrue);
+      expect(await source.save(edits, client: client), 401);
+      expect(puts, 1);
+      final snap = await source.inspect(client: client);
+      expect(await source.identityMatches(snap, client: client), isTrue);
+      expect(source.adoptSnapshot(snap, identityConfirmed: true), isTrue);
+      expect(await source.save(edits, client: client, confirmRetry: true), 204);
+      expect(puts, 2);
+    },
+  );
 }
