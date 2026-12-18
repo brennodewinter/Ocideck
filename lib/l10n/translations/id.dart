@@ -1538,6 +1538,60 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Suntingan ini di luar yang dapat ditulis kembali dengan aman. Teks tetap seperti semula.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Anda dapat mengganti teks atau sel yang ada. Slide atau baris tambahan tidak ditulis kembali.',
+  'Actuele versie bekijken': 'Lihat versi saat ini',
+  'Beperkt bewerkbaar': 'Pengeditan terbatas',
+  'Bewaar als sjabloon': 'Simpan sebagai templat',
+  'Bewaar als sjabloon…': 'Simpan sebagai templat…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Periksa apakah kamu boleh menulis di pustaka.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Versi server saat ini ada di tab ini.',
+  'De server heeft deze versie nog niet.': 'Server belum memiliki versi ini.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Versi server berbeda. Suntingan Anda tetap ada sampai Anda memilih.',
+  'De verzonden versie staat op de server.':
+      'Versi yang dikirim ada di server.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Identitas yang sama belum dipastikan. Penulisan kembali tetap diblokir.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Berkas Markdown di folder templates sebuah pustaka adalah templat sendiri. Dengan marp: true di front matter, berkas itu berupa presentasi; jika tidak, dokumen.',
+  'Eigen sjablonen': 'Templat sendiri',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Templat sendiri disimpan di folder templates sebuah pustaka di komputermu. Di peramban tidak ada pustaka, jadi di sini tidak tersedia.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Berkas ini memiliki marp: true tetapi tidak ada slide yang terbaca. Periksa Markdown-nya, atau hapus marp: true untuk templat dokumen.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Berkas ini bukan teks yang dapat dibaca. Simpan sebagai Markdown dengan pengodean UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Berkas ini lebih besar daripada yang dapat dibuka OciDeck. Perkecil berkasnya.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Berkas ini kosong. Isi dengan konten yang harus menjadi awal presentasi atau dokumen baru.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Berkas tidak dapat dibaca. Periksa apakah berkas masih ada dan apakah kamu boleh membukanya.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Templat ini adalah salinan lengkap berkas ini, termasuk data pribadi yang ada di dalamnya.',
+  'Ingebouwde sjablonen': 'Templat bawaan',
+  'Kon de map niet openen.': 'Folder tidak dapat dibuka.',
+  'Kon het sjabloon niet laden.': 'Templat tidak dapat dimuat.',
+  'Kon het sjabloon niet opslaan.': 'Templat tidak dapat disimpan.',
+  'Map openen': 'Buka folder',
+  'Niet geïmporteerd.': 'Tidak diimpor.',
+  'Nog geen eigen sjablonen.': 'Belum ada templat sendiri.',
+  'Opgeslagen als sjabloon': 'Disimpan sebagai templat',
+  'Opnieuw aanmelden': 'Masuk lagi',
+  'Opnieuw openen': 'Buka kembali',
+  'Opnieuw opslaan': 'Simpan lagi',
+  'Opslaan is nog niet bevestigd.': 'Penyimpanan belum dikonfirmasi.',
+  'Serverversie laden': 'Muat versi server',
+  'Sessie controleren': 'Periksa sesi',
+  'Sjablonen': 'Templat',
+  'Sjabloon importeren…': 'Impor templat…',
+  'Uw tekst': 'Teks Anda',
+  'Versie op de server': 'Versi di server',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Fitur berbagi melalui email tidak tersedia untuk organisasi ini.',
   'Beheer in Keiko (nieuw tabblad)': 'Kelola di Keiko (tab baru)',

@@ -2383,6 +2383,59 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Bu düzenleme güvenle geri yazılabilecek kapsamın dışında. Metin olduğu gibi kalır.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Mevcut metni veya hücreleri değiştirebilirsiniz. Eklenen slayt veya satır geri yazılmaz.',
+  'Actuele versie bekijken': 'Güncel sürümü görüntüle',
+  'Beperkt bewerkbaar': 'Sınırlı düzenleme',
+  'Bewaar als sjabloon': 'Şablon olarak kaydet',
+  'Bewaar als sjabloon…': 'Şablon olarak kaydet…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Kitaplığa yazma iznin olup olmadığını kontrol et.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Sunucunun güncel sürümü bu sekmede.',
+  'De server heeft deze versie nog niet.': 'Sunucuda bu sürüm henüz yok.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Sunucu sürümü farklı. Siz seçene kadar düzenlemeniz korunur.',
+  'De verzonden versie staat op de server.': 'Gönderilen sürüm sunucuda.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Aynı kimlik doğrulanmadı. Geri yazma engelli kalır.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Bir kitaplığın templates klasöründeki Markdown dosyası kendi şablonunuzdur. Front matter içinde marp: true varsa sunum, yoksa belgedir.',
+  'Eigen sjablonen': 'Kendi şablonlarım',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Kendi şablonların bilgisayarındaki bir kitaplığın templates klasöründe durur. Tarayıcıda kitaplık yoktur, bu yüzden burada kullanılamaz.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Dosyada marp: true var ama okunabilir slayt yok. Markdown’ı denetle veya belge şablonu için marp: true ifadesini kaldır.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Dosya okunabilir metin değil. Markdown olarak UTF-8 kodlamasıyla kaydet.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Dosya, OciDeck’in açabileceğinden büyük. Küçült.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Dosya boş. Yeni bir sunumun veya belgenin başlayacağı içeriği içine yaz.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Dosya okunamadı. Hâlâ var olup olmadığını ve açma izninin bulunup bulunmadığını kontrol et.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Şablon, bu dosyanın tam bir kopyasıdır; içindeki kişisel veriler de dahil.',
+  'Ingebouwde sjablonen': 'Yerleşik şablonlar',
+  'Kon de map niet openen.': 'Klasör açılamadı.',
+  'Kon het sjabloon niet laden.': 'Şablon yüklenemedi.',
+  'Kon het sjabloon niet opslaan.': 'Şablon kaydedilemedi.',
+  'Map openen': 'Klasörü aç',
+  'Niet geïmporteerd.': 'İçe aktarılmadı.',
+  'Nog geen eigen sjablonen.': 'Henüz kendi şablonun yok.',
+  'Opgeslagen als sjabloon': 'Şablon olarak kaydedildi',
+  'Opnieuw aanmelden': 'Yeniden oturum aç',
+  'Opnieuw openen': 'Yeniden aç',
+  'Opnieuw opslaan': 'Yeniden kaydet',
+  'Opslaan is nog niet bevestigd.': 'Kaydetme henüz onaylanmadı.',
+  'Serverversie laden': 'Sunucu sürümünü yükle',
+  'Sessie controleren': 'Oturumu denetle',
+  'Sjablonen': 'Şablonlar',
+  'Sjabloon importeren…': 'Şablonu içe aktar…',
+  'Uw tekst': 'Metniniz',
+  'Versie op de server': 'Sunucudaki sürüm',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Bu kuruluşta e-postayla paylaşım kullanılamıyor.',
   'Beheer in Keiko (nieuw tabblad)': 'Yönetim için Keiko’yu aç (yeni sekme)',

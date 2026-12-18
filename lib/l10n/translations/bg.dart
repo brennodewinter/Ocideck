@@ -1557,6 +1557,59 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Тази редакция е извън онова, което може безопасно да се запише обратно. Текстът остава непроменен.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Можете да замените съществуващ текст или клетки. Добавен слайд или ред не се записва обратно.',
+  'Actuele versie bekijken': 'Преглед на текущата версия',
+  'Beperkt bewerkbaar': 'Ограничено редактиране',
+  'Bewaar als sjabloon': 'Запази като шаблон',
+  'Bewaar als sjabloon…': 'Запази като шаблон…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Провери дали имаш право да записваш в библиотеката.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Текущата версия на сървъра е в този раздел.',
+  'De server heeft deze versie nog niet.': 'Сървърът все още няма тази версия.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Версията на сървъра е различна. Редакцията ви остава, докато не изберете.',
+  'De verzonden versie staat op de server.': 'Изпратената версия е на сървъра.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Не е установено, че това е същата самоличност. Записването обратно остава блокирано.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Файл Markdown в папката templates на библиотека е собствен шаблон. С marp: true във front matter е презентация, иначе документ.',
+  'Eigen sjablonen': 'Собствени шаблони',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Собствените шаблони са в папката templates на библиотека на твоя компютър. В браузъра няма библиотека, затова тук не са налични.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Файлът има marp: true, но няма четими слайдове. Провери Markdown или премахни marp: true за шаблон на документ.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Файлът не е четим текст. Запази го като Markdown с кодиране UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Файлът е по-голям, отколкото OciDeck може да отвори. Намали го.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Файлът е празен. Постави в него съдържанието, с което трябва да започва нова презентация или документ.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Файлът не можа да бъде прочетен. Провери дали още съществува и дали имаш право да го отвориш.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Шаблонът е пълно копие на този файл, включително на личните данни в него.',
+  'Ingebouwde sjablonen': 'Вградени шаблони',
+  'Kon de map niet openen.': 'Папката не можа да бъде отворена.',
+  'Kon het sjabloon niet laden.': 'Шаблонът не можа да бъде зареден.',
+  'Kon het sjabloon niet opslaan.': 'Шаблонът не можа да бъде запазен.',
+  'Map openen': 'Отвори папка',
+  'Niet geïmporteerd.': 'Не е импортирано.',
+  'Nog geen eigen sjablonen.': 'Все още няма собствени шаблони.',
+  'Opgeslagen als sjabloon': 'Запазено като шаблон',
+  'Opnieuw aanmelden': 'Влез отново',
+  'Opnieuw openen': 'Отвори отново',
+  'Opnieuw opslaan': 'Запази отново',
+  'Opslaan is nog niet bevestigd.': 'Запазването още не е потвърдено.',
+  'Serverversie laden': 'Зареди версията на сървъра',
+  'Sessie controleren': 'Провери сесията',
+  'Sjablonen': 'Шаблони',
+  'Sjabloon importeren…': 'Импортирай шаблон…',
+  'Uw tekst': 'Вашият текст',
+  'Versie op de server': 'Версия на сървъра',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Споделянето по имейл не е достъпно за тази организация.',
   'Beheer in Keiko (nieuw tabblad)': 'Управление в Keiko (нов раздел)',

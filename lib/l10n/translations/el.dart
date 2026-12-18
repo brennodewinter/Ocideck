@@ -1561,6 +1561,62 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Αυτή η επεξεργασία ξεφεύγει από όσα μπορούν να γραφτούν πίσω με ασφάλεια. Το κείμενο παραμένει ως έχει.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Μπορείτε να αντικαταστήσετε υπάρχον κείμενο ή κελιά. Μια επιπλέον διαφάνεια ή γραμμή δεν γράφεται πίσω.',
+  'Actuele versie bekijken': 'Προβολή τρέχουσας έκδοσης',
+  'Beperkt bewerkbaar': 'Περιορισμένη επεξεργασία',
+  'Bewaar als sjabloon': 'Αποθήκευση ως πρότυπο',
+  'Bewaar als sjabloon…': 'Αποθήκευση ως πρότυπο…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Έλεγξε αν έχεις δικαίωμα εγγραφής στη βιβλιοθήκη.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Η τρέχουσα έκδοση του διακομιστή βρίσκεται σε αυτήν την καρτέλα.',
+  'De server heeft deze versie nog niet.':
+      'Ο διακομιστής δεν έχει ακόμη αυτήν την έκδοση.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Η έκδοση του διακομιστή διαφέρει. Η επεξεργασία σας διατηρείται μέχρι να επιλέξετε.',
+  'De verzonden versie staat op de server.':
+      'Η απεσταλμένη έκδοση βρίσκεται στον διακομιστή.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Η ίδια ταυτότητα δεν έχει επιβεβαιωθεί. Η εγγραφή πίσω παραμένει αποκλεισμένη.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Ένα αρχείο Markdown στον φάκελο templates μιας βιβλιοθήκης είναι δικό σας πρότυπο. Με marp: true στο front matter είναι παρουσίαση, αλλιώς έγγραφο.',
+  'Eigen sjablonen': 'Δικά μου πρότυπα',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Τα δικά σου πρότυπα βρίσκονται στον φάκελο templates μιας βιβλιοθήκης στον υπολογιστή σου. Στο πρόγραμμα περιήγησης δεν υπάρχει βιβλιοθήκη, γι’ αυτό εδώ δεν είναι διαθέσιμα.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Το αρχείο έχει marp: true αλλά δεν έχει αναγνώσιμες διαφάνειες. Έλεγξε το Markdown ή αφαίρεσε το marp: true για πρότυπο εγγράφου.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Το αρχείο δεν είναι αναγνώσιμο κείμενο. Αποθήκευσέ το ως Markdown με κωδικοποίηση UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Το αρχείο είναι μεγαλύτερο από όσο μπορεί να ανοίξει το OciDeck. Μίκρυνέ το.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Το αρχείο είναι κενό. Βάλε το περιεχόμενο με το οποίο πρέπει να ξεκινά μια νέα παρουσίαση ή ένα νέο έγγραφο.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Δεν ήταν δυνατή η ανάγνωση του αρχείου. Έλεγξε αν υπάρχει ακόμη και αν έχεις δικαίωμα να το ανοίξεις.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Το πρότυπο είναι πλήρες αντίγραφο αυτού του αρχείου, μαζί με τυχόν προσωπικά δεδομένα που περιέχει.',
+  'Ingebouwde sjablonen': 'Ενσωματωμένα πρότυπα',
+  'Kon de map niet openen.': 'Δεν ήταν δυνατό το άνοιγμα του φακέλου.',
+  'Kon het sjabloon niet laden.': 'Δεν ήταν δυνατή η φόρτωση του προτύπου.',
+  'Kon het sjabloon niet opslaan.':
+      'Δεν ήταν δυνατή η αποθήκευση του προτύπου.',
+  'Map openen': 'Άνοιγμα φακέλου',
+  'Niet geïmporteerd.': 'Δεν εισήχθη.',
+  'Nog geen eigen sjablonen.': 'Δεν υπάρχουν ακόμη δικά σου πρότυπα.',
+  'Opgeslagen als sjabloon': 'Αποθηκεύτηκε ως πρότυπο',
+  'Opnieuw aanmelden': 'Νέα σύνδεση',
+  'Opnieuw openen': 'Επανάνοιγμα',
+  'Opnieuw opslaan': 'Νέα αποθήκευση',
+  'Opslaan is nog niet bevestigd.': 'Η αποθήκευση δεν έχει ακόμη επιβεβαιωθεί.',
+  'Serverversie laden': 'Φόρτωση έκδοσης διακομιστή',
+  'Sessie controleren': 'Έλεγχος συνεδρίας',
+  'Sjablonen': 'Πρότυπα',
+  'Sjabloon importeren…': 'Εισαγωγή προτύπου…',
+  'Uw tekst': 'Το κείμενό σας',
+  'Versie op de server': 'Έκδοση στον διακομιστή',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Η κοινοποίηση μέσω email δεν είναι διαθέσιμη για αυτόν τον οργανισμό.',
   'Beheer in Keiko (nieuw tabblad)': 'Διαχείριση στο Keiko (νέα καρτέλα)',

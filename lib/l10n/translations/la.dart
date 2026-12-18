@@ -1549,6 +1549,60 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Haec mutatio extra id est quod tuto rescribi potest. Textus manet.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Textum vel cellas exstantes substituere potes. Imago vel linea addita non rescribitur.',
+  'Actuele versie bekijken': 'Versionem currentem inspicere',
+  'Beperkt bewerkbaar': 'Modice emendabile',
+  'Bewaar als sjabloon': 'Ut exemplar servare',
+  'Bewaar als sjabloon…': 'Ut exemplar servare…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Inspice an in bibliotheca scribere liceat tibi.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Versio servitoris currens in hac tabula est.',
+  'De server heeft deze versie nog niet.':
+      'Servitor hanc versionem nondum habet.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Versio servitoris differt. Emendatio tua manet donec eligas.',
+  'De verzonden versie staat op de server.': 'Versio missa in servitore est.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Eadem identitas non est constituta. Rescriptio vetita manet.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Tabula Markdown in plica templates bibliothecae exemplar proprium est. Cum marp: true in front matter praesentatio est, alioqui documentum.',
+  'Eigen sjablonen': 'Exemplaria propria',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Exemplaria propria in plica templates bibliothecae in computatro tuo sunt. In navigatro nulla bibliotheca est; itaque hic praesto non sunt.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Tabula marp: true habet, sed nullas paginas legibiles. Markdown inspice, vel marp: true remove ad exemplar documenti.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Tabula textus legibilis non est. Eam ut Markdown cum codificatione UTF-8 serva.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Tabula maior est quam OciDeck aperire potest. Minorem fac.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Tabula vacua est. Pone in ea contentum quo nova praesentatio vel novum documentum incipere debet.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Tabula legi non potuit. Inspice an adhuc exstet et an eam aperire liceat tibi.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Exemplar plena huius tabulae copia est, etiam datorum personalium quae in ea sunt.',
+  'Ingebouwde sjablonen': 'Exemplaria inserta',
+  'Kon de map niet openen.': 'Plica aperiri non potuit.',
+  'Kon het sjabloon niet laden.': 'Exemplar onerari non potuit.',
+  'Kon het sjabloon niet opslaan.': 'Exemplar servari non potuit.',
+  'Map openen': 'Plicam aperire',
+  'Niet geïmporteerd.': 'Non importatum.',
+  'Nog geen eigen sjablonen.': 'Nulla exemplaria propria adhuc.',
+  'Opgeslagen als sjabloon': 'Ut exemplar servatum',
+  'Opnieuw aanmelden': 'Iterum ingredi',
+  'Opnieuw openen': 'Iterum aperire',
+  'Opnieuw opslaan': 'Iterum servare',
+  'Opslaan is nog niet bevestigd.': 'Servatio nondum confirmata est.',
+  'Serverversie laden': 'Versionem servitoris onerare',
+  'Sessie controleren': 'Sessionem inspicere',
+  'Sjablonen': 'Exemplaria',
+  'Sjabloon importeren…': 'Exemplar importare…',
+  'Uw tekst': 'Textus tuus',
+  'Versie op de server': 'Versio in servitore',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Haec societas per epistulam electronicam communicare non potest.',
   'Beheer in Keiko (nieuw tabblad)': 'Administratio in Keiko (in nova tabula)',

@@ -1538,6 +1538,59 @@ const _dutchSourceCs = {
 };
 
 const _dutchSourceAddCs = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Tato úprava přesahuje to, co lze bezpečně zapsat zpět. Text zůstane beze změny.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Můžete nahradit existující text nebo buňky. Přidaný snímek nebo řádek se nezapisuje zpět.',
+  'Actuele versie bekijken': 'Zobrazit aktuální verzi',
+  'Beperkt bewerkbaar': 'Omezené úpravy',
+  'Bewaar als sjabloon': 'Uložit jako šablonu',
+  'Bewaar als sjabloon…': 'Uložit jako šablonu…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Zkontroluj, zda smíš zapisovat do knihovny.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Aktuální verze serveru je na této kartě.',
+  'De server heeft deze versie nog niet.': 'Server tuto verzi ještě nemá.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Verze serveru se liší. Vaše úprava zůstane zachována, dokud nezvolíte.',
+  'De verzonden versie staat op de server.': 'Odeslaná verze je na serveru.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Totožnost nebyla potvrzena. Zpětný zápis zůstává zablokován.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Soubor Markdown ve složce templates knihovny je vlastní šablona. S marp: true ve front matter je to prezentace, jinak dokument.',
+  'Eigen sjablonen': 'Vlastní šablony',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Vlastní šablony jsou ve složce templates knihovny na tvém počítači. V prohlížeči knihovna není, takže tu nejsou dostupné.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Soubor má marp: true, ale žádné čitelné snímky. Zkontroluj Markdown, nebo odeber marp: true pro šablonu dokumentu.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Soubor není čitelný text. Ulož ho jako Markdown s kódováním UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Soubor je větší, než kolik OciDeck dokáže otevřít. Zmenši ho.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Soubor je prázdný. Vlož obsah, kterým má začínat nová prezentace nebo nový dokument.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Soubor se nepodařilo přečíst. Zkontroluj, zda ještě existuje a zda ho smíš otevřít.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Šablona je úplná kopie tohoto souboru, včetně osobních údajů, které obsahuje.',
+  'Ingebouwde sjablonen': 'Vestavěné šablony',
+  'Kon de map niet openen.': 'Složku se nepodařilo otevřít.',
+  'Kon het sjabloon niet laden.': 'Šablonu se nepodařilo načíst.',
+  'Kon het sjabloon niet opslaan.': 'Šablonu se nepodařilo uložit.',
+  'Map openen': 'Otevřít složku',
+  'Niet geïmporteerd.': 'Neimportováno.',
+  'Nog geen eigen sjablonen.': 'Zatím žádné vlastní šablony.',
+  'Opgeslagen als sjabloon': 'Uloženo jako šablona',
+  'Opnieuw aanmelden': 'Přihlásit se znovu',
+  'Opnieuw openen': 'Znovu otevřít',
+  'Opnieuw opslaan': 'Uložit znovu',
+  'Opslaan is nog niet bevestigd.': 'Uložení ještě nebylo potvrzeno.',
+  'Serverversie laden': 'Načíst verzi serveru',
+  'Sessie controleren': 'Zkontrolovat relaci',
+  'Sjablonen': 'Šablony',
+  'Sjabloon importeren…': 'Importovat šablonu…',
+  'Uw tekst': 'Váš text',
+  'Versie op de server': 'Verze na serveru',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Sdílení e-mailem není pro tuto organizaci dostupné.',
   'Beheer in Keiko (nieuw tabblad)': 'Správa v Keiko (nová karta)',

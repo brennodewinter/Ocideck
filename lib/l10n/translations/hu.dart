@@ -1539,6 +1539,61 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Ez a szerkesztés meghaladja azt, amit biztonságosan vissza lehet írni. A szöveg változatlan marad.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Lecserélheti a meglévő szöveget vagy cellákat. A hozzáadott diát vagy sort nem írja vissza.',
+  'Actuele versie bekijken': 'Aktuális verzió megtekintése',
+  'Beperkt bewerkbaar': 'Korlátozottan szerkeszthető',
+  'Bewaar als sjabloon': 'Mentés sablonként',
+  'Bewaar als sjabloon…': 'Mentés sablonként…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Ellenőrizd, hogy írhatsz-e a könyvtárba.',
+  'De actuele serverversie staat in dit tabblad.':
+      'A szerver aktuális verziója ebben a lapban van.',
+  'De server heeft deze versie nog niet.':
+      'A szerveren még nincs meg ez a verzió.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'A szerververzió eltér. A szerkesztése megmarad, amíg nem dönt.',
+  'De verzonden versie staat op de server.':
+      'Az elküldött verzió a szerveren van.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Az azonos identitás nem lett megállapítva. A visszaírás továbbra is blokkolva marad.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Egy könyvtár templates mappájában lévő Markdown-fájl saját sablon. Ha a front matterben marp: true szerepel, prezentáció, különben dokumentum.',
+  'Eigen sjablonen': 'Saját sablonok',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'A saját sablonok a számítógépeden lévő könyvtár templates mappájában vannak. A böngészőben nincs könyvtár, ezért itt nem érhetők el.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'A fájlban van marp: true, de nincs olvasható dia. Ellenőrizd a Markdownt, vagy távolítsd el a marp: true sort dokumentumsablonhoz.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'A fájl nem olvasható szöveg. Mentsd Markdownként UTF-8 kódolással.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'A fájl nagyobb, mint amit az OciDeck meg tud nyitni. Csökkentsd a méretét.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'A fájl üres. Írd bele azt a tartalmat, amellyel egy új prezentációnak vagy dokumentumnak kezdődnie kell.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'A fájlt nem sikerült beolvasni. Ellenőrizd, hogy még létezik-e, és megnyithatod-e.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'A sablon ennek a fájlnak a teljes másolata, a benne lévő személyes adatokkal együtt.',
+  'Ingebouwde sjablonen': 'Beépített sablonok',
+  'Kon de map niet openen.': 'A mappát nem sikerült megnyitni.',
+  'Kon het sjabloon niet laden.': 'A sablont nem sikerült betölteni.',
+  'Kon het sjabloon niet opslaan.': 'A sablont nem sikerült elmenteni.',
+  'Map openen': 'Mappa megnyitása',
+  'Niet geïmporteerd.': 'Nincs importálva.',
+  'Nog geen eigen sjablonen.': 'Még nincsenek saját sablonok.',
+  'Opgeslagen als sjabloon': 'Mentve sablonként',
+  'Opnieuw aanmelden': 'Bejelentkezés újra',
+  'Opnieuw openen': 'Megnyitás újra',
+  'Opnieuw opslaan': 'Mentés újra',
+  'Opslaan is nog niet bevestigd.': 'A mentés még nincs megerősítve.',
+  'Serverversie laden': 'Szerververzió betöltése',
+  'Sessie controleren': 'Munkamenet ellenőrzése',
+  'Sjablonen': 'Sablonok',
+  'Sjabloon importeren…': 'Sablon importálása…',
+  'Uw tekst': 'Az Ön szövege',
+  'Versie op de server': 'Verzió a szerveren',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Ennél a szervezetnél nem érhető el az e-mailes megosztás.',
   'Beheer in Keiko (nieuw tabblad)': 'Kezelés a Keiko alkalmazásban (új lapon)',

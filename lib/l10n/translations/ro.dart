@@ -1552,6 +1552,61 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Această modificare depășește ceea ce poate fi rescris în siguranță. Textul rămâne neschimbat.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Poți înlocui text sau celule existente. Un diapozitiv sau un rând adăugat nu este rescris.',
+  'Actuele versie bekijken': 'Vezi versiunea curentă',
+  'Beperkt bewerkbaar': 'Editare limitată',
+  'Bewaar als sjabloon': 'Salvează ca șablon',
+  'Bewaar als sjabloon…': 'Salvează ca șablon…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Verifică dacă ai voie să scrii în bibliotecă.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Versiunea curentă a serverului este în această filă.',
+  'De server heeft deze versie nog niet.':
+      'Serverul nu are încă această versiune.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Versiunea serverului este diferită. Editarea dvs. rămâne până alegeți.',
+  'De verzonden versie staat op de server.':
+      'Versiunea trimisă se află pe server.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Nu s-a stabilit că este aceeași identitate. Rescrierea rămâne blocată.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Un fișier Markdown din folderul templates al unei biblioteci este un șablon propriu. Cu marp: true în front matter este o prezentare, altfel un document.',
+  'Eigen sjablonen': 'Șabloane proprii',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Șabloanele proprii se află în folderul templates al unei biblioteci de pe computerul tău. În browser nu există bibliotecă, deci aici nu sunt disponibile.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Fișierul are marp: true, dar nu are diapozitive lizibile. Verifică Markdown sau elimină marp: true pentru un șablon de document.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Fișierul nu este text lizibil. Salvează-l ca Markdown cu codificare UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Fișierul este mai mare decât poate deschide OciDeck. Fă-l mai mic.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Fișierul este gol. Pune în el conținutul cu care trebuie să înceapă o prezentare sau un document nou.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Fișierul nu a putut fi citit. Verifică dacă încă există și dacă ai voie să-l deschizi.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Șablonul este o copie completă a acestui fișier, inclusiv a datelor personale din el.',
+  'Ingebouwde sjablonen': 'Șabloane încorporate',
+  'Kon de map niet openen.': 'Folderul nu a putut fi deschis.',
+  'Kon het sjabloon niet laden.': 'Șablonul nu a putut fi încărcat.',
+  'Kon het sjabloon niet opslaan.': 'Șablonul nu a putut fi salvat.',
+  'Map openen': 'Deschide folderul',
+  'Niet geïmporteerd.': 'Neimportat.',
+  'Nog geen eigen sjablonen.': 'Încă nu există șabloane proprii.',
+  'Opgeslagen als sjabloon': 'Salvat ca șablon',
+  'Opnieuw aanmelden': 'Autentifică-te din nou',
+  'Opnieuw openen': 'Redeschide',
+  'Opnieuw opslaan': 'Salvează din nou',
+  'Opslaan is nog niet bevestigd.': 'Salvarea nu a fost încă confirmată.',
+  'Serverversie laden': 'Încarcă versiunea serverului',
+  'Sessie controleren': 'Verifică sesiunea',
+  'Sjablonen': 'Șabloane',
+  'Sjabloon importeren…': 'Importă șablon…',
+  'Uw tekst': 'Textul dvs.',
+  'Versie op de server': 'Versiune pe server',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Partajarea prin e-mail nu este disponibilă pentru această organizație.',
   'Beheer in Keiko (nieuw tabblad)': 'Administrare în Keiko (filă nouă)',
