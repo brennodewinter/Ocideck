@@ -19,13 +19,16 @@ class OciServeFileOrigin {
       fileId != 'root' &&
       organizationId != null &&
       sharing?.active == true;
+
+  bool get canGrantWrite => canShare && sharing!.canWrite;
 }
 
 /// De catalogus en de inhoudsroute moeten het deelrecht beide bevestigen.
 /// Een opslagactie mag dit recht alleen intrekken, nooit toevoegen.
 class OciServeShareAccess {
-  OciServeShareAccess(this.accountId);
+  OciServeShareAccess(this.accountId, {required this.canWrite});
   final String accountId;
+  final bool canWrite;
   bool _active = true;
   bool get active => _active;
   void revoke() => _active = false;

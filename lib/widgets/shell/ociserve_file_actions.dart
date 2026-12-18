@@ -172,6 +172,7 @@ Future<void> shareOciServeCurrent(BuildContext context, WidgetRef ref) async {
       directory: false,
       etag: origin.etag,
       canShare: origin.canShare,
+      canWrite: origin.canGrantWrite,
     ),
   );
 }

@@ -34,7 +34,10 @@ extension OciServeCatalogEditing on OciServeNotifierBase {
     }, scope: scope);
     final sharing =
         opened.canShare && identity != null && generation == _generation
-        ? OciServeShareAccess(identity)
+        ? OciServeShareAccess(
+            identity,
+            canWrite: entry.canWrite && opened.writableVersion != null,
+          )
         : null;
     var version = opened.writableVersion;
     Future<int> save(Uint8List bytes) async {

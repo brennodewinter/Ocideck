@@ -13,6 +13,8 @@ import 'package:ocideck/state/ociserve_provider.dart';
 import 'package:ocideck/widgets/dialogs/ociserve_file_browser.dart';
 import 'package:ocideck/widgets/dialogs/ociserve_file_shares.dart';
 import 'package:ocideck/widgets/dialogs/ociserve_passkeys_button.dart';
+import 'package:ocideck/widgets/shell/ociserve_file_actions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const file = CatalogEntry(
   id: '12345678-1234-4234-8234-123456789abc',
@@ -188,6 +190,44 @@ const editable = CatalogEntry(
   canWrite: true,
 );
 
+class _CatalogGateway extends Api implements OciServeGateway {
+  _CatalogGateway(this.listed, this.writable);
+  final bool listed, writable;
+
+  @override
+  Future<CatalogPage> files({
+    required String accessToken,
+    required String organizationId,
+    String folderId = 'root',
+    String? cursor,
+  }) async => CatalogPage(
+    root,
+    [
+      CatalogEntry(
+        id: editable.id,
+        name: editable.name,
+        directory: false,
+        canShare: true,
+        canWrite: listed,
+      ),
+    ],
+    const [CatalogCrumb('root', '')],
+    null,
+  );
+
+  @override
+  Future<({Uint8List bytes, String? writableVersion, bool canShare})>
+  openCatalogContent({
+    required String accessToken,
+    required String organizationId,
+    required CatalogEntry entry,
+  }) async => (
+    bytes: Uint8List.fromList('# Voorbeeld'.codeUnits),
+    writableVersion: writable ? '"${'a' * 64}"' : null,
+    canShare: true,
+  );
+}
+
 class ShareApi extends Api {
   String? recipient, password;
   bool? write;
@@ -271,6 +311,49 @@ void main() {
   const emailTitle = 'Delen via e-mailcode';
   const email = 'editor@example.test';
   const submit = 'Bevestigen';
+
+  for (final (listed, writable) in [
+    (true, true),
+    (true, false),
+    (false, true),
+  ]) {
+    testWidgets(
+      'Bewerken toestaan bij een geopend catalogusbestand vereist schrijfrecht in lijst ($listed) en inhoud ($writable)',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        await host(
+          tester,
+          _CatalogGateway(listed, writable),
+          Consumer(
+            builder: (context, ref, _) => AlertDialog(
+              actions: [
+                TextButton(
+                  onPressed: () => openOciServeFiles(context, ref),
+                  child: const Text('Bladeren'),
+                ),
+                TextButton(
+                  onPressed: () => shareOciServeCurrent(context, ref),
+                  child: const Text('Huidige bron delen'),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tapControl(tester, find.text('Bladeren'));
+        expect(
+          find.textContaining(listed ? 'Kan bewerken' : 'Alleen-lezen'),
+          findsOneWidget,
+        );
+        await tapControl(tester, find.text(editable.name));
+        await tapControl(tester, find.text('Huidige bron delen'));
+        await tapControl(tester, find.text(emailTitle));
+        expect(
+          find.text('Bewerken toestaan'),
+          listed && writable ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
 
   testWidgets(
     'E-maildeling is standaard alleen-lezen met een lokale eindtijd en een korte referentie',
