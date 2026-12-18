@@ -267,7 +267,16 @@ def main():
         quality_runs[workflow] = latest['id']
     print('Verified exact-source quality runs: ' + json.dumps(quality_runs, sort_keys=True), file=sys.stderr)
 
+    def publication_event(run):
+        event = run.get('event_payload', {})
+        if isinstance(event, str):
+            event = json.loads(event, object_pairs_hook=channel.no_duplicates)
+        if not isinstance(event, dict) or not channel.production_inputs(event.get('inputs', {})):
+            raise ValueError('rehearsal or unknown release mode cannot be published')
+        return event
+
     run = data('/actions/runs/' + args.run_id)
+    publication_event(run)
     if str(run.get('id')) != args.run_id or run.get('commit_sha') != args.controller_sha or run.get('status') != 'success':
         raise ValueError('candidate run is not successful on exact source')
     if run.get('workflow_id') not in ('release-channel.yml', '.forgejo/workflows/release-channel.yml'):
@@ -281,9 +290,8 @@ def main():
             raise ValueError('continuation controller claim ref differs')
         current, operation, attempts = run, None, set()
         for _ in range(100):
-            event = current.get('event_payload', {})
-            event = json.loads(event, object_pairs_hook=channel.no_duplicates) if isinstance(event, str) else event
-            inputs = event.get('inputs', {}) if isinstance(event, dict) else {}
+            event = publication_event(current)
+            inputs = event.get('inputs', {})
             nonce = inputs.get('operation_id', '')
             if (current.get('commit_sha') != args.controller_sha
                     or current.get('workflow_id') not in ('release-channel.yml', '.forgejo/workflows/release-channel.yml')

@@ -3,7 +3,7 @@ name: Onafhankelijke releasekandidaat
 concurrency:
   # Cache-only builds cannot start a second cold compilation. Full builds
   # retain the shared queue, including recovery when the exact cache is absent.
-  group: release-channel-${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && inputs.bundle_cache_only != true && inputs.bundle_cache_only != 'true' && 'linux-packages' || inputs.channel }}
+  group: release-channel-${{ (inputs.rehearsal == true || inputs.rehearsal == 'true') && 'rehearsal-' || '' }}${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) && inputs.bundle_cache_only != true && inputs.bundle_cache_only != 'true' && 'linux-packages' || inputs.channel }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
@@ -28,8 +28,12 @@ on:
       verification_runner:
         description: Runner label for verification and Windows orchestration
         type: choice
-        options: [docker, linux-serial]
+        options: [docker, linux-serial, ocideck-appimage]
         default: docker
+      rehearsal:
+        description: Test Linux or web on an exact frozen ref without creating a release candidate
+        type: boolean
+        default: false
       bundle_cache_only:
         description: Package deb, RPM or AppImage without compiling on a cache miss
         type: boolean
@@ -40,9 +44,20 @@ on:
         required: true
 env:
   RELEASE_TAG: ${{ inputs.tag }}
+  CHANNEL_BUILD_ARTIFACT: ${{ (inputs.rehearsal == true || inputs.rehearsal == 'true') && 'channel-rehearsal-build' || 'channel-build' }}
+  CHANNEL_CACHE_SCOPE: ${{ (inputs.rehearsal == true || inputs.rehearsal == 'true') && format('rehearsal-{0}-', github.sha) || '' }}
 jobs:
   build:
-    if: ${{ inputs.channel != 'macos' && ((github.ref == 'refs/heads/main' && inputs.attempt_id == '') || (inputs.channel == 'windows' && inputs.attempt_id != '' && inputs.previous_run_id != '' && github.ref == format('refs/heads/codex/release-build-lock-{0}-{1}', inputs.tag, inputs.channel))) }}
+    if: >-
+      ${{ ((inputs.rehearsal == false || inputs.rehearsal == 'false') &&
+            inputs.channel != 'macos' && ((github.ref == 'refs/heads/main' && inputs.attempt_id == '') || (inputs.channel == 'windows' && inputs.attempt_id != '' && inputs.previous_run_id != '' && github.ref == format('refs/heads/codex/release-build-lock-{0}-{1}', inputs.tag, inputs.channel)))) ||
+          ((inputs.rehearsal == true || inputs.rehearsal == 'true') &&
+            github.event_name == 'workflow_dispatch' && github.repository == 'LibreKAT/Ocideck' &&
+            github.ref == format('refs/heads/codex/release-candidate-{0}-{1}', inputs.tag, github.sha) &&
+            inputs.frozen_ref == format('codex/release-candidate-{0}-{1}', inputs.tag, github.sha) &&
+            inputs.source_sha == github.sha && inputs.operation_id != '' &&
+            inputs.attempt_id == '' && inputs.previous_run_id == '' &&
+            contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage","linux-debian13","linux-flatpak","web"]'), inputs.channel)) }}
     runs-on: ${{ inputs.channel == 'windows' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     outputs:
       completed: ${{ steps.windows.outputs.completed }}
@@ -68,14 +83,21 @@ jobs:
           SOURCE_SHA: ${{ inputs.source_sha }}
           FROZEN_REF: ${{ inputs.frozen_ref }}
           CHANNEL: ${{ inputs.channel }}
+          REHEARSAL: ${{ inputs.rehearsal }}
+          OPERATION_ID: ${{ inputs.operation_id }}
+          ATTEMPT_ID: ${{ inputs.attempt_id }}
+          PREVIOUS_RUN_ID: ${{ inputs.previous_run_id }}
         run: |
           set -eu
           cd controller
           git config --global --add safe.directory "$PWD"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python3 - "$RELEASE_TAG" "$SOURCE_SHA" "$CHANNEL" <<'PYGUARD'
-          import sys
-          from tool.release_channel import identity
+          import os, sys
+          from tool.release_channel import check_rehearsal, identity
           identity(*sys.argv[1:])
+          if os.environ['REHEARSAL'] not in ('', 'false'):
+              check_rehearsal(os.environ)
           PYGUARD
           test "$FROZEN_REF" = "codex/release-candidate-$RELEASE_TAG-$SOURCE_SHA"
           test "$(git ls-remote --exit-code origin "refs/heads/$FROZEN_REF" | awk '{print $1}')" = "$SOURCE_SHA"
@@ -86,7 +108,7 @@ jobs:
           path: source
       - name: Windows-kandidaat en volledige Windows-suite volgen
         id: windows
-        if: ${{ inputs.channel == 'windows' }}
+        if: ${{ (inputs.rehearsal == false || inputs.rehearsal == 'false') && inputs.channel == 'windows' }}
         env:
           GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
           OPERATION_ID: ${{ inputs.operation_id }}
@@ -170,7 +192,7 @@ jobs:
         id: bundle_key
         if: ${{ contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage"]'), inputs.channel) }}
         env:
-          KEY_PREFIX: channel-bundle-linux-x64-${{ inputs.source_sha }}-${{ steps.native_build.outputs.fingerprint }}-${{ hashFiles('controller/scripts/build_release_channel.sh', 'controller/scripts/run_release_linux_build.sh', 'controller/scripts/linux_source_bundle.py', 'controller/tool/check_native_release_sbom.py') }}
+          KEY_PREFIX: ${{ env.CHANNEL_CACHE_SCOPE }}channel-bundle-linux-x64-${{ inputs.source_sha }}-${{ steps.native_build.outputs.fingerprint }}-${{ hashFiles('controller/scripts/build_release_channel.sh', 'controller/scripts/run_release_linux_build.sh', 'controller/scripts/linux_source_bundle.py', 'controller/tool/check_native_release_sbom.py') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -196,7 +218,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /root/.pub-cache
-          key: channel-pub-linux-x64-${{ hashFiles('source/.tool-versions', 'source/pubspec.lock') }}
+          key: ${{ env.CHANNEL_CACHE_SCOPE }}channel-pub-linux-x64-${{ hashFiles('source/.tool-versions', 'source/pubspec.lock') }}
       - name: Vastgelegde native hookcache herstellen
         if: ${{ inputs.channel != 'windows' && inputs.channel != 'linux-debian13' && steps.bundle_cache.outputs.cache-hit != 'true' }}
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -204,7 +226,7 @@ jobs:
           path: |
             source/.dart_tool/hooks_runner
             source/build/native_assets
-          key: channel-native-linux-x64-${{ steps.native_build.outputs.fingerprint }}-${{ hashFiles('source/.tool-versions', 'source/Makefile', 'source/pubspec.lock', 'source/packages/**', 'source/third_party/**', 'source/hook/**', 'controller/scripts/build_release_channel.sh', 'controller/scripts/run_release_linux_build.sh') }}
+          key: ${{ env.CHANNEL_CACHE_SCOPE }}channel-native-linux-x64-${{ steps.native_build.outputs.fingerprint }}-${{ hashFiles('source/.tool-versions', 'source/Makefile', 'source/pubspec.lock', 'source/packages/**', 'source/third_party/**', 'source/hook/**', 'controller/scripts/build_release_channel.sh', 'controller/scripts/run_release_linux_build.sh') }}
       - name: Debian 13 builder-daemon vinden
         if: ${{ inputs.channel == 'linux-debian13' }}
         shell: bash
@@ -260,12 +282,12 @@ jobs:
       - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         if: ${{ inputs.channel != 'windows' || steps.windows.outputs.completed == 'true' }}
         with:
-          name: channel-build
+          name: ${{ env.CHANNEL_BUILD_ARTIFACT }}
           path: source/dist/*
           if-no-files-found: error
-          retention-days: 90
+          retention-days: ${{ (inputs.rehearsal == true || inputs.rehearsal == 'true') && 3 || 90 }}
       - name: Preserve Windows operation ownership
-        if: ${{ always() && inputs.channel == 'windows' }}
+        if: ${{ always() && (inputs.rehearsal == false || inputs.rehearsal == 'false') && inputs.channel == 'windows' }}
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
         with:
           name: windows-operation-${{ inputs.operation_id }}
@@ -275,7 +297,7 @@ jobs:
 
   build-macos:
     name: build-macos
-    if: ${{ inputs.channel == 'macos' && ((github.ref == 'refs/heads/main' && inputs.attempt_id == '') || (inputs.attempt_id != '' && inputs.previous_run_id != '' && github.ref == format('refs/heads/codex/release-build-lock-{0}-{1}', inputs.tag, inputs.channel))) }}
+    if: ${{ (inputs.rehearsal == false || inputs.rehearsal == 'false') && inputs.channel == 'macos' && ((github.ref == 'refs/heads/main' && inputs.attempt_id == '') || (inputs.attempt_id != '' && inputs.previous_run_id != '' && github.ref == format('refs/heads/codex/release-build-lock-{0}-{1}', inputs.tag, inputs.channel))) }}
     runs-on: ocideck-macos-release-local
     outputs:
       completed: ${{ steps.macos.outputs.completed }}
@@ -349,7 +371,9 @@ jobs:
           EXPECTED_MEMORY_GIB: "4"
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
-        with: { name: channel-build, path: dist }
+        with:
+          name: ${{ env.CHANNEL_BUILD_ARTIFACT }}
+          path: dist
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -390,7 +414,9 @@ jobs:
           EXPECTED_MEMORY_GIB: "4"
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
-        with: { name: channel-build, path: dist }
+        with:
+          name: ${{ env.CHANNEL_BUILD_ARTIFACT }}
+          path: dist
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -433,7 +459,9 @@ jobs:
           EXPECTED_MEMORY_GIB: "4"
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
-        with: { name: channel-build, path: dist }
+        with:
+          name: ${{ env.CHANNEL_BUILD_ARTIFACT }}
+          path: dist
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -455,7 +483,7 @@ jobs:
     name: AppImage proef op een schone Ubuntu
     needs: build
     if: ${{ inputs.channel == 'linux-appimage' }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.channel == 'linux-appimage' && inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-deb@sha256:9295c344d01f6f20bdea7b34fe9dbd6d8b2d9e2ed00bb0746c0b98274bf304b9
@@ -474,7 +502,9 @@ jobs:
           EXPECTED_MEMORY_GIB: "4"
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
-        with: { name: channel-build, path: dist }
+        with:
+          name: ${{ env.CHANNEL_BUILD_ARTIFACT }}
+          path: dist
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -522,7 +552,9 @@ jobs:
           apt-get install -y --no-install-recommends python3
           python3 --version
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
-        with: { name: channel-build, path: dist }
+        with:
+          name: ${{ env.CHANNEL_BUILD_ARTIFACT }}
+          path: dist
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -572,7 +604,9 @@ jobs:
           EXPECTED_MEMORY_GIB: "4"
         run: node controller/tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
-        with: { name: channel-build, path: dist }
+        with:
+          name: ${{ env.CHANNEL_BUILD_ARTIFACT }}
+          path: dist
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -593,7 +627,7 @@ jobs:
   evidence:
     needs: [build, build-macos, consumer-deb, consumer-debian13, consumer-rpm, consumer-appimage, consumer-flatpak, consumer-tar]
     if: ${{ always() && (needs.build.result == 'success' || needs.build-macos.result == 'success') && ((inputs.channel == 'macos' && needs.build-macos.outputs.completed == 'true') || (inputs.channel == 'windows' && needs.build.outputs.completed == 'true') || inputs.channel == 'web' || needs.consumer-deb.result == 'success' || needs.consumer-debian13.result == 'success' || needs.consumer-rpm.result == 'success' || needs.consumer-appimage.result == 'success' || needs.consumer-flatpak.result == 'success' || needs.consumer-tar.result == 'success') }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.channel == 'linux-appimage' && inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage' || inputs.channel != 'linux-appimage' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
@@ -611,7 +645,9 @@ jobs:
           EXPECTED_MEMORY_GIB: "4"
         run: node tool/enforce_release_cpu.cjs
       - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a
-        with: { name: channel-build, path: dist }
+        with:
+          name: ${{ env.CHANNEL_BUILD_ARTIFACT }}
+          path: dist
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: ${{ inputs.channel != 'web' }}
         with:
@@ -622,6 +658,7 @@ jobs:
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           CHANNEL: ${{ inputs.channel }}
+          REHEARSAL: ${{ inputs.rehearsal }}
         shell: bash
         run: |
           set -euo pipefail
@@ -634,10 +671,19 @@ jobs:
             esac
             native=(--native-sbom "$inventory")
           fi
+          if [[ "$REHEARSAL" == true ]]; then native+=(--rehearsal); fi
           python3 tool/release_channel.py create --tag "$RELEASE_TAG" --sha "$SOURCE_SHA" --controller-sha "$GITHUB_SHA" --channel "$CHANNEL" --run-id "$GITHUB_RUN_ID" --dist dist --output "dist/channel-manifest-$CHANNEL.json" "${native[@]}"
       - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        if: ${{ (inputs.rehearsal == false || inputs.rehearsal == 'false') }}
         with:
           name: channel-candidate-${{ inputs.channel }}
           path: dist/*
           if-no-files-found: error
           retention-days: 90
+      - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        if: ${{ (inputs.rehearsal == true || inputs.rehearsal == 'true') }}
+        with:
+          name: channel-rehearsal-${{ inputs.channel }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7

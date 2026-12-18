@@ -18,19 +18,21 @@ def runners_with_label(api, label, statuses):
 
 
 def verification_runner(api, channel, *, continuation=False):
-    """Bound the work sent to the single slot shared with the Linux gate."""
-    # Concurrent requests can all see the same idle slot. Only AppImage queues
-    # a package check there, even when suite-0 is still finishing at dispatch.
-    if channel == 'linux-appimage':
-        statuses = {'idle', 'active'}
-    elif channel == 'macos' or (channel == 'windows' and continuation):
-        # Leave the slot available for suite-0 at the initial Windows dispatch.
-        statuses = {'idle'}
-    else:
-        return 'docker'
+    """Keep package probes off the slot shared with the Linux source gate."""
     try:
-        if runners_with_label(api, 'linux-serial', statuses):
-            return 'linux-serial'
+        if channel == 'linux-appimage':
+            # Keep the probe and evidence on one dedicated Docker runner. A busy
+            # runner can queue the probe while the package is being built.
+            label = 'ocideck-appimage'
+            runners = runners_with_label(api, label, {'idle', 'active'})
+            if len(runners) == 1 and len(runners[0]['labels']) == 1:
+                advertised = runners[0]['labels'][0]
+                if advertised == label or advertised.startswith(label + ':docker://'):
+                    return label
+        elif channel == 'macos' or (channel == 'windows' and continuation):
+            # Leave the slot available for suite-0 at the initial Windows dispatch.
+            if runners_with_label(api, 'linux-serial', {'idle'}):
+                return 'linux-serial'
     except (ValueError, OSError, TypeError, AttributeError):
         pass
     return 'docker'

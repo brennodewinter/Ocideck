@@ -29,6 +29,8 @@ on:
       - 'test_driver/**'
       - 'scripts/gate_lock.sh'
       - 'scripts/run_linux_wayland_session.sh'
+      - 'scripts/prepare_linux_probe.sh'
+      - 'scripts/verify_linux_ci_image.sh'
       - 'scripts/prepare_macos_app_journey_sdk.sh'
       - 'scripts/wait_windows_app_journey.py'
       - 'scripts/prepare_windows_video.ps1'
@@ -59,7 +61,7 @@ jobs:
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+      image: pawprint.vigilis.online/librekat/ocideck-linux-build@sha256:a490c14e2e86b9847f668383f82587bd4e508faaf7d82c59b4a463d9ae218e05
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -69,10 +71,8 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config --global --add safe.directory /opt/flutter
           make check-toolchain
-      - name: Native desktopomgeving
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends sway dbus-daemon gnome-keyring fonts-dejavu-core procps liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev libgl1-mesa-dri libegl-mesa0
+      - name: Voorbereide desktopomgeving controleren
+        run: bash scripts/verify_linux_ci_image.sh build
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /home/ubuntu/.pub-cache

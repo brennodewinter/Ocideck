@@ -1,10 +1,27 @@
 @Tags(['registration'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
+
+void expectPreparedJob(YamlMap job, String profile) {
+  final receipt =
+      jsonDecode(
+            File('.forgejo/ci-image/linux-desktop.json').readAsStringSync(),
+          )
+          as Map<String, dynamic>;
+  final images = receipt['images'] as Map<String, dynamic>;
+  expect(job['container']['image'], images[profile]);
+  final commands = (job['steps'] as YamlList)
+      .cast<YamlMap>()
+      .map((step) => step['run'] ?? '')
+      .join('\n');
+  expect(commands, contains('bash scripts/verify_linux_ci_image.sh $profile'));
+  expect(commands, isNot(contains('apt-get')));
+}
 
 void main() {
   test('the Linux app journey inherits the runner timeout', () {
@@ -13,6 +30,7 @@ void main() {
             as YamlMap;
     final linux = workflow['jobs']['linux'] as YamlMap;
     expect(linux.containsKey('timeout-minutes'), isFalse);
+    expectPreparedJob(linux, 'build');
   });
 
   test('both Linux sessions always exercise the same built release', () {
@@ -29,6 +47,8 @@ void main() {
     final jobs = workflow['jobs'] as YamlMap;
     final build = jobs['linux-start'] as YamlMap;
     final session = jobs['desktop-session'] as YamlMap;
+    expectPreparedJob(build, 'build');
+    expectPreparedJob(session, 'session');
     expect(build.containsKey('timeout-minutes'), isFalse);
     expect(session.containsKey('timeout-minutes'), isFalse);
     expect(session.containsKey('if'), isFalse);
@@ -39,7 +59,7 @@ void main() {
     final buildSteps = (build['steps'] as YamlList).cast<YamlMap>();
     final steps = (session['steps'] as YamlList).cast<YamlMap>();
     final diagnosticTools = buildSteps.singleWhere(
-      (s) => s['run'] == 'bash scripts/prepare_linux_probe.sh desktop',
+      (s) => s['run'] == 'bash scripts/verify_linux_ci_image.sh diagnostics',
     );
     expect(diagnosticTools['if'], contains('inputs.wayland_regression'));
     expect(diagnosticTools['if'], contains('inputs.startup_regression'));

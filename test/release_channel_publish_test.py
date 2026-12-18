@@ -191,6 +191,16 @@ class PublishTests(unittest.TestCase):
         self.assertNotIn('secret-test-token', result.stdout + result.stderr)
         return result
 
+    def test_rehearsal_never_publishes_even_with_main_metadata_and_unmarked_manifest(self):
+        for flag in (True, 'true', 'unknown', None):
+            with self.subTest(flag=flag):
+                self.state['run']['event_payload'] = json.dumps({'inputs': {'rehearsal': flag}})
+                result = self.run_publish()
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn('rehearsal or unknown release mode', result.stderr)
+                self.assertEqual([], self.state['assets'])
+                self.assertEqual(0, self.state.get('lease_posts', 0))
+
     def test_deb_requires_signed_apt_pool_before_receipt_and_during_read_only_resume(self):
         self.channel = 'linux-deb'
         for path in [*self.dist.iterdir(), *self.proof.iterdir()]:
@@ -361,7 +371,7 @@ cat "$TEST_RELEASE"
         self.assertTrue(any('/actions/runs/8' in url for url in self.state['calls']))
 
     def test_continuation_chain_rejects_unknown_wrong_or_active_predecessor_before_writes(self):
-        for mutation in ('unknown', 'source', 'controller', 'active', 'operation', 'nonce', 'ref', 'pin'):
+        for mutation in ('unknown', 'source', 'controller', 'active', 'operation', 'nonce', 'ref', 'pin', 'rehearsal'):
             with self.subTest(mutation=mutation):
                 self.setUp()
                 self.configure_continuation()
@@ -381,6 +391,8 @@ cat "$TEST_RELEASE"
                     current['event_payload']['inputs']['attempt_id'] = ''
                 elif mutation == 'ref':
                     current['event_payload']['ref'] = 'some-other-branch'
+                elif mutation == 'rehearsal':
+                    predecessor['event_payload']['inputs']['rehearsal'] = True
                 else:
                     self.state['continuation_branch']['commit']['id'] = '3' * 40
                 result = self.run_publish()
