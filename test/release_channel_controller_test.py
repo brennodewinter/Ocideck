@@ -116,6 +116,17 @@ class ControllerTest(unittest.TestCase):
             'updated': '2026-11-03T08:01:00Z', 'started': '2026-11-03T08:00:05Z',
             'stopped': '2026-11-03T08:01:00Z', 'duration': 55}
 
+    def test_rehearsal_or_ambiguous_mode_cannot_match_a_production_operation(self):
+        for flag in (True, 'true', '', 0, 'unknown', None):
+            with self.subTest(flag=flag):
+                run = self.run_info('success', rehearsal=flag)
+                self.assertFalse(control.run_matches(run, self.wanted))
+                with self.assertRaisesRegex(ValueError, 'conflicting release identity'):
+                    control.runs(FakeForge(run), self.wanted)
+        for flag in (False, 'false'):
+            self.assertTrue(control.run_matches(self.run_info(rehearsal=flag), self.wanted))
+        self.assertTrue(control.run_matches(self.run_info(), self.wanted))
+
     def test_unknown_capability_never_reserves_or_dispatches(self):
         api = FakeForge()
         original = api.get

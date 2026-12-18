@@ -35,6 +35,44 @@ class ChannelManifestTest(unittest.TestCase):
         self.assertEqual(f"{result['files'][self.asset.name]}  {self.asset.name}\n",
                          (self.base / 'SHA256SUMS.web').read_text())
 
+    def test_rehearsal_on_exact_frozen_linux_or_web_source_only(self):
+        ref = 'codex/release-candidate-v0.7.7-' + self.args.sha
+        env = dict(REHEARSAL='true', GITHUB_EVENT_NAME='workflow_dispatch',
+                   GITHUB_REPOSITORY='LibreKAT/Ocideck', GITHUB_REF='refs/heads/' + ref,
+                   GITHUB_SHA=self.args.sha, FROZEN_REF=ref, CHANNEL='web', RELEASE_TAG=self.args.tag,
+                   SOURCE_SHA=self.args.sha, OPERATION_ID='dry-42', ATTEMPT_ID='', PREVIOUS_RUN_ID='')
+        for name in set(channel.CHANNELS) - {'windows', 'macos'}:
+            channel.check_rehearsal(dict(env, CHANNEL=name))
+        for key, value in (('REHEARSAL', 'false'), ('CHANNEL', 'windows'), ('CHANNEL', 'macos'),
+                           ('CHANNEL', 'other'), ('GITHUB_EVENT_NAME', 'push'),
+                           ('GITHUB_REPOSITORY', 'other/Ocideck'), ('GITHUB_REF', 'refs/heads/main'),
+                           ('GITHUB_SHA', 'b' * 40), ('FROZEN_REF', ref + '-copy'),
+                           ('SOURCE_SHA', 'b' * 40), ('OPERATION_ID', ''), ('OPERATION_ID', '../oops'),
+                           ('ATTEMPT_ID', 'retry'), ('PREVIOUS_RUN_ID', '42')):
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                channel.check_rehearsal(dict(env, **{key: value}))
+
+    def test_rehearsal_manifests_are_checked_but_never_promotable(self):
+        self.args.rehearsal = True
+        with self.assertRaisesRegex(ValueError, 'own source'):
+            channel.create(self.args)
+        self.args.controller_sha = self.args.sha
+        manifest = channel.create(self.args)
+        self.assertIs(manifest['rehearsal'], True)
+        self.assertFalse(channel.valid_manifest_fields(manifest))
+        self.assertEqual(manifest, channel.verify(self.args))
+        self.args.rehearsal = False
+        with self.assertRaisesRegex(ValueError, 'invalid manifest'):
+            channel.verify(self.args)
+        self.args.rehearsal = True
+        self.asset.write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'actual channel bytes'):
+            channel.verify(self.args)
+        for flag in ('true', False, 1, None):
+            self.args.manifest.write_text(json.dumps(dict(manifest, rehearsal=flag)))
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, 'invalid manifest'):
+                channel.verify(self.args)
+
     def test_every_channel_requires_all_owned_assets(self):
         self.asset.unlink()
         for name, templates in channel.CHANNELS.items():

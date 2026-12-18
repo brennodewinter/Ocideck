@@ -319,7 +319,7 @@ def payload(run):
 def run_matches(run, wanted):
     event = payload(run)
     inputs = event.get('inputs')
-    if not isinstance(inputs, dict):
+    if not release_channel.production_inputs(inputs):
         return False
     continuation = inputs.get('attempt_id', '')
     cache_only = inputs.get('bundle_cache_only')
