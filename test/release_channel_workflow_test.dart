@@ -73,6 +73,86 @@ void main() {
     },
   );
 
+  test('rehearsals use isolated Linux and web jobs, caches and evidence', () {
+    final workflow = loadYaml(
+      File('.forgejo/workflows/release-channel.yml').readAsStringSync(),
+    );
+    final inputs = workflow['on']['workflow_dispatch']['inputs'] as YamlMap;
+    expect(inputs['rehearsal']['type'], 'boolean');
+    expect(inputs['rehearsal']['default'], isFalse);
+    const enabled = "inputs.rehearsal == true || inputs.rehearsal == 'true'";
+    const disabled = "inputs.rehearsal == false || inputs.rehearsal == 'false'";
+    final jobs = workflow['jobs'] as YamlMap;
+    final build = jobs['build'] as YamlMap;
+    final steps = (build['steps'] as YamlList).cast<YamlMap>();
+    final guard = build['if'] as String;
+    expect(guard, contains(disabled));
+    expect(guard, contains(enabled));
+    expect(guard, contains("github.event_name == 'workflow_dispatch'"));
+    expect(guard, contains("github.repository == 'LibreKAT/Ocideck'"));
+    expect(
+      guard,
+      contains(
+        "github.ref == format('refs/heads/codex/release-candidate-{0}-{1}', inputs.tag, github.sha)",
+      ),
+    );
+    expect(guard, contains("inputs.source_sha == github.sha"));
+    expect(guard, contains("inputs.operation_id != ''"));
+    expect(
+      guard,
+      contains("inputs.attempt_id == '' && inputs.previous_run_id == ''"),
+    );
+    final allowed = RegExp(r"fromJSON\('([^']+)'\)").firstMatch(guard);
+    expect(
+      loadYaml(allowed!.group(1)!),
+      unorderedEquals([
+        'linux-tar',
+        'linux-deb',
+        'linux-rpm',
+        'linux-appimage',
+        'linux-debian13',
+        'linux-flatpak',
+        'web',
+      ]),
+    );
+    expect(jobs['build-macos']['if'], contains(disabled));
+    expect(
+      steps.singleWhere((step) => step['id'] == 'windows')['if'],
+      contains(disabled),
+    );
+    expect(
+      workflow['concurrency']['group'],
+      contains("($enabled) && 'rehearsal-'"),
+    );
+    expect(
+      workflow['env']['CHANNEL_CACHE_SCOPE'],
+      contains("($enabled) && format('rehearsal-{0}-', github.sha)"),
+    );
+    final key = steps.singleWhere(
+      (step) => step['id'] == 'bundle_key',
+    )['env']['KEY_PREFIX'];
+    expect(
+      key,
+      startsWith(
+        r'${{ env.CHANNEL_CACHE_SCOPE }}channel-bundle-linux-x64-${{ inputs.source_sha }}',
+      ),
+    );
+    final evidence = (jobs['evidence']['steps'] as YamlList).cast<YamlMap>();
+    for (final (name, condition) in [
+      ('channel-rehearsal-', enabled),
+      ('channel-candidate-', disabled),
+    ]) {
+      final upload = evidence.singleWhere(
+        (step) => step['with']?['name'] == name + r'${{ inputs.channel }}',
+      );
+      expect(upload['if'], contains(condition));
+    }
+    expect(
+      evidence.any((step) => step['run']?.contains('--rehearsal') == true),
+      isTrue,
+    );
+  });
+
   test('native Linux audio dependencies are prepared before the build', () {
     final workflow = loadYaml(
       File('.forgejo/workflows/release-channel.yml').readAsStringSync(),
