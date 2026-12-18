@@ -1759,8 +1759,6 @@ const _dutchSourceAddLa = <String, String>{
   'OciServe-deellink openen': 'Open OciServe participes link',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Receptores imaginum postea recuperare amplius non poterunt. Codices iam receptae subsistent.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Apertum facit exemplum loci. Servans file servo non mutat.',
   'Optioneel wachtwoord': 'Libitum password',
   'Passkeys beheren': 'Claves accessus administrare',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

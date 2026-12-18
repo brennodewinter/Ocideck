@@ -1747,8 +1747,6 @@ const _dutchSourceAddHu = <String, String>{
   'OciServe-deellink openen': 'Nyissa meg az OciServe megosztási hivatkozását',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'A címzettek ezután már nem tudják letölteni a fájlokat. A már letöltött másolatok továbbra is léteznek.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Az Open helyi másolatot készít. A mentés nem módosítja a szerverfájlt.',
   'Optioneel wachtwoord': 'Választható jelszó',
   'Passkeys beheren': 'Hozzáférési kulcsok kezelése',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

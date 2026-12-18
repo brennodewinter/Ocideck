@@ -1736,8 +1736,6 @@ const _dutchSourceAddEt = <String, String>{
   'OciServe-deellink openen': 'Avage OciServe\'i jagamise link',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Pärast seda ei saa saajad enam faile alla laadida. Juba allalaaditud koopiad jäävad alles.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open teeb kohaliku koopia. Salvestamine ei muuda serveri faili.',
   'Optioneel wachtwoord': 'Valikuline parool',
   'Passkeys beheren': 'Halda pääsuvõtmeid',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

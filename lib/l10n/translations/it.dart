@@ -822,8 +822,6 @@ const _dutchSourceAddIt = {
   'OciServe-deellink openen': 'Aprire il collegamento di condivisione OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'I destinatari non saranno più in grado di recuperare i file in seguito. Le copie già scaricate continueranno ad esistere.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open crea una copia locale. Il salvataggio non modifica il file del server.',
   'Optioneel wachtwoord': 'Password facoltativa',
   'Passkeys beheren': 'Gestisci le passkey',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

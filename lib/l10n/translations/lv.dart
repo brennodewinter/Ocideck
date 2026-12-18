@@ -1744,8 +1744,6 @@ const _dutchSourceAddLv = <String, String>{
   'OciServe-deellink openen': 'Atveriet OciServe koplietošanas saiti',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Pēc tam adresāti vairs nevarēs izgūt failus. Jau lejupielādētās kopijas turpinās pastāvēt.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open izveido lokālu kopiju. Saglabāšana nemaina servera failu.',
   'Optioneel wachtwoord': 'Izvēles parole',
   'Passkeys beheren': 'Pārvaldīt piekļuves atslēgas',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

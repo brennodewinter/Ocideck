@@ -823,8 +823,6 @@ const _dutchSourceAddFy = {
   'OciServe-deellink openen': 'Iepenje OciServe share keppeling',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Untfangers kinne dêrnei gjin bestannen mear ophelje. Al ynladen kopyen sille bestean bliuwe.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open makket in lokale kopy. Opslaan feroaret de tsjinner triem net.',
   'Optioneel wachtwoord': 'Opsjoneel wachtwurd',
   'Passkeys beheren': 'Passkeys beheare',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

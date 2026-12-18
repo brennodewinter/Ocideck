@@ -1746,8 +1746,6 @@ const _dutchSourceAddCs = <String, String>{
   'OciServe-deellink openen': 'Otevřete odkaz sdílení OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Příjemci již poté nebudou moci načíst soubory. Již stažené kopie budou nadále existovat.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Otevřít vytvoří místní kopii. Uložením se nezmění soubor serveru.',
   'Optioneel wachtwoord': 'Volitelné heslo',
   'Passkeys beheren': 'Spravovat přístupové klíče',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

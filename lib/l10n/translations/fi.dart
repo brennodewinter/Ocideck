@@ -1747,8 +1747,6 @@ const _dutchSourceAddFi = <String, String>{
   'OciServe-deellink openen': 'Avaa OciServe-jakolinkki',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Vastaanottajat eivät voi enää hakea tiedostoja jälkeenpäin. Jo ladatut kopiot ovat edelleen olemassa.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open tekee paikallisen kopion. Tallentaminen ei muuta palvelintiedostoa.',
   'Optioneel wachtwoord': 'Valinnainen salasana',
   'Passkeys beheren': 'Hallitse pääsyavaimia',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

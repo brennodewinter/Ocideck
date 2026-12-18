@@ -1762,8 +1762,6 @@ const _dutchSourceAddRo = <String, String>{
   'OciServe-deellink openen': 'Deschideți linkul de partajare OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Destinatarii nu vor mai putea prelua fișierele ulterior. Copiile deja descărcate vor continua să existe.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open face o copie locală. Salvarea nu modifică fișierul serverului.',
   'Optioneel wachtwoord': 'Parolă opțională',
   'Passkeys beheren': 'Gestionează cheile de acces',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

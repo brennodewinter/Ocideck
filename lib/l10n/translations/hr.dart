@@ -1754,8 +1754,6 @@ const _dutchSourceAddHr = <String, String>{
   'OciServe-deellink openen': 'Otvorite OciServe link za dijeljenje',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Primatelji nakon toga više neće moći dohvatiti datoteke. Kopije koje su već preuzete i dalje će postojati.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open radi lokalnu kopiju. Spremanjem se ne mijenja datoteka poslužitelja.',
   'Optioneel wachtwoord': 'Neobavezna lozinka',
   'Passkeys beheren': 'Upravljanje pristupnim ključevima',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

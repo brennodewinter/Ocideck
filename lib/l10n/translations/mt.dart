@@ -1766,8 +1766,6 @@ const _dutchSourceAddMt = <String, String>{
   'OciServe-deellink openen': 'Iftaħ il-link tal-ishma ta\' OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Ir-riċevituri mhux se jkunu jistgħu aktar jirkupraw fajls wara. Kopji diġà mniżżla se jkomplu jeżistu.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Miftuħ jagħmel kopja lokali. L-iffrankar ma jbiddilx il-fajl tas-server.',
   'Optioneel wachtwoord': 'Password fakultattiva',
   'Passkeys beheren': 'Immaniġġja ċ-ċwievet tal-aċċess',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

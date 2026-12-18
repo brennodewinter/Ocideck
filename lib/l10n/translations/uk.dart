@@ -1763,8 +1763,6 @@ const _dutchSourceAddUk = <String, String>{
       'Відкрийте посилання для спільного використання OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Після цього одержувачі більше не зможуть отримати файли. Уже завантажені копії існуватимуть і надалі.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open створює локальну копію. Збереження не змінює файл сервера.',
   'Optioneel wachtwoord': 'Додатковий пароль',
   'Passkeys beheren': 'Керування ключами доступу',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

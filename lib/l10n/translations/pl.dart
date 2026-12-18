@@ -1759,8 +1759,6 @@ const _dutchSourceAddPl = <String, String>{
   'OciServe-deellink openen': 'Otwórz łącze udostępniania OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Odbiorcy nie będą już mogli później odzyskać plików. Kopie już pobrane będą nadal istnieć.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open tworzy kopię lokalną. Zapisanie nie powoduje zmiany pliku serwerowego.',
   'Optioneel wachtwoord': 'Opcjonalne hasło',
   'Passkeys beheren': 'Zarządzaj kluczami dostępu',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

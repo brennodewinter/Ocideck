@@ -338,13 +338,12 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
                   ),
                 ),
             ],
-            Text(
-              l10n.d(
-                _public
-                    ? 'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.'
-                    : 'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.',
+            if (_public)
+              Text(
+                l10n.d(
+                  'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.',
+                ),
               ),
-            ),
             if (_public && !_unlocked) ...[
               const SizedBox(height: 12),
               TextField(
@@ -467,11 +466,7 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
       entry.directory ? Icons.folder_outlined : Icons.description_outlined,
     ),
     title: Text(entry.name),
-    subtitle: Text(
-      entry.directory
-          ? context.l10n.d('Map')
-          : '${entry.size} B${entry.supported ? '' : ' · ${context.l10n.d('Niet ondersteund')}'}',
-    ),
+    subtitle: Text(_entryDetails(entry)),
     enabled: !_busy && (entry.directory || entry.supported),
     onTap: () => _open(entry),
     trailing:
@@ -492,4 +487,15 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
           )
         : null,
   );
+
+  String _entryDetails(CatalogEntry entry) {
+    final l10n = context.l10n;
+    if (entry.directory) return l10n.d('Map');
+    final status = !entry.supported
+        ? l10n.d('Niet ondersteund')
+        : !_public && entry.canWrite
+        ? l10n.d('Kan bewerken')
+        : l10n.d('Alleen-lezen');
+    return '${entry.size} B · $status';
+  }
 }

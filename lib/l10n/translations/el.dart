@@ -1776,8 +1776,6 @@ const _dutchSourceAddEl = <String, String>{
   'OciServe-deellink openen': 'Ανοίξτε τον σύνδεσμο κοινής χρήσης OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Οι παραλήπτες δεν θα μπορούν πλέον να ανακτούν αρχεία στη συνέχεια. Τα αντίγραφα που έχουν ήδη ληφθεί θα συνεχίσουν να υπάρχουν.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Το Open δημιουργεί ένα τοπικό αντίγραφο. Η αποθήκευση δεν αλλάζει το αρχείο διακομιστή.',
   'Optioneel wachtwoord': 'Προαιρετικός κωδικός πρόσβασης',
   'Passkeys beheren': 'Διαχείριση κλειδιών πρόσβασης',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

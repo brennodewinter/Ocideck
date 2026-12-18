@@ -1753,8 +1753,6 @@ const _dutchSourceAddLt = <String, String>{
   'OciServe-deellink openen': 'Atidarykite „OciServe“ bendrinimo nuorodą',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Vėliau gavėjai nebegalės nuskaityti failų. Jau atsisiųstos kopijos išliks.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open sukuria vietinę kopiją. Išsaugojimas nepakeičia serverio failo.',
   'Optioneel wachtwoord': 'Neprivalomas slaptažodis',
   'Passkeys beheren': 'Tvarkyti prieigos raktus',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

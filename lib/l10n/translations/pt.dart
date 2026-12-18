@@ -1775,8 +1775,6 @@ const _dutchSourceAddPt = <String, String>{
   'OciServe-deellink openen': 'Abra o link de compartilhamento do OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Os destinatários não poderão mais recuperar arquivos posteriormente. As cópias já baixadas continuarão a existir.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open faz uma cópia local. Salvar não altera o arquivo do servidor.',
   'Optioneel wachtwoord': 'Senha opcional',
   'Passkeys beheren': 'Gerir chaves de acesso',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

@@ -823,8 +823,6 @@ const _dutchSourceAddPap = {
   'OciServe-deellink openen': 'Habri e link di kompartí OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'E destinatarionan lo no por rekuperá archivonan mas despues. Kopianan ku a wòrdu download kaba lo sigui eksistí.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Habri ta traha un kopia lokal. Warda no ta kambia e archivo di e servidor.',
   'Optioneel wachtwoord': 'Kontraseña opshonal',
   'Passkeys beheren': 'Gestioná passkeynan',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

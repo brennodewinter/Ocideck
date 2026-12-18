@@ -1749,8 +1749,6 @@ const _dutchSourceAddGsw = <String, String>{
   'OciServe-deellink openen': 'OciServe-Freigabelink öffne',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Empfänger chönd nachher kei Dateie meh abrüefe. Scho abeglade Kopie bliibed erhalte.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Öffne erstellt e lokali Kopie. Speichere änderet d Serverdatei nöd.',
   'Optioneel wachtwoord': 'Optionales Passwort',
   'Passkeys beheren': 'Passkeys verwalte',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

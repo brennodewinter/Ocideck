@@ -1778,8 +1778,6 @@ const _dutchSourceAddGa = <String, String>{
   'OciServe-deellink openen': 'Oscail nasc comhroinnte OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Ní bheidh faighteoirí in ann comhaid a aisghabháil ina dhiaidh sin. Leanfaidh cóipeanna a íoslódáladh cheana de bheith ann.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Déanann Oscailte cóip áitiúil. Ní athraíonn an sábháil an comhad freastalaí.',
   'Optioneel wachtwoord': 'Focal faire roghnach',
   'Passkeys beheren': 'Bainistigh eochracha rochtana',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

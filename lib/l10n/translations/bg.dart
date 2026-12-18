@@ -1765,8 +1765,6 @@ const _dutchSourceAddBg = <String, String>{
   'OciServe-deellink openen': 'Отворете връзката за споделяне на OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Получателите вече няма да могат да извличат файлове след това. Вече изтеглените копия ще продължат да съществуват.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open прави локално копие. Запазването не променя сървърния файл.',
   'Optioneel wachtwoord': 'Парола по избор',
   'Passkeys beheren': 'Управление на ключове за достъп',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

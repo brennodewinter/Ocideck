@@ -1733,8 +1733,6 @@ const _dutchSourceAddId = <String, String>{
   'OciServe-deellink openen': 'Buka tautan berbagi OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Penerima tidak lagi dapat mengambil file setelahnya. Salinan yang sudah diunduh akan terus ada.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open membuat salinan lokal. Menyimpan tidak mengubah file server.',
   'Optioneel wachtwoord': 'Kata sandi opsional',
   'Passkeys beheren': 'Kelola kunci sandi',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':

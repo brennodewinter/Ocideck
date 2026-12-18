@@ -2587,8 +2587,6 @@ const _dutchSourceAddTr = <String, String>{
   'OciServe-deellink openen': 'OciServe paylaşım bağlantısını açın',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Alıcılar artık dosyaları daha sonra alamayacaktır. Halihazırda indirilmiş olan kopyalar mevcut olmaya devam edecektir.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open yerel bir kopya oluşturur. Kaydetmek sunucu dosyasını değiştirmez.',
   'Optioneel wachtwoord': 'İsteğe bağlı şifre',
   'Passkeys beheren': 'Geçiş anahtarlarını yönet',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
