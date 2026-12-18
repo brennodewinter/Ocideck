@@ -27,6 +27,7 @@ enum SettingsSection {
   privacy(Icons.privacy_tip_outlined),
   security(Icons.shield_outlined),
   checklists(Icons.checklist_outlined),
+  templates(Icons.file_copy_outlined),
   modules(Icons.extension_outlined),
   integrations(Icons.hub_outlined),
   documentation(Icons.menu_book_outlined),
@@ -49,6 +50,7 @@ enum SettingsSection {
     SettingsSection.privacy => l10n.d('Privacy en classificatie'),
     SettingsSection.security => l10n.d('Beveiliging'),
     SettingsSection.checklists => l10n.d('Checklists'),
+    SettingsSection.templates => l10n.d('Sjablonen'),
     SettingsSection.modules => l10n.d('Uitbreidingen'),
     SettingsSection.integrations => l10n.d('Integraties'),
     SettingsSection.documentation => l10n.d('Documentatie'),
@@ -78,9 +80,16 @@ enum SettingsSection {
   /// geen plek om ze aan te zetten. Op web valt de enige integratie (OpenKAT)
   /// weg omdat haar mapkiezer daar niet bestaat, en dan is een leeg tabblad
   /// "Integraties" geen informatie maar ruis.
+  ///
+  /// [hasTemplates] volgt dezelfde regel als de checklists: het tabblad
+  /// Sjablonen verschijnt zodra er een eigen sjabloon in een bibliotheek
+  /// staat. Het eerste sjabloon ontstaat via "Bewaar als sjabloon" of door
+  /// een bestand in de map te zetten. Op web is het altijd zichtbaar, want
+  /// daar legt het uit waarom eigen sjablonen er niet zijn.
   static List<SettingsSection> navItems({
     required bool infoSafetyRevealed,
     required bool hasChecklists,
+    required bool hasTemplates,
     required bool integrationsAvailable,
     required bool collaborationRevealed,
   }) => values.where((s) {
@@ -88,6 +97,7 @@ enum SettingsSection {
     if (s == SettingsSection.checklists) {
       return infoSafetyRevealed || hasChecklists;
     }
+    if (s == SettingsSection.templates) return hasTemplates;
     if (s == SettingsSection.collaboration) return collaborationRevealed;
     if (s == SettingsSection.integrations) return integrationsAvailable;
     return true;

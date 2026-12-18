@@ -1530,6 +1530,59 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'See muudatus ületab seda, mida saab turvaliselt tagasi kirjutada. Tekst jääb muutmata.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Saad asendada olemasolevat teksti või lahtreid. Lisatud slaidi või rida ei kirjutata tagasi.',
+  'Actuele versie bekijken': 'Vaata praegust versiooni',
+  'Beperkt bewerkbaar': 'Piiratud muutmine',
+  'Bewaar als sjabloon': 'Salvesta mallina',
+  'Bewaar als sjabloon…': 'Salvesta mallina…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Kontrolli, kas sul on lubatud raamatukokku kirjutada.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Serveri praegune versioon on selles vahekaardis.',
+  'De server heeft deze versie nog niet.': 'Serveril pole seda versiooni veel.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Serveri versioon erineb. Teie muudatus jääb alles, kuni valite.',
+  'De verzonden versie staat op de server.': 'Saadetud versioon on serveris.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Sama identiteeti ei ole tuvastatud. Tagasikirjutamine jääb blokeerituks.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Raamatukogu kaustas templates olev Markdown-fail on oma mall. Kui front matteris on marp: true, on see esitlus, muidu dokument.',
+  'Eigen sjablonen': 'Oma mallid',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Oma mallid asuvad raamatukogu kaustas templates sinu arvutis. Brauseris raamatukogu pole, seega pole need siin saadaval.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Failis on marp: true, kuid loetavaid slaide pole. Kontrolli Markdowni või eemalda marp: true dokumendimalli jaoks.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Fail ei ole loetav tekst. Salvesta see Markdownina UTF-8-kodeeringus.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Fail on suurem, kui OciDeck suudab avada. Tee see väiksemaks.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Fail on tühi. Pane sinna sisu, millega peab algama uus esitlus või dokument.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Faili ei õnnestunud lugeda. Kontrolli, kas see on veel olemas ja kas sul on luba seda avada.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Mall on selle faili täielik koopia, ka selles olevate isikuandmete osas.',
+  'Ingebouwde sjablonen': 'Sisseehitatud mallid',
+  'Kon de map niet openen.': 'Kausta ei õnnestunud avada.',
+  'Kon het sjabloon niet laden.': 'Malli ei õnnestunud laadida.',
+  'Kon het sjabloon niet opslaan.': 'Malli ei õnnestunud salvestada.',
+  'Map openen': 'Ava kaust',
+  'Niet geïmporteerd.': 'Importimata.',
+  'Nog geen eigen sjablonen.': 'Oma malle veel pole.',
+  'Opgeslagen als sjabloon': 'Salvestatud mallina',
+  'Opnieuw aanmelden': 'Logi uuesti sisse',
+  'Opnieuw openen': 'Ava uuesti',
+  'Opnieuw opslaan': 'Salvesta uuesti',
+  'Opslaan is nog niet bevestigd.': 'Salvestamist ei ole veel kinnitatud.',
+  'Serverversie laden': 'Laadi serveri versioon',
+  'Sessie controleren': 'Kontrolli seanssi',
+  'Sjablonen': 'Mallid',
+  'Sjabloon importeren…': 'Impordi mall…',
+  'Uw tekst': 'Teie tekst',
+  'Versie op de server': 'Versioon serveris',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'See organisatsioon ei saa e-posti teel jagada.',
   'Beheer in Keiko (nieuw tabblad)': 'Haldus Keikos (uus vahekaart)',

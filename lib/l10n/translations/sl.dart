@@ -1538,6 +1538,60 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'To urejanje presega tisto, kar je mogoče varno zapisati nazaj. Besedilo ostane nespremenjeno.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Obstoječe besedilo ali celice lahko zamenjate. Dodan diapozitiv ali vrstica se ne zapiše nazaj.',
+  'Actuele versie bekijken': 'Poglej trenutno različico',
+  'Beperkt bewerkbaar': 'Omejeno urejanje',
+  'Bewaar als sjabloon': 'Shrani kot predlogo',
+  'Bewaar als sjabloon…': 'Shrani kot predlogo…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Preveri, ali smeš pisati v knjižnico.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Trenutna različica strežnika je v tem zavihku.',
+  'De server heeft deze versie nog niet.': 'Strežnik te različice še nima.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Različica strežnika se razlikuje. Vaše urejanje ostane, dokler ne izberete.',
+  'De verzonden versie staat op de server.':
+      'Poslana različica je na strežniku.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Ni ugotovljeno, da gre za isto identiteto. Povratno pisanje ostaja blokirano.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Datoteka Markdown v mapi templates knjižnice je lastna predloga. Z marp: true v front matter je predstavitev, sicer dokument.',
+  'Eigen sjablonen': 'Lastne predloge',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Lastne predloge so v mapi templates knjižnice v tvojem računalniku. V brskalniku knjižnice ni, zato tu niso na voljo.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Datoteka ima marp: true, vendar nima berljivih diapozitivov. Preveri Markdown ali odstrani marp: true za predlogo dokumenta.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Datoteka ni berljivo besedilo. Shrani jo kot Markdown s kodiranjem UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Datoteka je večja, kot jo OciDeck lahko odpre. Zmanjšaj jo.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Datoteka je prazna. Vnesi vsebino, s katero se mora začeti nova predstavitev ali nov dokument.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Datoteke ni bilo mogoče prebrati. Preveri, ali še obstaja in ali jo smeš odpreti.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Predloga je popolna kopija te datoteke, tudi osebnih podatkov, ki so v njej.',
+  'Ingebouwde sjablonen': 'Vgrajene predloge',
+  'Kon de map niet openen.': 'Mape ni bilo mogoče odpreti.',
+  'Kon het sjabloon niet laden.': 'Predloge ni bilo mogoče naložiti.',
+  'Kon het sjabloon niet opslaan.': 'Predloge ni bilo mogoče shraniti.',
+  'Map openen': 'Odpri mapo',
+  'Niet geïmporteerd.': 'Ni uvoženo.',
+  'Nog geen eigen sjablonen.': 'Še ni lastnih predlog.',
+  'Opgeslagen als sjabloon': 'Shranjeno kot predloga',
+  'Opnieuw aanmelden': 'Ponovno se prijavi',
+  'Opnieuw openen': 'Ponovno odpri',
+  'Opnieuw opslaan': 'Ponovno shrani',
+  'Opslaan is nog niet bevestigd.': 'Shranjevanje še ni potrjeno.',
+  'Serverversie laden': 'Naloži različico strežnika',
+  'Sessie controleren': 'Preveri sejo',
+  'Sjablonen': 'Predloge',
+  'Sjabloon importeren…': 'Uvozi predlogo…',
+  'Uw tekst': 'Vaše besedilo',
+  'Versie op de server': 'Različica na strežniku',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Deljenje po e-pošti za to organizacijo ni na voljo.',
   'Beheer in Keiko (nieuw tabblad)':

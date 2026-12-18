@@ -1538,6 +1538,61 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Denne redigering ligger uden for det, der sikkert kan skrives tilbage. Teksten bliver stående.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Du kan erstatte eksisterende tekst eller celler. Et ekstra slide eller en ekstra række skrives ikke tilbage.',
+  'Actuele versie bekijken': 'Se den aktuelle version',
+  'Beperkt bewerkbaar': 'Begrænset redigering',
+  'Bewaar als sjabloon': 'Gem som skabelon',
+  'Bewaar als sjabloon…': 'Gem som skabelon…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Tjek, om du har lov til at skrive i biblioteket.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Den aktuelle serverversion står i denne fane.',
+  'De server heeft deze versie nog niet.':
+      'Serveren har ikke denne version endnu.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Serverversionen er en anden. Din redigering bevares, indtil du vælger.',
+  'De verzonden versie staat op de server.':
+      'Den afsendte version ligger på serveren.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Samme identitet er ikke fastslået. Tilbageskrivning forbliver blokeret.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'En Markdown-fil i mappen templates i et bibliotek er en egen skabelon. Med marp: true i front matter er den en præsentation, ellers et dokument.',
+  'Eigen sjablonen': 'Egne skabeloner',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Egne skabeloner ligger i mappen templates i et bibliotek på din computer. I browseren findes der intet bibliotek, så de er ikke tilgængelige her.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Filen har marp: true, men ingen læsbare slides. Tjek Markdown, eller fjern marp: true for en dokumentskabelon.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Filen er ikke læsbar tekst. Gem den som Markdown med UTF-8-kodning.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Filen er større, end OciDeck kan åbne. Gør den mindre.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Filen er tom. Læg det indhold i, som en ny præsentation eller et nyt dokument skal starte med.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Filen kunne ikke læses. Tjek, om den stadig findes, og om du må åbne den.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Skabelonen er en fuldstændig kopi af denne fil, også af personoplysninger, der står i den.',
+  'Ingebouwde sjablonen': 'Indbyggede skabeloner',
+  'Kon de map niet openen.': 'Mappen kunne ikke åbnes.',
+  'Kon het sjabloon niet laden.': 'Skabelonen kunne ikke indlæses.',
+  'Kon het sjabloon niet opslaan.': 'Skabelonen kunne ikke gemmes.',
+  'Map openen': 'Åbn mappe',
+  'Niet geïmporteerd.': 'Ikke importeret.',
+  'Nog geen eigen sjablonen.': 'Endnu ingen egne skabeloner.',
+  'Opgeslagen als sjabloon': 'Gemt som skabelon',
+  'Opnieuw aanmelden': 'Log ind igen',
+  'Opnieuw openen': 'Åbn igen',
+  'Opnieuw opslaan': 'Gem igen',
+  'Opslaan is nog niet bevestigd.': 'Gemningen er endnu ikke bekræftet.',
+  'Serverversie laden': 'Indlæs serverversion',
+  'Sessie controleren': 'Tjek session',
+  'Sjablonen': 'Skabeloner',
+  'Sjabloon importeren…': 'Importér skabelon…',
+  'Uw tekst': 'Din tekst',
+  'Versie op de server': 'Version på serveren',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Deling via e-mail er ikke tilgængelig for denne organisation.',
   'Beheer in Keiko (nieuw tabblad)': 'Administration i Keiko (ny fane)',

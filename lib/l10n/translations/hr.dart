@@ -1542,6 +1542,60 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Ova izmjena nadilazi ono što se može sigurno zapisati natrag. Tekst ostaje kakav jest.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Možete zamijeniti postojeći tekst ili ćelije. Dodatni slajd ili redak ne zapisuje se natrag.',
+  'Actuele versie bekijken': 'Pogledaj trenutačnu verziju',
+  'Beperkt bewerkbaar': 'Ograničeno uređivanje',
+  'Bewaar als sjabloon': 'Spremi kao predložak',
+  'Bewaar als sjabloon…': 'Spremi kao predložak…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Provjeri smiješ li pisati u biblioteku.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Trenutačna verzija poslužitelja nalazi se na ovoj kartici.',
+  'De server heeft deze versie nog niet.': 'Poslužitelj još nema ovu verziju.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Verzija poslužitelja je drukčija. Vaša izmjena ostaje dok ne odaberete.',
+  'De verzonden versie staat op de server.':
+      'Poslana verzija nalazi se na poslužitelju.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Nije utvrđeno da je riječ o istom identitetu. Povratno pisanje ostaje blokirano.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Markdown datoteka u mapi templates biblioteke vlastiti je predložak. S marp: true u front matteru to je prezentacija, inače dokument.',
+  'Eigen sjablonen': 'Vlastiti predlošci',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Vlastiti predlošci nalaze se u mapi templates biblioteke na tvojem računalu. U pregledniku nema biblioteke, pa ovdje nisu dostupni.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Datoteka ima marp: true, ali nema čitljivih slajdova. Provjeri Markdown ili ukloni marp: true za predložak dokumenta.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Datoteka nije čitljiv tekst. Spremi je kao Markdown s kodiranjem UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Datoteka je veća nego što je OciDeck može otvoriti. Smanji je.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Datoteka je prazna. Unesi sadržaj kojim treba početi nova prezentacija ili novi dokument.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Datoteku nije bilo moguće pročitati. Provjeri postoji li još i smiješ li je otvoriti.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Predložak je potpuna kopija ove datoteke, uključujući osobne podatke koji se u njoj nalaze.',
+  'Ingebouwde sjablonen': 'Ugrađeni predlošci',
+  'Kon de map niet openen.': 'Mapu nije bilo moguće otvoriti.',
+  'Kon het sjabloon niet laden.': 'Predložak nije bilo moguće učitati.',
+  'Kon het sjabloon niet opslaan.': 'Predložak nije bilo moguće spremiti.',
+  'Map openen': 'Otvori mapu',
+  'Niet geïmporteerd.': 'Nije uvezeno.',
+  'Nog geen eigen sjablonen.': 'Još nema vlastitih predložaka.',
+  'Opgeslagen als sjabloon': 'Spremljeno kao predložak',
+  'Opnieuw aanmelden': 'Prijavi se ponovno',
+  'Opnieuw openen': 'Ponovno otvori',
+  'Opnieuw opslaan': 'Ponovno spremi',
+  'Opslaan is nog niet bevestigd.': 'Spremanje još nije potvrđeno.',
+  'Serverversie laden': 'Učitaj verziju poslužitelja',
+  'Sessie controleren': 'Provjeri sesiju',
+  'Sjablonen': 'Predlošci',
+  'Sjabloon importeren…': 'Uvezi predložak…',
+  'Uw tekst': 'Vaš tekst',
+  'Versie op de server': 'Verzija na poslužitelju',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Dijeljenje e-poštom nije dostupno ovoj organizaciji.',
   'Beheer in Keiko (nieuw tabblad)':

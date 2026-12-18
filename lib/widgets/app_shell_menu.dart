@@ -466,6 +466,15 @@ extension _MainLayoutMenu on _MainLayoutState {
         Icons.article_outlined,
         l10n.d('Converteer naar document…'),
       ),
+      // Een eigen sjabloon woont in de map templates/ van een bibliotheek;
+      // zonder lokale bibliotheek (web, of nog geen map) is er geen plek.
+      if (supportsLocalProjectFolders &&
+          ref.read(settingsProvider).libraries.isNotEmpty)
+        shellMenuItem(
+          'save_as_template',
+          Icons.file_copy_outlined,
+          l10n.d('Bewaar als sjabloon…'),
+        ),
       // Net als de document-conversie een kopie in een nieuw tabblad — het
       // origineel blijft ongemoeid.
       ...aiShellMenuEntries(ref, l10n),

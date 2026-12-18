@@ -108,12 +108,21 @@ Future<void> _openDeckDeepLink(
 Future<void> _openOciServeFile(
   BuildContext context,
   WidgetRef ref,
-  OciServeFileSource source,
-) async {
+  OciServeFileSource source, {
+  bool resumed = false,
+}) async {
   int? status;
   final file = await source.read(onStatus: (value) => status = value);
   if (!context.mounted) return;
   if (file == null) {
+    if (status == 401 && !resumed && context.mounted) {
+      final login = source.uri.resolve('/files/');
+      final again = await promptOciServeLogin(context, login);
+      if (again && context.mounted) {
+        await _openOciServeFile(context, ref, source, resumed: true);
+      }
+      return;
+    }
     final l10n = context.l10n;
     showErrorSnackBar(ScaffoldMessenger.of(context), l10n, switch (status) {
       401 => l10n.d('Meld u opnieuw aan bij OciServe.'),
@@ -122,6 +131,8 @@ Future<void> _openOciServeFile(
     });
     return;
   }
+  await source.indexRelativeAssets();
+  if (!context.mounted) return;
   final (:bytes, :name) = file;
   final ext = p.posix.extension(name).toLowerCase();
   if (ext == '.pdf') {

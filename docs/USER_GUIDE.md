@@ -162,6 +162,22 @@ see the [release downloads](https://pawprint.vigilis.online/LibreKAT/Ocideck/rel
   built-in reader. It used to live three clicks deep under *Settings →
   Documentation*, which is exactly where someone who knows nothing yet does not
   look.
+- **Your own templates.** A Markdown file placed in the `templates` folder of a
+  library is a starting point of your own. With `marp: true` in the front matter
+  it is a presentation; otherwise it is a document. They appear without a
+  restart: under *Own templates* at the top of the new-presentation picker, and
+  in the *Template* list of **New document**. **Save as template…** (in the ⋯
+  menu of a presentation or a document) writes the open file there and tells
+  you, in the same dialog, that the copy includes everything in the file,
+  including personal data. A name that is already taken gets a number; nothing
+  is overwritten. **Settings → Templates** lists what was found, once there is
+  something to list, and can open the folder or import another `.md`. A file that cannot be used stays in that list with
+  what is wrong and what to do; the rest stays usable. The web app has no
+  library folder, so it only explains that own templates are not available
+  there. Nothing about a template is stored outside the library. A document
+  template with answer zones opens as a form: only those zones can be edited.
+  The file does not calculate totals and does not number invoices or other
+  sequences.
 - **Start from a template**: the new-presentation dialog offers a searchable
   catalogue of starting points. *Empty deck* is the default and is exactly that:
   a single blank slide. The title you type stays the deck title (front matter,

@@ -1541,6 +1541,59 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Táto úprava presahuje to, čo sa dá bezpečne zapísať späť. Text zostane bez zmeny.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Môžete nahradiť existujúci text alebo bunky. Pridaný snímok alebo riadok sa nezapisuje späť.',
+  'Actuele versie bekijken': 'Zobraziť aktuálnu verziu',
+  'Beperkt bewerkbaar': 'Obmedzené úpravy',
+  'Bewaar als sjabloon': 'Uložiť ako šablónu',
+  'Bewaar als sjabloon…': 'Uložiť ako šablónu…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Skontroluj, či smieš zapisovať do knižnice.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Aktuálna verzia servera je na tejto karte.',
+  'De server heeft deze versie nog niet.': 'Server túto verziu ešte nemá.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Verzia servera sa líši. Vaša úprava zostane zachovaná, kým si nevyberiete.',
+  'De verzonden versie staat op de server.': 'Odoslaná verzia je na serveri.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Totožnosť nebola potvrdená. Spätný zápis zostáva zablokovaný.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Súbor Markdown v priečinku templates knižnice je vlastná šablóna. S marp: true vo front matter je to prezentácia, inak dokument.',
+  'Eigen sjablonen': 'Vlastné šablóny',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Vlastné šablóny sú v priečinku templates knižnice na tvojom počítači. V prehliadači knižnica nie je, preto tu nie sú dostupné.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Súbor má marp: true, ale žiadne čitateľné snímky. Skontroluj Markdown alebo odstráň marp: true pre šablónu dokumentu.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Súbor nie je čitateľný text. Ulož ho ako Markdown s kódovaním UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Súbor je väčší, než dokáže OciDeck otvoriť. Zmenši ho.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Súbor je prázdny. Vlož obsah, ktorým má začínať nová prezentácia alebo nový dokument.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Súbor sa nepodarilo prečítať. Skontroluj, či ešte existuje a či ho smieš otvoriť.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Šablóna je úplná kópia tohto súboru, vrátane osobných údajov, ktoré obsahuje.',
+  'Ingebouwde sjablonen': 'Vstavané šablóny',
+  'Kon de map niet openen.': 'Priečinok sa nepodarilo otvoriť.',
+  'Kon het sjabloon niet laden.': 'Šablónu sa nepodarilo načítať.',
+  'Kon het sjabloon niet opslaan.': 'Šablónu sa nepodarilo uložiť.',
+  'Map openen': 'Otvoriť priečinok',
+  'Niet geïmporteerd.': 'Neimportované.',
+  'Nog geen eigen sjablonen.': 'Zatiaľ žiadne vlastné šablóny.',
+  'Opgeslagen als sjabloon': 'Uložené ako šablóna',
+  'Opnieuw aanmelden': 'Prihlásiť sa znova',
+  'Opnieuw openen': 'Znova otvoriť',
+  'Opnieuw opslaan': 'Uložiť znova',
+  'Opslaan is nog niet bevestigd.': 'Uloženie ešte nebolo potvrdené.',
+  'Serverversie laden': 'Načítať verziu servera',
+  'Sessie controleren': 'Skontrolovať reláciu',
+  'Sjablonen': 'Šablóny',
+  'Sjabloon importeren…': 'Importovať šablónu…',
+  'Uw tekst': 'Váš text',
+  'Versie op de server': 'Verzia na serveri',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Zdieľanie e-mailom nie je pre túto organizáciu dostupné.',
   'Beheer in Keiko (nieuw tabblad)': 'Správa v aplikácii Keiko (nová karta)',

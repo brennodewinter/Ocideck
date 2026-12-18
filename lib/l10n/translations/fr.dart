@@ -612,6 +612,62 @@ const _dutchSourceFr = {
 };
 
 const _dutchSourceAddFr = {
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Cette modification dépasse ce qui peut être réécrit en toute sécurité. Le texte reste tel quel.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Vous pouvez remplacer du texte ou des cellules existants. Une diapositive ou une ligne ajoutée n’est pas réécrite.',
+  'Actuele versie bekijken': 'Voir la version actuelle',
+  'Beperkt bewerkbaar': 'Modification limitée',
+  'Bewaar als sjabloon': 'Enregistrer comme modèle',
+  'Bewaar als sjabloon…': 'Enregistrer comme modèle…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Vérifie que tu as le droit d’écrire dans la bibliothèque.',
+  'De actuele serverversie staat in dit tabblad.':
+      'La version actuelle du serveur se trouve dans cet onglet.',
+  'De server heeft deze versie nog niet.':
+      'Le serveur n’a pas encore cette version.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'La version du serveur est différente. Votre modification est conservée jusqu’à ce que vous choisissiez.',
+  'De verzonden versie staat op de server.':
+      'La version envoyée se trouve sur le serveur.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Il n’a pas été établi qu’il s’agit de la même identité. L’écriture en retour reste bloquée.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Un fichier Markdown dans le dossier templates d’une bibliothèque est un modèle personnalisé. Avec marp: true dans le front matter, c’est une présentation, sinon un document.',
+  'Eigen sjablonen': 'Modèles personnalisés',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Les modèles personnalisés se trouvent dans le dossier templates d’une bibliothèque sur ton ordinateur. Le navigateur n’a pas de bibliothèque, ils ne sont donc pas disponibles ici.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Le fichier contient marp: true mais aucune diapositive lisible. Vérifie le Markdown ou retire marp: true pour un modèle de document.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Le fichier n’est pas du texte lisible. Enregistre-le en Markdown avec l’encodage UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Le fichier est plus gros que ce qu’OciDeck peut ouvrir. Réduis-le.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Le fichier est vide. Ajoute le contenu par lequel un nouveau diaporama ou document doit commencer.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Le fichier n’a pas pu être lu. Vérifie qu’il existe encore et que tu as le droit de l’ouvrir.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Le modèle est une copie complète de ce fichier, y compris des données personnelles qu’il contient.',
+  'Ingebouwde sjablonen': 'Modèles intégrés',
+  'Kon de map niet openen.': 'Impossible d’ouvrir le dossier.',
+  'Kon het sjabloon niet laden.': 'Impossible de charger le modèle.',
+  'Kon het sjabloon niet opslaan.': 'Impossible d’enregistrer le modèle.',
+  'Map openen': 'Ouvrir le dossier',
+  'Niet geïmporteerd.': 'Non importé.',
+  'Nog geen eigen sjablonen.': 'Pas encore de modèles personnalisés.',
+  'Opgeslagen als sjabloon': 'Enregistré comme modèle',
+  'Opnieuw aanmelden': 'Se reconnecter',
+  'Opnieuw openen': 'Rouvrir',
+  'Opnieuw opslaan': 'Enregistrer à nouveau',
+  'Opslaan is nog niet bevestigd.':
+      'L’enregistrement n’est pas encore confirmé.',
+  'Serverversie laden': 'Charger la version du serveur',
+  'Sessie controleren': 'Vérifier la session',
+  'Sjablonen': 'Modèles',
+  'Sjabloon importeren…': 'Importer un modèle…',
+  'Uw tekst': 'Votre texte',
+  'Versie op de server': 'Version sur le serveur',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Le partage par e-mail est indisponible pour cette organisation.',
   'Beheer in Keiko (nieuw tabblad)':

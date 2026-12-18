@@ -185,17 +185,31 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
     });
   }
 
+  bool _canGrantWrite(ManagedFileShare share) =>
+      share.canShare &&
+      share.emailShare &&
+      share.status == 'active' &&
+      !share.canWrite &&
+      widget.target?.canWrite == true;
+
   Future<void> _update(
     ManagedFileShare share, {
     bool rotate = false,
     bool readOnly = false,
+    bool grantWrite = false,
   }) async {
     if (!_authorized || !share.canShare || share.status != 'active') return;
     if (rotate && share.emailShare) return;
+    if (grantWrite && !_canGrantWrite(share)) return;
+    if (readOnly && grantWrite) return;
     if (readOnly &&
         (!share.emailShare ||
             !share.canWrite ||
             !await _confirm('Alleen lezen instellen', _description(share)))) {
+      return;
+    }
+    if (grantWrite &&
+        !await _confirm('Bewerken toestaan', _description(share))) {
       return;
     }
     if (rotate &&
@@ -206,14 +220,14 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
       return;
     }
     if (!mounted || _invalidated) return;
-    final options = rotate || readOnly
+    final options = rotate || readOnly || grantWrite
         ? null
         : await _ShareOptions.show(
             context,
             share: share,
             email: share.emailShare,
           );
-    if (!rotate && !readOnly && options == null) return;
+    if (!rotate && !readOnly && !grantWrite && options == null) return;
     if (!mounted || _invalidated) {
       options?.clear();
       return;
@@ -226,7 +240,11 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
             organizationId: widget.organizationId,
             share: share,
             rotate: rotate,
-            canWrite: readOnly ? false : null,
+            canWrite: readOnly
+                ? false
+                : grantWrite
+                ? true
+                : null,
             expiresAt: options?.expiry,
             password: options?.password,
             clearPassword: options?.clearPassword ?? false,
@@ -367,6 +385,8 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
                     _update(share, rotate: true);
                   case 'read':
                     _update(share, readOnly: true);
+                  case 'write':
+                    _update(share, grantWrite: true);
                   case 'revoke':
                     _revoke(share);
                 }
@@ -385,6 +405,11 @@ class _OciServeFileSharesState extends ConsumerState<OciServeFileShares> {
                   PopupMenuItem(
                     value: 'read',
                     child: Text(l10n.d('Alleen lezen instellen')),
+                  ),
+                if (_canGrantWrite(share))
+                  PopupMenuItem(
+                    value: 'write',
+                    child: Text(l10n.d('Bewerken toestaan')),
                   ),
                 if (share.canShare && !share.emailShare)
                   PopupMenuItem(

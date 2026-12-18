@@ -80,7 +80,12 @@ void main() {
           );
           expect(find.byType(AppShell), findsOneWidget);
           expect(launch.pending, isFalse);
-          expect(requests, [Uri.parse(file)]);
+          // De inhoud één keer, daarna de listing van dezelfde deling voor
+          // relatieve bijlagen. Dat is geen tweede keer het document.
+          expect(requests, [
+            Uri.parse(file),
+            Uri.parse('https://files.test/files/shared/$id'),
+          ]);
           expect(
             container.read(tabsProvider).current?.documentNotifier,
             isNotNull,
@@ -90,7 +95,7 @@ void main() {
           await container.read(consentProvider.notifier).acceptConsent();
           await tester.pump();
           await tester.pump();
-          expect(requests, hasLength(1));
+          expect(requests, hasLength(2));
           await tester.pumpWidget(const SizedBox.shrink());
         }, () => client);
       },

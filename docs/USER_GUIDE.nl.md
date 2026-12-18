@@ -165,6 +165,22 @@ staan bij de [release-downloads](https://pawprint.vigilis.online/LibreKAT/Ocidec
   ingebouwde lezer. Het zat vroeger drie
   klikken diep onder *Instellingen → Documentatie*, precies waar iemand die nog
   niets weet niet kijkt.
+- **Eigen sjablonen.** Een Markdown-bestand in de map `templates` van een
+  bibliotheek is een eigen vertrekpunt. Met `marp: true` in de front matter is
+  het een presentatie, anders een document. Ze verschijnen zonder herstart:
+  onder *Eigen sjablonen* bovenaan de nieuwe-presentatiekiezer, en in de lijst
+  *Sjabloon* van **Nieuw document**. **Bewaar als sjabloon…** (in het ⋯-menu
+  van een presentatie of document) schrijft het open bestand daarheen en zegt
+  in dezelfde dialoog dat de kopie alles meeneemt, ook persoonsgegevens. Een
+  naam die al bestaat krijgt een volgnummer; er wordt niets overschreven.
+  **Instellingen → Sjablonen** toont wat er gevonden is, zodra er iets te tonen
+  is, en kan de map openen of een ander `.md`-bestand importeren. Een bestand dat niet te gebruiken is blijft in die
+  lijst staan, met wat er mis is en wat je kunt doen; de rest blijft bruikbaar.
+  De webapp heeft geen bibliotheekmap, dus daar staat alleen waarom eigen
+  sjablonen daar niet beschikbaar zijn. Van een sjabloon wordt niets buiten de
+  bibliotheek bewaard. Een documentsjabloon met antwoordzones opent als
+  invuldocument: alleen die zones zijn te bewerken. Het bestand rekent niet
+  en nummert facturen of andere reeksen niet.
 - **Beginnen vanuit een sjabloon**: het nieuwe-presentatiedialoogvenster biedt een
   doorzoekbare catalogus met vertrekpunten. *Leeg deck* is de standaardkeuze en
   is precies dat: één lege dia. De titel die je intypt blijft de deck-titel

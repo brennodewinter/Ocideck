@@ -612,6 +612,61 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Dizze bewurking falt bûten wat feilich weromskreaun wurde kin. De tekst bliuwt stean.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Jo kinne besteande tekst of sellen ferfange. In ekstra dia of rige wurdt net weromskreaun.',
+  'Actuele versie bekijken': 'Aktuele ferzje besjen',
+  'Beperkt bewerkbaar': 'Beheind bewurkber',
+  'Bewaar als sjabloon': 'Bewarje as sjabloan',
+  'Bewaar als sjabloon…': 'Bewarje as sjabloan…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Kontrolearje oft do yn de bibleteek skriuwe meist.',
+  'De actuele serverversie staat in dit tabblad.':
+      'De aktuele serverferzje stiet yn dit ljepblêd.',
+  'De server heeft deze versie nog niet.':
+      'De server hat dizze ferzje noch net.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'De serverferzje is oars. Jo bewurking bliuwt stean oant jo kieze.',
+  'De verzonden versie staat op de server.':
+      'De ferstjoerde ferzje stiet op de server.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Deselde identiteit is net fêststeld. Weromskriuwe bliuwt blokkearre.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'In Markdown-bestân yn de map templates fan in bibleteek is in eigen sjabloan. Mei marp: true yn de front matter is it in presintaasje, oars in dokumint.',
+  'Eigen sjablonen': 'Eigen sjabloanen',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Eigen sjabloanen steane yn de map templates fan in bibleteek op dyn kompjûter. Yn de browser is der gjin bibleteek, dus hjir binne se net beskikber.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'It bestân hat marp: true, mar gjin lêsbere dia’s. Kontrolearje de Markdown, of heal marp: true fuort foar in dokumintsjabloan.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'It bestân is gjin lêsbere tekst. Bewarje it as Markdown mei UTF-8-kodearring.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'It bestân is grutter as OciDeck iepenje kin. Meitsje it lytser.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'It bestân is leech. Set de ynhâld deryn wêrmei in nije presintaasje of in nij dokumint begjinne moat.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'It bestân koe net lêzen wurde. Kontrolearje oft it noch bestiet en oft do it iepenje meist.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'It sjabloan is in folsleine kopy fan dit bestân, ek fan persoansgegevens dy’t deryn steane.',
+  'Ingebouwde sjablonen': 'Ynboude sjabloanen',
+  'Kon de map niet openen.': 'De map koe net iepene wurde.',
+  'Kon het sjabloon niet laden.': 'It sjabloan koe net laden wurde.',
+  'Kon het sjabloon niet opslaan.': 'It sjabloan koe net bewarre wurde.',
+  'Map openen': 'Map iepenje',
+  'Niet geïmporteerd.': 'Net ymportearre.',
+  'Nog geen eigen sjablonen.': 'Noch gjin eigen sjabloanen.',
+  'Opgeslagen als sjabloon': 'Bewarre as sjabloan',
+  'Opnieuw aanmelden': 'Opnij oanmelde',
+  'Opnieuw openen': 'Opnij iepenje',
+  'Opnieuw opslaan': 'Opnij bewarje',
+  'Opslaan is nog niet bevestigd.': 'It bewarjen is noch net befêstige.',
+  'Serverversie laden': 'Serverferzje lade',
+  'Sessie controleren': 'Sesje kontrolearje',
+  'Sjablonen': 'Sjabloanen',
+  'Sjabloon importeren…': 'Sjabloan ymportearje…',
+  'Uw tekst': 'Jo tekst',
+  'Versie op de server': 'Ferzje op de server',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Diele fia e-mail is net beskikber foar dizze organisaasje.',
   'Beheer in Keiko (nieuw tabblad)': 'Behear yn Keiko (nij ljepblêd)',

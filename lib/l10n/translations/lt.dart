@@ -1544,6 +1544,59 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Šis redagavimas peržengia tai, ką galima saugiai įrašyti atgal. Tekstas lieka nepakeistas.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Galite pakeisti esamą tekstą ar langelius. Pridėta skaidrė ar eilutė neįrašoma atgal.',
+  'Actuele versie bekijken': 'Peržiūrėti dabartinę versiją',
+  'Beperkt bewerkbaar': 'Ribotas redagavimas',
+  'Bewaar als sjabloon': 'Išsaugoti kaip šabloną',
+  'Bewaar als sjabloon…': 'Išsaugoti kaip šabloną…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Patikrink, ar gali rašyti į biblioteką.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Dabartinė serverio versija yra šiame skirtuke.',
+  'De server heeft deze versie nog niet.': 'Serveris šios versijos dar neturi.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Serverio versija skiriasi. Jūsų redagavimas išlieka, kol pasirinksite.',
+  'De verzonden versie staat op de server.': 'Išsiųsta versija yra serveryje.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Nenustatyta, kad tai ta pati tapatybė. Rašymas atgal lieka užblokuotas.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Markdown failas bibliotekos aplanke templates yra nuosavas šablonas. Su marp: true front matter jis yra pristatymas, kitaip – dokumentas.',
+  'Eigen sjablonen': 'Nuosavi šablonai',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Nuosavi šablonai yra bibliotekos aplanke templates tavo kompiuteryje. Naršyklėje bibliotekos nėra, todėl čia jie nepasiekiami.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Faile yra marp: true, bet nėra įskaitomų skaidrių. Patikrink Markdown arba pašalink marp: true dokumento šablonui.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Failas nėra įskaitomas tekstas. Išsaugok jį kaip Markdown su UTF-8 koduote.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Failas yra didesnis, nei OciDeck gali atidaryti. Sumažink jį.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Failas tuščias. Įrašyk turinį, kuriuo turi prasidėti nauja prezentacija ar naujas dokumentas.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Nepavyko perskaityti failo. Patikrink, ar jis dar egzistuoja ir ar gali jį atidaryti.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Šablonas yra visa šio failo kopija, įskaitant jame esančius asmens duomenis.',
+  'Ingebouwde sjablonen': 'Įtaisytieji šablonai',
+  'Kon de map niet openen.': 'Nepavyko atidaryti aplanko.',
+  'Kon het sjabloon niet laden.': 'Nepavyko įkelti šablono.',
+  'Kon het sjabloon niet opslaan.': 'Nepavyko išsaugoti šablono.',
+  'Map openen': 'Atidaryti aplanką',
+  'Niet geïmporteerd.': 'Neimportuota.',
+  'Nog geen eigen sjablonen.': 'Nuosavų šablonų dar nėra.',
+  'Opgeslagen als sjabloon': 'Išsaugota kaip šablonas',
+  'Opnieuw aanmelden': 'Prisijungti iš naujo',
+  'Opnieuw openen': 'Atidaryti iš naujo',
+  'Opnieuw opslaan': 'Išsaugoti iš naujo',
+  'Opslaan is nog niet bevestigd.': 'Išsaugojimas dar nepatvirtintas.',
+  'Serverversie laden': 'Įkelti serverio versiją',
+  'Sessie controleren': 'Patikrinti seansą',
+  'Sjablonen': 'Šablonai',
+  'Sjabloon importeren…': 'Importuoti šabloną…',
+  'Uw tekst': 'Jūsų tekstas',
+  'Versie op de server': 'Versija serveryje',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Ši organizacija negali bendrinti failų el. paštu.',
   'Beheer in Keiko (nieuw tabblad)': 'Valdymas „Keiko“ (naujame skirtuke)',

@@ -52,6 +52,8 @@ import 'asset_staging.dart';
 import 'net/transport_failure.dart';
 import 'annotation_codec.dart';
 import 'document_integrity.dart';
+import 'file/ociserve_assets.dart';
+import 'file/ociserve_outcome.dart';
 import 'pdf_evidence_service.dart';
 import 'seal_codec.dart';
 import 'miauw_codec.dart';

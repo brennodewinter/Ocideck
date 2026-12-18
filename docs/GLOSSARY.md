@@ -13,6 +13,14 @@ no required editing backend; optional integrations can process selected data on 
 **Deck** — a complete presentation: metadata, an ordered list of slides, a theme
 profile, and a TLP classification. Immutable model (`lib/models/deck.dart`).
 
+**Custom template** — an ordinary `.md` file in the `templates/` folder of a
+library. `marp: true` makes it a presentation starting point; without that mark
+it is a document. OciDeck does not store the template anywhere else, and the
+folder is created only when you save or import one, or open the folder from
+Settings → Templates. A document template may
+contain a published form; the filler edits only the answer zones. There are no
+computed fields and no automatic numbering.
+
 **Slide** — one immutable, strongly-typed slide. Its `SlideType` (37 values)
 selects the layout: `title`, `section`, `bullets`, `twoBullets`, `bulletsImage`,
 `twoImages`, `imageGallery` (several images as grid or stack, #2838), `image`, `video`, `quote`, `table`, `freeMarkdown`, `code`, `chart`,

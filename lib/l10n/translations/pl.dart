@@ -1548,6 +1548,60 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Ta edycja wykracza poza to, co można bezpiecznie zapisać z powrotem. Tekst pozostaje bez zmian.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Możesz zastąpić istniejący tekst lub komórki. Dodatkowy slajd lub wiersz nie jest zapisywany z powrotem.',
+  'Actuele versie bekijken': 'Zobacz bieżącą wersję',
+  'Beperkt bewerkbaar': 'Edycja ograniczona',
+  'Bewaar als sjabloon': 'Zapisz jako szablon',
+  'Bewaar als sjabloon…': 'Zapisz jako szablon…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Sprawdź, czy możesz zapisywać w bibliotece.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Bieżąca wersja serwera jest w tej karcie.',
+  'De server heeft deze versie nog niet.': 'Serwer nie ma jeszcze tej wersji.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Wersja serwera jest inna. Twoja edycja zostanie zachowana, dopóki nie dokonasz wyboru.',
+  'De verzonden versie staat op de server.':
+      'Wysłana wersja znajduje się na serwerze.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Nie ustalono, że to ta sama tożsamość. Zapis zwrotny pozostaje zablokowany.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Plik Markdown w folderze templates biblioteki jest własnym szablonem. Z marp: true we front matter jest prezentacją, w przeciwnym razie dokumentem.',
+  'Eigen sjablonen': 'Własne szablony',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Własne szablony znajdują się w folderze templates biblioteki na twoim komputerze. W przeglądarce nie ma biblioteki, więc tutaj nie są dostępne.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Plik ma marp: true, ale nie zawiera czytelnych slajdów. Sprawdź Markdown albo usuń marp: true dla szablonu dokumentu.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Plik nie jest czytelnym tekstem. Zapisz go jako Markdown z kodowaniem UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Plik jest większy, niż OciDeck potrafi otworzyć. Zmniejsz go.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Plik jest pusty. Wpisz treść, od której ma zaczynać się nowa prezentacja lub nowy dokument.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Nie udało się odczytać pliku. Sprawdź, czy nadal istnieje i czy możesz go otworzyć.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Szablon jest pełną kopią tego pliku, także zawartych w nim danych osobowych.',
+  'Ingebouwde sjablonen': 'Wbudowane szablony',
+  'Kon de map niet openen.': 'Nie udało się otworzyć folderu.',
+  'Kon het sjabloon niet laden.': 'Nie udało się wczytać szablonu.',
+  'Kon het sjabloon niet opslaan.': 'Nie udało się zapisać szablonu.',
+  'Map openen': 'Otwórz folder',
+  'Niet geïmporteerd.': 'Nie zaimportowano.',
+  'Nog geen eigen sjablonen.': 'Brak własnych szablonów.',
+  'Opgeslagen als sjabloon': 'Zapisano jako szablon',
+  'Opnieuw aanmelden': 'Zaloguj się ponownie',
+  'Opnieuw openen': 'Otwórz ponownie',
+  'Opnieuw opslaan': 'Zapisz ponownie',
+  'Opslaan is nog niet bevestigd.': 'Zapis nie został jeszcze potwierdzony.',
+  'Serverversie laden': 'Wczytaj wersję serwera',
+  'Sessie controleren': 'Sprawdź sesję',
+  'Sjablonen': 'Szablony',
+  'Sjabloon importeren…': 'Importuj szablon…',
+  'Uw tekst': 'Twój tekst',
+  'Versie op de server': 'Wersja na serwerze',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Udostępnianie przez e-mail jest niedostępne w tej organizacji.',
   'Beheer in Keiko (nieuw tabblad)': 'Zarządzanie w Keiko (nowa karta)',

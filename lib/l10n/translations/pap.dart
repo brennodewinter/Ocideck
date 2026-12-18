@@ -611,6 +611,61 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'E edishon aki ta kai fó di loke por wordu skirbí bèk sigur. E teksto ta keda manera e ta.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Bo por reemplasá teksto òf selda ku ta eksistí. Un slide òf rij adishonal no ta wordu skirbí bèk.',
+  'Actuele versie bekijken': 'Wak versiòn aktual',
+  'Beperkt bewerkbaar': 'Edishon limitá',
+  'Bewaar als sjabloon': 'Warda komo mòdel',
+  'Bewaar als sjabloon…': 'Warda komo mòdel…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Verifiká si bo por skirbi den e biblioteka.',
+  'De actuele serverversie staat in dit tabblad.':
+      'E versiòn aktual di sèrvèr ta den e tab aki.',
+  'De server heeft deze versie nog niet.':
+      'E sèrvèr no tin e versiòn aki ainda.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'E versiòn di sèrvèr ta diferente. Bo edishon ta keda te ora bo skohe.',
+  'De verzonden versie staat op de server.':
+      'E versiòn manda ta riba e sèrvèr.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'No a konfirmá ku ta e mes identidat. Skirbi bèk ta keda blokeá.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Un archivo Markdown den e mapa templates di un biblioteka ta un mòdel propio. Ku marp: true den e front matter e ta un presentashon, si no un dokumènt.',
+  'Eigen sjablonen': 'Mòdelnan propio',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Mòdelnan propio ta den e mapa templates di un biblioteka riba bo komputadó. Den e browser no tin biblioteka, pues aki nan no ta disponibel.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'E archivo tin marp: true ma no tin diapositiva leibel. Verifiká e Markdown, of kita marp: true pa un mòdel di dokumènt.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'E archivo no ta teksto leibel. Warda e komo Markdown ku kodifikashon UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'E archivo ta mas grandi ku loke OciDeck por habri. Hasi e mas chikí.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'E archivo ta bashí. Pon e kontenido ku un presentashon of dokumènt nobo mester kuminsá ku dje.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'No por a lesa e archivo. Verifiká si e ainda ta eksistí i si bo tin pèrmit pa habri e.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'E mòdel ta un kopia kompletu di e archivo aki, tambe di datonan personal ku ta den dje.',
+  'Ingebouwde sjablonen': 'Mòdelnan integrá',
+  'Kon de map niet openen.': 'No por a habri e mapa.',
+  'Kon het sjabloon niet laden.': 'No por a karga e mòdel.',
+  'Kon het sjabloon niet opslaan.': 'No por a warda e mòdel.',
+  'Map openen': 'Habri mapa',
+  'Niet geïmporteerd.': 'No a importá.',
+  'Nog geen eigen sjablonen.': 'Ainda no tin mòdelnan propio.',
+  'Opgeslagen als sjabloon': 'Warda komo mòdel',
+  'Opnieuw aanmelden': 'Logá di nobo',
+  'Opnieuw openen': 'Habri di nobo',
+  'Opnieuw opslaan': 'Warda di nobo',
+  'Opslaan is nog niet bevestigd.': 'Warda ainda no a wòrdu konfirmá.',
+  'Serverversie laden': 'Karga versiòn di sèrvèr',
+  'Sessie controleren': 'Verifiká sesion',
+  'Sjablonen': 'Mòdelnan',
+  'Sjabloon importeren…': 'Importá mòdel…',
+  'Uw tekst': 'Bo teksto',
+  'Versie op de server': 'Versiòn riba e sèrvèr',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'E organisacion aki no por comparti via e-mail.',
   'Beheer in Keiko (nieuw tabblad)': 'Administracion den Keiko (tab nobo)',
