@@ -12,13 +12,24 @@ def runners_with_label(api, label, statuses):
         raise ValueError('runner inventory incomplete')
     return [runner for runner in runners if isinstance(runner, dict)
             and runner.get('status') in statuses
-            and label in [value.split(':', 1)[0] for value in runner.get('labels', [])]]
+            and isinstance(runner.get('labels'), list)
+            and all(isinstance(value, str) for value in runner['labels'])
+            and any(value.split(':', 1)[0] == label for value in runner['labels'])]
 
 
-def verification_runner(api):
-    """Use the spare Linux slot if it is idle when dispatching the workflow."""
+def verification_runner(api, channel, *, continuation=False):
+    """Bound the work sent to the single slot shared with the Linux gate."""
+    # Concurrent requests can all see the same idle slot. Only AppImage queues
+    # a package check there, even when suite-0 is still finishing at dispatch.
+    if channel == 'linux-appimage':
+        statuses = {'idle', 'active'}
+    elif channel == 'macos' or (channel == 'windows' and continuation):
+        # Leave the slot available for suite-0 at the initial Windows dispatch.
+        statuses = {'idle'}
+    else:
+        return 'docker'
     try:
-        if runners_with_label(api, 'linux-serial', {'idle'}):
+        if runners_with_label(api, 'linux-serial', statuses):
             return 'linux-serial'
     except (ValueError, OSError, TypeError, AttributeError):
         pass
@@ -33,7 +44,7 @@ def inspect(api, wanted, phase='build'):
     needed = {'GH_DISPATCH_TOKEN'} if phase == 'build' and wanted['channel'] == 'windows' else set()
     if phase == 'website':
         needed = {'WEBSITE_REPO_KEY_V1', 'WEBSITE_REPO_KNOWN_HOSTS_V1'}
-        label = 'docker'
+        label = 'ocideck-publication'
     blockers = []
     try:
         repository = api.get('')

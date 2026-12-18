@@ -188,17 +188,18 @@ def interrupted_jobs(api, run):
     jobs = pages(api, run_path + '/jobs?filter=latest', 'jobs')
     interrupted = []
     for job in jobs:
-        if job.get('status') == 'completed' and job.get('conclusion') in ('success', 'skipped'):
+        if job.get('status') == 'completed' and job.get('conclusion') == 'success':
             continue
         job_id = job.get('id')
         job_url = f'{run_url}/job/{job_id}' if type(job_id) is int and job_id > 0 else run_url
         steps = job.get('steps')
         if (job_url != run_url and job.get('status') == 'completed'
                 and job.get('conclusion') == 'failure' and isinstance(steps, list)
-                and all(isinstance(step, dict) and step.get('conclusion') in (None, 'success', 'skipped')
-                        for step in steps)
-                and any(step.get('status') == 'in_progress' and step.get('conclusion') is None for step in steps)):
-            interrupted.append(job_url)
+                and all(isinstance(step, dict) and (step.get('status'), step.get('conclusion')) in (
+                    ('completed', 'success'), ('completed', 'skipped'), ('in_progress', None), ('pending', None))
+                    for step in steps)
+                and sum(step.get('status') == 'in_progress' for step in steps) == 1):
+            interrupted.append(job)
         else:
             raise ValueError(f'Windows candidate failed: {job_url}')
     if not interrupted:
@@ -462,12 +463,18 @@ def fetch_locked(api, root, dist, tag, sha, ref, operation_id, state, saved, sbo
                 build = runs['release.yml']
                 if build in failed:
                     raise ValueError(f'Windows candidate build failed: https://github.com/{REPO}/actions/runs/{build["id"]}')
-                for job in interrupted_jobs(api, runs['windows-test-check.yml']):
-                    print(f'Windows job stopped before its step reported a result: {job}. '
-                          'Check the GitHub annotation before explicitly rerunning this job.', file=sys.stderr)
+                suite = runs['windows-test-check.yml']
+                for job in interrupted_jobs(api, suite):
+                    url = f'https://github.com/{REPO}/actions/runs/{suite["id"]}/job/{job["id"]}'
+                    print(f'Windows job stopped before its step reported a result: {url}. '
+                          'Confirm runner loss in the GitHub annotation before recovery.', file=sys.stderr)
                 return None
             if all(run and run.get('status') == 'completed' for run in runs.values()):
                 break
+            # The Forge worker uploads this journal before exiting. Once both
+            # IDs are durable the controller can monitor GitHub off-runner.
+            if set(saved['selected_runs']) == set(WORKFLOWS):
+                return None
             remaining = api.deadline - time.monotonic()
             if remaining <= 0:
                 return None

@@ -34,7 +34,7 @@ concurrency:
 jobs:
   publish-apt:
     if: ${{ github.ref == 'refs/heads/main' && github.sha == inputs.publisher_sha }}
-    runs-on: docker
+    runs-on: ocideck-publication
     timeout-minutes: 40
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
