@@ -1538,6 +1538,8 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  '{bestand} is opgeslagen in OciServe.':
+      '{bestand} isch in OciServe gspicheret.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Die Bearbeitig goht über das use, wo sicher zrugg gschribe wärde cha. Dä Text blibt stah.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

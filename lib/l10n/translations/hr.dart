@@ -1542,6 +1542,7 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  '{bestand} is opgeslagen in OciServe.': '{bestand} je spremljen u OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Ova izmjena nadilazi ono što se može sigurno zapisati natrag. Tekst ostaje kakav jest.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

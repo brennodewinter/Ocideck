@@ -1548,6 +1548,8 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  '{bestand} is opgeslagen in OciServe.':
+      '{bestand} został zapisany w OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Ta edycja wykracza poza to, co można bezpiecznie zapisać z powrotem. Tekst pozostaje bez zmian.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

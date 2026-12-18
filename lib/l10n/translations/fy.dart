@@ -612,6 +612,7 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  '{bestand} is opgeslagen in OciServe.': '{bestand} is bewarre yn OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Dizze bewurking falt bûten wat feilich weromskreaun wurde kin. De tekst bliuwt stean.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

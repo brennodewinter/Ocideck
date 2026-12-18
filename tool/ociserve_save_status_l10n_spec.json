@@ -1,0 +1,36 @@
+{
+  "additions": {
+    "{bestand} is opgeslagen in OciServe.": {
+      "en": "{bestand} was saved to OciServe.",
+      "de": "{bestand} wurde in OciServe gespeichert.",
+      "fr": "{bestand} a été enregistré dans OciServe.",
+      "es": "{bestand} se ha guardado en OciServe.",
+      "it": "{bestand} è stato salvato in OciServe.",
+      "pt": "{bestand} foi guardado no OciServe.",
+      "fy": "{bestand} is bewarre yn OciServe.",
+      "pap": "{bestand} a keda wardá den OciServe.",
+      "la": "{bestand} in OciServe servatum est.",
+      "id": "{bestand} disimpan di OciServe.",
+      "pl": "{bestand} został zapisany w OciServe.",
+      "uk": "{bestand} збережено в OciServe.",
+      "gsw": "{bestand} isch in OciServe gspicheret.",
+      "el": "Το {bestand} αποθηκεύτηκε στο OciServe.",
+      "da": "{bestand} blev gemt i OciServe.",
+      "sv": "{bestand} har sparats i OciServe.",
+      "hr": "{bestand} je spremljen u OciServe.",
+      "cs": "{bestand} byl uložen do OciServe.",
+      "sk": "{bestand} bol uložený do OciServe.",
+      "bg": "{bestand} е запазен в OciServe.",
+      "et": "{bestand} salvestati OciServe'i.",
+      "fi": "{bestand} tallennettiin OciServeen.",
+      "ga": "Sábháladh {bestand} in OciServe.",
+      "hu": "{bestand} mentve az OciServe-be.",
+      "lt": "{bestand} išsaugotas OciServe.",
+      "lv": "{bestand} saglabāts OciServe.",
+      "mt": "{bestand} ġie ffrankat f'OciServe.",
+      "ro": "{bestand} a fost salvat în OciServe.",
+      "sl": "{bestand} je bil shranjen v OciServe.",
+      "tr": "{bestand} OciServe'e kaydedildi."
+    }
+  }
+}

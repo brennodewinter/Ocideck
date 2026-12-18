@@ -1534,6 +1534,7 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  '{bestand} is opgeslagen in OciServe.': '{bestand} saglabāts OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Šis labojums pārsniedz to, ko var droši ierakstīt atpakaļ. Teksts paliek nemainīts.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
