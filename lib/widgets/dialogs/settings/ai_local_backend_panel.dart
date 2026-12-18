@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../utils/error_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 
 final localAiRuntimeProvider = Provider<LocalAiRuntimes>(
@@ -140,7 +141,7 @@ class _AiLocalBackendPanelState extends ConsumerState<AiLocalBackendPanel> {
           ),
         ),
         if (_failed)
-          Text(
+          CopyableMessage(
             l10n.d('Verbinding mislukt'),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/deck.dart';
 import '../../models/markdown_kind.dart';
@@ -281,7 +282,7 @@ class _OpenPreviewPaneState extends State<OpenPreviewPane> {
   }
 
   Widget _note(String message) => Center(
-    child: Text(
+    child: CopyableMessage(
       message,
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 12, color: AppTheme.slate500),

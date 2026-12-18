@@ -874,7 +874,7 @@ Future<void> _openLogFolder(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   final failed = context.l10n.d('De logmap kon niet worden geopend.');
   if (!await Diagnostics.openLogDirectory()) {
-    messenger.showSnackBar(SnackBar(content: Text(failed)));
+    messenger.showSnackBar(SnackBar(content: CopyableMessage(failed)));
   }
 }
 
@@ -887,7 +887,7 @@ Widget _updateCheckStatus(AppLocalizations l10n, UpdateCheckState update) {
     return Text(l10n.d('Controleren…'), style: _SettingsAbout._aboutBodyStyle);
   }
   if (update.checkFailed) {
-    return Text(
+    return CopyableMessage(
       l10n.d('De controle is mislukt — probeer het later opnieuw.'),
       style: _SettingsAbout._aboutBodyStyle,
     );

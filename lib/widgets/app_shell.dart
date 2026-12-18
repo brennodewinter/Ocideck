@@ -126,6 +126,8 @@ import '../services/provenance_service.dart';
 import '../state/privacy_provider.dart';
 import '../state/provider_warmup.dart';
 import '../state/save_progress_provider.dart';
+import '../state/ociserve_edit.dart';
+import 'shell/ociserve_save.dart';
 import '../state/info_safety_provider.dart';
 import '../state/import_module_provider.dart';
 import '../state/openkat_provider.dart';
@@ -261,9 +263,10 @@ part 'shell/shell_overlays.dart';
 part 'shell/native_quit.dart';
 
 class AppShell extends ConsumerStatefulWidget {
-  const AppShell({super.key, this.intakeInvitation});
+  const AppShell({super.key, this.intakeInvitation, this.webDeck});
 
   final String? intakeInvitation;
+  final PendingWebDeck? webDeck;
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -276,6 +279,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   late final OpenFileChannel _openFileChannel;
   late final NativeShortcutChannel _nativeShortcuts;
   bool _closeInProgress = false;
+  late bool _openingWebFile = widget.webDeck?.pending ?? false;
+
+  void _finishWebLaunch() {
+    if (mounted) setState(() => _openingWebFile = false);
+  }
 
   AppLifecycleListener? _desktopExitListener;
 
@@ -335,15 +343,14 @@ class _AppShellState extends ConsumerState<AppShell> {
         closeLearningTabsLocally(ref.read(tabsProvider.notifier));
     _initMarkdownTransfer(ref, () => mounted);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _maybeRestore();
+      if (!mounted) return;
+      if (!isWebPlatform) unawaited(_maybeRestore());
       // Open any file the app was launched with, and start listening for files
       // opened from Finder while the app is running.
       _openFileChannel.start();
       // Windows/Linux: bestandsassociatie-argumenten van deze start.
       _openLaunchFiles();
-      unawaited(
-        _openWebDeepLink(context, ref, () => mounted, widget.intakeInvitation),
-      );
+      unawaited(_openWebDeepLink());
     });
   }
 
@@ -507,10 +514,12 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Future<void> _handleClose() async {
     if (ref.read(tabsProvider).anyDirty) {
-      final choice = await _confirmSaveBeforeClose(
+      final choice = await _confirmSaveBeforeCloseDialog(
+        context,
         context.l10n.d(
           'Er zijn bestanden met niet-opgeslagen wijzigingen. Sla ze op voordat de app sluit.',
         ),
+        blocked: _blockedServerFile(ref),
       );
       switch (choice) {
         case _CloseChoice.cancel:
@@ -587,9 +596,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       ],
     ),
   );
-
-  Future<_CloseChoice> _confirmSaveBeforeClose(String message) =>
-      _confirmSaveBeforeCloseDialog(context, message);
 
   Future<bool> _saveAllDirtyTabs() async {
     for (final tab in ref.read(tabsProvider).tabs) {
@@ -786,7 +792,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
+            content: CopyableMessage(
               context.l10n.d(
                 'Open eerst een presentatie om afbeeldingen toe te voegen.',
               ),
@@ -910,67 +916,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     registerFeedListeners(ref, context);
 
-    // Een instelling kon niet naar schijf worden weggeschreven: niet-blokkerend
-    // melden. De wijziging geldt wel voor deze sessie (de state is al
-    // bijgewerkt), maar ging mogelijk verloren voor de volgende start.
-    ref.listen(settingsPersistErrorProvider, (_, next) {
-      if (!next.hasValue) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.d('Instelling opslaan is mislukt.')),
-        ),
-      );
-    });
-
-    // Een beschadigd instellingenbestand is in quarantaine gezet en de app
-    // draait op standaardwaarden (#2628). De quarantaine gebeurde bij het
-    // laden van de prefs — vóórdat deze listener kan bestaan — dus de
-    // eerste melding lezen we ook als waarde, niet alleen als overgang.
-    void showCorruptionNotice(String path) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            path.isEmpty
-                ? context.l10n.d(
-                    'Je instellingen waren beschadigd en zijn teruggezet.',
-                  )
-                : context.l10n
-                      .d(
-                        'Je instellingen waren beschadigd en zijn teruggezet; een kopie staat in {pad}.',
-                      )
-                      .replaceAll('{pad}', path),
-          ),
-        ),
-      );
-      ref.read(settingsCorruptionNoticeProvider.notifier).state = null;
-    }
-
-    final pendingCorruption = ref.read(settingsCorruptionNoticeProvider);
-    if (pendingCorruption != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) showCorruptionNotice(pendingCorruption);
-      });
-    }
-    ref.listen(settingsCorruptionNoticeProvider, (_, path) {
-      if (path != null) showCorruptionNotice(path);
-    });
-
-    // Een geheim kon niet in de sleutelhanger worden bewaard. Apart van de
-    // melding hierboven, want hier komt de fout later terug vermomd als een
-    // afgewezen wachtwoord — zeg er daarom bij wat er straks gebeurt.
-    ref.listen(settingsSecretErrorProvider, (_, next) {
-      if (!next.hasValue) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.d(
-              'Opslaan in de sleutelhanger is mislukt. De verbinding blijft om je wachtwoord vragen tot dit lukt.',
-            ),
-          ),
-        ),
-      );
-    });
-
+    _listenSettingsErrors(context, ref);
     _listenImprovementModulePrompt(context);
 
     _listenChartDataWarning(context, ref);
@@ -1019,6 +965,13 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: Stack(
                 children: [
                   _dossierController._dossierWorkspace(tabsState),
+                  if (_openingWebFile)
+                    const Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: LinearProgressIndicator(),
+                    ),
                   if (_dragging) const _DropOverlay(),
                   const MermaidRenderHostLayer(),
                 ],
@@ -1037,7 +990,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     newDossier: () => unawaited(_dossierController._newDossier()),
     openDossier: () => unawaited(_dossierController._openDossier()),
     open: _openActive,
-    save: _saveActive,
+    save: ref.watch(tabsProvider).current?.canSave == false
+        ? null
+        : _saveActive,
     find: ref.watch(tabsProvider).current?.documentNotifier == null
         ? null
         : () => _requestDocumentFind(showReplace: false),
@@ -1056,4 +1011,69 @@ class _AppShellState extends ConsumerState<AppShell> {
       assetBase: 'docs/SHORTCUTS.md',
     ),
   );
+}
+
+void _listenSettingsErrors(BuildContext context, WidgetRef ref) {
+  // Een instelling kon niet naar schijf worden weggeschreven: niet-blokkerend
+  // melden. De wijziging geldt wel voor deze sessie (de state is al
+  // bijgewerkt), maar ging mogelijk verloren voor de volgende start.
+  ref.listen(settingsPersistErrorProvider, (_, next) {
+    if (!next.hasValue) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: CopyableMessage(
+          context.l10n.d('Instelling opslaan is mislukt.'),
+        ),
+      ),
+    );
+  });
+
+  // Een beschadigd instellingenbestand is in quarantaine gezet en de app
+  // draait op standaardwaarden (#2628). De quarantaine gebeurde bij het
+  // laden van de prefs — vóórdat deze listener kan bestaan — dus de
+  // eerste melding lezen we ook als waarde, niet alleen als overgang.
+  void showCorruptionNotice(String path) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: CopyableMessage(
+          path.isEmpty
+              ? context.l10n.d(
+                  'Je instellingen waren beschadigd en zijn teruggezet.',
+                )
+              : context.l10n
+                    .d(
+                      'Je instellingen waren beschadigd en zijn teruggezet; een kopie staat in {pad}.',
+                    )
+                    .replaceAll('{pad}', path),
+        ),
+      ),
+    );
+    ref.read(settingsCorruptionNoticeProvider.notifier).state = null;
+  }
+
+  final pendingCorruption = ref.read(settingsCorruptionNoticeProvider);
+  if (pendingCorruption != null) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) showCorruptionNotice(pendingCorruption);
+    });
+  }
+  ref.listen(settingsCorruptionNoticeProvider, (_, path) {
+    if (path != null) showCorruptionNotice(path);
+  });
+
+  // Een geheim kon niet in de sleutelhanger worden bewaard. Apart van de
+  // melding hierboven, want hier komt de fout later terug vermomd als een
+  // afgewezen wachtwoord — zeg er daarom bij wat er straks gebeurt.
+  ref.listen(settingsSecretErrorProvider, (_, next) {
+    if (!next.hasValue) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: CopyableMessage(
+          context.l10n.d(
+            'Opslaan in de sleutelhanger is mislukt. De verbinding blijft om je wachtwoord vragen tot dit lukt.',
+          ),
+        ),
+      ),
+    );
+  });
 }

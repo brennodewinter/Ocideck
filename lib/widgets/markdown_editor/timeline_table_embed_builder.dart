@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:markdown_quill/markdown_quill.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/settings.dart' show ThemeProfile;
 import '../../services/document_timeline.dart';
@@ -167,7 +168,7 @@ class _EditableTimelineEmbedState extends State<_EditableTimelineEmbed> {
     if (candidates.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             context.l10n.d(
               'Deze lokale tijd bestaat niet door de overgang naar zomertijd. Kies een andere tijd.',
             ),

@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/deck.dart';
 import '../../models/openkat/openkat_wizard_models.dart';
@@ -99,7 +100,7 @@ Future<OpenKatImportOutcome?> importOpenKatReports(
       SnackBar(
         duration: const Duration(seconds: 8),
         persist: false,
-        content: Text(openKatImportSummary(l10n, outcome)),
+        content: CopyableMessage(openKatImportSummary(l10n, outcome)),
         action: SnackBarAction(
           label: l10n.d('Bekijk verslag'),
           onPressed: () => showOpenKatImportReport(context, result.scan),

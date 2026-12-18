@@ -39,7 +39,7 @@ extension _CarouselDelete on _ImageCarouselPickerState {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
+            content: CopyableMessage(
               context.l10n.d(
                 'Kon de afbeelding niet verwijderen. Controleer of het bestand niet in gebruik is en of je schrijfrechten hebt.',
               ),

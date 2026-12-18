@@ -90,3 +90,20 @@ AppDeckMenuActions? _deckMenuActions(WidgetRef ref) {
     canRedo: commands.canRedo,
   );
 }
+
+Widget _deckSaveButton(
+  WidgetRef ref,
+  AppLocalizations l10n,
+  VoidCallback save,
+) {
+  final file = ref.read(deckProvider.notifier).serverFile;
+  final available =
+      ref.watch(saveProgressProvider) == null && (file?.canWrite ?? true);
+  return IconButton(
+    tooltip: file == null
+        ? labelWithShortcut(l10n, 'Opslaan', 'S')
+        : ociServeSaveLabel(l10n, file),
+    icon: const Icon(Icons.save_outlined, size: 18),
+    onPressed: available ? save : null,
+  );
+}

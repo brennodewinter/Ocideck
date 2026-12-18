@@ -16,6 +16,7 @@ import 'package:ocideck_form_core/ocideck_form_core.dart';
 import 'package:uuid/uuid.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/ociserve_intake.dart';
 import '../../services/file_service.dart' show pickDocumentExportDestination;
@@ -803,7 +804,7 @@ class _FormIntakeInvitationDialogState
         style: theme.textTheme.bodySmall,
       ),
       if (!form.accepting)
-        Text(
+        CopyableMessage(
           l10n.d('Dit formulier neemt nu geen nieuwe inzendingen aan.'),
           style: TextStyle(color: theme.colorScheme.error),
         ),
@@ -840,7 +841,7 @@ class _FormIntakeInvitationDialogState
       else if (submission != null)
         // Het contract laat `form_ref` in een grant optioneel: zonder hem is
         // er niets om in te vullen — intrekken kan dan nog wel.
-        Text(
+        CopyableMessage(
           l10n.d(
             'De server gaf niet aan welk formulier bij deze inzending hoort — invullen is hier niet mogelijk.',
           ),

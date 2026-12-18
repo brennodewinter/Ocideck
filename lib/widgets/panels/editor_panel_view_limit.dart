@@ -196,7 +196,7 @@ class _ViewLimitSettingState extends State<_ViewLimitSetting> {
                               vertical: 6,
                               horizontal: 6,
                             ),
-                            errorText: _limitError,
+                            error: copyableFieldError(_limitError),
                           ),
                           onChanged: (_) => _updateLimit(),
                         ),

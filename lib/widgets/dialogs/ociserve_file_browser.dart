@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ociserve_file_contract/ociserve_file_contract.dart';
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../models/ociserve_file_origin.dart';
 import '../../models/ociserve_models.dart';
 import '../../services/ociserve/ociserve_gateway.dart';
@@ -13,7 +14,8 @@ import 'ociserve_file_shares.dart';
 import 'ociserve_passkeys_button.dart';
 
 class OciServeFileSelection {
-  const OciServeFileSelection(this.bytes, this.entry, this.origin);
+  const OciServeFileSelection(this.bytes, this.entry, this.origin, {this.save});
+  final Future<int> Function(Uint8List)? save;
   final Uint8List bytes;
   final CatalogEntry entry;
   final OciServeFileOrigin origin;
@@ -243,24 +245,20 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
       _error = null;
     });
     try {
-      final bytes = _public
-          ? await widget.publicFiles!.download(entry)
+      final opened = _public
+          ? (
+              bytes: await widget.publicFiles!.download(entry),
+              save: null,
+              sharing: null,
+            )
           : await ref
                 .read(ociServeProvider.notifier)
-                .fileOperation(
-                  org!,
-                  (api, token) => api.fileContent(
-                    accessToken: token,
-                    organizationId: org,
-                    entry: entry,
-                  ),
-                  scope: _scope,
-                );
+                .openCatalogEntry(org!, entry, _scope);
       if (!mounted || epoch != _epoch || org != _org) return;
       Navigator.pop(
         context,
         OciServeFileSelection(
-          bytes,
+          opened.bytes,
           entry,
           OciServeFileOrigin(
             server: server,
@@ -269,7 +267,9 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
             name: entry.name,
             etag: entry.etag,
             publicShare: _public,
+            sharing: opened.sharing,
           ),
+          save: opened.save,
         ),
       );
     } catch (e) {
@@ -338,13 +338,12 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
                   ),
                 ),
             ],
-            Text(
-              l10n.d(
-                _public
-                    ? 'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.'
-                    : 'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.',
+            if (_public)
+              Text(
+                l10n.d(
+                  'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.',
+                ),
               ),
-            ),
             if (_public && !_unlocked) ...[
               const SizedBox(height: 12),
               TextField(
@@ -369,7 +368,7 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
             if (_error != null)
               Semantics(
                 liveRegion: true,
-                child: Text(
+                child: CopyableMessage(
                   _error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
@@ -467,15 +466,14 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
       entry.directory ? Icons.folder_outlined : Icons.description_outlined,
     ),
     title: Text(entry.name),
-    subtitle: Text(
-      entry.directory
-          ? context.l10n.d('Map')
-          : '${entry.size} B${entry.supported ? '' : ' · ${context.l10n.d('Niet ondersteund')}'}',
-    ),
+    subtitle: Text(_entryDetails(entry)),
     enabled: !_busy && (entry.directory || entry.supported),
     onTap: () => _open(entry),
     trailing:
-        !_public && membership?.canShareFiles == true && entry.id != 'root'
+        !_public &&
+            membership?.canShareFiles == true &&
+            entry.id != 'root' &&
+            entry.canShare
         ? IconButton(
             tooltip: context.l10n.d('Delen'),
             icon: const Icon(Icons.share_outlined),
@@ -489,4 +487,15 @@ class _OciServeFileBrowserState extends ConsumerState<OciServeFileBrowser> {
           )
         : null,
   );
+
+  String _entryDetails(CatalogEntry entry) {
+    final l10n = context.l10n;
+    if (entry.directory) return l10n.d('Map');
+    final status = !entry.supported
+        ? l10n.d('Niet ondersteund')
+        : !_public && entry.canWrite
+        ? l10n.d('Kan bewerken')
+        : l10n.d('Alleen-lezen');
+    return '${entry.size} B · $status';
+  }
 }

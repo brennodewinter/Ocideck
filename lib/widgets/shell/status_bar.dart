@@ -27,7 +27,7 @@ part of '../app_shell.dart';
   return (label: l10n.t('notSavedYet'), tooltip: l10n.t('noFileYet'));
 }
 
-class _DeckStatusBar extends StatelessWidget {
+class _DeckStatusBar extends ConsumerWidget {
   final Deck deck;
   final DeckState deckState;
   final String? exportDirectory;
@@ -61,10 +61,13 @@ class _DeckStatusBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final skipped = deck.slides.where((s) => s.skipped).length;
-    final fileStatus = deckFileStatusLabel(deckState, l10n);
+    final file = ref.read(deckProvider.notifier).serverFile;
+    final fileStatus = file == null
+        ? deckFileStatusLabel(deckState, l10n)
+        : (label: file.name, tooltip: ociServeSaveLabel(l10n, file));
     final exportLabel = exportDirectory == null
         ? l10n.t('exportNextToDeck')
         : '${l10n.t('exportFolder')}: ${p.basename(exportDirectory!)}';
@@ -161,7 +164,7 @@ class _DeckStatusBar extends StatelessWidget {
               readiness: readiness,
               quality: quality,
               deckState: deckState,
-              onSave: onSave,
+              onSave: file?.canWrite == false ? null : onSave,
               onExport: onExport,
               onJumpToFindings: onJumpToFindings,
             ),
@@ -227,7 +230,7 @@ class _ExportReadinessChip extends StatelessWidget {
   final ExportReadiness readiness;
   final SlideQualityResult quality;
   final DeckState deckState;
-  final Future<void> Function() onSave;
+  final Future<void> Function()? onSave;
   final VoidCallback? onExport;
 
   /// Spring naar de eerste slide met een openstaande kwaliteits- of
@@ -325,7 +328,7 @@ class _ExportReadinessChip extends StatelessWidget {
     // de keuze per bevinding maakt — zit bij de slide, niet in de export
     // (#1963).
     final onTap = switch (readiness.status) {
-      ExportReadinessStatus.needsSave => () => onSave(),
+      ExportReadinessStatus.needsSave => onSave,
       ExportReadinessStatus.qualityWarnings ||
       ExportReadinessStatus.privacyWarnings ||
       ExportReadinessStatus.blockedByPrivacy ||
@@ -616,6 +619,7 @@ String saveProgressLabel(AppLocalizations l10n, SaveTarget target) {
     SaveTarget.webdav => l10n.d('Uploaden naar WebDAV…'),
     SaveTarget.s3 => l10n.d('Uploaden naar S3…'),
     SaveTarget.git => l10n.d('Vastleggen in git…'),
+    SaveTarget.ociServe => l10n.d('Opslaan in OciServe'),
   };
 }
 
@@ -638,6 +642,15 @@ class _SaveStatusAction extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final target = ref.watch(saveProgressProvider);
+    final file = ref.read(deckProvider.notifier).serverFile;
+    if (file != null && !file.canWrite) {
+      return _StatusAction(
+        icon: Icons.lock_outline,
+        label: l10n.d('Alleen-lezen'),
+        tooltip: ociServeSaveLabel(l10n, file),
+        color: AppTheme.slate600,
+      );
+    }
     if (target == null) {
       return _StatusAction(
         icon: deckState.isDirty

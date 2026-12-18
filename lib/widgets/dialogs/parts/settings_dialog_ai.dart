@@ -231,7 +231,7 @@ extension _SettingsAiFields on _SettingsAiProfiles {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
+                  child: CopyableMessage(
                     testMsg,
                     style: const TextStyle(
                       fontSize: 12,

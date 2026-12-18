@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/platform_features.dart';
 import '../../services/file_service.dart';
@@ -318,7 +319,7 @@ class _PresentationImportQueueDialogState
           else
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
+              child: CopyableMessage(
                 l10n.d(
                   'Meerdere presentaties tegelijk importeren schrijft ze als bestanden naar een map; in de browserversie kan dat niet.',
                 ),
@@ -359,7 +360,7 @@ class _PresentationImportQueueDialogState
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (outcome != null)
-                  Text(
+                  CopyableMessage(
                     _outcomeLine(l10n, outcome),
                     style: TextStyle(
                       fontSize: 11,

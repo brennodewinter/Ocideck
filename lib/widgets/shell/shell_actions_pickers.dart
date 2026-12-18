@@ -21,28 +21,26 @@ Future<void> _openWithBytesPicker(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (!context.mounted) return;
+  if (isImportablePresentationName(picked.name)) {
+    await importPresentation(context, ref, fileOverride: picked);
+    return;
+  }
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  // Geen extensie-check: de bytes-poort herkent pakketten aan hun zip-kop en
+  // De bytes-poort herkent pakketten aan hun zip-kop en
   // weigert al het andere met een gerichte melding via _reportOpenFailure.
   final openResult = await ref
       .read(tabsProvider.notifier)
       .openDeckFromBytes(picked.bytes, picked.name);
-  // Zelfde laadwacht als het desktop-openpad (#1209) vóór de melding valt.
-  final importModuleAvailable = await importModuleRevealedWhenReady(ref);
   if (!context.mounted) return;
-  // Op web zijn de bytes al binnen: een presentatie of een kantoorbestand kan
-  // direct de import in; de naam bepaalt welke importeur.
+  // Op web zijn ook de bytes voor een eventuele documentimport al binnen.
   _reportOpenFailure(
     messenger,
     l10n,
     openResult,
     reason: ref.read(openFailureProvider),
     sourceName: picked.name,
-    importModuleAvailable: importModuleAvailable,
-    onImport: () =>
-        importNamedFile(context, ref, bytes: picked.bytes, name: picked.name),
-    onOpenSettings: () => SettingsDialog.show(context),
+    onImport: () => importDocument(context, fileOverride: picked),
   );
 }
 

@@ -25,6 +25,7 @@ import '../../utils/markdown_quill_codec.dart';
 import '../../utils/source_patcher.dart';
 import '../dialogs/document_conflict_dialog.dart';
 import 'open_failure_message.dart';
+import 'ociserve_save.dart';
 
 part 'document_save_destination.dart';
 
@@ -100,6 +101,15 @@ Future<bool> saveDocumentWithDestination(
   // echte bewerkingen op de originele bron (savedSource) in plaats van de
   // hele genormaliseerde bron weg te schrijven (#1613).
   final documentToSave = documentSourceForCopy(document, state);
+  if (notifier.serverFile case final file?) {
+    return saveOciServeFile(
+      context,
+      ref,
+      file,
+      document: notifier,
+      patched: documentToSave,
+    );
+  }
 
   final path = state.filePath;
   if (path != null) {

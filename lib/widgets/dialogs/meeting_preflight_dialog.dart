@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/meeting_providers.dart';
 import '../../theme/app_theme.dart';
@@ -279,7 +280,7 @@ class _MeetingPreflightDialogState
                   Icon(Icons.error_outline, size: 18, color: AppTheme.dangerFg),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: CopyableMessage(
                       _PreflightView.failureText(l10n, _joinError!),
                       style: TextStyle(fontSize: 12, color: AppTheme.dangerFg),
                     ),
@@ -422,7 +423,12 @@ class _ResolutionView extends StatelessWidget {
         Icon(icon, size: 18, color: color),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: TextStyle(fontSize: 12, color: color)),
+          child: icon == Icons.error_outline
+              ? CopyableMessage(
+                  text,
+                  style: TextStyle(fontSize: 12, color: color),
+                )
+              : Text(text, style: TextStyle(fontSize: 12, color: color)),
         ),
       ],
     ),
@@ -595,7 +601,12 @@ class _PreflightView extends StatelessWidget {
         Icon(icon, size: 18, color: color),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: TextStyle(fontSize: 12, color: color)),
+          child: icon == Icons.error_outline
+              ? CopyableMessage(
+                  text,
+                  style: TextStyle(fontSize: 12, color: color),
+                )
+              : Text(text, style: TextStyle(fontSize: 12, color: color)),
         ),
       ],
     ),

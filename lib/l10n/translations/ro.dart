@@ -1552,6 +1552,24 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Partajarea prin e-mail nu este disponibilă pentru această organizație.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administrare în Keiko (filă nouă)',
+  'Bestanden': 'Fișiere',
+  'E-mailadres ontvanger': 'Adresa de e-mail a destinatarului',
+  'Bewerken toestaan': 'Permite editarea',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Destinatarul poate modifica fișierele originale și poate vedea actualizările. Sunt incluse și fișierele deja existente în subfoldere.',
+  'Kan bewerken': 'Poate edita',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Alege o dată și o oră în următoarele 90 de zile.',
+  'Delen via e-mailcode': 'Partajează prin e-mail',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Roagă destinatarul să selecteze „E-mail și cod” în OciServe.',
+  'Toegang intrekken': 'Revocă accesul',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Destinatarul poate folosi un cod primit prin e-mail pentru a vedea și a descărca versiunea salvată.',
+  'Alleen lezen instellen': 'Permite doar citirea',
   'Repository kiezen…': 'Alege un depozit…',
   'Schrijfrechten': 'Permisiuni de scriere',
   'De forge antwoordt niet op tijd.': 'Serverul Git nu a răspuns la timp.',
@@ -1675,8 +1693,6 @@ const _dutchSourceAddRo = <String, String>{
   'Vastgelegde versie': 'Versiune fixă',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Ajustarea va invalida deblocările existente. Destinatarii trebuie să redeschidă linkul.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Numai citire. Fără oră de încheiere, un nou link este valabil timp de șapte zile; maxim nouăzeci de zile.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Instantaneu numai pentru citire. Re-deblocarea este necesară după închidere sau expirare.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1719,8 +1735,19 @@ const _dutchSourceAddRo = <String, String>{
       'Copierea eșuată. Selectați și copiați manual linkul.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linkurile sunt vizibile numai atunci când sunt create sau rotite. Ajustarea întrerupe deblochările existente.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Copie locală deschisă. Salvarea nu modifică fișierul OciServe.',
+  'Alleen-lezen': 'Doar citire',
+  'Laatst opgeslagen versie delen': 'Distribuie ultima versiune salvată',
+  'Opslaan in OciServe': 'Salvați în OciServe',
+  'Opgeslagen in OciServe.': 'Salvat în OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Nu aveți drepturi de scriere pentru acest fișier.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Fișierul a fost modificat în OciServe. Modificările dvs. nu au fost salvate.',
+  'Opslaan in OciServe is mislukt.': 'Salvarea în OciServe a eșuat.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Acest format de fișier nu poate fi suprascris în siguranță.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Au apărut alte modificări în timpul salvării. Salvați din nou.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Conectați-vă la serverul original OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1733,11 +1760,8 @@ const _dutchSourceAddRo = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe nu a putut finaliza solicitarea. Verificați conexiunea și încercați din nou.',
   'OciServe-deellink openen': 'Deschideți linkul de partajare OciServe',
-  'OciServe-deellinks beheren': 'Gestionați linkurile de partajare OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Destinatarii nu vor mai putea prelua fișierele ulterior. Copiile deja descărcate vor continua să existe.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open face o copie locală. Salvarea nu modifică fișierul serverului.',
   'Optioneel wachtwoord': 'Parolă opțională',
   'Passkeys beheren': 'Gestionează cheile de acces',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5628,10 +5652,6 @@ const _dutchSourceAddRo = <String, String>{
       'Diapozitivul țintă nu mai există — prezentarea continuă pur și simplu aici.',
   'Bewerk deze dia als markdown-bron':
       'Editează acest diapozitiv ca sursă markdown',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Aceasta este o prezentare, nu un fișier Markdown. OciDeck o poate importa într-un deck nou.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Aceasta este o prezentare, nu un fișier Markdown. Activează modulul Importă pentru a o transforma într-un deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Lista slăbiciunilor (78): id, titlu, categorie MASVS, platformă, legătura CWE și o scurtă descriere. În plus, o punte de la vechea numerotare beta (până la 0119) către id-urile canonice, astfel încât referința încrucișată MASTG să rămână corectă.',
   'Alle integraties': 'Toate integrările',

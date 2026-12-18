@@ -7,21 +7,94 @@ Volgende pagina laadt maximaal honderd volgende resultaten. Servers zonder deze
 catalogus en accounts zonder rechten krijgen een melding met een herhaalactie.
 Handmatige WebDAV-, Git-, S3-, lokale en gewone URL-bronnen behouden hun eigen pad.
 
-Openen maakt een lokale kopie. De bestaande bytespoort valideert tekst, pakketten
-en hun assets. Downloaden heeft een grens van 32 MiB en een totale native deadline
-van dertig seconden. Annuleren sluit de netwerkverbinding; een organisatie- of
-sessiewissel maakt eerder werk ongeldig. De tijdelijke herkomst draagt alleen
-server, organisatie, bestands-ID, naam en ETag. Opslaan schrijft geen serverbestand
-terug. Een lokaal bestand moet bewust buiten dit leespad naar de organisatie
-worden gepubliceerd voordat het als organisatiebestand kan worden gedeeld.
+OciDeck controleert de tekst, het pakket en de bijlagen bij het openen. In de
+ingebouwde catalogus is de download begrensd op 32 MiB en dertig seconden.
+Annuleren sluit de netwerkverbinding. Een ander account kan geen wijzigingen
+opslaan vanuit het tabblad van het vorige account.
 
-## Delen en beheren
+## Openen vanuit de webinterface van OciServe
 
-De Delen-knop naast een bestand of map, of Delen via OciServe bij een geopend
-organisatiebestand, opent het beheer. Effectieve `content:create`- en
-`content:edit`-rechten bepalen welke beheeringangen de catalogus toont; de server
-blijft de autoriteit. Het overzicht bevat de shares die de maker of beheerder
-volgens het servercontract mag beheren.
+De bestandslijst op `/files/` leest de ondersteunde extensies uit de gebundelde
+`/ocideck/ociserve-formats.json`. De koppeling naar `/ocideck/` bevat alleen de
+inhouds-URL van een organisatiebestand of een gedeeld bestand op dezelfde HTTPS-host.
+OciDeck haalt de inhoud rechtstreeks op met de huidige browsersessie. De server
+controleert de rechten opnieuw en levert de naam in `Content-Disposition`.
+
+Bij het eerste bezoek blijft de bestandskeuze in het geopende tabblad bewaard
+terwijl je de licentie en privacyinformatie leest. Na akkoord opent OciDeck
+het gekozen bestand automatisch. Is je sessie intussen verlopen, meld je dan
+opnieuw aan bij Bestanden en klik weer op de bestandsnaam.
+
+Het mappictogram in de bestandsbalk opent **Bestanden** in een nieuw
+tabblad. Voor een organisatiebestand wordt de huidige organisatie
+voorgeselecteerd. Bij een e-maildeling opent **Gedeeld met mij**.
+Beheerders kunnen vanuit een organisatiebestand ook **Beheer in Keiko**
+kiezen. OciServe controleert de bevoegdheid opnieuw bij het openen.
+
+Tekst en OciDeck-pakketten openen in een tabblad. Office-, OpenDocument- en
+Keynote-bestanden en CSV volgen de gewone importstappen. Bij een presentatie
+bevestig je de import. OciDeck schakelt de module Importeren automatisch in
+zodra het de presentatie met succes heeft gelezen. Een pdf opent in
+de lezer, een afbeelding als dia en audio of video in de transcriptievoorbeschouwing.
+
+## Opslaan in OciServe
+
+De balk bij het geopende bestand toont **Opslaan in OciServe** of **Alleen-lezen**.
+OciDeck vraagt de server bij het openen om het schrijfrecht en de actuele
+versie. Zonder beide blijft Opslaan uitgeschakeld, ook via de sneltoets.
+Een publieke deellink geeft altijd alleen leesrechten. Bij een deling via
+e-mail kiest de eigenaar in Bestanden of de ontvanger mag bewerken.
+
+Bij opslaan vervangt OciDeck hetzelfde bestand via `PUT` met `If-Match`.
+De server beoordeelt de rechten opnieuw. Na een geslaagde opslag gebruikt
+het tabblad de nieuwe versie voor de volgende wijziging. Is de serverversie
+gewijzigd of de toegang ingetrokken, houd het tabblad met je wijzigingen open.
+Open de actuele versie afzonderlijk om de verschillen te vergelijken.
+
+Behalve tekst en geschikte OciDeck-pakketten kunnen eenvoudige tekst- of
+celwijzigingen in DOCX, XLSX, PPTX, POTX, ODT, ODS, ODP en CSV terug naar de
+bron. OciDeck leest de aangepaste inhoud eerst opnieuw in. Is de wijziging
+niet eenduidig of wijkt het resultaat af, dan blijft het origineel intact.
+Deze controle is begrensd op 32 MiB invoer en 64 MiB uitgepakte inhoud.
+Keynote, pdf en andere voorvertoningen bieden geen opslag in de bron.
+
+## Een opgeslagen versie per e-mail delen vanuit de webeditor
+
+Open een eigen bestand vanuit **Bestanden**. Kies in de bestandsbalk
+**Laatst opgeslagen versie delen**. Op een klein scherm staat er een
+deelicoon. OciDeck opent het deelvenster in een nieuw tabblad op dezelfde
+server. Het stuurt alleen de organisatie- en bestands-ID in het URL-fragment
+mee. De editor behoudt eventuele niet-opgeslagen tekst.
+
+Bestanden controleert je sessie en rechten opnieuw. Geef het e-mailadres op,
+kies een lokale vervaldatum en tijd en bepaal of de ontvanger mag bewerken.
+De standaardtermijn is zeven dagen, het maximum is negentig dagen. De
+ontvanger krijgt standaard leesrechten en meldt zich aan met een e-mailcode.
+Ook een gast met schrijfrechten krijgt geen deelknop. Gebruik voor bestanden
+die in een voorvertoning openen de deelknop in **Bestanden**.
+
+## Delen en beheren vanuit de OciServe-catalogus
+
+Kies **Delen via e-mailcode** om een eigen bestand of map te delen.
+Vul het e-mailadres van de ontvanger in en kies de lokale einddatum en
+tijd. De ontvanger meldt zich aan bij Bestanden met een e-mailcode.
+Standaard krijgt de ontvanger leesrechten. Met **Bewerken toestaan**
+kan die ook de originele bestanden wijzigen. Bij een map geldt dit voor
+de bestaande bestanden in de map en submappen. Bewaar de korte referentie
+om de deling terug te vinden. Je kunt later de looptijd wijzigen,
+schrijfrechten terugnemen of de toegang intrekken.
+
+Je kunt alleen eigen bestanden en mappen delen. OciServe controleert
+het eigendom en de bevoegdheden van je organisatie. De catalogus vereist
+`can_share` per item. Het tabblad van een geopend bestand vereist ook
+`X-OciServe-Can-Share: true` bij het ophalen van de inhoud. Zonder die
+bevestiging ontbreekt de deelknop. Je kunt dan nog wel opslaan als je
+schrijfrechten hebt. Een opslagactie verleent nooit een nieuw deelrecht.
+
+Bij **Deellinks beheren** kun je als maker of beheerder eerder uitgegeven
+links intrekken. Voor aanpassen, verlengen of het uitgeven van een nieuwe
+link moet OciServe het deelrecht voor die deling bevestigen. Dit geldt ook
+voor delingen waarvoor het eigendom nog niet is vastgelegd.
 
 De server legt bij aanmaak de gepubliceerde versie vast. Lokale wijzigingen worden
 niet geüpload. Een map wordt een vaste snapshot, inclusief lege submappen, met
@@ -29,9 +102,9 @@ maximaal 2.000 items. De virtuele root kan niet worden gedeeld. Beheer toont de 
 serverantwoord. Later toegevoegd materiaal valt buiten een bestaande
 snapshot.
 
-Zonder ingevuld eindtijdstip geldt zeven dagen; maximaal negentig dagen. Het
-invoerveld accepteert ISO-datum/tijd in de getoonde lokale zone of met expliciete
-UTC-offset. Het beheer toont het lokale tijdstip met zone én de UTC-instant.
+De standaardtermijn is zeven dagen. Je kunt een eindtijdstip tot maximaal
+negentig dagen vooruit kiezen. Het beheer toont het lokale tijdstip met
+zone én het tijdstip in UTC.
 Een optioneel wachtwoord bevat 8–256 UTF-8-bytes. Het wachtwoord blijft alleen in
 het invoervenster en het lopende verzoek; het wordt geen voorkeur, exportveld of
 logbericht. Leeg laten bij aanpassen behoudt het bestaande wachtwoord; verwijderen

@@ -12,6 +12,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/form/form_intake_context.dart';
 import '../../services/form/form_submission_export.dart';
@@ -51,7 +52,7 @@ class _FormExportBarState extends State<FormExportBar> {
   void _say(String message) {
     ScaffoldMessenger.maybeOf(
       context,
-    )?.showSnackBar(SnackBar(content: Text(message)));
+    )?.showSnackBar(SnackBar(content: CopyableMessage(message)));
   }
 
   Future<void> _export() async {

@@ -465,7 +465,7 @@ class _WelcomeScreen extends ConsumerWidget {
       ),
       const SizedBox(height: 10),
       if (ociServeState.errorCode != null) ...[
-        Text(
+        CopyableMessage(
           l10n.d(
             'Aanmelden bij eLearning is niet gelukt. Controleer de server en probeer opnieuw.',
           ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/app_localizations.dart';
+import 'platform/launch_files.dart';
 import 'state/settings_provider.dart';
 import 'state/consent_provider.dart';
 import 'theme/app_theme.dart';
@@ -11,9 +12,10 @@ import 'widgets/dialogs/consent_dialog.dart';
 import 'widgets/forms/public_intake_form_page.dart';
 
 class OciDeckApp extends ConsumerWidget {
-  const OciDeckApp({super.key, this.intakeInvitation});
+  const OciDeckApp({super.key, this.intakeInvitation, this.webDeck});
 
   final String? intakeInvitation;
+  final PendingWebDeck? webDeck;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,7 +64,7 @@ class OciDeckApp extends ConsumerWidget {
       home: AppearanceScope(
         appearance: appearance,
         child: invitation == null
-            ? const _ConsentGate()
+            ? _ConsentGate(webDeck)
             : PublicIntakeFormPage(invitation: invitation),
       ),
     );
@@ -70,7 +72,8 @@ class OciDeckApp extends ConsumerWidget {
 }
 
 class _ConsentGate extends ConsumerWidget {
-  const _ConsentGate();
+  const _ConsentGate(this.webDeck);
+  final PendingWebDeck? webDeck;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,6 +105,6 @@ class _ConsentGate extends ConsumerWidget {
       return const Scaffold(body: Center(child: ConsentDialog()));
     }
 
-    return const AppShell();
+    return AppShell(webDeck: webDeck);
   }
 }

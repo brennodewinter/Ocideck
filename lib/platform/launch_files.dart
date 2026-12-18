@@ -7,6 +7,27 @@ import 'package:path/path.dart' as p;
 /// native aanlevert in plaats van via argumenten.
 final List<String> pendingLaunchFiles = [];
 
+/// Bewaar de oorspronkelijke bestandskeuze in het geheugen van dit tabblad.
+/// De adresbalk kan al wijzigen terwijl de gebruiker de voorwaarden leest.
+/// Een nieuwe opbouw van de shell mag dezelfde keuze niet opnieuw uitvoeren.
+class PendingWebDeck {
+  PendingWebDeck._(this._page);
+
+  static PendingWebDeck? capture(Uri? page) {
+    if (page == null || deckDeepLinkFrom(page) == null) return null;
+    return PendingWebDeck._(page);
+  }
+
+  Uri? _page;
+  bool get pending => _page != null;
+
+  Uri? take() {
+    final page = _page;
+    _page = null;
+    return page;
+  }
+}
+
 /// Of een commandoregel-argument eruitziet als een te openen presentatie-
 /// bestand. Bewust een extensie-allowlist: onbekende flags of andere
 /// argumenten mogen nooit als bestandspad worden geïnterpreteerd.

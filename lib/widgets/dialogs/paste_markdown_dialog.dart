@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 
@@ -111,7 +112,11 @@ class _PasteMarkdownDialogState extends State<PasteMarkdownDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final availableHeight =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.viewInsetsOf(context).bottom;
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.d('Markdown plakken')),
       content: SizedBox(
         width: 560,
@@ -127,7 +132,7 @@ class _PasteMarkdownDialogState extends State<PasteMarkdownDialog> {
             ),
             const SizedBox(height: 12),
             SizedBox(
-              height: 260,
+              height: (availableHeight / 3).clamp(120.0, 260.0),
               child: TextField(
                 controller: _controller,
                 autofocus: true,
@@ -157,7 +162,7 @@ class _PasteMarkdownDialogState extends State<PasteMarkdownDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(
+              CopyableMessage(
                 _error!,
                 style: TextStyle(
                   fontSize: 12,

@@ -28,7 +28,7 @@ Future<void> _copySlidesToOtherDeck(
   if (targets.isEmpty) {
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d('Geen ander deck open. Open eerst een ander tabblad.'),
         ),
       ),
@@ -91,7 +91,7 @@ Future<void> _copySlidesToOtherDeck(
   if (!context.mounted) return;
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         at >= 0
             ? '${slides.length} ${context.l10n.d('slide(s) gekopieerd naar')} “${target.label}”.'
             : context.l10n.d('Kopiëren mislukt.'),
@@ -129,7 +129,7 @@ extension _SlideClipboardExport on _SlideListPanelState {
     final tlp = effectiveTlp(deckTlp: deck.tlp, slideTlp: slide.tlp);
     final why = exportBlockMessage(context.l10n, policy.evaluate(tlp));
     if (why == null) return true;
-    messenger.showSnackBar(SnackBar(content: Text(why)));
+    messenger.showSnackBar(SnackBar(content: CopyableMessage(why)));
     return false;
   }
 
@@ -174,7 +174,7 @@ extension _SlideClipboardExport on _SlideListPanelState {
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           ok
               ? context.l10n.d('Slide gekopieerd naar klembord.')
               : context.l10n.d('Kopiëren mislukt.'),

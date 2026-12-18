@@ -12,6 +12,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../theme/app_theme.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -223,7 +224,7 @@ class _FormFillViewState extends State<FormFillView> {
     final l10n = context.l10n;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           l10n.d(
             'Deze foto kon niet worden toegevoegd. Kies een JPEG-, PNG-, WebP- of HEIC-bestand van een foto.',
           ),
@@ -552,7 +553,7 @@ class _Unavailable extends StatelessWidget {
                 style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
-              Text(formIssueMessage(l10n, problem)),
+              CopyableMessage(formIssueMessage(l10n, problem)),
               if (onShowSource != null) ...[
                 const SizedBox(height: 16),
                 FilledButton(

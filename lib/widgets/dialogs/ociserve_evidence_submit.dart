@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../models/ociserve_evidence.dart';
 import '../../models/ociserve_evidence_item.dart';
 import '../../state/ociserve_provider.dart';
@@ -406,7 +407,9 @@ class _OciServeEvidenceSubmitState
   Widget _typePicker(AppLocalizations l10n) {
     final types = _types;
     if (_typesFailed) {
-      return Text(l10n.d('De soorten bewijs konden niet worden geladen.'));
+      return CopyableMessage(
+        l10n.d('De soorten bewijs konden niet worden geladen.'),
+      );
     }
     if (types == null) return const LinearProgressIndicator();
     if (types.isEmpty) {
@@ -422,9 +425,9 @@ class _OciServeEvidenceSubmitState
       isExpanded: true,
       decoration: InputDecoration(
         labelText: l10n.d('Soort bewijs'),
-        errorText: _typeMissing
-            ? l10n.d('Kies de soort bewijs die u aanlevert.')
-            : null,
+        error: copyableFieldError(
+          _typeMissing ? l10n.d('Kies de soort bewijs die u aanlevert.') : null,
+        ),
       ),
       items: [
         for (final type in types)
@@ -444,7 +447,7 @@ class _OciServeEvidenceSubmitState
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.d('Kies een bestand om aan te leveren.')),
+          CopyableMessage(l10n.d('Kies een bestand om aan te leveren.')),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _pickFile,
@@ -576,7 +579,7 @@ class _OciServeEvidenceSubmitState
         ),
         if (_submitError != null) ...[
           const SizedBox(height: 12),
-          Text(
+          CopyableMessage(
             switch (_submitError) {
               'checking' => l10n.d(
                 'Het bestand wordt nog gecontroleerd. Probeer het over enkele minuten opnieuw.',

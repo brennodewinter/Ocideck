@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 
@@ -71,9 +72,11 @@ class _PackagePasswordDialogState extends State<PackagePasswordDialog> {
                   isDense: true,
                   labelText: l10n.d('Wachtwoord'),
                   prefixIcon: const Icon(Icons.lock_outline, size: 18),
-                  errorText: widget.retry
-                      ? l10n.d('Onjuist wachtwoord. Probeer het opnieuw.')
-                      : null,
+                  error: copyableFieldError(
+                    widget.retry
+                        ? l10n.d('Onjuist wachtwoord. Probeer het opnieuw.')
+                        : null,
+                  ),
                   suffixIcon: IconButton(
                     tooltip: _obscure
                         ? l10n.d('Wachtwoord tonen')

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/documentation_service.dart';
 import '../../state/settings_provider.dart';
@@ -205,7 +206,9 @@ class _DocumentReaderScreenState extends ConsumerState<DocumentReaderScreen> {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(l10n.d('Dit document kon niet worden geladen.')),
+                child: CopyableMessage(
+                  l10n.d('Dit document kon niet worden geladen.'),
+                ),
               ),
             );
           }

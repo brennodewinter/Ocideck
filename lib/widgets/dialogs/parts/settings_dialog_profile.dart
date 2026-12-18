@@ -195,7 +195,7 @@ extension _SettingsProfile on _SettingsDialogState {
       if (outcome.logoOmitted)
         '— ${l10n.d('een ingesloten stijlafbeelding kon niet worden teruggezet')}',
     ].join(' ');
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    messenger.showSnackBar(SnackBar(content: CopyableMessage(message)));
     if (outcome.assetIssues.isNotEmpty) {
       await _showStyleAssetReport(
         context,
@@ -663,7 +663,7 @@ Future<void> _exportStyleProfileAndReport(
     if (!outcome.saved) return;
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           outcome.logoOmitted
               ? l10n.d(
                   'Stijlprofiel geëxporteerd — een eigen stijlafbeelding kon niet worden meegenomen',

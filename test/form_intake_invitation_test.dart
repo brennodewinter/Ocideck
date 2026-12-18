@@ -235,15 +235,21 @@ void main() {
       await tester.tap(request);
       await tester.pumpAndSettle();
       expect(missingName, findsNothing);
+      expect(tester.widget<TextField>(email).decoration?.error, isNotNull);
       expect(
-        tester.widget<TextField>(email).decoration?.errorText,
-        missingEmail,
+        find.descendant(of: email, matching: find.text(missingEmail)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: email, matching: find.byTooltip('Kopiëren')),
+        findsOneWidget,
       );
       expect(client.challengeEmails, isEmpty);
 
       await tester.enterText(email, 'inzender@example.test');
       await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(email).decoration?.errorText, isNull);
+      expect(tester.widget<TextField>(email).decoration?.error, isNull);
+      expect(find.text(missingEmail), findsNothing);
       await tester.tap(request);
       await tester.pumpAndSettle();
       expect(client.challengeEmails, ['inzender@example.test']);

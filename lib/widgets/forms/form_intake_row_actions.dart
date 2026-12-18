@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/ociserve_intake.dart';
 import '../../services/form/form_intake_organiser.dart';
@@ -317,7 +318,7 @@ class _FormIntakeRowActionsState extends ConsumerState<FormIntakeRowActions> {
               const SizedBox(height: 8),
               Semantics(
                 liveRegion: true,
-                child: Text(
+                child: CopyableMessage(
                   _error!,
                   style: TextStyle(color: theme.colorScheme.error),
                 ),

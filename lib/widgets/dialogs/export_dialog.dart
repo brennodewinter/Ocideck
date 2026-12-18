@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../utils/error_snackbar.dart';
 import '../../models/deck.dart';
 import '../../models/settings.dart';
 import '../../models/slide_quality.dart';
@@ -588,6 +589,19 @@ class _ExportDialogState extends State<ExportDialog> {
     );
   }
 
+  // Het resultaat is meestal een pad dat je wilt kunnen overnemen (#646).
+  Widget _resultMessage(String text) => _success
+      ? SelectableText(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: AppTheme.successFg),
+        )
+      : CopyableMessage(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: AppTheme.dangerFg),
+        );
+
   Widget _content() {
     final l10n = context.l10n;
     if (_loading) {
@@ -632,18 +646,7 @@ class _ExportDialogState extends State<ExportDialog> {
             size: 36,
           ),
           const SizedBox(height: 12),
-          // Selecteerbaar, want dit is meestal een pad. Het stond in een gewone
-          // Text: je zag waar je bestand terechtkwam en kon er niets mee — niet
-          // klikken, niet kopiëren, dus overtypen (#646). Een pad is precies het
-          // soort tekst dat je ergens anders nodig hebt.
-          SelectableText(
-            _result!,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: _success ? AppTheme.successFg : AppTheme.dangerFg,
-            ),
-          ),
+          _resultMessage(_result!),
           if (_success && _outputPath != null) ...[
             const SizedBox(height: 8),
             TextButton.icon(
@@ -684,7 +687,7 @@ class _ExportDialogState extends State<ExportDialog> {
         children: [
           Icon(Icons.block, color: AppTheme.dangerFg, size: 36),
           const SizedBox(height: 12),
-          Text(
+          CopyableMessage(
             exportBlockMessage(context.l10n, decision) ?? '',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: AppTheme.dangerFg),
@@ -710,7 +713,7 @@ class _ExportDialogState extends State<ExportDialog> {
         children: [
           Icon(Icons.block, color: AppTheme.dangerFg, size: 36),
           const SizedBox(height: 12),
-          Text(
+          CopyableMessage(
             l10n.d('Export geblokkeerd vanwege ernstige kwaliteitsproblemen.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: AppTheme.dangerFg),
@@ -933,7 +936,7 @@ class _WebRedactionKeysDownload extends StatelessWidget {
             final name = downloadRedactionKeys(downloadName, manifest);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
+                content: CopyableMessage(
                   name == null
                       ? exportFailureReasonText(
                           l10n,

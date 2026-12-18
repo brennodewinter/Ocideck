@@ -12,6 +12,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/form_count_localization.dart';
 import '../../l10n/form_issue_localization.dart';
@@ -225,7 +226,7 @@ class _ProblemLine extends StatelessWidget {
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: CopyableMessage(
               message,
               style: Theme.of(
                 context,

@@ -86,7 +86,7 @@ void _showMicStartFailed(BuildContext context) {
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(l10n.d('De microfoon kon niet worden aangeschakeld')),
-      content: Text(
+      content: CopyableMessage(
         l10n.d(
           'Geef OciDeck toegang tot de microfoon in de systeeminstellingen, en controleer dat er een invoerapparaat is aangesloten.',
         ),
@@ -114,7 +114,7 @@ void _showMicBlockedByRecording(BuildContext context) {
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(l10n.d('Microfoon-doorvoer kan niet starten')),
-      content: Text(
+      content: CopyableMessage(
         l10n.d(
           'Er loopt een opname. Stop die eerst — twee microfoonsessies tegelijk zouden rondzingen.',
         ),

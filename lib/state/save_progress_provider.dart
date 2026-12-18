@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/legacy.dart';
 /// upload per bestand, en een git-commit is drie tot zeven round-trips. "Bezig
 /// met opslaan" zonder te zeggen waarheen laat de gebruiker raden of het aan
 /// zijn schijf of aan zijn verbinding ligt.
-enum SaveTarget { local, webdav, s3, git }
+enum SaveTarget { local, webdav, s3, git, ociServe }
 
 /// De opslag die op dit moment loopt, of `null` als er niets loopt.
 ///

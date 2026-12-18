@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/ai_client_service.dart';
 import '../../services/ai_security_gate.dart';
@@ -96,7 +97,7 @@ class _AltTextFieldState extends ConsumerState<AltTextField> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     void toast(String msg) =>
-        messenger.showSnackBar(SnackBar(content: Text(msg)));
+        messenger.showSnackBar(SnackBar(content: CopyableMessage(msg)));
     setState(() => _busy = true);
     try {
       final bytes = await ref

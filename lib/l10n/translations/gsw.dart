@@ -1538,6 +1538,24 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Teile per E-Mail isch für die Organisation nöd verfüegbar.',
+  'Beheer in Keiko (nieuw tabblad)': 'Verwaltig i Keiko (neue Tab)',
+  'Bestanden': 'Dateie',
+  'E-mailadres ontvanger': 'E-Mail-Adrässe vom Empfänger',
+  'Bewerken toestaan': 'Bearbeite erlaube',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Wer d Freigab überchunnt, cha d Originaldateie ändere und gseht d Aktualisierige. Das gilt au für Dateie, wo scho i de Underordner sind.',
+  'Kan bewerken': 'Cha bearbeite',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Wähl en Ziitpunkt i de nöchschte 90 Täg.',
+  'Delen via e-mailcode': 'Per E-Mail teile',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Bitt de Empfänger, im OciServe «E-Mail und Code» uszwähle.',
+  'Toegang intrekken': 'Zuegriff entzieh',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Wer d Freigab überchunnt, cha mit em Code us de E-Mail d gspeichereti Version aluege und abelade.',
+  'Alleen lezen instellen': 'Uf «Nume läse» stelle',
   'Repository kiezen…': 'Repository uswähle…',
   'Schrijfrechten': 'Schriibrächt',
   'De forge antwoordt niet op tijd.':
@@ -1661,8 +1679,6 @@ const _dutchSourceAddGsw = <String, String>{
   'Vastgelegde versie': 'Feschtgleiti Version',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Änderige mache bestehendi Freischaltige ungültig. Empfänger müend de Link nomal öffne.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Nur läse. Ohni Ändziit gilt en nöie Link sibe Täg, höchstens nüünzg Täg.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Snapshot zum Läse. Nach em Schlüüsse oder Ablauf mues er nomal freigschaltet werde.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1705,8 +1721,19 @@ const _dutchSourceAddGsw = <String, String>{
       'Kopiere isch fehlgschlage. Wähled Si de Link uus und kopiered Si en vo Hand.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Links sind nur bim Erstelle oder Erneuere sichtbar. Änderige hebe bestehendi Freischaltige uf.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Lokali Kopie göffnet. Speichere änderet d OciServe-Datei nöd.',
+  'Alleen-lezen': 'Nume läse',
+  'Laatst opgeslagen versie delen': 'Zletscht gspeichereti Version teile',
+  'Opslaan in OciServe': 'In OciServe spichere',
+  'Opgeslagen in OciServe.': 'In OciServe gspicheret.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Du hesch kei Schriibrächt für die Datei.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Die Datei isch in OciServe gänderet worde. Dini Änderige sind nöd gspicheret.',
+  'Opslaan in OciServe is mislukt.': 'Spichere in OciServe isch fehlgschlage.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Das Dateiformat cha nöd sicher zruggschribe werde.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Bim Spichere hät sich no öppis gänderet. Spicher nomal.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Mälded Si sich bim ursprüngliche OciServe-Server aa.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1720,11 +1747,8 @@ const _dutchSourceAddGsw = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe het d Aafrag nöd chöne abschlüüsse. Prüefed Si d Verbindig und versueched Si s nomal.',
   'OciServe-deellink openen': 'OciServe-Freigabelink öffne',
-  'OciServe-deellinks beheren': 'OciServe-Freigabelinks verwalte',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Empfänger chönd nachher kei Dateie meh abrüefe. Scho abeglade Kopie bliibed erhalte.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Öffne erstellt e lokali Kopie. Speichere änderet d Serverdatei nöd.',
   'Optioneel wachtwoord': 'Optionales Passwort',
   'Passkeys beheren': 'Passkeys verwalte',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5593,10 +5617,6 @@ const _dutchSourceAddGsw = <String, String>{
       'D Ziel-Folie git\'s nüme — d Präsentation lauft eifach do wyter.',
   'Bewerk deze dia als markdown-bron':
       'Die Folie als Markdown-Quälle bearbeite',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Das isch e Präsentation, kes Markdown-File. OciDeck cha si in es nöis Deck importiere.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Das isch e Präsentation, kes Markdown-File. Schalt s Modul Importiere i, zum si in es Deck umwandle.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'D Liste vo de Schwachstelle (78): ID, Titel, MASVS-Kategorie, Plattform, d CWE-Verchnüpfig und e churzi Beschribig. Plus e Brugg vo de alte Beta-Nummerierig (bis 0119) zu de kanonische ID, damit de MASTG-Querverwiis wiiterhin stimmt.',
   'Alle integraties': 'Alli Integratione',

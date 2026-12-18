@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/deck.dart';
 
@@ -120,9 +121,11 @@ class _TlpAudienceDialogState extends State<_TlpAudienceDialog> {
               decoration: InputDecoration(
                 labelText: l10n.d('Ontvangers'),
                 hintText: l10n.d('Namen, gescheiden door komma\'s'),
-                errorText: needsPeople && people.isEmpty
-                    ? l10n.d('Vul in voor wie dit bestemd is.')
-                    : null,
+                error: copyableFieldError(
+                  needsPeople && people.isEmpty
+                      ? l10n.d('Vul in voor wie dit bestemd is.')
+                      : null,
+                ),
               ),
             ),
             const SizedBox(height: 8),

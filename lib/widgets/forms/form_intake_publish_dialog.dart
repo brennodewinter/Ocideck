@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/ociserve_intake.dart';
 import '../../models/ociserve_models.dart';
@@ -288,7 +289,7 @@ class _FormIntakePublishDialogState
                   const SizedBox(height: 12),
                   Semantics(
                     liveRegion: true,
-                    child: Text(
+                    child: CopyableMessage(
                       _error!,
                       style: TextStyle(color: theme.colorScheme.error),
                     ),
@@ -429,7 +430,10 @@ class _FormIntakePublishDialogState
       _summary(l10n, theme, server, memberships),
       const SizedBox(height: 8),
       if (fieldError != null)
-        Text(fieldError, style: TextStyle(color: theme.colorScheme.error)),
+        CopyableMessage(
+          fieldError,
+          style: TextStyle(color: theme.colorScheme.error),
+        ),
       const SizedBox(height: 8),
       FilledButton(
         onPressed:

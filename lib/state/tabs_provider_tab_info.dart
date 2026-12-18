@@ -5,6 +5,14 @@
 // bij elkaar en nergens anders.
 part of 'tabs_provider.dart';
 
+/// Herbouw de knoppen wanneer een import aan de tab is gekoppeld of het
+/// schrijfrecht door de server is ingetrokken.
+void refreshServerTab(TabsNotifier notifier) {
+  if (!notifier.mounted) return;
+  final state = notifier.currentState;
+  notifier._replacementState = state.copyWith(tabs: List.of(state.tabs));
+}
+
 /// Zet een geopend deck in het lege huidige tabblad of in een nieuw tabblad.
 void _placeDeckInTab(
   TabsNotifier notifier,
@@ -12,6 +20,7 @@ void _placeDeckInTab(
   String? filePath,
   int index = 0,
   String? remoteOrigin,
+  OciServeEdit? serverFile,
   LearningSessionRef? learningSession,
   bool preserveThemeProfile = false,
 }) {
@@ -38,6 +47,7 @@ void _placeDeckInTab(
     // volgen.
     preserveThemeProfile: preserveThemeProfile || learningSession != null,
   );
+  tab.deckNotifier.serverFile = serverFile;
   tab.learningSession = learningSession;
   tab.editorNotifier.select(index);
   if (identical(tab, current)) {
@@ -126,6 +136,7 @@ void _placeDocumentTab(
   String? suggestedName,
   String? pendingAudioPath,
   FormIntakeSession? intakeSession,
+  OciServeEdit? serverFile,
 }) {
   final state = notifier.currentState;
   final current = state.current;
@@ -144,6 +155,7 @@ void _placeDocumentTab(
     // _placeDeckInTab doet door het tabblad zelf te hergebruiken.
     recoveryId: replacesWelcome ? current.recoveryId : null,
   );
+  tab.documentNotifier!.serverFile = serverFile;
   if (replacesWelcome) {
     notifier._disposeTab(current);
     notifier._replacementState = state.copyWith(
@@ -275,7 +287,11 @@ class TabInfo {
   /// opslaan de herkomst volgt, moet die vraag één antwoord hebben.
   StorageOrigin? origin;
 
-  /// Session-only provenance; saving a local copy never writes to this source.
+  OciServeEdit? get serverFile =>
+      documentNotifier?.serverFile ?? deckNotifierOrNull?.serverFile;
+  bool get canSave => serverFile?.canWrite ?? true;
+
+  /// Herkomst voor de deelactie. De opslagmachtiging staat uitsluitend op de notifier.
   OciServeFileOrigin? ociServeOrigin;
 
   /// De herkomst als die van WebDAV komt, anders `null`. De backends werken met
@@ -381,12 +397,14 @@ class TabInfo {
       documentNotifier.mounted ? documentNotifier.currentState.filePath : null,
   };
 
-  String get label => switch (content) {
-    DeckTabContent(:final deckNotifier) => _deckTabLabel(deckNotifier),
-    DocumentTabContent(:final documentNotifier) => _documentTabLabel(
-      documentNotifier,
-    ),
-  };
+  String get label =>
+      serverFile?.name ??
+      switch (content) {
+        DeckTabContent(:final deckNotifier) => _deckTabLabel(deckNotifier),
+        DocumentTabContent(:final documentNotifier) => _documentTabLabel(
+          documentNotifier,
+        ),
+      };
 
   bool get isDirty => switch (content) {
     DeckTabContent(:final deckNotifier, :final editorNotifier) =>

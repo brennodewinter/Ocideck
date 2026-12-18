@@ -611,6 +611,24 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'E organisacion aki no por comparti via e-mail.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administracion den Keiko (tab nobo)',
+  'Bestanden': 'Archivo',
+  'E-mailadres ontvanger': 'Adres di e-mail di e destinatario',
+  'Bewerken toestaan': 'Permití edishon',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'E persona ku ta risibí akseso por kambia e failnan original i mira aktualisashonnan. Esaki ta inkluí e failnan ku ya ta den submapanan.',
+  'Kan bewerken': 'Por editá',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Scoge un ora den e proximo 90 dia.',
+  'Delen via e-mailcode': 'Comparti via e-mail',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Pidi e destinatario pa scoge “E-mail y codigo” den OciServe.',
+  'Toegang intrekken': 'Retira acceso',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'E destinatario por uza un codigo cu e ta ricibi via e-mail pa mira y descarga e version warda.',
+  'Alleen lezen instellen': 'Permití solamente lesa',
   'Repository kiezen…': 'Skohe repositorio…',
   'Schrijfrechten': 'Pèrmit pa skibi',
   'De forge antwoordt niet op tijd.': 'E servidor Git no a kontestá na tempu.',
@@ -735,8 +753,6 @@ const _dutchSourceAddPap = {
   'Vastgelegde versie': 'Vershon fiho',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Ahustashon lo invalidá e desblokeonan eksistente. E destinatarionan mester habri e link bèk.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Lesa so. Sin un tempu di fin, un link nobo ta bálido pa shete dia; máksimo nobenta dia.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Instantánea pa lesamentu so. Re-desblokeo ta nesesario despues di sera òf kaduká.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -779,8 +795,19 @@ const _dutchSourceAddPap = {
       'Kopia no a logra. Selektá i kopia e link manualmente.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linknan ta visibel solamente ora nan ta wòrdu kreá òf rotá. Ahustando ta kibra e desblokeonan eksistente.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Kopia lokal a habri. Warda no ta modifiká e archivo OciServe.',
+  'Alleen-lezen': 'Solamente pa lesa',
+  'Laatst opgeslagen versie delen': 'Kompartí e último vershon wardá',
+  'Opslaan in OciServe': 'Warda den OciServe',
+  'Opgeslagen in OciServe.': 'Wardá den OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Bo no tin permiso pa skirbi den e fail aki.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'E fail a kambia den OciServe. Bo kambionan no ta wardá.',
+  'Opslaan in OciServe is mislukt.': 'No por a warda den OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'No por skirbi e formato aki atrobe sin riesgo.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'A hasi mas kambio durante ku tabata warda. Warda atrobe.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Log in na e servidor original di OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -794,11 +821,8 @@ const _dutchSourceAddPap = {
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe no por a kompletá e petishon. Kontrolá e konekshon i purba atrobe.',
   'OciServe-deellink openen': 'Habri e link di kompartí OciServe',
-  'OciServe-deellinks beheren': 'Manehá linknan di kompartí OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'E destinatarionan lo no por rekuperá archivonan mas despues. Kopianan ku a wòrdu download kaba lo sigui eksistí.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Habri ta traha un kopia lokal. Warda no ta kambia e archivo di e servidor.',
   'Optioneel wachtwoord': 'Kontraseña opshonal',
   'Passkeys beheren': 'Gestioná passkeynan',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -4655,10 +4679,6 @@ const _dutchSourceAddPap = {
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'E slide di destino no ta eksistí mas — e presentashon simplemente ta sigui akinan.',
   'Bewerk deze dia als markdown-bron': 'Editá e slide aki komo fuente markdown',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Esaki ta un presentashon, no un archivo Markdown. OciDeck por importá e den un deck nobo.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Esaki ta un presentashon, no un archivo Markdown. Sende e módulo Importá pa konvertié den un deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'E lista di debilidatnan (78): id, título, kategoria MASVS, plataforma, e konekshon CWE i un deskripshon kòrtiku. Plus un puente for di e numerashon beta bieu (te na 0119) pa e id kanónikonan, pa e referensia krusá MASTG keda korekto.',
   'Alle integraties': 'Tur integrashon',

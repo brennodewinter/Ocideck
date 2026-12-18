@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/laya_review_part.dart';
 import '../../models/laya_settings.dart';
@@ -517,7 +518,7 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
         else
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: CopyableMessage(
               _errorText(l10n, result.failure!),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
@@ -592,9 +593,9 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
               maxLines: 3,
               decoration: InputDecoration(
                 labelText: l10n.d('Stelling'),
-                errorText: _statementTooLong
-                    ? l10n.d('Maak de stelling korter.')
-                    : null,
+                error: copyableFieldError(
+                  _statementTooLong ? l10n.d('Maak de stelling korter.') : null,
+                ),
               ),
             ),
             Semantics(
@@ -626,9 +627,9 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
                 labelText: l10n.d('Server-URL'),
                 helperText: l10n.d('Ollaya op dit apparaat'),
                 helperMaxLines: 2,
-                errorText: _validAddress
-                    ? null
-                    : l10n.d('Ongeldige server-URL'),
+                error: copyableFieldError(
+                  _validAddress ? null : l10n.d('Ongeldige server-URL'),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -640,14 +641,16 @@ class _LayaReviewDialogState extends State<_LayaReviewDialog> {
               autocorrect: false,
               decoration: InputDecoration(
                 labelText: l10n.d('Modelnaam'),
-                errorText: _validModel ? null : l10n.d('Ongeldige modelnaam'),
+                error: copyableFieldError(
+                  _validModel ? null : l10n.d('Ongeldige modelnaam'),
+                ),
               ),
             ),
             _serverCatalog(l10n),
             if (saveStatus != null)
               Semantics(
                 liveRegion: true,
-                child: Text(
+                child: CopyableMessage(
                   saveStatus,
                   key: const Key('laya-review-save-status'),
                 ),

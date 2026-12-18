@@ -611,6 +611,24 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Das Teilen per E-Mail ist für diese Organisation nicht verfügbar.',
+  'Beheer in Keiko (nieuw tabblad)': 'Verwaltung in Keiko (neuer Tab)',
+  'Bestanden': 'Dateien',
+  'E-mailadres ontvanger': 'E-Mail-Adresse des Empfängers',
+  'Bewerken toestaan': 'Bearbeitung erlauben',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Der Empfänger kann die Originaldateien ändern und sieht Aktualisierungen. Das gilt auch für vorhandene Dateien in Unterordnern.',
+  'Kan bewerken': 'Kann bearbeiten',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Wähle einen Zeitpunkt innerhalb der nächsten 90 Tage.',
+  'Delen via e-mailcode': 'Per E-Mail teilen',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Bitte den Empfänger, in OciServe „E-Mail und Code“ auszuwählen.',
+  'Toegang intrekken': 'Zugriff entziehen',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Wer die Freigabe erhält, kann mit einem Code aus der E-Mail die gespeicherte Version ansehen und herunterladen.',
+  'Alleen lezen instellen': 'Auf „Nur lesen“ setzen',
   'Repository kiezen…': 'Repository auswählen…',
   'Schrijfrechten': 'Schreibrechte',
   'De forge antwoordt niet op tijd.':
@@ -736,8 +754,6 @@ const _dutchSourceAddDe = {
   'Vastgelegde versie': 'Feste Version',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Durch die Anpassung werden bestehende Freischaltungen ungültig. Empfänger müssen den Link erneut öffnen.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Nur lesen. Ohne Endzeit ist ein neuer Link sieben Tage gültig; maximal neunzig Tage.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Schreibgeschützter Schnappschuss. Nach dem Schließen oder Ablauf ist eine erneute Entsperrung erforderlich.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -780,8 +796,19 @@ const _dutchSourceAddDe = {
       'Der Kopiervorgang ist fehlgeschlagen. Wählen Sie den Link aus und kopieren Sie ihn manuell.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Links sind nur sichtbar, wenn sie erstellt oder gedreht werden. Durch das Anpassen werden bestehende Entsperrungen unterbrochen.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Lokale Kopie geöffnet. Durch das Speichern wird die OciServe-Datei nicht geändert.',
+  'Alleen-lezen': 'Schreibgeschützt',
+  'Laatst opgeslagen versie delen': 'Zuletzt gespeicherte Version teilen',
+  'Opslaan in OciServe': 'In OciServe speichern',
+  'Opgeslagen in OciServe.': 'In OciServe gespeichert.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Sie haben keine Schreibrechte für diese Datei.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Die Datei wurde in OciServe geändert. Ihre Änderungen wurden nicht gespeichert.',
+  'Opslaan in OciServe is mislukt.': 'Speichern in OciServe fehlgeschlagen.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Dieses Format kann nicht sicher zurückgeschrieben werden.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Beim Speichern sind weitere Änderungen entstanden. Speichern Sie erneut.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Melden Sie sich beim ursprünglichen OciServe-Server an.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -795,11 +822,8 @@ const _dutchSourceAddDe = {
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe konnte die Anfrage nicht abschließen. Überprüfen Sie die Verbindung und versuchen Sie es erneut.',
   'OciServe-deellink openen': 'Öffnen Sie den OciServe-Freigabelink',
-  'OciServe-deellinks beheren': 'Verwalten Sie OciServe-Freigabelinks',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Empfänger können die Dateien danach nicht mehr abrufen. Bereits heruntergeladene Kopien bleiben weiterhin bestehen.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Öffnen erstellt eine lokale Kopie. Durch das Speichern wird die Serverdatei nicht verändert.',
   'Optioneel wachtwoord': 'Optionales Passwort',
   'Passkeys beheren': 'Passkeys verwalten',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -4704,10 +4728,6 @@ const _dutchSourceAddDe = {
       'Die Zielfolie existiert nicht mehr — die Präsentation läuft hier einfach weiter.',
   'Bewerk deze dia als markdown-bron':
       'Diese Folie als Markdown-Quelle bearbeiten',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Dies ist eine Präsentation, keine Markdown-Datei. OciDeck kann sie in ein neues Deck importieren.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Dies ist eine Präsentation, keine Markdown-Datei. Aktivieren Sie das Modul „Importieren“, um sie in ein Deck umzuwandeln.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Die Schwachstellenliste (78): ID, Titel, MASVS-Kategorie, Plattform, die CWE-Verknüpfung und eine kurze Beschreibung. Plus eine Brücke von der alten Beta-Nummerierung (bis 0119) zu den kanonischen IDs, damit der MASTG-Querverweis weiterhin stimmt.',
   'Alle integraties': 'Alle Integrationen',

@@ -113,7 +113,9 @@ void presentDeck(
   if (slides.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(emptyAudienceReason(l10n, deck, forExport: false)),
+        content: CopyableMessage(
+          emptyAudienceReason(l10n, deck, forExport: false),
+        ),
       ),
     );
     return;

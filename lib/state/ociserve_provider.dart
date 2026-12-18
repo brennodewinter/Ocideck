@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ociserve_file_contract/ociserve_file_contract.dart'
+    show CatalogEntry;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -15,6 +17,7 @@ import '../models/ociserve_evidence_item.dart';
 import '../models/ociserve_exam.dart';
 import '../models/ociserve_exam_result.dart';
 import '../models/ociserve_models.dart';
+import '../models/ociserve_file_origin.dart';
 import '../models/ociserve_settings.dart';
 import '../models/ociserve_theme.dart';
 import '../models/playback.dart';
@@ -37,6 +40,7 @@ part 'ociserve_provider_exams.dart';
 part 'ociserve_provider_intake.dart';
 part 'ociserve_provider_evidence_items.dart';
 part 'ociserve_provider_account.dart';
+part 'ociserve_provider_files.dart';
 part 'ociserve_provider_skills.dart';
 part 'ociserve_provider_portfolio.dart';
 part 'ociserve_provider_certificates.dart';
@@ -878,6 +882,8 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
       if (identical(_refreshInFlight, refresh)) _refreshInFlight = null;
     }
   }
+
+  String? get _fileAccountId => state.authenticated ? state.account?.id : null;
 
   void _requireMembership(String organizationId) {
     if (!state.memberships.any(

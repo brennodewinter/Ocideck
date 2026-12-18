@@ -1538,6 +1538,24 @@ const _dutchSourceId = {
 };
 
 const _dutchSourceAddId = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Fitur berbagi melalui email tidak tersedia untuk organisasi ini.',
+  'Beheer in Keiko (nieuw tabblad)': 'Kelola di Keiko (tab baru)',
+  'Bestanden': 'Berkas',
+  'E-mailadres ontvanger': 'Alamat email penerima',
+  'Bewerken toestaan': 'Izinkan pengeditan',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Penerima dapat mengubah berkas asli dan melihat pembaruan. Ini juga berlaku untuk berkas yang sudah ada di subfolder.',
+  'Kan bewerken': 'Dapat mengedit',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Pilih waktu dalam 90 hari ke depan.',
+  'Delen via e-mailcode': 'Bagikan melalui email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Minta penerima memilih “Email dan kode” di OciServe.',
+  'Toegang intrekken': 'Cabut akses',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Penerima dapat menggunakan kode yang dikirim melalui email untuk melihat dan mengunduh versi yang tersimpan.',
+  'Alleen lezen instellen': 'Jadikan hanya baca',
   'Repository kiezen…': 'Pilih repositori…',
   'Schrijfrechten': 'Izin tulis',
   'De forge antwoordt niet op tijd.':
@@ -1646,8 +1664,6 @@ const _dutchSourceAddId = <String, String>{
   'Vastgelegde versie': 'Versi tetap',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Penyesuaian akan membatalkan pembukaan kunci yang ada. Penerima harus membuka kembali tautan tersebut.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Hanya baca. Tanpa batas waktu, tautan baru berlaku selama tujuh hari; maksimal sembilan puluh hari.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Cuplikan hanya-baca. Membuka kembali diperlukan setelah penutupan atau kedaluwarsa.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1689,8 +1705,19 @@ const _dutchSourceAddId = <String, String>{
       'Penyalinan gagal. Pilih dan salin tautan secara manual.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Tautan hanya terlihat saat dibuat atau diputar. Menyesuaikan jeda pembukaan kunci yang ada.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Salinan lokal dibuka. Menyimpan tidak mengubah file OciServe.',
+  'Alleen-lezen': 'Hanya baca',
+  'Laatst opgeslagen versie delen': 'Bagikan versi terakhir yang disimpan',
+  'Opslaan in OciServe': 'Simpan ke OciServe',
+  'Opgeslagen in OciServe.': 'Disimpan ke OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Anda tidak memiliki izin menulis ke berkas ini.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Berkas telah berubah di OciServe. Perubahan Anda tidak disimpan.',
+  'Opslaan in OciServe is mislukt.': 'Gagal menyimpan ke OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Format berkas ini tidak dapat ditimpa dengan aman.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Ada perubahan lain selama penyimpanan. Simpan lagi.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Masuk ke server OciServe asli.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1704,11 +1731,8 @@ const _dutchSourceAddId = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe tidak dapat menyelesaikan permintaan tersebut. Periksa koneksi dan coba lagi.',
   'OciServe-deellink openen': 'Buka tautan berbagi OciServe',
-  'OciServe-deellinks beheren': 'Kelola tautan berbagi OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Penerima tidak lagi dapat mengambil file setelahnya. Salinan yang sudah diunduh akan terus ada.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open membuat salinan lokal. Menyimpan tidak mengubah file server.',
   'Optioneel wachtwoord': 'Kata sandi opsional',
   'Passkeys beheren': 'Kelola kunci sandi',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5570,10 +5594,6 @@ const _dutchSourceAddId = <String, String>{
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'Slide tujuan sudah tidak ada — presentasi hanya melanjutkan dari sini.',
   'Bewerk deze dia als markdown-bron': 'Edit slide ini sebagai sumber markdown',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Ini presentasi, bukan berkas Markdown. OciDeck dapat mengimpornya ke deck baru.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Ini presentasi, bukan berkas Markdown. Aktifkan modul Impor untuk mengubahnya menjadi deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Daftar kelemahan (78): id, judul, kategori MASVS, platform, tautan CWE, dan deskripsi singkat. Ditambah jembatan dari penomoran beta lama (hingga 0119) ke id kanonik, sehingga referensi silang MASTG tetap sesuai.',
   'Alle integraties': 'Semua integrasi',

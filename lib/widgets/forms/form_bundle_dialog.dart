@@ -10,6 +10,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/form/form_bundle_make.dart';
 import '../../services/form/form_keys.dart' show FormKeyProblem, FormKeyService;
@@ -240,7 +241,10 @@ class _FormBundleDialogState extends State<FormBundleDialog> {
                         ..._fields(l10n, theme),
                       if (_message != null) ...[
                         const SizedBox(height: 16),
-                        Semantics(liveRegion: true, child: Text(_message!)),
+                        Semantics(
+                          liveRegion: true,
+                          child: CopyableMessage(_message!),
+                        ),
                       ],
                       if (_made != null) ..._fingerprint(l10n, theme),
                     ],

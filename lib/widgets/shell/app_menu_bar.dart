@@ -17,7 +17,7 @@ class AppMenuActions {
   /// opslag waar File → Opslaan op terugvalt wanneer er geen deck open is (een
   /// documenttabblad): zo werkt Cmd+S óók voor een document — vroeger hing dat
   /// aan de deck-only [AppDeckMenuActions.save], die er voor een document niet is.
-  final VoidCallback save;
+  final VoidCallback? save;
   final VoidCallback? find;
   final VoidCallback? findReplace;
 
@@ -100,6 +100,7 @@ class _AppPlatformMenuBarState extends State<AppPlatformMenuBar> {
     final deck = widget.deckActions;
     final signature = (
       l10n.locale,
+      widget.actions.save == null,
       widget.actions.find == null,
       widget.actions.findReplace == null,
       deck == null,
@@ -266,7 +267,7 @@ PlatformMenu _fileMenu(
           // Een deck slaat via zijn eigen opslag op; een documenttabblad (geen
           // deck) valt terug op de soort-agnostische opslag, zodat Cmd+S en dit
           // menu-item óók een document bewaren — in Visueel én Bron.
-          onSelected: deck?.save ?? actions.save,
+          onSelected: actions.save == null ? null : deck?.save ?? actions.save,
         ),
         PlatformMenuItem(
           label: l10n.t('export'),

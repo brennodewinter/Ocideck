@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../utils/error_snackbar.dart';
 import '../l10n/app_localizations.dart';
 import '../services/transcription/transcript_document.dart';
 import '../state/document_provider.dart';
@@ -134,7 +135,7 @@ class _TranscriptDocumentExtrasState
     final messenger = ScaffoldMessenger.maybeOf(context);
     messenger?.showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d('De transcripttekst is te groot om toe te passen.'),
         ),
       ),

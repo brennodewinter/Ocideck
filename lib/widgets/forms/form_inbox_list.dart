@@ -10,6 +10,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/form_issue_localization.dart';
 import '../../services/form/form_submission_actions.dart'
@@ -142,12 +143,15 @@ class _FormInboxListState extends State<FormInboxList> {
             if (_notice != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Semantics(liveRegion: true, child: Text(_notice!)),
+                child: Semantics(
+                  liveRegion: true,
+                  child: CopyableMessage(_notice!),
+                ),
               ),
             if (loaded.registerDamaged)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
+                child: CopyableMessage(
                   l10n.d(
                     'Het register kan niet worden gelezen. Herstel overview.md; de inzendingen staan hieronder zonder gegevens uit het register.',
                   ),
@@ -325,7 +329,7 @@ class _Detail extends StatelessWidget {
                   'De inhoud van deze inzending is verwijderd; alleen het record staat er nog.',
                 ),
               ),
-              FormStoredUnavailable() => Text(
+              FormStoredUnavailable() => CopyableMessage(
                 l10n.d(
                   'Deze inzending kan niet worden gelezen. Controleer de bestanden in de werkmap.',
                 ),

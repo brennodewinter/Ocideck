@@ -41,7 +41,7 @@ extension _CarouselActions on _ImageCarouselPickerState {
     if (result.truncated && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             context.l10n.d(
               'De afbeeldingenbibliotheek is te groot; alleen de nieuwste afbeeldingen worden getoond.',
             ),
@@ -62,7 +62,7 @@ extension _CarouselActions on _ImageCarouselPickerState {
             );
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: CopyableMessage(message)));
     }
   }
 
@@ -245,7 +245,7 @@ extension _CarouselActions on _ImageCarouselPickerState {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(autoTagSummary(l10n.d, result)),
+        content: CopyableMessage(autoTagSummary(l10n.d, result)),
         // Een actieknop maakt de melding standaard blijvend (persist) — hier
         // is acht tellen genoeg om "Ongedaan maken" te bereiken (#2149).
         duration: const Duration(seconds: 8),
@@ -386,9 +386,9 @@ extension _CarouselActions on _ImageCarouselPickerState {
         : updatedDeckFiles.length == 1
         ? '  ·  ${l10n.d('1 presentatiebestand bijgewerkt.')}'
         : '  ·  ${updatedDeckFiles.length} ${l10n.d('presentatiebestanden bijgewerkt.')}';
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('$removedText$filesText')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: CopyableMessage('$removedText$filesText')),
+    );
   }
 
   /// Voer het bevestigde opruimplan uit: metadata samenvoegen op de keeper,
@@ -621,7 +621,9 @@ extension _CarouselActions on _ImageCarouselPickerState {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.l10n.d('Kopiëren naar klembord mislukt.')),
+          content: CopyableMessage(
+            context.l10n.d('Kopiëren naar klembord mislukt.'),
+          ),
         ),
       );
     }
@@ -784,7 +786,7 @@ extension _CarouselActions on _ImageCarouselPickerState {
   void _showSnack(String message) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(SnackBar(content: CopyableMessage(message)));
   }
 }
 

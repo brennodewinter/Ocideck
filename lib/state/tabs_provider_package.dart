@@ -262,6 +262,7 @@ Future<OpenResult> _openPackageFromBytes(
   Uint8List bytes,
   String name, {
   String? remoteOrigin,
+  OciServeEdit? serverFile,
   LearningSessionRef? learningSession,
   String? initialAnchor,
   bool strictIntegrity = false,
@@ -307,12 +308,19 @@ Future<OpenResult> _openPackageFromBytes(
         ? _failOpen(notifier._ref, notifier.mounted, OpenFailure.corrupt)
         : OpenResult.unreadable;
   }
+  serverFile?.rememberPackage(entries);
   if (requireDocumentPackage ||
       entries.any((entry) => entry.name == documentPackageManifest)) {
     if (learningSession != null || password != null) {
       return _failOpen(notifier._ref, notifier.mounted, OpenFailure.corrupt);
     }
-    return _openDocumentPackageInMemory(notifier, bytes, entries, name);
+    return _openDocumentPackageInMemory(
+      notifier,
+      bytes,
+      entries,
+      name,
+      serverFile,
+    );
   }
   return _openLegacyPackageFromEntries(
     notifier,
@@ -321,6 +329,7 @@ Future<OpenResult> _openPackageFromBytes(
     learningSession: learningSession,
     initialAnchor: initialAnchor,
     remoteOrigin: remoteOrigin,
+    serverFile: serverFile,
   );
 }
 
@@ -331,6 +340,7 @@ Future<OpenResult> _openLegacyPackageFromEntries(
   required LearningSessionRef? learningSession,
   required String? initialAnchor,
   required String? remoteOrigin,
+  required OciServeEdit? serverFile,
 }) async {
   final mdEntry = FileService.mainMarkdownEntry(entries);
   if (mdEntry == null) return OpenResult.notAPresentation;
@@ -364,6 +374,7 @@ Future<OpenResult> _openLegacyPackageFromEntries(
         _placeDocumentTab(
           notifier,
           MarkdownDocument.parse(source, hasUtf8Bom: decoded.hasBom),
+          serverFile: serverFile,
         );
         return OpenResult.opened;
       } on WebAssetBudgetExceeded catch (e) {
@@ -430,6 +441,7 @@ Future<OpenResult> _openLegacyPackageFromEntries(
     notifier,
     deck,
     remoteOrigin: remoteOrigin,
+    serverFile: serverFile,
     learningSession: learningSession,
     index: initialIndex < 0 ? 0 : initialIndex,
     preserveThemeProfile: carriesPackagedProfile,
@@ -442,6 +454,7 @@ OpenResult _openDocumentPackageInMemory(
   Uint8List bytes,
   List<PackageEntry> entries,
   String name,
+  OciServeEdit? serverFile,
 ) {
   final package = readDocumentPackage(
     entries,
@@ -484,6 +497,7 @@ OpenResult _openDocumentPackageInMemory(
     _placeDocumentTab(
       notifier,
       document.withBody(body),
+      serverFile: serverFile,
       suggestedName: p.posix.basenameWithoutExtension(package.markdown.name),
     );
     return OpenResult.opened;

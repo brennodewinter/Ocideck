@@ -1561,6 +1561,24 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Η κοινοποίηση μέσω email δεν είναι διαθέσιμη για αυτόν τον οργανισμό.',
+  'Beheer in Keiko (nieuw tabblad)': 'Διαχείριση στο Keiko (νέα καρτέλα)',
+  'Bestanden': 'Αρχεία',
+  'E-mailadres ontvanger': 'Διεύθυνση email παραλήπτη',
+  'Bewerken toestaan': 'Να επιτρέπεται η επεξεργασία',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Ο παραλήπτης μπορεί να αλλάζει τα αρχικά αρχεία και να βλέπει ενημερώσεις. Αυτό ισχύει και για τα υπάρχοντα αρχεία σε υποφακέλους.',
+  'Kan bewerken': 'Μπορεί να επεξεργαστεί',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Επιλέξτε ημερομηνία και ώρα εντός των επόμενων 90 ημερών.',
+  'Delen via e-mailcode': 'Κοινοποίηση μέσω email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Ζητήστε από τον παραλήπτη να επιλέξει «Email και κωδικός» στο OciServe.',
+  'Toegang intrekken': 'Ανάκληση πρόσβασης',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Ο παραλήπτης μπορεί να δει και να κατεβάσει την αποθηκευμένη έκδοση με τον κωδικό που έλαβε μέσω email.',
+  'Alleen lezen instellen': 'Ορισμός μόνο για ανάγνωση',
   'Repository kiezen…': 'Επιλογή αποθετηρίου…',
   'Schrijfrechten': 'Δικαιώματα εγγραφής',
   'De forge antwoordt niet op tijd.':
@@ -1687,8 +1705,6 @@ const _dutchSourceAddEl = <String, String>{
   'Vastgelegde versie': 'Διορθωμένη έκδοση',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Η προσαρμογή θα ακυρώσει τα υπάρχοντα ξεκλειδώματα. Οι παραλήπτες πρέπει να ανοίξουν ξανά τον σύνδεσμο.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Μόνο για ανάγνωση. Χωρίς ώρα λήξης, ένας νέος σύνδεσμος ισχύει για επτά ημέρες. το πολύ ενενήντα ημέρες.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Στιγμιότυπο μόνο για ανάγνωση. Απαιτείται εκ νέου ξεκλείδωμα μετά το κλείσιμο ή τη λήξη.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1731,8 +1747,20 @@ const _dutchSourceAddEl = <String, String>{
       'Η αντιγραφή απέτυχε. Επιλέξτε και αντιγράψτε τον σύνδεσμο με μη αυτόματο τρόπο.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Οι σύνδεσμοι είναι ορατοί μόνο όταν δημιουργούνται ή περιστρέφονται. Η προσαρμογή διακόπτει τα υπάρχοντα ξεκλειδώματα.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Άνοιξε το τοπικό αντίγραφο. Η αποθήκευση δεν τροποποιεί το αρχείο OciServe.',
+  'Alleen-lezen': 'Μόνο ανάγνωση',
+  'Laatst opgeslagen versie delen':
+      'Κοινοποίηση της τελευταίας αποθηκευμένης έκδοσης',
+  'Opslaan in OciServe': 'Αποθήκευση στο OciServe',
+  'Opgeslagen in OciServe.': 'Αποθηκεύτηκε στο OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Δεν έχετε δικαίωμα εγγραφής σε αυτό το αρχείο.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Το αρχείο άλλαξε στο OciServe. Οι αλλαγές σας δεν αποθηκεύτηκαν.',
+  'Opslaan in OciServe is mislukt.': 'Η αποθήκευση στο OciServe απέτυχε.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Δεν είναι ασφαλής η αντικατάσταση αρχείου αυτής της μορφής.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Έγιναν επιπλέον αλλαγές κατά την αποθήκευση. Αποθηκεύστε ξανά.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Συνδεθείτε στον αρχικό διακομιστή OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1746,11 +1774,8 @@ const _dutchSourceAddEl = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'Το OciServe δεν μπόρεσε να ολοκληρώσει το αίτημα. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.',
   'OciServe-deellink openen': 'Ανοίξτε τον σύνδεσμο κοινής χρήσης OciServe',
-  'OciServe-deellinks beheren': 'Διαχείριση συνδέσμων κοινής χρήσης OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Οι παραλήπτες δεν θα μπορούν πλέον να ανακτούν αρχεία στη συνέχεια. Τα αντίγραφα που έχουν ήδη ληφθεί θα συνεχίσουν να υπάρχουν.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Το Open δημιουργεί ένα τοπικό αντίγραφο. Η αποθήκευση δεν αλλάζει το αρχείο διακομιστή.',
   'Optioneel wachtwoord': 'Προαιρετικός κωδικός πρόσβασης',
   'Passkeys beheren': 'Διαχείριση κλειδιών πρόσβασης',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5663,10 +5688,6 @@ const _dutchSourceAddEl = <String, String>{
       'Η διαφάνεια προορισμού δεν υπάρχει πλέον — η παρουσίαση απλώς συνεχίζεται εδώ.',
   'Bewerk deze dia als markdown-bron':
       'Επεξεργασία αυτής της διαφάνειας ως πηγή markdown',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Αυτή είναι μια παρουσίαση, όχι αρχείο Markdown. Το OciDeck μπορεί να την εισαγάγει σε ένα νέο deck.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Αυτή είναι μια παρουσίαση, όχι αρχείο Markdown. Ενεργοποιήστε τη μονάδα «Εισαγωγή» για να τη μετατρέψετε σε deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Ο κατάλογος αδυναμιών (78): id, τίτλος, κατηγορία MASVS, πλατφόρμα, ο σύνδεσμος CWE και μια σύντομη περιγραφή. Επιπλέον μια γέφυρα από την παλιά αρίθμηση beta (έως 0119) στα κανονικά id, ώστε η διασταυρούμενη αναφορά MASTG να παραμένει σωστή.',
   'Alle integraties': 'Όλες οι ενσωματώσεις',

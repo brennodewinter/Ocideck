@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/error_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/asr_server_profile.dart';
 import '../../../services/secret_store.dart';
@@ -686,7 +687,9 @@ class _TranscriptionServerSectionState
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(context.l10n.d('Instelling opslaan is mislukt.')),
+                content: CopyableMessage(
+                  context.l10n.d('Instelling opslaan is mislukt.'),
+                ),
               ),
             );
           }

@@ -27,10 +27,10 @@ import '../../state/deck_provider.dart';
 import '../../state/import_module_provider.dart';
 import '../../state/settings_provider.dart';
 import '../../state/tabs_provider.dart';
+import '../../state/ociserve_edit.dart';
 import '../../utils/error_snackbar.dart';
 import '../../utils/log.dart';
 import '../../utils/user_facing_error.dart';
-import '../dialogs/settings_dialog.dart';
 import '../dialogs/import_presentation_warning_dialog.dart';
 import '../dialogs/oversized_import_warning_dialog.dart';
 import '../dialogs/import_decision_dialog.dart';
@@ -69,6 +69,7 @@ Future<void> importPresentation(
   BuildContext context,
   WidgetRef ref, {
   PickedPresentation? fileOverride,
+  OciServeFileSource? server,
   List<PickedPresentation>? filesOverride,
   String? targetDirectoryOverride,
   PathExistsProbe? pathExists,
@@ -76,15 +77,12 @@ Future<void> importPresentation(
   final proceed = await showPresentationImportWarning(context);
   if (!proceed || !context.mounted) return;
 
-  final l10n = context.l10n;
-  final messenger = ScaffoldMessenger.of(context);
-
   final picked =
       filesOverride ??
       (fileOverride != null
           ? [fileOverride]
           : await _pickPresentations(
-              l10n,
+              context.l10n,
               initialDirectory: ref.read(settingsProvider).homeDirectory,
             ));
   if (picked == null || picked.isEmpty || !context.mounted) return;
@@ -99,7 +97,17 @@ Future<void> importPresentation(
     );
     return;
   }
-  final chosen = picked.first;
+  await _importSinglePresentation(context, ref, picked.first, server);
+}
+
+Future<void> _importSinglePresentation(
+  BuildContext context,
+  WidgetRef ref,
+  PickedPresentation chosen,
+  OciServeFileSource? server,
+) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
 
   // De 512 MiB-bronlimiet is een zachte grens: een legitiem grote presentatie
   // mag er niet op stuklopen. Overschrijdt het bestand hem, dan vraagt de
@@ -160,6 +168,12 @@ Future<void> importPresentation(
   // technische detail zelf (kopieerbaar, met Sluiten-knop) — hier hoeven we
   // geen vage snackbar meer achteraan te zetten.
   if (prepared == null) return;
+
+  // Openen, slepen en een OciServe-link delen deze route. Pas als de
+  // importeur een presentatie heeft gelezen, mag de module ook voor de
+  // volgende keer aan. Een afgebroken of onleesbaar bestand wijzigt niets.
+  await ref.read(importModuleProvider.notifier).enableForPresentation();
+  if (!context.mounted) return;
 
   if (prepared.sourceDeck.slides.isEmpty) {
     await _importEmptyTemplateStyle(context, ref, prepared, chosen.name);
@@ -223,6 +237,8 @@ Future<void> importPresentation(
     context,
     ref,
     deck: deck,
+    server: server,
+    source: chosen,
     problemCount: built.problemSlides.length,
     messenger: messenger,
     l10n: l10n,
@@ -685,6 +701,8 @@ Future<void> _openImportedDeck(
   BuildContext context,
   WidgetRef ref, {
   required Deck deck,
+  required OciServeFileSource? server,
+  required PickedPresentation source,
   required int problemCount,
   required ScaffoldMessengerState messenger,
   required AppLocalizations l10n,
@@ -701,20 +719,27 @@ Future<void> _openImportedDeck(
       ? deck.copyWith(title: confirmedTitle)
       : deck;
 
-  ref.read(tabsProvider.notifier).newEmptyTab();
-  ref
-      .read(tabsProvider)
-      .current!
-      .deckNotifier
-      .loadDeck(
-        finalDeck,
-        isDirty: true,
-        preserveThemeProfile: preserveThemeProfile,
-      );
+  final tabs = ref.read(tabsProvider.notifier);
+  tabs.newEmptyTab();
+  final notifier = tabs.currentState.current!.deckNotifier;
+  notifier.loadDeck(
+    finalDeck,
+    isDirty: server == null,
+    preserveThemeProfile: preserveThemeProfile,
+  );
+  if (server != null) {
+    notifier.serverFile = OciServeEdit.imported(
+      source.name,
+      source.bytes,
+      source: server,
+      deck: notifier.currentState.deck,
+    );
+    refreshServerTab(tabs);
+  }
 
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         problemCount == 0
             ? '${l10n.d('Presentatie geïmporteerd.')} '
                   '($slideCount ${l10n.d('dia’s')})'
@@ -749,10 +774,14 @@ Future<void> _importQueue(
         targetDirectoryOverride ?? ref.read(settingsProvider).homeDirectory,
     pathExists: pathExists,
   );
-  if (summary == null || summary.outcomes.isEmpty) return;
+  if (summary == null || summary.outcomes.isEmpty || !context.mounted) return;
+  if (summary.succeeded > 0) {
+    await ref.read(importModuleProvider.notifier).enableForPresentation();
+    if (!context.mounted) return;
+  }
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         '${l10n.d('Presentaties geïmporteerd.')} '
         '(${summary.succeeded} ${l10n.d('geslaagd')}, '
         '${summary.failed} ${l10n.d('mislukt')}) '
@@ -813,109 +842,17 @@ String presentationImportLabel(AppLocalizations l10n) =>
     l10n.d('Presentaties importeren…');
 
 /// De bestandsextensies die de import kent (zonder punt). Eén bron voor de
-/// bestandskiezer én voor de herkenning bij een mislukte "Openen": groeit een
+/// bestandskiezer én voor de herkenning bij "Openen": groeit een
 /// importeur mee, dan groeien beide mee. Bewust formaat-loos in de teksten
 /// eromheen, zodat er niets te herzien valt als er een formaat bij komt.
 const presentationImportExtensions = ['pptx', 'potx', 'odp', 'key'];
 
 /// Herkent aan de bestandsnaam of dit een presentatie is die de import kan
-/// omzetten. Gebruikt bij een mislukte "Openen": koos de gebruiker eigenlijk
-/// een `.pptx`/`.potx`/`.odp`/`.key`, dan is een import de bedoeling — geen Markdown.
+/// omzetten. De importeur controleert vervolgens de inhoud.
 bool isImportablePresentationName(String name) {
   final dot = name.lastIndexOf('.');
   if (dot < 0) return false;
   return presentationImportExtensions.contains(
     name.substring(dot + 1).toLowerCase(),
   );
-}
-
-/// De uitweg die een mislukte "Openen" van een presentatie krijgt, in plaats
-/// van een doodlopende melding. `null` als [sourceName] geen presentatie is —
-/// dan blijft de gewone open-foutmelding staan.
-///
-/// Twee dingen: wát het is, en wát de gebruiker nu kan doen. Staat de module
-/// Importeren aan ([importModuleAvailable]), dan is dat "importeer hem meteen"
-/// ([startsImport] `true`). Staat hij uit, dan eerst aanzetten — de melding
-/// wijst naar de instellingen in plaats van de module stil aan te zetten.
-({String message, bool startsImport})? presentationOpenRescue(
-  AppLocalizations l10n,
-  String sourceName, {
-  required bool importModuleAvailable,
-}) {
-  if (!isImportablePresentationName(sourceName)) return null;
-  if (importModuleAvailable) {
-    return (
-      message: l10n.d(
-        'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.',
-      ),
-      startsImport: true,
-    );
-  }
-  return (
-    message: l10n.d(
-      'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.',
-    ),
-    startsImport: false,
-  );
-}
-
-/// De melding-met-uitweg als kant-en-klare [SnackBar], of `null` wanneer
-/// [sourceName] geen presentatie is (dan blijft de gewone open-fout staan).
-/// [onImport] converteert het al-gekozen bestand; [onOpenSettings] opent de
-/// instellingen om de module aan te zetten — welke van de twee de knop krijgt,
-/// bepaalt de module. De duur is ruimer dan standaard: dit is een "wat nu"-
-/// moment, de knop mag niet wegvallen terwijl de gebruiker nog leest.
-SnackBar? presentationOpenRescueSnackBar(
-  AppLocalizations l10n,
-  String sourceName, {
-  required bool importModuleAvailable,
-  required VoidCallback onImport,
-  required VoidCallback onOpenSettings,
-}) {
-  final rescue = presentationOpenRescue(
-    l10n,
-    sourceName,
-    importModuleAvailable: importModuleAvailable,
-  );
-  if (rescue == null) return null;
-  return SnackBar(
-    content: Text(rescue.message),
-    duration: const Duration(seconds: 8),
-    persist: false,
-    action: SnackBarAction(
-      label: rescue.startsImport ? l10n.d('Importeren') : l10n.t('settings'),
-      onPressed: rescue.startsImport ? onImport : onOpenSettings,
-    ),
-  );
-}
-
-/// Gesleepte presentatiebestanden verwerken. De bytes zijn al gelezen door de
-/// dropafhandeling (desktop uit het pad, web uit de drop), dus dit deelt de
-/// route met "Presentaties importeren…": staat de module Importeren aan, dan
-/// gaat het hele stel de import in — één bestand opent direct, meer gaan naar de
-/// wachtrij. Staat de module uit, dan dezelfde uitweg als bij "Openen": de
-/// melding wijst naar de instellingen in plaats van stil te importeren, zodat
-/// een standaard-uit module ook via slepen niet ongemerkt aangaat.
-Future<void> importDroppedPresentations(
-  BuildContext context,
-  WidgetRef ref,
-  List<PickedPresentation> presentations,
-) async {
-  if (presentations.isEmpty) return;
-  // Wacht op de geladen module-stand vóór de keuze: een sleep vlak na de start
-  // mag niet op de ladende default vallen en de import stil weigeren (#1209).
-  final revealed = await importModuleRevealedWhenReady(ref);
-  if (!context.mounted) return;
-  if (revealed) {
-    await importPresentation(context, ref, filesOverride: presentations);
-    return;
-  }
-  final bar = presentationOpenRescueSnackBar(
-    context.l10n,
-    presentations.first.name,
-    importModuleAvailable: false,
-    onImport: () {},
-    onOpenSettings: () => SettingsDialog.show(context),
-  );
-  if (bar != null) ScaffoldMessenger.of(context).showSnackBar(bar);
 }

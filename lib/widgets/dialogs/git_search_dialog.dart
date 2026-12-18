@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/git/deck_search.dart';
 import '../../services/git/git_forge.dart';
@@ -132,7 +133,7 @@ class _GitSearchDialogState extends State<GitSearchDialog> {
       );
     }
     if (_error != null) {
-      return Text(
+      return CopyableMessage(
         _error!,
         style: TextStyle(fontSize: 12, color: AppTheme.dangerFg),
       );

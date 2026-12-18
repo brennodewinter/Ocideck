@@ -222,8 +222,8 @@ see the [release downloads](https://pawprint.vigilis.online/LibreKAT/Ocideck/rel
 - **Start from a presentation you already have**: a PowerPoint, Keynote or
   Impress file can be converted into an editable OciDeck deck — see
   [Importing presentations](#importing-presentations-powerpoint-keynote-impress)
-  for what does and does not survive that conversion. It lives behind the
-  optional *Importeren* module, so you will not see it until you switch that on.
+  for details about the conversion. Opening a supported presentation
+  automatically enables the *Importeren* module.
 - **Open via URL**: choose **Open via URL…** — on the welcome screen, behind
   *Importeren…* in the `…` menu, or via the command palette — and paste the link
   to an `.md` file (opens as a presentation or a document) or an `.ocideck`
@@ -408,11 +408,19 @@ The network kinds are described in full below.
 Choose **OciServe files** on the welcome screen or use **File → OciServe**.
 Sign in using your system browser, choose your organisation, then open a
 Markdown file or `.ocideck` package. You can use a passkey if your server offers
-one. OciDeck opens a local copy. Saving in the editor does not write changes
-back to your organisation. Signing in with an organisation account in the
+one. With write access, **Save to OciServe** updates the original file.
+For **Read only** files, Save is disabled. If somebody has changed the file
+in the meantime, your edits stay in the tab. Open the latest version
+separately to compare them. Signing in with an organisation account in the
 browser requires OciServe support on the OciDeck site you use.
 
-If you have permission, choose **Share** beside a published file or folder.
+You can only share files you own. Open your file from **Files** in OciDeck Web and choose
+**Share last saved version** in the file bar. The sharing dialog opens in a
+new tab. Enter the recipient’s email address and set an expiry date and time.
+Access is read-only by default. Allow editing separately if needed. Save any
+changes you want to share before opening the dialog.
+
+If you have permission, choose **Share** beside a published file or folder you own.
 The link uses the version currently on the server. Choose an expiry and add a
 password if you need one. To open a link you received, use **Open via URL…**
 and enter the password if asked. Create a new link when the recipient needs
@@ -2229,15 +2237,10 @@ deck unchanged.
 
 **Presentaties importeren…** turns a PowerPoint (`.pptx`, or a `.potx` template
 containing sample slides), LibreOffice Impress (`.odp`) or Apple Keynote (`.key`)
-file into a real OciDeck deck: typed
-slides you can edit, in ordinary Marp Markdown, not a stack of pictures of
-somebody else's slides. It lives behind the **Importeren** module
-(**Instellingen → Uitbreidingen → Importeren**, off by default), so it appears
-once that module is switched on. *(Changed 2026-08-03, #1158: the Importeren
-module now covers only this presentation import; OpenKAT moved out to its own
-integration, described above.)* Unlike the OpenKAT import it reads the bytes of
-the file you picked rather than a folder on disk, so this one exists in the
-browser version too.
+file into editable slides in ordinary Marp Markdown. The **Importeren** module
+controls whether the menu item appears. Open a presentation to turn the module
+on automatically, or change it in **Instellingen → Uitbreidingen → Importeren**.
+This also works in your browser. OpenKAT has its own integration.
 
 **A PowerPoint template without slides becomes a reusable style.** Select the
 `.potx` through the same import action. OciDeck previews title, content and
@@ -2261,25 +2264,17 @@ through the menu of an open deck, so someone arriving with a `.pptx` found the
 document import instead, where presentations are greyed out because that road
 leads to `.docx`/`.odt`.)*
 
-**If you reach for "Openen…" instead, OciDeck points you the right way.**
-*(Added 2026-08-03, #1175.)* "Openen…" is for Markdown and `.ocideck` files, so
-picking a `.pptx`/`.potx`/`.odp`/`.key` there used to dead-end on "this file is not
-readable text — OciDeck opens Markdown", with no hint that an import even exists.
-Now that message recognises the presentation and offers a way out: with the
-**Importeren** module on, the notice carries an **Importeren** button that starts
-the conversion on the file you just picked — no need to find the menu item or
-choose the file again. With the module still off, it names what you chose and
-sends you to **Instellingen** to switch the module on, rather than silently
-enabling it.
+**Open the presentation directly.** Choose **Openen…**, select your file
+or click its name in OciServe. OciDeck starts the import with the selected
+file. If a conversion warning appears, choose **Importeren** to continue.
+When OciDeck recognises a valid presentation, it enables the module and saves
+this preference. Cancelling the warning or opening an unreadable file leaves
+your settings unchanged.
 
-**You can also drag presentations straight onto the window.** *(Added
-2026-08-03, #1175.)* Dropping one or more `.pptx`/`.potx`/`.odp`/`.key` files onto
-OciDeck sends them into the same import — one file opens directly, several go to
-the queue dialog (order and destination), exactly like the menu item. A mixed
-drop is fine: Markdown, images and presentations each take their own route. With
-the **Importeren** module off, a dropped presentation shows the same pointer to
-**Instellingen** rather than importing silently. Works on desktop and in the
-browser.
+**You can also drag presentations onto the window.** Drop one file to open
+it directly. Drop several to choose their order and destination in the import
+queue. You can combine Markdown, images and presentations in a single drop
+on desktop and in the browser.
 
 The format is decided by looking *inside* the file, not by the extension: a
 `.pptx` is recognised by the presentation part it always carries, an `.odp` by

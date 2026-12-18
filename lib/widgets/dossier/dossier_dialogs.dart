@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/document_dossier.dart';
 import '../../models/privacy_disposition.dart';
@@ -356,7 +357,7 @@ class _NumberDialogState extends State<_NumberDialog> {
           decoration: InputDecoration(
             labelText: l10n.d('Nummer'),
             helperText: l10n.d('Gebruik een positief getal.'),
-            errorText: _error,
+            error: copyableFieldError(_error),
           ),
           onChanged: (_) => setState(() => _error = null),
           onSubmitted: (_) => _submit(),
@@ -518,7 +519,8 @@ class _EntryDetailsDialogState extends State<_EntryDetailsDialog> {
                       'AI-voorstel ingevuld. Controleer en wijzig het voordat je opslaat.',
                     ),
                   ),
-                if (_suggestionError != null) Text(_suggestionError!),
+                if (_suggestionError != null)
+                  CopyableMessage(_suggestionError!),
                 const SizedBox(height: 12),
               ],
               TextField(
@@ -543,7 +545,7 @@ class _EntryDetailsDialogState extends State<_EntryDetailsDialog> {
                 decoration: InputDecoration(
                   labelText: l10n.d('Documentdatum'),
                   hintText: l10n.d('JJJJ-MM-DD'),
-                  errorText: _dateError,
+                  error: copyableFieldError(_dateError),
                 ),
                 onChanged: (_) => setState(() => _dateError = null),
               ),

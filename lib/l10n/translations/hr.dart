@@ -1542,6 +1542,25 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Dijeljenje e-poštom nije dostupno ovoj organizaciji.',
+  'Beheer in Keiko (nieuw tabblad)':
+      'Upravljanje u aplikaciji Keiko (nova kartica)',
+  'Bestanden': 'Datoteke',
+  'E-mailadres ontvanger': 'Adresa e-pošte primatelja',
+  'Bewerken toestaan': 'Dopusti uređivanje',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Primatelj može mijenjati izvorne datoteke i vidjeti ažuriranja. To vrijedi i za postojeće datoteke u podmapama.',
+  'Kan bewerken': 'Može uređivati',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Odaberite datum i vrijeme u sljedećih 90 dana.',
+  'Delen via e-mailcode': 'Podijeli e-poštom',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Zamolite primatelja da u aplikaciji OciServe odabere „E-pošta i kôd”.',
+  'Toegang intrekken': 'Ukini pristup',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Primatelj može pregledati i preuzeti spremljenu verziju s pomoću koda koji primi e-poštom.',
+  'Alleen lezen instellen': 'Postavi samo za čitanje',
   'Repository kiezen…': 'Odaberite repozitorij…',
   'Schrijfrechten': 'Dozvole za pisanje',
   'De forge antwoordt niet op tijd.':
@@ -1665,8 +1684,6 @@ const _dutchSourceAddHr = <String, String>{
   'Vastgelegde versie': 'Fiksna verzija',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Podešavanje će poništiti postojeća otključavanja. Primatelji moraju ponovno otvoriti vezu.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Samo za čitanje. Bez vremena završetka, nova poveznica vrijedi sedam dana; maksimalno devedeset dana.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Snimka samo za čitanje. Potrebno je ponovno otključavanje nakon zatvaranja ili isteka.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1709,8 +1726,19 @@ const _dutchSourceAddHr = <String, String>{
       'Kopiranje nije uspjelo. Ručno odaberite i kopirajte vezu.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linkovi su vidljivi samo kada su kreirani ili rotirani. Podešavanjem se prekidaju postojeća otključavanja.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Otvorena lokalna kopija. Spremanjem se ne mijenja datoteka OciServe.',
+  'Alleen-lezen': 'Samo za čitanje',
+  'Laatst opgeslagen versie delen': 'Podijeli posljednju spremljenu verziju',
+  'Opslaan in OciServe': 'Spremi u OciServe',
+  'Opgeslagen in OciServe.': 'Spremljeno u OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Nemate pravo pisanja u ovu datoteku.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Datoteka je promijenjena u OciServeu. Vaše promjene nisu spremljene.',
+  'Opslaan in OciServe is mislukt.': 'Spremanje u OciServe nije uspjelo.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Ovaj se format datoteke ne može sigurno prepisati.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Tijekom spremanja napravljene su dodatne promjene. Spremite ponovno.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Prijavite se na izvorni OciServe poslužitelj.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1724,11 +1752,8 @@ const _dutchSourceAddHr = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe nije mogao ispuniti zahtjev. Provjerite vezu i pokušajte ponovno.',
   'OciServe-deellink openen': 'Otvorite OciServe link za dijeljenje',
-  'OciServe-deellinks beheren': 'Upravljajte vezama za dijeljenje OciServea',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Primatelji nakon toga više neće moći dohvatiti datoteke. Kopije koje su već preuzete i dalje će postojati.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open radi lokalnu kopiju. Spremanjem se ne mijenja datoteka poslužitelja.',
   'Optioneel wachtwoord': 'Neobavezna lozinka',
   'Passkeys beheren': 'Upravljanje pristupnim ključevima',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5573,10 +5598,6 @@ const _dutchSourceAddHr = <String, String>{
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'Ciljni slajd više ne postoji — prezentacija se ovdje jednostavno nastavlja.',
   'Bewerk deze dia als markdown-bron': 'Uredi ovaj slajd kao markdown izvor',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Ovo je prezentacija, a ne Markdown datoteka. OciDeck je može uvesti u novi deck.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Ovo je prezentacija, a ne Markdown datoteka. Uključite modul Uvezi da biste je pretvorili u deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Popis slabosti (78): id, naslov, MASVS kategorija, platforma, CWE poveznica i kratak opis. Uz to most od starog beta numeriranja (do 0119) do kanonskih id-ova, tako da unakrsna referenca MASTG i dalje odgovara.',
   'Alle integraties': 'Sve integracije',

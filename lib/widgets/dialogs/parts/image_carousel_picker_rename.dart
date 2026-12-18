@@ -37,7 +37,7 @@ extension _CarouselRename on _ImageCarouselPickerState {
     if (result.failure != null || result.newPath == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d(
               'Kon de afbeelding niet hernoemen. Bestaat er al een bestand met die naam?',
             ),
@@ -150,7 +150,7 @@ extension _CarouselRename on _ImageCarouselPickerState {
                             isDense: true,
                             filled: true,
                             fillColor: ImagePickerPalette.bg,
-                            errorText: errorText(),
+                            error: copyableFieldError(errorText()),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
                               borderSide: BorderSide(

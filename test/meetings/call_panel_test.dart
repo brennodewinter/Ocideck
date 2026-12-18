@@ -115,6 +115,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('De verbinding is verbroken.'), findsOneWidget);
+    expect(find.byIcon(Icons.copy_outlined), findsOneWidget);
     // The call controls are gone — you cannot mute a dead call.
     expect(find.byIcon(Icons.mic_off_outlined), findsNothing);
 
@@ -141,6 +142,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('De vergadering is beëindigd.'), findsOneWidget);
+    expect(find.byIcon(Icons.copy_outlined), findsNothing);
     await tester.tap(find.text('Sluiten'));
     await tester.pump();
     await tester.pump();

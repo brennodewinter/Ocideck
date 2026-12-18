@@ -128,6 +128,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   final SecretStore _secrets;
   final _SharedAppSettingsBinding _shared;
 
+  /// Een bestandsimport moet met de gekozen taal en stijlen beginnen.
+  Future<void> get ready => _shared._initialLoad;
+
   /// De opruimer voor wat een verbinding op schijf achterlaat. Injecteerbaar,
   /// zodat een test in een tijdelijke map kan kijken in plaats van in de echte
   /// app-supportmap van de gebruiker die de test draait.

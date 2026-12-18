@@ -2383,6 +2383,24 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Bu kuruluşta e-postayla paylaşım kullanılamıyor.',
+  'Beheer in Keiko (nieuw tabblad)': 'Yönetim için Keiko’yu aç (yeni sekme)',
+  'Bestanden': 'Dosyalar',
+  'E-mailadres ontvanger': 'Alıcının e-posta adresi',
+  'Bewerken toestaan': 'Düzenlemeye izin ver',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Alıcı orijinal dosyaları değiştirebilir ve güncellemeleri görebilir. Bu izin alt klasörlerdeki mevcut dosyalar için de geçerlidir.',
+  'Kan bewerken': 'Düzenleyebilir',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Önümüzdeki 90 gün içinde bir tarih ve saat seçin.',
+  'Delen via e-mailcode': 'E-postayla paylaş',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Alıcıdan OciServe’de “E-posta ve kod” seçeneğini seçmesini isteyin.',
+  'Toegang intrekken': 'Erişimi kaldır',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Alıcı, e-postayla gelen kodu kullanarak kaydedilen sürümü görüntüleyebilir ve indirebilir.',
+  'Alleen lezen instellen': 'Salt okunur yap',
   'Repository kiezen…': 'Depo seç…',
   'Schrijfrechten': 'Yazma izinleri',
   'De forge antwoordt niet op tijd.': 'Git sunucusu zamanında yanıt vermedi.',
@@ -2501,8 +2519,6 @@ const _dutchSourceAddTr = <String, String>{
   'Vastgelegde versie': 'Sabit versiyon',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Ayarlama mevcut kilit açma işlemlerini geçersiz kılacaktır. Alıcıların bağlantıyı yeniden açması gerekir.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Salt okunur. Bitiş zamanı olmadığında yeni bağlantı yedi gün boyunca geçerlidir; maksimum doksan gün.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Salt okunur anlık görüntü. Kapandıktan veya süresi dolduktan sonra yeniden kilit açma işlemi yapılması gerekir.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -2544,8 +2560,19 @@ const _dutchSourceAddTr = <String, String>{
       'Kopyalama başarısız oldu. Bağlantıyı manuel olarak seçip kopyalayın.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Bağlantılar yalnızca oluşturulduğunda veya döndürüldüğünde görünür. Ayarlama mevcut kilidi açar.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Yerel kopya açıldı. Kaydetme OciServe dosyasını değiştirmez.',
+  'Alleen-lezen': 'Salt okunur',
+  'Laatst opgeslagen versie delen': 'Son kaydedilen sürümü paylaş',
+  'Opslaan in OciServe': 'OciServe’e kaydet',
+  'Opgeslagen in OciServe.': 'OciServe’e kaydedildi.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Bu dosyaya yazma izniniz yok.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Dosya OciServe’de değişti. Değişiklikleriniz kaydedilmedi.',
+  'Opslaan in OciServe is mislukt.': 'OciServe’e kaydedilemedi.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Bu dosya biçiminin üzerine güvenle yazılamıyor.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Kaydetme sırasında başka değişiklikler yapıldı. Yeniden kaydedin.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Orijinal OciServe sunucusunda oturum açın.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -2558,11 +2585,8 @@ const _dutchSourceAddTr = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe isteği tamamlayamadı. Bağlantıyı kontrol edip tekrar deneyin.',
   'OciServe-deellink openen': 'OciServe paylaşım bağlantısını açın',
-  'OciServe-deellinks beheren': 'OciServe paylaşım bağlantılarını yönetin',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Alıcılar artık dosyaları daha sonra alamayacaktır. Halihazırda indirilmiş olan kopyalar mevcut olmaya devam edecektir.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open yerel bir kopya oluşturur. Kaydetmek sunucu dosyasını değiştirmez.',
   'Optioneel wachtwoord': 'İsteğe bağlı şifre',
   'Passkeys beheren': 'Geçiş anahtarlarını yönet',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -6375,10 +6399,6 @@ const _dutchSourceAddTr = <String, String>{
       'Hedef slayt artık yok — sunum burada yalnızca devam eder.',
   'Bewerk deze dia als markdown-bron':
       'Bu slaydı markdown kaynağı olarak düzenle',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Bu bir sunum, Markdown dosyası değil. OciDeck bunu yeni bir deck\'e aktarabilir.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Bu bir sunum, Markdown dosyası değil. Onu bir deck\'e dönüştürmek için İçe aktar modülünü açın.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Zayıflıklar listesi (78): id, başlık, MASVS kategorisi, platform, CWE bağlantısı ve kısa bir açıklama. Ayrıca eski beta numaralandırmasından (0119\'a kadar) kanonik id\'lere bir köprü, böylece MASTG çapraz referansı doğru kalır.',
   'Alle integraties': 'Tüm entegrasyonlar',

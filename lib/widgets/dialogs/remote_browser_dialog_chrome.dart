@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/user_facing_error.dart';
@@ -268,7 +269,7 @@ class RemoteBrowserMessage extends StatelessWidget {
           children: [
             Icon(icon, size: 36, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(height: 12),
-            Text(
+            CopyableMessage(
               text,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(

@@ -34,7 +34,9 @@ class EmptyFileSwitchBanner extends ConsumerWidget {
         ),
       ),
     };
-    if (!isEmpty) return const SizedBox.shrink();
+    if (!isEmpty || ref.watch(tabsProvider).current?.serverFile != null) {
+      return const SizedBox.shrink();
+    }
 
     final theme = Theme.of(context);
     final l10n = context.l10n;

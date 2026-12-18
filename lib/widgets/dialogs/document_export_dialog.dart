@@ -449,7 +449,7 @@ class _DocumentExportDialogState extends State<DocumentExportDialog> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        CopyableMessage(
           l10n.d(
             'De export is niet gelukt. Je document is niet gewijzigd; probeer het opnieuw of kies een ander formaat.',
           ),

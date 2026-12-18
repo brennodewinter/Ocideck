@@ -1563,6 +1563,24 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'A partilha por email não está disponível para esta organização.',
+  'Beheer in Keiko (nieuw tabblad)': 'Administração no Keiko (novo separador)',
+  'Bestanden': 'Ficheiros',
+  'E-mailadres ontvanger': 'Email do destinatário',
+  'Bewerken toestaan': 'Permitir edição',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'O destinatário pode alterar os ficheiros originais e ver as atualizações. Isto inclui os ficheiros já existentes nas subpastas.',
+  'Kan bewerken': 'Pode editar',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Escolha uma data e hora nos próximos 90 dias.',
+  'Delen via e-mailcode': 'Partilhar por email',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Peça ao destinatário que selecione «Email e código» no OciServe.',
+  'Toegang intrekken': 'Revogar acesso',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'O destinatário pode usar um código recebido por e-mail para ver e transferir a versão guardada.',
+  'Alleen lezen instellen': 'Definir como só de leitura',
   'Repository kiezen…': 'Escolher repositório…',
   'Schrijfrechten': 'Permissões de escrita',
   'De forge antwoordt niet op tijd.': 'O servidor Git não respondeu a tempo.',
@@ -1688,8 +1706,6 @@ const _dutchSourceAddPt = <String, String>{
   'Vastgelegde versie': 'Versão fixa',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'O ajuste invalidará os desbloqueios existentes. Os destinatários devem reabrir o link.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Somente leitura. Sem horário de término, um novo link é válido por sete dias; máximo noventa dias.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Instantâneo somente leitura. O re-desbloqueio é necessário após fechar ou expirar.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1732,8 +1748,19 @@ const _dutchSourceAddPt = <String, String>{
       'Falha na cópia. Selecione e copie o link manualmente.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Os links só ficam visíveis quando criados ou girados. O ajuste quebra os desbloqueios existentes.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Cópia local aberta. Salvar não modifica o arquivo OciServe.',
+  'Alleen-lezen': 'Só de leitura',
+  'Laatst opgeslagen versie delen': 'Partilhar a última versão guardada',
+  'Opslaan in OciServe': 'Guardar no OciServe',
+  'Opgeslagen in OciServe.': 'Guardado no OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Não tem permissão para escrever neste ficheiro.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'O ficheiro foi alterado no OciServe. As suas alterações não foram guardadas.',
+  'Opslaan in OciServe is mislukt.': 'Não foi possível guardar no OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Não é seguro substituir o ficheiro neste formato.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Foram feitas mais alterações durante a gravação. Guarde novamente.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Faça login no servidor OciServe original.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1746,11 +1773,8 @@ const _dutchSourceAddPt = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'A OciServe não conseguiu concluir a solicitação. Verifique a conexão e tente novamente.',
   'OciServe-deellink openen': 'Abra o link de compartilhamento do OciServe',
-  'OciServe-deellinks beheren': 'Gerenciar links de compartilhamento OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Os destinatários não poderão mais recuperar arquivos posteriormente. As cópias já baixadas continuarão a existir.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open faz uma cópia local. Salvar não altera o arquivo do servidor.',
   'Optioneel wachtwoord': 'Senha opcional',
   'Passkeys beheren': 'Gerir chaves de acesso',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5633,10 +5657,6 @@ const _dutchSourceAddPt = <String, String>{
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'O diapositivo de destino já não existe — a apresentação simplesmente continua aqui.',
   'Bewerk deze dia als markdown-bron': 'Editar este slide como fonte markdown',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Isto é uma apresentação, não um ficheiro Markdown. O OciDeck pode importá-la para um novo deck.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Isto é uma apresentação, não um ficheiro Markdown. Ative o módulo Importar para convertê-la num deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'A lista de fraquezas (78): id, título, categoria MASVS, plataforma, a ligação CWE e uma breve descrição. Além disso, uma ponte da antiga numeração beta (até 0119) para os id canónicos, para que a referência cruzada MASTG continue correta.',
   'Alle integraties': 'Todas as integrações',
