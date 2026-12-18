@@ -150,10 +150,125 @@ void main() {
       expect(writes, ['B']);
       expect(first.isDirty, isTrue);
       expect(first.documentNotifier!.currentState.document!.source, 'B');
+      // De balk toont de afwijzing blijvend naast de snackbar.
       expect(
         find.textContaining('Dit bestand is gewijzigd in OciServe.'),
+        findsWidgets,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
+    },
+  );
+
+  testWidgets(
+    'De bestandsbalk toont per bestand wat er met de opslag gebeurde',
+    (tester) async {
+      var allowed = true;
+      final tab = await open(
+        'status.md',
+        utf8.encode('Voor'),
+        write: (_) async => allowed ? 204 : 403,
+      );
+      await shell(tester);
+      tab.documentNotifier!.edit('Na');
+      await tester.pump();
+      expect(find.textContaining('Niet-opgeslagen wijzigingen'), findsWidgets);
+      await tester.tap(find.byKey(button));
+      await tester.pumpAndSettle();
+      // De snackbar noemt het bestand; de balk houdt de status blijvend vast.
+      expect(
+        find.textContaining('status.md is opgeslagen in OciServe.'),
         findsOneWidget,
       );
+      expect(find.textContaining('Opgeslagen in OciServe.'), findsOneWidget);
+      // Latere invoer laat weer zien dat er wijzigingen openstaan.
+      tab.documentNotifier!.edit('Later');
+      await tester.pump();
+      expect(find.textContaining('Niet-opgeslagen wijzigingen'), findsWidgets);
+      // Een geweigerde opslag blijft leesbaar bij de naam.
+      allowed = false;
+      await tester.pump();
+      await saveShortcut(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('U hebt geen schrijfrechten voor dit bestand.'),
+        findsWidgets,
+      );
+      // De statusregel staat in een live region voor schermlezers.
+      expect(
+        find.ancestor(
+          of: find.textContaining(
+            'U hebt geen schrijfrechten voor dit bestand.',
+          ),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && (w.properties.liveRegion ?? false),
+          ),
+        ),
+        findsWidgets,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
+    },
+  );
+
+  testWidgets(
+    'Een opslagopdracht tijdens een lopende opslag wordt beantwoord, niet ingepland',
+    (tester) async {
+      final confirmation = Completer<int>();
+      final secondWrites = <List<int>>[];
+      final first = await open(
+        'eerste.md',
+        utf8.encode('A'),
+        write: (_) => confirmation.future,
+      );
+      final second = await open(
+        'tweede.md',
+        utf8.encode('B'),
+        write: (bytes) async {
+          secondWrites.add(bytes);
+          return 204;
+        },
+      );
+      await shell(tester);
+      tabs.selectTab(0);
+      await tester.pumpAndSettle();
+      first.documentNotifier!.edit('A2');
+      await tester.pump();
+      await saveShortcut(tester);
+      await tester.pump();
+      expect(find.textContaining('Opslaan in OciServe'), findsWidgets);
+      tabs.selectTab(1);
+      await tester.pumpAndSettle();
+      second.documentNotifier!.edit('B2');
+      await tester.pump();
+      // De knop is uit, de sneltoets bereikt de opslag wel: geen stille return.
+      expect(tester.widget<TextButton>(find.byKey(button)).onPressed, isNull);
+      await saveShortcut(tester);
+      await tester.pump();
+      expect(
+        find.text(
+          'Bezig met opslaan. Nog een keer opslaan doet niets tot dit klaar is.',
+        ),
+        findsOneWidget,
+      );
+      expect(secondWrites, isEmpty);
+      expect(find.textContaining('Niet-opgeslagen wijzigingen'), findsWidgets);
+      confirmation.complete(204);
+      // De bevestiging wacht achter de "bezig met opslaan"-snackbar in de
+      // ScaffoldMessenger-wachtrij; diens hide-timer start pas als de
+      // entrance-animation klaar is, dus twee vensters.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(first.isDirty, isFalse);
+      expect(second.isDirty, isTrue);
+      // De bevestiging van eerste.md mag niet suggereren dat tweede.md klaar is.
+      expect(
+        find.textContaining('eerste.md is opgeslagen in OciServe.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Niet-opgeslagen wijzigingen'), findsWidgets);
       await tester.pumpWidget(const SizedBox.shrink());
       container.dispose();
     },
