@@ -8,6 +8,25 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+### Added
+
+- Een Markdown-bestand in de map `templates` van een bibliotheek is een eigen
+  sjabloon. Met `marp: true` is het een presentatie, anders een document.
+  **Bewaar als sjabloon** schrijft het open bestand daarheen en waarschuwt dat
+  de kopie ook persoonsgegevens meeneemt. Een documentsjabloon met
+  antwoordzones opent als invuldocument. Er wordt niets berekend en niets
+  automatisch genummerd (#3726).
+- Bij een OciServe-versieconflict kun je de actuele tekst bekijken en
+  bewust kiezen. Een verlopen sessie houdt het tabblad open tot je opnieuw
+  bent aangemeld. Een antwoord dat niet aankomt wordt niet stil opnieuw
+  verstuurd (#3713, #3714, #3716).
+- Relatieve afbeeldingen komen alleen uit de listing van dezelfde deling.
+  Een bestaande e-maildeling kan schrijfrecht krijgen. De balk zegt vooraf
+  of een bestand bewerkbaar of beperkt bewerkbaar is (#3715, #3717, #3718).
+- Het vastgezette OciServe-contract is het bestandsspecificatiebestand van
+  commit `e6c20ff`. De inhoudsroutes voor account en e-maildeling blijven
+  daarin benoemd, inclusief versie, sessie en schrijfrecht (#3719).
+
 ## [0.7.34] — 2026-12-17
 
 ### Fixed

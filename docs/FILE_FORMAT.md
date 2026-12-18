@@ -131,6 +131,15 @@ The folders `images/`, `logos/`, `themes/` (and `node_modules/`, `build/`,
 `.git/`, `.dart_tool/`) are skipped when OciDeck scans a folder for
 presentations.
 
+A library folder may contain `templates/`, next to `forms/`. OciDeck reads only
+the `.md` files directly in that folder. `marp: true` in the front matter marks
+a presentation template; any other file is a document template. Subfolders and
+hidden files (such as macOS `._name.md`) are ignored. The directory is created
+when you first save or import a template, or open it from Settings → Templates,
+not at startup. Relative
+paths inside the file stay relative. Two limits are deliberate: a template has
+no computed fields, and it does not number invoices or other sequences for you.
+
 > **Security — asset paths are confined to the project folder.** Because a
 > `.md` may come from an untrusted source, every asset reference
 > (`![](…)` images, `logoPath`, video/audio, chart `source`) is resolved

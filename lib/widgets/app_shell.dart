@@ -213,6 +213,7 @@ import 'forms/form_intake_invitation_dialog.dart';
 import 'shell/document_import_action.dart';
 import 'shell/laya_slide_review.dart';
 import 'shell/new_document_action.dart';
+import 'shell/custom_template_actions.dart';
 import 'shell/openkat_import_action.dart';
 import 'shell/dropped_files.dart';
 import 'shell/presentation_import_action.dart';

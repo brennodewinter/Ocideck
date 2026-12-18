@@ -10,6 +10,9 @@ import 'package:path/path.dart' as p;
 
 import '../../l10n/app_localizations.dart';
 import '../../models/document_template.dart';
+import '../../models/markdown_kind.dart';
+import '../../platform/platform_features.dart';
+import '../../services/custom_template_library.dart';
 import '../../services/document_template_service.dart';
 import '../../state/settings_provider.dart';
 import '../../state/tabs_provider.dart';
@@ -17,6 +20,7 @@ import '../../utils/error_snackbar.dart';
 import '../../utils/safe_filename.dart';
 import '../dialogs/cpe_issue_dialog.dart';
 import '../dialogs/new_document_dialog.dart';
+import 'custom_template_actions.dart';
 
 /// Testhaak voor de aanmaak-aanroep achter de dialoog — zelfde reden als
 /// `debugImportTaskRunner` in document_import_action.dart: echte schijf-IO
@@ -31,9 +35,20 @@ Future<bool> Function(String? filePath)? debugNewDocumentRunner;
 /// geven.
 Future<void> newDocumentFromDialog(BuildContext context) async {
   final container = ProviderScope.containerOf(context);
+  final libraries = container.read(settingsProvider).libraries;
+  // Direct gescand en niet via de provider: die is autoDispose en heeft hier
+  // geen luisteraar, en deze dialoog wil sowieso de stand van nu.
   final choice = await NewDocumentDialog.show(
     context,
-    libraries: container.read(settingsProvider).libraries,
+    libraries: libraries,
+    customTemplates: supportsLocalProjectFolders
+        ? scanCustomTemplates(libraries).then(
+            (all) => [
+              for (final t in all)
+                if (t.offeredFor(MarkdownKind.document)) t,
+            ],
+          )
+        : null,
   );
   if (choice == null || !context.mounted) return;
   bool created;
@@ -41,10 +56,15 @@ Future<void> newDocumentFromDialog(BuildContext context) async {
   var total = 1;
   String? attemptedPath;
   try {
-    final source = await DocumentTemplateService().load(
-      choice.template,
-      choice.language,
-    );
+    final custom = choice.customTemplate;
+    // Een eigen documentsjabloon gaat ongewijzigd het nieuwe bestand in. Staat
+    // er een formulier in, dan opent de editor het vanzelf in de invulstand.
+    final source = custom != null
+        ? await readCustomTemplate(custom)
+        : await DocumentTemplateService().load(
+            choice.template,
+            choice.language,
+          );
     var documents = [(path: choice.path, source: source)];
     if (choice.template == DocumentTemplate.cpe) {
       if (!context.mounted) return;
@@ -87,6 +107,15 @@ Future<void> newDocumentFromDialog(BuildContext context) async {
       }
       completed++;
     }
+  } on CustomTemplateException catch (e) {
+    if (context.mounted) {
+      showErrorSnackBar(
+        ScaffoldMessenger.of(context),
+        context.l10n,
+        customTemplateLoadError(context.l10n, e),
+      );
+    }
+    return;
   } on Object {
     created = false;
   }

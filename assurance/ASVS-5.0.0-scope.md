@@ -55,10 +55,18 @@ De inventaris hieronder volgt de directe mappen en zelfstandige Dart-bestanden
 in `lib/services/`. Een wijziging vraagt om herziening van de geraakte
 hoofdstukken en het restrisico. Draai daarna
 `dart run tool/check_dated_claims.dart --write-assurance-inventory`.
+
+`custom_template_library.dart` leest en schrijft gewone Markdown in `templates/`
+van een bibliotheek. Dat is lokale opslag, geen nieuwe netwerkroute. De kopie
+kan persoonsgegevens bevatten; de dialoog zegt dat vóór het schrijven, en het
+bestand blijft in de bibliotheek (V14, geen nieuwe partij). Relatieve
+OciServe-bijlagen worden alleen opgehaald wanneer de listing van dezelfde
+deling ze al noemde. Dat blijft de bestaande OciServe-sessie (V12) en voegt
+geen sink toe.
 De dagelijkse controle meldt ook dossiers waarvan de review ouder dan
 180 dagen is.
 
-<!-- assurance-inventory service-modules: 208 a132b42b:50dc33cb:6dafdadc:eab20982:e16b43f2:fbbe08de:e9a70755:68ac9805 -->
+<!-- assurance-inventory service-modules: 209 86f73f8b:72bd58dc:e1381d5f:e82f3409:26fce163:95ae1b14:6464e2e1:21a262fa -->
 
 ## Waar het product strenger is dan de lat vraagt
 

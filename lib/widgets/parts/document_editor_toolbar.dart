@@ -703,6 +703,8 @@ class _DocEditorToolbar extends StatelessWidget {
             onReviewWithLaya();
           case 9:
             onExport();
+          case 10:
+            unawaited(saveDocumentAsTemplate(context));
         }
       },
       itemBuilder: (context) => [
@@ -737,6 +739,12 @@ class _DocEditorToolbar extends StatelessWidget {
           Icons.slideshow_outlined,
           l10n.d('Converteer naar presentatie…'),
         ),
+        // Alleen met een lokale bibliotheek: daar staat de map templates/.
+        if (supportsLocalProjectFolders &&
+            ProviderScope.containerOf(
+              context,
+            ).read(settingsProvider).libraries.isNotEmpty)
+          _item(10, Icons.file_copy_outlined, l10n.d('Bewaar als sjabloon…')),
         _item(
           4,
           Icons.upload_file_outlined,

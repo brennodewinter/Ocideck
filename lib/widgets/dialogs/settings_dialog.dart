@@ -15,6 +15,8 @@ import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'settings/browser_storage_section.dart';
+import 'settings/custom_templates_section.dart';
+import '../../state/custom_templates_provider.dart';
 import 'settings/chrome_font_size_slider.dart';
 import 'settings/privacy_profiles.dart';
 import 'settings/privacy_own_identity_field.dart';
@@ -898,6 +900,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           SettingsSection.privacy => _privacyTab(),
           SettingsSection.security => _securityTab(),
           SettingsSection.checklists => _checklistsTab(),
+          SettingsSection.templates => const CustomTemplatesSection(),
           SettingsSection.modules => _modulesTab(),
           SettingsSection.integrations => IntegrationsPanel(
             // AI en LibrePlan zijn koppelingen met een formulier dat bij

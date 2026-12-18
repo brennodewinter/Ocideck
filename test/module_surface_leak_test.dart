@@ -24,11 +24,13 @@ void main() {
   List<SettingsSection> nav({
     required bool revealed,
     required bool hasChecklists,
+    bool hasTemplates = false,
     bool integrationsAvailable = true,
     bool collaborationRevealed = false,
   }) => SettingsSection.navItems(
     infoSafetyRevealed: revealed,
     hasChecklists: hasChecklists,
+    hasTemplates: hasTemplates,
     integrationsAvailable: integrationsAvailable,
     collaborationRevealed: collaborationRevealed,
   );
@@ -102,6 +104,20 @@ void main() {
     final infoUit = nav(revealed: false, hasChecklists: false);
     expect(infoUit, isNot(contains(SettingsSection.checklists)));
     expect(infoUit, contains(SettingsSection.integrations));
+  });
+
+  test('het tabblad Sjablonen volgt dezelfde regel: tonen zodra er een is', () {
+    // Eigen sjablonen (#3726) staan in de map templates/ van een bibliotheek;
+    // zonder één sjabloon is het tabblad ruis, met één is het de plek om ze te
+    // zien en er meer te importeren.
+    expect(
+      nav(revealed: false, hasChecklists: false),
+      isNot(contains(SettingsSection.templates)),
+    );
+    expect(
+      nav(revealed: false, hasChecklists: false, hasTemplates: true),
+      contains(SettingsSection.templates),
+    );
   });
 
   test('een leeg sjabloon telt als aanwezig werk', () {

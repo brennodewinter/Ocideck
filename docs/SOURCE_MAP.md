@@ -11,12 +11,23 @@ flows) with a *what-is-this-file* lookup. For the on-disk file format see
 
 - `lib/models/ociserve_file_origin.dart` — credential-free, session-only provenance for a local copy of an organization file or public snapshot.
 - `lib/services/file/ociserve_import_save.dart` — updates unambiguous text values in an imported file and checks the result with its original importer.
+- `lib/services/file/ociserve_outcome.dart` — decides whether an uncertain save is the sent revision, still the old one, a conflict, or unverifiable.
+- `lib/services/file/ociserve_assets.dart` — resolves a relative image only to a file that the same share listing already named.
 - `lib/state/ociserve_edit.dart` — holds the writable source and revision for one open OciServe file.
-- `lib/widgets/shell/ociserve_save.dart` — shows the remote file and its save options and writes changes to the corresponding OciServe tab.
+- `lib/widgets/shell/ociserve_save.dart` — shows the remote file, whether it is fully or only partly editable, and writes changes to the corresponding OciServe tab.
+- `lib/widgets/shell/ociserve_conflict.dart` — login, conflict and unconfirmed-save choices; nothing is written again without one of those buttons.
 - `lib/widgets/dialogs/ociserve_file_browser.dart` — tenant catalog and isolated public snapshot browser, with paging, breadcrumbs and cancellation.
-- `lib/widgets/dialogs/ociserve_file_shares.dart` — explicit link issue/copy, password and expiry options, conflict recovery, rotation and revocation.
+- `lib/widgets/dialogs/ociserve_file_shares.dart` — explicit link issue/copy, password and expiry options, granting or removing write access, conflict recovery, rotation and revocation.
 - `lib/widgets/dialogs/ociserve_passkeys_button.dart` — provider-capability-driven account action; the notifier binds its destination to the authenticated issuer.
 - `lib/widgets/shell/ociserve_file_actions.dart` — file-opening and share-URL routing before generic import; safe provenance after the existing bytes gate.
+
+## Own templates
+
+- `lib/services/custom_template_library.dart` — reads and writes ordinary `.md` files in `templates/` under a library. `marp: true` is a presentation; anything else is a document.
+- `lib/state/custom_templates_provider.dart` — rescans those folders when the new-presentation picker or the settings page opens. Empty on the web. The new-document dialog scans directly, without the provider.
+- `lib/widgets/dialogs/save_as_template_dialog.dart` — asks for the library and the name, and warns that the copy includes personal data.
+- `lib/widgets/dialogs/settings/custom_templates_section.dart` — lists the templates that were found, and opens or imports into the folder.
+- `lib/widgets/shell/custom_template_actions.dart` — save, import and the sentences for a file that could not be used.
 
 ## Extension consent and browser storage
 
@@ -1586,7 +1597,8 @@ OciDeck's own XMPP-over-WebSocket client (no fork — own code over a dependency
 - `marp_compat_dialog.dart` — Save warning for an incompatible Marp report; lets the author continue or opens full-deck Markdown so line-numbered findings can be repaired.
 - `scan_library_dialog.dart` — Scans well-known locations for editable Markdown files. Presentations (OciDeck theme first) come before documents, each row carries its kind, and the same kind filter and optional preview as `open_presentation_dialog.dart`.
 - `settings_dialog.dart` — Sidebar settings (theme colours, fonts, cockpit,
-  Opslag, Licentie en Privacy, Beveiliging, Checklists, and an "Over OciDeck"
+  Opslag, Licentie en Privacy, Beveiliging, Checklists, Sjablonen once a
+  library contains one, and an "Over OciDeck"
   screen); tab bodies live in `parts/settings_dialog_*.dart` (the Checklists tab
   managing user checklist templates is `parts/settings_dialog_checklists.dart`;
   the table house style is split in two by kind — its colours sit with the other

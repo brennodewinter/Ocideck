@@ -205,6 +205,9 @@ List<SettingsSection> _visibleNavSections(
 ) => SettingsSection.navItems(
   infoSafetyRevealed: state.ref.watch(infoSafetyRevealProvider),
   hasChecklists: state.ref.watch(settingsProvider).customChecklists.isNotEmpty,
+  hasTemplates:
+      !supportsLocalProjectFolders ||
+      (state.ref.watch(customTemplatesProvider).value?.isNotEmpty ?? false),
   // Het tabblad Integraties hangt sinds #1158 aan de beschikbaarheid van een
   // koppeling, niet aan de schakelaar: de schakelaar per integratie leeft
   // óp dat tabblad, dus het moet er zijn zodra er iets aan te zetten valt.
