@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/settings.dart';
 import '../../services/import/logo_detection.dart';
@@ -182,9 +183,11 @@ class _ImportTemplateStyleDialogState extends State<ImportTemplateStyleDialog> {
                 autofocus: true,
                 decoration: InputDecoration(
                   labelText: l10n.d('Naam van stijl'),
-                  errorText: widget.existingNames.contains(_name.text.trim())
-                      ? l10n.d('Deze stijlnaam bestaat al.')
-                      : null,
+                  error: copyableFieldError(
+                    widget.existingNames.contains(_name.text.trim())
+                        ? l10n.d('Deze stijlnaam bestaat al.')
+                        : null,
+                  ),
                 ),
               ),
             ],

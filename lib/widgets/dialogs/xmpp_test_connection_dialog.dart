@@ -14,6 +14,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/xmpp_settings.dart';
 import '../../theme/app_theme.dart';
@@ -298,7 +299,12 @@ class _OutcomeView extends StatelessWidget {
       Icon(icon, size: 18, color: color),
       const SizedBox(width: 8),
       Expanded(
-        child: Text(text, style: TextStyle(fontSize: 12, color: color)),
+        child: icon == Icons.error_outline
+            ? CopyableMessage(
+                text,
+                style: TextStyle(fontSize: 12, color: color),
+              )
+            : Text(text, style: TextStyle(fontSize: 12, color: color)),
       ),
     ],
   );

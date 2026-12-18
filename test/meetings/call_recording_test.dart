@@ -157,6 +157,7 @@ void main() {
 
     expect(find.text('Opnemen en transcriberen'), findsOneWidget);
     expect(find.textContaining('geen aparte audiobron'), findsOneWidget);
+    expect(find.byIcon(Icons.copy_outlined), findsNothing);
     expect(find.text('Start opname'), findsNothing);
 
     await tester.tap(find.byTooltip('Dempen opheffen'));
@@ -498,6 +499,7 @@ void main() {
         find.textContaining('Je zit nog in de vergadering'),
         findsOneWidget,
       );
+      expect(find.byIcon(Icons.copy_outlined), findsOneWidget);
       expect(container.read(callRecordingProvider).capturedChunks, 0);
       expect(session.left, isFalse);
       expect(

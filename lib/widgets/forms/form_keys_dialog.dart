@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/platform_features.dart';
 import '../../services/file_service.dart' show pickDocumentExportDestination;
@@ -334,7 +335,7 @@ class _FormKeysDialogState extends ConsumerState<FormKeysDialog> {
               ),
               if (_message != null) ...[
                 const SizedBox(height: 16),
-                Semantics(liveRegion: true, child: Text(_message!)),
+                Semantics(liveRegion: true, child: CopyableMessage(_message!)),
               ],
               const SizedBox(height: 20),
               Align(
@@ -378,7 +379,7 @@ class _FormKeysDialogState extends ConsumerState<FormKeysDialog> {
       ),
     ],
     FormKeyUnreadable() => [
-      Text(
+      CopyableMessage(
         l10n.d(
           'De sleutelhanger kon niet worden gelezen (vergrendeld, of toegang geweigerd). Er is niets aangenomen en niets aangemaakt.',
         ),

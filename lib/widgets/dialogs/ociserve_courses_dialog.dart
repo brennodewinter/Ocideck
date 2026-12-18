@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../models/ociserve_models.dart';
 import '../../state/ociserve_provider.dart';
 import '../../state/tabs_provider.dart';
@@ -485,7 +486,10 @@ class _OciServeCoursesDialogState extends ConsumerState<OciServeCoursesDialog> {
         children: [
           Icon(icon, size: 44, color: palette.mutedText),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
+          if (action == null)
+            Text(message, textAlign: TextAlign.center)
+          else
+            CopyableMessage(message, textAlign: TextAlign.center),
           if (action != null) ...[const SizedBox(height: 14), action],
         ],
       ),

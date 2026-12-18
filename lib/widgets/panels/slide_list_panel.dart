@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import '../../utils/error_snackbar.dart';
 import '../../l10n/export_block_localization.dart';
 import '../../models/cvss_builder.dart';
 import '../../models/deck.dart';
@@ -895,7 +896,7 @@ class _SlideListPanelState extends ConsumerState<SlideListPanel> {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
+                      content: CopyableMessage(
                         l10n.d('Geen afbeelding op het klembord gevonden.'),
                       ),
                     ),

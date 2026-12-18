@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/asr_server_profile.dart';
 import '../../services/media/downloaded_media.dart';
@@ -326,7 +327,7 @@ class _YoutubeSourceDialogState extends ConsumerState<YoutubeSourceDialog> {
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(
+                  child: CopyableMessage(
                     youtubeSourceError(l10n, _error!),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
@@ -391,7 +392,7 @@ class _YoutubeSourceDialogState extends ConsumerState<YoutubeSourceDialog> {
           ],
         ),
       if (!_windowValid)
-        Text(
+        CopyableMessage(
           l10n.d('Ongeldige fragmentgrenzen.'),
           style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../utils/error_snackbar.dart';
 import '../../models/ociserve_models.dart';
 import '../../services/ociserve/ociserve_http.dart';
 import '../../state/ociserve_provider.dart';
@@ -352,7 +353,7 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
+            content: CopyableMessage(
               context.l10n.d(
                 'De koppeling is niet gelukt. Probeer het opnieuw.',
               ),
@@ -434,7 +435,7 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
+            content: CopyableMessage(
               context.l10n.d(
                 'Het intrekken is niet gelukt. Probeer het opnieuw.',
               ),
@@ -828,7 +829,7 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
       logError('OciServe: boeking bijwerken', error.runtimeType, stack);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_mutationError(context.l10n, error))),
+        SnackBar(content: CopyableMessage(_mutationError(context.l10n, error))),
       );
     } finally {
       if (mounted) setState(() => _actingOn = null);
@@ -863,7 +864,10 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
         children: [
           Icon(icon, size: 44, color: palette.mutedText),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
+          if (action == null)
+            Text(message, textAlign: TextAlign.center)
+          else
+            CopyableMessage(message, textAlign: TextAlign.center),
           if (action != null) ...[const SizedBox(height: 14), action],
         ],
       ),

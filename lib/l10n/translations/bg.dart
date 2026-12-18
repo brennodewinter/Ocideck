@@ -1557,6 +1557,24 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Споделянето по имейл не е достъпно за тази организация.',
+  'Beheer in Keiko (nieuw tabblad)': 'Управление в Keiko (нов раздел)',
+  'Bestanden': 'Файлове',
+  'E-mailadres ontvanger': 'Имейл адрес на получателя',
+  'Bewerken toestaan': 'Разрешаване на редактиране',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Получателят може да променя оригиналните файлове и да вижда актуализациите. Това важи и за съществуващите файлове в подпапките.',
+  'Kan bewerken': 'Може да редактира',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Изберете дата и час през следващите 90 дни.',
+  'Delen via e-mailcode': 'Споделяне по имейл',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Помолете получателя да избере „Имейл и код“ в OciServe.',
+  'Toegang intrekken': 'Отнемане на достъпа',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'С кода, получен по имейл, получателят може да преглежда и изтегля запазената версия.',
+  'Alleen lezen instellen': 'Задаване само за четене',
   'Repository kiezen…': 'Изберете хранилище…',
   'Schrijfrechten': 'Права за запис',
   'De forge antwoordt niet op tijd.': 'Git сървърът не отговори навреме.',
@@ -1679,8 +1697,6 @@ const _dutchSourceAddBg = <String, String>{
   'Vastgelegde versie': 'Фиксирана версия',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Корекцията ще обезсили съществуващите отключвания. Получателите трябва да отворят отново връзката.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Само за четене. Без краен час нова връзка е валидна седем дни; максимум деветдесет дни.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Моментна снимка само за четене. Необходимо е повторно отключване след затваряне или изтичане.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1722,8 +1738,19 @@ const _dutchSourceAddBg = <String, String>{
       'Неуспешно копиране. Изберете и копирайте връзката ръчно.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Връзките се виждат само когато са създадени или завъртани. Регулирането прекъсва съществуващите отключвания.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Отворено локално копие. Запазването не променя файла OciServe.',
+  'Alleen-lezen': 'Само за четене',
+  'Laatst opgeslagen versie delen': 'Споделяне на последната запазена версия',
+  'Opslaan in OciServe': 'Запазване в OciServe',
+  'Opgeslagen in OciServe.': 'Запазено в OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Нямате право да записвате в този файл.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Файлът е променен в OciServe. Промените ви не са запазени.',
+  'Opslaan in OciServe is mislukt.': 'Неуспешно запазване в OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Този файлов формат не може да бъде презаписан безопасно.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'По време на запазването бяха направени още промени. Запазете отново.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Влезте в оригиналния сървър на OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1736,12 +1763,8 @@ const _dutchSourceAddBg = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe не успя да изпълни заявката. Проверете връзката и опитайте отново.',
   'OciServe-deellink openen': 'Отворете връзката за споделяне на OciServe',
-  'OciServe-deellinks beheren':
-      'Управление на връзките за споделяне на OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Получателите вече няма да могат да извличат файлове след това. Вече изтеглените копия ще продължат да съществуват.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open прави локално копие. Запазването не променя сървърния файл.',
   'Optioneel wachtwoord': 'Парола по избор',
   'Passkeys beheren': 'Управление на ключове за достъп',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5613,10 +5636,6 @@ const _dutchSourceAddBg = <String, String>{
       'Целевият слайд вече не съществува — презентацията просто продължава оттук.',
   'Bewerk deze dia als markdown-bron':
       'Редактиране на този слайд като markdown източник',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Това е презентация, а не файл Markdown. OciDeck може да я импортира в нов дек.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Това е презентация, а не файл Markdown. Включете модула „Импортиране“, за да я преобразувате в дек.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Списъкът със слабости (78): id, заглавие, категория MASVS, платформа, връзката към CWE и кратко описание. Плюс мост от старото бета номериране (до 0119) към каноничните id, за да остане кръстосаната препратка към MASTG вярна.',
   'Alle integraties': 'Всички интеграции',

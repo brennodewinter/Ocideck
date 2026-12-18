@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/browser_deck_store.dart';
 import '../../services/file_service.dart';
@@ -78,7 +79,7 @@ Future<bool?> chooseBrowserSave(
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d(
               'Browseropslag mislukt. Download uw presentatie als bestand.',
             ),

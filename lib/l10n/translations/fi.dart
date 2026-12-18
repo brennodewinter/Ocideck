@@ -1538,6 +1538,24 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Tässä organisaatiossa ei voi jakaa sähköpostitse.',
+  'Beheer in Keiko (nieuw tabblad)': 'Hallinta Keikossa (uusi välilehti)',
+  'Bestanden': 'Tiedostot',
+  'E-mailadres ontvanger': 'Vastaanottajan sähköpostiosoite',
+  'Bewerken toestaan': 'Salli muokkaus',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Vastaanottaja voi muokata alkuperäisiä tiedostoja ja nähdä päivitykset. Tämä koskee myös alikansioissa jo olevia tiedostoja.',
+  'Kan bewerken': 'Voi muokata',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Valitse ajankohta seuraavien 90 päivän ajalta.',
+  'Delen via e-mailcode': 'Jaa sähköpostitse',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Pyydä vastaanottajaa valitsemaan OciServessä ”Sähköposti ja koodi”.',
+  'Toegang intrekken': 'Poista käyttöoikeus',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Vastaanottaja voi katsella ja ladata tallennetun version sähköpostitse saamallaan koodilla.',
+  'Alleen lezen instellen': 'Salli vain luku',
   'Repository kiezen…': 'Valitse tietovarasto…',
   'Schrijfrechten': 'Kirjoitusoikeudet',
   'De forge antwoordt niet op tijd.': 'Git-palvelin ei vastannut ajoissa.',
@@ -1660,8 +1678,6 @@ const _dutchSourceAddFi = <String, String>{
   'Vastgelegde versie': 'Kiinteä versio',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Säätäminen mitätöi olemassa olevat lukituksen avaukset. Vastaanottajien on avattava linkki uudelleen.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Vain luku. Ilman päättymisaikaa uusi linkki on voimassa seitsemän päivää; enintään yhdeksänkymmentä päivää.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Vain luku -tilanne. Lukitus on avattava uudelleen sulkemisen tai vanhenemisen jälkeen.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1703,8 +1719,19 @@ const _dutchSourceAddFi = <String, String>{
       'Kopiointi epäonnistui. Valitse ja kopioi linkki manuaalisesti.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Linkit näkyvät vain luotuina tai kierrettyinä. Säätäminen katkaisee olemassa olevat lukitukset.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Paikallinen kopio avattu. Tallentaminen ei muuta OciServe-tiedostoa.',
+  'Alleen-lezen': 'Vain luku',
+  'Laatst opgeslagen versie delen': 'Jaa viimeksi tallennettu versio',
+  'Opslaan in OciServe': 'Tallenna OciServeen',
+  'Opgeslagen in OciServe.': 'Tallennettu OciServeen.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Sinulla ei ole kirjoitusoikeutta tähän tiedostoon.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Tiedosto on muuttunut OciServessä. Muutoksiasi ei tallennettu.',
+  'Opslaan in OciServe is mislukt.': 'Tallennus OciServeen epäonnistui.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Tätä tiedostomuotoa ei voi korvata turvallisesti.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Tallennuksen aikana tehtiin lisää muutoksia. Tallenna uudelleen.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Kirjaudu sisään alkuperäiseen OciServe-palvelimeen.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1718,11 +1745,8 @@ const _dutchSourceAddFi = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe ei voinut suorittaa pyyntöä loppuun. Tarkista yhteys ja yritä uudelleen.',
   'OciServe-deellink openen': 'Avaa OciServe-jakolinkki',
-  'OciServe-deellinks beheren': 'Hallinnoi OciServe-jakolinkkejä',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Vastaanottajat eivät voi enää hakea tiedostoja jälkeenpäin. Jo ladatut kopiot ovat edelleen olemassa.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open tekee paikallisen kopion. Tallentaminen ei muuta palvelintiedostoa.',
   'Optioneel wachtwoord': 'Valinnainen salasana',
   'Passkeys beheren': 'Hallitse pääsyavaimia',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5571,10 +5595,6 @@ const _dutchSourceAddFi = <String, String>{
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'Kohdedia ei ole enää olemassa — esitys jatkuu tästä yksinkertaisesti eteenpäin.',
   'Bewerk deze dia als markdown-bron': 'Muokkaa tätä diaa markdown-lähteenä',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Tämä on esitys, ei Markdown-tiedosto. OciDeck voi tuoda sen uuteen deckiin.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Tämä on esitys, ei Markdown-tiedosto. Ota käyttöön Tuo-moduuli, niin voit muuntaa sen deckiksi.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Heikkouksien luettelo (78): id, otsikko, MASVS-luokka, alusta, CWE-linkitys ja lyhyt kuvaus. Lisäksi silta vanhasta beta-numeroinnista (aina 0119 asti) kanonisiin id-tunnuksiin, jotta MASTG-ristiviittaus pysyy paikkansapitävänä.',
   'Alle integraties': 'Kaikki integraatiot',

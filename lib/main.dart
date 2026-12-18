@@ -152,6 +152,9 @@ void main(List<String> args) {
     final intakeInvitation = webLocation == null
         ? null
         : intakeInvitationFromWebUrl(webLocation);
+    final webDeck = intakeInvitation == null
+        ? PendingWebDeck.capture(webLocation)
+        : null;
     if (intakeInvitation != null) {
       replaceAddressBar(webLocation!.removeFragment());
     }
@@ -284,12 +287,12 @@ void main(List<String> args) {
     await lexiconReady;
     logMilestone('privacylexicon');
 
-    _runOciDeck(intakeInvitation);
+    _runOciDeck(intakeInvitation, webDeck);
     _watchSession();
   }, (error, stack) => logError('Uncaught zone error', error, stack));
 }
 
-void _runOciDeck(String? intakeInvitation) {
+void _runOciDeck(String? intakeInvitation, PendingWebDeck? webDeck) {
   runApp(
     ProviderScope(
       overrides: [
@@ -297,7 +300,7 @@ void _runOciDeck(String? intakeInvitation) {
           (_) => platformSharedAppSettings(),
         ),
       ],
-      child: OciDeckApp(intakeInvitation: intakeInvitation),
+      child: OciDeckApp(intakeInvitation: intakeInvitation, webDeck: webDeck),
     ),
   );
 }

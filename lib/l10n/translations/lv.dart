@@ -1534,6 +1534,24 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Šai organizācijai kopīgošana pa e-pastu nav pieejama.',
+  'Beheer in Keiko (nieuw tabblad)': 'Pārvaldība lietotnē Keiko (jaunā cilnē)',
+  'Bestanden': 'Faili',
+  'E-mailadres ontvanger': 'Saņēmēja e-pasta adrese',
+  'Bewerken toestaan': 'Atļaut rediģēt',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Saņēmējs var mainīt sākotnējos failus un redzēt atjauninājumus. Tas attiecas arī uz esošajiem failiem apakšmapēs.',
+  'Kan bewerken': 'Var rediģēt',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Izvēlieties laiku nākamo 90 dienu laikā.',
+  'Delen via e-mailcode': 'Kopīgot pa e-pastu',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Lūdziet saņēmēju pakalpojumā OciServe izvēlēties “E-pasts un kods”.',
+  'Toegang intrekken': 'Atsaukt piekļuvi',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Saņēmējs var apskatīt un lejupielādēt saglabāto versiju, izmantojot e-pastā saņemto kodu.',
+  'Alleen lezen instellen': 'Atļaut tikai lasīšanu',
   'Repository kiezen…': 'Izvēlieties repozitoriju…',
   'Schrijfrechten': 'Rakstīšanas atļaujas',
   'De forge antwoordt niet op tijd.': 'Git serveris neatbildēja laikā.',
@@ -1657,8 +1675,6 @@ const _dutchSourceAddLv = <String, String>{
   'Vastgelegde versie': 'Fiksētā versija',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Pielāgošana padarīs spēkā esošās atbloķēšanas nederīgas. Adresātiem ir atkārtoti jāatver saite.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Tikai lasāms. Bez beigu laika jauna saite ir derīga septiņas dienas; maksimāli deviņdesmit dienas.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Tikai lasāms momentuzņēmums. Pēc aizvēršanas vai derīguma termiņa beigām ir nepieciešama atkārtota atbloķēšana.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1701,8 +1717,19 @@ const _dutchSourceAddLv = <String, String>{
       'Kopēšana neizdevās. Atlasiet un manuāli kopējiet saiti.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Saites ir redzamas tikai tad, kad tās ir izveidotas vai pagrieztas. Pielāgošana pārtrauc esošās atbloķēšanas iespējas.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Vietējā kopija ir atvērta. Saglabāšana nemaina OciServe failu.',
+  'Alleen-lezen': 'Tikai lasāms',
+  'Laatst opgeslagen versie delen': 'Kopīgot pēdējo saglabāto versiju',
+  'Opslaan in OciServe': 'Saglabāt OciServe',
+  'Opgeslagen in OciServe.': 'Saglabāts OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Jums nav tiesību rakstīt šajā failā.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Fails ir mainīts OciServe. Jūsu izmaiņas netika saglabātas.',
+  'Opslaan in OciServe is mislukt.': 'Neizdevās saglabāt OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Šo faila formātu nevar droši pārrakstīt.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Saglabāšanas laikā veiktas papildu izmaiņas. Saglabājiet vēlreiz.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Piesakieties oriģinālajā OciServe serverī.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1715,11 +1742,8 @@ const _dutchSourceAddLv = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe nevarēja pabeigt pieprasījumu. Pārbaudiet savienojumu un mēģiniet vēlreiz.',
   'OciServe-deellink openen': 'Atveriet OciServe koplietošanas saiti',
-  'OciServe-deellinks beheren': 'Pārvaldiet OciServe koplietošanas saites',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Pēc tam adresāti vairs nevarēs izgūt failus. Jau lejupielādētās kopijas turpinās pastāvēt.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open izveido lokālu kopiju. Saglabāšana nemaina servera failu.',
   'Optioneel wachtwoord': 'Izvēles parole',
   'Passkeys beheren': 'Pārvaldīt piekļuves atslēgas',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5559,10 +5583,6 @@ const _dutchSourceAddLv = <String, String>{
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'Mērķa slaids vairs neeksistē — prezentācija vienkārši turpinās šeit.',
   'Bewerk deze dia als markdown-bron': 'Rediģēt šo slaidu kā markdown avotu',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Šī ir prezentācija, nevis Markdown fails. OciDeck to var importēt jaunā dekā.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Šī ir prezentācija, nevis Markdown fails. Ieslēdziet moduli Importēt, lai pārvērstu to par deku.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Vājumu saraksts (78): id, nosaukums, MASVS kategorija, platforma, CWE saite un īss apraksts. Turklāt tilts no vecās beta numerācijas (līdz 0119) uz kanoniskajiem id, lai MASTG savstarpējā atsauce joprojām sakristu.',
   'Alle integraties': 'Visas integrācijas',

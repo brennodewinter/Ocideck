@@ -1,3 +1,4 @@
+import '../../utils/error_snackbar.dart';
 import '../../utils/image_limits.dart' show boundedFileImage;
 import 'dart:io';
 import 'dart:math' as math;

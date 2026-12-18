@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/markdown_table_codec.dart';
 import '../../services/table_sort.dart';
@@ -85,7 +86,7 @@ Future<String?> smartSortTable(
   if (!analysis.canSort) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d(
             'Deze kolom bevat nog geen waarden die op deze manier gesorteerd kunnen worden.',
           ),

@@ -189,7 +189,7 @@ Future<void> _insertMarkdownFileBody(_DocumentEditorScreenState s) async {
   if (picked == null || !s.mounted) return;
   void say(String message) => ScaffoldMessenger.of(
     s.context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  ).showSnackBar(SnackBar(content: CopyableMessage(message)));
   final content = decodeInsertableMarkdown(picked.bytes);
   if (content == null) {
     say(

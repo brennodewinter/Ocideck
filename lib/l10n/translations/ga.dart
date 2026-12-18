@@ -1566,6 +1566,24 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Níl comhroinnt trí ríomhphost ar fáil don eagraíocht seo.',
+  'Beheer in Keiko (nieuw tabblad)': 'Riarachán in Keiko (cluaisín nua)',
+  'Bestanden': 'Comhaid',
+  'E-mailadres ontvanger': 'Seoladh ríomhphoist an fhaighteora',
+  'Bewerken toestaan': 'Ceadaigh eagarthóireacht',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Is féidir leis an bhfaighteoir na comhaid bhunaidh a athrú agus nuashonruithe a fheiceáil. Baineann sé seo leis na comhaid atá sna fofhillteáin cheana féin freisin.',
+  'Kan bewerken': 'Is féidir eagarthóireacht a dhéanamh',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Roghnaigh am laistigh de na 90 lá atá romhainn.',
+  'Delen via e-mailcode': 'Comhroinn trí ríomhphost',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Iarr ar an bhfaighteoir “Ríomhphost agus cód” a roghnú in OciServe.',
+  'Toegang intrekken': 'Cúlghair an rochtain',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Is féidir leis an bhfaighteoir an leagan sábháilte a fheiceáil agus a íoslódáil le cód a sheoltar trí ríomhphost.',
+  'Alleen lezen instellen': 'Ceadaigh léamh amháin',
   'Repository kiezen…': 'Roghnaigh stór…',
   'Schrijfrechten': 'Ceadanna scríofa',
   'De forge antwoordt niet op tijd.': 'Níor fhreagair an freastalaí Git in am.',
@@ -1690,8 +1708,6 @@ const _dutchSourceAddGa = <String, String>{
   'Vastgelegde versie': 'Leagan seasta',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Déanfaidh coigeartú díghlasáil reatha neamhbhailí. Ní mór d’fhaighteoirí an nasc a athoscailt.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Léigh amháin. Gan am críochnaithe, tá nasc nua bailí ar feadh seacht lá; nócha lá ar a mhéad.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Léiriú inléite amháin. Tá gá le hathdhíghlasáil tar éis dúnadh nó dul in éag.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1734,8 +1750,20 @@ const _dutchSourceAddGa = <String, String>{
       'Theip ar an gcóipeáil. Roghnaigh agus cóipeáil an nasc de láimh.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Níl naisc le feiceáil ach amháin nuair a chruthaítear nó nuair a rothlaíonn siad. Má dhéantar é a choigeartú, briseann sé na díghlasálacha atá ann cheana féin.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Osclaíodh cóip áitiúil. Ní athraíonn an sábháil an comhad OciServe.',
+  'Alleen-lezen': 'Inléite amháin',
+  'Laatst opgeslagen versie delen':
+      'Comhroinn an leagan deireanach a sábháladh',
+  'Opslaan in OciServe': 'Sábháil in OciServe',
+  'Opgeslagen in OciServe.': 'Sábháilte in OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Níl cead agat scríobh sa chomhad seo.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Athraíodh an comhad in OciServe. Níor sábháladh d’athruithe.',
+  'Opslaan in OciServe is mislukt.': 'Níorbh fhéidir sábháil in OciServe.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Ní féidir comhad den chineál seo a fhorscríobh go sábháilte.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Rinneadh tuilleadh athruithe le linn an tsábhála. Sábháil arís.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Logáil isteach ar an bhfreastalaí OciServe bunaidh.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1748,11 +1776,8 @@ const _dutchSourceAddGa = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'Ní raibh OciServe in ann an t-iarratas a chomhlánú. Seiceáil an nasc agus bain triail eile as.',
   'OciServe-deellink openen': 'Oscail nasc comhroinnte OciServe',
-  'OciServe-deellinks beheren': 'Bainistigh naisc scaireanna OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Ní bheidh faighteoirí in ann comhaid a aisghabháil ina dhiaidh sin. Leanfaidh cóipeanna a íoslódáladh cheana de bheith ann.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Déanann Oscailte cóip áitiúil. Ní athraíonn an sábháil an comhad freastalaí.',
   'Optioneel wachtwoord': 'Focal faire roghnach',
   'Passkeys beheren': 'Bainistigh eochracha rochtana',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5657,10 +5682,6 @@ const _dutchSourceAddGa = <String, String>{
       'Níl an sprioc-sleamhnán ann a thuilleadh — leanann an cur i láthair ar aghaidh anseo go simplí.',
   'Bewerk deze dia als markdown-bron':
       'Cuir an sleamhnán seo in eagar mar fhoinse markdown',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Is cur i láthair é seo, ní comhad Markdown é. Is féidir le OciDeck é a iompórtáil isteach i ndeic nua.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Is cur i láthair é seo, ní comhad Markdown é. Cuir an modúl Iompórtáil ar siúl chun é a thiontú ina dheic.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Liosta na laigí (78): id, teideal, catagóir MASVS, ardán, an nasc CWE agus cur síos gairid. Chomh maith le sin, droichead ón sean-uimhriú béite (suas go 0119) go dtí na id canónacha, ionas go bhfanfaidh an chrostagairt MASTG ceart.',
   'Alle integraties': 'Gach comhtháthú',

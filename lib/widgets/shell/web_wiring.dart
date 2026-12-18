@@ -1,11 +1,7 @@
 part of '../app_shell.dart';
 
-/// Web-wiring rond formulieruitnodigingen, de `?deck=`-deeplink (#2826)
-/// en de postMessage-browserkoppeling (#2827). Losse top-level functies in
-/// dezelfde library — [_AppShellState] riep ze als methodes aan, maar ze
-/// dragen geen eigen widget-state en droegen alleen bij aan de omvang van
-/// die klasse. `isMounted` gaat mee als callback omdat een top-level
-/// functie zelf geen `mounted` heeft.
+/// Webkoppeling voor formulieruitnodigingen, de `?deck=`-deeplink (#2826)
+/// en postMessage (#2827).
 ///
 /// Het stuk dat UI én de openpoort raakt ([answerMarkdownTransfer]) staat
 /// apart als gewone library — een `part` is niet los te testen.
@@ -15,42 +11,83 @@ part of '../app_shell.dart';
 /// AppShell, en de bridge bewaakt geen UI-state.
 MarkdownTransferBridge? _markdownTransferBridge;
 
-/// Opent een vastgelegde formulieruitnodiging of de gewone `?deck=`-deeplink.
-Future<void> _openWebDeepLink(
-  BuildContext context,
-  WidgetRef ref,
-  bool Function() isMounted,
-  String? invitation,
-) async {
-  if (!isMounted()) return;
-  if (invitation == null) {
-    await _openDeckDeepLink(context, ref, isMounted);
-    return;
+/// De toestemmingspoort bouwt de shell pas na akkoord. Wacht vervolgens
+/// op de voorkeuren vóór we de keuze overnemen. Wordt de shell tijdens
+/// het wachten vervangen, dan kan de nieuwe shell de keuze nog oppakken.
+extension _WebLaunch on _AppShellState {
+  Future<void> _openWebDeepLink() async {
+    final invitation = widget.intakeInvitation;
+    if (invitation != null) {
+      await showFormIntakeInvitationDialog(
+        context,
+        initialLink: invitation,
+        onOpenPath: (path) =>
+            ref.read(tabsProvider.notifier).openFileByPath(path).then((_) {}),
+        onOpenText: (text, session) => ref
+            .read(tabsProvider.notifier)
+            .newDocumentFromMarkdown(text, intakeSession: session),
+      );
+      return;
+    }
+    final launch = widget.webDeck;
+    if (launch == null || !launch.pending) return;
+    try {
+      await ref.read(settingsProvider.notifier).ready;
+      if (!mounted) return;
+      final page = launch.take();
+      if (page != null) await _openDeckDeepLink(context, ref, page);
+    } catch (e, stack) {
+      // Ook na het sluiten van het licentiescherm hoort een fout zichtbaar
+      // te blijven. URL en bestandsinhoud horen niet in de log.
+      logError(
+        'OciDeck: openen via webkoppeling mislukt',
+        e.runtimeType,
+        stack,
+      );
+      if (mounted) {
+        showErrorSnackBar(
+          ScaffoldMessenger.of(context),
+          context.l10n,
+          context.l10n.d('Kon dit bestand niet openen.'),
+        );
+      }
+    } finally {
+      _finishWebLaunch();
+    }
   }
-  await showFormIntakeInvitationDialog(
-    context,
-    initialLink: invitation,
-    onOpenPath: (path) =>
-        ref.read(tabsProvider.notifier).openFileByPath(path).then((_) {}),
-    onOpenText: (text, session) => ref
-        .read(tabsProvider.notifier)
-        .newDocumentFromMarkdown(text, intakeSession: session),
-  );
 }
 
-/// Web-deeplink: `?deck=<url>` haalt de presentatie op en opent haar —
-/// één link deelt zo de app én de inhoud. De volledige importpoort
-/// (CORS/hulppunt, veiligheidsscan met alarm, marp-controle) blijft gelden.
+/// De adresbalk is geen opslag voor de openopdracht. Ook als de browser de
+/// geschiedenis niet laat aanpassen, moet het gekozen bestand nog openen.
+void _clearDeckLink(String url) {
+  if (!isWebPlatform) return;
+  try {
+    final current = Uri.base;
+    if (deckDeepLinkFrom(current) == url) {
+      replaceAddressBar(withoutDeckParam(current));
+    }
+  } catch (e) {
+    logWarning('OciDeck: adresbalk kon niet worden bijgewerkt', e.runtimeType);
+  }
+}
+
+/// Web-deeplink: kies de bestaande lees- of importroute voor de oorspronkelijke
+/// pagina. Een nadere navigatie kan de bron niet vervangen.
 Future<void> _openDeckDeepLink(
   BuildContext context,
   WidgetRef ref,
-  bool Function() isMounted,
+  Uri page,
 ) async {
-  if (!isWebPlatform || !isMounted()) return;
-  final deckUrl = deckDeepLinkFrom(Uri.base);
+  final deckUrl = deckDeepLinkFrom(page);
   if (deckUrl == null) return;
+  final file = OciServeFileSource.from(page, deckUrl);
+  if (file != null) {
+    _clearDeckLink(deckUrl);
+    await _openOciServeFile(context, ref, file);
+    return;
+  }
   if (isOciServeShareUrl(deckUrl)) {
-    replaceAddressBar(withoutDeckParam(Uri.base));
+    _clearDeckLink(deckUrl);
     await tryOpenOciServeShare(context, ref, deckUrl);
     return;
   }
@@ -62,8 +99,101 @@ Future<void> _openDeckDeepLink(
   // als extra tabblad. Bij een míslukte open blijft hij bewust staan:
   // dan is herladen om opnieuw te proberen juist het nuttige gedrag.
   if (result == OpenResult.opened) {
-    replaceAddressBar(withoutDeckParam(Uri.base));
+    _clearDeckLink(deckUrl);
   }
+}
+
+/// Bestanden levert een naam naast de bytes. Gebruik dezelfde poorten
+/// als bij kiezen en slepen, inclusief de importmodule en bevestiging.
+Future<void> _openOciServeFile(
+  BuildContext context,
+  WidgetRef ref,
+  OciServeFileSource source,
+) async {
+  int? status;
+  final file = await source.read(onStatus: (value) => status = value);
+  if (!context.mounted) return;
+  if (file == null) {
+    final l10n = context.l10n;
+    showErrorSnackBar(ScaffoldMessenger.of(context), l10n, switch (status) {
+      401 => l10n.d('Meld u opnieuw aan bij OciServe.'),
+      403 => l10n.d('U hebt geen toegang tot deze bestanden of deze actie.'),
+      _ => l10n.d('Kon dit bestand niet openen.'),
+    });
+    return;
+  }
+  final (:bytes, :name) = file;
+  final ext = p.posix.extension(name).toLowerCase();
+  if (ext == '.pdf') {
+    await _openPdfBytes(context, bytes, name);
+    return;
+  }
+  switch (droppedKind(name)) {
+    case DroppedKind.document:
+      await importDocument(context, fileOverride: file, server: source);
+      return;
+    case DroppedKind.presentation:
+      await importPresentation(
+        context,
+        ref,
+        fileOverride: file,
+        server: source,
+      );
+      return;
+    case DroppedKind.media:
+      if (await openMediaBytesIfMedia(context, bytes, name)) return;
+    case DroppedKind.image:
+      final accepted = prepareImportedImageBytes(bytes, name: name);
+      if (accepted != null) {
+        final image = ImageService.storeWebImage(accepted, name: name);
+        final path = image.path;
+        if (path == null) {
+          showErrorSnackBar(
+            ScaffoldMessenger.of(context),
+            context.l10n,
+            webAssetBudgetMessage(context.l10n),
+          );
+          return;
+        }
+        final tabs = ref.read(tabsProvider.notifier);
+        tabs.newDeckInNewTab(
+          stemOfFileName(name),
+          slides: [Slide.create(SlideType.image).copyWith(imagePath: path)],
+        );
+        final notifier = tabs.currentState.current!.deckNotifier;
+        notifier.serverFile = OciServeEdit.open(name, bytes, source: source);
+        final state = notifier.currentState;
+        notifier.markBrowserSaved(state.deck!, state.revision);
+        refreshServerTab(tabs);
+        return;
+      }
+    case DroppedKind.deck:
+    case null when ext == '.markdown' || ext == '.txt':
+      final result = await ref
+          .read(tabsProvider.notifier)
+          .openDeckFromBytes(
+            bytes,
+            name,
+            remoteOrigin: source.uri.toString(),
+            serverFile: OciServeEdit.open(name, bytes, source: source),
+          );
+      if (!context.mounted) return;
+      _reportOpenFailure(
+        ScaffoldMessenger.of(context),
+        context.l10n,
+        result,
+        reason: ref.read(openFailureProvider),
+      );
+      return;
+    case null:
+      break;
+  }
+  if (!context.mounted) return;
+  _reportOpenFailure(
+    ScaffoldMessenger.of(context),
+    context.l10n,
+    OpenResult.unreadable,
+  );
 }
 
 /// Start de postMessage-browserkoppeling (#2827): luistert naar een

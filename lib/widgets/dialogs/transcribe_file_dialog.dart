@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../meetings/call_audio_manifest.dart';
 import '../../meetings/call_recording.dart';
@@ -795,7 +796,10 @@ class _TranscribeFileDialogState extends ConsumerState<TranscribeFileDialog> {
     children: [
       Icon(Icons.error_outline, size: 20, color: AppTheme.red600),
       const SizedBox(height: 8),
-      Text(_errorText(l10n, _error), style: const TextStyle(fontSize: 13)),
+      CopyableMessage(
+        _errorText(l10n, _error),
+        style: const TextStyle(fontSize: 13),
+      ),
     ],
   );
 

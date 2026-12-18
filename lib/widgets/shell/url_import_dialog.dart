@@ -81,7 +81,7 @@ class _UrlImportDialogState extends State<_UrlImportDialog> {
             // adres is. Een leeg veld blijft stil.
             if (_controller.text.trim().isNotEmpty && !_isFetchable) ...[
               const SizedBox(height: 8),
-              Text(
+              CopyableMessage(
                 l10n.d(
                   'Voer een http(s)-adres met een servernaam in, bijvoorbeeld https://example.org/notities.md',
                 ),

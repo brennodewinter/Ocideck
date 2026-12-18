@@ -291,11 +291,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
       // Uitgeschakeld zolang er een opslag loopt: de knop deed er tot nu toe
       // niets aan af dat een tweede poging stil werd genegeerd, en zag er dus
       // uit alsof er niets gebeurde.
-      IconButton(
-        tooltip: labelWithShortcut(l10n, 'Opslaan', 'S'),
-        icon: const Icon(Icons.save_outlined, size: 18),
-        onPressed: ref.watch(saveProgressProvider) == null ? _saveDeck : null,
-      ),
+      _deckSaveButton(ref, l10n, _saveDeck),
       const _ActionsDivider(),
       // ── Overig (minder vaak gebruikt) ───────────────────────────
       // De vergadering-ingang is een knop, geen permanent paneel: de
@@ -431,7 +427,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
     if (count == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d('Er zijn geen aangevinkte checklist-items om te legen.'),
           ),
         ),
@@ -529,7 +525,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             l10n.d(
               'Deze slide kan geen afbeelding ontvangen. Kies eerst een afbeeldingsslide.',
             ),
@@ -604,7 +600,9 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
     if (slides.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(emptyAudienceReason(l10n, deck, forExport: true)),
+          content: CopyableMessage(
+            emptyAudienceReason(l10n, deck, forExport: true),
+          ),
         ),
       );
       return;
@@ -770,7 +768,7 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
     if (blocking.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             '${context.l10n.d('Verzegelen kan pas als alle concepten en verplichte velden zijn afgerond. Nog te controleren op dia:')} ${blocking.join(', ')}',
           ),
         ),

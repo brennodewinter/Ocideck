@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 
@@ -153,13 +154,15 @@ class OpenKatStatusBanner extends StatelessWidget {
               Icon(icon, size: 20, color: foreground),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: foreground,
-                  height: 1.35,
-                ),
-              ),
+              child: kind == OpenKatStatusKind.error
+                  ? CopyableMessage(text, style: TextStyle(color: foreground))
+                  : Text(
+                      text,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: foreground,
+                        height: 1.35,
+                      ),
+                    ),
             ),
           ],
         ),

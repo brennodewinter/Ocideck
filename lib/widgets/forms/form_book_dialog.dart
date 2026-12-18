@@ -10,6 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/platform_features.dart';
 import '../../services/form/form_book.dart';
@@ -272,7 +273,7 @@ class _FormBookDialogState extends State<FormBookDialog> {
               ),
               if (_message != null) ...[
                 const SizedBox(height: 16),
-                Semantics(liveRegion: true, child: Text(_message!)),
+                Semantics(liveRegion: true, child: CopyableMessage(_message!)),
               ],
               const SizedBox(height: 20),
               _buttons(l10n, spec != null),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/question.dart';
 import '../../models/slide.dart';
@@ -494,7 +495,7 @@ class _QuestionEditorState extends State<QuestionEditor> {
           children: [
             Icon(Icons.error_outline, color: AppTheme.dangerFg, size: 32),
             const SizedBox(height: 8),
-            Text(
+            CopyableMessage(
               l10n.d('Ongeldige vraag'),
               style: TextStyle(
                 color: AppTheme.dangerFg,

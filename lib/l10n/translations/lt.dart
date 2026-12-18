@@ -1544,6 +1544,24 @@ const _dutchSourceLt = {
 };
 
 const _dutchSourceAddLt = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Ši organizacija negali bendrinti failų el. paštu.',
+  'Beheer in Keiko (nieuw tabblad)': 'Valdymas „Keiko“ (naujame skirtuke)',
+  'Bestanden': 'Failai',
+  'E-mailadres ontvanger': 'Gavėjo el. pašto adresas',
+  'Bewerken toestaan': 'Leisti redaguoti',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Gavėjas gali keisti pradinius failus ir matyti atnaujinimus. Tai taikoma ir poaplankiuose jau esantiems failams.',
+  'Kan bewerken': 'Gali redaguoti',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Pasirinkite datą ir laiką per artimiausias 90 dienų.',
+  'Delen via e-mailcode': 'Bendrinti el. paštu',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Paprašykite gavėjo sistemoje „OciServe“ pasirinkti „El. paštas ir kodas“.',
+  'Toegang intrekken': 'Atšaukti prieigą',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Gavėjas gali peržiūrėti ir atsisiųsti įrašytą versiją naudodamas el. paštu gautą kodą.',
+  'Alleen lezen instellen': 'Leisti tik skaityti',
   'Repository kiezen…': 'Pasirinkite saugyklą…',
   'Schrijfrechten': 'Rašymo teisės',
   'De forge antwoordt niet op tijd.': '„Git“ serveris laiku neatsakė.',
@@ -1666,8 +1684,6 @@ const _dutchSourceAddLt = <String, String>{
   'Vastgelegde versie': 'Fiksuota versija',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Pakoreguojant esami atrakinti bus negaliojantys. Gavėjai turi iš naujo atidaryti nuorodą.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Tik skaityti. Be pabaigos laiko nauja nuoroda galioja septynias dienas; daugiausia devyniasdešimt dienų.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Tik skaitoma momentinė nuotrauka. Uždarius arba pasibaigus galiojimo laikui, reikia iš naujo atrakinti.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1709,8 +1725,19 @@ const _dutchSourceAddLt = <String, String>{
       'Kopijuoti nepavyko. Pasirinkite ir nukopijuokite nuorodą rankiniu būdu.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Nuorodos matomos tik sukurtos arba pasuktos. Reguliuojant sulaužomi esami atrakinti.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Vietinė kopija atidaryta. Įrašant OciServe failas nepakeičiamas.',
+  'Alleen-lezen': 'Tik skaityti',
+  'Laatst opgeslagen versie delen': 'Bendrinti paskutinę išsaugotą versiją',
+  'Opslaan in OciServe': 'Įrašyti į „OciServe“',
+  'Opgeslagen in OciServe.': 'Įrašyta į „OciServe“.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Neturite teisės rašyti į šį failą.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Failas pakeistas „OciServe“. Jūsų pakeitimai neįrašyti.',
+  'Opslaan in OciServe is mislukt.': 'Nepavyko įrašyti į „OciServe“.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Šio formato failo negalima saugiai perrašyti.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Įrašant atlikta daugiau pakeitimų. Įrašykite dar kartą.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Prisijunkite prie pradinio OciServe serverio.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1724,11 +1751,8 @@ const _dutchSourceAddLt = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       '„OciServe“ negalėjo įvykdyti užklausos. Patikrinkite ryšį ir bandykite dar kartą.',
   'OciServe-deellink openen': 'Atidarykite „OciServe“ bendrinimo nuorodą',
-  'OciServe-deellinks beheren': 'Tvarkykite „OciServe“ bendrinimo nuorodas',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Vėliau gavėjai nebegalės nuskaityti failų. Jau atsisiųstos kopijos išliks.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open sukuria vietinę kopiją. Išsaugojimas nepakeičia serverio failo.',
   'Optioneel wachtwoord': 'Neprivalomas slaptažodis',
   'Passkeys beheren': 'Tvarkyti prieigos raktus',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5573,10 +5597,6 @@ const _dutchSourceAddLt = <String, String>{
       'Tikslinės skaidrės nebėra — pristatymas tiesiog tęsiasi čia.',
   'Bewerk deze dia als markdown-bron':
       'Redaguoti šią skaidrę kaip markdown šaltinį',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Tai pristatymas, o ne Markdown failas. „OciDeck“ gali jį importuoti į naują deką.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Tai pristatymas, o ne Markdown failas. Įjunkite modulį „Importuoti“, kad paverstumėte jį deku.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Silpnybių sąrašas (78): id, pavadinimas, MASVS kategorija, platforma, CWE nuoroda ir trumpas aprašymas. Be to, tiltas nuo senos beta numeracijos (iki 0119) iki kanoninių id, kad MASTG kryžminė nuoroda ir toliau atitiktų.',
   'Alle integraties': 'Visos integracijos',

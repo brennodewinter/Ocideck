@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/slide_quality_localization.dart';
 import '../../l10n/slide_quality_navigation.dart';
@@ -243,7 +244,7 @@ class _SlideQualityPanelState extends ConsumerState<SlideQualityPanel> {
           );
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(SnackBar(content: CopyableMessage(message)));
   }
 
   /// De assistent-acties die deze melding direct oplossen of de gebruiker

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/ai_client_service.dart';
 import '../../services/ai_security_gate.dart';
@@ -41,7 +42,7 @@ class _AiSuggestControlState extends State<AiSuggestControl> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     void toast(String message) =>
-        messenger.showSnackBar(SnackBar(content: Text(message)));
+        messenger.showSnackBar(SnackBar(content: CopyableMessage(message)));
 
     if (widget.hasExistingText) {
       final replace = await _confirmReplace(l10n);

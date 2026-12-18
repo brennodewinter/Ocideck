@@ -99,7 +99,7 @@ class _PreferredFontFieldState extends State<_PreferredFontField> {
         labelText: widget.label,
         helperText: widget.helper,
         helperMaxLines: 3,
-        errorText: _error,
+        error: copyableFieldError(_error),
         isDense: true,
       ),
     ),

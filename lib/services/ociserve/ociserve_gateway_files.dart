@@ -24,6 +24,8 @@ abstract interface class OciServeFilesApi {
     required String requestKey,
     DateTime? expiresAt,
     String password = '',
+    String? recipientEmail,
+    bool canWrite = false,
   });
   Future<ManagedFileShare> updateFileShare({
     required String accessToken,
@@ -33,6 +35,7 @@ abstract interface class OciServeFilesApi {
     String? password,
     bool clearPassword = false,
     bool rotate = false,
+    bool? canWrite,
   });
   Future<void> revokeFileShare({
     required String accessToken,
@@ -68,6 +71,22 @@ mixin _OciServeFiles on OciServeGatewayBase {
     required String organizationId,
     required CatalogEntry entry,
   }) async {
+    final opened = await openCatalogContent(
+      accessToken: accessToken,
+      organizationId: organizationId,
+      entry: entry,
+    );
+    return opened.bytes;
+  }
+
+  static final _fileTag = RegExp(r'^"[0-9a-f]{64}"$');
+
+  Future<({Uint8List bytes, String? writableVersion, bool canShare})>
+  openCatalogContent({
+    required String accessToken,
+    required String organizationId,
+    required CatalogEntry entry,
+  }) async {
     fileId(entry.id);
     _checkFileEntry(entry);
     final response = await _send(
@@ -86,7 +105,62 @@ mixin _OciServeFiles on OciServeGatewayBase {
       },
       cap: maxFileBytes,
     );
-    return _fileBytes(response, entry);
+    final version = response.headers['etag'];
+    final writable =
+        response.headers['x-ociserve-can-write'] == 'true' &&
+        version != null &&
+        _fileTag.hasMatch(version);
+    return (
+      bytes: _fileBytes(response, entry),
+      writableVersion: writable ? version : null,
+      canShare:
+          entry.canShare && response.headers['x-ociserve-can-share'] == 'true',
+    );
+  }
+
+  Future<({String version, bool canShare})> replaceCatalogContent({
+    required String accessToken,
+    required String organizationId,
+    required CatalogEntry entry,
+    required String version,
+    required Uint8List bytes,
+  }) async {
+    fileId(entry.id);
+    _checkFileEntry(entry);
+    if (!_fileTag.hasMatch(version)) {
+      throw const OciServeException('file_changed');
+    }
+    if (bytes.length > maxFileBytes) {
+      throw const OciServeException('response_too_large');
+    }
+    final response = await _send(
+      method: 'PUT',
+      accessToken: accessToken,
+      url: _api([
+        'organizations',
+        organizationId,
+        'files',
+        entry.id,
+        'content',
+      ]),
+      headers: {
+        'content-type': 'application/octet-stream',
+        'if-match': version,
+      },
+      body: bytes,
+      cap: 65536,
+    );
+    final next = response.headers['etag'];
+    if (response.statusCode != 204 ||
+        next == null ||
+        !_fileTag.hasMatch(next)) {
+      throw const OciServeException('invalid_response');
+    }
+    return (
+      version: next,
+      canShare:
+          entry.canShare && response.headers['x-ociserve-can-share'] == 'true',
+    );
   }
 
   @override
@@ -115,9 +189,17 @@ mixin _OciServeFiles on OciServeGatewayBase {
     required String requestKey,
     DateTime? expiresAt,
     String password = '',
+    String? recipientEmail,
+    bool canWrite = false,
   }) async {
     validateShareExpiry(expiresAt, DateTime.now().toUtc());
     validateSharePassword(password);
+    final recipient = recipientEmail == null
+        ? null
+        : validateShareRecipient(recipientEmail);
+    if (recipient == null ? canWrite : password.isNotEmpty) {
+      throw const FormatException('incompatible share options');
+    }
     final response = await _send(
       method: 'POST',
       accessToken: accessToken,
@@ -129,13 +211,21 @@ mixin _OciServeFiles on OciServeGatewayBase {
       body: utf8.encode(
         jsonEncode({
           'file_id': fileId,
+          'recipient_email': ?recipient,
+          if (recipient != null) 'can_write': canWrite,
           if (expiresAt != null)
             'expires_at': expiresAt.toUtc().toIso8601String(),
           if (password.isNotEmpty) 'password': password,
         }),
       ),
     );
-    return _managedShare(response, settings);
+    return _managedShare(
+      response,
+      settings,
+      rootId: fileId,
+      emailShare: recipient != null,
+      canWrite: canWrite,
+    );
   }
 
   @override
@@ -147,7 +237,17 @@ mixin _OciServeFiles on OciServeGatewayBase {
     String? password,
     bool clearPassword = false,
     bool rotate = false,
+    bool? canWrite,
   }) async {
+    if (!share.canShare || share.status != 'active') {
+      throw const OciServeException('forbidden', statusCode: 403);
+    }
+    // Een wachtwoord of linkrotatie trekt het e-mailrecht definitief in.
+    // Verander het type deling nooit als bijwerking van een aanpassing.
+    final linkOptions = rotate || clearPassword || password?.isNotEmpty == true;
+    if (share.emailShare ? linkOptions : canWrite != null) {
+      throw const FormatException('incompatible share options');
+    }
     fileId(share.id);
     validateShareExpiry(expiresAt, DateTime.now().toUtc());
     if (password != null) validateSharePassword(password);
@@ -163,10 +263,18 @@ mixin _OciServeFiles on OciServeGatewayBase {
           if (password != null && password.isNotEmpty) 'password': password,
           if (clearPassword) 'clear_password': true,
           if (rotate) 'rotate_link': true,
+          'can_write': ?canWrite,
         }),
       ),
     );
-    return _managedShare(response, settings);
+    return _managedShare(
+      response,
+      settings,
+      rootId: share.rootId,
+      shareId: share.id,
+      emailShare: share.emailShare,
+      canWrite: canWrite ?? share.canWrite,
+    );
   }
 
   @override
@@ -195,12 +303,22 @@ T _fileDecode<T>(T Function() decode) {
 
 ManagedFileShare _managedShare(
   OciServeHttpResponse response,
-  OciServeSettings settings,
-) {
+  OciServeSettings settings, {
+  required String rootId,
+  required bool emailShare,
+  required bool canWrite,
+  String? shareId,
+}) {
   return _fileDecode(() {
     final share = ManagedFileShare.fromJson(
       fileObject(jsonDecode(utf8.decode(response.body))),
     );
+    if (share.rootId != rootId ||
+        (shareId != null && share.id != shareId) ||
+        share.emailShare != emailShare ||
+        share.canWrite != canWrite) {
+      throw const FormatException('unexpected share response');
+    }
     if (share.link case final link?) {
       final parsed = FileShareLink.parse(link);
       if (parsed.origin.origin !=

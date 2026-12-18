@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform, visibleForTesting;
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/settings.dart';
 import '../../models/slide.dart';
@@ -556,12 +557,17 @@ class _WebsiteStyleDialogState extends State<WebsiteStyleDialog> {
         padding: const EdgeInsets.only(top: 8),
         child: Semantics(
           liveRegion: isError,
-          child: Text(
-            text,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: isError ? Theme.of(context).colorScheme.error : null,
-            ),
-          ),
+          child: isError
+              ? CopyableMessage(
+                  text,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                )
+              : Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: isError ? Theme.of(context).colorScheme.error : null,
+                  ),
+                ),
         ),
       );
 }

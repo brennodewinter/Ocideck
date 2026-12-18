@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/error_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/git/git_forge.dart';
 import '../../git_connection_feedback.dart';
@@ -98,7 +99,7 @@ class _GitRepositoryPickerState extends State<GitRepositoryPicker> {
             ),
             if (_busy) const LinearProgressIndicator(),
             if (error != null)
-              Text(
+              CopyableMessage(
                 gitConnectionFailure(l10n, error),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),

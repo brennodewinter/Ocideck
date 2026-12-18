@@ -24,7 +24,7 @@ Future<S3Connection?> _pickS3Connection(
 void _s3NotConfigured(BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         context.l10n.d(
           'Stel eerst een S3-bucket in bij Instellingen → Opslag.',
         ),

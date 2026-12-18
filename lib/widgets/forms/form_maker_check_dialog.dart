@@ -9,6 +9,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/form/form_book.dart';
 import '../../services/form/form_maker_check.dart';
@@ -308,9 +309,11 @@ class _FormMakerCheckDialogState extends State<FormMakerCheckDialog> {
                         controller: _address,
                         decoration: InputDecoration(
                           labelText: l10n.d('E-mailadres van de maker'),
-                          errorText: address.isNotEmpty && !_addressOk
-                              ? l10n.d('Dit is geen geldig e-mailadres.')
-                              : null,
+                          error: copyableFieldError(
+                            address.isNotEmpty && !_addressOk
+                                ? l10n.d('Dit is geen geldig e-mailadres.')
+                                : null,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -318,13 +321,18 @@ class _FormMakerCheckDialogState extends State<FormMakerCheckDialog> {
                         controller: _deadline,
                         decoration: InputDecoration(
                           labelText: l10n.d('Antwoord vóór (jjjj-mm-dd)'),
-                          errorText: !_deadlineOk
-                              ? l10n
-                                    .d(
-                                      'Ongeldige dag. Gebruik jaar-maand-dag, bijvoorbeeld {voorbeeld}.',
-                                    )
-                                    .replaceAll('{voorbeeld}', formDay(_today))
-                              : null,
+                          error: copyableFieldError(
+                            !_deadlineOk
+                                ? l10n
+                                      .d(
+                                        'Ongeldige dag. Gebruik jaar-maand-dag, bijvoorbeeld {voorbeeld}.',
+                                      )
+                                      .replaceAll(
+                                        '{voorbeeld}',
+                                        formDay(_today),
+                                      )
+                                : null,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -352,7 +360,7 @@ class _FormMakerCheckDialogState extends State<FormMakerCheckDialog> {
               ),
               if (_message != null) ...[
                 const SizedBox(height: 16),
-                Semantics(liveRegion: true, child: Text(_message!)),
+                Semantics(liveRegion: true, child: CopyableMessage(_message!)),
               ],
               const SizedBox(height: 20),
               Align(

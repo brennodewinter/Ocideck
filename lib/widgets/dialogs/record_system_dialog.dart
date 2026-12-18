@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/transcription/capture_source.dart';
 import '../../services/transcription/desktop_mic_source.dart';
@@ -182,7 +183,7 @@ class _RecordSystemDialogState extends ConsumerState<RecordSystemDialog> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(
+                child: CopyableMessage(
                   _errorText(_error!, l10n),
                   style: TextStyle(color: AppTheme.dangerFg),
                 ),

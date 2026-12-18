@@ -362,7 +362,7 @@ Future<bool> _smartPasteDocument(
     if (!stale()) return false;
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           l10n.d(
             'Plakken overgeslagen: de invoegpositie is tussendoor gewijzigd.',
           ),

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/bullet_marker_svg.dart';
 import '../../utils/markdown_paste_cleanup.dart';
@@ -499,7 +500,7 @@ class _WysiwygNotesFieldState extends State<WysiwygNotesField> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.d(message))));
+    ).showSnackBar(SnackBar(content: CopyableMessage(context.l10n.d(message))));
   }
 
   @override

@@ -487,7 +487,11 @@ class OciServeEvidence extends StatelessWidget {
               ),
               const SizedBox(height: 4),
             ],
-            Text(statusMessage, style: theme.textTheme.bodyMedium),
+            if (upload.status == EvidenceUploadStatus.failed ||
+                upload.status == EvidenceUploadStatus.rejected)
+              CopyableMessage(statusMessage, style: theme.textTheme.bodyMedium)
+            else
+              Text(statusMessage, style: theme.textTheme.bodyMedium),
             if (nextStep != null) ...[
               const SizedBox(height: 6),
               Text(
@@ -729,7 +733,7 @@ class OciServeEvidence extends StatelessWidget {
             ],
             if (revoked) ...[
               const SizedBox(height: 8),
-              Text(
+              CopyableMessage(
                 certificate.revocationReason != null &&
                         certificate.revocationReason!.isNotEmpty
                     ? l10n

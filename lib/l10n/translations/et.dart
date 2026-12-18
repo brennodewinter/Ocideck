@@ -1530,6 +1530,24 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'See organisatsioon ei saa e-posti teel jagada.',
+  'Beheer in Keiko (nieuw tabblad)': 'Haldus Keikos (uus vahekaart)',
+  'Bestanden': 'Failid',
+  'E-mailadres ontvanger': 'Saaja e-posti aadress',
+  'Bewerken toestaan': 'Luba muuta',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Saaja saab muuta algfaile ja näha värskendusi. See kehtib ka alamkaustades juba olevate failide kohta.',
+  'Kan bewerken': 'Saab muuta',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Vali aeg järgmise 90 päeva jooksul.',
+  'Delen via e-mailcode': 'Jaga e-posti teel',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Palu saajal valida OciServe’is „E-post ja kood“.',
+  'Toegang intrekken': 'Tühista juurdepääs',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Saaja saab e-postiga saadetud koodi abil salvestatud versiooni vaadata ja alla laadida.',
+  'Alleen lezen instellen': 'Luba ainult lugemist',
   'Repository kiezen…': 'Vali hoidla…',
   'Schrijfrechten': 'Kirjutusõigused',
   'De forge antwoordt niet op tijd.': 'Giti server ei vastanud õigel ajal.',
@@ -1650,8 +1668,6 @@ const _dutchSourceAddEt = <String, String>{
   'Vastgelegde versie': 'Fikseeritud versioon',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Reguleerimine muudab olemasolevad avamised kehtetuks. Saajad peavad lingi uuesti avama.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Ainult lugemiseks. Without an end time, a new link is valid for seven days; maksimaalselt üheksakümmend päeva.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Kirjutuskaitstud hetktõmmis. Re-unlocking is required after closing or expiring.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1693,8 +1709,19 @@ const _dutchSourceAddEt = <String, String>{
       'Kopeerimine ebaõnnestus. Valige ja kopeerige link käsitsi.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Lingid on nähtavad ainult loomisel või pööramisel. Reguleerimine katkestab olemasolevad lukud.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Avatud kohalik koopia. Salvestamine ei muuda OciServe\'i faili.',
+  'Alleen-lezen': 'Kirjutuskaitstud',
+  'Laatst opgeslagen versie delen': 'Jaga viimati salvestatud versiooni',
+  'Opslaan in OciServe': 'Salvesta OciServe’i',
+  'Opgeslagen in OciServe.': 'Salvestatud OciServe’i.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Sul puudub selle faili kirjutusõigus.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Fail on OciServe’is muutunud. Sinu muudatusi ei salvestatud.',
+  'Opslaan in OciServe is mislukt.': 'OciServe’i salvestamine nurjus.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Seda failivormingut ei saa turvaliselt üle kirjutada.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Salvestamise ajal tehti veel muudatusi. Salvesta uuesti.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Logige sisse algsesse OciServe serverisse.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1707,11 +1734,8 @@ const _dutchSourceAddEt = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe ei saanud taotlust täita. Kontrollige ühendust ja proovige uuesti.',
   'OciServe-deellink openen': 'Avage OciServe\'i jagamise link',
-  'OciServe-deellinks beheren': 'Hallake OciServe\'i jagamise linke',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Pärast seda ei saa saajad enam faile alla laadida. Juba allalaaditud koopiad jäävad alles.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open teeb kohaliku koopia. Salvestamine ei muuda serveri faili.',
   'Optioneel wachtwoord': 'Valikuline parool',
   'Passkeys beheren': 'Halda pääsuvõtmeid',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5554,10 +5578,6 @@ const _dutchSourceAddEt = <String, String>{
       'Sihtslaidi enam ei ole — esitlus lihtsalt jätkub siit.',
   'Bewerk deze dia als markdown-bron':
       'Redigeeri seda slaidi markdown-allikana',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'See on esitlus, mitte Markdown-fail. OciDeck saab selle uude deki importida.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'See on esitlus, mitte Markdown-fail. Lülita moodul Impordi sisse, et see deckiks teisendada.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Nõrkuste loend (78): id, pealkiri, MASVS-kategooria, platvorm, CWE-seos ja lühikirjeldus. Lisaks sild vanast beeta-numeratsioonist (kuni 0119) kanooniliste id-de juurde, et MASTG-ristviide jääks paika.',
   'Alle integraties': 'Kõik integratsioonid',

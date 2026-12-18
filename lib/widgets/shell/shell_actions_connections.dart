@@ -32,7 +32,7 @@ Future<GitConnection?> _pickGitConnection(
 void _gitNotConfigured(BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         context.l10n.d(
           'Stel eerst een git-repository in bij Instellingen → Opslag.',
         ),
@@ -59,7 +59,7 @@ Future<WebdavConnection?> _pickWebdavConnection(
 void _webdavNotConfigured(BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         context.l10n.d(
           'Stel eerst een WebDAV-server in bij Instellingen → Opslag.',
         ),
@@ -116,7 +116,7 @@ Future<bool> saveDeckWithDestination(
   if (!ref.read(collabSessionProvider).canPersist) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d(
             'Alleen de eigenaar bewaart het deck in een gedeelde sessie; jouw wijzigingen blijven in de sessie tot de eigenaar opslaat.',
           ),
@@ -124,6 +124,11 @@ Future<bool> saveDeckWithDestination(
       ),
     );
     return false;
+  }
+
+  final serverFile = deckNotifier.serverFile;
+  if (serverFile != null && !serverFile.canWrite) {
+    return saveOciServeFile(context, ref, serverFile, deck: deckNotifier);
   }
 
   // Marp-compatibiliteit vóór élke opslaanroute (ook terug-naar-herkomst):
@@ -158,6 +163,14 @@ Future<bool> saveDeckWithDestination(
       }
       if (decision != MarpSaveDecision.saveAnyway) return false;
     }
+  }
+
+  if (serverFile != null) {
+    if (!deckNotifier.mounted ||
+        !identical(deckNotifier.serverFile, serverFile)) {
+      return false;
+    }
+    return saveOciServeFile(context, ref, serverFile, deck: deckNotifier);
   }
 
   // Waar het vandaan komt, gaat het naartoe terug. Een deck dat van WebDAV, S3
@@ -238,7 +251,7 @@ Future<bool> saveDeckWithDestination(
 void _showLearningSaveBlocked(BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(
+      content: CopyableMessage(
         context.l10n.d(
           'Deze cursusles is alleen beschikbaar om af te spelen en wordt niet lokaal opgeslagen.',
         ),
@@ -557,7 +570,7 @@ Future<void> _openFromConnection(BuildContext context, WidgetRef ref) async {
   if (connections.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d(
             'Stel eerst een verbinding in bij Instellingen → Opslag.',
           ),
@@ -587,11 +600,12 @@ Future<void> _openFromConnection(BuildContext context, WidgetRef ref) async {
 /// herkomst (zie [saveDeckWithDestination]). Deze ingang bestaat voor het geval
 /// dat je het bewust wilt verplaatsen of kopiëren.
 Future<void> _saveToConnection(BuildContext context, WidgetRef ref) async {
+  if (ref.read(deckProvider.notifier).serverFile != null) return;
   final connections = _remoteConnections(ref);
   if (connections.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           context.l10n.d(
             'Stel eerst een verbinding in bij Instellingen → Opslag.',
           ),

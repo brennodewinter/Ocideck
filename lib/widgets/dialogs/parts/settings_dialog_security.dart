@@ -222,7 +222,7 @@ extension _SettingsSecurity on _SettingsDialogState {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: CopyableMessage(
           done
               ? l10n.d('Alles is teruggezet naar de begintoestand.')
               : l10n.d('Terugzetten is niet gelukt.'),

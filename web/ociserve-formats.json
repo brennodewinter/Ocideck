@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "extensions": [
+    "md", "markdown", "txt", "ocideck", "ocideckdoc", "zip", "pdf",
+    "docx", "odt", "xlsx", "ods", "csv",
+    "pptx", "potx", "odp", "key",
+    "jpg", "jpeg", "png", "gif", "webp", "bmp", "svg",
+    "wav", "wave", "mp3", "m4a", "aac", "flac", "ogg", "oga", "opus",
+    "mp4", "m4v", "mov", "3gp", "aif", "aiff", "aifc", "caf", "m4b",
+    "webm", "mkv", "mk3d", "avi"
+  ]
+}

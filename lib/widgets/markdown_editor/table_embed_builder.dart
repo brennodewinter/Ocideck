@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:markdown_quill/markdown_quill.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../models/settings.dart' show ThemeProfile;
 import '../../services/markdown_table_codec.dart';
 import '../../services/plain_document_table.dart';
@@ -172,7 +173,7 @@ class _EditableTableEmbedState extends State<_EditableTableEmbed> {
     if (decoded.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             context.l10n.d(
               'Deze tabel heeft geen rijen om als risico vast te leggen.',
             ),
@@ -210,7 +211,7 @@ class _EditableTableEmbedState extends State<_EditableTableEmbed> {
     if (decoded.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: CopyableMessage(
             context.l10n.d(
               'Deze tabel kan nog niet als tijdlijn worden weergegeven en blijft ongewijzigd.',
             ),
@@ -258,7 +259,7 @@ class _EditableTableEmbedState extends State<_EditableTableEmbed> {
       };
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: CopyableMessage(message)));
       return;
     }
     final timeline = analysis.timeline!;

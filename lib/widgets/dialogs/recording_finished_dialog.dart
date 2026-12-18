@@ -6,6 +6,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../meetings/call_audio_manifest.dart';
 import '../../meetings/call_recording.dart';
@@ -81,7 +82,7 @@ Future<void> showRecordingFinishedDialog(
                 final name = _offerAudioDownload(audio.durablePath);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(
+                    content: CopyableMessage(
                       name == null
                           ? l10n.d('Het bestand kon niet worden opgeslagen.')
                           : '${l10n.d('Aangeboden als download:')} $name',

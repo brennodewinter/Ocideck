@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/marp_compatibility_localization.dart';
 import '../../models/markdown_outline.dart';
@@ -319,7 +320,7 @@ class _MarkdownDeckEditorState extends ConsumerState<MarkdownDeckEditor> {
         final messenger = ScaffoldMessenger.maybeOf(context);
         messenger?.showSnackBar(
           SnackBar(
-            content: Text(
+            content: CopyableMessage(
               context.l10n.d(
                 'De controle is mislukt — probeer het later opnieuw.',
               ),
@@ -846,7 +847,7 @@ class _MarkdownDeckEditorState extends ConsumerState<MarkdownDeckEditor> {
                     ),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
+                      child: CopyableMessage(
                         l10n.d(
                           'Markdown kon niet worden verwerkt. Controleer de syntax.',
                         ),

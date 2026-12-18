@@ -612,6 +612,24 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Diele fia e-mail is net beskikber foar dizze organisaasje.',
+  'Beheer in Keiko (nieuw tabblad)': 'Behear yn Keiko (nij ljepblêd)',
+  'Bestanden': 'Bestannen',
+  'E-mailadres ontvanger': 'E-mailadres fan de ûntfanger',
+  'Bewerken toestaan': 'Bewurkjen tastean',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'De ûntfanger kin de orizjinele bestannen feroarje en sjocht fernijingen. Dit jildt ek foar besteande bestannen yn submappen.',
+  'Kan bewerken': 'Kin bewurkje',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Kies in tiidstip yn de kommende 90 dagen.',
+  'Delen via e-mailcode': 'Diele fia e-mail',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Freegje de ûntfanger om yn OciServe foar ‘E-mail en koade’ te kiezen.',
+  'Toegang intrekken': 'Tagong ynlûke',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'De ûntfanger kin mei in koade út de e-mail de bewarre ferzje besjen en downloade.',
+  'Alleen lezen instellen': 'Allinnich lêze ynstelle',
   'Repository kiezen…': 'Repository kieze…',
   'Schrijfrechten': 'Skriuwrjochten',
   'De forge antwoordt niet op tijd.':
@@ -736,8 +754,6 @@ const _dutchSourceAddFy = {
   'Vastgelegde versie': 'Fêste ferzje',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Oanpassing sil besteande ûntsluten ûnjildich meitsje. Untfangers moatte de keppeling opnij iepenje.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Allinnich lêze. Sûnder in eintiid is in nije keppeling jildich foar sân dagen; maksimum njoggentich dagen.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Allinnich lêzen momintopname. Re-ûntskoatteljen is nedich nei it sluten of ferrinnen.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -779,8 +795,19 @@ const _dutchSourceAddFy = {
       'Kopiearje mislearre. Selektearje en kopiearje de keppeling manuell.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Keppelings binne allinnich sichtber as oanmakke of rotearre. It oanpassen brekt besteande ûntsluten.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Lokale kopy iepene. It bewarjen feroaret it OciServe-bestân net.',
+  'Alleen-lezen': 'Allinnich lêze',
+  'Laatst opgeslagen versie delen': 'Lêst bewarre ferzje diele',
+  'Opslaan in OciServe': 'Bewarje yn OciServe',
+  'Opgeslagen in OciServe.': 'Bewarre yn OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Jo hawwe gjin skriuwrjochten foar dit bestân.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Dit bestân is feroare yn OciServe. Jo wizigingen binne net bewarre.',
+  'Opslaan in OciServe is mislukt.': 'Bewarjen yn OciServe is mislearre.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Dit bestânsformaat kin net feilich weromskreaun wurde.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'By it bewarjen binne mear wizigingen makke. Bewarje opnij.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Oanmelde by de orizjinele OciServe-tsjinner.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -794,11 +821,8 @@ const _dutchSourceAddFy = {
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe koe it fersyk net foltôgje. Kontrolearje de ferbining en besykje it nochris.',
   'OciServe-deellink openen': 'Iepenje OciServe share keppeling',
-  'OciServe-deellinks beheren': 'Behear OciServe share keppelings',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Untfangers kinne dêrnei gjin bestannen mear ophelje. Al ynladen kopyen sille bestean bliuwe.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open makket in lokale kopy. Opslaan feroaret de tsjinner triem net.',
   'Optioneel wachtwoord': 'Opsjoneel wachtwurd',
   'Passkeys beheren': 'Passkeys beheare',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -4658,10 +4682,6 @@ const _dutchSourceAddFy = {
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'De doeldia bestiet net mear — de presintaasje giet hjir gewoan fierder.',
   'Bewerk deze dia als markdown-bron': 'Bewurkje dizze dia as markdown-boarne',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Dit is in presintaasje, gjin Markdown-bestân. OciDeck kin him ymportearje nei in nij deck.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Dit is in presintaasje, gjin Markdown-bestân. Set de module Ymportearje oan om him om te setten nei in deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'De list mei swakkens (78): id, titel, MASVS-kategory, platfoarm, de CWE-keppeling en in koarte beskriuwing. Plus in brêge fan de âlde beta-nûmering (oant 0119) nei de kanonike id\'s, sadat de MASTG-krúskeppeling kloppend bliuwt.',
   'Alle integraties': 'Alle yntegraasjes',

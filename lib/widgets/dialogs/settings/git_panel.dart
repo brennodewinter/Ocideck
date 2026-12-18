@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../utils/error_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/git_settings.dart';
 import '../../../services/git/git_connection_diagnosis.dart';
@@ -318,7 +319,7 @@ class _GitPanelState extends ConsumerState<GitPanel> {
                 Icon(icon, color: color, size: 18),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
+                  child: CopyableMessage(
                     message,
                     style: TextStyle(fontSize: 12, color: color),
                   ),

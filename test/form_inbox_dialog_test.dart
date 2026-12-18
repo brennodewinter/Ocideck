@@ -443,25 +443,32 @@ void main() {
           findsOneWidget,
         );
         expect(containing('Inzendingen in de werkmap: 1'), findsOneWidget);
-        IconData iconOf(String line) => tester
-            .widget<Icon>(
-              find.descendant(
-                of: find
-                    .ancestor(of: text(line), matching: find.byType(Row))
-                    .first,
-                matching: find.byType(Icon),
+        // De melding heeft zelf ook een rij met een kopieerknop.
+        // Controleer het statuspictogram van de hele bestandsregel.
+        Finder statusRow(String line) => find
+            .ancestor(
+              of: text(line),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Row && widget.children.firstOrNull is Icon,
               ),
             )
-            .icon!;
+            .first;
+        IconData iconOf(String line) =>
+            (tester.widget<Row>(statusRow(line)).children.first as Icon).icon!;
         expect(
           iconOf('mijn.zip.age: verzegeld pakket geopend en binnengehaald.'),
           Icons.check_circle_outline,
         );
+        const rejected =
+            'andermans.zip.age: dit pakket is niet voor jouw redactiesleutel verzegeld.';
+        expect(iconOf(rejected), Icons.error_outline);
         expect(
-          iconOf(
-            'andermans.zip.age: dit pakket is niet voor jouw redactiesleutel verzegeld.',
+          find.descendant(
+            of: statusRow(rejected),
+            matching: find.byTooltip('Kopiëren'),
           ),
-          Icons.error_outline,
+          findsOneWidget,
         );
       },
     );

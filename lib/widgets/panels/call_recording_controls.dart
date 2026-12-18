@@ -16,6 +16,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utils/error_snackbar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../meetings/call_recording.dart';
 import '../../meetings/meeting_event.dart';
@@ -85,6 +86,7 @@ class _CallRecordingSectionState extends ConsumerState<CallRecordingSection> {
     final l10n = context.l10n;
     final notifier = ref.read(callRecordingProvider.notifier);
     final message = _message(l10n, offer.message);
+    final messageStyle = TextStyle(fontSize: 11, color: AppTheme.slate600);
     // De live region zit op de statusregel, niet om de hele sectie: tijdens
     // een opname tikt hieronder de brokkenteller, en alles in een live region
     // wordt aangekondigd (#2757).
@@ -110,10 +112,9 @@ class _CallRecordingSectionState extends ConsumerState<CallRecordingSection> {
               if (message.isNotEmpty)
                 Semantics(
                   liveRegion: live,
-                  child: Text(
-                    message,
-                    style: TextStyle(fontSize: 11, color: AppTheme.slate600),
-                  ),
+                  child: offer.message == CallRecordingMessage.failed
+                      ? CopyableMessage(message, style: messageStyle)
+                      : Text(message, style: messageStyle),
                 ),
               if (recorded.providerIndicatesRecording)
                 Text(

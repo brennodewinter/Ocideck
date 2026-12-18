@@ -1541,6 +1541,24 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'Delen via e-mail is niet beschikbaar voor deze organisatie.':
+      'Zdieľanie e-mailom nie je pre túto organizáciu dostupné.',
+  'Beheer in Keiko (nieuw tabblad)': 'Správa v aplikácii Keiko (nová karta)',
+  'Bestanden': 'Súbory',
+  'E-mailadres ontvanger': 'E-mailová adresa príjemcu',
+  'Bewerken toestaan': 'Povoliť úpravy',
+  'De ontvanger kan de originele bestanden wijzigen en ziet updates. Dit geldt ook voor bestaande bestanden in submappen.':
+      'Príjemca môže meniť pôvodné súbory a vidí aktualizácie. Platí to aj pre existujúce súbory v podpriečinkoch.',
+  'Kan bewerken': 'Môže upravovať',
+  'Kies een tijdstip in de komende 90 dagen.':
+      'Vyberte dátum a čas v nasledujúcich 90 dňoch.',
+  'Delen via e-mailcode': 'Zdieľať e-mailom',
+  'Laat de ontvanger op OciServe kiezen voor ‘E-mailadres en code’.':
+      'Požiadajte príjemcu, aby v OciServe vybral možnosť „E-mail a kód“.',
+  'Toegang intrekken': 'Odobrať prístup',
+  'De ontvanger kan met een e-mailcode de opgeslagen versie bekijken en downloaden.':
+      'Príjemca si môže uloženú verziu zobraziť a stiahnuť pomocou kódu z e-mailu.',
+  'Alleen lezen instellen': 'Nastaviť iba na čítanie',
   'Repository kiezen…': 'Vyberte repozitár…',
   'Schrijfrechten': 'Oprávnenia na zápis',
   'De forge antwoordt niet op tijd.': 'Server Git neodpovedal včas.',
@@ -1662,8 +1680,6 @@ const _dutchSourceAddSk = <String, String>{
   'Vastgelegde versie': 'Opravená verzia',
   'Aanpassen maakt bestaande ontgrendelingen ongeldig. Ontvangers moeten de link opnieuw openen.':
       'Úpravou sa zruší platnosť existujúcich odomknutí. Príjemcovia musia odkaz znova otvoriť.',
-  'Alleen lezen. Zonder eindtijd is een nieuwe link zeven dagen geldig; maximaal negentig dagen.':
-      'Iba na čítanie. Bez času ukončenia je nový odkaz platný sedem dní; maximálne deväťdesiat dní.',
   'Alleen-lezen snapshot. Na sluiten of verlopen is opnieuw ontgrendelen nodig.':
       'Snímka len na čítanie. Po zatvorení alebo vypršaní platnosti sa vyžaduje opätovné odomknutie.',
   'De oude link en bestaande ontgrendelingen werken daarna niet meer.':
@@ -1706,8 +1722,19 @@ const _dutchSourceAddSk = <String, String>{
       'Kopírovanie zlyhalo. Vyberte a skopírujte odkaz ručne.',
   'Links zijn alleen bij aanmaak of rotatie zichtbaar. Aanpassen verbreekt bestaande ontgrendelingen.':
       'Odkazy sú viditeľné iba pri vytvorení alebo otočení. Úprava preruší existujúce odomknutia.',
-  'Lokale kopie geopend. Opslaan wijzigt het OciServe-bestand niet.':
-      'Miestna kópia bola otvorená. Uložením sa súbor OciServe nezmení.',
+  'Alleen-lezen': 'Iba na čítanie',
+  'Laatst opgeslagen versie delen': 'Zdieľať poslednú uloženú verziu',
+  'Opslaan in OciServe': 'Uložiť do OciServe',
+  'Opgeslagen in OciServe.': 'Uložené do OciServe.',
+  'U hebt geen schrijfrechten voor dit bestand.':
+      'Nemáte právo zapisovať do tohto súboru.',
+  'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.':
+      'Súbor sa v OciServe zmenil. Vaše zmeny sa neuložili.',
+  'Opslaan in OciServe is mislukt.': 'Uloženie do OciServe zlyhalo.',
+  'Dit bestandsformaat kan niet veilig worden teruggeschreven.':
+      'Tento formát súboru nemožno bezpečne prepísať.',
+  'Tijdens het opslaan zijn er nieuwe wijzigingen gemaakt. Sla opnieuw op.':
+      'Počas ukladania nastali ďalšie zmeny. Uložte znova.',
   'Meld u aan bij de oorspronkelijke OciServe-server.':
       'Prihláste sa na pôvodný server OciServe.',
   'Meld u eerst aan bij OciServe via Instellingen → eLearning.':
@@ -1720,11 +1747,8 @@ const _dutchSourceAddSk = <String, String>{
   'OciServe kon het verzoek niet afronden. Controleer de verbinding en probeer opnieuw.':
       'OciServe nemohol dokončiť požiadavku. Skontrolujte pripojenie a skúste to znova.',
   'OciServe-deellink openen': 'Otvorte odkaz na zdieľanie OciServe',
-  'OciServe-deellinks beheren': 'Spravujte odkazy zdieľania OciServe',
   'Ontvangers kunnen daarna geen bestanden meer ophalen. Reeds gedownloade kopieën blijven bestaan.':
       'Príjemcovia už potom nebudú môcť získať súbory. Už stiahnuté kópie budú naďalej existovať.',
-  'Openen maakt een lokale kopie. Opslaan wijzigt het serverbestand niet.':
-      'Open vytvorí lokálnu kópiu. Uložením sa nezmení súbor servera.',
   'Optioneel wachtwoord': 'Voliteľné heslo',
   'Passkeys beheren': 'Spravovať prístupové kľúče',
   'Te veel pogingen. Wacht minstens een minuut en probeer opnieuw.':
@@ -5561,10 +5585,6 @@ const _dutchSourceAddSk = <String, String>{
   'De doeldia bestaat niet meer — de presentatie gaat hier gewoon verder.':
       'Cieľová snímka už neexistuje — prezentácia tu jednoducho pokračuje.',
   'Bewerk deze dia als markdown-bron': 'Upraviť túto snímku ako zdroj markdown',
-  'Dit is een presentatie, geen Markdown-bestand. OciDeck kan hem importeren naar een nieuw deck.':
-      'Toto je prezentácia, nie súbor Markdown. OciDeck ju môže importovať do nového decku.',
-  'Dit is een presentatie, geen Markdown-bestand. Zet de module Importeren aan om hem om te zetten naar een deck.':
-      'Toto je prezentácia, nie súbor Markdown. Zapnite modul Importovať a preveďte ju na deck.',
   'De zwakhedenlijst (78): id, titel, MASVS-categorie, platform, de CWE-koppeling en een korte omschrijving. Plus een brug van de oude beta-nummering (tot 0119) naar de canonieke id\'s, zodat de MASTG-kruiskoppeling blijft kloppen.':
       'Zoznam slabín (78): id, názov, kategória MASVS, platforma, prepojenie CWE a krátky opis. Navyše most od starého beta číslovania (až po 0119) ku kanonickým id, aby krížový odkaz MASTG naďalej sedel.',
   'Alle integraties': 'Všetky integrácie',

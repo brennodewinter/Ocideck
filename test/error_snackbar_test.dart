@@ -12,6 +12,65 @@ void main() {
   setUp(() => AppLocalizations.setActiveLanguageCode('nl'));
   tearDown(() => AppLocalizations.setActiveLanguageCode('nl'));
 
+  testWidgets('Kopiëren laat een herstelactie intact, ook bij weigering', (
+    tester,
+  ) async {
+    const message = 'Bestand niet geopend.\nControleer de verbinding.';
+    var retried = false;
+    var refused = true;
+    final copied = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        if (refused) throw PlatformException(code: 'denied');
+        copied.add((call.arguments as Map)['text'] as String);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showActionSnackBar(
+                ScaffoldMessenger.of(context),
+                message,
+                'Opnieuw',
+                () => retried = true,
+              ),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(copied, isEmpty);
+    await tester.tap(find.byTooltip('Kopiëren'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kopiëren mislukt.'), findsOneWidget);
+    expect(find.text('Gekopieerd'), findsNothing);
+    expect(find.text(message), findsOneWidget);
+    expect(retried, isFalse);
+    refused = false;
+    await tester.tap(find.byTooltip('Kopiëren'));
+    await tester.pumpAndSettle();
+    expect(copied, [message]);
+    expect(find.text('Gekopieerd'), findsOneWidget);
+    expect(find.text('Kopiëren mislukt.'), findsNothing);
+    await tester.tap(find.text('Opnieuw'));
+    await tester.pumpAndSettle();
+    expect(retried, isTrue);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('shows the message and copies it to the clipboard', (
     tester,
   ) async {
