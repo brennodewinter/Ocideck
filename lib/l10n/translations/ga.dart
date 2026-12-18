@@ -1566,6 +1566,61 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Tá an eagarthóireacht seo lasmuigh den méid is féidir a scríobh ar ais go sábháilte. Fanann an téacs mar atá.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Is féidir leat téacs nó cealla atá ann cheana a athsholáthar. Ní scríobhtar sleamhnán nó sraith breise ar ais.',
+  'Actuele versie bekijken': 'Féach ar an leagan reatha',
+  'Beperkt bewerkbaar': 'In-eagarthóireacht theoranta',
+  'Bewaar als sjabloon': 'Sábháil mar theimpléad',
+  'Bewaar als sjabloon…': 'Sábháil mar theimpléad…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Seiceáil an bhfuil cead agat scríobh sa leabharlann.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Tá an leagan reatha den fhreastalaí sa chluaisín seo.',
+  'De server heeft deze versie nog niet.':
+      'Níl an leagan seo ag an bhfreastalaí fós.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Tá an leagan freastalaí difriúil. Fanfaidh d’eagarthóireacht go roghnóidh tú.',
+  'De verzonden versie staat op de server.':
+      'Tá an leagan a seoladh ar an bhfreastalaí.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Níor deimhníodh gurb í an chéannacht chéanna í. Fanann an scríobh ar ais blocáilte.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Is teimpléad pearsanta é comhad Markdown i bhfillteán templates leabharlainne. Le marp: true sa front matter is cur i láthair é, ar shlí eile is doiciméad é.',
+  'Eigen sjablonen': 'Teimpléid phearsanta',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Tá teimpléid phearsanta i bhfillteán templates leabharlainne ar do ríomhaire. Níl aon leabharlann sa bhrabhsálaí, mar sin níl siad ar fáil anseo.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Tá marp: true sa chomhad ach níl aon sleamhnán inléite ann. Seiceáil an Markdown, nó bain marp: true le haghaidh teimpléad doiciméid.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Ní téacs inléite é an comhad. Sábháil é mar Markdown le ionchódú UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Tá an comhad níos mó ná mar is féidir le OciDeck a oscailt. Déan níos lú é.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Tá an comhad folamh. Cuir isteach an t-ábhar lena gcaithfidh cur i láthair nua nó doiciméad nua tosú.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Níorbh fhéidir an comhad a léamh. Seiceáil an bhfuil sé ann i gcónaí agus an bhfuil cead agat é a oscailt.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Is cóip iomlán den chomhad seo é an teimpléad, lena n-áirítear sonraí pearsanta atá ann.',
+  'Ingebouwde sjablonen': 'Teimpléid ionsuite',
+  'Kon de map niet openen.': 'Níorbh fhéidir an fillteán a oscailt.',
+  'Kon het sjabloon niet laden.': 'Níorbh fhéidir an teimpléad a luchtú.',
+  'Kon het sjabloon niet opslaan.': 'Níorbh fhéidir an teimpléad a shábháil.',
+  'Map openen': 'Oscail an fillteán',
+  'Niet geïmporteerd.': 'Níor iompórtáladh.',
+  'Nog geen eigen sjablonen.': 'Níl aon teimpléad pearsanta ann go fóill.',
+  'Opgeslagen als sjabloon': 'Sábháilte mar theimpléad',
+  'Opnieuw aanmelden': 'Logáil isteach arís',
+  'Opnieuw openen': 'Oscail arís',
+  'Opnieuw opslaan': 'Sábháil arís',
+  'Opslaan is nog niet bevestigd.': 'Níor deimhníodh an sábháil go fóill.',
+  'Serverversie laden': 'Luchtaigh leagan an fhreastalaí',
+  'Sessie controleren': 'Seiceáil an seisiún',
+  'Sjablonen': 'Teimpléid',
+  'Sjabloon importeren…': 'Iompórtáil teimpléad…',
+  'Uw tekst': 'Do théacs',
+  'Versie op de server': 'Leagan ar an bhfreastalaí',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Níl comhroinnt trí ríomhphost ar fáil don eagraíocht seo.',
   'Beheer in Keiko (nieuw tabblad)': 'Riarachán in Keiko (cluaisín nua)',

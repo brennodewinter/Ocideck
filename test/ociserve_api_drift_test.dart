@@ -4,7 +4,7 @@
 // a route, this test goes red — *before* a user hits a broken endpoint.
 //
 // Pinned spec:  test/fixtures/ociserve_openapi.yaml
-// OciServe commit:  5ef6e7f9b68531557680dda9040c806ca5463883
+// OciServe commit:  e6c20ffdac71b76793daaa4c46dc41e26e486260
 //
 // Updaten:  zie docs/CHECKS.md → "OciServe contractpoort".
 
@@ -19,12 +19,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/ociserve_privacy_dictionary.dart';
 
 /// The OciServe commit the pinned spec was copied from.
-const pinnedOciServeCommit = '5ef6e7f9b68531557680dda9040c806ca5463883';
+const pinnedOciServeCommit = 'e6c20ffdac71b76793daaa4c46dc41e26e486260';
 
 /// SHA-256 of the pinned spec file itself — a spec silently replaced or
 /// hand-edited shows up here, not in a subtle field rename.
 const pinnedOciServeSpecSha256 =
-    '1a7829bbc037fd89188dbaaba44f765d717f3bfa89904e5c9ae879059ac11588';
+    'b903bc135a91ee731b3d6957df84d4b543e98a01eeb8a4e39d57a9f1e03c47cf';
 
 /// The capability catalogue the pinned spec declares (`info.x-capability-
 /// catalog-version`) and the intake capabilities OciDeck may rely on.
@@ -876,12 +876,20 @@ bool inOciDeckSurface(String normalisedPath) =>
 const unusedSpecRoutes = <String, String>{
   'GET /api/v1/public/file-shares/open':
       'HTML-browserlanding; OciDeck gebruikt het afzonderlijke JSON-contract',
+  'POST /api/v1/public/file-shares/{}/logout':
+      'browsergrant van de publieke deellink; OciDeck bewaart die cookie niet',
+  'DELETE /api/v1/intake/own/session':
+      'bearer voor postvakgeschiedenis van intake; OciDeck bewaart die sessie niet',
   'GET /api/v1/public/certificates/verify':
       'publieke certificaatverificatie; de app gebruikt haar eigen certificaatweergave',
   'GET /api/v1/organizations/{}/participants/{}/attempts/{}/review':
       'gedetailleerde examenreview voor beheerders, buiten deze bestandsintegratie',
 
   // Browserflows van Keiko, niet van OciDeck.
+  'GET /api/v1/auth/web/editorial-login':
+      'HTML-aanmeldformulier voor Keiko-beoordelaars, niet de bestandsclient',
+  'POST /api/v1/auth/web/editorial-login':
+      'e-mailcode van datzelfde beoordelaarsformulier',
   'GET /api/v1/auth/web/callback': 'OIDC redirect afgehandeld door de server',
   'GET /api/v1/auth/web/ocideck-complete':
       'statische completionpagina in aanmeldvenster',
@@ -1170,6 +1178,110 @@ void main() {
     expect(
       complete!['headers']['Cache-Control']['schema']['const'],
       'private, no-store',
+    );
+  });
+
+  test('bestandsinhoud blijft vervangbaar met versie en sessie', () {
+    void expectPart(bool ok, String missing) {
+      expect(ok, isTrue, reason: 'ontbreekt: $missing');
+    }
+
+    Map<String, dynamic> operation(String path, String method) {
+      final found = specPaths[path]?[method];
+      expectPart(found is Map, '$method $path');
+      return found is Map<String, dynamic> ? found : const {};
+    }
+
+    void expectHeader(
+      Map<String, dynamic> op,
+      String status,
+      String header,
+      String where,
+    ) {
+      final responses = op['responses'];
+      final response = responses is Map ? responses[status] : null;
+      final headers = response is Map ? response['headers'] : null;
+      expectPart(headers is Map && headers.containsKey(header), where);
+    }
+
+    Map<String, dynamic>? parameter(Map<String, dynamic> op, String name) {
+      final raw = op['parameters'];
+      if (raw is! List) return null;
+      for (final item in raw) {
+        if (item is Map && item['name'] == name) {
+          return item.cast<String, dynamic>();
+        }
+      }
+      return null;
+    }
+
+    const account = '/api/v1/organizations/{}/files/{}/content';
+    const mailbox = '/files/shared/{}/nodes/{}/content';
+    for (final path in [account, mailbox]) {
+      final get = operation(path, 'GET');
+      final put = operation(path, 'PUT');
+      final getResponses = get['responses'];
+      final getBody = getResponses is Map ? getResponses['200'] : null;
+      final getContent = getBody is Map ? getBody['content'] : null;
+      final bytes = getContent is Map
+          ? getContent['application/octet-stream']
+          : null;
+      expectPart(bytes != null, '$path GET application/octet-stream');
+      expectHeader(get, '200', 'ETag', '$path GET ETag');
+      expectHeader(
+        get,
+        '200',
+        'X-OciServe-Can-Write',
+        '$path GET X-OciServe-Can-Write',
+      );
+      final body = put['requestBody'];
+      final content = body is Map ? body['content'] : null;
+      final octet = content is Map ? content['application/octet-stream'] : null;
+      final binary = octet is Map ? octet['schema'] : null;
+      expectPart(
+        body is Map &&
+            body['required'] == true &&
+            binary is Map &&
+            binary['format'] == 'binary',
+        '$path PUT binaire body',
+      );
+      final match = parameter(put, 'If-Match');
+      expectPart(match?['required'] == true, '$path PUT If-Match');
+      expectHeader(put, '204', 'ETag', '$path PUT 204 ETag');
+      for (final status in ['401', '403', '409', '412']) {
+        final responses = put['responses'];
+        expectPart(
+          responses is Map && responses.containsKey(status),
+          '$path PUT $status',
+        );
+      }
+    }
+
+    final accountPut = operation(account, 'PUT');
+    expectPart(
+      parameter(accountPut, 'X-CSRF-Token') != null,
+      'account-PUT X-CSRF-Token',
+    );
+    final mailboxPut = operation(mailbox, 'PUT');
+    expectPart(
+      parameter(mailboxPut, 'Origin')?['required'] == true,
+      'e-maildeling-PUT Origin',
+    );
+
+    final share = spec['components']['schemas']['FileShare'] as Map?;
+    final required = share?['required'];
+    expectPart(
+      required is List && required.contains('email_share'),
+      'FileShare.email_share',
+    );
+    expectPart(
+      required is List && required.contains('can_write'),
+      'FileShare.can_write',
+    );
+    final me = spec['components']['schemas']['WebAuthMeResponse'] as Map?;
+    expectPart(
+      me?['required'] is List && (me!['required'] as List).contains('subject'),
+      'WebAuthMeResponse.subject',
     );
   });
 

@@ -1534,6 +1534,60 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Šis labojums pārsniedz to, ko var droši ierakstīt atpakaļ. Teksts paliek nemainīts.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Varat aizstāt esošo tekstu vai šūnas. Pievienots slaids vai rinda netiek ierakstīta atpakaļ.',
+  'Actuele versie bekijken': 'Skatīt pašreizējo versiju',
+  'Beperkt bewerkbaar': 'Ierobežota rediģēšana',
+  'Bewaar als sjabloon': 'Saglabāt kā veidni',
+  'Bewaar als sjabloon…': 'Saglabāt kā veidni…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Pārbaudi, vai drīksti rakstīt bibliotēkā.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Servera pašreizējā versija ir šajā cilnē.',
+  'De server heeft deze versie nog niet.': 'Serverim vēl nav šīs versijas.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Servera versija atšķiras. Jūsu labojums paliek, līdz izvēlēsieties.',
+  'De verzonden versie staat op de server.':
+      'Nosūtītā versija atrodas serverī.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Nav konstatēts, ka tā ir tā pati identitāte. Atpakaļrakstīšana paliek bloķēta.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Markdown fails bibliotēkas mapē templates ir pašu veidne. Ar marp: true front matter tas ir prezentācija, citādi dokuments.',
+  'Eigen sjablonen': 'Pašu veidnes',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Pašu veidnes atrodas bibliotēkas mapē templates tavā datorā. Pārlūkā bibliotēkas nav, tāpēc šeit tās nav pieejamas.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Failā ir marp: true, bet nav lasāmu slaidu. Pārbaudi Markdown vai noņem marp: true dokumenta veidnei.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Fails nav lasāms teksts. Saglabā to kā Markdown ar UTF-8 kodējumu.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Fails ir lielāks, nekā OciDeck spēj atvērt. Samazini to.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Fails ir tukšs. Ieraksti tajā saturu, ar kuru jāsākas jaunai prezentācijai vai dokumentam.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Failu neizdevās nolasīt. Pārbaudi, vai tas vēl pastāv un vai drīksti to atvērt.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Veidne ir šī faila pilna kopija, tostarp tajā esošo personas datu.',
+  'Ingebouwde sjablonen': 'Iebūvētās veidnes',
+  'Kon de map niet openen.': 'Mapi neizdevās atvērt.',
+  'Kon het sjabloon niet laden.': 'Veidni neizdevās ielādēt.',
+  'Kon het sjabloon niet opslaan.': 'Veidni neizdevās saglabāt.',
+  'Map openen': 'Atvērt mapi',
+  'Niet geïmporteerd.': 'Neimportēts.',
+  'Nog geen eigen sjablonen.': 'Pašu veidņu vēl nav.',
+  'Opgeslagen als sjabloon': 'Saglabāts kā veidne',
+  'Opnieuw aanmelden': 'Pieteikties vēlreiz',
+  'Opnieuw openen': 'Atvērt vēlreiz',
+  'Opnieuw opslaan': 'Saglabāt vēlreiz',
+  'Opslaan is nog niet bevestigd.': 'Saglabāšana vēl nav apstiprināta.',
+  'Serverversie laden': 'Ielādēt servera versiju',
+  'Sessie controleren': 'Pārbaudīt sesiju',
+  'Sjablonen': 'Veidnes',
+  'Sjabloon importeren…': 'Importēt veidni…',
+  'Uw tekst': 'Jūsu teksts',
+  'Versie op de server': 'Versija serverī',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Šai organizācijai kopīgošana pa e-pastu nav pieejama.',
   'Beheer in Keiko (nieuw tabblad)': 'Pārvaldība lietotnē Keiko (jaunā cilnē)',

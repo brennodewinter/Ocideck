@@ -1552,6 +1552,59 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Це редагування виходить за межі того, що можна безпечно записати назад. Текст залишається без змін.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Ви можете замінити наявний текст або комірки. Додатковий слайд або рядок не записується назад.',
+  'Actuele versie bekijken': 'Переглянути поточну версію',
+  'Beperkt bewerkbaar': 'Обмежене редагування',
+  'Bewaar als sjabloon': 'Зберегти як шаблон',
+  'Bewaar als sjabloon…': 'Зберегти як шаблон…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Перевір, чи маєш право записувати до бібліотеки.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Поточна версія сервера відображається в цій вкладці.',
+  'De server heeft deze versie nog niet.': 'Сервер ще не має цієї версії.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Версія сервера відрізняється. Ваші зміни збережуться, доки ви не зробите вибір.',
+  'De verzonden versie staat op de server.': 'Надіслана версія є на сервері.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Тотожність особи не встановлено. Зворотний запис залишається заблокованим.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Файл Markdown у теці templates бібліотеки — це власний шаблон. З marp: true у front matter це презентація, інакше — документ.',
+  'Eigen sjablonen': 'Власні шаблони',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Власні шаблони зберігаються в теці templates бібліотеки на твоєму комп’ютері. У браузері бібліотеки немає, тому тут вони недоступні.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Файл має marp: true, але не містить придатних для читання слайдів. Перевір Markdown або прибери marp: true для шаблону документа.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Файл не є придатним для читання текстом. Збережи його як Markdown з кодуванням UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Файл більший, ніж OciDeck може відкрити. Зменш його.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Файл порожній. Додай вміст, з якого має починатися нова презентація або новий документ.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Не вдалося прочитати файл. Перевір, чи він ще існує і чи маєш право його відкривати.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Шаблон є повною копією цього файлу, зокрема персональних даних, що в ньому є.',
+  'Ingebouwde sjablonen': 'Вбудовані шаблони',
+  'Kon de map niet openen.': 'Не вдалося відкрити теку.',
+  'Kon het sjabloon niet laden.': 'Не вдалося завантажити шаблон.',
+  'Kon het sjabloon niet opslaan.': 'Не вдалося зберегти шаблон.',
+  'Map openen': 'Відкрити теку',
+  'Niet geïmporteerd.': 'Не імпортовано.',
+  'Nog geen eigen sjablonen.': 'Власних шаблонів ще немає.',
+  'Opgeslagen als sjabloon': 'Збережено як шаблон',
+  'Opnieuw aanmelden': 'Увійти знову',
+  'Opnieuw openen': 'Відкрити знову',
+  'Opnieuw opslaan': 'Зберегти знову',
+  'Opslaan is nog niet bevestigd.': 'Збереження ще не підтверджено.',
+  'Serverversie laden': 'Завантажити версію сервера',
+  'Sessie controleren': 'Перевірити сеанс',
+  'Sjablonen': 'Шаблони',
+  'Sjabloon importeren…': 'Імпортувати шаблон…',
+  'Uw tekst': 'Ваш текст',
+  'Versie op de server': 'Версія на сервері',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'У цій організації не можна надавати доступ через електронну пошту.',
   'Beheer in Keiko (nieuw tabblad)': 'Керування в Keiko (нова вкладка)',

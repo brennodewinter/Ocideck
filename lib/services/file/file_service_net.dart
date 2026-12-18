@@ -108,6 +108,29 @@ extension FileServiceNet on FileService {
   }
 }
 
+/// Een lezing die de schrijfversie van het open tabblad niet aanpast.
+class OciServeSnapshot {
+  const OciServeSnapshot({
+    required this.status,
+    this.bytes,
+    this.etag,
+    this.canWrite = false,
+    this.canShare = false,
+    this.subject,
+    this.issuer,
+    this.csrf,
+  });
+
+  final int status;
+  final Uint8List? bytes;
+  final String? etag;
+  final bool canWrite;
+  final bool canShare;
+  final String? subject;
+  final String? issuer;
+  final String? csrf;
+}
+
 /// De twee leesroutes van OciServe Bestanden. Alleen binnen de bijbehorende
 /// webapp mag de browser de bestaande sessie hiervoor gebruiken. Controleer
 /// het onbewerkte pad vóór Uri.parse eventuele puntsegmenten normaliseert.
@@ -118,11 +141,36 @@ class OciServeFileSource {
   String? _etag;
   String? _csrf;
   String? _name;
+  String? _boundSubject;
+  String? _boundIssuer;
+  Uint8List? _unconfirmed;
   bool _saving = false;
   bool _canShare = false;
   bool get _account => uri.path.startsWith('/api/v1/');
   String? get name => _name;
-  bool get canWrite => _etag != null && (!_account || _csrf != null);
+  // Na HTTP 401 blijft de gelezen versie staan, maar een PUT wacht tot de
+  // gebruiker opnieuw is aangemeld. Anders wordt de knop alleen-lezen en is
+  // de tekst niet meer te bewaren.
+  bool _reauth = false;
+  bool get canWrite => _etag != null && (!_account || _csrf != null || _reauth);
+  bool get saveUnconfirmed => _unconfirmed != null;
+  Uint8List? get unconfirmedBytes =>
+      _unconfirmed == null ? null : Uint8List.fromList(_unconfirmed!);
+  String? get boundSubject => _boundSubject;
+  String? get boundIssuer => _boundIssuer;
+
+  /// Vaste client voor een widgettest. Flutter bewaart de zone van
+  /// `runWithClient` niet over een dialoog heen, dus een test die ná een
+  /// vraag nog een verzoek verwacht zet hem hier. Productcode laat dit null;
+  /// een gezette client wordt niet gesloten.
+  @visibleForTesting
+  http.Client? harnessClient;
+
+  http.Client _openClient(http.Client? injected) =>
+      injected ?? harnessClient ?? http.Client();
+
+  bool _closesClient(http.Client? injected) =>
+      injected == null && harnessClient == null;
 
   /// Een gast keert terug naar de eigen lijst. Een account mag de
   /// organisatie voorstellen, zonder de bestandsnaam of sessie mee te geven.
@@ -205,6 +253,8 @@ class OciServeFileSource {
   }) async {
     if (_saving) return null;
     _etag = _csrf = _name = null;
+    _unconfirmed = null;
+    _reauth = false;
     _canShare = false;
     final c = client ?? http.Client();
     try {
@@ -231,7 +281,24 @@ class OciServeFileSource {
       final filename = name;
       if (bytes == null || filename == null) return null;
       _name = filename;
-      if (version != null && _account) _csrf = await _sessionToken(c);
+      if (version != null && _account) {
+        final session = await _sessionToken(c);
+        final same =
+            _boundSubject == null ||
+            sameOciServeAccount(
+              boundSubject: _boundSubject,
+              boundIssuer: _boundIssuer,
+              subject: session?.subject,
+              issuer: session?.issuer,
+            );
+        if (!same) {
+          version = null;
+          share = false;
+        } else {
+          _csrf = session?.csrf;
+          _rememberIdentity(session?.subject, session?.issuer);
+        }
+      }
       _etag = version;
       _canShare = _account && canWrite && share;
       return (bytes: bytes, name: filename);
@@ -240,9 +307,12 @@ class OciServeFileSource {
     }
   }
 
-  // Alleen voor de ingelogde catalogus. Bewaar dit token bij de oorspronkelijke
-  // openopdracht, zodat een volgende sessie geen oud tabblad kan overnemen.
-  Future<String?> _sessionToken(http.Client client) async {
+  // Alleen voor de ingelogde catalogus. Het token en het subject blijven in
+  // het geheugen van dit tabblad. Een volgende sessie met een ander subject
+  // mag dit tabblad niet overnemen.
+  Future<({String? csrf, String? subject, String? issuer})?> _sessionToken(
+    http.Client client,
+  ) async {
     try {
       final request = http.Request('GET', uri.resolve('/api/v1/auth/web/me'))
         ..followRedirects = false
@@ -255,16 +325,30 @@ class OciServeFileSource {
       );
       if (response.statusCode != 200 || raw.length > 65536) return null;
       final body = jsonDecode(raw);
-      if (body is! Map<String, dynamic>) return null;
+      if (body is! Map) return null;
       final token = body['csrf_token'];
-      if (token is String &&
-          RegExp(r'^[A-Za-z0-9_-]{1,256}$').hasMatch(token)) {
-        return token;
-      }
+      final csrf =
+          token is String && RegExp(r'^[A-Za-z0-9_-]{1,256}$').hasMatch(token)
+          ? token
+          : null;
+      final subject = body['subject'];
+      final issuer = body['issuer'];
+      return (
+        csrf: csrf,
+        subject: subject is String && subject.isNotEmpty && subject.length < 512
+            ? subject
+            : null,
+        issuer: issuer is String && issuer.length < 512 ? issuer : null,
+      );
     } on Exception {
       return null;
     }
-    return null;
+  }
+
+  void _rememberIdentity(String? subject, String? issuer) {
+    if (_boundSubject != null || subject == null) return;
+    _boundSubject = subject;
+    _boundIssuer = issuer;
   }
 
   /// Vervang uitsluitend het geopende bestand en alleen op de gelezen versie.
@@ -272,12 +356,17 @@ class OciServeFileSource {
   Future<int> save(
     Uint8List bytes, {
     @visibleForTesting http.Client? client,
+    bool confirmRetry = false,
   }) async {
     if (!canWrite) return 403;
     if (_saving) return 409;
+    // Een verloren antwoord of een verlopen sessie blijft liggen tot de
+    // gebruiker dat vraagt. Geen tweede PUT op de achtergrond.
+    if (_unconfirmed != null && !confirmRetry) return 0;
+    if (_reauth && !confirmRetry) return 401;
     if (bytes.length > FileService.maxPackageBytes) return 413;
     _saving = true;
-    final c = client ?? http.Client();
+    final c = _openClient(client);
     try {
       final request = http.Request('PUT', uri)
         ..followRedirects = false
@@ -298,19 +387,336 @@ class OciServeFileSource {
             _canShare && response.headers['x-ociserve-can-share'] == 'true';
         final etag = response.headers['etag'];
         if (etag == null || !_version.hasMatch(etag)) {
-          _etag = null;
+          // Het antwoord kwam niet heel aan. Bewaar de verzonden bytes en
+          // de oude versie; een tweede PUT volgt alleen na een bewuste keuze.
+          _unconfirmed = Uint8List.fromList(bytes);
           return 0;
         }
         _etag = etag;
-      } else if (const {401, 403, 404, 410}.contains(status)) {
+        _unconfirmed = null;
+        _reauth = false;
+      } else if (status == 401) {
+        // De versie blijft. Het token niet: dat hoort bij de verlopen sessie.
+        _reauth = true;
+        _csrf = null;
+      } else if (const {403, 404, 410}.contains(status)) {
         _etag = _csrf = null;
+        _reauth = false;
+        _unconfirmed = null;
+      } else {
+        _unconfirmed = null;
       }
       return status;
     } on Exception {
+      _unconfirmed = Uint8List.fromList(bytes);
       return 0;
     } finally {
       _saving = false;
-      if (client == null) c.close();
+      if (_closesClient(client)) c.close();
+    }
+  }
+
+  /// Leest de actuele bytes zonder de ETag van dit tabblad te vervangen.
+  Future<OciServeSnapshot> inspect({
+    @visibleForTesting http.Client? client,
+  }) async {
+    final own = _closesClient(client);
+    final c = _openClient(client);
+    try {
+      var status = 0;
+      String? etag;
+      var writable = false;
+      var share = false;
+      final result = await _fetchCapped(
+        c,
+        uri,
+        FileService.maxPackageBytes,
+        onFileResponse: (response) {
+          status = response.statusCode;
+          final tag = response.headers['etag'];
+          if (tag != null && _version.hasMatch(tag)) etag = tag;
+          writable = response.headers['x-ociserve-can-write'] == 'true';
+          share = response.headers['x-ociserve-can-share'] == 'true';
+        },
+      );
+      String? subject, issuer, csrf;
+      if (_account && status == 200) {
+        final session = await _sessionToken(c);
+        subject = session?.subject;
+        issuer = session?.issuer;
+        csrf = session?.csrf;
+      }
+      return OciServeSnapshot(
+        status: status,
+        bytes: result.bytes,
+        etag: etag,
+        canWrite: writable && etag != null,
+        canShare: share,
+        subject: subject,
+        issuer: issuer,
+        csrf: csrf,
+      );
+    } finally {
+      if (own) c.close();
+    }
+  }
+
+  /// Vergelijkt de verzonden revisie met de server. Alleen een gelijke inhoud
+  /// met een bruikbare versie en dezelfde identiteit wordt bevestigd.
+  Future<OciServeReconcile> reconcile({
+    @visibleForTesting http.Client? client,
+  }) async {
+    final pending = _unconfirmed;
+    if (pending == null) return OciServeReconcile.unavailable;
+    final own = _closesClient(client);
+    final c = _openClient(client);
+    try {
+      final snap = await inspect(client: c);
+      final usable = snap.etag != null && _version.hasMatch(snap.etag!);
+      final decision = reconcileDecision(
+        pending: true,
+        status: snap.status,
+        bytesMatch:
+            snap.bytes != null &&
+            DocumentIntegrity.hashBytes(snap.bytes!) ==
+                DocumentIntegrity.hashBytes(pending),
+        etagMatchesSent: usable && snap.etag == _etag,
+        etagUsable: usable,
+        identityOk: await _sameRecipient(snap, c),
+      );
+      if (decision == OciServeReconcile.confirmed &&
+          adoptSnapshot(snap, identityConfirmed: true)) {
+        return decision;
+      }
+      if (decision == OciServeReconcile.confirmed) {
+        return OciServeReconcile.unavailable;
+      }
+      return decision;
+    } finally {
+      if (own) c.close();
+    }
+  }
+
+  /// Neemt een zojuist gecontroleerde versie over. Geen schrijfactie.
+  bool adoptSnapshot(OciServeSnapshot snap, {required bool identityConfirmed}) {
+    final etag = snap.etag;
+    if (!identityConfirmed ||
+        snap.status != 200 ||
+        etag == null ||
+        !_version.hasMatch(etag) ||
+        !snap.canWrite) {
+      return false;
+    }
+    if (_account) {
+      if (snap.csrf == null ||
+          !sameOciServeAccount(
+            boundSubject: _boundSubject,
+            boundIssuer: _boundIssuer,
+            subject: snap.subject,
+            issuer: snap.issuer,
+          )) {
+        return false;
+      }
+      _csrf = snap.csrf;
+    }
+    _etag = etag;
+    _reauth = false;
+    _canShare = _account && snap.canShare && canWrite;
+    _unconfirmed = null;
+    return true;
+  }
+
+  Future<bool> identityMatches(
+    OciServeSnapshot snap, {
+    @visibleForTesting http.Client? client,
+  }) async {
+    final own = _closesClient(client);
+    final c = _openClient(client);
+    try {
+      return await _sameRecipient(snap, c);
+    } finally {
+      if (own) c.close();
+    }
+  }
+
+  Future<bool> _sameRecipient(OciServeSnapshot snap, http.Client client) {
+    if (_account) {
+      return Future.value(
+        sameOciServeAccount(
+          boundSubject: _boundSubject,
+          boundIssuer: _boundIssuer,
+          subject: snap.subject,
+          issuer: snap.issuer,
+        ),
+      );
+    }
+    return _mailboxStillHasShare(client);
+  }
+
+  String? get shareId {
+    if (_account || uri.pathSegments.length < 3) return null;
+    return uri.pathSegments[2];
+  }
+
+  Future<bool> _mailboxStillHasShare(http.Client client) async {
+    final id = shareId;
+    if (id == null) return false;
+    try {
+      final request = http.Request('GET', uri.resolve('/files/shared'))
+        ..followRedirects = false;
+      final response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 15));
+      final raw = await response.stream.bytesToString().timeout(
+        const Duration(seconds: 15),
+      );
+      return response.statusCode == 200 && mailboxListsShare(raw, id);
+    } on Exception {
+      return false;
+    }
+  }
+
+  /// Vult de bijlagenindex vanuit de listing van dezelfde deling. Een los
+  /// bestand of een ontbrekende oudermap levert een lege index: er wordt
+  /// niets buiten die listing opgevraagd.
+  Future<void> indexRelativeAssets({
+    @visibleForTesting http.Client? client,
+  }) async {
+    final own = client == null;
+    final c = client ?? http.Client();
+    try {
+      final listed = _account
+          ? await _accountListing(c)
+          : await _shareListing(c);
+      final prefix = _account
+          ? '/api/v1/organizations/${uri.pathSegments[3]}/files/'
+          : '/files/shared/$shareId/nodes/';
+      final fileId = uri.pathSegments[_account ? 5 : 4];
+      OciServeAssetIndex.bind(
+        uri.toString(),
+        listed == null
+            ? const {}
+            : assetUrlsFromListing(
+                origin: uri.origin,
+                contentPrefix: prefix,
+                fileId: fileId,
+                nodes: listed,
+              ),
+      );
+    } finally {
+      if (own) c.close();
+    }
+  }
+
+  Future<List<OciServeListedNode>?> _shareListing(http.Client client) async {
+    final share = shareId;
+    final fileId = uri.pathSegments.length > 4 ? uri.pathSegments[4] : null;
+    if (share == null || fileId == null) return null;
+    final root = await _listing(client, uri.resolve('/files/shared/$share'));
+    if (root == null) return null;
+    if (root.nodeIsFile) {
+      return [
+        OciServeListedNode(
+          id: root.nodeId,
+          name: '',
+          parentId: '',
+          directory: false,
+        ),
+      ];
+    }
+    return _walkListing(client, root, fileId, (id, query) {
+      final path = id == root.nodeId
+          ? '/files/shared/$share'
+          : '/files/shared/$share/nodes/$id';
+      return uri
+          .resolve(path)
+          .replace(queryParameters: query.isEmpty ? null : query);
+    });
+  }
+
+  Future<List<OciServeListedNode>?> _accountListing(http.Client client) async {
+    final org = uri.pathSegments[3];
+    final fileId = uri.pathSegments[5];
+    final meta = await _listingBody(
+      client,
+      uri.resolve('/api/v1/organizations/$org/files/$fileId'),
+    );
+    if (meta == null) return null;
+    final parent = parentIdFromMetadata(meta);
+    if (parent == null) return null;
+    final page = await _listing(
+      client,
+      uri
+          .resolve('/api/v1/organizations/$org/files')
+          .replace(queryParameters: {'folder_id': parent}),
+    );
+    if (page == null || page.nodeIsFile) return null;
+    return _walkListing(
+      client,
+      page,
+      fileId,
+      (id, cursor) => uri
+          .resolve('/api/v1/organizations/$org/files')
+          .replace(queryParameters: {'folder_id': id, ...cursor}),
+    );
+  }
+
+  Future<List<OciServeListedNode>?> _walkListing(
+    http.Client client,
+    OciServeListingPage root,
+    String fileId,
+    Uri Function(String id, Map<String, String> cursor) pageFor,
+  ) async {
+    final nodes = <OciServeListedNode>[];
+    final pending = <String>[root.nodeId];
+    var found = false;
+    while (pending.isNotEmpty && nodes.length < 2000) {
+      final id = pending.removeAt(0);
+      String? cursor;
+      do {
+        final page = id == root.nodeId && cursor == null
+            ? root
+            : await _listing(client, pageFor(id, {'cursor': ?cursor}));
+        if (page == null || page.nodeId != id) return found ? nodes : null;
+        for (final item in page.items) {
+          nodes.add(
+            OciServeListedNode(
+              id: item.id,
+              name: item.name,
+              parentId: id,
+              directory: item.directory,
+            ),
+          );
+          if (item.id == fileId) found = true;
+          if (item.directory) pending.add(item.id);
+          if (nodes.length >= 2000) return found ? nodes : null;
+        }
+        cursor = page.cursor;
+      } while (cursor != null);
+    }
+    return found ? nodes : null;
+  }
+
+  Future<OciServeListingPage?> _listing(http.Client client, Uri url) async {
+    final body = await _listingBody(client, url);
+    if (body == null) return null;
+    return parseOciServeListing(body);
+  }
+
+  Future<String?> _listingBody(http.Client client, Uri url) async {
+    if (url.origin != uri.origin) return null;
+    try {
+      final request = http.Request('GET', url)..followRedirects = false;
+      final response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 15));
+      final raw = await response.stream.bytesToString().timeout(
+        const Duration(seconds: 15),
+      );
+      if (response.statusCode != 200) return null;
+      return raw;
+    } on Exception {
+      return null;
     }
   }
 

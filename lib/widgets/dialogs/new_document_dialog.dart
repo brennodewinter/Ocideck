@@ -9,8 +9,10 @@ import '../../l10n/app_localizations.dart';
 import '../../models/library_folder.dart';
 import '../../models/document_template.dart';
 import '../../platform/platform_features.dart';
+import '../../services/custom_template_library.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/safe_filename.dart';
+import '../shell/custom_template_actions.dart';
 
 /// Uitkomst van de aanmaakdialoog: het volledige pad van het nieuwe bestand,
 /// of `null` wanneer de gebruiker "Nog niet opslaan" koos — dan krijgt het
@@ -20,10 +22,15 @@ class NewDocumentChoice {
   final String? path;
   final DocumentTemplate template;
   final String language;
+
+  /// Een eigen documentsjabloon uit een bibliotheek; gezet, dan levert dít
+  /// de inhoud en is [template] leeg.
+  final CustomTemplate? customTemplate;
   const NewDocumentChoice(
     this.path, {
     this.template = DocumentTemplate.empty,
     this.language = 'en',
+    this.customTemplate,
   });
 }
 
@@ -39,15 +46,29 @@ class NewDocumentChoice {
 class NewDocumentDialog extends StatefulWidget {
   final List<LibraryFolder> libraries;
 
-  const NewDocumentDialog({super.key, required this.libraries});
+  /// De eigen documentsjablonen uit de bibliotheken, in dezelfde keuzelijst
+  /// als de ingebouwde. Een kapot sjabloon staat erin met zijn fout, maar is
+  /// niet te kiezen. Een future, zodat de dialoog meteen opent en de scan
+  /// van de bibliotheken de eerste klik niet ophoudt.
+  final Future<List<CustomTemplate>>? customTemplates;
+
+  const NewDocumentDialog({
+    super.key,
+    required this.libraries,
+    this.customTemplates,
+  });
 
   static Future<NewDocumentChoice?> show(
     BuildContext context, {
     required List<LibraryFolder> libraries,
+    Future<List<CustomTemplate>>? customTemplates,
   }) {
     return showDialog<NewDocumentChoice>(
       context: context,
-      builder: (_) => NewDocumentDialog(libraries: libraries),
+      builder: (_) => NewDocumentDialog(
+        libraries: libraries,
+        customTemplates: customTemplates,
+      ),
     );
   }
 
@@ -63,7 +84,11 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
   /// er geen map is — samen met [_noSave] de enige geldige toestand zonder
   /// bibliotheek.
   String? _dir;
-  DocumentTemplate _template = DocumentTemplate.empty;
+
+  /// Een [DocumentTemplate] of een [CustomTemplate]: één keuzelijst voor
+  /// beide, zodat een eigen sjabloon niet achter een tweede knop verdwijnt.
+  Object _template = DocumentTemplate.empty;
+  List<CustomTemplate> _customs = const [];
   String _language =
       DocumentTemplate.languages.contains(AppLocalizations.activeLanguageCode)
       ? AppLocalizations.activeLanguageCode
@@ -92,6 +117,9 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
     _dir = widget.libraries.isEmpty ? null : widget.libraries.first.path;
     _noSave = widget.libraries.isEmpty;
     _nameCtrl.addListener(_probeTargetPath);
+    widget.customTemplates?.then((found) {
+      if (mounted) setState(() => _customs = found);
+    });
   }
 
   @override
@@ -171,13 +199,21 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
     });
   }
 
+  NewDocumentChoice _choice(String? path) {
+    final template = _template;
+    return template is CustomTemplate
+        ? NewDocumentChoice(path, customTemplate: template)
+        : NewDocumentChoice(
+            path,
+            template: template as DocumentTemplate,
+            language: _language,
+          );
+  }
+
   void _submit() {
     final l10n = context.l10n;
     if (_noSave) {
-      Navigator.pop(
-        context,
-        NewDocumentChoice(null, template: _template, language: _language),
-      );
+      Navigator.pop(context, _choice(null));
       return;
     }
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -185,10 +221,7 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
     // Kan alleen null zijn als er geen map is — met een bibliotheek of een
     // eigen map staat er altijd een keuze, dus dan is _dir gezet.
     if (path == null) return;
-    Navigator.pop(
-      context,
-      NewDocumentChoice(path, template: _template, language: _language),
-    );
+    Navigator.pop(context, _choice(path));
   }
 
   @override
@@ -226,8 +259,9 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
                     style: TextStyle(fontSize: 12, color: AppTheme.slate500),
                   ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<DocumentTemplate>(
+                  DropdownButtonFormField<Object>(
                     initialValue: _template,
+                    isExpanded: true,
                     decoration: InputDecoration(labelText: l10n.d('Sjabloon')),
                     items: [
                       for (final template in DocumentTemplate.values)
@@ -235,10 +269,13 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
                           value: template,
                           child: Text(l10n.d(template.label)),
                         ),
+                      for (final template in _customs)
+                        _customItem(l10n, template),
                     ],
                     onChanged: (value) => setState(() => _template = value!),
                   ),
-                  if (_template != DocumentTemplate.empty) ...[
+                  if (_template is DocumentTemplate &&
+                      _template != DocumentTemplate.empty) ...[
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _language,
@@ -303,6 +340,27 @@ class _NewDocumentDialogState extends State<NewDocumentDialog> {
           ),
           ElevatedButton(onPressed: _submit, child: Text(l10n.d('Aanmaken'))),
         ],
+      ),
+    );
+  }
+
+  /// Een eigen sjabloon in de keuzelijst: titel en bibliotheek, of bij een
+  /// kapot sjabloon de fout — uitgeschakeld, zodat het niet te kiezen is maar
+  /// ook niet stil ontbreekt.
+  DropdownMenuItem<Object> _customItem(
+    AppLocalizations l10n,
+    CustomTemplate template,
+  ) {
+    final problem = template.problem;
+    return DropdownMenuItem(
+      value: template,
+      enabled: problem == null,
+      child: Text(
+        problem == null
+            ? '${template.title} · ${template.library.name}'
+            : '${template.title} — ${customTemplateProblemText(l10n, problem)}',
+        overflow: TextOverflow.ellipsis,
+        maxLines: 2,
       ),
     );
   }

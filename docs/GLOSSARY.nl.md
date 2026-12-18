@@ -17,6 +17,14 @@ applicatie-backend; alle verwerking gebeurt lokaal.
 **Deck** — een volledige presentatie: metadata, een geordende lijst van slides, een
 themaprofiel en een TLP-classificatie. Onveranderlijk model (`lib/models/deck.dart`).
 
+**Eigen sjabloon** — een gewoon `.md`-bestand in de map `templates/` van een
+bibliotheek. `marp: true` maakt er een presentatie van; zonder dat kenmerk is
+het een document. OciDeck bewaart het sjabloon nergens anders, en de map
+ontstaat pas als je er een bewaart of importeert, of de map opent vanuit
+Instellingen → Sjablonen. Een documentsjabloon mag een gepubliceerd formulier
+bevatten; de invuller bewerkt alleen de antwoordzones. Er zijn geen berekende
+velden en geen automatische nummering.
+
 **Slide** — één onveranderlijke, sterk getypeerde slide. Zijn `SlideType` (37 waarden)
 kiest de layout: `title`, `section`, `bullets`, `twoBullets`, `bulletsImage`,
 `twoImages`, `imageGallery` (meerdere beelden als raster of stapel, #2838), `image`, `video`, `quote`, `table`, `freeMarkdown`, `code`, `chart`,

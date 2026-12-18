@@ -1538,6 +1538,61 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Die Bearbeitig goht über das use, wo sicher zrugg gschribe wärde cha. Dä Text blibt stah.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Du chasch bestehende Text oder Zälle ersetze. E zuesätzlichi Folie oder Zile wird nöd zrugg gschribe.',
+  'Actuele versie bekijken': 'Aktuälli Version aaluege',
+  'Beperkt bewerkbaar': 'Igschränkt bearbeitbar',
+  'Bewaar als sjabloon': 'As Vorlag spichere',
+  'Bewaar als sjabloon…': 'As Vorlag spichere…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Lueg, öb du i dr Bibliothek dörfsch schrybe.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Di aktuell Serverversion staht i däm Tab.',
+  'De server heeft deze versie nog niet.': 'Dr Server het die Version no nid.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'D Serverversion isch anders. Ihri Bearbeitig blybt erhalte, bis Sie sich entscheide.',
+  'De verzonden versie staat op de server.':
+      'Di gschickti Version isch uf em Server.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Es isch nid feschtgstellt worde, dass es di glychi Identität isch. S Zrugschrybe blybt gsperrt.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'E Markdown-Datei im Ordner templates vo ere Bibliothek isch e eigeni Vorlag. Mit marp: true im Front Matter isch es e Presentation, susch es Dokumänt.',
+  'Eigen sjablonen': 'Eigeni Vorlage',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Eigeni Vorlage lige im Ordner templates vo ere Bibliothek uf dim Computer. Im Browser git es kei Bibliothek, drum sind si da nid verfüegbar.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'D Datei het marp: true, aber kei läsbari Folie. Prüef s Markdown oder nimm marp: true wäg für e Dokumäntvorlag.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'D Datei isch kei läsbare Text. Spichere si als Markdown mit UTF-8-Kodierig.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'D Datei isch grösser, als OciDeck chan öffne. Mach si chliiner.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'D Datei isch läär. Tue dr Inhalt dry, wo e neui Presentation oder es nöis Dokumänt demit afa söll.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'D Datei het nid chönne gläse wärde. Lueg, öb si no existiert und öb du si dörfsch öffne.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'D Vorlag isch e vollständigi Kopie vo dere Datei, au vo de persönliche Date, wo drin sind.',
+  'Ingebouwde sjablonen': 'Igbaueti Vorlage',
+  'Kon de map niet openen.': 'Dr Ordner het nid chönne göffnet wärde.',
+  'Kon het sjabloon niet laden.': 'D Vorlag het nid chönne glade wärde.',
+  'Kon het sjabloon niet opslaan.':
+      'D Vorlag het nid chönne gspeicheret wärde.',
+  'Map openen': 'Ordner öffne',
+  'Niet geïmporteerd.': 'Nid importiert.',
+  'Nog geen eigen sjablonen.': 'No kei eigeni Vorlage.',
+  'Opgeslagen als sjabloon': 'As Vorlag gspeicheret',
+  'Opnieuw aanmelden': 'Nomal aamälde',
+  'Opnieuw openen': 'Nomal öffne',
+  'Opnieuw opslaan': 'Nomal spichere',
+  'Opslaan is nog niet bevestigd.': 'S Spichere isch no nid bestätigt.',
+  'Serverversie laden': 'Serverversion lade',
+  'Sessie controleren': 'Sitzig prüefe',
+  'Sjablonen': 'Vorlage',
+  'Sjabloon importeren…': 'Vorlag importiere…',
+  'Uw tekst': 'Ihre Täxt',
+  'Versie op de server': 'Version uf em Server',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Teile per E-Mail isch für die Organisation nöd verfüegbar.',
   'Beheer in Keiko (nieuw tabblad)': 'Verwaltig i Keiko (neue Tab)',

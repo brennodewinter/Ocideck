@@ -133,6 +133,15 @@ De mappen `images/`, `logos/`, `themes/` (en `node_modules/`, `build/`,
 `.git/`, `.dart_tool/`) worden overgeslagen wanneer OciDeck een map doorzoekt op
 presentaties.
 
+Een bibliotheekmap kan `templates/` bevatten, naast `forms/`. OciDeck leest
+alleen de `.md`-bestanden die direct in die map staan. `marp: true` in de front
+matter maakt er een presentatiesjabloon van; elk ander bestand is een
+documentsjabloon. Submappen en verborgen bestanden (zoals macOS' `._naam.md`)
+tellen niet mee. De map ontstaat bij het eerste bewaren of importeren, of als
+je hem opent via Instellingen → Sjablonen, niet bij het opstarten. Relatieve paden in het bestand blijven relatief. Twee
+grenzen zijn bewust: een sjabloon heeft geen berekende velden, en het nummert
+facturen of andere reeksen niet voor je.
+
 > **Beveiliging — assetpaden blijven binnen de projectmap.** Omdat een
 > `.md` uit een onvertrouwde bron kan komen, wordt elke assetverwijzing
 > (`![](…)`-afbeeldingen, `logoPath`, video/audio, grafiek-`source`) strikt

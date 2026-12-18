@@ -11,6 +11,7 @@ import '../../state/ociserve_edit.dart';
 import '../../state/save_progress_provider.dart';
 import '../../state/tabs_provider.dart';
 import '../../utils/error_snackbar.dart';
+import 'ociserve_conflict.dart';
 import 'ociserve_file_actions.dart';
 
 String ociServeSaveLabel(AppLocalizations l10n, OciServeEdit file) =>
@@ -45,16 +46,7 @@ class OciServeFileBar extends ConsumerWidget {
             else
               Icon(Icons.cloud_outlined, size: 18, color: colors.primary),
             const SizedBox(width: 8),
-            Expanded(
-              child: Tooltip(
-                message: file.name,
-                child: Text(
-                  file.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
+            Expanded(child: _FileTitle(file: file)),
             if (file.shareUri != null) _ShareButton(file: file),
             const SizedBox(width: 6),
             Flexible(
@@ -85,6 +77,60 @@ class OciServeFileBar extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FileTitle extends ConsumerWidget {
+  const _FileTitle({required this.file});
+
+  final OciServeEdit file;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final colors = Theme.of(context).colorScheme;
+    final deck = ref.watch(deckProvider);
+    final document = ref.watch(documentProvider);
+    final deckOutside =
+        deck.isOpen && deck.isDirty && !file.editFits(deck: deck.deck);
+    final documentOutside =
+        document.isOpen &&
+        document.isDirty &&
+        !file.editFits(document: document.document);
+    final outside = file.limited && (deckOutside || documentOutside);
+    final status = !file.canWrite
+        ? null
+        : file.limited
+        ? l10n.d('Beperkt bewerkbaar')
+        : l10n.d('Bewerkbaar');
+    final detail = outside
+        ? l10n.d(
+            'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.',
+          )
+        : file.limited
+        ? l10n.d(
+            'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.',
+          )
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Tooltip(
+          message: file.name,
+          child: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        if (status != null)
+          Text(
+            detail == null ? status : '$status. $detail',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: outside ? colors.error : colors.onSurfaceVariant,
+            ),
+          ),
+      ],
     );
   }
 }
@@ -235,20 +281,48 @@ Future<bool> saveOciServeFile(
     final status = await file.replace(bytes);
     if (!stillOpen()) return false;
     if (status != 204) {
-      if (!file.canWrite) refreshServerTab(tabs);
-      return fail(switch (status) {
-        401 => l10n.d('Meld u opnieuw aan bij OciServe.'),
-        403 ||
-        404 ||
-        410 => l10n.d('U hebt geen schrijfrechten voor dit bestand.'),
-        409 || 412 => l10n.d(
-          'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.',
-        ),
-        415 || 422 => l10n.d(
-          'Dit bestandsformaat kan niet veilig worden teruggeschreven.',
-        ),
-        _ => l10n.d('Opslaan in OciServe is mislukt.'),
-      });
+      final recoverable =
+          file.source != null &&
+          (status == 0 || status == 401 || status == 409 || status == 412);
+      final recovery = recoverable && context.mounted
+          ? await resolveOciServeSave(
+              context: context,
+              file: file,
+              status: status,
+              sent: bytes,
+              deck: deck,
+              document: document,
+            )
+          : OciServeRecovery.abandoned;
+      if (!stillOpen()) return false;
+      if (recovery == OciServeRecovery.loaded) {
+        if (messenger.mounted) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                l10n.d('De actuele serverversie staat in dit tabblad.'),
+              ),
+            ),
+          );
+        }
+        return true;
+      }
+      if (recovery != OciServeRecovery.stored) {
+        if (!file.canWrite) refreshServerTab(tabs);
+        return fail(switch (status) {
+          401 => l10n.d('Meld u opnieuw aan bij OciServe.'),
+          403 ||
+          404 ||
+          410 => l10n.d('U hebt geen schrijfrechten voor dit bestand.'),
+          409 || 412 => l10n.d(
+            'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.',
+          ),
+          415 || 422 => l10n.d(
+            'Dit bestandsformaat kan niet veilig worden teruggeschreven.',
+          ),
+          _ => l10n.d('Opslaan in OciServe is mislukt.'),
+        });
+      }
     }
     final bool saved;
     if (deck != null && presentation != null) {

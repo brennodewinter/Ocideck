@@ -235,6 +235,7 @@ class ShareApi extends Api {
   final requests = <String>[];
   Completer<void>? pending;
   int revision = 0;
+  bool rejectNext = false;
 
   ManagedFileShare get result => ManagedFileShare(
     id: file.id,
@@ -293,6 +294,10 @@ class ShareApi extends Api {
     expect(password, isNull);
     expect(clearPassword || rotate, isFalse);
     if (expiresAt != null) expect(canWrite, isNull);
+    if (rejectNext) {
+      rejectNext = false;
+      throw const OciServeException('file_changed', statusCode: 412);
+    }
     write = canWrite ?? write;
     expiry = expiresAt ?? expiry;
     revision++;
@@ -440,6 +445,19 @@ void main() {
       expect(api.revision, 3);
       expect(api.write, isFalse);
       expect(find.textContaining('Alleen-lezen'), findsOneWidget);
+      await tapControl(tester, find.byType(PopupMenuButton<String>));
+      await tapControl(tester, find.text('Bewerken toestaan'));
+      api.rejectNext = true;
+      await tapControl(tester, find.text(submit));
+      expect(api.write, isFalse);
+      expect(api.revision, 3);
+      expect(find.textContaining('Alleen-lezen'), findsOneWidget);
+      await tapControl(tester, find.byType(PopupMenuButton<String>));
+      await tapControl(tester, find.text('Bewerken toestaan'));
+      await tapControl(tester, find.text(submit));
+      expect(api.revision, 4);
+      expect(api.write, isTrue);
+      expect(find.textContaining('Kan bewerken'), findsOneWidget);
     },
   );
   testWidgets(

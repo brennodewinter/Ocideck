@@ -112,6 +112,7 @@ void main() {
         SettingsSection.navItems(
           infoSafetyRevealed: false,
           hasChecklists: false,
+          hasTemplates: false,
           integrationsAvailable: integrationsAvailable,
           collaborationRevealed: false,
         );

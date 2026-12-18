@@ -39,9 +39,6 @@ class TemplateContentService {
     if (templateId == emptyDeckTemplateId) {
       return [Slide.create(SlideType.bullets)];
     }
-    final Slide bareTitle = Slide.create(
-      SlideType.title,
-    ).copyWith(title: deckTitle);
     String? markdown;
     for (final lang in [languageCode, 'en']) {
       try {
@@ -54,13 +51,25 @@ class TemplateContentService {
         logError('template_content_service.loadSlides', e);
       }
     }
-    if (markdown == null) return [bareTitle];
-    final deck = MarkdownService().parseDeck(markdown);
-    if (deck == null || deck.slides.isEmpty) return [bareTitle];
-    final slides = List<Slide>.of(deck.slides);
-    slides[0] = slides[0].copyWith(title: deckTitle);
-    return slides;
+    return slidesFromTemplateMarkdown(markdown ?? '', deckTitle: deckTitle) ??
+        [Slide.create(SlideType.title).copyWith(title: deckTitle)];
   }
+}
+
+/// De verse dia's uit de Markdown van een sjabloon, met [deckTitle] op de
+/// eerste. Eén parseroute voor de ingebouwde sjablonen en de eigen sjablonen
+/// uit `templates/` in een bibliotheek. `null` wanneer er geen dia in zit:
+/// de ingebouwde route valt dan terug op een titeldia, een eigen sjabloon
+/// meldt de fout in plaats van stil een leeg deck te openen.
+List<Slide>? slidesFromTemplateMarkdown(
+  String markdown, {
+  required String deckTitle,
+}) {
+  final deck = markdown.isEmpty ? null : MarkdownService().parseDeck(markdown);
+  if (deck == null || deck.slides.isEmpty) return null;
+  final slides = List<Slide>.of(deck.slides);
+  slides[0] = slides[0].copyWith(title: deckTitle);
+  return slides;
 }
 
 /// Seeds the CTQ tree of an improvement-project template with the Y-01 name

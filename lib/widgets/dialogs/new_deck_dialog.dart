@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/deck_template.dart';
 import '../../models/settings.dart';
+import '../../services/custom_template_library.dart';
+import '../../state/custom_templates_provider.dart';
 import '../../state/info_safety_provider.dart';
 import '../../state/procesverbetering_provider.dart';
 import '../../state/settings_provider.dart';
 import '../../theme/app_theme.dart';
+import '../shell/custom_template_actions.dart';
 
 /// Uitkomst van de nieuwe-presentatie-wizard: titel, het gekozen
 /// stijlprofiel en het startsjabloon. Het profiel staat hier bewust naast de
@@ -18,10 +21,16 @@ class NewDeckChoice {
   final String profileName;
   final DeckTemplate template;
 
+  /// Een eigen sjabloon uit een bibliotheek. Gezet, dan levert dít de dia's en
+  /// is [template] het lege deck — een eigen sjabloon draagt geen
+  /// procesverbeteringskader.
+  final CustomTemplate? customTemplate;
+
   const NewDeckChoice({
     required this.title,
     required this.profileName,
     required this.template,
+    this.customTemplate,
   });
 }
 
@@ -166,6 +175,10 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
   String? _profileName;
   DeckTemplate _template = deckTemplates.first;
 
+  /// Het gekozen eigen sjabloon; `null` wanneer een ingebouwd sjabloon
+  /// ([_template]) gekozen is.
+  CustomTemplate? _custom;
+
   @override
   void dispose() {
     _ctrl.dispose();
@@ -210,15 +223,44 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
     return sortTemplatesForDisplay(base, (t) => l10n.d(t.title));
   }
 
+  /// De eigen presentatiesjablonen uit de bibliotheken, op dezelfde zoekterm.
+  /// De provider scant bij elke opening van de dialoog opnieuw (`build` kijkt
+  /// ernaar), dus een net in de map gezet sjabloon staat er zonder herstart.
+  List<CustomTemplate> _filteredCustom() {
+    final query = _searchCtrl.text.trim().toLowerCase();
+    final all = ref.read(customTemplatesProvider).value ?? const [];
+    return [
+      for (final t in all)
+        if (t.offeredFor(MarkdownKind.presentation) &&
+            t.title.toLowerCase().contains(query))
+          t,
+    ];
+  }
+
+  bool _isCustomSelected(CustomTemplate t) => _custom?.path == t.path;
+
+  /// Of "Aanmaken" kan: de keuze staat nog in de gefilterde lijst en is geen
+  /// kapot sjabloon.
+  bool _canSubmit(AppLocalizations l10n) {
+    final custom = _custom;
+    if (custom == null) return _filtered(l10n).contains(_template);
+    return _filteredCustom().any((t) => t.path == custom.path && !t.isBroken);
+  }
+
   void _onSearchChanged() {
     setState(() {
       final l10n = context.l10n;
       final visible = _filtered(l10n);
+      if (_custom != null && !_filteredCustom().any(_isCustomSelected)) {
+        _custom = null;
+      }
       // Houd de selectie zichtbaar: verdwijnt die uit het filter, verspring
       // dan naar het eerste resultaat. Bij nul resultaten blijft de oude
       // selectie bewaard voor wanneer het filter wordt gewist, maar aanmaken
       // wordt uitgeschakeld en `_submit` controleert dit nogmaals.
-      if (visible.isNotEmpty && !visible.contains(_template)) {
+      if (_custom == null &&
+          visible.isNotEmpty &&
+          !visible.contains(_template)) {
         _template = visible.first;
       }
     });
@@ -228,6 +270,7 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final settings = ref.watch(settingsProvider);
+    ref.watch(customTemplatesProvider);
     final profiles = settings.themeProfiles;
     final selected = _profileName ?? settings.selectedThemeProfileName;
 
@@ -352,7 +395,7 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
             child: Text(l10n.t('cancel')),
           ),
           ElevatedButton(
-            onPressed: _filtered(l10n).contains(_template) ? _submit : null,
+            onPressed: _canSubmit(l10n) ? _submit : null,
             child: Text(l10n.d('Aanmaken')),
           ),
         ],
@@ -360,9 +403,13 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
     );
   }
 
+  /// De eigen sjablonen staan als eigen groep bóven de ingebouwde: wie ze in
+  /// zijn bibliotheek zette, zoekt ze als eerste. Zonder eigen sjablonen zijn
+  /// er geen groepskoppen en ziet de lijst eruit als altijd.
   Widget _templateList(AppLocalizations l10n) {
     final visible = _filtered(l10n);
-    if (visible.isEmpty) {
+    final customs = _filteredCustom();
+    if (visible.isEmpty && customs.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(24),
         child: Center(
@@ -373,21 +420,82 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
         ),
       );
     }
+    final rows = <Widget>[
+      if (customs.isNotEmpty) ...[
+        _groupHeader(l10n.d('Eigen sjablonen')),
+        for (final t in customs) _customTile(l10n, t),
+        if (visible.isNotEmpty) _groupHeader(l10n.d('Ingebouwde sjablonen')),
+      ],
+      for (final t in visible) _templateTile(t),
+    ];
     return ListView.builder(
       shrinkWrap: true,
-      itemCount: visible.length,
-      itemBuilder: (context, i) => _templateTile(visible[i]),
+      itemCount: rows.length,
+      itemBuilder: (context, i) => rows[i],
     );
   }
 
+  Widget _groupHeader(String label) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+    child: Semantics(
+      header: true,
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+    ),
+  );
+
   Widget _templateTile(DeckTemplate template) {
     final l10n = context.l10n;
-    final selected = template.id == _template.id;
+    return _pickerTile(
+      selected: _custom == null && template.id == _template.id,
+      onTap: () => setState(() {
+        _template = template;
+        _custom = null;
+      }),
+      icon: templatePickerIcons[template.icon] ?? Icons.crop_landscape_outlined,
+      title: l10n.d(template.title),
+      description: l10n.d(template.description),
+      badges: [
+        if (template.requiresInfoSafety)
+          _moduleBadge(template, l10n.d('Informatieveiligheid')),
+        if (template.requiresProcesverbetering)
+          _moduleBadge(template, l10n.d('Procesverbetering')),
+      ],
+    );
+  }
+
+  /// Eén eigen sjabloon: generiek icoon, de bibliotheek als ondertitel. Een
+  /// kapot sjabloon staat er wél, met wat er mis is, maar is niet te kiezen —
+  /// zo zoekt de gebruiker niet naar een sjabloon dat stil wegbleef.
+  Widget _customTile(AppLocalizations l10n, CustomTemplate template) {
+    final problem = template.problem;
+    return _pickerTile(
+      key: ValueKey('customTemplate-${template.path}'),
+      selected: _isCustomSelected(template),
+      onTap: problem != null ? null : () => setState(() => _custom = template),
+      icon: problem != null ? Icons.error_outline : Icons.note_outlined,
+      title: template.title,
+      description: problem != null
+          ? customTemplateProblemText(l10n, problem)
+          : template.library.name,
+    );
+  }
+
+  Widget _pickerTile({
+    Key? key,
+    required bool selected,
+    required VoidCallback? onTap,
+    required IconData icon,
+    required String title,
+    required String description,
+    List<Widget> badges = const [],
+  }) {
     return Semantics(
+      key: key,
       button: true,
       selected: selected,
+      enabled: onTap != null,
       child: InkWell(
-        onTap: () => setState(() => _template = template),
+        onTap: onTap,
         focusColor: AppTheme.accent.withValues(alpha: 0.14),
         hoverColor: AppTheme.accent.withValues(alpha: 0.06),
         child: Container(
@@ -396,10 +504,9 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
           child: Row(
             children: [
               Icon(
-                templatePickerIcons[template.icon] ??
-                    Icons.crop_landscape_outlined,
+                icon,
                 size: 22,
-                color: AppTheme.accentFg,
+                color: onTap == null ? AppTheme.dangerFg : AppTheme.accentFg,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -411,24 +518,18 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
                       children: [
                         Expanded(
                           child: Text(
-                            l10n.d(template.title),
+                            title,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
-                        if (template.requiresInfoSafety)
-                          _moduleBadge(
-                            template,
-                            l10n.d('Informatieveiligheid'),
-                          ),
-                        if (template.requiresProcesverbetering)
-                          _moduleBadge(template, l10n.d('Procesverbetering')),
+                        ...badges,
                       ],
                     ),
                     Text(
-                      l10n.d(template.description),
+                      description,
                       style: TextStyle(
                         fontSize: 11,
                         color: Theme.of(context).hintColor,
@@ -478,7 +579,7 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
 
   void _submit() {
     final l10n = context.l10n;
-    if (!_filtered(l10n).contains(_template)) return;
+    if (!_canSubmit(l10n)) return;
     if (_formKey.currentState!.validate()) {
       final settings = ref.read(settingsProvider);
       Navigator.pop(
@@ -486,7 +587,8 @@ class _NewDeckDialogState extends ConsumerState<NewDeckDialog> {
         NewDeckChoice(
           title: _ctrl.text.trim(),
           profileName: _profileName ?? settings.selectedThemeProfileName,
-          template: _template,
+          template: _custom == null ? _template : deckTemplates.first,
+          customTemplate: _custom,
         ),
       );
     }

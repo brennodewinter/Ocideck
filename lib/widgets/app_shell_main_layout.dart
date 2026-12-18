@@ -351,6 +351,8 @@ class _MainLayoutState extends ConsumerState<_MainLayout> {
               presentDeck(context, ref, fromStart: true, rehearsalMode: true);
             case 'convert_to_document':
               convertDeckToDocument(context, ref);
+            case 'save_as_template':
+              saveDeckAsTemplate(context);
             case 'translate_ai':
               translateDeckWithAi(context, ref);
             case 'review_laya':
@@ -844,7 +846,8 @@ Future<void> _createDeckFromDialog(
   required bool inNewTab,
 }) async {
   // Vóór de dialoog vastpakken: na een await mag de context niet meer mee.
-  final languageCode = context.l10n.languageCode;
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
   final choice = await NewDeckDialog.show(context);
   if (choice == null) return;
   if (!context.mounted) return;
@@ -860,11 +863,15 @@ Future<void> _createDeckFromDialog(
   await ref
       .read(settingsProvider.notifier)
       .selectThemeProfile(choice.profileName);
-  var slides = await TemplateContentService().loadSlides(
-    choice.template.id,
-    languageCode: languageCode,
-    deckTitle: choice.title,
-  );
+  final custom = choice.customTemplate;
+  var slides = custom != null
+      ? await loadCustomTemplateSlides(messenger, l10n, custom, choice.title)
+      : await TemplateContentService().loadSlides(
+          choice.template.id,
+          languageCode: l10n.languageCode,
+          deckTitle: choice.title,
+        );
+  if (slides == null) return;
   slides = applyImprovementY01ToSlides(slides, y01);
   final improvementFramework = choice.template.improvementFramework;
   final tabs = ref.read(tabsProvider.notifier);

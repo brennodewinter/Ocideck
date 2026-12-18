@@ -764,6 +764,61 @@ const _dutchSourceEn = {
 };
 
 const _dutchSourceAddEn = {
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'This edit is outside what can be safely written back. The text stays as it is.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'You can replace existing text or cells. An added slide or row is not written back.',
+  'Actuele versie bekijken': 'View current version',
+  'Beperkt bewerkbaar': 'Limited editing',
+  'Bewaar als sjabloon': 'Save as template',
+  'Bewaar als sjabloon…': 'Save as template…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Check that you have permission to write to the library.',
+  'De actuele serverversie staat in dit tabblad.':
+      'The current server version is in this tab.',
+  'De server heeft deze versie nog niet.':
+      'The server does not have this version yet.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'The server version differs. Your edit is kept until you choose.',
+  'De verzonden versie staat op de server.':
+      'The submitted version is on the server.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'The same identity has not been established. Writing back stays blocked.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'A Markdown file in the templates folder of a library is a custom template. With marp: true in the front matter it is a presentation, otherwise a document.',
+  'Eigen sjablonen': 'Custom templates',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Custom templates live in the templates folder of a library on your computer. The browser has no library, so they are not available here.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'The file has marp: true but no readable slides. Check the Markdown, or remove marp: true for a document template.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'The file is not readable text. Save it as Markdown with UTF-8 encoding.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'The file is larger than OciDeck can open. Make it smaller.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'The file is empty. Put in the content a new deck or document should start with.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'The file could not be read. Check that it still exists and that you are allowed to open it.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'The template is a full copy of this file, including any personal data in it.',
+  'Ingebouwde sjablonen': 'Built-in templates',
+  'Kon de map niet openen.': 'Could not open the folder.',
+  'Kon het sjabloon niet laden.': 'Could not load the template.',
+  'Kon het sjabloon niet opslaan.': 'Could not save the template.',
+  'Map openen': 'Open folder',
+  'Niet geïmporteerd.': 'Not imported.',
+  'Nog geen eigen sjablonen.': 'No custom templates yet.',
+  'Opgeslagen als sjabloon': 'Saved as template',
+  'Opnieuw aanmelden': 'Sign in again',
+  'Opnieuw openen': 'Reopen',
+  'Opnieuw opslaan': 'Save again',
+  'Opslaan is nog niet bevestigd.': 'Saving has not been confirmed yet.',
+  'Serverversie laden': 'Load server version',
+  'Sessie controleren': 'Check session',
+  'Sjablonen': 'Templates',
+  'Sjabloon importeren…': 'Import template…',
+  'Uw tekst': 'Your text',
+  'Versie op de server': 'Version on the server',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Email sharing is unavailable for this organization.',
   'Beheer in Keiko (nieuw tabblad)': 'Admin in Keiko (new tab)',

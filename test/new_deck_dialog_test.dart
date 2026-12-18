@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/deck_template.dart';
+import 'package:ocideck/models/library_folder.dart';
+import 'package:ocideck/models/markdown_kind.dart';
+import 'package:ocideck/services/custom_template_library.dart';
+import 'package:ocideck/state/custom_templates_provider.dart';
 import 'package:ocideck/state/info_safety_provider.dart';
 import 'package:ocideck/state/procesverbetering_provider.dart';
 import 'package:ocideck/widgets/dialogs/new_deck_dialog.dart';
@@ -16,6 +20,7 @@ class _Harness {
     this.languageCode,
     this.brightness = Brightness.light,
     this.textScaler = TextScaler.noScaling,
+    this.customTemplates = const [],
   });
 
   /// Whether the Informatieveiligheid module is revealed (gates MIAUW-only
@@ -24,6 +29,9 @@ class _Harness {
   final String? languageCode;
   final Brightness brightness;
   final TextScaler textScaler;
+
+  /// Eigen sjablonen uit de bibliotheken, in plaats van een echte scan.
+  final List<CustomTemplate> customTemplates;
   NewDeckChoice? choice;
 
   Future<void> open(WidgetTester tester) async {
@@ -34,6 +42,7 @@ class _Harness {
           procesverbeteringRevealProvider.overrideWithValue(
             revealProcesverbetering,
           ),
+          customTemplatesProvider.overrideWith((ref) async => customTemplates),
         ],
         child: MaterialApp(
           locale: languageCode == null ? null : Locale(languageCode!),
@@ -405,5 +414,52 @@ void main() {
     expect(harness.choice, isNotNull);
     expect(harness.choice!.template.id, 'bobCrisis');
     expect(harness.choice!.title, 'Crisis 12:00');
+  });
+
+  testWidgets('eigen sjablonen staan als eigen groep en zijn te kiezen', (
+    tester,
+  ) async {
+    const werk = LibraryFolder(name: 'Werk', path: '/werk');
+    final harness = _Harness(
+      customTemplates: const [
+        CustomTemplate(
+          path: '/werk/templates/kwartaal.md',
+          title: 'Kwartaalstart',
+          library: werk,
+          kind: MarkdownKind.presentation,
+        ),
+        CustomTemplate(
+          path: '/werk/templates/kapot.md',
+          title: 'Kapot deck',
+          library: werk,
+          kind: MarkdownKind.presentation,
+          problem: CustomTemplateProblem.noSlides,
+        ),
+        // Een documentsjabloon hoort niet in de presentatiekiezer.
+        CustomTemplate(
+          path: '/werk/templates/inkoop.md',
+          title: 'Inkoopaanvraag',
+          library: werk,
+          kind: MarkdownKind.document,
+        ),
+      ],
+    );
+    await harness.open(tester);
+    expect(find.text('Eigen sjablonen'), findsOneWidget);
+    expect(find.text('Ingebouwde sjablonen'), findsOneWidget);
+    expect(find.text('Inkoopaanvraag'), findsNothing);
+    // Het kapotte sjabloon staat er met zijn fout, maar kiezen doet niets.
+    expect(find.text('Kapot deck'), findsOneWidget);
+    await tester.tap(find.text('Kapot deck'));
+    await tester.pump();
+    await tester.tap(find.text('Kwartaalstart'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextFormField).first, 'Q3');
+    await tester.tap(find.text('Aanmaken'));
+    await tester.pumpAndSettle();
+
+    expect(harness.choice, isNotNull);
+    expect(harness.choice!.customTemplate?.path, '/werk/templates/kwartaal.md');
+    expect(harness.choice!.template.id, emptyDeckTemplateId);
   });
 }

@@ -1554,6 +1554,61 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Dan l-editjar huwa barra minn dak li jista’ jinkiteb lura b’mod sigur. It-test jibqa’ kif inhu.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Tista’ tissostitwixxi test jew ċelloli eżistenti. Slajd jew ringiela miżjuda ma jinkitbux lura.',
+  'Actuele versie bekijken': 'Ara l-verżjoni attwali',
+  'Beperkt bewerkbaar': 'Editjar limitat',
+  'Bewaar als sjabloon': 'Salva bħala mudell',
+  'Bewaar als sjabloon…': 'Salva bħala mudell…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Ikkontrolla jekk tistax tikteb fil-librerija.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Il-verżjoni attwali tas-server qiegħda f’din it-tab.',
+  'De server heeft deze versie nog niet.':
+      'Is-server għad m’għandux din il-verżjoni.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Il-verżjoni tas-server hija differenti. L-editjar tiegħek jibqa’ sakemm tagħżel.',
+  'De verzonden versie staat op de server.':
+      'Il-verżjoni mibgħuta qiegħda fuq is-server.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Ma ġiex stabbilit li hija l-istess identità. Il-kitba lura tibqa’ mblukkata.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Fajl Markdown fil-folder templates ta’ librerija huwa mudell tiegħek. Bi marp: true fil-front matter huwa preżentazzjoni, inkella dokument.',
+  'Eigen sjablonen': 'Mudelli tiegħek',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Il-mudelli tiegħek jinsabu fil-folder templates ta’ librerija fuq il-kompjuter tiegħek. Fil-browser m’hemm l-ebda librerija, għalhekk hawnhekk mhumiex disponibbli.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Il-fajl għandu marp: true iżda ebda slajd li jinqara. Ikkontrolla l-Markdown, jew neħħi marp: true għal mudell ta’ dokument.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Il-fajl mhuwiex test li jinqara. Salvah bħala Markdown bil-kodiċi UTF-8.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Il-fajl huwa akbar minn dak li OciDeck jista’ jiftaħ. Żgħarru.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Il-fajl huwa vojt. Poġġi fih il-kontenut li magħhu għandha tibda preżentazzjoni jew dokument ġdid.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Il-fajl ma setax jinqara. Ikkontrolla jekk għadux jeżisti u jekk tistax tiftaħu.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Il-mudell huwa kopja sħiħa ta’ dan il-fajl, anki tad-data personali li hemm fih.',
+  'Ingebouwde sjablonen': 'Mudelli integrati',
+  'Kon de map niet openen.': 'Il-folder ma setax jinfetaħ.',
+  'Kon het sjabloon niet laden.': 'Il-mudell ma setax jitgħabba.',
+  'Kon het sjabloon niet opslaan.': 'Il-mudell ma setax jiġi ssalvat.',
+  'Map openen': 'Iftaħ il-folder',
+  'Niet geïmporteerd.': 'Ma ġiex importat.',
+  'Nog geen eigen sjablonen.': 'Għad m’hemm l-ebda mudell tiegħek.',
+  'Opgeslagen als sjabloon': 'Salvat bħala mudell',
+  'Opnieuw aanmelden': 'Idħol mill-ġdid',
+  'Opnieuw openen': 'Erġa’ iftaħ',
+  'Opnieuw opslaan': 'Erġa’ salva',
+  'Opslaan is nog niet bevestigd.': 'Il-ħażna għadha ma ġietx ikkonfermata.',
+  'Serverversie laden': 'Għabbi l-verżjoni tas-server',
+  'Sessie controleren': 'Ikkontrolla s-sessjoni',
+  'Sjablonen': 'Mudelli',
+  'Sjabloon importeren…': 'Importa mudell…',
+  'Uw tekst': 'It-test tiegħek',
+  'Versie op de server': 'Verżjoni fuq is-server',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Din l-organizzazzjoni ma tistax taqsam fajls bl-email.',
   'Beheer in Keiko (nieuw tabblad)': 'Amministrazzjoni f’Keiko (tab ġdida)',

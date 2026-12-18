@@ -1538,6 +1538,61 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
+      'Tämä muokkaus on laajempi kuin mitä voidaan turvallisesti kirjoittaa takaisin. Teksti säilyy ennallaan.',
+  'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
+      'Voit korvata olemassa olevaa tekstiä tai soluja. Lisättyä diaa tai riviä ei kirjoiteta takaisin.',
+  'Actuele versie bekijken': 'Näytä nykyinen versio',
+  'Beperkt bewerkbaar': 'Rajoitettu muokkaus',
+  'Bewaar als sjabloon': 'Tallenna mallipohjaksi',
+  'Bewaar als sjabloon…': 'Tallenna mallipohjaksi…',
+  'Controleer of je in de bibliotheek mag schrijven.':
+      'Tarkista, saatko kirjoittaa kirjastoon.',
+  'De actuele serverversie staat in dit tabblad.':
+      'Palvelimen nykyinen versio on tässä välilehdessä.',
+  'De server heeft deze versie nog niet.':
+      'Palvelimella ei ole vielä tätä versiota.',
+  'De serverversie verschilt. Uw bewerking blijft staan tot u kiest.':
+      'Palvelimen versio on eri. Muokkauksesi säilyy, kunnes valitset.',
+  'De verzonden versie staat op de server.':
+      'Lähetetty versio on palvelimella.',
+  'Dezelfde identiteit is niet vastgesteld. Terugschrijven blijft geblokkeerd.':
+      'Samaa identiteettiä ei ole varmistettu. Takaisinkirjoitus pysyy estettynä.',
+  'Een Markdown-bestand in de map templates van een bibliotheek is een eigen sjabloon. Met marp: true in de front matter is het een presentatie, anders een document.':
+      'Kirjaston templates-kansion Markdown-tiedosto on oma mallipohja. Jos front matterissa on marp: true, se on esitys, muuten asiakirja.',
+  'Eigen sjablonen': 'Omat mallipohjat',
+  'Eigen sjablonen staan in de map templates van een bibliotheek op je computer. In de browser is er geen bibliotheek, dus hier zijn ze niet beschikbaar.':
+      'Omat mallipohjat sijaitsevat tietokoneesi kirjaston templates-kansiossa. Selaimessa ei ole kirjastoa, joten ne eivät ole täällä käytettävissä.',
+  'Het bestand heeft marp: true maar geen leesbare dia’s. Controleer de Markdown, of haal marp: true weg voor een documentsjabloon.':
+      'Tiedostossa on marp: true, mutta ei luettavia dioja. Tarkista Markdown tai poista marp: true, jos haluat asiakirjan mallipohjan.',
+  'Het bestand is geen leesbare tekst. Sla het op als Markdown met UTF-8-codering.':
+      'Tiedosto ei ole luettavaa tekstiä. Tallenna se Markdownina UTF-8-koodauksella.',
+  'Het bestand is groter dan OciDeck kan openen. Maak het kleiner.':
+      'Tiedosto on suurempi kuin OciDeck pystyy avaamaan. Pienennä sitä.',
+  'Het bestand is leeg. Zet er de inhoud in waarmee een nieuw deck of document moet beginnen.':
+      'Tiedosto on tyhjä. Lisää siihen sisältö, jolla uuden esityksen tai asiakirjan pitää alkaa.',
+  'Het bestand kon niet worden gelezen. Controleer of het nog bestaat en of je het mag openen.':
+      'Tiedostoa ei voitu lukea. Tarkista, onko se vielä olemassa ja saatko avata sen.',
+  'Het sjabloon is een volledige kopie van dit bestand, ook van persoonsgegevens die erin staan.':
+      'Mallipohja on tämän tiedoston täydellinen kopio, myös siinä olevien henkilötietojen osalta.',
+  'Ingebouwde sjablonen': 'Sisäänrakennetut mallipohjat',
+  'Kon de map niet openen.': 'Kansiota ei voitu avata.',
+  'Kon het sjabloon niet laden.': 'Mallipohjaa ei voitu ladata.',
+  'Kon het sjabloon niet opslaan.': 'Mallipohjaa ei voitu tallentaa.',
+  'Map openen': 'Avaa kansio',
+  'Niet geïmporteerd.': 'Ei tuotu.',
+  'Nog geen eigen sjablonen.': 'Ei vielä omia mallipohjia.',
+  'Opgeslagen als sjabloon': 'Tallennettu mallipohjaksi',
+  'Opnieuw aanmelden': 'Kirjaudu uudelleen',
+  'Opnieuw openen': 'Avaa uudelleen',
+  'Opnieuw opslaan': 'Tallenna uudelleen',
+  'Opslaan is nog niet bevestigd.': 'Tallennusta ei ole vielä vahvistettu.',
+  'Serverversie laden': 'Lataa palvelimen versio',
+  'Sessie controleren': 'Tarkista istunto',
+  'Sjablonen': 'Mallipohjat',
+  'Sjabloon importeren…': 'Tuo mallipohja…',
+  'Uw tekst': 'Tekstisi',
+  'Versie op de server': 'Versio palvelimella',
   'Delen via e-mail is niet beschikbaar voor deze organisatie.':
       'Tässä organisaatiossa ei voi jakaa sähköpostitse.',
   'Beheer in Keiko (nieuw tabblad)': 'Hallinta Keikossa (uusi välilehti)',

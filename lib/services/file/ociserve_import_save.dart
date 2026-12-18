@@ -63,6 +63,46 @@ class OciServeImportSave {
     );
   }
 
+  /// Zelfde grenzen als [encode], zonder de bronbytes te herschrijven.
+  bool acceptsEdit({Deck? deck, MarkdownDocument? document}) {
+    try {
+      final first = _deck;
+      if (first != null) {
+        if (deck == null ||
+            document != null ||
+            deck.title != first.title ||
+            deck.themeProfile != first.themeProfile ||
+            deck.finalized ||
+            deck.signature != null ||
+            deck.provenance != null ||
+            deck.dismissals != first.dismissals ||
+            deck.miauw != first.miauw ||
+            deck.annotations.isNotEmpty ||
+            deck.userNotes.isNotEmpty ||
+            first.slides.length != deck.slides.length) {
+          return false;
+        }
+        for (var i = 0; i < first.slides.length; i++) {
+          if (first.slides[i].id != deck.slides[i].id) return false;
+        }
+        final service = MarkdownService();
+        final before = service.generateDeck(first, inlineChartData: true);
+        final after = service.generateDeck(deck, inlineChartData: true);
+        return before == after || _textChanges(before, after) != null;
+      }
+      if (document == null ||
+          deck != null ||
+          document.frontMatter != _document!.frontMatter ||
+          document.hasUtf8Bom != _document.hasUtf8Bom) {
+        return false;
+      }
+      return document.body == _document.body ||
+          _textChanges(_document.body, document.body) != null;
+    } on Exception {
+      return false;
+    }
+  }
+
   /// Altijd vanaf de eerste versie rekenen, ook na een tweede keer opslaan.
   /// Zo kan ongedaan maken zelfs de exacte oorspronkelijke bytes herstellen.
   Future<Uint8List?> encode({Deck? deck, MarkdownDocument? document}) async {
