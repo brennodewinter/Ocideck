@@ -21,6 +21,8 @@ library;
 import 'package:flutter_quill/flutter_quill.dart' hide Node;
 import 'package:markdown/markdown.dart';
 
+import 'markdown_blocks.dart';
+
 /// Een fence-openingsregel die `mermaid` als taal noemt: ` ```mermaid `,
 /// eventueel met spaties eromheen. Meer tildes of extra info-woorden achter de
 /// taal horen bij een gewoon codeblok — die laat deze syntax met opzet liggen,
@@ -28,9 +30,6 @@ import 'package:markdown/markdown.dart';
 final RegExp mermaidFenceOpenPattern = RegExp(
   r'^\s{0,3}```[ \t]*mermaid[ \t]*$',
 );
-
-/// De sluitregel van diezelfde fence.
-final RegExp _mermaidFenceClosePattern = RegExp(r'^ {0,3}`{3,}[ \t]*$');
 
 /// Herkent een volledige ```mermaid-fence en maakt er één [EmbeddableMermaid]
 /// van, vóórdat de standaard-fenceregel van de markdown-parser er een codeblok
@@ -51,7 +50,7 @@ class MermaidFenceSyntax extends BlockSyntax {
     final value = StringBuffer(parser.current.content);
     parser.advance();
     while (!parser.isDone &&
-        !_mermaidFenceClosePattern.hasMatch(parser.current.content)) {
+        !backtickFenceClosePattern.hasMatch(parser.current.content)) {
       value.write('\n${parser.current.content}');
       parser.advance();
     }

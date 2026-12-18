@@ -66,8 +66,7 @@ class MarkdownCaretMap {
       final closesFence =
           fence != null &&
           (atomicFence
-              ? line.trim() == '```' &&
-                    line.length - line.trimLeft().length <= 3
+              ? backtickFenceClosePattern.hasMatch(line)
               : fence.closes(line.trim()));
       if (fence != null && !closesFence) {
         rows.add(
