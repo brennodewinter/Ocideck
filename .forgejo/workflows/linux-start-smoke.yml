@@ -3,6 +3,11 @@ name: Linux desktop start
 on:
   workflow_dispatch:
     inputs:
+      build_runner:
+        description: Gereserveerde bouwplaats voor een vastgelegde releasekandidaat
+        type: choice
+        options: [docker, ocideck-build]
+        default: docker
       startup_regression:
         description: Rebuild with a blocked production startup and require a failed start
         type: boolean
@@ -28,6 +33,7 @@ on:
       - '.forgejo/ci-image/**'
       - '.forgejo/workflows/linux-start-smoke.yml'
       - 'scripts/prepare_linux_probe.sh'
+      - 'scripts/verify_linux_ci_image.sh'
       - 'scripts/run_linux_window_probe.sh'
       - 'scripts/linux_window_probe.py'
       - 'scripts/linux_start_probe.sh'
@@ -60,9 +66,10 @@ concurrency:
 
 jobs:
   linux-start:
-    runs-on: docker
+    # Kies de bouwplaats vóór de PR. Gewone PR's, forks en pushes blijven op Docker.
+    runs-on: ${{ github.repository == 'LibreKAT/Ocideck' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'codex/release-bouw-')) || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-v') && endsWith(github.ref, format('-{0}', github.sha)) && inputs.build_runner == 'ocideck-build')) && 'ocideck-build' || 'docker' }}
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+      image: pawprint.vigilis.online/librekat/ocideck-linux-build@sha256:a490c14e2e86b9847f668383f82587bd4e508faaf7d82c59b4a463d9ae218e05
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -75,11 +82,8 @@ jobs:
       - name: Draaiende Flutter tegen de pin toetsen
         run: make check-toolchain
 
-      - name: Ontbrekende Linux-buildlibs
-        run: |
-          set -eu
-          apt-get update
-          apt-get install -y --no-install-recommends liblzma-dev libsecret-1-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev libpulse-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv-dev libgl1-mesa-dri libegl-mesa0
+      - name: Voorbereide bouwomgeving controleren
+        run: bash scripts/verify_linux_ci_image.sh build
 
       - name: Incompatibele videobibliotheek afvangen
         run: python3 -m unittest discover -s test -p linux_probes_test.py -k MpvRuntimeTest -v
@@ -127,13 +131,9 @@ jobs:
           path: linux-desktop-bundle.tar.gz
           retention-days: 2
 
-      - name: Proefgereedschap installeren
+      - name: Gereedschap voor de optionele regressie controleren
         if: ${{ inputs.wayland_regression == true || inputs.wayland_regression == 'true' || inputs.startup_regression == true || inputs.startup_regression == 'true' }}
-        run: bash scripts/prepare_linux_probe.sh desktop
-
-      - name: Gereedschap voor de optionele schaalregressie installeren
-        if: ${{ inputs.wayland_regression == true || inputs.wayland_regression == 'true' }}
-        run: apt-get install -y --no-install-recommends openbox xdotool x11-utils python3-pil tesseract-ocr sway grim libwayland-dev
+        run: bash scripts/verify_linux_ci_image.sh diagnostics
 
       - name: Wayland-basis vóór de tegenproef
         if: ${{ inputs.wayland_regression == true || inputs.wayland_regression == 'true' }}
@@ -183,13 +183,12 @@ jobs:
     name: Linux start en venster (${{ matrix.backend }})
     needs: linux-start
     runs-on: docker
-    # De pakketinstallatie kan op een drukke Docker-runner langer dan 30 min duren.
     strategy:
       fail-fast: false
       matrix:
         backend: [x11, wayland]
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+      image: pawprint.vigilis.online/librekat/ocideck-linux-session@sha256:f77c06e03e05f737398087299f6beca64243b78cfb2ae49a204264a57bb32c75
       # Sway, XWayland en grim delen buffers voor twee schermen tot 2880 × 1800.
       options: --shm-size=256m
     steps:
@@ -200,12 +199,10 @@ jobs:
         with:
           name: linux-desktop-bundle
           path: desktop-bundle
-      - name: Runtime en sessiegereedschap installeren
+      - name: Voorbereide vensteromgeving controleren
         run: |
           df -h /dev/shm
-          apt-get update
-          bash scripts/prepare_linux_probe.sh desktop
-          apt-get install -y --no-install-recommends openbox xdotool x11-utils python3-pil tesseract-ocr sway grim wtype xwayland libwayland-dev libsecret-1-0 libayatana-appindicator3-1 libwebkit2gtk-4.1-0 libpulse0 libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav libmpv2 libgl1-mesa-dri libegl-mesa0
+          bash scripts/verify_linux_ci_image.sh session
       - name: Controleer de presentatorpositie binnen een verplaatst X11-kader
         if: ${{ matrix.backend == 'x11' }}
         run: |
