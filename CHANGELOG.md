@@ -8,24 +8,53 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+## [0.8.0] — 2026-12-18
+
 ### Added
 
-- Een Markdown-bestand in de map `templates` van een bibliotheek is een eigen
-  sjabloon. Met `marp: true` is het een presentatie, anders een document.
-  **Bewaar als sjabloon** schrijft het open bestand daarheen en waarschuwt dat
-  de kopie ook persoonsgegevens meeneemt. Een documentsjabloon met
-  antwoordzones opent als invuldocument. Er wordt niets berekend en niets
-  automatisch genummerd (#3726).
-- Bij een OciServe-versieconflict kun je de actuele tekst bekijken en
-  bewust kiezen. Een verlopen sessie houdt het tabblad open tot je opnieuw
-  bent aangemeld. Een antwoord dat niet aankomt wordt niet stil opnieuw
-  verstuurd (#3713, #3714, #3716).
-- Relatieve afbeeldingen komen alleen uit de listing van dezelfde deling.
-  Een bestaande e-maildeling kan schrijfrecht krijgen. De balk zegt vooraf
-  of een bestand bewerkbaar of beperkt bewerkbaar is (#3715, #3717, #3718).
-- Het vastgezette OciServe-contract is het bestandsspecificatiebestand van
-  commit `e6c20ff`. De inhoudsroutes voor account en e-maildeling blijven
-  daarin benoemd, inclusief versie, sessie en schrijfrecht (#3719).
+- Open een bestand vanuit **Bestanden** in OciServe rechtstreeks in OciDeck
+  Web. Ook bij je eerste bezoek blijft je keuze bewaard tot je de licentie
+  en privacyinformatie hebt gelezen en geaccepteerd (#3703, #3708).
+- Met **Opslaan in OciServe** bewaar je wijzigingen in het geopende bestand.
+  De bestandsbalk toont je rechten en welke bewerkingen mogelijk zijn. In
+  DOCX, XLSX, PPTX, POTX, ODT, ODS, ODP en CSV kun je bestaande tekst of
+  celinhoud aanpassen. OciDeck leest het resultaat ter controle opnieuw in
+  voordat het de bron vervangt (#3710, #3715).
+- Heeft iemand anders het bestand gewijzigd, dan kun je de actuele tekst
+  vergelijken met je eigen versie. Bij een verlopen sessie blijft je tabblad
+  open. Als de bevestiging van een opslag uitblijft, kun je met **Controleren**
+  nagaan of je wijzigingen zijn bewaard (#3713, #3714, #3716).
+- Deel de laatst opgeslagen versie van een eigen OciServe-bestand via een
+  e-mailcode. Kies de vervaldatum en tijd en bepaal of de ontvanger mag
+  bewerken. Je kunt dat recht later wijzigen. Relatieve afbeeldingen zijn
+  alleen beschikbaar als ze binnen dezelfde deling vallen
+  (#3717, #3718, #3721, #3722).
+- Op de desktop maak je met **Bewaar als sjabloon…** een Markdown-kopie in
+  de map `templates` van je bibliotheek. OciDeck waarschuwt dat de kopie
+  ook persoonsgegevens kan bevatten. Met `marp: true` maak je een
+  presentatiesjabloon. Een documentsjabloon met antwoordzones opent als
+  invuldocument. Berekeningen en automatische nummering zijn nog niet
+  beschikbaar (#3726).
+
+### Changed
+
+- Sleep een presentatie naar het venster of kies **Openen…**. Zodra
+  OciDeck de presentatie herkent, schakelt het **Importeren** in. Sleep je
+  meerdere presentaties tegelijk, dan kies je de volgorde en de doelmap (#3706).
+- Met de kopieerknop bij een fout kun je de tekst overnemen, ook in
+  dialoogvensters en formuliervelden. In een laag venster blijft de
+  foutmelding bij **Markdown plakken** bereikbaar (#3707, #3723).
+- De automatische tests toetsen de bestandsversie, sessie en schrijfrechten
+  aan de OciServe-specificatie van commit `e6c20ff` (#3719).
+- De Linux-bouw en de AppImage-installatie kunnen op eigen runners draaien.
+  De bouw en de vensterproeven gebruiken voorbereide Linux-images (#3697).
+
+### Known issues
+
+- Bij presenteren met twee schermen onder XWayland en Sway kan het
+  publieksvenster soms verdwijnen nadat het op het juiste scherm is
+  geplaatst. Controleer vóór de presentatie of de dia zichtbaar blijft
+  op het publieksscherm (#3730).
 
 ## [0.7.34] — 2026-12-17
 
