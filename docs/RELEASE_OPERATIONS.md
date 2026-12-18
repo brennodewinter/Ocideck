@@ -37,14 +37,18 @@ compilatie en controleert het volledige bronarchief opnieuw bij het verpakken.
 In de 0.7.25-proef wachtte de tar-installatieproef ruim 70 minuten op `docker`
 nadat het pakket klaar was.
 
-Bij 0.7.33 kozen de bijna gelijktijdige aanvragen voor deb, RPM en AppImage
-dezelfde vrije runner. Daarom stuurt de controller alleen de installatieproef
-en het bewijs van AppImage naar `linux-serial` als die online is, ook als de
-eerste Linux-suite nog draait. De overige pakketproeven en hun bewijzen
-gaan naar `docker`. Het macOS-bewijs en een hervatting van Windows mogen
-`linux-serial` gebruiken als die vrij is. De eerste Windows-aanvraag en het
-webbewijs gebruiken `docker`. Bij uitval van `linux-serial` kiest de controller
-bij de aanvraag `docker`. Het gekozen label staat in de workflow-invoer.
+De AppImage-installatie en het bewijs gebruiken de repositoryrunner
+`ocideck-appimage` op de Docker-in-Docker-host van Pawprint. Deze runner
+heeft één eigen plaats, twee CPU’s en 4 GiB per taak. De overige
+pakketproeven blijven op `docker`. De installaties gebruiken schone
+consumentenomgevingen. De CPU-controle en het bewijs van herkomst blijven
+verplicht. Een ontbrekende, offline of dubbelzinnige AppImage-registratie
+leidt bij de aanvraag tot `docker`. Controleer na verzending eerst de
+oorspronkelijke uitvoering en herstel de toegewezen runner bij uitval.
+
+Het macOS-bewijs en een hervatting van Windows mogen `linux-serial` gebruiken
+als die vrij is. Anders kiest de controller `docker`. De eerste
+Windows-aanvraag en het webbewijs gebruiken `docker`.
 De native Windows-bouw en tests blijven op GitHub draaien.
 
 Voor een proef die stopt bij de getekende kandidaat geeft de publicatiemeting
@@ -128,6 +132,43 @@ Controleer bij een storing de volgende gegevens.
    architectuur `amd64`, het pad `pool/stable/main/ocideck_VERSIE_amd64.deb`
    en de grootte en SHA-256 van het openbare bestand. Bij sleutelrotatie
    moet de nieuwe vingerafdruk eerst onafhankelijk worden bevestigd.
+
+## Onafhankelijke Linux-bouw (#3697)
+
+Controleer voor een versie-PR of `ocideck-macbook-build` vrij is en de
+Mac tijdens de controle beschikbaar blijft. Gebruik dan de PR-bronbranch
+`codex/release-bouw-vX.Y.Z`. Alleen een PR vanuit deze repository met het
+voorvoegsel `codex/release-bouw-` kiest voor de stap `linux-start` de
+gereserveerde runner `ocideck-build`. Gebruik de gewone versiebranch
+`codex/release-vX.Y.Z` als de runner vooraf niet beschikbaar is.
+Sessies, andere PR’s en pushes naar main gebruiken de algemene plaatsen.
+Een handmatige proef mag `build_runner=ocideck-build` kiezen op de vaste
+kandidaatref die eindigt op de volledige bron-SHA. De standaard is `docker`.
+Herstel na een onderbreking alleen de getroffen taak op de oorspronkelijke
+bron. Controleer het al bewaarde archief voordat de vensterproeven verdergaan.
+
+De bouw draait in een eigen Colima-VM op de Mac met vier virtuele CPU’s,
+10 GiB geheugen en een virtuele schijf van 36 GiB. De runner voert één
+amd64-taak van maximaal 8 GiB tegelijk uit met Rosetta. De VM deelt geen
+thuismap of SSH-agent. Alleen de runner heeft toegang tot de Docker-socket
+van de VM. Houd `privileged: false`, `docker_host: "-"`, `valid_volumes: []`
+en de gedeelde cache uitgeschakeld. Bewaar de registratie in de VM onder
+`/var/lib/ocideck-build/config.yml` met modus 0600. De bestaande Linux-worker
+en statische controle hebben elk een eigen VM. Alle drie delen de fysieke Mac.
+
+```sh
+colima start --profile ocideck-build --activate=false --mount none --ssh-agent=false --ssh-config=false --port-forwarder none
+colima ssh --profile ocideck-build -- docker ps
+```
+
+Bouw de twee gepinde images bij een wijziging van de toolchain of de
+voorbereiding met `bash scripts/build_linux_ci_images.sh VOLLEDIGE_SHA nieuw.json`.
+Gebruik de commit met het beoordeelde recept en de verificatiescripts.
+Controleer de ontvangen hashes, werk `.forgejo/ci-image/linux-desktop.json`
+en de digests in de twee workflows samen bij en controleer vóór de proef
+of de images op beide hosts beschikbaar zijn. De bouw en Linux-appreis
+gebruiken de bouwimage. De twee vensterproeven gebruiken de sessie-image.
+Beide controleren de pakketversies zonder netwerkverkeer.
 
 ## Aparte runner voor de statische releasecontrole (#3697)
 
@@ -359,7 +400,7 @@ De beoogde totale releasehandeling volgt één gekozen OS/kanaal, met dezelfde o
 ## Volledige release met gereserveerde capaciteit (#3697–#3701)
 
 Gebruik één vaste bron en één statusmap. Controleer vóór aanvang de beschikbaarheid
-van de algemene plaatsen, de seriële Linux-plaats, de Mac en de drie
+van de algemene plaatsen, de bouw- en AppImage-runner, de seriële Linux-plaats, de Mac en de drie
 publicatierunners. De releasebesturing blijft actief tot na de openbare controle.
 Meet vanaf de eerste brongebonden taak, ook wanneer een tweede poging nodig is.
 
