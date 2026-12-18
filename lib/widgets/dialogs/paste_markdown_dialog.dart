@@ -112,7 +112,11 @@ class _PasteMarkdownDialogState extends State<PasteMarkdownDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final availableHeight =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.viewInsetsOf(context).bottom;
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.d('Markdown plakken')),
       content: SizedBox(
         width: 560,
@@ -128,7 +132,7 @@ class _PasteMarkdownDialogState extends State<PasteMarkdownDialog> {
             ),
             const SizedBox(height: 12),
             SizedBox(
-              height: 260,
+              height: (availableHeight / 3).clamp(120.0, 260.0),
               child: TextField(
                 controller: _controller,
                 autofocus: true,

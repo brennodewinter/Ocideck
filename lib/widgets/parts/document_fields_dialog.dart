@@ -208,16 +208,10 @@ class _DocumentFieldsDialogState extends State<_DocumentFieldsDialog> {
                   onChanged: (_) => setState(() {}),
                   maxLength: kMaxDocumentFieldValueLength,
                   maxLengthEnforcement: MaxLengthEnforcement.none,
-                  decoration: InputDecoration(
-                    labelText: '${_label(l10n, entry.key)} · {${entry.key}}',
-                    error: copyableFieldError(
-                      _tooLong(entry.value)
-                          ? l10n.d(
-                              'Een veldwaarde mag maximaal 4096 tekens bevatten.',
-                            )
-                          : null,
-                    ),
-                    isDense: true,
+                  decoration: _valueDecoration(
+                    l10n,
+                    entry.value,
+                    '${_label(l10n, entry.key)} · {${entry.key}}',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -253,6 +247,28 @@ class _DocumentFieldsDialogState extends State<_DocumentFieldsDialog> {
           child: Text(l10n.t('save')),
         ),
       ],
+    );
+  }
+
+  InputDecoration _valueDecoration(
+    AppLocalizations l10n,
+    TextEditingController controller,
+    String label,
+  ) {
+    final tooLong = _tooLong(controller);
+    return InputDecoration(
+      labelText: label,
+      // Flutter adds its own errorText with the default over-limit counter.
+      // Keep the copyable error and count the same units as _tooLong.
+      counterText: tooLong
+          ? '${controller.text.length}/$kMaxDocumentFieldValueLength'
+          : null,
+      error: copyableFieldError(
+        tooLong
+            ? l10n.d('Een veldwaarde mag maximaal 4096 tekens bevatten.')
+            : null,
+      ),
+      isDense: true,
     );
   }
 
@@ -296,17 +312,7 @@ class _DocumentFieldsDialogState extends State<_DocumentFieldsDialog> {
               onChanged: (_) => setState(() {}),
               maxLength: kMaxDocumentFieldValueLength,
               maxLengthEnforcement: MaxLengthEnforcement.none,
-              decoration: InputDecoration(
-                labelText: l10n.d('Waarde'),
-                error: copyableFieldError(
-                  _tooLong(row.value)
-                      ? l10n.d(
-                          'Een veldwaarde mag maximaal 4096 tekens bevatten.',
-                        )
-                      : null,
-                ),
-                isDense: true,
-              ),
+              decoration: _valueDecoration(l10n, row.value, l10n.d('Waarde')),
             ),
           ),
           IconButton(

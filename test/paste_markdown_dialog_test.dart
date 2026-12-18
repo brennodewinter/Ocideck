@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
@@ -90,6 +91,40 @@ void main() {
       'ongeldig',
     );
     expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  testWidgets('een lange weigering blijft kopieerbaar bij weinig hoogte', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(480, 320));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final message = List.filled(8, 'Dit bestand is te groot.').join('\n');
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await openDialog(tester, onOpenResult: message);
+    await tester.enterText(find.byType(TextField), '# Titel');
+    await tester.pumpAndSettle();
+    await tester.tap(openButton());
+    await tester.pumpAndSettle();
+
+    final copy = find.byTooltip('Kopiëren');
+    await tester.ensureVisible(copy);
+    await tester.pumpAndSettle();
+    await tester.tap(copy);
+    await tester.pumpAndSettle();
+    expect(copied, message);
+    expect(find.text('Gekopieerd'), findsOneWidget);
+    expect(find.text('# Titel'), findsOneWidget);
+    expect(openButton().hitTestable(), findsOneWidget);
   });
 
   testWidgets(

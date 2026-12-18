@@ -549,6 +549,32 @@ void main() {
           .onPressed,
       isNull,
     );
+    expect(find.text('4097/4096'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('document-field-value-0')),
+      'x',
+    );
+    await tester.enterText(
+      find.byKey(const Key('document-field-title')),
+      'x' * (kMaxDocumentFieldValueLength + 1),
+    );
+    await tester.pumpAndSettle();
+    final titleField = find.byKey(const Key('document-field-title'));
+    expect(
+      find.descendant(
+        of: titleField,
+        matching: find.byIcon(Icons.copy_outlined),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('4097/4096'), findsOneWidget);
+    await tester.enterText(titleField, 'x' * kMaxDocumentFieldValueLength);
+    await tester.pumpAndSettle();
+    expect(find.text('4097/4096'), findsNothing);
+    expect(
+      find.text('Een veldwaarde mag maximaal 4096 tekens bevatten.'),
+      findsNothing,
+    );
     expect(n.currentState.document!.source, source);
   });
 
