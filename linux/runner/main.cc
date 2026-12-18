@@ -1,7 +1,29 @@
 #include "my_application.h"
 
-#include <cstring>
+#include <execinfo.h>
+#include <initializer_list>
+#include <signal.h>
+#include <string.h>
+#include <unistd.h>
 #include <webkit2/webkit2.h>
+
+namespace {
+
+// Schrijft een native stack naar stderr bij een fataal signaal. De Linux-
+// appreis sloot een proces al eens af met SIGSEGV in de rasterthread na een
+// schone GTK-sluitopdracht (#3733); zonder stack is het renderpad niet te
+// identificeren. stderr landt in de bewaarde run.log van de proef. Het
+// signaal wordt daarna opnieuw uitgeleverd aan de standaardafhandeling,
+// zodat de afsluitstatus en een eventuele core-dump ongewijzigd blijven.
+void crash_backtrace(int sig) {
+  void* frames[64];
+  const int count = backtrace(frames, 64);
+  backtrace_symbols_fd(frames, count, STDERR_FILENO);
+  signal(sig, SIG_DFL);
+  raise(sig);
+}
+
+}  // namespace
 
 namespace {
 struct WebKitProbe {
@@ -60,6 +82,13 @@ int RunWebKitProbe() {
 }  // namespace
 
 int main(int argc, char** argv) {
+  // Prime de unwinder: de eerste backtrace()-aanroep mag geheugen aanmaken
+  // en dat mag niet in een signaalhandler gebeuren.
+  void* prime[4];
+  (void)backtrace(prime, 4);
+  for (int sig : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT}) {
+    signal(sig, crash_backtrace);
+  }
   if (argc == 2 && std::strcmp(argv[1], "--webkit-smoke-test") == 0) {
     return RunWebKitProbe();
   }
