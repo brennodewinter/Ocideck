@@ -4,7 +4,7 @@
 ///
 /// A [FormFill] is **immutable**. [FormFill.setAnswer] returns the next one, built
 /// by [applyAnswer], so the only text it ever produces is the old document with one
-/// answer zone replaced; and every [FormFill] has been parsed from the text it
+/// source zone and its dependent zones replaced; and every [FormFill] has been parsed from the text it
 /// carries, so what it says about the document is never stale.
 ///
 /// What a fill view needs beyond that — the title, the introduction, the notice,
@@ -15,6 +15,7 @@ library;
 import 'form_answer_writer.dart';
 import 'form_answers.dart';
 import 'form_counts.dart';
+import 'form_computed.dart';
 import 'form_issue.dart';
 import 'form_parser.dart';
 import 'form_source.dart';
@@ -123,6 +124,9 @@ class FormFill {
       case NotAForm():
         return FormFillUnavailable(_damaged('not-a-form'));
       case BrokenForm(:final problems):
+        if (problems.first.facts['rule'] == 'expr') {
+          return FormFillUnavailable(problems.first);
+        }
         return FormFillUnavailable(
           _damaged('broken', {
             'problems': problems.take(5).map((p) => p.code.wireName).join(','),
@@ -132,7 +136,8 @@ class FormFill {
       case ParsedForm(canFill: false):
         return FormFillUnavailable(_damaged('rules-too-new'));
       case ParsedForm(:final spec):
-        return FormFillReady(_build(text, spec, imageFacts));
+        final edited = materializeComputed(text, spec);
+        return FormFillReady(_build(edited.text, edited.spec, imageFacts));
     }
   }
 
@@ -155,6 +160,9 @@ class FormFill {
       );
       answers[field.id] = answer;
       problems[field.id] = validateAnswer(field, answer, imageFacts: facts);
+    }
+    for (final problem in checkComputed(spec, answers)) {
+      problems[problem.fieldId]?.add(problem);
     }
     return FormFill._(
       text,
