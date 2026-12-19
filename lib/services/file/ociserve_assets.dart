@@ -156,11 +156,15 @@ OciServeListingPage? parseOciServeListing(String body) {
   );
 }
 
-String? parentIdFromMetadata(String body) {
+String? parentIdFromMetadata(String body, String fileId) {
   if (body.length > 65536) return null;
   try {
     final decoded = jsonDecode(body);
-    if (decoded is! Map) return null;
+    if (decoded is! Map ||
+        decoded['id'] != fileId ||
+        decoded['kind'] != 'file') {
+      return null;
+    }
     final parent = decoded['parent_id'];
     if (parent == 'root') return 'root';
     if (parent is String && _id.hasMatch(parent)) return parent;

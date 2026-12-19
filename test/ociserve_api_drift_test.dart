@@ -4,7 +4,7 @@
 // a route, this test goes red — *before* a user hits a broken endpoint.
 //
 // Pinned spec:  test/fixtures/ociserve_openapi.yaml
-// OciServe commit:  e6c20ffdac71b76793daaa4c46dc41e26e486260
+// OciServe commit:  d2e0dc7cbfd24c4b4f59b9f1b887c6917491f2df
 //
 // Updaten:  zie docs/CHECKS.md → "OciServe contractpoort".
 
@@ -19,12 +19,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/ociserve_privacy_dictionary.dart';
 
 /// The OciServe commit the pinned spec was copied from.
-const pinnedOciServeCommit = 'e6c20ffdac71b76793daaa4c46dc41e26e486260';
+const pinnedOciServeCommit = 'd2e0dc7cbfd24c4b4f59b9f1b887c6917491f2df';
 
 /// SHA-256 of the pinned spec file itself — a spec silently replaced or
 /// hand-edited shows up here, not in a subtle field rename.
 const pinnedOciServeSpecSha256 =
-    'b903bc135a91ee731b3d6957df84d4b543e98a01eeb8a4e39d57a9f1e03c47cf';
+    '05de58324b656ca10b8e93419e7e08ff03469aeb49b2ec8da5c571c31679cd83';
 
 /// The capability catalogue the pinned spec declares (`info.x-capability-
 /// catalog-version`) and the intake capabilities OciDeck may rely on.
@@ -93,6 +93,12 @@ const gatewayRoutes = <GatewayRoute>[
     path: '/api/v1/organizations/{}/files',
     responseFields: ['folder', 'breadcrumbs', 'items', 'next_cursor'],
     responseSchema: 'FileCatalogPage',
+  ),
+  GatewayRoute(
+    method: 'GET',
+    path: '/api/v1/organizations/{}/files/{}',
+    responseFields: ['id', 'kind', 'parent_id'],
+    responseSchema: 'FileCatalogEntry',
   ),
   GatewayRoute(
     method: 'GET',

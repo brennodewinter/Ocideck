@@ -881,7 +881,7 @@ paths:
   /files/verify:
     post:
       tags: [Assets]
-      summary: Verify the emailed code and start a read-only guest session
+      summary: Verify the emailed code and start a guest session for this mailbox
       security: []
       description: Requires the configured HTTPS Origin and the same browser and email address used to request the code. The code is valid once, with up to five attempts in ten minutes.
       parameters:
@@ -924,7 +924,7 @@ paths:
       security: []
       description: Requires the configured HTTPS Origin. Clears the guest session and browser code cookies. Account sessions and public link grants remain active.
       responses:
-        "204": { description: Signed out, even if the guest session had already expired. }
+        "204": { description: "Signed out, even if the guest session had already expired." }
         "403": { $ref: '#/components/responses/ProblemResponse' }
 
   /files/shared:
@@ -1134,7 +1134,7 @@ paths:
         - { name: editorial_return, in: query, required: true, schema: { type: string }, description: UUID-only editorial submission landing path. }
       responses:
         "200": { description: Browser sign-in form, content: { text/html: { schema: { type: string } } } }
-        "404": { description: The feature, origin or landing path is unavailable. }
+        "404": { description: "The feature, origin or landing path is unavailable." }
     post:
       tags: [WebAuth]
       summary: Request or verify a reviewer email code
@@ -1157,7 +1157,7 @@ paths:
         "303": { description: Start fresh passkey sign-in for the verified reviewer account. }
         "400": { description: Invalid form. }
         "403": { description: Origin or form token rejected. }
-        "404": { description: The feature, origin or landing path is unavailable. }
+        "404": { description: "The feature, origin or landing path is unavailable." }
 
   /api/v1/auth/web/callback:
     get:
@@ -13606,6 +13606,7 @@ components:
       required: [id, name, kind, size]
       properties:
         id: { type: string, description: UUID or the virtual root identifier }
+        parent_id: { type: string, description: Parent UUID or root. Only returned for authenticated catalogue detail requests on non-root entries. }
         name: { type: string }
         kind: { type: string, enum: [file, directory] }
         can_write: { type: boolean, default: false, description: Permission to update existing files. Public snapshots are always read-only. }
@@ -17994,7 +17995,10 @@ components:
       in: cookie
       name: __Host-ociserve_files_mailbox
       description: |
-        Read-only guest session issued by POST /files/verify on the canonical HTTPS origin.
+        Guest session issued by POST /files/verify on the canonical HTTPS origin.
+        Access is read-only by default. Only an active email share with explicit
+        write access allows replacing an existing file in that share. Recipients
+        cannot create shares or access Keiko through a mailbox session.
         Send the cookie without an Authorization header. The session is local to the
         server process and ends on logout, restart or expiry after fifteen minutes.
     BearerAuth:
