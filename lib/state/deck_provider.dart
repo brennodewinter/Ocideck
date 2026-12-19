@@ -251,6 +251,10 @@ class DeckNotifier extends StateNotifier<DeckState> {
   String? browserStorageId;
   OciServeEdit? serverFile;
 
+  /// #3711: alleen-lezen OciServe-bestand — de veto zit op de
+  /// bewerkingspoorten, niet op de velden; laden/collab-sync blijft vers.
+  bool get _editLocked => serverFile?.readOnly ?? false;
+
   /// Latere bewerkingen mogen niet schoon worden door een oudere schrijfbeurt.
   bool markBrowserSaved(Deck snapshot, int revision) {
     if (mounted &&
@@ -671,7 +675,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
   /// meteen op, of zeggen dat het moet gebeuren.
   void finalizeAndSeal({DocumentSignature? signature}) {
     final deck = state.deck;
-    if (deck == null || deck.finalized) return;
+    if (deck == null || deck.finalized || _editLocked) return;
     // AI_ASSIST §16.3: refuse to seal while any AI-drafted field is unreviewed,
     // so the EIS 1.6 attestation always covers human-verified text. The UI
     // pre-checks it (see [slidesBlockingSeal]); this is the authoritative guard.
@@ -688,7 +692,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
   /// clears it.
   void applyProvenance(ProvenanceSignature? signature) {
     final deck = state.deck;
-    if (deck == null) return;
+    if (deck == null || _editLocked) return;
     state = state.copyWith(
       deck: deck.copyWith(
         provenance: signature,
@@ -751,7 +755,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
   /// laatste is de stap die je bij een vierde laag zou vergeten.
   void _updateSidecarLayer(Deck Function(Deck) apply) {
     final deck = state.deck;
-    if (deck == null) return;
+    if (deck == null || _editLocked) return;
     state = state.copyWith(deck: apply(deck));
     if (!state.isDirty) state = state.copyWith(isDirty: true);
   }
@@ -847,7 +851,7 @@ class DeckNotifier extends StateNotifier<DeckState> {
   /// Markeer de huidige deck als gewijzigd (gebruikt bij herstel na een crash:
   /// het teruggehaalde werk is nog niet opgeslagen).
   void markDirty() {
-    if (state.deck != null && !state.isDirty) {
+    if (state.deck != null && !state.isDirty && !_editLocked) {
       state = state.copyWith(isDirty: true);
     }
   }
@@ -857,7 +861,8 @@ class DeckNotifier extends StateNotifier<DeckState> {
   /// Draai de laatste wijziging terug.
   void undo() {
     final deck = state.deck;
-    if (deck == null || _undoStack.isEmpty) return;
+    // _editLocked: na intrekking zou undo de getypte tekst weghalen (#3711).
+    if (deck == null || _undoStack.isEmpty || _editLocked) return;
     _redoStack.add(deck);
     final previous = _undoStack.removeLast();
     // Volgende bewerking begint een verse ongedaan-maken-stap.
@@ -872,10 +877,10 @@ class DeckNotifier extends StateNotifier<DeckState> {
     );
   }
 
-  /// Voer een teruggedraaide wijziging opnieuw uit.
+  /// Voer een teruggedraaide bewerking opnieuw uit.
   void redo() {
     final deck = state.deck;
-    if (deck == null || _redoStack.isEmpty) return;
+    if (deck == null || _redoStack.isEmpty || _editLocked) return;
     _undoStack.add(deck);
     final next = _redoStack.removeLast();
     _lastCoalesceKey = null;
@@ -908,6 +913,8 @@ class DeckNotifier extends StateNotifier<DeckState> {
     bool bumpRevision = false,
     bool allowFinalized = false,
   }) {
+    // #3711: alleen-lezen OciServe-bestand — geen enkele bewerking landt.
+    if (_editLocked) return;
     final previous = state.deck;
     // Read-only lock (§8 A1): a finalised deck rejects edits here (sealing sets
     // state directly via [finalizeAndSeal]); only the post-seal RFC3161

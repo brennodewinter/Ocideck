@@ -209,6 +209,11 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
 
   OciServeEdit? serverFile;
 
+  /// #3711: een OciServe-bestand zonder schrijfrecht is alleen-lezen; de veto
+  /// staat op de bewerkingspoorten, niet op de invoervelden — élke route
+  /// (typ, plak, sleep, werkbalk, sneltoets) raakt dezelfde grens.
+  bool get _editLocked => serverFile?.readOnly ?? false;
+
   void _clearHistory() {
     serverFile = null;
     _undoStack.clear();
@@ -260,7 +265,9 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
   /// terug te schrijven (#1613).
   void edit(String nextSource, {String? coalesceKey, bool visualEdit = false}) {
     final current = state.document;
-    if (current == null || current.source == nextSource) return;
+    if (current == null || current.source == nextSource || _editLocked) {
+      return;
+    }
     final now = _now();
     final canCoalesce =
         coalesceKey != null &&
@@ -288,7 +295,9 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
   void undo() {
     flushPendingVisualEdit();
     final current = state.document;
-    if (current == null || _undoStack.isEmpty) return;
+    // _editLocked: na intrekking blijft de getypte tekst staan; een blindelinge
+    // undo zou die juist ongemerkt weghalen (#3711).
+    if (current == null || _undoStack.isEmpty || _editLocked) return;
     _redoStack.add((current, state.visualEdited));
     final (previous, prevVisualEdited) = _undoStack.removeLast();
     // Volgende bewerking begint een verse ongedaan-stap.
@@ -311,7 +320,7 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
   void redo() {
     flushPendingVisualEdit();
     final current = state.document;
-    if (current == null || _redoStack.isEmpty) return;
+    if (current == null || _redoStack.isEmpty || _editLocked) return;
     _undoStack.add((current, state.visualEdited));
     final (next, nextVisualEdited) = _redoStack.removeLast();
     _lastEditAt = null;
@@ -332,7 +341,7 @@ class DocumentNotifier extends StateNotifier<DocumentState> {
   /// herstelde inhoud niet als 'al opgeslagen' voorbijgaat — de tegenhanger van
   /// `DeckNotifier.markDirty`.
   void markDirty() {
-    if (state.document == null || state.isDirty) return;
+    if (state.document == null || state.isDirty || _editLocked) return;
     state = state.copyWith(isDirty: true);
   }
 

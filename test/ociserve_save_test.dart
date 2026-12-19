@@ -65,31 +65,37 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('Alleen-lezen blokkeert knop, sneltoets en opslaan bij sluiten', (
-    tester,
-  ) async {
-    final tab = await open('bron.md', utf8.encode('Voor'));
-    await shell(tester);
-    tab.documentNotifier!.edit('Na');
-    await tester.pump();
-    expect(tester.widget<TextButton>(find.byKey(button)).onPressed, isNull);
-    expect(find.text('Alleen-lezen'), findsWidgets);
-    await saveShortcut(tester);
-    expect(tab.isDirty, isTrue);
-    expect(
-      find.text('U hebt geen schrijfrechten voor dit bestand.'),
-      findsOneWidget,
-    );
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyW);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-    await tester.pumpAndSettle();
-    final close = find.widgetWithText(ElevatedButton, 'Opslaan en sluiten');
-    expect(tester.widget<ElevatedButton>(close).onPressed, isNull);
-    expect(tab.isDirty, isTrue);
-    await tester.pumpWidget(const SizedBox.shrink());
-    container.dispose();
-  });
+  testWidgets(
+    'Alleen-lezen blokkeert bewerken, knop, sneltoets en sluitprompt',
+    (tester) async {
+      final tab = await open('bron.md', utf8.encode('Voor'));
+      await shell(tester);
+      tab.documentNotifier!.edit('Na');
+      await tester.pump();
+      expect(tester.widget<TextButton>(find.byKey(button)).onPressed, isNull);
+      expect(find.text('Alleen-lezen'), findsWidgets);
+      // #3711: de bewerking wordt geweigerd — er ontstaat geen onredbaar werk.
+      expect(tab.documentNotifier!.currentState.document!.source, 'Voor');
+      expect(tab.isDirty, isFalse);
+      await saveShortcut(tester);
+      expect(
+        find.text('U hebt geen schrijfrechten voor dit bestand.'),
+        findsWidgets,
+      );
+      // Een ongewijzigd leesbestand vraagt bij sluiten niet om op te slaan.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyW);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(ElevatedButton, 'Opslaan en sluiten'),
+        findsNothing,
+      );
+      expect(tab.isDirty, isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
+    },
+  );
 
   testWidgets('Opslaan behoudt BOM, waarna intrekking alle ingangen sluit', (
     tester,

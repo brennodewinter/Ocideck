@@ -123,7 +123,12 @@ void presentDeck(
   final initial = _presentationStartIndex(ref, visible, fromStart: fromStart);
   final settings = ref.read(settingsProvider);
   final learningSession = ref.read(learningSessionProvider);
-  final canPersistPresentationEdits = learningSession == null && !deck.playOnly;
+  // #3711: presentatie-inkt op een alleen-lezen OciServe-bestand blijft
+  // vluchtig — de notifier-veto zou het toch al weigeren.
+  final serverReadOnly =
+      ref.read(deckProvider.notifier).serverFile?.readOnly ?? false;
+  final canPersistPresentationEdits =
+      learningSession == null && !deck.playOnly && !serverReadOnly;
   // Render-time pagination: a long finding presents as several full-size slides
   // (matching the export). Remap the start index into the expanded list. A
   // finding never fires onSlideChanged (only checklist/table live-edits do), so
@@ -168,7 +173,7 @@ void presentDeck(
     showClassificationWatermark: settings.classificationWatermarkEnabled,
     allowRemoteMedia: settings.allowRemoteMedia,
     showRehearsalSummary: deck.showRehearsalSummary,
-    playOnly: deck.playOnly || learningSession != null,
+    playOnly: deck.playOnly || learningSession != null || serverReadOnly,
     rehearsalMode: rehearsalMode,
     onPlaybackFinished: learningSession == null
         ? null
