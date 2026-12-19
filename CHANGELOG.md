@@ -8,6 +8,12 @@ All notable changes to OciDeck are documented in this file.
 
 ## Unreleased
 
+### Fixed
+
+- De Linux-vensterproeven, de mpv-compatibiliteitsproef en de webpoort
+  krijgen meer tijd op een belaste runner. Dezelfde toetsen slaagden op een
+  rustige run en vielen om op timing, niet op de gewijzigde code (#3738).
+
 ## [0.8.0] — 2026-12-18
 
 ### Added
