@@ -17,10 +17,12 @@ namespace {
 // signaal wordt daarna opnieuw uitgeleverd aan de standaardafhandeling,
 // zodat de afsluitstatus en een eventuele core-dump ongewijzigd blijven.
 void crash_backtrace(int sig) {
+  // Eerst terug naar de standaardafhandeling: crasht de backtrace zelf, dan
+  // sterft het proces alsnog schoon in plaats van eindeloos te recurreren.
+  signal(sig, SIG_DFL);
   void* frames[64];
   const int count = backtrace(frames, 64);
   backtrace_symbols_fd(frames, count, STDERR_FILENO);
-  signal(sig, SIG_DFL);
   raise(sig);
 }
 
