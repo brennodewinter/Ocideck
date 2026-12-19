@@ -12,6 +12,14 @@
 /// rapportagedia's, de import en het klembord.
 library;
 
+/// De sluitregel van een met backticks geopende diagram- of grafiek-fence:
+/// CommonMark sluit zo'n hek op *drie of meer* backticks, niet op precies
+/// drie. Een andere lezer knipt daar dus ook, dus de embed mag er niet
+/// overheen lezen — anders valt een kop erna binnen het diagram (#3102).
+/// De embeds en [MarkdownCaretMap] delen deze ene regel in plaats van elk
+/// een eigen kopie te dragen.
+final RegExp backtickFenceClosePattern = RegExp(r'^ {0,3}`{3,}[ \t]*$');
+
 /// Een geopende CommonMark-fence, gedeeld door documentweergave en bridge.
 class MarkdownFence {
   final String marker;

@@ -12,12 +12,12 @@ library;
 import 'package:flutter_quill/flutter_quill.dart' hide Node;
 import 'package:markdown/markdown.dart';
 
+import 'markdown_blocks.dart';
+
 /// Een fence-openingsregel die `chart` als taal noemt: ` ```chart `, eventueel
 /// met spaties. Extra info-woorden achter de taal horen bij een gewoon
 /// codeblok — die laat deze syntax met opzet liggen.
 final RegExp chartFenceOpenPattern = RegExp(r'^\s{0,3}```[ \t]*chart[ \t]*$');
-
-final RegExp _chartFenceClosePattern = RegExp(r'^\s{0,3}```[ \t]*$');
 
 /// Herkent een volledige ```chart-fence en maakt er één [EmbeddableChart] van,
 /// vóórdat de standaard-fenceregel er een codeblok van maakt.
@@ -36,7 +36,7 @@ class ChartFenceSyntax extends BlockSyntax {
     final value = StringBuffer(parser.current.content);
     parser.advance();
     while (!parser.isDone &&
-        !_chartFenceClosePattern.hasMatch(parser.current.content)) {
+        !backtickFenceClosePattern.hasMatch(parser.current.content)) {
       value.write('\n${parser.current.content}');
       parser.advance();
     }
