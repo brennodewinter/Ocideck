@@ -465,9 +465,14 @@ class _TabContent extends ConsumerWidget {
     final playOnly = ref.watch(
       deckProvider.select((s) => s.deck?.playOnly ?? false),
     );
+    // #3711: een OciServe-deelbestand zonder schrijfrecht krijgt hetzelfde
+    // vergrendelde scherm — de veto in de notifier dekt élke bewerkingsroute
+    // af, maar zo verdwijnt het bewerkingsoppervlak ook visueel.
+    final serverReadOnly =
+        ref.read(deckProvider.notifier).serverFile?.readOnly ?? false;
     // De URL waar een web-geopend deck vandaan kwam, als resolutiebasis voor
     // relatieve media in élke render in dit tabblad (#2282).
-    final Widget child = playOnly || isLearningSession
+    final Widget child = playOnly || isLearningSession || serverReadOnly
         ? _PlayOnlyScreen(resumeFromSelection: isLearningSession)
         : _MainLayout(exportService: ExportService());
     return DeckAssetScope(

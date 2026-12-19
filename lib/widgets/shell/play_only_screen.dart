@@ -46,6 +46,10 @@ class _PlayOnlyScreen extends ConsumerWidget {
     final previewSlide = slides.isEmpty ? null : slides[previewIndex];
     final isResume = resumeFromSelection && previewIndex > 0;
     final learningSession = ref.watch(learningSessionProvider);
+    // #3711: bij een OciServe-bestand zonder schrijfrecht is de vergrendeling
+    // geen bestandsinstelling maar een recht — dat onderscheidt de tekst.
+    final serverReadOnly =
+        ref.read(deckProvider.notifier).serverFile?.readOnly ?? false;
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
@@ -98,9 +102,13 @@ class _PlayOnlyScreen extends ConsumerWidget {
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                l10n.d(
-                                  'Deze presentatie is vergrendeld op alleen afspelen.',
-                                ),
+                                serverReadOnly
+                                    ? l10n.d(
+                                        'U hebt geen schrijfrechten voor dit bestand.',
+                                      )
+                                    : l10n.d(
+                                        'Deze presentatie is vergrendeld op alleen afspelen.',
+                                      ),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 12,

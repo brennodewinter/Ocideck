@@ -336,7 +336,12 @@ class _FullDeckPreviewState extends ConsumerState<FullDeckPreview> {
     final liveState = widget.editable ? ref.watch(deckProvider) : null;
     final deck = liveState?.deck ?? widget.deck;
     final l10n = context.l10n;
-    final readOnly = deck.finalized || deck.playOnly;
+    // #3711: een alleen-lezen OciServe-bestand krijgt dezelfde vergrendelde
+    // overzichts-UI als een verzegeld of play-only deck.
+    final readOnly =
+        deck.finalized ||
+        deck.playOnly ||
+        (ref.read(deckProvider.notifier).serverFile?.readOnly ?? false);
     final zoom = ref.watch(settingsProvider.select((s) => s.slideOverviewZoom));
     final selectedCount = widget.editable
         ? ref.watch(editorProvider.select((e) => e.selection.length))

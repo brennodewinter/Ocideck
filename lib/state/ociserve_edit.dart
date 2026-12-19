@@ -50,6 +50,12 @@ class OciServeEdit {
   bool get canWrite =>
       _write != null && !_unsupported && (_source?.canWrite ?? true);
   bool get unsupported => _unsupported && _write != null;
+
+  /// De eigenaar gaf geen schrijfrecht, of het werd ingetrokken (#3711):
+  /// de inhoud krijgt geen bewerkingsoppervlak. Een formaat- of
+  /// importbeperking ([unsupported]) is wél lokaal bewerkbaar — dat werk
+  /// kan de bron toch niet bereiken en mag de gebruiker zelf wegschrijven.
+  bool get readOnly => !canWrite && !unsupported;
   bool get limited => canWrite && _import != null;
   bool get saveUnconfirmed => _source?.saveUnconfirmed ?? false;
   OciServeFileSource? get source => _source;

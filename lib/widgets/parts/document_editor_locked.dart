@@ -20,6 +20,10 @@ Widget _documentReadOnlyView(BuildContext context, WidgetRef ref) {
   final settings = ref.watch(settingsProvider);
   final document = ref.watch(documentProvider.select((s) => s.document));
   if (document == null) return const SizedBox.shrink();
+  // #3711: bij een OciServe-bestand zonder schrijfrecht is de vergrendeling
+  // geen bestandsinstelling maar een recht — dat onderscheidt de tekst.
+  final serverReadOnly =
+      ref.read(documentProvider.notifier).serverFile?.readOnly ?? false;
   final style = resolveDocumentStyleProfile(settings, document.styleName);
   final tlp = _documentTlp(ref);
   return Scaffold(
@@ -41,7 +45,9 @@ Widget _documentReadOnlyView(BuildContext context, WidgetRef ref) {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    l10n.d('Dit document is alleen-lezen (vergrendeld)'),
+                    serverReadOnly
+                        ? l10n.d('U hebt geen schrijfrechten voor dit bestand.')
+                        : l10n.d('Dit document is alleen-lezen (vergrendeld)'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
