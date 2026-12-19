@@ -69,6 +69,15 @@ void main() {
     expect(evidence['with']['path'], 'build/web-browser/');
   });
 
+  test('$pad houdt de jobtijd boven de gemeten looptijd onder belasting', () {
+    // #3738: de webpoort liep op de gedeelde runner tegen de 60 minuten aan
+    // en viel daarna om op docker-in-docker, niet op de bundel zelf.
+    expect(
+      yaml['jobs']['web-gate']['timeout-minutes'] as int,
+      greaterThanOrEqualTo(90),
+    );
+  });
+
   test('$pad gebruikt het gepinde CI-image', () {
     final images = [
       for (final job in (yaml['jobs'] as YamlMap).values)

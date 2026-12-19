@@ -204,7 +204,9 @@ class MpvRuntimeTest(unittest.TestCase):
             env = dict(os.environ)
             env.pop('LIBMPV_LIBRARY_PATH', None)
             env.pop('LD_LIBRARY_PATH', None)
-            subprocess.run([executable, 'video'], env=env, check=True, timeout=15)
+            # De mpv-probe haalde onder runnerbelasting zijn eigen 15 s niet
+            # meer, terwijl dezelfde toets op een rustige run slaagde (#3738).
+            subprocess.run([executable, 'video'], env=env, check=True, timeout=45)
 
             subtitle = root / 'subtitle.c'
             subtitle.write_text('void ass_configure_prune(void) {}\n')
@@ -222,9 +224,9 @@ class MpvRuntimeTest(unittest.TestCase):
                             '-o', str(libass)], check=True)
 
             env['LD_LIBRARY_PATH'] = work
-            subprocess.run([executable], env=env, check=True, timeout=15)
+            subprocess.run([executable], env=env, check=True, timeout=45)
             result = subprocess.run([executable, 'video'], env=env, capture_output=True,
-                                    text=True, timeout=15)
+                                    text=True, timeout=45)
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertIn('undefined symbol: ass_configure_prune', result.stderr)
 

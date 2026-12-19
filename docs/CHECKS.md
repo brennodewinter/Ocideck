@@ -871,6 +871,15 @@ in Xvfb. It moves the frame of a reparented window to the other screen position
 and back while the client stays at the same offset inside that frame. Each
 lookup must return the new desktop coordinates (#3695).
 
+The shared probe waits 40 seconds by default for a window condition. It waits
+90 seconds for the first rasterized frame and for the visible native window,
+and 60 seconds for an opened deck. The mpv compatibility test in the
+`linux-start` job allows 45 seconds for each of its three probe subprocesses.
+Those budgets were raised after the same checks passed on a quiet runner and
+timed out under load (#3738). `test/linux_session_workflow_test.dart` keeps
+the default wait from falling below 40 seconds and those mpv timeouts from
+falling below 45 seconds.
+
 The shared probe requires a recorded first rasterized frame, rejects startup
 errors and the startup watchdog, and requires the process to remain alive.
 It then checks native geometry and visible Flutter content over A/B/A changes,
@@ -2555,6 +2564,11 @@ not simulate a physical runner or server outage.
   Inputs include `lib/`, `web/`, assets/packages, pubspec/lock, Flutter pin,
   Makefile, the browser harness and its workflow. The trigger inventory test
   prevents the gate silently becoming manual-only again.
+- The job timeout is 90 minutes. The previous cap was 60 minutes. Issue #3738
+  records that under shared-runner load the job ran about 57 minutes and then
+  failed while copying artefacts through docker-in-docker.
+  `test/web_gate_triggers_test.dart` keeps `timeout-minutes` from falling
+  below 90.
 - Builds and hardens the real release bundle with `make check-web`, then runs
   `make check-web-browser` using the exact Playwright/Chromium pin in
   `tool/web-wasm-check/package-lock.json`. Browser acceptance also belongs to

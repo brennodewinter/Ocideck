@@ -169,14 +169,24 @@ const Map<String, Map<String, int>> looptijdBasislijn = {
     '22 minutes': 0,
     '29 minutes': 1,
     '33 min': 2,
+    // Geconfigureerde probe- en jobgrenzen uit #3738, geen beloofde looptijden.
+    '40 seconds': 2,
+    '45 seconds': 2,
     '46 minute': 2,
     '46 minutes': 0,
     '51 minutes': 2,
     '54 minutes': 1,
+    // Geschiedenis uit #3738: de webpoort liep onder runnerbelasting ongeveer
+    // 57 minuten en viel daarna om; de oude jobgrens was 60 minuten.
+    '57 minutes': 1,
+    '60 minutes': 1,
+    '60 seconds': 1,
     // De dagkosten van de oude per-merge-cadence (7,6 merges maal 51 minuten),
     // het cijfer dat de wissel naar `schedule` droeg. Geschiedenis: het gaat
     // over een trigger die niet meer bestaat.
     '6.5 hours': 1,
+    '90 minutes': 1,
+    '90 seconds': 1,
     'half an hour': 1,
   },
   'CONTRIBUTING.md': {'2.5 minutes': 1, '22 minutes': 1},

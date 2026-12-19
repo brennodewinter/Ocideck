@@ -16,6 +16,7 @@ not identify the cause or qualify the failing run.
 | #3147 | Privacy memoisation | Asserts cache misses and reuse in the ordinary suite. Wall-clock performance is checked by the separate #3088 benchmark. |
 | #2818 | Fetch proxy TCP reset | Delivers the reset after receiving downstream response headers. Socket deadlines bound fixture failure. |
 | #2829 | Web-deploy preflight | A 90-second subprocess deadline bounds the test harness on a loaded runner. Assertions check the output and filesystem, independently of elapsed time. |
+| #3738 | Linux window probes, mpv compatibility, web-gate | The window probe waits 40 seconds by default, 90 seconds for launch, and 60 seconds to open a deck. The mpv probe subprocesses allow 45 seconds. The web-gate job allows 90 minutes. The waits bound missing progress; the checks still assert the resulting window, library, or bundle state. |
 
 Keep an elapsed-time performance assertion in the `benchmark` lane, which
 runs with concurrency one. Prefer a completion signal in behavioural checks.

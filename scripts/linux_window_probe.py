@@ -39,7 +39,9 @@ def run(*argv, data=None):
                           timeout=10).stdout
 
 
-def wait_for(label, action, process, seconds=20):
+def wait_for(label, action, process, seconds=40):
+    # Onder runnerbelasting vielen dezelfde Wayland-proeven om op 20 s wachten,
+    # terwijl een rustige run groen bleef (#3738).
     deadline = time.monotonic() + seconds
     last = None
     while time.monotonic() < deadline:
