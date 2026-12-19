@@ -50,7 +50,9 @@ concurrency:
 jobs:
   web-gate:
     runs-on: docker
-    timeout-minutes: 60
+    # Onder runnerbelasting liep de webpoort tegen de 60 minuten aan en viel
+    # daarna om op docker-in-docker, niet op de bundel zelf (#3738).
+    timeout-minutes: 90
     container:
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
     steps:
