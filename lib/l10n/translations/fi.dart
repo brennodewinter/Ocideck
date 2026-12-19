@@ -1538,6 +1538,14 @@ const _dutchSourceFi = {
 };
 
 const _dutchSourceAddFi = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Tallennettu arvo poikkeaa laskutuloksesta.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Laskenta epäonnistui. Tarkista luvut, jakajat ja pyöristys.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Kehäviittaus. Poista takaisinviittaus kentästä {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Virheellinen kaava kentässä {field}. Tarkista kenttien nimet, sarakkeet ja laskutoimitukset.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} tallennettiin OciServeen.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Tämä muokkaus on laajempi kuin mitä voidaan turvallisesti kirjoittaa takaisin. Teksti säilyy ennallaan.',

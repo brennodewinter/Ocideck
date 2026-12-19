@@ -1549,6 +1549,14 @@ const _dutchSourceLa = {
 };
 
 const _dutchSourceAddLa = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Valor servatus a calculo differt.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Calculus defecit. Numeros, divisores et rotundationem inspice.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Relatio circularis. Relationem retrogradam in {field} remove.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Formula invalida in {field}. Nomina agrorum, columnas et operationes inspice.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} in OciServe servatum est.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Haec mutatio extra id est quod tuto rescribi potest. Textus manet.',

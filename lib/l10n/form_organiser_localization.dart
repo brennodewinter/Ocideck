@@ -54,6 +54,9 @@ String? _orgValue(AppLocalizations l10n, FormProblem problem) {
       return _fill(l10n.d('“{value}” staat niet in de lijst met opties.'), f);
     case FormIssueCode.countOutOfRange:
       return _fill(_count(l10n, f), f);
+    case FormIssueCode.computedMismatch:
+    case FormIssueCode.computedError:
+      return _valueMessage(l10n, problem);
     case FormIssueCode.badNumber:
       return _fill(l10n.d('“{value}” is geen getal.'), f);
     case FormIssueCode.numberOutOfRange:

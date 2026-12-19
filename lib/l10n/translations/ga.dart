@@ -1566,6 +1566,14 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Tá an luach sábháilte difriúil ón toradh ríofa.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Theip ar an ríomh. Seiceáil na huimhreacha, na roinnteoirí agus an slánú.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Tagairt chiorclach. Bain an chúltagairt in {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Foirmle neamhbhailí in {field}. Seiceáil ainmneacha na réimsí, na colúin agus na hoibríochtaí.',
   '{bestand} is opgeslagen in OciServe.': 'Sábháladh {bestand} in OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Tá an eagarthóireacht seo lasmuigh den méid is féidir a scríobh ar ais go sábháilte. Fanann an téacs mar atá.',

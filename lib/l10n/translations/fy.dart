@@ -612,6 +612,14 @@ const _dutchSourceFy = {
 };
 
 const _dutchSourceAddFy = {
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'De bewarre wearde wykt ôf fan de berekkening.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Berekkening mislearre. Kontrolearje de getallen, dielers en ôfrûning.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Sirkelferwizing. Helje de weromferwizing yn {field} fuort.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Ungeldige formule yn {field}. Kontrolearje fjildnammen, kolommen en rekkenregels.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} is bewarre yn OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Dizze bewurking falt bûten wat feilich weromskreaun wurde kin. De tekst bliuwt stean.',

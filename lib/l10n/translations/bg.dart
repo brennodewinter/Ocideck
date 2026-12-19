@@ -1557,6 +1557,14 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Запазената стойност се различава от изчислената.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Неуспешно изчисление. Проверете числата, делителите и закръгляването.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Кръгова препратка. Премахнете обратната препратка в {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Невалидна формула в {field}. Проверете имената на полетата, колоните и действията.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} е запазен в OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Тази редакция е извън онова, което може безопасно да се запише обратно. Текстът остава непроменен.',

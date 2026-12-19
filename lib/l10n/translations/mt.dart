@@ -1554,6 +1554,14 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Il-valur maħżun huwa differenti mir-riżultat tal-kalkolu.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Il-kalkolu falla. Iċċekkja n-numri, id-diviżuri u l-arrotondament.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Referenza ċirkolari. Neħħi r-referenza lura f’{field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Formula mhux valida f’{field}. Iċċekkja l-ismijiet tal-oqsma, il-kolonni u l-operazzjonijiet.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} ġie ffrankat f\'OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Dan l-editjar huwa barra minn dak li jista’ jinkiteb lura b’mod sigur. It-test jibqa’ kif inhu.',

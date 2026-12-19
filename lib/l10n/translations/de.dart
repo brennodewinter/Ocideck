@@ -611,6 +611,14 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Der gespeicherte Wert weicht von der Berechnung ab.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Berechnung fehlgeschlagen. Zahlen, Divisoren und Rundung prüfen.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Zirkelbezug. Entfernen Sie den Rückverweis in {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Ungültige Formel in {field}. Feldnamen, Spalten und Rechenregeln prüfen.',
   '{bestand} is opgeslagen in OciServe.':
       '{bestand} wurde in OciServe gespeichert.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
