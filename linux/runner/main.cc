@@ -1,5 +1,6 @@
 #include "my_application.h"
 
+#include <cstring>
 #include <execinfo.h>
 #include <initializer_list>
 #include <signal.h>
