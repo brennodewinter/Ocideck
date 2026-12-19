@@ -120,4 +120,22 @@ void main() {
     expect(evidence['with']['name'], contains(r'${{ matrix.backend }}'));
     expect(evidence['with']['path'], contains(r'${{ matrix.backend }}'));
   });
+
+  test('Linux probes keep enough wait budget for a busy runner', () {
+    // #3738: onder runnerbelasting vielen dezelfde proeven om op 20 s wachten
+    // en 15 s mpv-timeout, terwijl een rustige run groen bleef. De vloer
+    // bewaakt dat die budgetten niet stil terugzakken.
+    final probe = File('scripts/linux_window_probe.py').readAsStringSync();
+    final wait = RegExp(r'def wait_for\([^)]*seconds=(\d+)').firstMatch(probe);
+    expect(wait, isNotNull);
+    expect(int.parse(wait!.group(1)!), greaterThanOrEqualTo(40));
+
+    final mpv = File('test/linux_probes_test.py').readAsStringSync();
+    final body = mpv.split('class MpvRuntimeTest').last.split('class ').first;
+    final timeouts = RegExp(r'timeout=(\d+)').allMatches(body).toList();
+    expect(timeouts, isNotEmpty);
+    for (final match in timeouts) {
+      expect(int.parse(match.group(1)!), greaterThanOrEqualTo(45));
+    }
+  });
 }
