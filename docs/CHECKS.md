@@ -1336,6 +1336,16 @@ failure path. The run should fail on the labelled negative-control warning.
 - **Linux final exit:** after the saved-work guard and cleanup, `quitApp` uses
   Flutter's GTK application-exit platform call. The lifecycle driver checks
   the app's exit status from its parent process before opening another instance.
+  For each normal Linux exit, compare the PID-specific `linux_close` events
+  in the phase JSON with `<phase>.json.native.log`. After restoring the shell,
+  a new raster frame must reach the requested frame number. The next GTK
+  after-paint must match the physical Flutter view size. The window then
+  detaches before application shutdown. The weak notifications distinguish
+  live objects from disposed ones without retaining the view or engine.
+  Flutter 3.50.3 detaches windows in `quit_application` before calling
+  `g_application_quit`. The window, view and engine can all still be live
+  at shutdown. A missing event, size mismatch or unexpected process status
+  fails the probe. Forced recovery crashes keep their separate exit checks.
   The journey runs in a private headless Wayland session using Flutter's Skia
   software renderer. OpenGL teardown in the headless sessions reproduced
   an LLVM raster-thread crash with llvmpipe on Xvfb and Wayland, and a crash
