@@ -405,7 +405,10 @@ eindcontrole 13:56:18. Dat is 9:56:18 boven het vieruurdoel. Wayland wachtte
 2:51:10 en de webpoort bereikte driemaal de tijdlimiet. Leg daarom vóór de
 eerste aanvraag ook de capaciteit voor de webpoort en beide vensters vast.
 
-1. Reserveer bij de beheerder vier afzonderlijke Docker-registraties voor deze
+1. Kies voor de webpoort en beide vensters één extra Docker-plaats naast de
+   vier bestaande plaatsen op Pawprint. Gebruik de stand `fifth`. Kies voor
+   extra pakketproeven en kanaalbewijzen de stand `enabled` en reserveer in
+   dat geval vier afzonderlijke Docker-registraties. Gebruik runners voor deze
    repository met elk één uitvoerplaats en uitsluitend het label
    `ocideck-release-pool`. Gebruik de isolatie van de Linux-bouw hierboven.
    Controleer bij de beheerder per host de capaciteit, het uitvoertype, de
@@ -413,15 +416,18 @@ eerste aanvraag ook de capaciteit voor de webpoort en beide vensters vast.
    registraties en status, geen bewijs van fysieke capaciteit. Laat de
    bouwrunner, statische controle en seriële Linux-plaats ongemoeid.
 2. Voer op de tekenende Mac op de kandidaatcommit
-   `python3 tool/release_capacity.py` uit. Vergelijk `source` met de beoogde
+   `python3 tool/release_capacity.py --fifth` uit. Laat `--fifth` weg voor
+   vier gereserveerde registraties. Vergelijk `source` met de beoogde
    SHA. De opdracht leest de vrije registraties en past de bestaande
    macOS-cachegrenzen toe. Hij reserveert niets en verwijdert geen bewijs.
    Los blokkades eerst op en controleer vlak voor de aanvraag opnieuw.
 3. Zet alleen tijdens de gereserveerde periode de repositoryvariabele
-   `OCIDECK_RELEASE_POOL` op `enabled`. De webpoort en X11/Wayland kiezen
+   `OCIDECK_RELEASE_POOL` op de gekozen stand. De webpoort en X11/Wayland kiezen
    deze plaatsen bij eigen PR’s met `codex/release-bouw-` en handmatige
-   aanvragen op een kandidaatref met de eigen SHA. De kanaalworkflow gebruikt
-   ze ook voor bouw, pakketproeven en bewijs. De gespecialiseerde AppImage-,
+   aanvragen op een kandidaatref met de eigen SHA. Bij `enabled` gebruikt de
+   kanaalworkflow de pool ook voor de webbouw, pakketproeven en bewijs. De
+   Linux-bouw blijft bij de gedeelde bundelcache en de Debian 13-bouwdaemon.
+   Houd de Docker-socket buiten de extra taken. De gespecialiseerde AppImage-,
    macOS- en seriële routes houden voorrang.
 4. Verwijder de variabele na afloop of bij uitval. Nieuwe aanvragen gebruiken
    dan weer `docker`. Controleer vóór hervatting welke taak nog in de wachtrij
@@ -440,9 +446,23 @@ In de lokale proef op 20 december 2026 waren de tijden van vrijgave tot
 antwoord 0,822, 0,847, 0,821, 0,856 en 0,949 seconde. De aanvragen overlapten
 0,821 seconde met image
 `sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18`.
-De twee VM’s deelden één fysieke Mac. De controle op Pawprint vond nul vrije
-poolregistraties en de Mac-cache bevatte al twee kandidaten. Een volledige
-meting op Pawprint blijft nodig. Registreer per taak wachttijd en bezetting,
+De twee VM’s deelden één fysieke Mac. De Mac-cache liet weer een kandidaat
+toe na controle van tag, handtekening en archiefhash en archivering van de
+volledige 0.7.34-boom met controllerbewijs onder de cachebrede lease.
+
+Bij de proef op Pawprint waren de vier algemene plaatsen bezet. Een aparte
+Colima-VM met een eigen Docker-daemon nam via `one-job --handle` de
+[webpoort](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/9390)
+over. Geef op Apple Silicon het Docker-label de optie
+`?platform=linux/amd64`. De eerste poging zonder die optie stopte al bij
+de imagekeuze. Na hervatting op dezelfde bron toonde de kernel een CPU-quota
+van 200000 per 100000 en een geheugenlimiet van 8589934592 bytes.
+Drie lichte controles van de Windows-spiegel liepen daarnaast na elkaar op
+die VM met elk één CPU en 1 GiB. De wachttijden waren 35:30, 16:02 en 17:31.
+De bijbehorende taken 25252, 25253 en 25254 slaagden in 25, 27 en 24 seconden.
+Dat zijn alleen de controles van de al gebouwde Windows-resultaten.
+
+Registreer bij de volledige proef per taak wachttijd en bezetting,
 de eindcontrole van alle negen kanalen en het verschil met vier uur in #3697.
 
 ## Volledige release met gereserveerde capaciteit (#3697–#3701)

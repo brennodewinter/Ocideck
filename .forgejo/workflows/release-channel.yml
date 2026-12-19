@@ -58,7 +58,7 @@ jobs:
             inputs.source_sha == github.sha && inputs.operation_id != '' &&
             inputs.attempt_id == '' && inputs.previous_run_id == '' &&
             contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage","linux-debian13","linux-flatpak","web"]'), inputs.channel)) }}
-    runs-on: ${{ inputs.channel == 'windows' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
+    runs-on: ${{ inputs.channel == 'windows' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || inputs.channel == 'web' && github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     outputs:
       completed: ${{ steps.windows.outputs.completed }}
     container:

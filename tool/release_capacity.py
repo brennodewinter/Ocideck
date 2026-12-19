@@ -17,7 +17,7 @@ from release_macos_candidate import admission
 POOL = 'ocideck-release-pool'
 
 
-def assess(inventory, cache, source):
+def assess(inventory, cache, source, *, fifth=False):
     if not isinstance(inventory, list) or len(inventory) >= 100:
         raise ValueError('incomplete runner inventory')
     free = set()
@@ -32,8 +32,9 @@ def assess(inventory, cache, source):
                 and (labels[0] == POOL or labels[0].startswith(POOL + ':docker://'))):
             free.add(runner['id'])
     blockers = []
-    if len(free) < 4:
-        blockers.append('fewer than four idle dedicated Docker registrations')
+    required = 1 if fifth else 4
+    if len(free) < required:
+        blockers.append(f'need {required} idle dedicated Docker registration(s)')
     try:
         if (not cache.is_dir() or cache.is_symlink() or cache.stat().st_uid != os.getuid()
                 or cache.stat().st_mode & 0o077):
@@ -106,14 +107,17 @@ def trial(primary, extra, image):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--trial', nargs=3, metavar=('PRIMARY', 'EXTRA', 'IMAGE'))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--fifth', action='store_true',
+                      help='check the single extra slot for web and desktop gates')
+    mode.add_argument('--trial', nargs=3, metavar=('PRIMARY', 'EXTRA', 'IMAGE'))
     args = parser.parse_args()
     if args.trial:
         print(json.dumps(trial(*args.trial)))
         return 0
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     report = assess(Forgejo().get('/actions/runners?visible=true&limit=100&page=1'),
-                    Path.home() / 'Library/Caches/OciDeck-macos-candidates', source)
+                    Path.home() / 'Library/Caches/OciDeck-macos-candidates', source, fifth=args.fifth)
     print(json.dumps(report))
     return int(bool(report['blockers']))
 

@@ -33,6 +33,14 @@ class ReleaseCapacityTest(unittest.TestCase):
                 self.assertEqual(len(self.assess()['idle_pool_ids']), 3)
                 self.assertTrue(self.assess()['blockers'])
 
+    def test_fifth_is_explicit_and_needs_its_own_idle_slot(self):
+        with patch.object(subject, 'admission'):
+            one = self.inventory[:1]
+            self.assertTrue(subject.assess(one, self.cache, self.source)['blockers'])
+            self.assertFalse(subject.assess(one, self.cache, self.source, fifth=True)['blockers'])
+            one[0]['status'] = 'active'
+            self.assertTrue(subject.assess(one, self.cache, self.source, fifth=True)['blockers'])
+
     def test_incomplete_inventory_never_admits(self):
         for inventory in (None, [None], self.inventory * 25):
             with self.assertRaises(ValueError):
