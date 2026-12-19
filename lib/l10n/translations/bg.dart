@@ -1557,6 +1557,7 @@ const _dutchSourceBg = {
 };
 
 const _dutchSourceAddBg = <String, String>{
+  '{bestand} is opgeslagen in OciServe.': '{bestand} е запазен в OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Тази редакция е извън онова, което може безопасно да се запише обратно. Текстът остава непроменен.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

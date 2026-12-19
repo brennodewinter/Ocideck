@@ -1539,6 +1539,7 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  '{bestand} is opgeslagen in OciServe.': '{bestand} mentve az OciServe-be.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Ez a szerkesztés meghaladja azt, amit biztonságosan vissza lehet írni. A szöveg változatlan marad.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

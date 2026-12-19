@@ -1554,6 +1554,7 @@ const _dutchSourceMt = {
 };
 
 const _dutchSourceAddMt = <String, String>{
+  '{bestand} is opgeslagen in OciServe.': '{bestand} ġie ffrankat f\'OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Dan l-editjar huwa barra minn dak li jista’ jinkiteb lura b’mod sigur. It-test jibqa’ kif inhu.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

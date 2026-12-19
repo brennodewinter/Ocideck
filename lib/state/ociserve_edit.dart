@@ -13,6 +13,11 @@ import '../utils/utf8_bom.dart';
 
 typedef OciServeWriter = Future<int> Function(Uint8List bytes);
 
+/// Wat er met de laatste opslagopdracht is gebeurd. De bestandsbalk toont dit
+/// blijvend naast de naam, want een snackbar verdwijnt of verstopt zich achter
+/// een andere melding — precies wanneer het antwoord telt.
+enum OciServeSaveState { none, saving, saved, failed }
+
 /// In het geheugen van één geopend bestand. Een mislukte opslag valt nooit
 /// terug op het lokale bestandssysteem of een browserdownload.
 class OciServeEdit {
@@ -36,10 +41,21 @@ class OciServeEdit {
   bool _hasBom = false;
   Set<String>? _members;
   bool busy = false;
+  OciServeSaveState saveState = OciServeSaveState.none;
+
+  /// Vertaalde gebruikerstekst bij [OciServeSaveState.failed], bijvoorbeeld
+  /// waarom de server de opslag weigerde.
+  String? saveDetail;
 
   bool get canWrite =>
       _write != null && !_unsupported && (_source?.canWrite ?? true);
   bool get unsupported => _unsupported && _write != null;
+
+  /// De eigenaar gaf geen schrijfrecht, of het werd ingetrokken (#3711):
+  /// de inhoud krijgt geen bewerkingsoppervlak. Een formaat- of
+  /// importbeperking ([unsupported]) is wél lokaal bewerkbaar — dat werk
+  /// kan de bron toch niet bereiken en mag de gebruiker zelf wegschrijven.
+  bool get readOnly => !canWrite && !unsupported;
   bool get limited => canWrite && _import != null;
   bool get saveUnconfirmed => _source?.saveUnconfirmed ?? false;
   OciServeFileSource? get source => _source;

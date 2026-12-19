@@ -365,10 +365,13 @@ class _DocumentEditorScreenState extends ConsumerState<DocumentEditorScreen> {
   @override
   Widget build(BuildContext context) {
     // `ocideck_read_only` → geen bewerkingsoppervlak: dezelfde routering als
-    // `deck.playOnly` naar `_PlayOnlyScreen` (#2912).
-    final readOnly = ref.watch(
-      documentProvider.select((s) => s.document?.readOnly ?? false),
-    );
+    // `deck.playOnly` naar `_PlayOnlyScreen` (#2912). Een OciServe-bestand
+    // zonder schrijfrecht volgt dezelfde route (#3711).
+    final readOnly =
+        ref.watch(
+          documentProvider.select((s) => s.document?.readOnly ?? false),
+        ) ||
+        (ref.read(documentProvider.notifier).serverFile?.readOnly ?? false);
     if (readOnly) return _documentReadOnlyView(context, ref);
     ref.listen(
       documentProvider.select(

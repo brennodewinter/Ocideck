@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -90,15 +92,31 @@ class _FileTitle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
-    final deck = ref.watch(deckProvider);
-    final document = ref.watch(documentProvider);
+    // Deze balk staat buiten de tab-scope: deckProvider/documentProvider geven
+    // hier de lege root-notifier. Het tabblad zelf is de bron — de
+    // tabfeit-abonnementen in TabsNotifier herbouwen bij elke dirty-wissel.
+    final tab = ref.watch(
+      tabsProvider.select(
+        (s) =>
+            s.tabs.where((tab) => identical(tab.serverFile, file)).firstOrNull,
+      ),
+    );
+    final deckN = tab?.deckNotifierOrNull;
+    final deck = deckN != null && deckN.mounted ? deckN.currentState : null;
+    final docN = tab?.documentNotifier;
+    final document = docN != null && docN.mounted ? docN.currentState : null;
     final deckOutside =
-        deck.isOpen && deck.isDirty && !file.editFits(deck: deck.deck);
+        deck != null &&
+        deck.isOpen &&
+        deck.isDirty &&
+        !file.editFits(deck: deck.deck);
     final documentOutside =
+        document != null &&
         document.isOpen &&
         document.isDirty &&
         !file.editFits(document: document.document);
     final outside = file.limited && (deckOutside || documentOutside);
+    final dirty = tab?.isDirty ?? false;
     final status = !file.canWrite
         ? null
         : file.limited
@@ -113,6 +131,18 @@ class _FileTitle extends ConsumerWidget {
             'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.',
           )
         : null;
+    final save = switch (file.saveState) {
+      OciServeSaveState.saving => l10n.d('Opslaan in OciServe'),
+      OciServeSaveState.failed when file.saveDetail != null => file.saveDetail!,
+      _ when dirty => l10n.d('Niet-opgeslagen wijzigingen'),
+      OciServeSaveState.saved => l10n.d('Opgeslagen in OciServe.'),
+      _ => null,
+    };
+    final statusLine = [
+      ?status,
+      ?detail,
+      ?save,
+    ].map((part) => part.endsWith('.') ? part : '$part.').join(' ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -121,13 +151,20 @@ class _FileTitle extends ConsumerWidget {
           message: file.name,
           child: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
-        if (status != null)
-          Text(
-            detail == null ? status : '$status. $detail',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: outside ? colors.error : colors.onSurfaceVariant,
+        if (statusLine.isNotEmpty)
+          // Blijft leesbaar als een snackbar iets anders meldt, en een
+          // schermlezer kondigt een statuswissel aan zonder focusverschuiving.
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              statusLine,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: outside || file.saveState == OciServeSaveState.failed
+                    ? colors.error
+                    : colors.onSurfaceVariant,
+              ),
             ),
           ),
       ],
@@ -238,13 +275,30 @@ Future<bool> saveOciServeFile(
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   bool fail(String message) {
+    file.saveState = OciServeSaveState.failed;
+    file.saveDetail = message;
     if (messenger.mounted) showErrorSnackBar(messenger, l10n, message);
     return false;
   }
 
   if (!file.canWrite) return fail(ociServeSaveLabel(l10n, file));
   final progress = ref.read(saveProgressProvider.notifier);
-  if (file.busy || progress.state != null) return false;
+  // Een tweede opslagopdracht wordt niet in een wachtrij gezet maar wel
+  // beantwoord: de balk blijft 'niet-opgeslagen wijzigingen' tonen.
+  if (file.busy || progress.state != null) {
+    if (messenger.mounted) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.d(
+              'Bezig met opslaan. Nog een keer opslaan doet niets tot dit klaar is.',
+            ),
+          ),
+        ),
+      );
+    }
+    return false;
+  }
   final tabs = ref.read(tabsProvider.notifier);
   final tab = tabs.currentState.tabs
       .where((tab) => identical(tab.serverFile, file))
@@ -265,6 +319,8 @@ Future<bool> saveOciServeFile(
             identical(document.serverFile, file);
 
   file.busy = true;
+  file.saveState = OciServeSaveState.saving;
+  file.saveDetail = null;
   progress.state = SaveTarget.ociServe;
   try {
     final bytes = await file.encode(
@@ -272,57 +328,40 @@ Future<bool> saveOciServeFile(
       deck: presentation?.deck,
       document: patched,
     );
-    if (!stillOpen()) return false;
+    if (!stillOpen()) {
+      file.saveState = OciServeSaveState.none;
+      return false;
+    }
     if (bytes == null) {
       return fail(
         l10n.d('Dit bestandsformaat kan niet veilig worden teruggeschreven.'),
       );
     }
     final status = await file.replace(bytes);
-    if (!stillOpen()) return false;
+    if (!stillOpen()) {
+      file.saveState = status == 204
+          ? OciServeSaveState.saved
+          : OciServeSaveState.none;
+      return false;
+    }
     if (status != 204) {
-      final recoverable =
-          file.source != null &&
-          (status == 0 || status == 401 || status == 409 || status == 412);
-      final recovery = recoverable && context.mounted
-          ? await resolveOciServeSave(
-              context: context,
-              file: file,
-              status: status,
-              sent: bytes,
-              deck: deck,
-              document: document,
-            )
-          : OciServeRecovery.abandoned;
-      if (!stillOpen()) return false;
-      if (recovery == OciServeRecovery.loaded) {
-        if (messenger.mounted) {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n.d('De actuele serverversie staat in dit tabblad.'),
-              ),
-            ),
-          );
-        }
-        return true;
+      if (!context.mounted) {
+        file.saveState = OciServeSaveState.none;
+        return false;
       }
-      if (recovery != OciServeRecovery.stored) {
-        if (!file.canWrite) refreshServerTab(tabs);
-        return fail(switch (status) {
-          401 => l10n.d('Meld u opnieuw aan bij OciServe.'),
-          403 ||
-          404 ||
-          410 => l10n.d('U hebt geen schrijfrechten voor dit bestand.'),
-          409 || 412 => l10n.d(
-            'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.',
-          ),
-          415 || 422 => l10n.d(
-            'Dit bestandsformaat kan niet veilig worden teruggeschreven.',
-          ),
-          _ => l10n.d('Opslaan in OciServe is mislukt.'),
-        });
-      }
+      final resolved = await _rejectedOciServeSave(
+        context: context,
+        messenger: messenger,
+        tabs: tabs,
+        file: file,
+        status: status,
+        bytes: bytes,
+        deck: deck,
+        document: document,
+        stillOpen: stillOpen,
+        fail: fail,
+      );
+      if (resolved != null) return resolved;
     }
     final bool saved;
     if (deck != null && presentation != null) {
@@ -346,9 +385,17 @@ Future<bool> saveOciServeFile(
         ),
       );
     }
+    file.saveState = OciServeSaveState.saved;
+    file.saveDetail = null;
     if (messenger.mounted) {
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.d('Opgeslagen in OciServe.'))),
+        SnackBar(
+          content: Text(
+            l10n
+                .d('{bestand} is opgeslagen in OciServe.')
+                .replaceAll('{bestand}', file.name),
+          ),
+        ),
       );
     }
     return true;
@@ -362,4 +409,67 @@ Future<bool> saveOciServeFile(
     file.busy = false;
     if (progress.mounted) progress.state = null;
   }
+}
+
+/// Handelt een niet-204-antwoord af: probeer herstel (versieconflict, sessie)
+/// en leg de uitslag vast op [file]. `null` betekent dat de server de versie
+/// toch aannam — de aanroeper tekent dan de opslag aan als elke andere 204.
+Future<bool?> _rejectedOciServeSave({
+  required BuildContext context,
+  required ScaffoldMessengerState messenger,
+  required TabsNotifier tabs,
+  required OciServeEdit file,
+  required int status,
+  required Uint8List bytes,
+  required DeckNotifier? deck,
+  required DocumentNotifier? document,
+  required bool Function() stillOpen,
+  required bool Function(String) fail,
+}) async {
+  final l10n = context.l10n;
+  final recoverable =
+      file.source != null &&
+      (status == 0 || status == 401 || status == 409 || status == 412);
+  final recovery = recoverable && context.mounted
+      ? await resolveOciServeSave(
+          context: context,
+          file: file,
+          status: status,
+          sent: bytes,
+          deck: deck,
+          document: document,
+        )
+      : OciServeRecovery.abandoned;
+  if (!stillOpen()) {
+    file.saveState = recovery == OciServeRecovery.stored
+        ? OciServeSaveState.saved
+        : OciServeSaveState.none;
+    return false;
+  }
+  if (recovery == OciServeRecovery.loaded) {
+    final loaded = l10n.d('De actuele serverversie staat in dit tabblad.');
+    file.saveState = OciServeSaveState.failed;
+    file.saveDetail = loaded;
+    if (messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(loaded)));
+    }
+    return true;
+  }
+  if (recovery != OciServeRecovery.stored) {
+    if (!file.canWrite) refreshServerTab(tabs);
+    return fail(switch (status) {
+      401 => l10n.d('Meld u opnieuw aan bij OciServe.'),
+      403 ||
+      404 ||
+      410 => l10n.d('U hebt geen schrijfrechten voor dit bestand.'),
+      409 || 412 => l10n.d(
+        'Dit bestand is gewijzigd in OciServe. Uw wijzigingen zijn niet opgeslagen.',
+      ),
+      415 || 422 => l10n.d(
+        'Dit bestandsformaat kan niet veilig worden teruggeschreven.',
+      ),
+      _ => l10n.d('Opslaan in OciServe is mislukt.'),
+    });
+  }
+  return null;
 }

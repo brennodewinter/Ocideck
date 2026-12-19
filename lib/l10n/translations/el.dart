@@ -1561,6 +1561,8 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  '{bestand} is opgeslagen in OciServe.':
+      'Το {bestand} αποθηκεύτηκε στο OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Αυτή η επεξεργασία ξεφεύγει από όσα μπορούν να γραφτούν πίσω με ασφάλεια. Το κείμενο παραμένει ως έχει.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

@@ -1530,6 +1530,7 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  '{bestand} is opgeslagen in OciServe.': '{bestand} salvestati OciServe\'i.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'See muudatus ületab seda, mida saab turvaliselt tagasi kirjutada. Tekst jääb muutmata.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

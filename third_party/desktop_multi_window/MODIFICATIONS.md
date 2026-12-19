@@ -93,6 +93,16 @@ output before requesting fullscreen there. GTK verifies placement within
 two seconds. A failed or cancelled move keeps the main window mapped so
 the presenter can recover.
 
+The placement watch tolerates monitor-list churn (#3730). A target
+monitor that is briefly absent from the enumerated list — for example
+while the compositor renumbers outputs after a move — no longer fails
+immediately; the watch keeps sampling until its deadline. Monitor
+identity resolves by the stable RandR output name when the remembered
+`GdkMonitor*` was replaced, and the deadline moved to four seconds so it
+stays inside the five-second timeout Dart applies and still yields two
+consecutive good samples when the GTK main loop starves timeout sources
+under load.
+
 ## Windows audience process (#3667)
 
 `windows/flutter_window_wrapper.h` requires a top-level window for display

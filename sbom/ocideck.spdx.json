@@ -2,10 +2,10 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "ocideck-0.7.34+76",
-  "documentNamespace": "https://ocideck.app/spdx/dc4bbe15-f979-56e8-8b06-b3ad2b27c456",
+  "name": "ocideck-0.8.0+77",
+  "documentNamespace": "https://ocideck.app/spdx/511881bb-e306-577b-8b00-ab910d5c974c",
   "creationInfo": {
-    "created": "2026-12-17T22:00:48.720801Z",
+    "created": "2026-12-19T06:27:26.968722Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -15,7 +15,7 @@
     {
       "SPDXID": "SPDXRef-0-ocideck",
       "name": "ocideck",
-      "versionInfo": "0.7.34+76",
+      "versionInfo": "0.8.0+77",
       "supplier": "Organization: Stichting LibreKAT",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -25,7 +25,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:generic/ocideck@0.7.34+76"
+          "referenceLocator": "pkg:generic/ocideck@0.8.0+77"
         }
       ],
       "comment": "Marp Presentation Builder for Desktop and Web"
@@ -5732,7 +5732,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "149b5965d8efc93378486d364e793e561fa2677b0e42fed0615298912b2e82eb"
+          "checksumValue": "9afcf80b6889689aed9c1d37e13f70c3142eff2614b2ec23e092700e6f72a86c"
         }
       ],
       "sourceInfo": "Vendored from https://github.com/MixinNetwork/flutter-plugins/tree/0c9aa50455106503cacfdb54ef1acfd217af2614/packages/desktop_multi_window at commit 0c9aa50455106503cacfdb54ef1acfd217af2614.",

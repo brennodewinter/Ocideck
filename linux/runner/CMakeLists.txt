@@ -25,6 +25,9 @@ add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 # Remove when the pinned engine fixes https://github.com/flutter/flutter/issues/196402.
 target_link_options(${BINARY_NAME} PRIVATE
   "LINKER:--push-state,--no-as-needed,-lgcc_s,--pop-state")
+# Exporteer de eigen symbolen zodat crash_backtrace in main.cc leesbare
+# functienamen schrijft in plaats van alleen offsets (#3733).
+target_link_options(${BINARY_NAME} PRIVATE -rdynamic)
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::OCIDECK_EPOXY)
