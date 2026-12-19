@@ -6,6 +6,8 @@
 // Change: republish the X11 role before mapping and retry a wrong output once.
 // Change: move a persistently misplaced XWayland audience on Sway (#3687).
 // Change: confirm live presenter swaps on Sway before reporting success (#3689).
+// Change: tolerate transient monitor-list churn and renumbered monitor objects
+// in the placement watch, and give it a fair budget under load (#3730).
 // Modification notice per Apache-2.0 section 4(b); see ../MODIFICATIONS.md.
 
 #include "flutter_window.h"
@@ -114,13 +116,39 @@ gboolean CheckCover(gpointer data) {
   }
 
   GdkDisplay* display = gtk_widget_get_display(widget);
-  for (int i = 0; i < gdk_display_get_n_monitors(display); ++i) {
-    if (gdk_display_get_monitor(display, i) != pending->target) continue;
-    if (g_get_monotonic_time() >= pending->deadline) break;
+  const gint monitor_count = gdk_display_get_n_monitors(display);
+  // Het doel kan kort uit de lijst vallen terwijl de compositor de uitgangen
+  // hertelt — bijvoorbeeld na een geslaagde Sway-verplaatsing of bij een
+  // omwisseling. Dat is geen mislukte plaatsing: wachten tot de deadline.
+  GdkMonitor* target = nullptr;
+  int target_index = -1;
+  for (int i = 0; i < monitor_count; ++i) {
+    if (gdk_display_get_monitor(display, i) == pending->target) {
+      target = pending->target;
+      target_index = i;
+      break;
+    }
+  }
+  // Houdt de compositor dezelfde uitgang maar staat er een vernieuwd object,
+  // dan is de RandR-uitgangsnaam (op X11 de monitormodelnaam) de stabiele
+  // sleutel. Zonder dit zou monitor_at_window nooit meer gelijk zijn.
+  if (target == nullptr && gdk_monitor_get_model(pending->target) != nullptr) {
+    for (int i = 0; i < monitor_count; ++i) {
+      GdkMonitor* monitor = gdk_display_get_monitor(display, i);
+      if (g_strcmp0(gdk_monitor_get_model(monitor),
+                    gdk_monitor_get_model(pending->target)) == 0) {
+        target = monitor;
+        target_index = i;
+        break;
+      }
+    }
+  }
+  if (g_get_monotonic_time() < pending->deadline) {
+    if (target == nullptr) return G_SOURCE_CONTINUE;
     auto action = pending->placement.Check(
         gtk_widget_get_mapped(widget),
         gdk_window_get_state(surface) & GDK_WINDOW_STATE_FULLSCREEN,
-        gdk_display_get_monitor_at_window(display, surface) == pending->target);
+        gdk_display_get_monitor_at_window(display, surface) == target);
     using Action = FullscreenPlacement::Action;
     if (action == Action::kPlaced) {
       fl_method_call_respond_success(pending->call, nullptr, nullptr);
@@ -135,8 +163,10 @@ gboolean CheckCover(gpointer data) {
       gdk_display_flush(display);
     } else if (action == Action::kRemap) {
       GdkRectangle bounds;
-      gdk_monitor_get_geometry(pending->target, &bounds);
-      if (bounds.width <= 0 || bounds.height <= 0) break;
+      gdk_monitor_get_geometry(target, &bounds);
+      if (bounds.width <= 0 || bounds.height <= 0) {
+        return G_SOURCE_CONTINUE;
+      }
       gtk_window_move(window, bounds.x, bounds.y);
       gtk_window_resize(window, bounds.width, bounds.height);
       MapAudience(widget);
@@ -145,10 +175,11 @@ gboolean CheckCover(gpointer data) {
       gtk_widget_queue_draw(widget);
 #ifdef GDK_WINDOWING_X11
     } else if (action == Action::kMove) {
-      pending->sway_socket = RequestSwayMove(surface, pending->target);
+      pending->sway_socket = RequestSwayMove(surface, target);
 #endif
     } else if (action == Action::kFullscreen) {
-      gtk_window_fullscreen_on_monitor(window, gtk_widget_get_screen(widget), i);
+      gtk_window_fullscreen_on_monitor(window, gtk_widget_get_screen(widget),
+                                       target_index);
     }
     return G_SOURCE_CONTINUE;
   }
@@ -170,7 +201,11 @@ void WatchPlacement(GtkWidget* widget, GdkMonitor* target, FlMethodCall* call,
   auto* pending = new PendingCover{
       GTK_WIDGET(g_object_ref(widget)), GDK_MONITOR(g_object_ref(target)),
       FL_METHOD_CALL(g_object_ref(call)),
-      g_get_monotonic_time() + 2 * G_TIME_SPAN_SECOND, FullscreenPlacement(role)};
+      // Dart wacht 5 s (presenter_beamer_payload._placementTimeout). Onder
+      // belasting snoert de GTK-mainloop timeout-bronnen; 4 s laat de native
+      // uitspraak voor die grens landen én geeft de 50 ms-ticks een eerlijke
+      // kans op twee opeenvolgende goede samples.
+      g_get_monotonic_time() + 4 * G_TIME_SPAN_SECOND, FullscreenPlacement(role)};
   g_object_set_data(G_OBJECT(widget), kPendingCover, pending);
   g_timeout_add_full(G_PRIORITY_DEFAULT, 50, CheckCover, pending,
                      [](gpointer p) { delete static_cast<PendingCover*>(p); });
