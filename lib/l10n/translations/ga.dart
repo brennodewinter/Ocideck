@@ -1566,6 +1566,7 @@ const _dutchSourceGa = {
 };
 
 const _dutchSourceAddGa = <String, String>{
+  '{bestand} is opgeslagen in OciServe.': 'Sábháladh {bestand} in OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Tá an eagarthóireacht seo lasmuigh den méid is féidir a scríobh ar ais go sábháilte. Fanann an téacs mar atá.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

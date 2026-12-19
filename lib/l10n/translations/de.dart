@@ -611,6 +611,8 @@ const _dutchSourceDe = {
 };
 
 const _dutchSourceAddDe = {
+  '{bestand} is opgeslagen in OciServe.':
+      '{bestand} wurde in OciServe gespeichert.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Diese Bearbeitung geht über das hinaus, was sicher zurückgeschrieben werden kann. Der Text bleibt unverändert.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

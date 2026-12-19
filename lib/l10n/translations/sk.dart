@@ -1541,6 +1541,7 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  '{bestand} is opgeslagen in OciServe.': '{bestand} bol uložený do OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Táto úprava presahuje to, čo sa dá bezpečne zapísať späť. Text zostane bez zmeny.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

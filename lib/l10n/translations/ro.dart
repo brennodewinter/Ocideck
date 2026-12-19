@@ -1552,6 +1552,8 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  '{bestand} is opgeslagen in OciServe.':
+      '{bestand} a fost salvat în OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Această modificare depășește ceea ce poate fi rescris în siguranță. Textul rămâne neschimbat.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':

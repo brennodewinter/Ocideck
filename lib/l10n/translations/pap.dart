@@ -611,6 +611,8 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  '{bestand} is opgeslagen in OciServe.':
+      '{bestand} a keda wardá den OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'E edishon aki ta kai fó di loke por wordu skirbí bèk sigur. E teksto ta keda manera e ta.',
   'U kunt bestaande tekst of cellen vervangen. Een extra dia of rij wordt niet teruggeschreven.':
