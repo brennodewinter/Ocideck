@@ -11,6 +11,26 @@ void main() {
   const pad = '.forgejo/workflows/web-gate.yml';
   final yaml = loadYaml(File(pad).readAsStringSync()) as YamlMap;
 
+  test('OciServe journey uses the same server and browsers in all gates', () {
+    const path = 'tool/web-wasm-check/ociserve';
+    final action = File('$path/action.yml').readAsStringSync();
+    final script = File('$path/run.sh').readAsStringSync();
+    final revision = RegExp(r'revision=([a-f0-9]{40})').firstMatch(script)![1];
+    expect(action, contains('ref: $revision'));
+    expect(action, contains('persist-credentials: false'));
+    expect(action, contains('playwright install --with-deps chromium webkit'));
+    expect(script, contains('for engine in chromium webkit'));
+    for (final name in ['web-gate', 'release', 'release-channel']) {
+      final workflow = File('.forgejo/workflows/$name.yml').readAsStringSync();
+      final prefix = name == 'release-channel' ? './controller/' : './';
+      expect(workflow, contains('uses: $prefix$path'));
+      expect(workflow, contains('secrets.OCISERVE_READ_TOKEN'));
+      if (name == 'web-gate') {
+        expect(workflow, contains('head.repo.full_name == github.repository'));
+      }
+    }
+  });
+
   test('$pad tests browser inputs automatically on PRs and main', () {
     final triggers = yaml['on'] as YamlMap;
     expect(triggers.containsKey('workflow_dispatch'), isTrue);

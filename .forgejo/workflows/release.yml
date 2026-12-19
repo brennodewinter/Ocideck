@@ -213,6 +213,12 @@ jobs:
       - name: Bouwen en harding controleren
         run: make check-web
 
+      - name: Bestanden in Chromium en WebKit met tijdelijke OciServe
+        uses: ./tool/web-wasm-check/ociserve
+        with:
+          deck: '.'
+          read-token: ${{ secrets.OCISERVE_READ_TOKEN || github.token }}
+
       - name: Bundel inpakken
         run: |
           VERSIE="${RELEASE_TAG#v}"
