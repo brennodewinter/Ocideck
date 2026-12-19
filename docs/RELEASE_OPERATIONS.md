@@ -141,7 +141,8 @@ Mac tijdens de controle beschikbaar blijft. Gebruik dan de PR-bronbranch
 voorvoegsel `codex/release-bouw-` kiest voor de stap `linux-start` de
 gereserveerde runner `ocideck-build`. Gebruik de gewone versiebranch
 `codex/release-vX.Y.Z` als de runner vooraf niet beschikbaar is.
-Sessies, andere PR’s en pushes naar main gebruiken de algemene plaatsen.
+Sessies gebruiken standaard de algemene plaatsen. Andere PR’s en pushes naar
+main blijven daarop draaien.
 Een handmatige proef mag `build_runner=ocideck-build` kiezen op de vaste
 kandidaatref die eindigt op de volledige bron-SHA. De standaard is `docker`.
 Herstel na een onderbreking alleen de getroffen taak op de oorspronkelijke
@@ -396,6 +397,53 @@ Deze waarden zijn begrensde beginbudgetten voor aanroepen, geen snelheidsbelofte
 De Macrunnerconfig is afzonderlijk gelezen:24h. De jobgrens van240min en de bovenstaande richtbegroting van150min zijn daarmee nog geen bewezen maximale bouwduur of volledige serverruimte. De blijvende Maccache heeft een afzonderlijk toelatingsbeleid: maximaal twee kandidaatbomen,16GiB extra vrije ruimte per aanroep en32GiB cachebudget inclusief die reservering. Een cachebrede lease bewaakt toelating en uitvoering; weigering verwijdert geen pending bewijs. Deze conservatieve beleidsreservering moet op de aangewezen Mac worden gekalibreerd en is geen gemeten bouwmaximum.
 
 De beoogde totale releasehandeling volgt één gekozen OS/kanaal, met dezelfde onveranderlijkebron en candidatebytes. Een andereOSjob die nogpendingis verhindert geen afgerond kanaal, maar het publieke statusoverzicht noemt perOS eerlijk beschikbaar/pending/gefaald.
+
+## Vrije releaseplaatsen vóór de eerste aanvraag (#3697)
+
+Bij 0.8.0 duurden de negen kanalen samen van eerste aanvraag tot openbare
+eindcontrole 13:56:18. Dat is 9:56:18 boven het vieruurdoel. Wayland wachtte
+2:51:10 en de webpoort bereikte driemaal de tijdlimiet. Leg daarom vóór de
+eerste aanvraag ook de capaciteit voor de webpoort en beide vensters vast.
+
+1. Reserveer bij de beheerder vier afzonderlijke Docker-registraties voor deze
+   repository met elk één uitvoerplaats en uitsluitend het label
+   `ocideck-release-pool`. Gebruik de isolatie van de Linux-bouw hierboven.
+   Controleer bij de beheerder per host de capaciteit, het uitvoertype, de
+   image-digests en de afdwinging van CPU- en geheugengrenzen. Pawprint toont
+   registraties en status, geen bewijs van fysieke capaciteit. Laat de
+   bouwrunner, statische controle en seriële Linux-plaats ongemoeid.
+2. Voer op de tekenende Mac op de kandidaatcommit
+   `python3 tool/release_capacity.py` uit. Vergelijk `source` met de beoogde
+   SHA. De opdracht leest de vrije registraties en past de bestaande
+   macOS-cachegrenzen toe. Hij reserveert niets en verwijdert geen bewijs.
+   Los blokkades eerst op en controleer vlak voor de aanvraag opnieuw.
+3. Zet alleen tijdens de gereserveerde periode de repositoryvariabele
+   `OCIDECK_RELEASE_POOL` op `enabled`. De webpoort en X11/Wayland kiezen
+   deze plaatsen bij eigen PR’s met `codex/release-bouw-` en handmatige
+   aanvragen op een kandidaatref met de eigen SHA. De kanaalworkflow gebruikt
+   ze ook voor bouw, pakketproeven en bewijs. De gespecialiseerde AppImage-,
+   macOS- en seriële routes houden voorrang.
+4. Verwijder de variabele na afloop of bij uitval. Nieuwe aanvragen gebruiken
+   dan weer `docker`. Controleer vóór hervatting welke taak nog in de wachtrij
+   staat. Hervat alleen de getroffen stap op de vastgelegde bron en behoud
+   eerder gecontroleerde resultaten.
+
+Een lokale capaciteitsproef kan vooraf met
+`python3 tool/release_capacity.py --trial BASIS EXTRA ubuntu:24.04`.
+Beide Docker-contexten moeten dezelfde lokale image op verschillende daemons
+hebben. Gebruik voor EXTRA een afzonderlijke VM zonder gedeelde mappen.
+Vier processen op BASIS en één op EXTRA controleren hun cgroup-grenzen
+(2 CPU’s en 8 GiB per proces) en wachten tot ze alle vijf gereed zijn.
+Elk verwerkt 256 MiB zonder netwerk of schrijfbare systeemschijf.
+
+In de lokale proef op 20 december 2026 waren de tijden van vrijgave tot
+antwoord 0,822, 0,847, 0,821, 0,856 en 0,949 seconde. De aanvragen overlapten
+0,821 seconde met image
+`sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18`.
+De twee VM’s deelden één fysieke Mac. De controle op Pawprint vond nul vrije
+poolregistraties en de Mac-cache bevatte al twee kandidaten. Een volledige
+meting op Pawprint blijft nodig. Registreer per taak wachttijd en bezetting,
+de eindcontrole van alle negen kanalen en het verschil met vier uur in #3697.
 
 ## Volledige release met gereserveerde capaciteit (#3697–#3701)
 
