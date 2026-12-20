@@ -64,6 +64,43 @@ Future<void> waitForDesktopExit(
   }
 }
 
+/// A cancelled dirty-window close can paint earlier in the same process.
+/// Only frames after restoration count towards the final close.
+List<String> linuxCloseEvidence(Iterable<String> lines, int pid) {
+  final prefix = 'Linux close: pid=$pid ';
+  final events = [
+    for (final line in lines)
+      if (line.startsWith(prefix)) line.substring(prefix.length),
+  ];
+  final raster = events.lastIndexWhere((e) => e.startsWith('requested='));
+  if (raster < 0) throw StateError('Missing restored raster for $pid');
+  final frame = RegExp(
+    r'^requested=(\d+) raster=(\d+) raster_us=\d+ size=(\d+)(?:\.0)?x(\d+)(?:\.0)?$',
+  ).firstMatch(events[raster]);
+  if (frame == null || int.parse(frame[2]!) < int.parse(frame[1]!)) {
+    throw StateError('Invalid restored raster for $pid');
+  }
+  final paint = events.indexWhere(
+    (e) => e.startsWith('after-paint='),
+    raster + 1,
+  );
+  final detach = events.indexOf('window detached');
+  final shutdown = events.indexWhere(
+    (e) => e.startsWith('application shutdown '),
+  );
+  final observed = RegExp(
+    r'^application shutdown window=(live|disposed) view=(live|disposed) engine=(live|disposed)$',
+  );
+  if (paint < 0 ||
+      !events[paint].endsWith(' size=${frame[3]}x${frame[4]}') ||
+      detach <= paint ||
+      shutdown <= detach ||
+      !observed.hasMatch(events[shutdown])) {
+    throw StateError('Incomplete Linux shutdown for $pid: $events');
+  }
+  return events.sublist(raster);
+}
+
 /// Linux's launch script is the app's parent and records its wait status.
 Future<int> waitForLinuxExitStatus(
   DesktopProcess process, {

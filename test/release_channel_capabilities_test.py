@@ -71,10 +71,17 @@ class CapabilitiesTest(TestCase):
                     for name, job in jobs.items() if 'ocideck-appimage' in job}
         route = ("inputs.channel == 'linux-appimage' && "
                  "inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage'")
+        fallback = ("github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' "
+                    "&& 'ocideck-release-pool' || 'docker' }}")
+        self.assertEqual(text.count(fallback), 8)
+        # Keep the shared Linux bundle cache and Debian 13 builder on their
+        # own Docker daemon. An isolated slot has no Docker API in the job.
+        self.assertIn("|| inputs.channel == 'web' && " + fallback, jobs['build'])
+        self.assertIn('runs-on: ocideck-macos-release-local', text)
         self.assertEqual(selected, {
-            'consumer-appimage': "${{ " + route + " || 'docker' }}",
+            'consumer-appimage': "${{ " + route + " || " + fallback,
             'evidence': "${{ " + route + " || inputs.channel != 'linux-appimage' && "
-                        "inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}",
+                        "inputs.verification_runner == 'linux-serial' && 'linux-serial' || " + fallback,
         })
         self.assertIn("needs.consumer-appimage.result == 'success'", jobs['evidence'])
         self.assertIn('bash controller/scripts/probe_linux_package.sh appimage ', jobs['consumer-appimage'])

@@ -49,7 +49,7 @@ concurrency:
 
 jobs:
   web-gate:
-    runs-on: docker
+    runs-on: ${{ github.repository == 'LibreKAT/Ocideck' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'codex/release-bouw-')) || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-v') && endsWith(github.ref, format('-{0}', github.sha)))) && (vars.OCIDECK_RELEASE_POOL == 'fifth' || vars.OCIDECK_RELEASE_POOL == 'enabled') && 'ocideck-release-pool' || 'docker' }}
     # Onder runnerbelasting liep de webpoort tegen de 60 minuten aan en viel
     # daarna om op docker-in-docker, niet op de bundel zelf (#3738).
     timeout-minutes: 90
@@ -128,6 +128,13 @@ jobs:
           mkdir -p build/web-browser
           make check-web-browser > build/web-browser/run.log 2>&1 || { cat build/web-browser/run.log; exit 1; }
           cat build/web-browser/run.log
+
+      - name: Bestanden in Chromium en WebKit met tijdelijke OciServe
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: ./tool/web-wasm-check/ociserve
+        with:
+          deck: '.'
+          read-key: ${{ secrets.OCISERVE_READ_KEY }}
 
       - name: Browserbewijs bewaren, ook bij fouten
         if: always()

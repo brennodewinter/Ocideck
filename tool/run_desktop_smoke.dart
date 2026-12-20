@@ -191,6 +191,12 @@ title: Native lifecycle
           result['exit_status'] != (isForcedExitPhase(phase) ? 137 : 0)) {
         throw StateError('Invalid native Linux exit status for $phase');
       }
+      if (device == 'linux' && !isForcedExitPhase(phase)) {
+        result['linux_close'] = linuxCloseEvidence(
+          File('$resultPath.native.log').readAsLinesSync(),
+          process.pid,
+        );
+      }
       result['source_commit'] = source;
       result['working_tree_dirty'] = dirty;
       await File(
