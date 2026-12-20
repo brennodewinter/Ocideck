@@ -4,19 +4,25 @@ inputs:
   deck:
     description: Relative checkout containing build/web
     required: true
-  read-token:
-    description: Read-only access to the private OciServe repository
+  controller:
+    description: Relative checkout containing the trusted fixture script
+    default: '.'
+  read-key:
+    description: Base64-encoded read-only OciServe deploy key
     required: true
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      with:
-        repository: brenno/OciServe
-        ref: 081caf60101d4c22d1880ffcb63151dc912899f0
-        path: ociserve-fixture
-        persist-credentials: false
-        token: ${{ inputs.read-token }}
+    - shell: bash
+      run: |
+        set -eu
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client postgresql libpq-dev
+    - shell: bash
+      env:
+        CONTROLLER: ${{ inputs.controller }}
+        OCISERVE_READ_KEY: ${{ inputs.read-key }}
+      run: bash "$CONTROLLER/tool/web-wasm-check/ociserve/checkout.sh" "$GITHUB_WORKSPACE/ociserve-fixture"
     - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
       with:
         go-version-file: ociserve-fixture/go.mod
@@ -29,8 +35,6 @@ runs:
         DECK: ${{ inputs.deck }}
       run: |
         set -eu
-        apt-get update
-        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql libpq-dev
         git config --global --add safe.directory "$GITHUB_WORKSPACE/ociserve-fixture"
         cd "$DECK/tool/web-wasm-check"
         npm ci

@@ -262,7 +262,8 @@ jobs:
         uses: ./controller/tool/web-wasm-check/ociserve
         with:
           deck: source
-          read-token: ${{ secrets.OCISERVE_READ_TOKEN || github.token }}
+          controller: controller
+          read-key: ${{ secrets.OCISERVE_READ_KEY }}
 
       - name: Gecontroleerde Linux-bundel bewaren vóór verpakking
         if: ${{ steps.bundle_key.outputs.key != '' && steps.bundle_cache.outputs.cache-hit != 'true' }}

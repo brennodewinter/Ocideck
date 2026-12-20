@@ -17,9 +17,13 @@ sessies, opslag, rechten en mailwachtrij draaien lokaal. De identiteitsdienst
 en de ontvanger van testmail zijn lokale testvoorzieningen. Alleen de naam
 van een stap en de beide revisies gaan naar het log.
 
-De webpoort en beide releasepaden gebruiken dezelfde actie. Geef de
-workflow leestoegang tot de private repository `brenno/OciServe` via een
-alleen voor die repository geldige `OCISERVE_READ_TOKEN` als het ingebouwde
-taaktoken die toegang mist. De checkout bewaart de referenties niet.
-Voer wijzigingen uit een fork na beoordeling op een eigen werkbranch uit.
-Werk bij een nieuwe serverpin zowel `action.yml` als `run.sh` bij.
+De webpoort en beide releasepaden gebruiken dezelfde actie. Registreer een
+alleen-lezen deploysleutel bij `brenno/OciServe`. Bewaar de privésleutel in
+base64 op één regel als Actions-geheim `OCISERVE_READ_KEY` bij
+`LibreKAT/Ocideck`. Alleen de ophaalstap gebruikt de sleutel. Die stap
+controleert de SSH-hostsleutel van Pawprint en de opgehaalde commit en
+verwijdert het tijdelijke sleutelbestand vóór de bouw.
+
+Forks draaien de afzonderlijke Chromium-proef. Voer de volledige proef na
+beoordeling uit op een eigen werkbranch. Werk bij een nieuwe serverpin
+zowel `checkout.sh` als `run.sh` bij.

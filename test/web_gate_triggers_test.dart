@@ -16,15 +16,20 @@ void main() {
     final action = File('$path/action.yml').readAsStringSync();
     final script = File('$path/run.sh').readAsStringSync();
     final revision = RegExp(r'revision=([a-f0-9]{40})').firstMatch(script)![1];
-    expect(action, contains('ref: $revision'));
-    expect(action, contains('persist-credentials: false'));
+    final checkout = File('$path/checkout.sh').readAsStringSync();
+    expect(checkout, contains('revision=$revision'));
+    expect(checkout, contains('StrictHostKeyChecking=yes'));
+    expect(checkout, contains('[pawprint.vigilis.online]:2222 ssh-ed25519'));
+    expect(checkout, contains('rev-parse FETCH_HEAD'));
+    expect(checkout, contains('unset OCISERVE_READ_KEY'));
+    expect(action, contains('ociserve/checkout.sh'));
     expect(action, contains('playwright install --with-deps chromium webkit'));
     expect(script, contains('for engine in chromium webkit'));
     for (final name in ['web-gate', 'release', 'release-channel']) {
       final workflow = File('.forgejo/workflows/$name.yml').readAsStringSync();
       final prefix = name == 'release-channel' ? './controller/' : './';
       expect(workflow, contains('uses: $prefix$path'));
-      expect(workflow, contains('secrets.OCISERVE_READ_TOKEN'));
+      expect(workflow, contains('secrets.OCISERVE_READ_KEY'));
       if (name == 'web-gate') {
         expect(workflow, contains('head.repo.full_name == github.repository'));
       }

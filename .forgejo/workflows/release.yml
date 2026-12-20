@@ -217,7 +217,7 @@ jobs:
         uses: ./tool/web-wasm-check/ociserve
         with:
           deck: '.'
-          read-token: ${{ secrets.OCISERVE_READ_TOKEN || github.token }}
+          read-key: ${{ secrets.OCISERVE_READ_KEY }}
 
       - name: Bundel inpakken
         run: |
