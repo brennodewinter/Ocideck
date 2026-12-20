@@ -2574,6 +2574,10 @@ not simulate a physical runner or server outage.
   Inputs include `lib/`, `web/`, assets/packages, pubspec/lock, Flutter pin,
   Makefile, the browser harness and its workflow. The trigger inventory test
   prevents the gate silently becoming manual-only again.
+- On same-repository PRs, main and manual runs the built bundle also exercises
+  [OciServe Files](../tool/web-wasm-check/ociserve/README.md) in Chromium and
+  WebKit. Both web release workflows use the same pinned fixture. Forks keep
+  the standalone Chromium check without access to the private checkout.
 - The job timeout is 90 minutes. The previous cap was 60 minutes. Issue #3738
   records that under shared-runner load the job ran about 57 minutes and then
   failed while copying artefacts through docker-in-docker.

@@ -129,6 +129,13 @@ jobs:
           make check-web-browser > build/web-browser/run.log 2>&1 || { cat build/web-browser/run.log; exit 1; }
           cat build/web-browser/run.log
 
+      - name: Bestanden in Chromium en WebKit met tijdelijke OciServe
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: ./tool/web-wasm-check/ociserve
+        with:
+          deck: '.'
+          read-key: ${{ secrets.OCISERVE_READ_KEY }}
+
       - name: Browserbewijs bewaren, ook bij fouten
         if: always()
         uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
