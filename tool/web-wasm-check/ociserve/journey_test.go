@@ -139,7 +139,7 @@ func TestFilesJourney(t *testing.T) {
 	script := os.Getenv("JOURNEY_SCRIPT")
 	cmdCtx, cancelTest := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancelTest()
-	command := exec.CommandContext(cmdCtx, "node", script, origin, p.issuer, orgID, fileID, content, deckID)
+	command := exec.CommandContext(cmdCtx, "node", script, origin, p.issuer, orgID, fileID, content, deckID, folderID)
 
 	command.Stdout = os.Stdout
 	command.Stderr = os.Stderr

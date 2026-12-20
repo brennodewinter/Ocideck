@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 : "${OCISERVE_READ_KEY:?OciServe read key is required}"
 target=${1:?Supply an empty destination}
-revision=081caf60101d4c22d1880ffcb63151dc912899f0
+revision=65b5b9a8591c7d9e8a032e8dcddba97d56acefe8
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 printf '%s' "$OCISERVE_READ_KEY" | base64 --decode >"$tmp/key"

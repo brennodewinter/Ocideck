@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { chromium, webkit } = require('playwright');
-const [origin, issuer, org, id, original, deckID] = process.argv.slice(2);
+const [origin, issuer, org, id, original, deckID, folderID] = process.argv.slice(2);
 const lines = require('node:readline').createInterface({ input: process.stdin });
 const codes = lines[Symbol.asyncIterator]();
 const engine = { chromium, webkit }[process.env.ENGINE];
@@ -133,10 +133,24 @@ async function run(browser) {
   step('account-login');
   await owner.click('a[href$="=files"]');
   await button(owner, folder).click();
-  step('first-open');
-  await (await open(owner, catalog.replace(id, deckID), 'Proefpresentatie', true, 'Presentatie.md')).close();
-  step('second-open');
-  await (await open(owner, catalog.replace(id, deckID), 'Proefpresentatie', true, 'Presentatie.md')).close();
+  // The account must use the parent of the document, even on a fresh tab.
+  const files = origin + '/api/v1/organizations/' + org + '/files';
+  const detail = files + '/' + deckID;
+  for (const phase of ['first-open', 'second-open']) {
+    step(phase);
+    const ctx = owner.context();
+    const [metadata, listing, tab] = await Promise.all([
+      ctx.waitForEvent('response', r => r.url() === detail),
+      ctx.waitForEvent('response', r => r.url() === files + '?folder_id=' + folderID),
+      open(owner, catalog.replace(id, deckID), 'Proefpresentatie', true, 'Presentatie.md'),
+    ]);
+    step('document-folder');
+    assert.equal(metadata.status(), 200);
+    assert.equal((await metadata.json()).parent_id, folderID);
+    assert.equal(listing.status(), 200);
+    assert.equal((await listing.json()).folder.id, folderID);
+    await tab.close();
+  }
   step('empty-mailbox');
   await guest.click('#emailLogin');
   await guest.fill('#email', recipient);
