@@ -13,6 +13,7 @@
 // wijziging van buitenaf (ongedaan maken), nooit de echo van het typen.
 
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ocideck_form_core/ocideck_form_core.dart';
 
@@ -62,6 +63,14 @@ class FormAnswerEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     switch (field.type) {
+      case 'computed':
+        final language = context.l10n.languageCode;
+        final symbols = NumberFormat.decimalPattern(
+          NumberFormat.localeExists(language) ? language : 'nl',
+        ).symbols;
+        return SelectableText(
+          (value.text ?? '').replaceFirst('.', symbols.DECIMAL_SEP),
+        );
       case 'text':
       case 'number':
       case 'date':

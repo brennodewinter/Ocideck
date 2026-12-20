@@ -18,8 +18,12 @@ library. `marp: true` makes it a presentation starting point; without that mark
 it is a document. OciDeck does not store the template anywhere else, and the
 folder is created only when you save or import one, or open the folder from
 Settings → Templates. A document template may
-contain a published form; the filler edits only the answer zones. There are no
-computed fields and no automatic numbering.
+contain a published form. The filler edits only the answer zones. Numbering
+remains manual.
+
+**Computed field** — a read-only form answer derived from numbers or table
+columns. The stored Markdown contains its decimal value. The organiser checks
+that value against a fresh calculation when reviewing a submission.
 
 **Slide** — one immutable, strongly-typed slide. Its `SlideType` (37 values)
 selects the layout: `title`, `section`, `bullets`, `twoBullets`, `bulletsImage`,

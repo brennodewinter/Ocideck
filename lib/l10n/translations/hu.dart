@@ -1539,6 +1539,14 @@ const _dutchSourceHu = {
 };
 
 const _dutchSourceAddHu = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'A mentett érték eltér a számítás eredményétől.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'A számítás sikertelen. Ellenőrizze a számokat, osztókat és a kerekítést.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Körkörös hivatkozás. Törölje a visszahivatkozást a(z) {field} mezőben.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Érvénytelen képlet a(z) {field} mezőben. Ellenőrizze a mezőneveket, oszlopokat és műveleteket.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} mentve az OciServe-be.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Ez a szerkesztés meghaladja azt, amit biztonságosan vissza lehet írni. A szöveg változatlan marad.',

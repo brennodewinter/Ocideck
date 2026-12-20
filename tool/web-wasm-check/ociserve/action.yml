@@ -1,0 +1,42 @@
+name: OciServe Files browser journey
+description: Exercise the built web bundle against a disposable OciServe instance
+inputs:
+  deck:
+    description: Relative checkout containing build/web
+    required: true
+  controller:
+    description: Relative checkout containing the trusted fixture script
+    default: '.'
+  read-key:
+    description: Base64-encoded read-only OciServe deploy key
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -eu
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client postgresql libpq-dev
+    - shell: bash
+      env:
+        CONTROLLER: ${{ inputs.controller }}
+        OCISERVE_READ_KEY: ${{ inputs.read-key }}
+      run: bash "$CONTROLLER/tool/web-wasm-check/ociserve/checkout.sh" "$GITHUB_WORKSPACE/ociserve-fixture"
+    - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+      with:
+        go-version-file: ociserve-fixture/go.mod
+        cache: false
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with:
+        node-version: '22'
+    - shell: bash
+      env:
+        DECK: ${{ inputs.deck }}
+      run: |
+        set -eu
+        git config --global --add safe.directory "$GITHUB_WORKSPACE/ociserve-fixture"
+        cd "$DECK/tool/web-wasm-check"
+        npm ci
+        npx playwright install --with-deps chromium webkit
+        bash ociserve/run.sh "$GITHUB_WORKSPACE/ociserve-fixture"

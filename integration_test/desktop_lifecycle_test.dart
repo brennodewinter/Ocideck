@@ -1,10 +1,12 @@
 // Shared real-window smoke scenario. The host runs this in two app processes.
 import 'dart:async';
 import 'dart:ffi';
+import 'dart:ui' show FrameTiming;
 
 // ignore: depend_on_referenced_packages
 import 'package:ffi/ffi.dart';
 import 'package:nativeapi/nativeapi.dart';
+
 import 'dart:io';
 
 import 'package:flutter/widgets.dart' show AppLifecycleState, runApp;
@@ -185,6 +187,7 @@ void main() {
       ),
     );
     await binding.endOfFrame.timeout(const Duration(seconds: 5));
+    if (Platform.isLinux) await _waitForRestoredRaster(binding);
     Zone.root.run(() {
       final request = File(p.join(rootPath, 'close-$phaseName.request'));
       Timer.periodic(const Duration(milliseconds: 50), (timer) {
@@ -201,6 +204,41 @@ void main() {
       });
     });
   });
+}
+
+// endOfFrame only confirms submission. Request another vsync after restoring
+// the shell and ignore timing batches for earlier frames.
+Future<void> _waitForRestoredRaster(
+  IntegrationTestWidgetsFlutterBinding binding,
+) async {
+  final rendered = Completer<FrameTiming>();
+  int? target;
+  void reported(List<FrameTiming> timings) {
+    final requested = target;
+    if (requested == null || rendered.isCompleted) return;
+    for (final timing in timings) {
+      if (timing.frameNumber >= requested) {
+        rendered.complete(timing);
+        return;
+      }
+    }
+  }
+
+  binding.addTimingsCallback(reported);
+  try {
+    binding.scheduleFrameCallback((_) {
+      target = binding.platformDispatcher.frameData.frameNumber;
+    });
+    final frame = await rendered.future.timeout(const Duration(seconds: 30));
+    final size = binding.platformDispatcher.views.first.physicalSize;
+    stderr.writeln(
+      'Linux close: pid=$pid requested=$target raster=${frame.frameNumber} '
+      'raster_us=${frame.rasterDuration.inMicroseconds} '
+      'size=${size.width}x${size.height}',
+    );
+  } finally {
+    binding.removeTimingsCallback(reported);
+  }
 }
 
 Future<Map<String, Object?>> _basicScenario(

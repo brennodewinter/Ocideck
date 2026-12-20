@@ -609,6 +609,14 @@ const _dutchSourceEs = {
 };
 
 const _dutchSourceAddEs = {
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'El valor guardado difiere del cálculo.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Error de cálculo. Revise los números, los divisores y el redondeo.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Referencia circular. Quite la referencia de retorno en {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Fórmula no válida en {field}. Revise los nombres de los campos, las columnas y las operaciones.',
   '{bestand} is opgeslagen in OciServe.':
       '{bestand} se ha guardado en OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':

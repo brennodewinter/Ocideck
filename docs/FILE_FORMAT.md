@@ -137,8 +137,7 @@ a presentation template; any other file is a document template. Subfolders and
 hidden files (such as macOS `._name.md`) are ignored. The directory is created
 when you first save or import a template, or open it from Settings → Templates,
 not at startup. Relative
-paths inside the file stay relative. Two limits are deliberate: a template has
-no computed fields, and it does not number invoices or other sequences for you.
+paths inside the file stay relative. Forms can calculate numeric answers (§14.14). Invoice numbering remains manual.
 
 > **Security — asset paths are confined to the project folder.** Because a
 > `.md` may come from an untrusted source, every asset reference
@@ -4682,9 +4681,13 @@ Pandoc or Quarto.
   Case-sensitive, no colon, one comment per line, at most three leading blanks.
   A line that is *almost* a marker is reported by the checker rather than ignored —
   a typo that turns a rule into a plain comment would quietly weaken the form.
-- **Field types and rules** (`text`, `prose`, `number`, `date`, `choice`,
+- **Field types and rules** (`text`, `prose`, `computed`, `number`, `date`, `choice`,
   `multichoice`, `list`, `table`, `image`, `consent`; `required`, word and
   character limits, options, image rules) are attributes of the `field` marker.
+- With `rules=2`, `<!-- field id=total type=computed expr="round(sum(lines.amount) * 1.21, 2)" -->`
+  stores the calculated number as plain text with a decimal point. The fill
+  view refreshes it on opening and after changes. Submission review compares
+  the saved answer to the published formula's result.
 - **The answer zone** is what lies between `<!-- answer -->` and its
   `<!-- /field id=… -->`; it is the only part a respondent changes. Everything
   outside it — the introduction, the notice, every label, **the consent text** and

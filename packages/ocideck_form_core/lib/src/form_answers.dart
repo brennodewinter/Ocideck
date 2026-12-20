@@ -208,6 +208,7 @@ FormAnswer parseAnswer(FormFieldSpec field, String zone, {int firstLine = 1}) {
       final text = lines.join('\n').trim();
       return build(isEmpty: text.isEmpty, text: text);
     case 'text':
+    case 'computed':
     case 'number':
     case 'date':
     case 'choice':

@@ -1538,6 +1538,14 @@ const _dutchSourceSl = {
 };
 
 const _dutchSourceAddSl = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Shranjena vrednost se razlikuje od izračuna.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Izračun ni uspel. Preverite števila, delitelje in zaokroževanje.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Krožni sklic. Odstranite povratni sklic v polju {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Neveljavna formula v polju {field}. Preverite imena polj, stolpce in računske operacije.',
   '{bestand} is opgeslagen in OciServe.':
       '{bestand} je bil shranjen v OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':

@@ -1552,6 +1552,14 @@ const _dutchSourceRo = {
 };
 
 const _dutchSourceAddRo = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Valoarea salvată diferă de rezultatul calculului.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Calculul a eșuat. Verificați numerele, divizorii și rotunjirea.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Referință circulară. Eliminați trimiterea inversă din {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Formulă nevalidă în {field}. Verificați numele câmpurilor, coloanele și operațiile.',
   '{bestand} is opgeslagen in OciServe.':
       '{bestand} a fost salvat în OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':

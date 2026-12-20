@@ -611,6 +611,14 @@ const _dutchSourcePap = {
 };
 
 const _dutchSourceAddPap = {
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'E balor wardá ta diferente for di e kálkulo.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Kálkulo a faya. Kontrolá e numbernan, divisornan i redondeo.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Referensia sirkular. Kita e referensia di regreso den {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Fórmula inválido den {field}. Kontrolá nòmber di kamponan, kolòmnan i operashonnan.',
   '{bestand} is opgeslagen in OciServe.':
       '{bestand} a keda wardá den OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':

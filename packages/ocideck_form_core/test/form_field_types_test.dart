@@ -19,23 +19,27 @@ FormRange parseRange(String s) => parseRuleRange(s)!;
 }
 
 void main() {
-  test('the registry holds exactly the ten types of FORM_INTAKE.md §4.5', () {
-    expect(kFormFieldTypes.keys.toList(), [
-      'text',
-      'prose',
-      'number',
-      'date',
-      'choice',
-      'multichoice',
-      'list',
-      'table',
-      'image',
-      'consent',
-    ]);
-    for (final e in kFormFieldTypes.entries) {
-      expect(e.value.wire, e.key);
-    }
-  });
+  test(
+    'the registry holds exactly the eleven types of FORM_INTAKE.md §4.5',
+    () {
+      expect(kFormFieldTypes.keys.toList(), [
+        'text',
+        'prose',
+        'computed',
+        'number',
+        'date',
+        'choice',
+        'multichoice',
+        'list',
+        'table',
+        'image',
+        'consent',
+      ]);
+      for (final e in kFormFieldTypes.entries) {
+        expect(e.value.wire, e.key);
+      }
+    },
+  );
 
   test('there is no scale type and no sensitive flag (owner decision)', () {
     expect(kFormFieldTypes.containsKey('scale'), isFalse);
@@ -233,6 +237,7 @@ void main() {
   });
 
   test('required rules are named (options, columns)', () {
+    expect(kFormFieldTypes['computed']!.rule('expr')!.required, isTrue);
     expect(
       kFormFieldTypes['choice']!.rules
           .where((r) => r.required)

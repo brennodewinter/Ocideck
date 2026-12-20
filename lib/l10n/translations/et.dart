@@ -1530,6 +1530,14 @@ const _dutchSourceEt = {
 };
 
 const _dutchSourceAddEt = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Salvestatud väärtus erineb arvutustulemusest.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Arvutamine nurjus. Kontrollige arve, jagajaid ja ümardamist.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Ringviide. Eemaldage tagasiviide väljalt {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Vigane valem väljal {field}. Kontrollige väljade nimesid, veerge ja tehteid.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} salvestati OciServe\'i.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'See muudatus ületab seda, mida saab turvaliselt tagasi kirjutada. Tekst jääb muutmata.',

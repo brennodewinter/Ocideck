@@ -14,6 +14,7 @@ library;
 
 import 'form_answers.dart';
 import 'form_blocks.dart';
+import 'form_computed.dart';
 import 'form_issue.dart';
 import 'form_parser.dart';
 import 'form_spec.dart';
@@ -38,7 +39,11 @@ String formatAnswer(
   String eol = '\n',
 }) {
   final lines = switch (field.type) {
-    'text' || 'number' || 'date' || 'choice' => _oneLine(value.text ?? ''),
+    'text' ||
+    'computed' ||
+    'number' ||
+    'date' ||
+    'choice' => _oneLine(value.text ?? ''),
     'multichoice' => _multichoice(field, value.items),
     'list' => _list(value.items, field.flag('ordered')),
     'table' => _table(field.list('columns') ?? const [], value.rows),
@@ -219,6 +224,11 @@ FormEditResult applyAnswer(
   if (field == null) {
     throw ArgumentError.value(fieldId, 'fieldId', 'not a field of this form');
   }
+  if (field.type == 'computed') {
+    return FormEditRefused(
+      FormProblem(FormIssueCode.computedMismatch, fieldId: fieldId),
+    );
+  }
   final zone = formatAnswer(field, value, eol: formLineEnding(source));
   final text = replaceAnswerZone(source, spec, fieldId, zone);
 
@@ -234,7 +244,7 @@ FormEditResult applyAnswer(
     if (now != null &&
         text.replaceRange(now.start, now.end, _zoneOf(source, field)) ==
             source) {
-      return FormEdited(text, again.spec);
+      return materializeComputed(text, again.spec);
     }
   }
   return FormEditRefused(
@@ -258,4 +268,31 @@ bool _hasMarkerLine(String zone) {
     if (scanMarkerLine(line) is FoundMarker) return true;
   }
   return false;
+}
+
+/// Replace all derived zones in a single pass, then refresh source offsets.
+FormEdited materializeComputed(String text, FormSpec spec) {
+  if (!spec.fields.any((field) => field.type == 'computed')) {
+    return FormEdited(text, spec);
+  }
+  final answers = {
+    for (final field in spec.fields)
+      field.id: parseAnswer(field, _zoneOf(text, field)),
+  };
+  final results = ComputedPlan(spec).calculate(answers);
+  final out = StringBuffer();
+  final eol = formLineEnding(text);
+  var offset = 0;
+  for (final field in spec.fields) {
+    final value = results[field.id];
+    if (value == null) continue;
+    out.write(text.substring(offset, field.zone.start));
+    out.write(value);
+    out.write(eol);
+    offset = field.zone.end;
+  }
+  out.write(text.substring(offset));
+  final updated = out.toString();
+  if (updated == text) return FormEdited(text, spec);
+  return FormEdited(updated, (parseForm(updated) as ParsedForm).spec);
 }

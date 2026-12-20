@@ -14,6 +14,7 @@ library;
 
 import 'form_answer_safety.dart';
 import 'form_answers.dart';
+import 'form_computed.dart';
 import 'form_issue.dart';
 import 'form_patterns.dart';
 import 'form_rule_values.dart';
@@ -66,6 +67,7 @@ List<FormProblem> validateForm(
   FormImageFacts? imageFacts,
 }) => [
   ...answers.structure,
+  ...checkComputed(spec, answers.byId),
   for (final field in spec.fields)
     if (answers.byId[field.id] case final answer?)
       ...validateAnswer(field, answer, imageFacts: imageFacts),

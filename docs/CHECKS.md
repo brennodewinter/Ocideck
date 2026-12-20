@@ -1336,6 +1336,16 @@ failure path. The run should fail on the labelled negative-control warning.
 - **Linux final exit:** after the saved-work guard and cleanup, `quitApp` uses
   Flutter's GTK application-exit platform call. The lifecycle driver checks
   the app's exit status from its parent process before opening another instance.
+  For each normal Linux exit, compare the PID-specific `linux_close` events
+  in the phase JSON with `<phase>.json.native.log`. After restoring the shell,
+  a new raster frame must reach the requested frame number. The next GTK
+  after-paint must match the physical Flutter view size. The window then
+  detaches before application shutdown. The weak notifications distinguish
+  live objects from disposed ones without retaining the view or engine.
+  Flutter 3.50.3 detaches windows in `quit_application` before calling
+  `g_application_quit`. The window, view and engine can all still be live
+  at shutdown. A missing event, size mismatch or unexpected process status
+  fails the probe. Forced recovery crashes keep their separate exit checks.
   The journey runs in a private headless Wayland session using Flutter's Skia
   software renderer. OpenGL teardown in the headless sessions reproduced
   an LLVM raster-thread crash with llvmpipe on Xvfb and Wayland, and a crash
@@ -2564,6 +2574,10 @@ not simulate a physical runner or server outage.
   Inputs include `lib/`, `web/`, assets/packages, pubspec/lock, Flutter pin,
   Makefile, the browser harness and its workflow. The trigger inventory test
   prevents the gate silently becoming manual-only again.
+- On same-repository PRs, main and manual runs the built bundle also exercises
+  [OciServe Files](../tool/web-wasm-check/ociserve/README.md) in Chromium and
+  WebKit. Both web release workflows use the same pinned fixture. Forks keep
+  the standalone Chromium check without access to the private checkout.
 - The job timeout is 90 minutes. The previous cap was 60 minutes. Issue #3738
   records that under shared-runner load the job ran about 57 minutes and then
   failed while copying artefacts through docker-in-docker.

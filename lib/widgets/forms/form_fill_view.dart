@@ -117,6 +117,15 @@ class _FormFillViewState extends State<FormFillView> {
       case FormFillReady(:final fill):
         _fill = fill;
         _unavailable = null;
+        if (body != fill.text) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || widget.body != body || _fill != fill) return;
+            final field = fill.spec.fields.firstWhere(
+              (f) => f.type == 'computed',
+            );
+            widget.onChanged(fill.text, field.id);
+          });
+        }
       case FormFillUnavailable(:final problem):
         _fill = null;
         _unavailable = problem;
@@ -131,8 +140,10 @@ class _FormFillViewState extends State<FormFillView> {
     final support = widget.export;
     final fill = _fill;
     if (support == null || fill == null) return;
-    if (fill.spec.fields.every((f) => fill.answerOf(f.id).isEmpty)) {
-      support.remember(fill.spec, support.frontMatter + fill.text);
+    if (fill.spec.fields.every(
+      (f) => f.type == 'computed' || fill.answerOf(f.id).isEmpty,
+    )) {
+      support.remember(fill.spec, support.frontMatter + widget.body);
     }
   }
 

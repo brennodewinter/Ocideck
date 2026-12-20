@@ -1542,6 +1542,14 @@ const _dutchSourceHr = {
 };
 
 const _dutchSourceAddHr = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Spremljena vrijednost razlikuje se od izračuna.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Izračun nije uspio. Provjerite brojeve, djelitelje i zaokruživanje.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Kružna referenca. Uklonite povratnu referencu u polju {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Neispravna formula u polju {field}. Provjerite nazive polja, stupce i računske operacije.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} je spremljen u OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Ova izmjena nadilazi ono što se može sigurno zapisati natrag. Tekst ostaje kakav jest.',

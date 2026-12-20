@@ -1561,6 +1561,14 @@ const _dutchSourceEl = {
 };
 
 const _dutchSourceAddEl = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Η αποθηκευμένη τιμή διαφέρει από το αποτέλεσμα.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Ο υπολογισμός απέτυχε. Ελέγξτε αριθμούς, διαιρέτες και στρογγυλοποίηση.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Κυκλική αναφορά. Αφαιρέστε την αντίστροφη αναφορά στο {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Μη έγκυρος τύπος στο {field}. Ελέγξτε ονόματα πεδίων, στήλες και πράξεις.',
   '{bestand} is opgeslagen in OciServe.':
       'Το {bestand} αποθηκεύτηκε στο OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':

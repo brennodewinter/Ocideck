@@ -182,7 +182,7 @@ jobs:
   desktop-session:
     name: Linux start en venster (${{ matrix.backend }})
     needs: linux-start
-    runs-on: docker
+    runs-on: ${{ github.repository == 'LibreKAT/Ocideck' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'codex/release-bouw-')) || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-v') && endsWith(github.ref, format('-{0}', github.sha)))) && (vars.OCIDECK_RELEASE_POOL == 'fifth' || vars.OCIDECK_RELEASE_POOL == 'enabled') && 'ocideck-release-pool' || 'docker' }}
     strategy:
       fail-fast: false
       matrix:

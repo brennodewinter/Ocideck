@@ -26,6 +26,8 @@ final samples = <FormProblem>[
   p(FormIssueCode.countOutOfRange, {'min': 3, 'max': 6, 'actual': 1}),
   p(FormIssueCode.countOutOfRange, {'min': 3, 'actual': 1}),
   p(FormIssueCode.countOutOfRange, {'max': 6, 'actual': 9}),
+  p(FormIssueCode.computedMismatch),
+  p(FormIssueCode.computedError),
   p(FormIssueCode.badNumber, {'value': 'abc'}),
   p(FormIssueCode.numberOutOfRange, {'min': '1', 'max': '9', 'value': '12'}),
   p(FormIssueCode.numberOutOfRange, {'min': '1', 'value': '0'}),

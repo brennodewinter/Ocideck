@@ -4,7 +4,7 @@
 /// A form that needs behaviour a client does not know raises `rules=`; the
 /// client then refuses to fill it instead of silently judging it by older rules
 /// (§4.8). Raise this constant only together with the semantics it names.
-const int kFormRulesVersion = 1;
+const int kFormRulesVersion = 2;
 
 /// Whether this engine can judge a form that declares `rules=[declared]`.
 ///

@@ -1062,12 +1062,12 @@ void main() {
     );
 
     test('a form that needs rules this engine does not have', () async {
-      final newer = template.replaceFirst('rules=1', 'rules=2');
+      final newer = template.replaceFirst('rules=1', 'rules=3');
       final json = await jsonOf(await make());
       final form = (json['form']! as Map).cast<String, Object?>();
       final text = await signed({
         ...json,
-        'form': {...form, 'rules': 2},
+        'form': {...form, 'rules': 3},
         'template_sha256': formTemplateHash(newer),
       }, alice);
       expect(
@@ -1079,7 +1079,7 @@ void main() {
     test(
       'and one is not made for it either: it would not pass its own check',
       () async {
-        final newer = template.replaceFirst('rules=1', 'rules=2');
+        final newer = template.replaceFirst('rules=1', 'rules=3');
         final r = await createFormBundle(
           fid: fid,
           template: newer,

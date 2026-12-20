@@ -464,10 +464,10 @@ void main() {
   group('rules newer than this engine (§4.8)', () {
     test('refuses to judge: a spec with the header only, plus rules-too-new', () {
       final text =
-          '<!-- form id=f version=3 rules=2 -->\n'
+          '<!-- form id=f version=3 rules=3 -->\n'
           '<!-- field id=a type=hologram wild=1 -->\nL\n<!-- answer -->\n<!-- /field id=a -->\n';
       final r = parsed(text);
-      expect(r.spec.rules, 2);
+      expect(r.spec.rules, 3);
       expect(
         r.spec.fields,
         isEmpty,
@@ -475,8 +475,8 @@ void main() {
       );
       expect(codes(r.notes), ['rules-too-new']);
       expect(r.notes.single.isError, isTrue);
-      expect(r.notes.single.facts, containsPair('declared', 2));
-      expect(r.notes.single.facts, containsPair('supported', 1));
+      expect(r.notes.single.facts, containsPair('declared', 3));
+      expect(r.notes.single.facts, containsPair('supported', 2));
     });
 
     test('a malformed header is still malformed whatever the version', () {

@@ -1563,6 +1563,14 @@ const _dutchSourcePt = {
 };
 
 const _dutchSourceAddPt = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'O valor guardado difere do cálculo.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'O cálculo falhou. Verifique os números, divisores e arredondamentos.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Referência circular. Remova a referência de retorno em {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Fórmula inválida em {field}. Verifique os nomes dos campos, as colunas e as operações.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} foi guardado no OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Esta edição ultrapassa o que pode ser reescrito em segurança. O texto mantém-se como está.',
