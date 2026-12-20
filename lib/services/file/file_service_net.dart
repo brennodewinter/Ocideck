@@ -642,7 +642,7 @@ class OciServeFileSource {
       uri.resolve('/api/v1/organizations/$org/files/$fileId'),
     );
     if (meta == null) return null;
-    final parent = parentIdFromMetadata(meta);
+    final parent = parentIdFromMetadata(meta, fileId);
     if (parent == null) return null;
     final page = await _listing(
       client,
@@ -650,7 +650,7 @@ class OciServeFileSource {
           .resolve('/api/v1/organizations/$org/files')
           .replace(queryParameters: {'folder_id': parent}),
     );
-    if (page == null || page.nodeIsFile) return null;
+    if (page == null || page.nodeId != parent || page.nodeIsFile) return null;
     return _walkListing(
       client,
       page,
@@ -669,16 +669,22 @@ class OciServeFileSource {
   ) async {
     final nodes = <OciServeListedNode>[];
     final pending = <String>[root.nodeId];
+    final visited = <String>{root.nodeId};
+    var requests = 0;
     var found = false;
     while (pending.isNotEmpty && nodes.length < 2000) {
       final id = pending.removeAt(0);
       String? cursor;
       do {
+        if (++requests > 128) return null;
         final page = id == root.nodeId && cursor == null
             ? root
             : await _listing(client, pageFor(id, {'cursor': ?cursor}));
-        if (page == null || page.nodeId != id) return found ? nodes : null;
+        if (page == null || page.nodeId != id) return null;
         for (final item in page.items) {
+          if (!RegExp('^$_id\$').hasMatch(item.id) || !visited.add(item.id)) {
+            return null;
+          }
           nodes.add(
             OciServeListedNode(
               id: item.id,
@@ -706,15 +712,14 @@ class OciServeFileSource {
   Future<String?> _listingBody(http.Client client, Uri url) async {
     if (url.origin != uri.origin) return null;
     try {
-      final request = http.Request('GET', url)..followRedirects = false;
-      final response = await client
-          .send(request)
-          .timeout(const Duration(seconds: 15));
-      final raw = await response.stream.bytesToString().timeout(
-        const Duration(seconds: 15),
+      final result = await _fetchCapped(
+        client,
+        url,
+        512 * 1024,
+        followRedirects: false,
+        timeout: const Duration(seconds: 15),
       );
-      if (response.statusCode != 200) return null;
-      return raw;
+      return result.bytes == null ? null : utf8.decode(result.bytes!);
     } on Exception {
       return null;
     }

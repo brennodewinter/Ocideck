@@ -5,7 +5,7 @@ umask 077
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 source_tree=${1:?Supply the path to the OciServe checkout}
-revision=081caf60101d4c22d1880ffcb63151dc912899f0
+revision=65b5b9a8591c7d9e8a032e8dcddba97d56acefe8
 deck=$(git -C "$root" rev-parse HEAD)
 test -s "$root/build/web/index.html"
 work=$(mktemp -d)

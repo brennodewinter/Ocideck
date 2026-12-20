@@ -1219,7 +1219,7 @@ still fails the gate.
   hernoemde of hervormde route in OciServe laat deze poort rood worden —
   vóórdat een gebruiker een kapotte endpoint raakt.
 - **Pinned spec:** `test/fixtures/ociserve_openapi.yaml`, gekopieerd van
-  `brenno/OciServe` op commit `e6c20ffdac71b76793daaa4c46dc41e26e486260`
+  `brenno/OciServe` op commit `d2e0dc7cbfd24c4b4f59b9f1b887c6917491f2df`
   (capabilitycatalogus v10, met het Managed Intake-contract uit ADR 0016).
 - **Omgekeerde richting (#2430):** de poort kijkt ook de andere kant op.
   `inOciDeckSurface` markeert het deelnemersoppervlak van de spec —

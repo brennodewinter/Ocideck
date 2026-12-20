@@ -65,8 +65,10 @@ schrijfrecht blijft alleen-lezen, los van die beperking.
 
 Relatieve afbeeldingen worden alleen opgehaald als ze in de listing van
 dezelfde deling staan. Een los gedeeld bestand geeft geen andere bestanden.
-Voor een accountbestand is daarvoor `parent_id` op de metadata nodig. Ontbreekt
-dat veld, dan blijven de verwijzingen onopgehaald in plaats van een gegokt pad.
+Bij een accountbestand levert het detailverzoek de eigen `parent_id` (UUID
+of `root`). OciDeck controleert bestand, oudermap en lijst voordat het de
+bijlagen koppelt. Bij een oudere server zonder dit veld, een omleiding of
+ingetrokken toegang blijft de index leeg. De Markdown-paden blijven intact.
 
 Behalve tekst en geschikte OciDeck-pakketten kunnen eenvoudige tekst- of
 celwijzigingen in DOCX, XLSX, PPTX, POTX, ODT, ODS, ODP en CSV terug naar de
