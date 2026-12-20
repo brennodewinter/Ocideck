@@ -462,6 +462,42 @@ die VM met elk één CPU en 1 GiB. De wachttijden waren 35:30, 16:02 en 17:31.
 De bijbehorende taken 25252, 25253 en 25254 slaagden in 25, 27 en 24 seconden.
 Dat zijn alleen de controles van de al gebouwde Windows-resultaten.
 
+### Meting van de gereserveerde plaats op 20 december 2026
+
+De afgeschermde proef op `ac89f772b2f92a82fe0ddb519aa50e423d221656`
+gebruikte één vrije plaats voor de [webpoort](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/9406)
+en daarna voor de [vensterproeven](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/9407).
+De runner werd per taak opnieuw geregistreerd op dezelfde geïsoleerde VM.
+De wachttijd begint bij de aanvraag of, voor beide vensters, bij het einde
+van de laatste bouwstap. De tijden voor bouw en vensters lopen van de eerste
+tot en met de laatste stap in het taaklog.
+
+| Taak | Wachttijd | Uitvoering |
+| --- | ---: | ---: |
+| Webpoort | 2 s | 37 min 47 s |
+| Linux-bouw op een andere VM | 56 min 45 s | 30 min 38 s |
+| Wayland | 30 s | 5 min 18 s |
+| X11 | 6 min 45 s | 1 min 4 s |
+
+Alle vier slaagden. Eén plaats volstond voor deze drie gereserveerde taken.
+De Linux-bouw en de pakketwachtrij vielen buiten deze reservering. Verwijder
+de tijdelijke variabele zodra de laatste vensterproef klaar is als alleen
+deze drie taken gereserveerd zijn.
+
+De [extra Linux-worker](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/9404)
+liep eerst tegen een time-out in de signaaltest aan. Bij de tweede poging
+bleef het rapport op 7.235 tests staan. Controleer in dat geval
+`/sys/fs/cgroup/memory.events` en het kerneljournaal van de VM. Hier had
+de kernel twee testprocessen en de Dart-compiler beëindigd. Hervat alleen
+de getroffen taak na controle van de bron en het uitvoeringsnummer.
+
+Voor de derde poging kreeg de VM tijdelijk een zram-apparaat met een
+logische grootte van 4 GiB en een opslaglimiet van 2 GiB in RAM. De taak
+behield vier CPU’s en 8 GiB resident geheugen. De derde poging slaagde met
+8.662 tests en zeven overgeslagen tests. Verwijder tijdelijke swap pas als
+de runner vrij is en controleer daarna `/proc/swaps`. In deze proef is
+geen wisselbestand op schijf gebruikt.
+
 Registreer bij de volledige proef per taak wachttijd en bezetting,
 de eindcontrole van alle negen kanalen en het verschil met vier uur in #3697.
 
