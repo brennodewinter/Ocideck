@@ -58,7 +58,7 @@ jobs:
             inputs.source_sha == github.sha && inputs.operation_id != '' &&
             inputs.attempt_id == '' && inputs.previous_run_id == '' &&
             contains(fromJSON('["linux-tar","linux-deb","linux-rpm","linux-appimage","linux-debian13","linux-flatpak","web"]'), inputs.channel)) }}
-    runs-on: ${{ inputs.channel == 'windows' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.channel == 'windows' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || inputs.channel == 'web' && github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     outputs:
       completed: ${{ steps.windows.outputs.completed }}
     container:
@@ -359,7 +359,7 @@ jobs:
     name: .deb proef op een schone Ubuntu
     needs: build
     if: ${{ inputs.channel == 'linux-deb' }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     # Het image bevat alleen testgereedschap; pakketdependencies blijven een echte proef.
     container:
       options: --cpus 2 --memory 4g
@@ -403,7 +403,7 @@ jobs:
     name: Debian 13-archief proef op een schone Debian 13
     needs: build
     if: ${{ inputs.channel == 'linux-debian13' }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-debian13@sha256:ab0d8b25cc4f4e29b5ed66e49349db342e500ca6be519d090b8ca0a01715d07a
@@ -446,7 +446,7 @@ jobs:
     name: .rpm proef op een schone Fedora
     needs: build
     if: ${{ inputs.channel == 'linux-rpm' }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     # Alleen testgereedschap vooraf: de .rpm-Requires zijn sonames, dus dnf moet de libs zelf
     # uit de gewone repo's kunnen trekken — als een consument dat ook kan.
     container:
@@ -491,7 +491,7 @@ jobs:
     name: AppImage proef op een schone Ubuntu
     needs: build
     if: ${{ inputs.channel == 'linux-appimage' }}
-    runs-on: ${{ inputs.channel == 'linux-appimage' && inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage' || 'docker' }}
+    runs-on: ${{ inputs.channel == 'linux-appimage' && inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage' || github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-deb@sha256:9295c344d01f6f20bdea7b34fe9dbd6d8b2d9e2ed00bb0746c0b98274bf304b9
@@ -534,7 +534,7 @@ jobs:
     name: Flatpak installatie en inhoud op een schone Ubuntu
     needs: build
     if: ${{ inputs.channel == 'linux-flatpak' }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-flatpak@sha256:5c465f30d5a7019b953b4004c559436a4865bc280d6aef566fcf690f12b70012
@@ -593,7 +593,7 @@ jobs:
     name: Linux-tar-archief proef op een schone Linux-tar
     needs: build
     if: ${{ inputs.channel == 'linux-tar' }}
-    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.verification_runner == 'linux-serial' && 'linux-serial' || github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-consumer-tar@sha256:c41fb0a0c49349b08df0d113bbaf0161ebbccd3993fd075252d195be223a2218
@@ -635,7 +635,7 @@ jobs:
   evidence:
     needs: [build, build-macos, consumer-deb, consumer-debian13, consumer-rpm, consumer-appimage, consumer-flatpak, consumer-tar]
     if: ${{ always() && (needs.build.result == 'success' || needs.build-macos.result == 'success') && ((inputs.channel == 'macos' && needs.build-macos.outputs.completed == 'true') || (inputs.channel == 'windows' && needs.build.outputs.completed == 'true') || inputs.channel == 'web' || needs.consumer-deb.result == 'success' || needs.consumer-debian13.result == 'success' || needs.consumer-rpm.result == 'success' || needs.consumer-appimage.result == 'success' || needs.consumer-flatpak.result == 'success' || needs.consumer-tar.result == 'success') }}
-    runs-on: ${{ inputs.channel == 'linux-appimage' && inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage' || inputs.channel != 'linux-appimage' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || 'docker' }}
+    runs-on: ${{ inputs.channel == 'linux-appimage' && inputs.verification_runner == 'ocideck-appimage' && 'ocideck-appimage' || inputs.channel != 'linux-appimage' && inputs.verification_runner == 'linux-serial' && 'linux-serial' || github.repository == 'LibreKAT/Ocideck' && vars.OCIDECK_RELEASE_POOL == 'enabled' && 'ocideck-release-pool' || 'docker' }}
     container:
       options: --cpus 2 --memory 4g
       image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66

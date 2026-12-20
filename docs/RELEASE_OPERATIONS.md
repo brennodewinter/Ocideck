@@ -141,7 +141,8 @@ Mac tijdens de controle beschikbaar blijft. Gebruik dan de PR-bronbranch
 voorvoegsel `codex/release-bouw-` kiest voor de stap `linux-start` de
 gereserveerde runner `ocideck-build`. Gebruik de gewone versiebranch
 `codex/release-vX.Y.Z` als de runner vooraf niet beschikbaar is.
-Sessies, andere PR’s en pushes naar main gebruiken de algemene plaatsen.
+Sessies gebruiken standaard de algemene plaatsen. Andere PR’s en pushes naar
+main blijven daarop draaien.
 Een handmatige proef mag `build_runner=ocideck-build` kiezen op de vaste
 kandidaatref die eindigt op de volledige bron-SHA. De standaard is `docker`.
 Herstel na een onderbreking alleen de getroffen taak op de oorspronkelijke
@@ -396,6 +397,109 @@ Deze waarden zijn begrensde beginbudgetten voor aanroepen, geen snelheidsbelofte
 De Macrunnerconfig is afzonderlijk gelezen:24h. De jobgrens van240min en de bovenstaande richtbegroting van150min zijn daarmee nog geen bewezen maximale bouwduur of volledige serverruimte. De blijvende Maccache heeft een afzonderlijk toelatingsbeleid: maximaal twee kandidaatbomen,16GiB extra vrije ruimte per aanroep en32GiB cachebudget inclusief die reservering. Een cachebrede lease bewaakt toelating en uitvoering; weigering verwijdert geen pending bewijs. Deze conservatieve beleidsreservering moet op de aangewezen Mac worden gekalibreerd en is geen gemeten bouwmaximum.
 
 De beoogde totale releasehandeling volgt één gekozen OS/kanaal, met dezelfde onveranderlijkebron en candidatebytes. Een andereOSjob die nogpendingis verhindert geen afgerond kanaal, maar het publieke statusoverzicht noemt perOS eerlijk beschikbaar/pending/gefaald.
+
+## Vrije releaseplaatsen vóór de eerste aanvraag (#3697)
+
+Bij 0.8.0 duurden de negen kanalen samen van eerste aanvraag tot openbare
+eindcontrole 13:56:18. Dat is 9:56:18 boven het vieruurdoel. Wayland wachtte
+2:51:10 en de webpoort bereikte driemaal de tijdlimiet. Leg daarom vóór de
+eerste aanvraag ook de capaciteit voor de webpoort en beide vensters vast.
+
+1. Kies voor de webpoort en beide vensters één extra Docker-plaats naast de
+   vier bestaande plaatsen op Pawprint. Gebruik de stand `fifth`. Kies voor
+   extra pakketproeven en kanaalbewijzen de stand `enabled` en reserveer in
+   dat geval vier afzonderlijke Docker-registraties. Gebruik runners voor deze
+   repository met elk één uitvoerplaats en uitsluitend het label
+   `ocideck-release-pool`. Gebruik de isolatie van de Linux-bouw hierboven.
+   Controleer bij de beheerder per host de capaciteit, het uitvoertype, de
+   image-digests en de afdwinging van CPU- en geheugengrenzen. Pawprint toont
+   registraties en status, geen bewijs van fysieke capaciteit. Laat de
+   bouwrunner, statische controle en seriële Linux-plaats ongemoeid.
+2. Voer op de tekenende Mac op de kandidaatcommit
+   `python3 tool/release_capacity.py --fifth` uit. Laat `--fifth` weg voor
+   vier gereserveerde registraties. Vergelijk `source` met de beoogde
+   SHA. De opdracht leest de vrije registraties en past de bestaande
+   macOS-cachegrenzen toe. Hij reserveert niets en verwijdert geen bewijs.
+   Los blokkades eerst op en controleer vlak voor de aanvraag opnieuw.
+3. Zet alleen tijdens de gereserveerde periode de repositoryvariabele
+   `OCIDECK_RELEASE_POOL` op de gekozen stand. De webpoort en X11/Wayland kiezen
+   deze plaatsen bij eigen PR’s met `codex/release-bouw-` en handmatige
+   aanvragen op een kandidaatref met de eigen SHA. Bij `enabled` gebruikt de
+   kanaalworkflow de pool ook voor de webbouw, pakketproeven en bewijs. De
+   Linux-bouw blijft bij de gedeelde bundelcache en de Debian 13-bouwdaemon.
+   Houd de Docker-socket buiten de extra taken. De gespecialiseerde AppImage-,
+   macOS- en seriële routes houden voorrang.
+4. Verwijder de variabele na afloop of bij uitval. Nieuwe aanvragen gebruiken
+   dan weer `docker`. Controleer vóór hervatting welke taak nog in de wachtrij
+   staat. Hervat alleen de getroffen stap op de vastgelegde bron en behoud
+   eerder gecontroleerde resultaten.
+
+Een lokale capaciteitsproef kan vooraf met
+`python3 tool/release_capacity.py --trial BASIS EXTRA ubuntu:24.04`.
+Beide Docker-contexten moeten dezelfde lokale image op verschillende daemons
+hebben. Gebruik voor EXTRA een afzonderlijke VM zonder gedeelde mappen.
+Vier processen op BASIS en één op EXTRA controleren hun cgroup-grenzen
+(2 CPU’s en 8 GiB per proces) en wachten tot ze alle vijf gereed zijn.
+Elk verwerkt 256 MiB zonder netwerk of schrijfbare systeemschijf.
+
+In de lokale proef op 20 december 2026 waren de tijden van vrijgave tot
+antwoord 0,822, 0,847, 0,821, 0,856 en 0,949 seconde. De aanvragen overlapten
+0,821 seconde met image
+`sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18`.
+De twee VM’s deelden één fysieke Mac. De Mac-cache liet weer een kandidaat
+toe na controle van tag, handtekening en archiefhash en archivering van de
+volledige 0.7.34-boom met controllerbewijs onder de cachebrede lease.
+
+Bij de proef op Pawprint waren de vier algemene plaatsen bezet. Een aparte
+Colima-VM met een eigen Docker-daemon nam via `one-job --handle` de
+[webpoort](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/9390)
+over. Geef op Apple Silicon het Docker-label de optie
+`?platform=linux/amd64`. De eerste poging zonder die optie stopte al bij
+de imagekeuze. Na hervatting op dezelfde bron toonde de kernel een CPU-quota
+van 200000 per 100000 en een geheugenlimiet van 8589934592 bytes.
+Drie lichte controles van de Windows-spiegel liepen daarnaast na elkaar op
+die VM met elk één CPU en 1 GiB. De wachttijden waren 35:30, 16:02 en 17:31.
+De bijbehorende taken 25252, 25253 en 25254 slaagden in 25, 27 en 24 seconden.
+Dat zijn alleen de controles van de al gebouwde Windows-resultaten.
+
+### Meting van de gereserveerde plaats op 20 december 2026
+
+De afgeschermde proef op `ac89f772b2f92a82fe0ddb519aa50e423d221656`
+gebruikte één vrije plaats voor de [webpoort](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/9406)
+en daarna voor de [vensterproeven](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/9407).
+De runner werd per taak opnieuw geregistreerd op dezelfde geïsoleerde VM.
+De wachttijd begint bij de aanvraag of, voor beide vensters, bij het einde
+van de laatste bouwstap. De tijden voor bouw en vensters lopen van de eerste
+tot en met de laatste stap in het taaklog.
+
+| Taak | Wachttijd | Uitvoering |
+| --- | ---: | ---: |
+| Webpoort | 2 s | 37 min 47 s |
+| Linux-bouw op een andere VM | 56 min 45 s | 30 min 38 s |
+| Wayland | 30 s | 5 min 18 s |
+| X11 | 6 min 45 s | 1 min 4 s |
+
+Alle vier slaagden. Eén plaats volstond voor deze drie gereserveerde taken.
+De Linux-bouw en de pakketwachtrij vielen buiten deze reservering. Verwijder
+de tijdelijke variabele zodra de laatste vensterproef klaar is als alleen
+deze drie taken gereserveerd zijn.
+
+De [extra Linux-worker](https://pawprint.vigilis.online/LibreKAT/Ocideck/actions/runs/9404)
+liep eerst tegen een time-out in de signaaltest aan. Bij de tweede poging
+bleef het rapport op 7.235 tests staan. Controleer in dat geval
+`/sys/fs/cgroup/memory.events` en het kerneljournaal van de VM. Hier had
+de kernel twee testprocessen en de Dart-compiler beëindigd. Hervat alleen
+de getroffen taak na controle van de bron en het uitvoeringsnummer.
+
+Voor de derde poging kreeg de VM tijdelijk een zram-apparaat met een
+logische grootte van 4 GiB en een opslaglimiet van 2 GiB in RAM. De taak
+behield vier CPU’s en 8 GiB resident geheugen. De derde poging slaagde met
+8.662 tests en zeven overgeslagen tests. Verwijder tijdelijke swap pas als
+de runner vrij is en controleer daarna `/proc/swaps`. In deze proef is
+geen wisselbestand op schijf gebruikt.
+
+Registreer bij de volledige proef per taak wachttijd en bezetting,
+de eindcontrole van alle negen kanalen en het verschil met vier uur in #3697.
 
 ## Volledige release met gereserveerde capaciteit (#3697–#3701)
 

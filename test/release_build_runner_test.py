@@ -16,7 +16,11 @@ class BuildRunnerTest(unittest.TestCase):
         selector = own + ' && ((' + pr + ') || (' + frozen + ")) && 'ocideck-build' || 'docker'"
         build, sessions = workflow.split('\n  desktop-session:\n')
         self.assertIn('runs-on: ${{ ' + selector + ' }}', build)
-        self.assertIn('runs-on: docker', sessions)
+        frozen_pool = frozen.split(' && inputs.build_runner')[0]
+        pool = (own + ' && ((' + pr + ') || (' + frozen_pool +
+                ")) && (vars.OCIDECK_RELEASE_POOL == 'fifth' || vars.OCIDECK_RELEASE_POOL == 'enabled') && 'ocideck-release-pool' || 'docker'")
+        for consumer in (sessions, (workflows / 'web-gate.yml').read_text()):
+            self.assertIn('runs-on: ${{ ' + pool + ' }}', consumer)
         self.assertNotIn('ocideck-build', sessions)
         self.assertNotIn('ocideck-build', (workflows / 'release-channel.yml').read_text())
         self.assertIn('persist-credentials: false', build)
