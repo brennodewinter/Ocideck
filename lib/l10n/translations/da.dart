@@ -1538,6 +1538,14 @@ const _dutchSourceDa = {
 };
 
 const _dutchSourceAddDa = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Den gemte værdi afviger fra beregningen.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Beregningen mislykkedes. Kontrollér tal, divisorer og afrunding.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Cirkelreference. Fjern tilbagehenvisningen i {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Ugyldig formel i {field}. Kontrollér feltnavne, kolonner og regneregler.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} blev gemt i OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Denne redigering ligger uden for det, der sikkert kan skrives tilbage. Teksten bliver stående.',

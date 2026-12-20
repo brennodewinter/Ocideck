@@ -1552,6 +1552,14 @@ const _dutchSourceUk = {
 };
 
 const _dutchSourceAddUk = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Збережене значення відрізняється від обчисленого.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Помилка обчислення. Перевірте числа, дільники й округлення.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Циклічне посилання. Видаліть зворотне посилання в полі {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Хибна формула в полі {field}. Перевірте назви полів, стовпці й дії.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} збережено в OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Це редагування виходить за межі того, що можна безпечно записати назад. Текст залишається без змін.',

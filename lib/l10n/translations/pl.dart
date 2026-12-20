@@ -1548,6 +1548,14 @@ const _dutchSourcePl = {
 };
 
 const _dutchSourceAddPl = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Zapisana wartość różni się od wyniku obliczeń.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Błąd obliczeń. Sprawdź liczby, dzielniki i zaokrąglenia.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Odwołanie cykliczne. Usuń odwołanie zwrotne w polu {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Nieprawidłowy wzór w polu {field}. Sprawdź nazwy pól, kolumny i działania.',
   '{bestand} is opgeslagen in OciServe.':
       '{bestand} został zapisany w OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':

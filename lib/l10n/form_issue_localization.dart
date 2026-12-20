@@ -90,6 +90,19 @@ String? _valueMessage(AppLocalizations l10n, FormProblem problem) {
       );
     case FormIssueCode.countOutOfRange:
       return _fill(_count(l10n, f), f);
+    case FormIssueCode.computedMismatch:
+      return l10n.d('De opgeslagen waarde wijkt af van de berekening.');
+    case FormIssueCode.computedError:
+      return l10n.d(
+        'Berekening mislukt. Controleer de getallen, delers en afronding.',
+      );
+    case FormIssueCode.ruleMalformed when f['rule'] == 'expr':
+      final message = f['reason'] == 'cycle'
+          ? l10n.d('Kringverwijzing. Verwijder de terugverwijzing in {field}.')
+          : l10n.d(
+              'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.',
+            );
+      return message.replaceAll('{field}', problem.fieldId ?? '');
     case FormIssueCode.badNumber:
       return _fill(
         l10n.d(

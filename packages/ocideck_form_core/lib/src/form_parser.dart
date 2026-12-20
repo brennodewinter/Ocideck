@@ -21,6 +21,7 @@ library;
 
 import 'form_blocks.dart';
 import 'form_field_types.dart';
+import 'form_computed.dart';
 import 'form_issue.dart';
 import 'form_rule_values.dart';
 import 'form_source.dart';
@@ -716,6 +717,8 @@ class _FormParser {
         ),
       ]);
     }
+    final plan = ComputedPlan(spec);
+    if (plan.problems.isNotEmpty) return BrokenForm(plan.problems);
     return ParsedForm(spec, [..._problems, ..._completeness(spec)]);
   }
 

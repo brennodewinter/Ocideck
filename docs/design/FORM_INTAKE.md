@@ -56,7 +56,7 @@
 > `make test-packages`, a first-party SBOM group — see
 > [`../CHECKS.md`](../CHECKS.md#make-check-packages)); it so far holds only the
 > rule-semantics version of §4.7/§4.8 and, since the parser step, **`parseForm`**
-> (§4.3, §4.4): the marker grammar, the ten field types with their rules, and the
+> (§4.3, §4.4): the marker grammar, the eleven field types with their rules, and the
 > three-state result — and, since the answers step, **answers and validation**: the
 > word and character counters with their shared vector file, the named patterns, the
 > safety rules for answers (§4.6), `parseAnswer`/`extractAnswers`,
@@ -517,6 +517,7 @@ as unverifiable and the organiser's re-validation (§4.11 step 3) reports an err
 |---|---|---|---|
 | `text` | one line | `min-chars`, `max-chars`, `pattern` from a **named** set (`email`, `url`, `phone`, `postcode-nl`) — never a free regex | a line |
 | `prose` | paragraphs | `words=range`, `max-chars` | Markdown paragraphs (§4.6) |
+| `computed` | derived number (rules 2) | `expr` required | read-only decimal with a point |
 | `number` | a number | `min`, `max`, `step` | `25` or `2,5` — digits with `.` or `,` as decimal mark, nothing else |
 | `date` | a calendar date | `min`, `max` | `2026-11-01`, strictly `YYYY-MM-DD` and a real date |
 | `choice` | one of N | `options="A\|B\|C"`, `other` flag | the chosen option, or (with `other`) one line of own text |
@@ -532,6 +533,22 @@ There is no `scale` type (a `choice` with `options="0|1|2|3"` does the job) and 
 `min-width` is a **warning by default** (a photo forwarded through a messaging app
 is routinely shrunk below the wanted size); the flag `strict` makes it an error.
 Width means the **displayed** width after EXIF orientation (§5.5).
+
+With `rules=2`, `type=computed expr="round(sum(lines.amount) * 0.21, 2)"`
+writes a derived answer. Expressions accept number and computed field IDs,
+decimal constants with a point, parentheses, unary minus, `* / + -` in the
+usual order, `sum(id.column)`, `count(id.column)` and `round(value, places)`.
+Separate subtraction from an ID with spaces because IDs may contain hyphens.
+Columns match ASCII identifiers ignoring case. Count and sum skip blank cells.
+The precision argument is an integer from 0 to 15. Ties round away from zero.
+Inputs allow 15 digits. Arithmetic uses exact fractions with a 512-bit limit
+on numerator and denominator. For recurring decimals use explicit rounding.
+A missing scalar leaves the result blank. Invalid input, division by zero,
+overflow and a recurring result clear the zone and raise `computed-error`.
+The parser rejects cycles, unknown or ambiguous references, unsupported syntax
+and expressions above 512 characters, 128 terms or 32 levels of nesting.
+Review derives each value independently of stored totals and reports
+`computed-mismatch` on a discrepancy.
 
 ### 4.6 The answer zone: what is allowed inside it
 
@@ -750,7 +767,7 @@ Future<Map<String, FormImageFact>> probeFormImages(...);   // I/O, off the UI is
 
 **Issue codes** (stable; used by UI, tests, organiser): `required-empty`,
 `too-few-words`, `too-many-words`, `too-short`, `too-long`, `not-an-option`,
-`count-out-of-range`, `bad-number`, `number-out-of-range`, `bad-date`, `bad-pattern`,
+`count-out-of-range`, `computed-error`, `computed-mismatch`, `bad-number`, `number-out-of-range`, `bad-date`, `bad-pattern`,
 `image-too-small` (warning), `image-too-large`, `image-format`, `image-missing-file`,
 `image-missing-alt`, `image-missing-credit`, `image-unchecked`, `image-heic-unverified` (warning),
 `image-unexpected-faces` (advisory),

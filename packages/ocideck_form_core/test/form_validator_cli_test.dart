@@ -74,7 +74,7 @@ void main() {
 
   test('rejects a newer rule version and unknown rules', () async {
     final future = _response(
-      await run(_parse(_fixture.replaceFirst('rules=1', 'rules=2'))),
+      await run(_parse(_fixture.replaceFirst('rules=1', 'rules=3'))),
     );
     expect(future['valid'], false);
     expect(_codes(future), contains('rules-too-new'));

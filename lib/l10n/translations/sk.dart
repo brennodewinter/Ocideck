@@ -1541,6 +1541,14 @@ const _dutchSourceSk = {
 };
 
 const _dutchSourceAddSk = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Uložená hodnota sa líši od výsledku výpočtu.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Výpočet zlyhal. Skontrolujte čísla, delitele a zaokrúhľovanie.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Cyklický odkaz. Odstráňte spätný odkaz v poli {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Neplatný vzorec v poli {field}. Skontrolujte názvy polí, stĺpce a operácie.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} bol uložený do OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Táto úprava presahuje to, čo sa dá bezpečne zapísať späť. Text zostane bez zmeny.',

@@ -1534,6 +1534,14 @@ const _dutchSourceLv = {
 };
 
 const _dutchSourceAddLv = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Saglabātā vērtība atšķiras no aprēķina.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Aprēķins neizdevās. Pārbaudiet skaitļus, dalītājus un noapaļošanu.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Cikliska atsauce. Noņemiet atpakaļatsauci laukā {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Nederīga formula laukā {field}. Pārbaudiet lauku nosaukumus, kolonnas un darbības.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} saglabāts OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Šis labojums pārsniedz to, ko var droši ierakstīt atpakaļ. Teksts paliek nemainīts.',

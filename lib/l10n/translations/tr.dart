@@ -2383,6 +2383,14 @@ const _dutchSourceTr = {
 // hoofdtabel. Deze overlay begint leeg en vult zich vanzelf: `add_l10n.dart`
 // schrijft elke nieuwe `d(...)`-bronstring hierin, net als bij de andere talen.
 const _dutchSourceAddTr = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Kaydedilen değer hesaplanan değerden farklı.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Hesaplama başarısız. Sayıları, bölenleri ve yuvarlamayı kontrol edin.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Döngüsel başvuru. {field} alanındaki geri başvuruyu kaldırın.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      '{field} alanında geçersiz formül. Alan adlarını, sütunları ve işlemleri kontrol edin.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} OciServe\'e kaydedildi.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Bu düzenleme güvenle geri yazılabilecek kapsamın dışında. Metin olduğu gibi kalır.',

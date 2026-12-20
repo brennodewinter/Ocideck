@@ -18,6 +18,8 @@ enum FormIssueCode {
   tooLong('too-long', FormSeverity.error),
   notAnOption('not-an-option', FormSeverity.error),
   countOutOfRange('count-out-of-range', FormSeverity.error),
+  computedError('computed-error', FormSeverity.error),
+  computedMismatch('computed-mismatch', FormSeverity.error),
   badNumber('bad-number', FormSeverity.error),
   numberOutOfRange('number-out-of-range', FormSeverity.error),
   badDate('bad-date', FormSeverity.error),

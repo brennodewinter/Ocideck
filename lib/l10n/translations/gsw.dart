@@ -1538,6 +1538,14 @@ const _dutchSourceGsw = {
 };
 
 const _dutchSourceAddGsw = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'De gspeicheret Wärt wiicht vo de Berächnig ab.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'D Berächnig isch misslunge. Prüef d Zahle, Divisore und Rundig.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Zirkelbezug. Nimm de Rückverwiis i {field} use.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Ungültigi Formle i {field}. Prüef d Fäldnäme, Spalte und Rächeregle.',
   '{bestand} is opgeslagen in OciServe.':
       '{bestand} isch in OciServe gspicheret.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':

@@ -79,6 +79,29 @@ FormReview review(FormPackageOpened package, {List<String>? forms}) =>
 Iterable<FormIssueCode> codes(FormReview r) => r.problems.map((p) => p.code);
 
 void main() {
+  test('review recomputes rather than trusting submitted totals', () {
+    const template = '''<!-- form id=test version=1 rules=2 -->
+<!-- field id=a type=number -->
+Number
+<!-- answer -->
+
+<!-- /field id=a -->
+<!-- field id=b type=computed expr="a * 2" -->
+Total
+<!-- answer -->
+
+<!-- /field id=b -->
+''';
+    final source = template.replaceFirst('\n\n', '\n3\n');
+    final submission = source.replaceFirst('\n\n', '\n7\n');
+    final result = review(
+      received(client: template, submission: submission),
+      forms: [template],
+    );
+    expect(codes(result), contains(FormIssueCode.computedMismatch));
+    expect(result.acceptable, isFalse);
+  });
+
   group('a package that is what it says it is', () {
     test('is accepted, with nothing to report', () {
       final r = review(received());

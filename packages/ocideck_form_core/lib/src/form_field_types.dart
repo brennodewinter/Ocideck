@@ -14,6 +14,8 @@ import 'form_rule_values.dart';
 
 /// What a rule's value looks like.
 enum RuleKind {
+  expression,
+
   /// A bare key; takes no value.
   flag,
 
@@ -155,6 +157,9 @@ final Map<String, FormFieldTypeDescriptor> kFormFieldTypes = {
       RuleSpec('words', RuleKind.range),
       RuleSpec('max-chars', RuleKind.positiveInt),
     ]),
+    FormFieldTypeDescriptor('computed', const [
+      RuleSpec('expr', RuleKind.expression, required: true),
+    ]),
     FormFieldTypeDescriptor(
       'number',
       const [
@@ -278,6 +283,8 @@ final Map<String, FormFieldTypeDescriptor> kFormFieldTypes = {
     case RuleKind.range:
       final r = parseRuleRange(text);
       return r == null ? fail('bad-range') : ok(RangeRule(r));
+    case RuleKind.expression:
+      return ok(TextRule(text));
     case RuleKind.number:
       return isValidNumberText(text) ? ok(TextRule(text)) : fail('bad-number');
     case RuleKind.date:

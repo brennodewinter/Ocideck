@@ -150,6 +150,32 @@ Future<GlobalKey<FillHostState>> pumpFill(
 String bodyOf(GlobalKey<FillHostState> key) => key.currentState!.body;
 
 void main() {
+  testWidgets('herberekent bij openen en typen met één invoerveld', (
+    tester,
+  ) async {
+    const source = '''<!-- form id=test rules=2 -->
+<!-- field id=a type=number -->
+Prijs
+<!-- answer -->
+1,1
+<!-- /field id=a -->
+<!-- field id=b type=computed expr="a * 2" -->
+Totaal
+<!-- answer -->
+99
+<!-- /field id=b -->
+''';
+    final host = await pumpFill(tester, source);
+    await tester.pumpAndSettle();
+    expect(bodyOf(host), contains('\n2.2\n'));
+    expect(find.text('2,2'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '2,7');
+    await tester.pumpAndSettle();
+    expect(find.text('5,4'), findsOneWidget);
+    expect(bodyOf(host), contains('\n5.4\n'));
+  });
+
   testWidgets('vertaalt de presentatie en behoudt het gepubliceerde sjabloon', (
     tester,
   ) async {

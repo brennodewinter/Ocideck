@@ -1537,6 +1537,14 @@ const _dutchSourceSv = {
 };
 
 const _dutchSourceAddSv = <String, String>{
+  'De opgeslagen waarde wijkt af van de berekening.':
+      'Det sparade värdet skiljer sig från beräkningen.',
+  'Berekening mislukt. Controleer de getallen, delers en afronding.':
+      'Beräkningen misslyckades. Kontrollera tal, divisorer och avrundning.',
+  'Kringverwijzing. Verwijder de terugverwijzing in {field}.':
+      'Cirkelreferens. Ta bort bakåtreferensen i {field}.',
+  'Ongeldige formule in {field}. Controleer veldnamen, kolommen en rekenregels.':
+      'Ogiltig formel i {field}. Kontrollera fältnamn, kolumner och räknesätt.',
   '{bestand} is opgeslagen in OciServe.': '{bestand} har sparats i OciServe.',
   'Deze bewerking valt buiten wat veilig kan worden teruggeschreven. De tekst blijft staan.':
       'Den här redigeringen ligger utanför vad som säkert kan skrivas tillbaka. Texten ligger kvar.',
