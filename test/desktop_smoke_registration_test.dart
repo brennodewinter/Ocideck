@@ -216,6 +216,9 @@ void main() {
       final gtk = File('test_driver/linux_quit_probe.c').readAsStringSync();
       expect(gtk, contains('gtk_window_close('));
       expect(gtk, contains('g_idle_add('));
+      expect(gtk, contains('"after-paint"'));
+      expect(gtk, contains('gtk_widget_queue_draw('));
+      expect(probe, contains('binding.addTimingsCallback('));
     },
   );
 
@@ -228,6 +231,7 @@ void main() {
     for (final (command, status) in [
       (r'echo $$; exit 0', 0),
       (r'echo $$; kill -TERM "$$"', 143),
+      (r'echo $$; echo raster >&2; exit 139', 139),
     ]) {
       final result = await Process.run(
         'sh',
@@ -238,6 +242,12 @@ void main() {
         },
       );
       expect(result.exitCode, status);
+      if (status == 139) {
+        expect(
+          File('${evidence.path}.native.log').readAsStringSync(),
+          'raster\n',
+        );
+      }
       final appPid = int.parse((result.stdout as String).trim());
       expect(evidence.readAsStringSync(), '$appPid $status\n');
     }

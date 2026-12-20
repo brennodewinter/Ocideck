@@ -257,6 +257,14 @@ jobs:
           if [[ "$phase" = bundle ]]; then
             python3 controller/tool/check_native_release_sbom.py --inventory source/sbom/native-release.json linux-x64 source/build/linux/x64/release/bundle
           fi
+      - name: Bestanden in Chromium en WebKit met tijdelijke OciServe
+        if: ${{ inputs.channel == 'web' }}
+        uses: ./controller/tool/web-wasm-check/ociserve
+        with:
+          deck: source
+          controller: controller
+          read-key: ${{ secrets.OCISERVE_READ_KEY }}
+
       - name: Gecontroleerde Linux-bundel bewaren vóór verpakking
         if: ${{ steps.bundle_key.outputs.key != '' && steps.bundle_cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
