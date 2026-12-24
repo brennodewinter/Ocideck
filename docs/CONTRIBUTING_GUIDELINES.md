@@ -65,7 +65,7 @@ All code changes should include:
 
 ### Prerequisites
 
-- **Flutter 3.50.3** (stable), with its bundled Dart 3.14.3 — see
+- **Flutter 3.50.4** (stable), with its bundled Dart 3.14.4 — see
   [BUILD.md](BUILD.md), which is the authority on the toolchain pin and on why
   both checks and builds enforce the exact version
 - macOS, Windows, or Linux desktop toolchain for your target platform  
