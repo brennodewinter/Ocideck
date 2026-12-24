@@ -52,6 +52,21 @@ class _WorkingPicker extends FilePickerPlatform {
   }
 }
 
+class _SavePicker extends Fake implements FilePickerPlatform {
+  final options = <Symbol, DarwinOptions>{};
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #saveFile ||
+        invocation.memberName == #saveFileFromStream) {
+      options[invocation.memberName] =
+          invocation.namedArguments[#darwinOptions] as DarwinOptions;
+      return Future<Uri?>.value();
+    }
+    return super.noSuchMethod(invocation);
+  }
+}
+
 final class _PickedStub extends PlatformFile {
   @override
   final String name = 'deck.md';
@@ -92,6 +107,29 @@ void main() {
   tearDown(() {
     container.dispose();
     FilePickerPlatform.instance = previous;
+  });
+
+  test('beide opslagroutes geven de macOS-opties ongewijzigd door', () async {
+    final inner = _SavePicker();
+    final picker = ReportingFilePicker(inner);
+    const options = DarwinOptions(
+      saveExtensions: ['md'],
+      acceptLabel: 'Bewaar',
+    );
+    await picker.saveFile(
+      fileName: 'deck.md',
+      bytes: Uint8List(0),
+      mimeType: 'text/markdown',
+      darwinOptions: options,
+    );
+    await picker.saveFileFromStream(
+      fileName: 'deck.md',
+      data: const Stream.empty(),
+      mimeType: 'text/markdown',
+      darwinOptions: options,
+    );
+    expect(inner.options[#saveFile], same(options));
+    expect(inner.options[#saveFileFromStream], same(options));
   });
 
   test('install omhult de platformkiezer één keer', () {

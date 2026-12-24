@@ -135,7 +135,7 @@ void main() {
         await env.host.session!.submit(
           SetSlideField(
             version: 0,
-            authorId: 'host',
+            authorId: env.hostPub.deviceId,
             slideId: env.hostSlide.id,
             field: SlideField.title,
             value: 'shared over Prosody',
@@ -152,7 +152,7 @@ void main() {
         await env.guest.session!.submit(
           SetSlideField(
             version: 0,
-            authorId: 'guest',
+            authorId: env.guestPub.deviceId,
             slideId: env.hostSlide.id,
             field: SlideField.subtitle,
             value: 'from the guest over Prosody',

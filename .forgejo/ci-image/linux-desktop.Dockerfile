@@ -1,6 +1,6 @@
 # Refresh outside a release. The package installation tests still use their
 # own clean consumer images, never either of these desktop CI targets.
-FROM pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66 AS session
+FROM pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.4@sha256:c582a4d0eff4f549b2224747b7a6294d54967f375f6c92fd0953ccbe2c21aa9a AS session
 COPY scripts/prepare_linux_probe.sh /usr/local/lib/ocideck/prepare_linux_probe.sh
 RUN apt-get -o APT::Update::Error-Mode=any update \
  && bash /usr/local/lib/ocideck/prepare_linux_probe.sh desktop \

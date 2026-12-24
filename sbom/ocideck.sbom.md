@@ -4,7 +4,7 @@
 
 This is **ocideck 0.8.0+77** (licence EUPL-1.2) with 271 inventoried third-party components. See [coverage](../docs/SBOM.md#what-it-covers), including the scope of the native release verification.
 
-The JSON documents carry **929 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
+The JSON documents carry **930 dependency relations** between these components: each package declares its own dependencies, so the graph can be walked from a leaf back to what pulls it in. 12 component(s) name no supplier — no local source of truth states one, and the field is left empty rather than guessed.
 
 ## Licences
 
@@ -33,14 +33,14 @@ The JSON documents carry **929 dependency relations** between these components: 
 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
-| _fe_analyzer_shared _(transitive)_ | 111.0.0 | BSD-3-Clause | dart-lang | `pkg:pub/_fe_analyzer_shared@111.0.0` |
+| _fe_analyzer_shared _(transitive)_ | 112.0.0 | BSD-3-Clause | dart-lang | `pkg:pub/_fe_analyzer_shared@112.0.0` |
 | ai_client _(direct main)_ | 0.4.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `4dc16186c5b96de544084b171597145466444357` (packages/ai_client) |
-| analyzer _(direct dev)_ | 14.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/analyzer@14.7.0` |
-| android_file_picker _(transitive)_ | 2.3.0 | MIT | vicajilau | `pkg:pub/android_file_picker@2.3.0` |
+| analyzer _(direct dev)_ | 14.8.0 | BSD-3-Clause | dart-lang | `pkg:pub/analyzer@14.8.0` |
+| android_file_picker _(transitive)_ | 2.4.1 | MIT | vicajilau | `pkg:pub/android_file_picker@2.4.1` |
 | app_appearance _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `afc4ab2821b260655b4db211bc8258ce30ec242f` (packages/app_appearance) |
 | app_localizations _(direct main)_ | 0.3.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `4dc16186c5b96de544084b171597145466444357` (packages/app_localizations) |
 | app_settings _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `4dc16186c5b96de544084b171597145466444357` (packages/app_settings) |
-| archive _(direct main)_ | 4.7.1 | MIT | brendan-duncan | `pkg:pub/archive@4.7.1` |
+| archive _(direct main)_ | 4.8.0 | MIT | brendan-duncan | `pkg:pub/archive@4.8.0` |
 | args _(transitive)_ | 2.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/args@2.7.0` |
 | asn1lib _(transitive)_ | 1.6.9 | BSD | wstrange | `pkg:pub/asn1lib@1.6.9` |
 | async _(transitive)_ | 2.13.1 | BSD-3-Clause | dart-lang | `pkg:pub/async@2.13.1` |
@@ -58,13 +58,13 @@ The JSON documents carry **929 dependency relations** between these components: 
 | convert _(transitive)_ | 3.1.2 | BSD-3-Clause | dart-lang | `pkg:pub/convert@3.1.2` |
 | cross_file _(transitive)_ | 0.3.5+5 | BSD-3-Clause | flutter | `pkg:pub/cross_file@0.3.5+5` |
 | crypto _(direct main)_ | 3.0.8 | BSD-3-Clause | dart-lang | `pkg:pub/crypto@3.0.8` |
-| crypto_keys _(transitive)_ | 0.3.1 | BSD-3-Clause | appsup-dart | `pkg:pub/crypto_keys@0.3.1` |
+| crypto_keys _(transitive)_ | 0.3.2 | BSD-3-Clause | appsup-dart | `pkg:pub/crypto_keys@0.3.2` |
 | cryptography _(direct main)_ | 2.9.0 | Apache-2.0 | dint-dev | `pkg:pub/cryptography@2.9.0` |
 | csslib _(transitive)_ | 1.0.2 | BSD-3-Clause | dart-lang | `pkg:pub/csslib@1.0.2` |
 | cupertino_icons _(direct main)_ | 2.0.0 | MIT | flutter | `pkg:pub/cupertino_icons@2.0.0` |
-| cupertino_ui _(direct main)_ | 1.1.7 | BSD-3-Clause | flutter | `pkg:pub/cupertino_ui@1.1.7` |
+| cupertino_ui _(direct main)_ | 1.1.8 | BSD-3-Clause | flutter | `pkg:pub/cupertino_ui@1.1.8` |
 | dart_quill_delta _(transitive)_ | 10.8.3 | MIT | FlutterQuill | `pkg:pub/dart_quill_delta@10.8.3` |
-| dart_webrtc _(direct dev)_ | 1.9.0 | MIT | flutter-webrtc | `pkg:pub/dart_webrtc@1.9.0` |
+| dart_webrtc _(direct dev)_ | 1.9.1 | MIT | flutter-webrtc | `pkg:pub/dart_webrtc@1.9.1` |
 | dartage _(transitive)_ | 0.3.0 | MIT | tinyrack-net | `pkg:pub/dartage@0.3.0` |
 | dartcv4 _(direct main)_ | 2.3.3 | Apache-2.0 | rainyl | `pkg:pub/dartcv4@2.3.3` |
 | data_assets _(transitive)_ | 0.20.0 | BSD-3-Clause | dart-lang | `pkg:pub/data_assets@0.20.0` |
@@ -76,13 +76,13 @@ The JSON documents carry **929 dependency relations** between these components: 
 | ffi _(transitive)_ | 2.2.0 | BSD-3-Clause | dart-lang | `pkg:pub/ffi@2.2.0` |
 | ffi_leak_tracker _(transitive)_ | 0.1.2 | BSD-3-Clause | halildurmus | `pkg:pub/ffi_leak_tracker@0.1.2` |
 | file _(transitive)_ | 7.0.1 | BSD-3-Clause | dart-lang | `pkg:pub/file@7.0.1` |
-| file_picker _(direct main)_ | 13.5.0 | MIT | vicajilau | `pkg:pub/file_picker@13.5.0` |
-| file_picker_darwin _(transitive)_ | 2.6.0 | MIT | vicajilau | `pkg:pub/file_picker_darwin@2.6.0` |
-| file_picker_linux _(transitive)_ | 2.0.6 | MIT | vicajilau | `pkg:pub/file_picker_linux@2.0.6` |
-| file_picker_platform_interface _(transitive)_ | 4.4.0 | MIT | vicajilau | `pkg:pub/file_picker_platform_interface@4.4.0` |
-| file_picker_web _(transitive)_ | 4.2.3 | MIT | vicajilau | `pkg:pub/file_picker_web@4.2.3` |
+| file_picker _(direct main)_ | 13.6.3 | MIT | vicajilau | `pkg:pub/file_picker@13.6.3` |
+| file_picker_darwin _(transitive)_ | 2.7.1 | MIT | vicajilau | `pkg:pub/file_picker_darwin@2.7.1` |
+| file_picker_linux _(transitive)_ | 2.1.0 | MIT | vicajilau | `pkg:pub/file_picker_linux@2.1.0` |
+| file_picker_platform_interface _(transitive)_ | 4.5.0 | MIT | vicajilau | `pkg:pub/file_picker_platform_interface@4.5.0` |
+| file_picker_web _(transitive)_ | 4.4.0 | MIT | vicajilau | `pkg:pub/file_picker_web@4.4.0` |
 | file_selector _(direct main)_ | 1.1.0 | BSD-3-Clause | flutter | `pkg:pub/file_selector@1.1.0` |
-| file_selector_android _(transitive)_ | 0.5.2+11 | Apache-2.0 | flutter | `pkg:pub/file_selector_android@0.5.2+11` |
+| file_selector_android _(transitive)_ | 0.5.2+13 | Apache-2.0 | flutter | `pkg:pub/file_selector_android@0.5.2+13` |
 | file_selector_ios _(transitive)_ | 0.5.3+7 | BSD-3-Clause | flutter | `pkg:pub/file_selector_ios@0.5.3+7` |
 | file_selector_linux _(transitive)_ | 0.9.4+1 | BSD-3-Clause | flutter | `pkg:pub/file_selector_linux@0.9.4+1` |
 | file_selector_macos _(transitive)_ | 0.9.5+2 | BSD-3-Clause | flutter | `pkg:pub/file_selector_macos@0.9.5+2` |
@@ -111,24 +111,24 @@ The JSON documents carry **929 dependency relations** between these components: 
 | flutter_secure_storage_platform_interface _(transitive)_ | 2.1.1 | BSD-3-Clause | mogol | `pkg:pub/flutter_secure_storage_platform_interface@2.1.1` |
 | flutter_secure_storage_web _(transitive)_ | 2.1.1 | BSD-3-Clause | mogol | `pkg:pub/flutter_secure_storage_web@2.1.1` |
 | flutter_secure_storage_windows _(transitive)_ | 4.2.2 | BSD-3-Clause | mogol | `pkg:pub/flutter_secure_storage_windows@4.2.2` |
-| flutter_svg _(direct main)_ | 2.5.1 | MIT | flutter | `pkg:pub/flutter_svg@2.5.1` |
+| flutter_svg _(direct main)_ | 2.6.0 | MIT | flutter | `pkg:pub/flutter_svg@2.6.0` |
 | flutter_test _(direct dev)_ | 0.0.0 | BSD-3-Clause (Flutter SDK) | flutter | Source: sdk. |
 | flutter_web_plugins _(transitive)_ | 0.0.0 | BSD-3-Clause (Flutter SDK) | flutter | Source: sdk. |
 | fuchsia_remote_debug_protocol _(transitive)_ | 0.0.0 | BSD-3-Clause (Flutter SDK) | flutter | Source: sdk. |
 | fullscreen_window _(transitive)_ | 1.2.2 | Apache-2.0 | jakky1 | `pkg:pub/fullscreen_window@1.2.2` |
 | glob _(transitive)_ | 2.2.0 | BSD-3-Clause | dart-lang | `pkg:pub/glob@2.2.0` |
 | hooks _(transitive)_ | 2.2.0 | BSD-3-Clause | dart-lang | `pkg:pub/hooks@2.2.0` |
-| html _(direct main)_ | 0.15.7 | MIT | dart-lang | `pkg:pub/html@0.15.7` |
-| http _(direct main)_ | 1.6.0 | BSD-3-Clause | dart-lang | `pkg:pub/http@1.6.0` |
-| http_parser _(transitive)_ | 4.1.2 | BSD-3-Clause | dart-lang | `pkg:pub/http_parser@4.1.2` |
-| image _(direct main)_ | 4.13.1 | MIT | brendan-duncan | `pkg:pub/image@4.13.1` |
+| html _(direct main)_ | 0.15.8 | MIT | dart-lang | `pkg:pub/html@0.15.8` |
+| http _(direct main)_ | 1.7.0 | BSD-3-Clause | dart-lang | `pkg:pub/http@1.7.0` |
+| http_parser _(transitive)_ | 4.1.3 | BSD-3-Clause | dart-lang | `pkg:pub/http_parser@4.1.3` |
+| image _(direct main)_ | 4.14.0 | MIT | brendan-duncan | `pkg:pub/image@4.14.0` |
 | integration_test _(direct dev)_ | 0.0.0 | BSD-3-Clause (Flutter SDK) | flutter | Source: sdk. |
 | intl _(direct main)_ | 0.20.3 | BSD-3-Clause | dart-lang | `pkg:pub/intl@0.20.3` |
 | is_ios_simulator _(transitive)_ | 1.0.1 | MIT | EchoEllet | `pkg:pub/is_ios_simulator@1.0.1` |
-| jni _(transitive)_ | 1.2.1 | BSD-3-Clause | dart-lang | `pkg:pub/jni@1.2.1` |
-| jni_flutter _(transitive)_ | 1.1.0 | BSD-3-Clause | dart-lang | `pkg:pub/jni_flutter@1.1.0` |
-| jni_util _(transitive)_ | 1.0.0 | BSD-3-Clause | dart-lang | `pkg:pub/jni_util@1.0.0` |
-| jose _(direct main)_ | 0.3.6 | BSD-3-Clause | appsup-dart | `pkg:pub/jose@0.3.6` |
+| jni _(transitive)_ | 1.3.0 | BSD-3-Clause | dart-lang | `pkg:pub/jni@1.3.0` |
+| jni_flutter _(transitive)_ | 1.1.1 | BSD-3-Clause | dart-lang | `pkg:pub/jni_flutter@1.1.1` |
+| jni_util _(transitive)_ | 1.0.1 | BSD-3-Clause | dart-lang | `pkg:pub/jni_util@1.0.1` |
+| jose _(direct main)_ | 0.3.8 | BSD-3-Clause | appsup-dart | `pkg:pub/jose@0.3.8` |
 | leak_tracker _(transitive)_ | 11.0.2 | BSD-3-Clause | dart-lang | `pkg:pub/leak_tracker@11.0.2` |
 | leak_tracker_flutter_testing _(transitive)_ | 3.0.10 | BSD-3-Clause | dart-lang | `pkg:pub/leak_tracker_flutter_testing@3.0.10` |
 | leak_tracker_testing _(transitive)_ | 3.0.2 | BSD-3-Clause | dart-lang | `pkg:pub/leak_tracker_testing@3.0.2` |
@@ -136,15 +136,15 @@ The JSON documents carry **929 dependency relations** between these components: 
 | listen _(transitive)_ | 1.0.1 | BSD-3-Clause | flutter | `pkg:pub/listen@1.0.1` |
 | logger _(direct main)_ | 2.8.0 | MIT | SourceHorizon | `pkg:pub/logger@2.8.0` |
 | logging _(transitive)_ | 1.3.0 | BSD-3-Clause | dart-lang | `pkg:pub/logging@1.3.0` |
-| markdown _(direct main)_ | 7.3.1 | BSD-3-Clause | dart-lang | `pkg:pub/markdown@7.3.1` |
+| markdown _(direct main)_ | 7.4.0 | BSD-3-Clause | dart-lang | `pkg:pub/markdown@7.4.0` |
 | matcher _(transitive)_ | 0.12.20 | BSD-3-Clause | dart-lang | `pkg:pub/matcher@0.12.20` |
 | material_color_utilities _(transitive)_ | 0.13.0 | Apache-2.0 | material-foundation | `pkg:pub/material_color_utilities@0.13.0` |
-| material_ui _(direct main)_ | 1.12.0 | BSD-3-Clause | flutter | `pkg:pub/material_ui@1.12.0` |
+| material_ui _(direct main)_ | 1.14.0 | BSD-3-Clause | flutter | `pkg:pub/material_ui@1.14.0` |
 | media_kit _(direct main)_ | 1.2.6 | MIT | media-kit | `pkg:pub/media_kit@1.2.6` |
 | media_kit_libs_linux _(direct main)_ | 1.2.1 | MIT | media-kit | `pkg:pub/media_kit_libs_linux@1.2.1` |
 | meta _(transitive)_ | 1.19.0 | BSD-3-Clause | dart-lang | `pkg:pub/meta@1.19.0` |
-| native_toolchain_c _(transitive)_ | 0.19.6 | BSD-3-Clause | dart-lang | `pkg:pub/native_toolchain_c@0.19.6` |
-| native_toolchain_cmake _(transitive)_ | 0.4.0-beta.3 | Apache-2.0 | rainyl | `pkg:pub/native_toolchain_cmake@0.4.0-beta.3` |
+| native_toolchain_c _(transitive)_ | 0.19.7 | BSD-3-Clause | dart-lang | `pkg:pub/native_toolchain_c@0.19.7` |
+| native_toolchain_cmake _(transitive)_ | 0.4.0-beta.4 | Apache-2.0 | rainyl | `pkg:pub/native_toolchain_cmake@0.4.0-beta.4` |
 | nativeapi _(direct main)_ | 0.1.4 | MIT | brennodewinter | https://github.com/brennodewinter/nativeapi-flutter.git @ `f637abf8d5a2e210006dd46781a21c39d1b729bc` (packages/nativeapi) |
 | nested _(transitive)_ | 1.0.0 | MIT | rrousselGit | `pkg:pub/nested@1.0.0` |
 | network_guard _(direct main)_ | 0.2.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `3a014d26bdcf0fe53b578d373551c5b4d102810a` (packages/network_guard) |
@@ -156,25 +156,25 @@ The JSON documents carry **929 dependency relations** between these components: 
 | pasteboard _(direct main)_ | 0.6.2 | Apache-2.0 | MixinNetwork | `pkg:pub/pasteboard@0.6.2` |
 | path _(direct main)_ | 1.9.1 | BSD-3-Clause | dart-lang | `pkg:pub/path@1.9.1` |
 | path_parsing _(transitive)_ | 1.1.0 | MIT | flutter | `pkg:pub/path_parsing@1.1.0` |
-| path_provider _(direct main)_ | 2.1.6 | BSD-3-Clause | flutter | `pkg:pub/path_provider@2.1.6` |
-| path_provider_android _(transitive)_ | 2.3.1 | BSD-3-Clause | flutter | `pkg:pub/path_provider_android@2.3.1` |
-| path_provider_foundation _(transitive)_ | 2.6.0 | BSD-3-Clause | flutter | `pkg:pub/path_provider_foundation@2.6.0` |
-| path_provider_linux _(transitive)_ | 2.2.2 | BSD-3-Clause | flutter | `pkg:pub/path_provider_linux@2.2.2` |
+| path_provider _(direct main)_ | 2.1.7 | BSD-3-Clause | flutter | `pkg:pub/path_provider@2.1.7` |
+| path_provider_android _(transitive)_ | 2.3.2 | BSD-3-Clause | flutter | `pkg:pub/path_provider_android@2.3.2` |
+| path_provider_foundation _(transitive)_ | 2.6.1 | BSD-3-Clause | flutter | `pkg:pub/path_provider_foundation@2.6.1` |
+| path_provider_linux _(transitive)_ | 2.2.3 | BSD-3-Clause | flutter | `pkg:pub/path_provider_linux@2.2.3` |
 | path_provider_platform_interface _(direct dev)_ | 2.1.3 | BSD-3-Clause | flutter | `pkg:pub/path_provider_platform_interface@2.1.3` |
-| path_provider_windows _(transitive)_ | 2.3.0 | BSD-3-Clause | flutter | `pkg:pub/path_provider_windows@2.3.0` |
-| pdf _(direct main)_ | 3.13.1 | Apache-2.0 | DavBfr | `pkg:pub/pdf@3.13.1` |
-| pdfium_dart _(transitive)_ | 0.4.4 | MIT | espresso3389 | `pkg:pub/pdfium_dart@0.4.4` |
+| path_provider_windows _(transitive)_ | 2.3.1 | BSD-3-Clause | flutter | `pkg:pub/path_provider_windows@2.3.1` |
+| pdf _(direct main)_ | 3.14.0 | Apache-2.0 | DavBfr | `pkg:pub/pdf@3.14.0` |
+| pdfium_dart _(transitive)_ | 0.4.5 | MIT | espresso3389 | `pkg:pub/pdfium_dart@0.4.5` |
 | pdfium_flutter _(transitive)_ | 0.4.4 | MIT | espresso3389 | `pkg:pub/pdfium_flutter@0.4.4` |
-| pdfrx _(direct main)_ | 3.2.0 | MIT | espresso3389 | `pkg:pub/pdfrx@3.2.0` |
-| pdfrx_engine _(transitive)_ | 0.10.0 | MIT | espresso3389 | `pkg:pub/pdfrx_engine@0.10.0` |
+| pdfrx _(direct main)_ | 3.8.2 | MIT | espresso3389 | `pkg:pub/pdfrx@3.8.2` |
+| pdfrx_engine _(transitive)_ | 0.10.9 | MIT | espresso3389 | `pkg:pub/pdfrx_engine@0.10.9` |
 | petitparser _(transitive)_ | 7.3.0 | MIT | petitparser | `pkg:pub/petitparser@7.3.0` |
 | platform _(transitive)_ | 3.2.0 | BSD-3-Clause | dart-lang | `pkg:pub/platform@3.2.0` |
 | plugin_platform_interface _(direct dev)_ | 2.1.8 | BSD-3-Clause | flutter | `pkg:pub/plugin_platform_interface@2.1.8` |
 | pointycastle _(transitive)_ | 4.0.0 | MIT | bcgit | `pkg:pub/pointycastle@4.0.0` |
 | posix _(transitive)_ | 6.5.4 | MIT | onepub-dev | `pkg:pub/posix@6.5.4` |
-| pqcrypto _(transitive)_ | 0.4.5 | MIT | turkananation | `pkg:pub/pqcrypto@0.4.5` |
+| pqcrypto _(transitive)_ | 0.4.6 | MIT | turkananation | `pkg:pub/pqcrypto@0.4.6` |
 | process _(transitive)_ | 5.0.6 | BSD-3-Clause | dart-lang | `pkg:pub/process@5.0.6` |
-| provider _(transitive)_ | 6.1.5+1 | MIT | rrousselGit | `pkg:pub/provider@6.1.5+1` |
+| provider _(transitive)_ | 6.1.6 | MIT | rrousselGit | `pkg:pub/provider@6.1.6` |
 | pub_semver _(transitive)_ | 2.2.1 | BSD-3-Clause | dart-lang | `pkg:pub/pub_semver@2.2.1` |
 | qr _(transitive)_ | 3.0.3 | BSD-3-Clause | kevmoo | `pkg:pub/qr@3.0.3` |
 | quill_native_bridge _(transitive)_ | 11.2.0 | MIT | FlutterQuill | `pkg:pub/quill_native_bridge@11.2.0` |
@@ -190,7 +190,7 @@ The JSON documents carry **929 dependency relations** between these components: 
 | record_use _(transitive)_ | 1.1.1 | BSD-3-Clause | dart-lang | `pkg:pub/record_use@1.1.1` |
 | riverpod _(transitive)_ | 3.5.0 | MIT | rrousselGit | `pkg:pub/riverpod@3.5.0` |
 | rxdart _(transitive)_ | 0.28.0 | Apache-2.0 | ReactiveX | `pkg:pub/rxdart@0.28.0` |
-| safe_local_storage _(transitive)_ | 2.0.7 | MIT | alexmercerind | `pkg:pub/safe_local_storage@2.0.7` |
+| safe_local_storage _(transitive)_ | 2.0.9 | MIT | alexmercerind | `pkg:pub/safe_local_storage@2.0.9` |
 | secret_storage _(direct main)_ | 0.1.0 | EUPL-1.2 | pawprint.vigilis.online | https://pawprint.vigilis.online/LibreKAT/AppFoundation.git @ `ac46741489d60c011377e27e0df9152b164f0701` (packages/secret_storage) |
 | shared_preferences _(direct main)_ | 2.5.6 | BSD-3-Clause | flutter | `pkg:pub/shared_preferences@2.5.6` |
 | shared_preferences_android _(transitive)_ | 2.5.5 | BSD-3-Clause | flutter | `pkg:pub/shared_preferences_android@2.5.5` |
@@ -207,7 +207,7 @@ The JSON documents carry **929 dependency relations** between these components: 
 | stream_channel _(transitive)_ | 2.1.4 | BSD-3-Clause | dart-lang | `pkg:pub/stream_channel@2.1.4` |
 | string_scanner _(transitive)_ | 1.4.1 | BSD-3-Clause | dart-lang | `pkg:pub/string_scanner@1.4.1` |
 | sync_http _(transitive)_ | 0.3.2 | BSD-3-Clause | google | `pkg:pub/sync_http@0.3.2` |
-| synchronized _(transitive)_ | 3.6.1+1 | MIT | tekartik | `pkg:pub/synchronized@3.6.1+1` |
+| synchronized _(transitive)_ | 3.6.1+3 | MIT | tekartik | `pkg:pub/synchronized@3.6.1+3` |
 | term_glyph _(transitive)_ | 1.2.2 | BSD-3-Clause | dart-lang | `pkg:pub/term_glyph@1.2.2` |
 | test_api _(transitive)_ | 0.7.14 | BSD-3-Clause | dart-lang | `pkg:pub/test_api@0.7.14` |
 | timezone _(direct main)_ | 0.11.2 | BSD | dart-lang | `pkg:pub/timezone@0.11.2` |
@@ -223,10 +223,10 @@ The JSON documents carry **929 dependency relations** between these components: 
 | url_launcher_platform_interface _(direct dev)_ | 2.3.2 | BSD-3-Clause | flutter | `pkg:pub/url_launcher_platform_interface@2.3.2` |
 | url_launcher_web _(transitive)_ | 2.4.3 | BSD-3-Clause | flutter | `pkg:pub/url_launcher_web@2.4.3` |
 | url_launcher_windows _(transitive)_ | 3.1.7 | BSD-3-Clause | flutter | `pkg:pub/url_launcher_windows@3.1.7` |
-| uuid _(direct main)_ | 4.6.0 | MIT | Daegalus | `pkg:pub/uuid@4.6.0` |
+| uuid _(direct main)_ | 4.7.0 | MIT | Daegalus | `pkg:pub/uuid@4.7.0` |
 | vector_graphics _(transitive)_ | 1.3.2 | BSD-3-Clause | flutter | `pkg:pub/vector_graphics@1.3.2` |
 | vector_graphics_codec _(transitive)_ | 1.2.0 | BSD-3-Clause | flutter | `pkg:pub/vector_graphics_codec@1.2.0` |
-| vector_graphics_compiler _(transitive)_ | 1.3.8 | BSD-3-Clause | flutter | `pkg:pub/vector_graphics_compiler@1.3.8` |
+| vector_graphics_compiler _(transitive)_ | 1.3.10 | BSD-3-Clause | flutter | `pkg:pub/vector_graphics_compiler@1.3.10` |
 | vector_math _(direct dev)_ | 2.4.4 | BSD-3-Clause | flutter | `pkg:pub/vector_math@2.4.4` |
 | video_player _(direct main)_ | 2.14.1 | BSD-3-Clause | flutter | `pkg:pub/video_player@2.14.1` |
 | video_player_android _(transitive)_ | 2.13.0 | BSD-3-Clause | flutter | `pkg:pub/video_player_android@2.13.0` |
@@ -247,10 +247,10 @@ The JSON documents carry **929 dependency relations** between these components: 
 | webview_flutter_web _(direct main)_ | 0.2.3+4 | BSD-3-Clause | flutter | `pkg:pub/webview_flutter_web@0.2.3+4` |
 | webview_flutter_wkwebview _(transitive)_ | 3.27.2 | BSD-3-Clause | flutter | `pkg:pub/webview_flutter_wkwebview@3.27.2` |
 | win32 _(transitive)_ | 6.4.0 | BSD-3-Clause | halildurmus | `pkg:pub/win32@6.4.0` |
-| windows_file_picker _(transitive)_ | 2.1.0 | MIT | vicajilau | `pkg:pub/windows_file_picker@2.1.0` |
+| windows_file_picker _(transitive)_ | 2.2.0 | MIT | vicajilau | `pkg:pub/windows_file_picker@2.2.0` |
 | x509 _(transitive)_ | 0.2.4+3 | BSD-3-Clause | appsup-dart | `pkg:pub/x509@0.2.4+3` |
 | xdg_directories _(transitive)_ | 1.1.0 | BSD-3-Clause | flutter | `pkg:pub/xdg_directories@1.1.0` |
-| xml _(direct main)_ | 7.0.1 | MIT | renggli | `pkg:pub/xml@7.0.1` |
+| xml _(direct main)_ | 7.2.0 | MIT | renggli | `pkg:pub/xml@7.2.0` |
 | yaml _(direct main)_ | 3.1.4 | MIT | dart-lang | `pkg:pub/yaml@3.1.4` |
 
 ### First-party packages (packages/) (2)
@@ -343,4 +343,4 @@ The JSON documents carry **929 dependency relations** between these components: 
 | Component | Version | Licence | Supplier | Source |
 | --- | --- | --- | --- | --- |
 | dart | ^3.12.0 | BSD-3-Clause | dart-lang | https://github.com/dart-lang/sdk |
-| flutter | 3.50.3 | BSD-3-Clause | flutter | https://github.com/flutter/flutter |
+| flutter | 3.50.4 | BSD-3-Clause | flutter | https://github.com/flutter/flutter |

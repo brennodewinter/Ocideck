@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:cb30c53f-ed61-5b8d-8eb8-cbc8fe757cfb",
+  "serialNumber": "urn:uuid:056e2d12-fd83-5241-87c8-098aad677291",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-19T06:27:26.968722Z",
+    "timestamp": "2026-12-24T13:37:09.003888Z",
     "tools": {
       "components": [
         {
@@ -63,7 +63,7 @@
   },
   "components": [
     {
-      "bom-ref": "pkg:pub/_fe_analyzer_shared@111.0.0",
+      "bom-ref": "pkg:pub/_fe_analyzer_shared@112.0.0",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -72,8 +72,8 @@
         ]
       },
       "name": "_fe_analyzer_shared",
-      "version": "111.0.0",
-      "purl": "pkg:pub/_fe_analyzer_shared@111.0.0",
+      "version": "112.0.0",
+      "purl": "pkg:pub/_fe_analyzer_shared@112.0.0",
       "licenses": [
         {
           "license": {
@@ -84,13 +84,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1c5591cc6f252d5f440d96ab87c03e43504be552a3fa49d7cb7563f04c51fb0a"
+          "content": "382eb47d696a0c17fe583f2542aa5492e0d52573c817d9e3ad626a02844e5a4e"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/_fe_analyzer_shared/versions/111.0.0"
+          "url": "https://pub.dev/packages/_fe_analyzer_shared/versions/112.0.0"
         }
       ],
       "properties": [
@@ -152,7 +152,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/analyzer@14.7.0",
+      "bom-ref": "pkg:pub/analyzer@14.8.0",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -161,8 +161,8 @@
         ]
       },
       "name": "analyzer",
-      "version": "14.7.0",
-      "purl": "pkg:pub/analyzer@14.7.0",
+      "version": "14.8.0",
+      "purl": "pkg:pub/analyzer@14.8.0",
       "licenses": [
         {
           "license": {
@@ -173,13 +173,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6c39bd5486a310e56217bed7cb1691377959f31be4227e41750107db7e6dd55c"
+          "content": "6efeb296e805e7e4b67d1685193ffb6a34eb39486b16bdfc8e38b31e59ccb946"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/analyzer/versions/14.7.0"
+          "url": "https://pub.dev/packages/analyzer/versions/14.8.0"
         }
       ],
       "properties": [
@@ -194,7 +194,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/android_file_picker@2.3.0",
+      "bom-ref": "pkg:pub/android_file_picker@2.4.1",
       "type": "library",
       "supplier": {
         "name": "vicajilau",
@@ -203,8 +203,8 @@
         ]
       },
       "name": "android_file_picker",
-      "version": "2.3.0",
-      "purl": "pkg:pub/android_file_picker@2.3.0",
+      "version": "2.4.1",
+      "purl": "pkg:pub/android_file_picker@2.4.1",
       "licenses": [
         {
           "license": {
@@ -215,13 +215,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "4c6ec5c5178a75566ac6eceb72dfc32891aac3cb2349b377b300401387d74d4e"
+          "content": "f7f2815a7da15596137b59ab398475d03d3f85f498b505432dce09fce0a942da"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/android_file_picker/versions/2.3.0"
+          "url": "https://pub.dev/packages/android_file_picker/versions/2.4.1"
         }
       ],
       "properties": [
@@ -377,7 +377,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/archive@4.7.1",
+      "bom-ref": "pkg:pub/archive@4.8.0",
       "type": "library",
       "supplier": {
         "name": "brendan-duncan",
@@ -386,8 +386,8 @@
         ]
       },
       "name": "archive",
-      "version": "4.7.1",
-      "purl": "pkg:pub/archive@4.7.1",
+      "version": "4.8.0",
+      "purl": "pkg:pub/archive@4.8.0",
       "licenses": [
         {
           "license": {
@@ -398,13 +398,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
+          "content": "57670d6054bd89d25a1ad52c56ffb8e126e2bef28302e0d36c9a1368a7e74cce"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/archive/versions/4.7.1"
+          "url": "https://pub.dev/packages/archive/versions/4.8.0"
         }
       ],
       "properties": [
@@ -1138,7 +1138,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/crypto_keys@0.3.1",
+      "bom-ref": "pkg:pub/crypto_keys@0.3.2",
       "type": "library",
       "supplier": {
         "name": "appsup-dart",
@@ -1147,8 +1147,8 @@
         ]
       },
       "name": "crypto_keys",
-      "version": "0.3.1",
-      "purl": "pkg:pub/crypto_keys@0.3.1",
+      "version": "0.3.2",
+      "purl": "pkg:pub/crypto_keys@0.3.2",
       "licenses": [
         {
           "license": {
@@ -1159,13 +1159,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6e473fff865ec757174dcc585d6eaa7f5f40bf3cb58f444ec5ab4a01e9083cf9"
+          "content": "578f09e291a253094cc29bb415d3dac6c97e12de61465210e754e67d17b33e90"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/crypto_keys/versions/0.3.1"
+          "url": "https://pub.dev/packages/crypto_keys/versions/0.3.2"
         }
       ],
       "properties": [
@@ -1306,7 +1306,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/cupertino_ui@1.1.7",
+      "bom-ref": "pkg:pub/cupertino_ui@1.1.8",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -1315,8 +1315,8 @@
         ]
       },
       "name": "cupertino_ui",
-      "version": "1.1.7",
-      "purl": "pkg:pub/cupertino_ui@1.1.7",
+      "version": "1.1.8",
+      "purl": "pkg:pub/cupertino_ui@1.1.8",
       "licenses": [
         {
           "license": {
@@ -1327,13 +1327,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c3eaf7f5bdfee36deb0b14a4cbf7602f1b6b8d8b8576b81f38fc08c25881c94c"
+          "content": "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/cupertino_ui/versions/1.1.7"
+          "url": "https://pub.dev/packages/cupertino_ui/versions/1.1.8"
         }
       ],
       "properties": [
@@ -1390,7 +1390,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/dart_webrtc@1.9.0",
+      "bom-ref": "pkg:pub/dart_webrtc@1.9.1",
       "type": "library",
       "supplier": {
         "name": "flutter-webrtc",
@@ -1399,8 +1399,8 @@
         ]
       },
       "name": "dart_webrtc",
-      "version": "1.9.0",
-      "purl": "pkg:pub/dart_webrtc@1.9.0",
+      "version": "1.9.1",
+      "purl": "pkg:pub/dart_webrtc@1.9.1",
       "licenses": [
         {
           "license": {
@@ -1411,13 +1411,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bf1e7e199af4668f874b4e49fa3cecc5ef6cbc374966ea41668d1bab62c924a2"
+          "content": "834142def86af91976666e674705a655f5bbabe185a80bfd0446e65cc905096a"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/dart_webrtc/versions/1.9.0"
+          "url": "https://pub.dev/packages/dart_webrtc/versions/1.9.1"
         }
       ],
       "properties": [
@@ -1894,7 +1894,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/file_picker@13.5.0",
+      "bom-ref": "pkg:pub/file_picker@13.6.3",
       "type": "library",
       "supplier": {
         "name": "vicajilau",
@@ -1903,8 +1903,8 @@
         ]
       },
       "name": "file_picker",
-      "version": "13.5.0",
-      "purl": "pkg:pub/file_picker@13.5.0",
+      "version": "13.6.3",
+      "purl": "pkg:pub/file_picker@13.6.3",
       "licenses": [
         {
           "license": {
@@ -1915,13 +1915,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "663dc22de86d21568065bf2d08bd284ea1838d7dbda6ab72e6035a79e1b21b49"
+          "content": "97854995ab7735490bb57036332a65f035810141d370676ddec816fd361b2e38"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/file_picker/versions/13.5.0"
+          "url": "https://pub.dev/packages/file_picker/versions/13.6.3"
         }
       ],
       "properties": [
@@ -1936,7 +1936,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/file_picker_darwin@2.6.0",
+      "bom-ref": "pkg:pub/file_picker_darwin@2.7.1",
       "type": "library",
       "supplier": {
         "name": "vicajilau",
@@ -1945,8 +1945,8 @@
         ]
       },
       "name": "file_picker_darwin",
-      "version": "2.6.0",
-      "purl": "pkg:pub/file_picker_darwin@2.6.0",
+      "version": "2.7.1",
+      "purl": "pkg:pub/file_picker_darwin@2.7.1",
       "licenses": [
         {
           "license": {
@@ -1957,13 +1957,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c35394871f095d277bfd44b6c97ab2f9318707a30b42cfe809aa776cea143cf0"
+          "content": "aaba39cfab1d393faeb2ab1dd7acbf5e7e0ec72d5dda536fced126a3a34a4e18"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/file_picker_darwin/versions/2.6.0"
+          "url": "https://pub.dev/packages/file_picker_darwin/versions/2.7.1"
         }
       ],
       "properties": [
@@ -1978,7 +1978,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/file_picker_linux@2.0.6",
+      "bom-ref": "pkg:pub/file_picker_linux@2.1.0",
       "type": "library",
       "supplier": {
         "name": "vicajilau",
@@ -1987,8 +1987,8 @@
         ]
       },
       "name": "file_picker_linux",
-      "version": "2.0.6",
-      "purl": "pkg:pub/file_picker_linux@2.0.6",
+      "version": "2.1.0",
+      "purl": "pkg:pub/file_picker_linux@2.1.0",
       "licenses": [
         {
           "license": {
@@ -1999,13 +1999,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ae371f2b6f4927774c30974dbcd7e97ad3905899833075b26b0802436d76e8a4"
+          "content": "bb50ad23ba926b90b572705a7d13e1db4d84261e841d09d72218a749b292b678"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/file_picker_linux/versions/2.0.6"
+          "url": "https://pub.dev/packages/file_picker_linux/versions/2.1.0"
         }
       ],
       "properties": [
@@ -2020,7 +2020,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/file_picker_platform_interface@4.4.0",
+      "bom-ref": "pkg:pub/file_picker_platform_interface@4.5.0",
       "type": "library",
       "supplier": {
         "name": "vicajilau",
@@ -2029,8 +2029,8 @@
         ]
       },
       "name": "file_picker_platform_interface",
-      "version": "4.4.0",
-      "purl": "pkg:pub/file_picker_platform_interface@4.4.0",
+      "version": "4.5.0",
+      "purl": "pkg:pub/file_picker_platform_interface@4.5.0",
       "licenses": [
         {
           "license": {
@@ -2041,13 +2041,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0c45fa9950b79f5c1f0a0c35e3287ebe7ec72e2ab7649ed6412a6d9e44e6fed4"
+          "content": "9d94eb4c82bb1cc49a986fe8c463f320c65b429c0b47caa1d3e857645babb8d4"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/file_picker_platform_interface/versions/4.4.0"
+          "url": "https://pub.dev/packages/file_picker_platform_interface/versions/4.5.0"
         }
       ],
       "properties": [
@@ -2062,7 +2062,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/file_picker_web@4.2.3",
+      "bom-ref": "pkg:pub/file_picker_web@4.4.0",
       "type": "library",
       "supplier": {
         "name": "vicajilau",
@@ -2071,8 +2071,8 @@
         ]
       },
       "name": "file_picker_web",
-      "version": "4.2.3",
-      "purl": "pkg:pub/file_picker_web@4.2.3",
+      "version": "4.4.0",
+      "purl": "pkg:pub/file_picker_web@4.4.0",
       "licenses": [
         {
           "license": {
@@ -2083,13 +2083,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b2fff8baba38b9d41cea0d5c39215e396d93d71b1f436e246530c64e19031acb"
+          "content": "8a1ed3d12401f10ec42a91a568b30207e7937a5a116956b83ba9301344c6da59"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/file_picker_web/versions/4.2.3"
+          "url": "https://pub.dev/packages/file_picker_web/versions/4.4.0"
         }
       ],
       "properties": [
@@ -2146,7 +2146,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/file_selector_android@0.5.2+11",
+      "bom-ref": "pkg:pub/file_selector_android@0.5.2+13",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -2155,8 +2155,8 @@
         ]
       },
       "name": "file_selector_android",
-      "version": "0.5.2+11",
-      "purl": "pkg:pub/file_selector_android@0.5.2+11",
+      "version": "0.5.2+13",
+      "purl": "pkg:pub/file_selector_android@0.5.2+13",
       "licenses": [
         {
           "license": {
@@ -2167,13 +2167,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d670cd0ce77a2e785b18d8b4d0a8d6a222d6a813ec9b7ddf2790a1b4fb6fa92c"
+          "content": "944cc90a64dff8198abf280d96efb79ef1ebc634a4f8b7f23ed6e3b1c26faded"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/file_selector_android/versions/0.5.2+11"
+          "url": "https://pub.dev/packages/file_selector_android/versions/0.5.2+13"
         }
       ],
       "properties": [
@@ -3337,7 +3337,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/flutter_svg@2.5.1",
+      "bom-ref": "pkg:pub/flutter_svg@2.6.0",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -3346,8 +3346,8 @@
         ]
       },
       "name": "flutter_svg",
-      "version": "2.5.1",
-      "purl": "pkg:pub/flutter_svg@2.5.1",
+      "version": "2.6.0",
+      "purl": "pkg:pub/flutter_svg@2.6.0",
       "licenses": [
         {
           "license": {
@@ -3358,13 +3358,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5b0dd02de78d110e4acaca042e3be80c9b2ec04c1f41a83ca39a717497c7e2d2"
+          "content": "3122d9b4bca546250b635096913d35a5e7ffd646a71fc31f83460a74d6132ac8"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/flutter_svg/versions/2.5.1"
+          "url": "https://pub.dev/packages/flutter_svg/versions/2.6.0"
         }
       ],
       "properties": [
@@ -3604,7 +3604,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/html@0.15.7",
+      "bom-ref": "pkg:pub/html@0.15.8",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -3613,8 +3613,8 @@
         ]
       },
       "name": "html",
-      "version": "0.15.7",
-      "purl": "pkg:pub/html@0.15.7",
+      "version": "0.15.8",
+      "purl": "pkg:pub/html@0.15.8",
       "licenses": [
         {
           "license": {
@@ -3625,13 +3625,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "43b67b8f43321ab066817dfac5619596c98bb1b61624e77203bb4351785f9699"
+          "content": "14b94413ed6af755e3df5780fb148bb3280e2062fbe68864a9b7ca5f88bc89c8"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/html/versions/0.15.7"
+          "url": "https://pub.dev/packages/html/versions/0.15.8"
         }
       ],
       "properties": [
@@ -3646,7 +3646,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/http@1.6.0",
+      "bom-ref": "pkg:pub/http@1.7.0",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -3655,8 +3655,8 @@
         ]
       },
       "name": "http",
-      "version": "1.6.0",
-      "purl": "pkg:pub/http@1.6.0",
+      "version": "1.7.0",
+      "purl": "pkg:pub/http@1.7.0",
       "licenses": [
         {
           "license": {
@@ -3667,13 +3667,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
+          "content": "79f17b885a65319586e991fd2a5adaf1cb5d42e2a5c284ed9eb214fb7fa0346c"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/http/versions/1.6.0"
+          "url": "https://pub.dev/packages/http/versions/1.7.0"
         }
       ],
       "properties": [
@@ -3688,7 +3688,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/http_parser@4.1.2",
+      "bom-ref": "pkg:pub/http_parser@4.1.3",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -3697,8 +3697,8 @@
         ]
       },
       "name": "http_parser",
-      "version": "4.1.2",
-      "purl": "pkg:pub/http_parser@4.1.2",
+      "version": "4.1.3",
+      "purl": "pkg:pub/http_parser@4.1.3",
       "licenses": [
         {
           "license": {
@@ -3709,13 +3709,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "178d74305e7866013777bab2c3d8726205dc5a4dd935297175b19a23a2e66571"
+          "content": "4cd9cbf928bc9317e66a752acb5a2bc04b35a69d3297526d6e754eca29b672be"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/http_parser/versions/4.1.2"
+          "url": "https://pub.dev/packages/http_parser/versions/4.1.3"
         }
       ],
       "properties": [
@@ -3730,7 +3730,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/image@4.13.1",
+      "bom-ref": "pkg:pub/image@4.14.0",
       "type": "library",
       "supplier": {
         "name": "brendan-duncan",
@@ -3739,8 +3739,8 @@
         ]
       },
       "name": "image",
-      "version": "4.13.1",
-      "purl": "pkg:pub/image@4.13.1",
+      "version": "4.14.0",
+      "purl": "pkg:pub/image@4.14.0",
       "licenses": [
         {
           "license": {
@@ -3751,13 +3751,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bc13f61f0f5cb77936e78ae5dae3800f442718dac5d2bc4654f03c239230ed0c"
+          "content": "c67d4eaad33702d3f0a9fb4becd90bc770ef2b9ffd10410a73335d8ce00b0b05"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/image/versions/4.13.1"
+          "url": "https://pub.dev/packages/image/versions/4.14.0"
         }
       ],
       "properties": [
@@ -3889,7 +3889,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/jni@1.2.1",
+      "bom-ref": "pkg:pub/jni@1.3.0",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -3898,8 +3898,8 @@
         ]
       },
       "name": "jni",
-      "version": "1.2.1",
-      "purl": "pkg:pub/jni@1.2.1",
+      "version": "1.3.0",
+      "purl": "pkg:pub/jni@1.3.0",
       "licenses": [
         {
           "license": {
@@ -3910,13 +3910,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "19764f78f6b9e0d40f6395b04649d1046eb57f5ccf05afce50cc63e5a82777b0"
+          "content": "d8a582a3d24d7445b96497f9b0a02c6b12d58f3d8100135c35f5b0d4a6e8fdc6"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/jni/versions/1.2.1"
+          "url": "https://pub.dev/packages/jni/versions/1.3.0"
         }
       ],
       "properties": [
@@ -3931,7 +3931,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/jni_flutter@1.1.0",
+      "bom-ref": "pkg:pub/jni_flutter@1.1.1",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -3940,8 +3940,8 @@
         ]
       },
       "name": "jni_flutter",
-      "version": "1.1.0",
-      "purl": "pkg:pub/jni_flutter@1.1.0",
+      "version": "1.1.1",
+      "purl": "pkg:pub/jni_flutter@1.1.1",
       "licenses": [
         {
           "license": {
@@ -3952,13 +3952,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "586594ad345b403bda8a794b0b8a9e34298238b86c2a7d7f15160b092fe9ef3d"
+          "content": "fc3c47be79a79e184af17ae14359dd9d2d27cf87d17749f809f86d84cd3d8561"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/jni_flutter/versions/1.1.0"
+          "url": "https://pub.dev/packages/jni_flutter/versions/1.1.1"
         }
       ],
       "properties": [
@@ -3973,7 +3973,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/jni_util@1.0.0",
+      "bom-ref": "pkg:pub/jni_util@1.0.1",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -3982,8 +3982,8 @@
         ]
       },
       "name": "jni_util",
-      "version": "1.0.0",
-      "purl": "pkg:pub/jni_util@1.0.0",
+      "version": "1.0.1",
+      "purl": "pkg:pub/jni_util@1.0.1",
       "licenses": [
         {
           "license": {
@@ -3994,13 +3994,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1ba86da04a5f2bf18fde2edb235587e70c5b0fc5bd4ba955f46b00942c3fc35f"
+          "content": "ed3b9d3bad508b9fe91fcd7bfc8dc0d45c24173ecad2c48a035a2eec1f8b09e1"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/jni_util/versions/1.0.0"
+          "url": "https://pub.dev/packages/jni_util/versions/1.0.1"
         }
       ],
       "properties": [
@@ -4015,7 +4015,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/jose@0.3.6",
+      "bom-ref": "pkg:pub/jose@0.3.8",
       "type": "library",
       "supplier": {
         "name": "appsup-dart",
@@ -4024,8 +4024,8 @@
         ]
       },
       "name": "jose",
-      "version": "0.3.6",
-      "purl": "pkg:pub/jose@0.3.6",
+      "version": "0.3.8",
+      "purl": "pkg:pub/jose@0.3.8",
       "licenses": [
         {
           "license": {
@@ -4036,13 +4036,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c25c7d116e1de952a21d28935f974f0d267931885ecaa8ddffce50c384191808"
+          "content": "bfd2bdf2892ef2def477487d9e20347cf63705baa4c48a41e578baf7d75e3a07"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/jose/versions/0.3.6"
+          "url": "https://pub.dev/packages/jose/versions/0.3.8"
         }
       ],
       "properties": [
@@ -4351,7 +4351,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/markdown@7.3.1",
+      "bom-ref": "pkg:pub/markdown@7.4.0",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -4360,8 +4360,8 @@
         ]
       },
       "name": "markdown",
-      "version": "7.3.1",
-      "purl": "pkg:pub/markdown@7.3.1",
+      "version": "7.4.0",
+      "purl": "pkg:pub/markdown@7.4.0",
       "licenses": [
         {
           "license": {
@@ -4372,13 +4372,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ee85086ad7698b42522c6ad42fe195f1b9898e4d974a1af4576c1a3a176cada9"
+          "content": "da4d5fb01371422ff394014df98687f37f6c1378ee7bbee858050bd3edb222f5"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/markdown/versions/7.3.1"
+          "url": "https://pub.dev/packages/markdown/versions/7.4.0"
         }
       ],
       "properties": [
@@ -4477,7 +4477,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/material_ui@1.12.0",
+      "bom-ref": "pkg:pub/material_ui@1.14.0",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -4486,8 +4486,8 @@
         ]
       },
       "name": "material_ui",
-      "version": "1.12.0",
-      "purl": "pkg:pub/material_ui@1.12.0",
+      "version": "1.14.0",
+      "purl": "pkg:pub/material_ui@1.14.0",
       "licenses": [
         {
           "license": {
@@ -4498,13 +4498,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
+          "content": "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/material_ui/versions/1.12.0"
+          "url": "https://pub.dev/packages/material_ui/versions/1.14.0"
         }
       ],
       "properties": [
@@ -4645,7 +4645,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/native_toolchain_c@0.19.6",
+      "bom-ref": "pkg:pub/native_toolchain_c@0.19.7",
       "type": "library",
       "supplier": {
         "name": "dart-lang",
@@ -4654,8 +4654,8 @@
         ]
       },
       "name": "native_toolchain_c",
-      "version": "0.19.6",
-      "purl": "pkg:pub/native_toolchain_c@0.19.6",
+      "version": "0.19.7",
+      "purl": "pkg:pub/native_toolchain_c@0.19.7",
       "licenses": [
         {
           "license": {
@@ -4666,13 +4666,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "120b6fc66acd8a5ddeaeb1e59b78836bb3ec9919bd9d9dfb1e2401985710c2c0"
+          "content": "6c049c1ca4854a8dc0f118042eefef3e3eac572ad9e5f4047e44cf3dcb9191f0"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/native_toolchain_c/versions/0.19.6"
+          "url": "https://pub.dev/packages/native_toolchain_c/versions/0.19.7"
         }
       ],
       "properties": [
@@ -4687,7 +4687,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/native_toolchain_cmake@0.4.0-beta.3",
+      "bom-ref": "pkg:pub/native_toolchain_cmake@0.4.0-beta.4",
       "type": "library",
       "supplier": {
         "name": "rainyl",
@@ -4696,8 +4696,8 @@
         ]
       },
       "name": "native_toolchain_cmake",
-      "version": "0.4.0-beta.3",
-      "purl": "pkg:pub/native_toolchain_cmake@0.4.0-beta.3",
+      "version": "0.4.0-beta.4",
+      "purl": "pkg:pub/native_toolchain_cmake@0.4.0-beta.4",
       "licenses": [
         {
           "license": {
@@ -4708,13 +4708,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "91b87c07f03aaecf773587a6b245f60a9f975710368c7d3de4d18b222c299fce"
+          "content": "5fa031161ccd1dd7e84d4a6744b58484e505b116e650409b29fd2bb143b78a3e"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/native_toolchain_cmake/versions/0.4.0-beta.3"
+          "url": "https://pub.dev/packages/native_toolchain_cmake/versions/0.4.0-beta.4"
         }
       ],
       "properties": [
@@ -5201,7 +5201,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/path_provider@2.1.6",
+      "bom-ref": "pkg:pub/path_provider@2.1.7",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -5210,8 +5210,8 @@
         ]
       },
       "name": "path_provider",
-      "version": "2.1.6",
-      "purl": "pkg:pub/path_provider@2.1.6",
+      "version": "2.1.7",
+      "purl": "pkg:pub/path_provider@2.1.7",
       "licenses": [
         {
           "license": {
@@ -5222,13 +5222,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825"
+          "content": "0c96a414722bb63f2aa059adef62ff675bb019630b02d45813aedd09669fd413"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/path_provider/versions/2.1.6"
+          "url": "https://pub.dev/packages/path_provider/versions/2.1.7"
         }
       ],
       "properties": [
@@ -5243,7 +5243,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/path_provider_android@2.3.1",
+      "bom-ref": "pkg:pub/path_provider_android@2.3.2",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -5252,8 +5252,8 @@
         ]
       },
       "name": "path_provider_android",
-      "version": "2.3.1",
-      "purl": "pkg:pub/path_provider_android@2.3.1",
+      "version": "2.3.2",
+      "purl": "pkg:pub/path_provider_android@2.3.2",
       "licenses": [
         {
           "license": {
@@ -5264,13 +5264,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "69cbd515a62b94d32a7944f086b2f82b4ac40a1d45bebfc00813a430ab2dabcd"
+          "content": "693fca03a13351f1c019085a36e29f5d94d443c175fd0d09b4ff09549842c4e1"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/path_provider_android/versions/2.3.1"
+          "url": "https://pub.dev/packages/path_provider_android/versions/2.3.2"
         }
       ],
       "properties": [
@@ -5285,7 +5285,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/path_provider_foundation@2.6.0",
+      "bom-ref": "pkg:pub/path_provider_foundation@2.6.1",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -5294,8 +5294,8 @@
         ]
       },
       "name": "path_provider_foundation",
-      "version": "2.6.0",
-      "purl": "pkg:pub/path_provider_foundation@2.6.0",
+      "version": "2.6.1",
+      "purl": "pkg:pub/path_provider_foundation@2.6.1",
       "licenses": [
         {
           "license": {
@@ -5306,13 +5306,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2a376b7d6392d80cd3705782d2caa734ca4727776db0b6ec36ef3f1855197699"
+          "content": "1e1fa79fd9210a9ebda0aa028d002bc12e26aeddedb8df7cc4a0df2f12210359"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/path_provider_foundation/versions/2.6.0"
+          "url": "https://pub.dev/packages/path_provider_foundation/versions/2.6.1"
         }
       ],
       "properties": [
@@ -5327,7 +5327,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/path_provider_linux@2.2.2",
+      "bom-ref": "pkg:pub/path_provider_linux@2.2.3",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -5336,8 +5336,8 @@
         ]
       },
       "name": "path_provider_linux",
-      "version": "2.2.2",
-      "purl": "pkg:pub/path_provider_linux@2.2.2",
+      "version": "2.2.3",
+      "purl": "pkg:pub/path_provider_linux@2.2.3",
       "licenses": [
         {
           "license": {
@@ -5348,13 +5348,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "58c2005f147315b11e9b4a7bc889cd5203e250cba8e3f012dae259b4972b5c16"
+          "content": "ecd7eae0db36b742336cf775faffc863214082b931525500eb28eb7e9fd4f498"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/path_provider_linux/versions/2.2.2"
+          "url": "https://pub.dev/packages/path_provider_linux/versions/2.2.3"
         }
       ],
       "properties": [
@@ -5411,7 +5411,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/path_provider_windows@2.3.0",
+      "bom-ref": "pkg:pub/path_provider_windows@2.3.1",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -5420,8 +5420,8 @@
         ]
       },
       "name": "path_provider_windows",
-      "version": "2.3.0",
-      "purl": "pkg:pub/path_provider_windows@2.3.0",
+      "version": "2.3.1",
+      "purl": "pkg:pub/path_provider_windows@2.3.1",
       "licenses": [
         {
           "license": {
@@ -5432,13 +5432,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bd6f00dbd873bfb70d0761682da2b3a2c2fccc2b9e84c495821639601d81afe7"
+          "content": "55c8a9db8b7ff3c0daac6f1072388de2a5b340a7e3b3ce144bb3948f8a371cf3"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/path_provider_windows/versions/2.3.0"
+          "url": "https://pub.dev/packages/path_provider_windows/versions/2.3.1"
         }
       ],
       "properties": [
@@ -5453,7 +5453,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/pdf@3.13.1",
+      "bom-ref": "pkg:pub/pdf@3.14.0",
       "type": "library",
       "supplier": {
         "name": "DavBfr",
@@ -5462,8 +5462,8 @@
         ]
       },
       "name": "pdf",
-      "version": "3.13.1",
-      "purl": "pkg:pub/pdf@3.13.1",
+      "version": "3.14.0",
+      "purl": "pkg:pub/pdf@3.14.0",
       "licenses": [
         {
           "license": {
@@ -5474,13 +5474,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6e40827f370d196e97c6611724d923a3d86c431ce8e2ce1e59edd03a67a1a6e6"
+          "content": "dbd5790e1fd15aec61fa92583db8957511f16f761c3f57c1908a7b9b43ef0f2d"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/pdf/versions/3.13.1"
+          "url": "https://pub.dev/packages/pdf/versions/3.14.0"
         }
       ],
       "properties": [
@@ -5495,7 +5495,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/pdfium_dart@0.4.4",
+      "bom-ref": "pkg:pub/pdfium_dart@0.4.5",
       "type": "library",
       "supplier": {
         "name": "espresso3389",
@@ -5504,8 +5504,8 @@
         ]
       },
       "name": "pdfium_dart",
-      "version": "0.4.4",
-      "purl": "pkg:pub/pdfium_dart@0.4.4",
+      "version": "0.4.5",
+      "purl": "pkg:pub/pdfium_dart@0.4.5",
       "licenses": [
         {
           "license": {
@@ -5516,13 +5516,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b8cfc581c0267075f7052d803a46bbc05c7b3ced8537f432060366edd61679aa"
+          "content": "1f9eeb39e3106d6fdf3de2b90dffde59865f020a405289030bde0442fa5c7210"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/pdfium_dart/versions/0.4.4"
+          "url": "https://pub.dev/packages/pdfium_dart/versions/0.4.5"
         }
       ],
       "properties": [
@@ -5579,7 +5579,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/pdfrx@3.2.0",
+      "bom-ref": "pkg:pub/pdfrx@3.8.2",
       "type": "library",
       "supplier": {
         "name": "espresso3389",
@@ -5588,8 +5588,8 @@
         ]
       },
       "name": "pdfrx",
-      "version": "3.2.0",
-      "purl": "pkg:pub/pdfrx@3.2.0",
+      "version": "3.8.2",
+      "purl": "pkg:pub/pdfrx@3.8.2",
       "licenses": [
         {
           "license": {
@@ -5600,13 +5600,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "407bbae56b0af7095753d4de920890e6baeec65dbfd2b77fbc10a19cf70a8a5a"
+          "content": "6c17cbd294b44ccf64642a8e6e4f98515c05cbceadf23c8aa41591d4e063ddbb"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/pdfrx/versions/3.2.0"
+          "url": "https://pub.dev/packages/pdfrx/versions/3.8.2"
         }
       ],
       "properties": [
@@ -5621,7 +5621,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/pdfrx_engine@0.10.0",
+      "bom-ref": "pkg:pub/pdfrx_engine@0.10.9",
       "type": "library",
       "supplier": {
         "name": "espresso3389",
@@ -5630,8 +5630,8 @@
         ]
       },
       "name": "pdfrx_engine",
-      "version": "0.10.0",
-      "purl": "pkg:pub/pdfrx_engine@0.10.0",
+      "version": "0.10.9",
+      "purl": "pkg:pub/pdfrx_engine@0.10.9",
       "licenses": [
         {
           "license": {
@@ -5642,13 +5642,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0eeda7911ebf30c4d1ca5635d42cc91b5614fb988c3d9e5c989451a212051c06"
+          "content": "f3947b108d430870efccf98198d609b698269d49c1e7b2b97c0d00e6cda9b7c7"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/pdfrx_engine/versions/0.10.0"
+          "url": "https://pub.dev/packages/pdfrx_engine/versions/0.10.9"
         }
       ],
       "properties": [
@@ -5873,7 +5873,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/pqcrypto@0.4.5",
+      "bom-ref": "pkg:pub/pqcrypto@0.4.6",
       "type": "library",
       "supplier": {
         "name": "turkananation",
@@ -5882,8 +5882,8 @@
         ]
       },
       "name": "pqcrypto",
-      "version": "0.4.5",
-      "purl": "pkg:pub/pqcrypto@0.4.5",
+      "version": "0.4.6",
+      "purl": "pkg:pub/pqcrypto@0.4.6",
       "licenses": [
         {
           "license": {
@@ -5894,13 +5894,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "fe69ef9e3ede57a4b4a12abd46ae69ae04855c0afb930f8ea69d4953e7109166"
+          "content": "05c898bdc3d53cbc8fa803585f6b5f141710d76889f2bfeac4297eee2ff1431d"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/pqcrypto/versions/0.4.5"
+          "url": "https://pub.dev/packages/pqcrypto/versions/0.4.6"
         }
       ],
       "properties": [
@@ -5957,7 +5957,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/provider@6.1.5+1",
+      "bom-ref": "pkg:pub/provider@6.1.6",
       "type": "library",
       "supplier": {
         "name": "rrousselGit",
@@ -5966,8 +5966,8 @@
         ]
       },
       "name": "provider",
-      "version": "6.1.5+1",
-      "purl": "pkg:pub/provider@6.1.5+1",
+      "version": "6.1.6",
+      "purl": "pkg:pub/provider@6.1.6",
       "licenses": [
         {
           "license": {
@@ -5978,13 +5978,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "4e82183fa20e5ca25703ead7e05de9e4cceed1fbd1eadc1ac3cb6f565a09f272"
+          "content": "5dbf77c164cf7730079b62deafe5b9c7f34a800fa2f6c50e60f4a3e5c0feee92"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/provider/versions/6.1.5+1"
+          "url": "https://pub.dev/packages/provider/versions/6.1.6"
         }
       ],
       "properties": [
@@ -6629,7 +6629,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/safe_local_storage@2.0.7",
+      "bom-ref": "pkg:pub/safe_local_storage@2.0.9",
       "type": "library",
       "supplier": {
         "name": "alexmercerind",
@@ -6638,8 +6638,8 @@
         ]
       },
       "name": "safe_local_storage",
-      "version": "2.0.7",
-      "purl": "pkg:pub/safe_local_storage@2.0.7",
+      "version": "2.0.9",
+      "purl": "pkg:pub/safe_local_storage@2.0.9",
       "licenses": [
         {
           "license": {
@@ -6650,13 +6650,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "76288b689a3e1fddccb377177feed85d73fdfc64c9c3c52991e2d9aba35c4857"
+          "content": "89dbd3ac1b98459b07dbfa101b918dff1a9ded737cb3e3724aaa41e8ff32fa90"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/safe_local_storage/versions/2.0.7"
+          "url": "https://pub.dev/packages/safe_local_storage/versions/2.0.9"
         }
       ],
       "properties": [
@@ -7344,7 +7344,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/synchronized@3.6.1+1",
+      "bom-ref": "pkg:pub/synchronized@3.6.1+3",
       "type": "library",
       "supplier": {
         "name": "tekartik",
@@ -7353,8 +7353,8 @@
         ]
       },
       "name": "synchronized",
-      "version": "3.6.1+1",
-      "purl": "pkg:pub/synchronized@3.6.1+1",
+      "version": "3.6.1+3",
+      "purl": "pkg:pub/synchronized@3.6.1+3",
       "licenses": [
         {
           "license": {
@@ -7365,13 +7365,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a77637ebe1460f3b48cac89a790d2eb634f0a8593cab0d3f340c6db174ba9b94"
+          "content": "3a36b5dba31187941b52b68e13311f0d8c1b638b2864af50eaf2f91d249d072a"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/synchronized/versions/3.6.1+1"
+          "url": "https://pub.dev/packages/synchronized/versions/3.6.1+3"
         }
       ],
       "properties": [
@@ -8016,7 +8016,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/uuid@4.6.0",
+      "bom-ref": "pkg:pub/uuid@4.7.0",
       "type": "library",
       "supplier": {
         "name": "Daegalus",
@@ -8025,8 +8025,8 @@
         ]
       },
       "name": "uuid",
-      "version": "4.6.0",
-      "purl": "pkg:pub/uuid@4.6.0",
+      "version": "4.7.0",
+      "purl": "pkg:pub/uuid@4.7.0",
       "licenses": [
         {
           "license": {
@@ -8037,13 +8037,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd"
+          "content": "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/uuid/versions/4.6.0"
+          "url": "https://pub.dev/packages/uuid/versions/4.7.0"
         }
       ],
       "properties": [
@@ -8142,7 +8142,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/vector_graphics_compiler@1.3.8",
+      "bom-ref": "pkg:pub/vector_graphics_compiler@1.3.10",
       "type": "library",
       "supplier": {
         "name": "flutter",
@@ -8151,8 +8151,8 @@
         ]
       },
       "name": "vector_graphics_compiler",
-      "version": "1.3.8",
-      "purl": "pkg:pub/vector_graphics_compiler@1.3.8",
+      "version": "1.3.10",
+      "purl": "pkg:pub/vector_graphics_compiler@1.3.10",
       "licenses": [
         {
           "license": {
@@ -8163,13 +8163,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "921b9ed5fc647a7194dddf5451e97a551fd79077c78cc71577561009f620c061"
+          "content": "8e162c883f9ce3b937ea444d08c04922f8896a3e4a98b32d40e601050e1e79d7"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/vector_graphics_compiler/versions/1.3.8"
+          "url": "https://pub.dev/packages/vector_graphics_compiler/versions/1.3.10"
         }
       ],
       "properties": [
@@ -9024,7 +9024,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/windows_file_picker@2.1.0",
+      "bom-ref": "pkg:pub/windows_file_picker@2.2.0",
       "type": "library",
       "supplier": {
         "name": "vicajilau",
@@ -9033,8 +9033,8 @@
         ]
       },
       "name": "windows_file_picker",
-      "version": "2.1.0",
-      "purl": "pkg:pub/windows_file_picker@2.1.0",
+      "version": "2.2.0",
+      "purl": "pkg:pub/windows_file_picker@2.2.0",
       "licenses": [
         {
           "license": {
@@ -9045,13 +9045,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "33e9617a28492932ec11519b55d324052daf7d1e1123ca379efdbf2b51354282"
+          "content": "b71e85917b0ec2bae23c2c08336c22384590231e6572cc61b6e1060eff66c892"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/windows_file_picker/versions/2.1.0"
+          "url": "https://pub.dev/packages/windows_file_picker/versions/2.2.0"
         }
       ],
       "properties": [
@@ -9150,7 +9150,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:pub/xml@7.0.1",
+      "bom-ref": "pkg:pub/xml@7.2.0",
       "type": "library",
       "supplier": {
         "name": "renggli",
@@ -9159,8 +9159,8 @@
         ]
       },
       "name": "xml",
-      "version": "7.0.1",
-      "purl": "pkg:pub/xml@7.0.1",
+      "version": "7.2.0",
+      "purl": "pkg:pub/xml@7.2.0",
       "licenses": [
         {
           "license": {
@@ -9171,13 +9171,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "67f0aff7be013d107995e9b75bf4e7f2c3ef2dfdb2c8e68024bba0a7fd5756a4"
+          "content": "e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://pub.dev/packages/xml/versions/7.0.1"
+          "url": "https://pub.dev/packages/xml/versions/7.2.0"
         }
       ],
       "properties": [
@@ -10874,7 +10874,7 @@
       ]
     },
     {
-      "bom-ref": "sdk:flutter@3.50.3",
+      "bom-ref": "sdk:flutter@3.50.4",
       "type": "framework",
       "supplier": {
         "name": "flutter",
@@ -10883,7 +10883,7 @@
         ]
       },
       "name": "flutter",
-      "version": "3.50.3",
+      "version": "3.50.4",
       "licenses": [
         {
           "license": {
@@ -11388,19 +11388,19 @@
         "pkg:npm/marked@18.0.5",
         "pkg:npm/mathjax@3.2.2",
         "pkg:npm/mermaid@11.16.1",
-        "pkg:pub/analyzer@14.7.0",
-        "pkg:pub/archive@4.7.1",
+        "pkg:pub/analyzer@14.8.0",
+        "pkg:pub/archive@4.8.0",
         "pkg:pub/characters@1.4.1",
         "pkg:pub/clock@1.1.3",
         "pkg:pub/crypto@3.0.8",
         "pkg:pub/cryptography@2.9.0",
         "pkg:pub/cupertino_icons@2.0.0",
-        "pkg:pub/cupertino_ui@1.1.7",
-        "pkg:pub/dart_webrtc@1.9.0",
+        "pkg:pub/cupertino_ui@1.1.8",
+        "pkg:pub/dart_webrtc@1.9.1",
         "pkg:pub/dartcv4@2.3.3",
         "pkg:pub/desktop_drop@0.8.4",
         "pkg:pub/fake_async@1.3.3",
-        "pkg:pub/file_picker@13.5.0",
+        "pkg:pub/file_picker@13.6.3",
         "pkg:pub/file_selector@1.1.0",
         "pkg:pub/file_selector_platform_interface@2.7.0",
         "pkg:pub/fl_chart@1.3.2",
@@ -11409,24 +11409,24 @@
         "pkg:pub/flutter_quill@11.6.0",
         "pkg:pub/flutter_riverpod@3.5.0",
         "pkg:pub/flutter_secure_storage@11.2.0",
-        "pkg:pub/flutter_svg@2.5.1",
-        "pkg:pub/html@0.15.7",
-        "pkg:pub/http@1.6.0",
-        "pkg:pub/image@4.13.1",
+        "pkg:pub/flutter_svg@2.6.0",
+        "pkg:pub/html@0.15.8",
+        "pkg:pub/http@1.7.0",
+        "pkg:pub/image@4.14.0",
         "pkg:pub/intl@0.20.3",
-        "pkg:pub/jose@0.3.6",
+        "pkg:pub/jose@0.3.8",
         "pkg:pub/logger@2.8.0",
-        "pkg:pub/markdown@7.3.1",
-        "pkg:pub/material_ui@1.12.0",
+        "pkg:pub/markdown@7.4.0",
+        "pkg:pub/material_ui@1.14.0",
         "pkg:pub/media_kit@1.2.6",
         "pkg:pub/media_kit_libs_linux@1.2.1",
         "pkg:pub/openid_client@0.4.10+2",
         "pkg:pub/pasteboard@0.6.2",
         "pkg:pub/path@1.9.1",
-        "pkg:pub/path_provider@2.1.6",
+        "pkg:pub/path_provider@2.1.7",
         "pkg:pub/path_provider_platform_interface@2.1.3",
-        "pkg:pub/pdf@3.13.1",
-        "pkg:pub/pdfrx@3.2.0",
+        "pkg:pub/pdf@3.14.0",
+        "pkg:pub/pdfrx@3.8.2",
         "pkg:pub/plugin_platform_interface@2.1.8",
         "pkg:pub/re_highlight@0.0.3",
         "pkg:pub/shared_preferences@2.5.6",
@@ -11435,7 +11435,7 @@
         "pkg:pub/timezone@0.11.2",
         "pkg:pub/url_launcher@6.3.3",
         "pkg:pub/url_launcher_platform_interface@2.3.2",
-        "pkg:pub/uuid@4.6.0",
+        "pkg:pub/uuid@4.7.0",
         "pkg:pub/vector_math@2.4.4",
         "pkg:pub/video_player@2.14.1",
         "pkg:pub/video_player_media_kit@2.0.0",
@@ -11445,7 +11445,7 @@
         "pkg:pub/webview_flutter@4.14.1",
         "pkg:pub/webview_flutter_platform_interface@2.15.1",
         "pkg:pub/webview_flutter_web@0.2.3+4",
-        "pkg:pub/xml@7.0.1",
+        "pkg:pub/xml@7.2.0",
         "pkg:pub/yaml@3.1.4",
         "runtime:ffmpeg-macos@9.0.2",
         "runtime:pdfium@chromium-8125",
@@ -11454,7 +11454,7 @@
         "runtime:wil@1.0.220914.1",
         "sdk:dart@^3.12.0",
         "sdk:flutter@0.0.0",
-        "sdk:flutter@3.50.3",
+        "sdk:flutter@3.50.4",
         "sdk:flutter_localizations@0.0.0",
         "sdk:flutter_test@0.0.0",
         "sdk:integration_test@0.0.0",
@@ -11466,9 +11466,10 @@
       ]
     },
     {
-      "ref": "pkg:pub/_fe_analyzer_shared@111.0.0",
+      "ref": "pkg:pub/_fe_analyzer_shared@112.0.0",
       "dependsOn": [
-        "pkg:pub/meta@1.19.0"
+        "pkg:pub/meta@1.19.0",
+        "pkg:pub/yaml@3.1.4"
       ]
     },
     {
@@ -11479,9 +11480,9 @@
       ]
     },
     {
-      "ref": "pkg:pub/analyzer@14.7.0",
+      "ref": "pkg:pub/analyzer@14.8.0",
       "dependsOn": [
-        "pkg:pub/_fe_analyzer_shared@111.0.0",
+        "pkg:pub/_fe_analyzer_shared@112.0.0",
         "pkg:pub/collection@1.19.1",
         "pkg:pub/convert@3.1.2",
         "pkg:pub/crypto@3.0.8",
@@ -11496,10 +11497,10 @@
       ]
     },
     {
-      "ref": "pkg:pub/android_file_picker@2.3.0",
+      "ref": "pkg:pub/android_file_picker@2.4.1",
       "dependsOn": [
         "pkg:pub/cross_file@0.3.5+5",
-        "pkg:pub/file_picker_platform_interface@4.4.0",
+        "pkg:pub/file_picker_platform_interface@4.5.0",
         "pkg:pub/path@1.9.1",
         "sdk:flutter@0.0.0"
       ]
@@ -11507,14 +11508,14 @@
     {
       "ref": "git:app_appearance@0.2.0",
       "dependsOn": [
-        "pkg:pub/material_ui@1.12.0",
+        "pkg:pub/material_ui@1.14.0",
         "sdk:flutter@0.0.0"
       ]
     },
     {
       "ref": "git:app_localizations@0.3.0",
       "dependsOn": [
-        "pkg:pub/material_ui@1.12.0",
+        "pkg:pub/material_ui@1.14.0",
         "sdk:flutter@0.0.0"
       ]
     },
@@ -11523,13 +11524,13 @@
       "dependsOn": [
         "pkg:pub/crypto@3.0.8",
         "pkg:pub/ffi@2.2.0",
-        "pkg:pub/material_ui@1.12.0",
+        "pkg:pub/material_ui@1.14.0",
         "pkg:pub/path@1.9.1",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/archive@4.7.1",
+      "ref": "pkg:pub/archive@4.8.0",
       "dependsOn": [
         "pkg:pub/path@1.9.1",
         "pkg:pub/posix@6.5.4"
@@ -11631,7 +11632,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pub/crypto_keys@0.3.1",
+      "ref": "pkg:pub/crypto_keys@0.3.2",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
         "pkg:pub/meta@1.19.0",
@@ -11660,7 +11661,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pub/cupertino_ui@1.1.7",
+      "ref": "pkg:pub/cupertino_ui@1.1.8",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
         "pkg:pub/intl@0.20.3",
@@ -11677,12 +11678,12 @@
       ]
     },
     {
-      "ref": "pkg:pub/dart_webrtc@1.9.0",
+      "ref": "pkg:pub/dart_webrtc@1.9.1",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
         "pkg:pub/logging@1.3.0",
         "pkg:pub/meta@1.19.0",
-        "pkg:pub/synchronized@3.6.1+1",
+        "pkg:pub/synchronized@3.6.1+3",
         "pkg:pub/web@1.1.2",
         "pkg:pub/webrtc_interface@1.6.0"
       ]
@@ -11692,7 +11693,7 @@
       "dependsOn": [
         "pkg:pub/cryptography@2.9.0",
         "pkg:pub/pointycastle@4.0.0",
-        "pkg:pub/pqcrypto@0.4.5"
+        "pkg:pub/pqcrypto@0.4.6"
       ]
     },
     {
@@ -11703,7 +11704,7 @@
         "pkg:pub/hooks@2.2.0",
         "pkg:pub/logging@1.3.0",
         "pkg:pub/meta@1.19.0",
-        "pkg:pub/native_toolchain_cmake@0.4.0-beta.3",
+        "pkg:pub/native_toolchain_cmake@0.4.0-beta.4",
         "pkg:pub/record_use@1.1.1",
         "runtime:opencv@4.13.0"
       ]
@@ -11720,7 +11721,7 @@
         "pkg:pub/args@2.7.0",
         "pkg:pub/ffi@2.2.0",
         "pkg:pub/meta@1.19.0",
-        "pkg:pub/xml@7.0.1"
+        "pkg:pub/xml@7.2.0"
       ]
     },
     {
@@ -11770,39 +11771,39 @@
       ]
     },
     {
-      "ref": "pkg:pub/file_picker@13.5.0",
+      "ref": "pkg:pub/file_picker@13.6.3",
       "dependsOn": [
-        "pkg:pub/android_file_picker@2.3.0",
+        "pkg:pub/android_file_picker@2.4.1",
         "pkg:pub/cross_file@0.3.5+5",
-        "pkg:pub/file_picker_darwin@2.6.0",
-        "pkg:pub/file_picker_linux@2.0.6",
-        "pkg:pub/file_picker_platform_interface@4.4.0",
-        "pkg:pub/file_picker_web@4.2.3",
-        "pkg:pub/windows_file_picker@2.1.0",
+        "pkg:pub/file_picker_darwin@2.7.1",
+        "pkg:pub/file_picker_linux@2.1.0",
+        "pkg:pub/file_picker_platform_interface@4.5.0",
+        "pkg:pub/file_picker_web@4.4.0",
+        "pkg:pub/windows_file_picker@2.2.0",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/file_picker_darwin@2.6.0",
+      "ref": "pkg:pub/file_picker_darwin@2.7.1",
       "dependsOn": [
         "pkg:pub/cross_file@0.3.5+5",
-        "pkg:pub/file_picker_platform_interface@4.4.0",
+        "pkg:pub/file_picker_platform_interface@4.5.0",
         "pkg:pub/path@1.9.1",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/file_picker_linux@2.0.6",
+      "ref": "pkg:pub/file_picker_linux@2.1.0",
       "dependsOn": [
         "pkg:pub/cross_file@0.3.5+5",
         "pkg:pub/dbus@0.7.15",
-        "pkg:pub/file_picker_platform_interface@4.4.0",
+        "pkg:pub/file_picker_platform_interface@4.5.0",
         "pkg:pub/path@1.9.1",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/file_picker_platform_interface@4.4.0",
+      "ref": "pkg:pub/file_picker_platform_interface@4.5.0",
       "dependsOn": [
         "pkg:pub/cross_file@0.3.5+5",
         "pkg:pub/path@1.9.1",
@@ -11811,10 +11812,10 @@
       ]
     },
     {
-      "ref": "pkg:pub/file_picker_web@4.2.3",
+      "ref": "pkg:pub/file_picker_web@4.4.0",
       "dependsOn": [
         "pkg:pub/cross_file@0.3.5+5",
-        "pkg:pub/file_picker_platform_interface@4.4.0",
+        "pkg:pub/file_picker_platform_interface@4.5.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/path@1.9.1",
         "pkg:pub/web@1.1.2",
@@ -11825,7 +11826,7 @@
     {
       "ref": "pkg:pub/file_selector@1.1.0",
       "dependsOn": [
-        "pkg:pub/file_selector_android@0.5.2+11",
+        "pkg:pub/file_selector_android@0.5.2+13",
         "pkg:pub/file_selector_ios@0.5.3+7",
         "pkg:pub/file_selector_linux@0.9.4+1",
         "pkg:pub/file_selector_macos@0.9.5+2",
@@ -11836,7 +11837,7 @@
       ]
     },
     {
-      "ref": "pkg:pub/file_selector_android@0.5.2+11",
+      "ref": "pkg:pub/file_selector_android@0.5.2+13",
       "dependsOn": [
         "pkg:pub/file_selector_platform_interface@2.7.0",
         "pkg:pub/meta@1.19.0",
@@ -11874,7 +11875,7 @@
       "ref": "pkg:pub/file_selector_platform_interface@2.7.0",
       "dependsOn": [
         "pkg:pub/cross_file@0.3.5+5",
-        "pkg:pub/http@1.6.0",
+        "pkg:pub/http@1.7.0",
         "pkg:pub/plugin_platform_interface@2.1.8",
         "sdk:flutter@0.0.0"
       ]
@@ -12001,9 +12002,9 @@
       "ref": "pkg:pub/flutter_math_fork@0.7.4",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
-        "pkg:pub/flutter_svg@2.5.1",
+        "pkg:pub/flutter_svg@2.6.0",
         "pkg:pub/meta@1.19.0",
-        "pkg:pub/provider@6.1.5+1",
+        "pkg:pub/provider@6.1.6",
         "pkg:pub/tuple@2.0.2",
         "sdk:flutter@0.0.0"
       ]
@@ -12017,9 +12018,9 @@
         "pkg:pub/flutter_colorpicker@1.1.0",
         "pkg:pub/flutter_keyboard_visibility_temp_fork@0.1.6",
         "pkg:pub/flutter_quill_delta_from_html@1.5.3",
-        "pkg:pub/html@0.15.7",
+        "pkg:pub/html@0.15.8",
         "pkg:pub/intl@0.20.3",
-        "pkg:pub/markdown@7.3.1",
+        "pkg:pub/markdown@7.4.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/quill_native_bridge@11.2.0",
         "pkg:pub/quiver@3.2.2",
@@ -12032,14 +12033,14 @@
       "ref": "pkg:pub/flutter_quill_delta_from_html@1.5.3",
       "dependsOn": [
         "pkg:pub/dart_quill_delta@10.8.3",
-        "pkg:pub/html@0.15.7"
+        "pkg:pub/html@0.15.8"
       ]
     },
     {
       "ref": "pkg:pub/flutter_riverpod@3.5.0",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
-        "pkg:pub/material_ui@1.12.0",
+        "pkg:pub/material_ui@1.14.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/riverpod@3.5.0",
         "pkg:pub/state_notifier@1.0.0",
@@ -12095,19 +12096,19 @@
         "pkg:pub/ffi@2.2.0",
         "pkg:pub/flutter_secure_storage_platform_interface@2.1.1",
         "pkg:pub/path@1.9.1",
-        "pkg:pub/path_provider@2.1.6",
+        "pkg:pub/path_provider@2.1.7",
         "pkg:pub/path_provider_platform_interface@2.1.3",
         "pkg:pub/win32@6.4.0",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/flutter_svg@2.5.1",
+      "ref": "pkg:pub/flutter_svg@2.6.0",
       "dependsOn": [
-        "pkg:pub/http@1.6.0",
+        "pkg:pub/http@1.7.0",
         "pkg:pub/vector_graphics@1.3.2",
         "pkg:pub/vector_graphics_codec@1.2.0",
-        "pkg:pub/vector_graphics_compiler@1.3.8",
+        "pkg:pub/vector_graphics_compiler@1.3.10",
         "sdk:flutter@0.0.0"
       ]
     },
@@ -12173,23 +12174,23 @@
       ]
     },
     {
-      "ref": "pkg:pub/html@0.15.7",
+      "ref": "pkg:pub/html@0.15.8",
       "dependsOn": [
         "pkg:pub/csslib@1.0.2",
         "pkg:pub/source_span@1.10.2"
       ]
     },
     {
-      "ref": "pkg:pub/http@1.6.0",
+      "ref": "pkg:pub/http@1.7.0",
       "dependsOn": [
         "pkg:pub/async@2.13.1",
-        "pkg:pub/http_parser@4.1.2",
+        "pkg:pub/http_parser@4.1.3",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/web@1.1.2"
       ]
     },
     {
-      "ref": "pkg:pub/http_parser@4.1.2",
+      "ref": "pkg:pub/http_parser@4.1.3",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
         "pkg:pub/source_span@1.10.2",
@@ -12198,9 +12199,9 @@
       ]
     },
     {
-      "ref": "pkg:pub/image@4.13.1",
+      "ref": "pkg:pub/image@4.14.0",
       "dependsOn": [
-        "pkg:pub/archive@4.7.1"
+        "pkg:pub/archive@4.8.0"
       ]
     },
     {
@@ -12229,12 +12230,12 @@
       ]
     },
     {
-      "ref": "pkg:pub/jni@1.2.1",
+      "ref": "pkg:pub/jni@1.3.0",
       "dependsOn": [
         "pkg:pub/args@2.7.0",
         "pkg:pub/collection@1.19.1",
         "pkg:pub/ffi@2.2.0",
-        "pkg:pub/jni_util@1.0.0",
+        "pkg:pub/jni_util@1.0.1",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/package_config@3.0.0",
         "pkg:pub/path@1.9.1",
@@ -12242,27 +12243,28 @@
       ]
     },
     {
-      "ref": "pkg:pub/jni_flutter@1.1.0",
+      "ref": "pkg:pub/jni_flutter@1.1.1",
       "dependsOn": [
-        "pkg:pub/jni@1.2.1",
+        "pkg:pub/jni@1.3.0",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/jni_util@1.0.0",
+      "ref": "pkg:pub/jni_util@1.0.1",
       "dependsOn": [
+        "pkg:pub/cli_util@0.6.2",
         "pkg:pub/path@1.9.1"
       ]
     },
     {
-      "ref": "pkg:pub/jose@0.3.6",
+      "ref": "pkg:pub/jose@0.3.8",
       "dependsOn": [
-        "pkg:pub/archive@4.7.1",
+        "pkg:pub/archive@4.8.0",
         "pkg:pub/asn1lib@1.6.9",
         "pkg:pub/collection@1.19.1",
-        "pkg:pub/crypto_keys@0.3.1",
-        "pkg:pub/http@1.6.0",
-        "pkg:pub/http_parser@4.1.2",
+        "pkg:pub/crypto_keys@0.3.2",
+        "pkg:pub/http@1.7.0",
+        "pkg:pub/http_parser@4.1.3",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/typed_data@1.4.0",
         "pkg:pub/x509@0.2.4+3"
@@ -12318,10 +12320,9 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pub/markdown@7.3.1",
+      "ref": "pkg:pub/markdown@7.4.0",
       "dependsOn": [
-        "pkg:pub/args@2.7.0",
-        "pkg:pub/meta@1.19.0"
+        "pkg:pub/args@2.7.0"
       ]
     },
     {
@@ -12341,10 +12342,10 @@
       ]
     },
     {
-      "ref": "pkg:pub/material_ui@1.12.0",
+      "ref": "pkg:pub/material_ui@1.14.0",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
-        "pkg:pub/cupertino_ui@1.1.7",
+        "pkg:pub/cupertino_ui@1.1.8",
         "pkg:pub/intl@0.20.3",
         "pkg:pub/material_color_utilities@0.13.0",
         "pkg:pub/vector_math@2.4.4",
@@ -12356,15 +12357,15 @@
       "ref": "pkg:pub/media_kit@1.2.6",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
-        "pkg:pub/http@1.6.0",
-        "pkg:pub/image@4.13.1",
+        "pkg:pub/http@1.7.0",
+        "pkg:pub/image@4.14.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/path@1.9.1",
-        "pkg:pub/safe_local_storage@2.0.7",
-        "pkg:pub/synchronized@3.6.1+1",
+        "pkg:pub/safe_local_storage@2.0.9",
+        "pkg:pub/synchronized@3.6.1+3",
         "pkg:pub/universal_platform@1.1.0",
         "pkg:pub/uri_parser@3.0.2",
-        "pkg:pub/uuid@4.6.0",
+        "pkg:pub/uuid@4.7.0",
         "pkg:pub/web@1.1.2",
         "system:libmpv"
       ]
@@ -12380,7 +12381,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pub/native_toolchain_c@0.19.6",
+      "ref": "pkg:pub/native_toolchain_c@0.19.7",
       "dependsOn": [
         "pkg:pub/code_assets@2.2.0",
         "pkg:pub/file@7.0.1",
@@ -12393,7 +12394,7 @@
       ]
     },
     {
-      "ref": "pkg:pub/native_toolchain_cmake@0.4.0-beta.3",
+      "ref": "pkg:pub/native_toolchain_cmake@0.4.0-beta.4",
       "dependsOn": [
         "pkg:pub/change_case@2.2.0",
         "pkg:pub/code_assets@2.2.0",
@@ -12446,8 +12447,8 @@
       "dependsOn": [
         "pkg:pub/args@2.7.0",
         "pkg:pub/clock@1.1.3",
-        "pkg:pub/http@1.6.0",
-        "pkg:pub/jose@0.3.6",
+        "pkg:pub/http@1.7.0",
+        "pkg:pub/jose@0.3.8",
         "pkg:pub/logging@1.3.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/pointycastle@4.0.0",
@@ -12465,7 +12466,7 @@
       "dependsOn": [
         "pkg:pub/clock@1.1.3",
         "pkg:pub/ffi@2.2.0",
-        "pkg:pub/http@1.6.0",
+        "pkg:pub/http@1.7.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/package_info_plus_platform_interface@4.1.0",
         "pkg:pub/path@1.9.1",
@@ -12487,7 +12488,7 @@
       "ref": "pkg:pub/pasteboard@0.6.2",
       "dependsOn": [
         "pkg:pub/path@1.9.1",
-        "pkg:pub/uuid@4.6.0",
+        "pkg:pub/uuid@4.7.0",
         "pkg:pub/web@1.1.2",
         "sdk:flutter@0.0.0",
         "sdk:flutter_web_plugins@0.0.0"
@@ -12505,27 +12506,27 @@
       ]
     },
     {
-      "ref": "pkg:pub/path_provider@2.1.6",
+      "ref": "pkg:pub/path_provider@2.1.7",
       "dependsOn": [
-        "pkg:pub/path_provider_android@2.3.1",
-        "pkg:pub/path_provider_foundation@2.6.0",
-        "pkg:pub/path_provider_linux@2.2.2",
+        "pkg:pub/path_provider_android@2.3.2",
+        "pkg:pub/path_provider_foundation@2.6.1",
+        "pkg:pub/path_provider_linux@2.2.3",
         "pkg:pub/path_provider_platform_interface@2.1.3",
-        "pkg:pub/path_provider_windows@2.3.0",
+        "pkg:pub/path_provider_windows@2.3.1",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/path_provider_android@2.3.1",
+      "ref": "pkg:pub/path_provider_android@2.3.2",
       "dependsOn": [
-        "pkg:pub/jni@1.2.1",
-        "pkg:pub/jni_flutter@1.1.0",
+        "pkg:pub/jni@1.3.0",
+        "pkg:pub/jni_flutter@1.1.1",
         "pkg:pub/path_provider_platform_interface@2.1.3",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/path_provider_foundation@2.6.0",
+      "ref": "pkg:pub/path_provider_foundation@2.6.1",
       "dependsOn": [
         "pkg:pub/ffi@2.2.0",
         "pkg:pub/objective_c@9.6.4",
@@ -12534,7 +12535,7 @@
       ]
     },
     {
-      "ref": "pkg:pub/path_provider_linux@2.2.2",
+      "ref": "pkg:pub/path_provider_linux@2.2.3",
       "dependsOn": [
         "pkg:pub/ffi@2.2.0",
         "pkg:pub/path@1.9.1",
@@ -12552,7 +12553,7 @@
       ]
     },
     {
-      "ref": "pkg:pub/path_provider_windows@2.3.0",
+      "ref": "pkg:pub/path_provider_windows@2.3.1",
       "dependsOn": [
         "pkg:pub/ffi@2.2.0",
         "pkg:pub/path@1.9.1",
@@ -12561,29 +12562,29 @@
       ]
     },
     {
-      "ref": "pkg:pub/pdf@3.13.1",
+      "ref": "pkg:pub/pdf@3.14.0",
       "dependsOn": [
-        "pkg:pub/archive@4.7.1",
+        "pkg:pub/archive@4.8.0",
         "pkg:pub/barcode@2.2.9",
         "pkg:pub/bidi@2.0.13",
         "pkg:pub/crypto@3.0.8",
-        "pkg:pub/image@4.13.1",
+        "pkg:pub/image@4.14.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/path_parsing@1.1.0",
         "pkg:pub/vector_math@2.4.4",
-        "pkg:pub/xml@7.0.1"
+        "pkg:pub/xml@7.2.0"
       ]
     },
     {
-      "ref": "pkg:pub/pdfium_dart@0.4.4",
+      "ref": "pkg:pub/pdfium_dart@0.4.5",
       "dependsOn": [
-        "pkg:pub/archive@4.7.1",
+        "pkg:pub/archive@4.8.0",
         "pkg:pub/code_assets@2.2.0",
         "pkg:pub/crypto@3.0.8",
         "pkg:pub/ffi@2.2.0",
         "pkg:pub/hooks@2.2.0",
-        "pkg:pub/http@1.6.0",
-        "pkg:pub/native_toolchain_c@0.19.6",
+        "pkg:pub/http@1.7.0",
+        "pkg:pub/native_toolchain_c@0.19.7",
         "runtime:pdfium@chromium-8125"
       ]
     },
@@ -12594,22 +12595,22 @@
         "pkg:pub/ffi@2.2.0",
         "pkg:pub/hooks@2.2.0",
         "pkg:pub/path@1.9.1",
-        "pkg:pub/pdfium_dart@0.4.4",
+        "pkg:pub/pdfium_dart@0.4.5",
         "sdk:flutter@0.0.0"
       ]
     },
     {
-      "ref": "pkg:pub/pdfrx@3.2.0",
+      "ref": "pkg:pub/pdfrx@3.8.2",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
         "pkg:pub/crypto@3.0.8",
-        "pkg:pub/material_ui@1.12.0",
+        "pkg:pub/material_ui@1.14.0",
         "pkg:pub/path@1.9.1",
-        "pkg:pub/path_provider@2.1.6",
+        "pkg:pub/path_provider@2.1.7",
         "pkg:pub/pdfium_flutter@0.4.4",
-        "pkg:pub/pdfrx_engine@0.10.0",
+        "pkg:pub/pdfrx_engine@0.10.9",
         "pkg:pub/rxdart@0.28.0",
-        "pkg:pub/synchronized@3.6.1+1",
+        "pkg:pub/synchronized@3.6.1+3",
         "pkg:pub/url_launcher@6.3.3",
         "pkg:pub/vector_math@2.4.4",
         "pkg:pub/web@1.1.2",
@@ -12618,19 +12619,19 @@
       ]
     },
     {
-      "ref": "pkg:pub/pdfrx_engine@0.10.0",
+      "ref": "pkg:pub/pdfrx_engine@0.10.9",
       "dependsOn": [
-        "pkg:pub/archive@4.7.1",
+        "pkg:pub/archive@4.8.0",
         "pkg:pub/collection@1.19.1",
         "pkg:pub/crypto@3.0.8",
         "pkg:pub/ffi@2.2.0",
-        "pkg:pub/http@1.6.0",
-        "pkg:pub/image@4.13.1",
+        "pkg:pub/http@1.7.0",
+        "pkg:pub/image@4.14.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/path@1.9.1",
-        "pkg:pub/pdfium_dart@0.4.4",
+        "pkg:pub/pdfium_dart@0.4.5",
         "pkg:pub/rxdart@0.28.0",
-        "pkg:pub/synchronized@3.6.1+1",
+        "pkg:pub/synchronized@3.6.1+3",
         "pkg:pub/vector_math@2.4.4"
       ]
     },
@@ -12669,7 +12670,7 @@
       ]
     },
     {
-      "ref": "pkg:pub/pqcrypto@0.4.5",
+      "ref": "pkg:pub/pqcrypto@0.4.6",
       "dependsOn": []
     },
     {
@@ -12681,7 +12682,7 @@
       ]
     },
     {
-      "ref": "pkg:pub/provider@6.1.5+1",
+      "ref": "pkg:pub/provider@6.1.6",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
         "pkg:pub/nested@1.0.0",
@@ -12806,7 +12807,7 @@
         "pkg:pub/stack_trace@1.12.2",
         "pkg:pub/state_notifier@1.0.0",
         "pkg:pub/test_api@0.7.14",
-        "pkg:pub/uuid@4.6.0"
+        "pkg:pub/uuid@4.7.0"
       ]
     },
     {
@@ -12814,10 +12815,10 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pub/safe_local_storage@2.0.7",
+      "ref": "pkg:pub/safe_local_storage@2.0.9",
       "dependsOn": [
         "pkg:pub/path@1.9.1",
-        "pkg:pub/synchronized@3.6.1+1"
+        "pkg:pub/synchronized@3.6.1+3"
       ]
     },
     {
@@ -12842,7 +12843,7 @@
     {
       "ref": "pkg:pub/shared_preferences_android@2.5.5",
       "dependsOn": [
-        "pkg:pub/jni@1.2.1",
+        "pkg:pub/jni@1.3.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/shared_preferences_platform_interface@2.4.2",
         "sdk:flutter@0.0.0"
@@ -12863,7 +12864,7 @@
       "dependsOn": [
         "pkg:pub/file@7.0.1",
         "pkg:pub/path@1.9.1",
-        "pkg:pub/path_provider_linux@2.2.2",
+        "pkg:pub/path_provider_linux@2.2.3",
         "pkg:pub/path_provider_platform_interface@2.1.3",
         "pkg:pub/shared_preferences_platform_interface@2.4.2",
         "sdk:flutter@0.0.0"
@@ -12891,7 +12892,7 @@
         "pkg:pub/file@7.0.1",
         "pkg:pub/path@1.9.1",
         "pkg:pub/path_provider_platform_interface@2.1.3",
-        "pkg:pub/path_provider_windows@2.3.0",
+        "pkg:pub/path_provider_windows@2.3.1",
         "pkg:pub/shared_preferences_platform_interface@2.4.2",
         "sdk:flutter@0.0.0"
       ]
@@ -12945,7 +12946,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pub/synchronized@3.6.1+1",
+      "ref": "pkg:pub/synchronized@3.6.1+3",
       "dependsOn": []
     },
     {
@@ -12969,7 +12970,7 @@
     {
       "ref": "pkg:pub/timezone@0.11.2",
       "dependsOn": [
-        "pkg:pub/http@1.6.0",
+        "pkg:pub/http@1.7.0",
         "pkg:pub/path@1.9.1"
       ]
     },
@@ -13063,7 +13064,7 @@
       ]
     },
     {
-      "ref": "pkg:pub/uuid@4.6.0",
+      "ref": "pkg:pub/uuid@4.7.0",
       "dependsOn": [
         "pkg:pub/crypto@3.0.8",
         "pkg:pub/fixnum@1.1.1"
@@ -13072,7 +13073,7 @@
     {
       "ref": "pkg:pub/vector_graphics@1.3.2",
       "dependsOn": [
-        "pkg:pub/http@1.6.0",
+        "pkg:pub/http@1.7.0",
         "pkg:pub/vector_graphics_codec@1.2.0",
         "sdk:flutter@0.0.0"
       ]
@@ -13082,7 +13083,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pub/vector_graphics_compiler@1.3.8",
+      "ref": "pkg:pub/vector_graphics_compiler@1.3.10",
       "dependsOn": [
         "pkg:pub/args@2.7.0",
         "pkg:pub/cli_util@0.6.2",
@@ -13090,7 +13091,7 @@
         "pkg:pub/path@1.9.1",
         "pkg:pub/path_parsing@1.1.0",
         "pkg:pub/vector_graphics_codec@1.2.0",
-        "pkg:pub/xml@7.0.1"
+        "pkg:pub/xml@7.2.0"
       ]
     },
     {
@@ -13101,7 +13102,7 @@
       "ref": "pkg:pub/video_player@2.14.1",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
-        "pkg:pub/html@0.15.7",
+        "pkg:pub/html@0.15.8",
         "pkg:pub/video_player_android@2.13.0",
         "pkg:pub/video_player_avfoundation@2.12.6",
         "pkg:pub/video_player_platform_interface@6.9.0",
@@ -13253,11 +13254,11 @@
       ]
     },
     {
-      "ref": "pkg:pub/windows_file_picker@2.1.0",
+      "ref": "pkg:pub/windows_file_picker@2.2.0",
       "dependsOn": [
         "pkg:pub/cross_file@0.3.5+5",
         "pkg:pub/ffi@2.2.0",
-        "pkg:pub/file_picker_platform_interface@4.4.0",
+        "pkg:pub/file_picker_platform_interface@4.5.0",
         "pkg:pub/meta@1.19.0",
         "pkg:pub/path@1.9.1",
         "pkg:pub/win32@6.4.0",
@@ -13268,7 +13269,7 @@
       "ref": "pkg:pub/x509@0.2.4+3",
       "dependsOn": [
         "pkg:pub/asn1lib@1.6.9",
-        "pkg:pub/crypto_keys@0.3.1",
+        "pkg:pub/crypto_keys@0.3.2",
         "pkg:pub/quiver@3.2.2"
       ]
     },
@@ -13280,7 +13281,7 @@
       ]
     },
     {
-      "ref": "pkg:pub/xml@7.0.1",
+      "ref": "pkg:pub/xml@7.2.0",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
         "pkg:pub/meta@1.19.0",
@@ -13298,7 +13299,7 @@
     {
       "ref": "first-party:ocideck_form_core@0.0.1",
       "dependsOn": [
-        "pkg:pub/archive@4.7.1",
+        "pkg:pub/archive@4.8.0",
         "pkg:pub/characters@1.4.1",
         "pkg:pub/crypto@3.0.8",
         "pkg:pub/cryptography@2.9.0",
@@ -13388,9 +13389,9 @@
       "ref": "fork:flutter_webrtc@1.6.2+hotfix.4",
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
-        "pkg:pub/dart_webrtc@1.9.0",
+        "pkg:pub/dart_webrtc@1.9.1",
         "pkg:pub/logger@2.8.0",
-        "pkg:pub/path_provider@2.1.6",
+        "pkg:pub/path_provider@2.1.7",
         "pkg:pub/web@1.1.2",
         "pkg:pub/webrtc_interface@1.6.0",
         "sdk:flutter@0.0.0",
@@ -13404,16 +13405,16 @@
       "dependsOn": [
         "pkg:pub/collection@1.19.1",
         "pkg:pub/flutter_quill@11.6.0",
-        "pkg:pub/markdown@7.3.1"
+        "pkg:pub/markdown@7.4.0"
       ]
     },
     {
       "ref": "fork:media_kit_video@2.0.1",
       "dependsOn": [
-        "pkg:pub/material_ui@1.12.0",
+        "pkg:pub/material_ui@1.14.0",
         "pkg:pub/media_kit@1.2.6",
         "pkg:pub/plugin_platform_interface@2.1.8",
-        "pkg:pub/synchronized@3.6.1+1",
+        "pkg:pub/synchronized@3.6.1+3",
         "pkg:pub/universal_platform@1.1.0",
         "pkg:pub/wakelock_plus@1.8.0",
         "pkg:pub/web@1.1.2",
@@ -13430,7 +13431,7 @@
         "pkg:pub/logger@2.8.0",
         "pkg:pub/shared_preferences@2.5.6",
         "pkg:pub/web@1.1.2",
-        "pkg:pub/xml@7.0.1",
+        "pkg:pub/xml@7.2.0",
         "sdk:flutter@0.0.0"
       ]
     },

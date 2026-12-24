@@ -5,8 +5,8 @@ gegenereerde applicatie tegen de glibc en libstdc++ van Debian 13, in plaats van
 tegen de nieuwere bibliotheken uit de officiële OciDeck-release.
 
 Het script leest OciDecks Flutter-pin uit `.tool-versions`. Een pin zoals
-`3.50.3-stable` wordt voor het officiële archief genormaliseerd naar
-`flutter_linux_3.50.3-stable.tar.xz`.
+`3.50.4-stable` wordt voor het officiële archief genormaliseerd naar
+`flutter_linux_3.50.4-stable.tar.xz`.
 
 ## Benodigd
 

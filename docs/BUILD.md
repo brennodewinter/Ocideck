@@ -21,8 +21,8 @@ architecture: an x64 SDK under Rosetta can hang subprocess-based checks. Inspect
 > answers — "3.44+ / 3.12+" in one place and "3.44.6 / 3.12.2" in two others —
 > without either saying which one mattered and why.)*
 
-- **Flutter 3.50.3** (stable), recorded in `.tool-versions` and the CI
-  workflows. It includes Dart 3.14.3. Use the Dart bundled with Flutter for
+- **Flutter 3.50.4** (stable), recorded in `.tool-versions` and the CI
+  workflows. It includes Dart 3.14.4. Use the Dart bundled with Flutter for
   `make format-check` so its output matches CI. Check the installed version
   with `flutter --version`.
 - A desktop toolchain for your target:
