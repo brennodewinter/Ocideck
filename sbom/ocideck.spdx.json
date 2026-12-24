@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "ocideck-0.8.0+77",
-  "documentNamespace": "https://ocideck.app/spdx/511881bb-e306-577b-8b00-ab910d5c974c",
+  "documentNamespace": "https://ocideck.app/spdx/b413b126-b04d-583d-83d4-f1e2c2b5e614",
   "creationInfo": {
-    "created": "2026-12-19T06:27:26.968722Z",
+    "created": "2026-12-24T13:37:09.003888Z",
     "creators": [
       "Tool: ocideck-generate_sbom-1.0"
     ],
@@ -33,23 +33,23 @@
     {
       "SPDXID": "SPDXRef-1--fe-analyzer-shared",
       "name": "_fe_analyzer_shared",
-      "versionInfo": "111.0.0",
+      "versionInfo": "112.0.0",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/_fe_analyzer_shared/versions/111.0.0",
+      "downloadLocation": "https://pub.dev/packages/_fe_analyzer_shared/versions/112.0.0",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1c5591cc6f252d5f440d96ab87c03e43504be552a3fa49d7cb7563f04c51fb0a"
+          "checksumValue": "382eb47d696a0c17fe583f2542aa5492e0d52573c817d9e3ad626a02844e5a4e"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/_fe_analyzer_shared@111.0.0"
+          "referenceLocator": "pkg:pub/_fe_analyzer_shared@112.0.0"
         }
       ]
     },
@@ -68,46 +68,46 @@
     {
       "SPDXID": "SPDXRef-3-analyzer",
       "name": "analyzer",
-      "versionInfo": "14.7.0",
+      "versionInfo": "14.8.0",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/analyzer/versions/14.7.0",
+      "downloadLocation": "https://pub.dev/packages/analyzer/versions/14.8.0",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6c39bd5486a310e56217bed7cb1691377959f31be4227e41750107db7e6dd55c"
+          "checksumValue": "6efeb296e805e7e4b67d1685193ffb6a34eb39486b16bdfc8e38b31e59ccb946"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/analyzer@14.7.0"
+          "referenceLocator": "pkg:pub/analyzer@14.8.0"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-4-android-file-picker",
       "name": "android_file_picker",
-      "versionInfo": "2.3.0",
+      "versionInfo": "2.4.1",
       "supplier": "Organization: vicajilau",
-      "downloadLocation": "https://pub.dev/packages/android_file_picker/versions/2.3.0",
+      "downloadLocation": "https://pub.dev/packages/android_file_picker/versions/2.4.1",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4c6ec5c5178a75566ac6eceb72dfc32891aac3cb2349b377b300401387d74d4e"
+          "checksumValue": "f7f2815a7da15596137b59ab398475d03d3f85f498b505432dce09fce0a942da"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/android_file_picker@2.3.0"
+          "referenceLocator": "pkg:pub/android_file_picker@2.4.1"
         }
       ]
     },
@@ -150,23 +150,23 @@
     {
       "SPDXID": "SPDXRef-8-archive",
       "name": "archive",
-      "versionInfo": "4.7.1",
+      "versionInfo": "4.8.0",
       "supplier": "Organization: brendan-duncan",
-      "downloadLocation": "https://pub.dev/packages/archive/versions/4.7.1",
+      "downloadLocation": "https://pub.dev/packages/archive/versions/4.8.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
+          "checksumValue": "57670d6054bd89d25a1ad52c56ffb8e126e2bef28302e0d36c9a1368a7e74cce"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/archive@4.7.1"
+          "referenceLocator": "pkg:pub/archive@4.8.0"
         }
       ]
     },
@@ -553,23 +553,23 @@
     {
       "SPDXID": "SPDXRef-26-crypto-keys",
       "name": "crypto_keys",
-      "versionInfo": "0.3.1",
+      "versionInfo": "0.3.2",
       "supplier": "Organization: appsup-dart",
-      "downloadLocation": "https://pub.dev/packages/crypto_keys/versions/0.3.1",
+      "downloadLocation": "https://pub.dev/packages/crypto_keys/versions/0.3.2",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6e473fff865ec757174dcc585d6eaa7f5f40bf3cb58f444ec5ab4a01e9083cf9"
+          "checksumValue": "578f09e291a253094cc29bb415d3dac6c97e12de61465210e754e67d17b33e90"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/crypto_keys@0.3.1"
+          "referenceLocator": "pkg:pub/crypto_keys@0.3.2"
         }
       ]
     },
@@ -645,23 +645,23 @@
     {
       "SPDXID": "SPDXRef-30-cupertino-ui",
       "name": "cupertino_ui",
-      "versionInfo": "1.1.7",
+      "versionInfo": "1.1.8",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/cupertino_ui/versions/1.1.7",
+      "downloadLocation": "https://pub.dev/packages/cupertino_ui/versions/1.1.8",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c3eaf7f5bdfee36deb0b14a4cbf7602f1b6b8d8b8576b81f38fc08c25881c94c"
+          "checksumValue": "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/cupertino_ui@1.1.7"
+          "referenceLocator": "pkg:pub/cupertino_ui@1.1.8"
         }
       ]
     },
@@ -691,23 +691,23 @@
     {
       "SPDXID": "SPDXRef-32-dart-webrtc",
       "name": "dart_webrtc",
-      "versionInfo": "1.9.0",
+      "versionInfo": "1.9.1",
       "supplier": "Organization: flutter-webrtc",
-      "downloadLocation": "https://pub.dev/packages/dart_webrtc/versions/1.9.0",
+      "downloadLocation": "https://pub.dev/packages/dart_webrtc/versions/1.9.1",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "bf1e7e199af4668f874b4e49fa3cecc5ef6cbc374966ea41668d1bab62c924a2"
+          "checksumValue": "834142def86af91976666e674705a655f5bbabe185a80bfd0446e65cc905096a"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/dart_webrtc@1.9.0"
+          "referenceLocator": "pkg:pub/dart_webrtc@1.9.1"
         }
       ]
     },
@@ -967,115 +967,115 @@
     {
       "SPDXID": "SPDXRef-44-file-picker",
       "name": "file_picker",
-      "versionInfo": "13.5.0",
+      "versionInfo": "13.6.3",
       "supplier": "Organization: vicajilau",
-      "downloadLocation": "https://pub.dev/packages/file_picker/versions/13.5.0",
+      "downloadLocation": "https://pub.dev/packages/file_picker/versions/13.6.3",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "663dc22de86d21568065bf2d08bd284ea1838d7dbda6ab72e6035a79e1b21b49"
+          "checksumValue": "97854995ab7735490bb57036332a65f035810141d370676ddec816fd361b2e38"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/file_picker@13.5.0"
+          "referenceLocator": "pkg:pub/file_picker@13.6.3"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-45-file-picker-darwin",
       "name": "file_picker_darwin",
-      "versionInfo": "2.6.0",
+      "versionInfo": "2.7.1",
       "supplier": "Organization: vicajilau",
-      "downloadLocation": "https://pub.dev/packages/file_picker_darwin/versions/2.6.0",
+      "downloadLocation": "https://pub.dev/packages/file_picker_darwin/versions/2.7.1",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c35394871f095d277bfd44b6c97ab2f9318707a30b42cfe809aa776cea143cf0"
+          "checksumValue": "aaba39cfab1d393faeb2ab1dd7acbf5e7e0ec72d5dda536fced126a3a34a4e18"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/file_picker_darwin@2.6.0"
+          "referenceLocator": "pkg:pub/file_picker_darwin@2.7.1"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-46-file-picker-linux",
       "name": "file_picker_linux",
-      "versionInfo": "2.0.6",
+      "versionInfo": "2.1.0",
       "supplier": "Organization: vicajilau",
-      "downloadLocation": "https://pub.dev/packages/file_picker_linux/versions/2.0.6",
+      "downloadLocation": "https://pub.dev/packages/file_picker_linux/versions/2.1.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ae371f2b6f4927774c30974dbcd7e97ad3905899833075b26b0802436d76e8a4"
+          "checksumValue": "bb50ad23ba926b90b572705a7d13e1db4d84261e841d09d72218a749b292b678"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/file_picker_linux@2.0.6"
+          "referenceLocator": "pkg:pub/file_picker_linux@2.1.0"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-47-file-picker-platform-interface",
       "name": "file_picker_platform_interface",
-      "versionInfo": "4.4.0",
+      "versionInfo": "4.5.0",
       "supplier": "Organization: vicajilau",
-      "downloadLocation": "https://pub.dev/packages/file_picker_platform_interface/versions/4.4.0",
+      "downloadLocation": "https://pub.dev/packages/file_picker_platform_interface/versions/4.5.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0c45fa9950b79f5c1f0a0c35e3287ebe7ec72e2ab7649ed6412a6d9e44e6fed4"
+          "checksumValue": "9d94eb4c82bb1cc49a986fe8c463f320c65b429c0b47caa1d3e857645babb8d4"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/file_picker_platform_interface@4.4.0"
+          "referenceLocator": "pkg:pub/file_picker_platform_interface@4.5.0"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-48-file-picker-web",
       "name": "file_picker_web",
-      "versionInfo": "4.2.3",
+      "versionInfo": "4.4.0",
       "supplier": "Organization: vicajilau",
-      "downloadLocation": "https://pub.dev/packages/file_picker_web/versions/4.2.3",
+      "downloadLocation": "https://pub.dev/packages/file_picker_web/versions/4.4.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b2fff8baba38b9d41cea0d5c39215e396d93d71b1f436e246530c64e19031acb"
+          "checksumValue": "8a1ed3d12401f10ec42a91a568b30207e7937a5a116956b83ba9301344c6da59"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/file_picker_web@4.2.3"
+          "referenceLocator": "pkg:pub/file_picker_web@4.4.0"
         }
       ]
     },
@@ -1105,23 +1105,23 @@
     {
       "SPDXID": "SPDXRef-50-file-selector-android",
       "name": "file_selector_android",
-      "versionInfo": "0.5.2+11",
+      "versionInfo": "0.5.2+13",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/file_selector_android/versions/0.5.2+11",
+      "downloadLocation": "https://pub.dev/packages/file_selector_android/versions/0.5.2+13",
       "filesAnalyzed": false,
       "licenseConcluded": "Apache-2.0",
       "licenseDeclared": "Apache-2.0",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d670cd0ce77a2e785b18d8b4d0a8d6a222d6a813ec9b7ddf2790a1b4fb6fa92c"
+          "checksumValue": "944cc90a64dff8198abf280d96efb79ef1ebc634a4f8b7f23ed6e3b1c26faded"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/file_selector_android@0.5.2+11"
+          "referenceLocator": "pkg:pub/file_selector_android@0.5.2+13"
         }
       ]
     },
@@ -1736,23 +1736,23 @@
     {
       "SPDXID": "SPDXRef-79-flutter-svg",
       "name": "flutter_svg",
-      "versionInfo": "2.5.1",
+      "versionInfo": "2.6.0",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/flutter_svg/versions/2.5.1",
+      "downloadLocation": "https://pub.dev/packages/flutter_svg/versions/2.6.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5b0dd02de78d110e4acaca042e3be80c9b2ec04c1f41a83ca39a717497c7e2d2"
+          "checksumValue": "3122d9b4bca546250b635096913d35a5e7ffd646a71fc31f83460a74d6132ac8"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/flutter_svg@2.5.1"
+          "referenceLocator": "pkg:pub/flutter_svg@2.6.0"
         }
       ]
     },
@@ -1861,92 +1861,92 @@
     {
       "SPDXID": "SPDXRef-86-html",
       "name": "html",
-      "versionInfo": "0.15.7",
+      "versionInfo": "0.15.8",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/html/versions/0.15.7",
+      "downloadLocation": "https://pub.dev/packages/html/versions/0.15.8",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "43b67b8f43321ab066817dfac5619596c98bb1b61624e77203bb4351785f9699"
+          "checksumValue": "14b94413ed6af755e3df5780fb148bb3280e2062fbe68864a9b7ca5f88bc89c8"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/html@0.15.7"
+          "referenceLocator": "pkg:pub/html@0.15.8"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-87-http",
       "name": "http",
-      "versionInfo": "1.6.0",
+      "versionInfo": "1.7.0",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/http/versions/1.6.0",
+      "downloadLocation": "https://pub.dev/packages/http/versions/1.7.0",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
+          "checksumValue": "79f17b885a65319586e991fd2a5adaf1cb5d42e2a5c284ed9eb214fb7fa0346c"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/http@1.6.0"
+          "referenceLocator": "pkg:pub/http@1.7.0"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-88-http-parser",
       "name": "http_parser",
-      "versionInfo": "4.1.2",
+      "versionInfo": "4.1.3",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/http_parser/versions/4.1.2",
+      "downloadLocation": "https://pub.dev/packages/http_parser/versions/4.1.3",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "178d74305e7866013777bab2c3d8726205dc5a4dd935297175b19a23a2e66571"
+          "checksumValue": "4cd9cbf928bc9317e66a752acb5a2bc04b35a69d3297526d6e754eca29b672be"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/http_parser@4.1.2"
+          "referenceLocator": "pkg:pub/http_parser@4.1.3"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-89-image",
       "name": "image",
-      "versionInfo": "4.13.1",
+      "versionInfo": "4.14.0",
       "supplier": "Organization: brendan-duncan",
-      "downloadLocation": "https://pub.dev/packages/image/versions/4.13.1",
+      "downloadLocation": "https://pub.dev/packages/image/versions/4.14.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "bc13f61f0f5cb77936e78ae5dae3800f442718dac5d2bc4654f03c239230ed0c"
+          "checksumValue": "c67d4eaad33702d3f0a9fb4becd90bc770ef2b9ffd10410a73335d8ce00b0b05"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/image@4.13.1"
+          "referenceLocator": "pkg:pub/image@4.14.0"
         }
       ]
     },
@@ -2010,92 +2010,92 @@
     {
       "SPDXID": "SPDXRef-93-jni",
       "name": "jni",
-      "versionInfo": "1.2.1",
+      "versionInfo": "1.3.0",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/jni/versions/1.2.1",
+      "downloadLocation": "https://pub.dev/packages/jni/versions/1.3.0",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "19764f78f6b9e0d40f6395b04649d1046eb57f5ccf05afce50cc63e5a82777b0"
+          "checksumValue": "d8a582a3d24d7445b96497f9b0a02c6b12d58f3d8100135c35f5b0d4a6e8fdc6"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/jni@1.2.1"
+          "referenceLocator": "pkg:pub/jni@1.3.0"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-94-jni-flutter",
       "name": "jni_flutter",
-      "versionInfo": "1.1.0",
+      "versionInfo": "1.1.1",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/jni_flutter/versions/1.1.0",
+      "downloadLocation": "https://pub.dev/packages/jni_flutter/versions/1.1.1",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "586594ad345b403bda8a794b0b8a9e34298238b86c2a7d7f15160b092fe9ef3d"
+          "checksumValue": "fc3c47be79a79e184af17ae14359dd9d2d27cf87d17749f809f86d84cd3d8561"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/jni_flutter@1.1.0"
+          "referenceLocator": "pkg:pub/jni_flutter@1.1.1"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-95-jni-util",
       "name": "jni_util",
-      "versionInfo": "1.0.0",
+      "versionInfo": "1.0.1",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/jni_util/versions/1.0.0",
+      "downloadLocation": "https://pub.dev/packages/jni_util/versions/1.0.1",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1ba86da04a5f2bf18fde2edb235587e70c5b0fc5bd4ba955f46b00942c3fc35f"
+          "checksumValue": "ed3b9d3bad508b9fe91fcd7bfc8dc0d45c24173ecad2c48a035a2eec1f8b09e1"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/jni_util@1.0.0"
+          "referenceLocator": "pkg:pub/jni_util@1.0.1"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-96-jose",
       "name": "jose",
-      "versionInfo": "0.3.6",
+      "versionInfo": "0.3.8",
       "supplier": "Organization: appsup-dart",
-      "downloadLocation": "https://pub.dev/packages/jose/versions/0.3.6",
+      "downloadLocation": "https://pub.dev/packages/jose/versions/0.3.8",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c25c7d116e1de952a21d28935f974f0d267931885ecaa8ddffce50c384191808"
+          "checksumValue": "bfd2bdf2892ef2def477487d9e20347cf63705baa4c48a41e578baf7d75e3a07"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/jose@0.3.6"
+          "referenceLocator": "pkg:pub/jose@0.3.8"
         }
       ]
     },
@@ -2263,23 +2263,23 @@
     {
       "SPDXID": "SPDXRef-104-markdown",
       "name": "markdown",
-      "versionInfo": "7.3.1",
+      "versionInfo": "7.4.0",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/markdown/versions/7.3.1",
+      "downloadLocation": "https://pub.dev/packages/markdown/versions/7.4.0",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ee85086ad7698b42522c6ad42fe195f1b9898e4d974a1af4576c1a3a176cada9"
+          "checksumValue": "da4d5fb01371422ff394014df98687f37f6c1378ee7bbee858050bd3edb222f5"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/markdown@7.3.1"
+          "referenceLocator": "pkg:pub/markdown@7.4.0"
         }
       ]
     },
@@ -2332,23 +2332,23 @@
     {
       "SPDXID": "SPDXRef-107-material-ui",
       "name": "material_ui",
-      "versionInfo": "1.12.0",
+      "versionInfo": "1.14.0",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/material_ui/versions/1.12.0",
+      "downloadLocation": "https://pub.dev/packages/material_ui/versions/1.14.0",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
+          "checksumValue": "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/material_ui@1.12.0"
+          "referenceLocator": "pkg:pub/material_ui@1.14.0"
         }
       ]
     },
@@ -2424,46 +2424,46 @@
     {
       "SPDXID": "SPDXRef-111-native-toolchain-c",
       "name": "native_toolchain_c",
-      "versionInfo": "0.19.6",
+      "versionInfo": "0.19.7",
       "supplier": "Organization: dart-lang",
-      "downloadLocation": "https://pub.dev/packages/native_toolchain_c/versions/0.19.6",
+      "downloadLocation": "https://pub.dev/packages/native_toolchain_c/versions/0.19.7",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "120b6fc66acd8a5ddeaeb1e59b78836bb3ec9919bd9d9dfb1e2401985710c2c0"
+          "checksumValue": "6c049c1ca4854a8dc0f118042eefef3e3eac572ad9e5f4047e44cf3dcb9191f0"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/native_toolchain_c@0.19.6"
+          "referenceLocator": "pkg:pub/native_toolchain_c@0.19.7"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-112-native-toolchain-cmake",
       "name": "native_toolchain_cmake",
-      "versionInfo": "0.4.0-beta.3",
+      "versionInfo": "0.4.0-beta.4",
       "supplier": "Organization: rainyl",
-      "downloadLocation": "https://pub.dev/packages/native_toolchain_cmake/versions/0.4.0-beta.3",
+      "downloadLocation": "https://pub.dev/packages/native_toolchain_cmake/versions/0.4.0-beta.4",
       "filesAnalyzed": false,
       "licenseConcluded": "Apache-2.0",
       "licenseDeclared": "Apache-2.0",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "91b87c07f03aaecf773587a6b245f60a9f975710368c7d3de4d18b222c299fce"
+          "checksumValue": "5fa031161ccd1dd7e84d4a6744b58484e505b116e650409b29fd2bb143b78a3e"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/native_toolchain_cmake@0.4.0-beta.3"
+          "referenceLocator": "pkg:pub/native_toolchain_cmake@0.4.0-beta.4"
         }
       ]
     },
@@ -2701,92 +2701,92 @@
     {
       "SPDXID": "SPDXRef-124-path-provider",
       "name": "path_provider",
-      "versionInfo": "2.1.6",
+      "versionInfo": "2.1.7",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/path_provider/versions/2.1.6",
+      "downloadLocation": "https://pub.dev/packages/path_provider/versions/2.1.7",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825"
+          "checksumValue": "0c96a414722bb63f2aa059adef62ff675bb019630b02d45813aedd09669fd413"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/path_provider@2.1.6"
+          "referenceLocator": "pkg:pub/path_provider@2.1.7"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-125-path-provider-android",
       "name": "path_provider_android",
-      "versionInfo": "2.3.1",
+      "versionInfo": "2.3.2",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/path_provider_android/versions/2.3.1",
+      "downloadLocation": "https://pub.dev/packages/path_provider_android/versions/2.3.2",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "69cbd515a62b94d32a7944f086b2f82b4ac40a1d45bebfc00813a430ab2dabcd"
+          "checksumValue": "693fca03a13351f1c019085a36e29f5d94d443c175fd0d09b4ff09549842c4e1"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/path_provider_android@2.3.1"
+          "referenceLocator": "pkg:pub/path_provider_android@2.3.2"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-126-path-provider-foundation",
       "name": "path_provider_foundation",
-      "versionInfo": "2.6.0",
+      "versionInfo": "2.6.1",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/path_provider_foundation/versions/2.6.0",
+      "downloadLocation": "https://pub.dev/packages/path_provider_foundation/versions/2.6.1",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2a376b7d6392d80cd3705782d2caa734ca4727776db0b6ec36ef3f1855197699"
+          "checksumValue": "1e1fa79fd9210a9ebda0aa028d002bc12e26aeddedb8df7cc4a0df2f12210359"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/path_provider_foundation@2.6.0"
+          "referenceLocator": "pkg:pub/path_provider_foundation@2.6.1"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-127-path-provider-linux",
       "name": "path_provider_linux",
-      "versionInfo": "2.2.2",
+      "versionInfo": "2.2.3",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/path_provider_linux/versions/2.2.2",
+      "downloadLocation": "https://pub.dev/packages/path_provider_linux/versions/2.2.3",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "58c2005f147315b11e9b4a7bc889cd5203e250cba8e3f012dae259b4972b5c16"
+          "checksumValue": "ecd7eae0db36b742336cf775faffc863214082b931525500eb28eb7e9fd4f498"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/path_provider_linux@2.2.2"
+          "referenceLocator": "pkg:pub/path_provider_linux@2.2.3"
         }
       ]
     },
@@ -2816,69 +2816,69 @@
     {
       "SPDXID": "SPDXRef-129-path-provider-windows",
       "name": "path_provider_windows",
-      "versionInfo": "2.3.0",
+      "versionInfo": "2.3.1",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/path_provider_windows/versions/2.3.0",
+      "downloadLocation": "https://pub.dev/packages/path_provider_windows/versions/2.3.1",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "bd6f00dbd873bfb70d0761682da2b3a2c2fccc2b9e84c495821639601d81afe7"
+          "checksumValue": "55c8a9db8b7ff3c0daac6f1072388de2a5b340a7e3b3ce144bb3948f8a371cf3"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/path_provider_windows@2.3.0"
+          "referenceLocator": "pkg:pub/path_provider_windows@2.3.1"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-130-pdf",
       "name": "pdf",
-      "versionInfo": "3.13.1",
+      "versionInfo": "3.14.0",
       "supplier": "Organization: DavBfr",
-      "downloadLocation": "https://pub.dev/packages/pdf/versions/3.13.1",
+      "downloadLocation": "https://pub.dev/packages/pdf/versions/3.14.0",
       "filesAnalyzed": false,
       "licenseConcluded": "Apache-2.0",
       "licenseDeclared": "Apache-2.0",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6e40827f370d196e97c6611724d923a3d86c431ce8e2ce1e59edd03a67a1a6e6"
+          "checksumValue": "dbd5790e1fd15aec61fa92583db8957511f16f761c3f57c1908a7b9b43ef0f2d"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/pdf@3.13.1"
+          "referenceLocator": "pkg:pub/pdf@3.14.0"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-131-pdfium-dart",
       "name": "pdfium_dart",
-      "versionInfo": "0.4.4",
+      "versionInfo": "0.4.5",
       "supplier": "Organization: espresso3389",
-      "downloadLocation": "https://pub.dev/packages/pdfium_dart/versions/0.4.4",
+      "downloadLocation": "https://pub.dev/packages/pdfium_dart/versions/0.4.5",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b8cfc581c0267075f7052d803a46bbc05c7b3ced8537f432060366edd61679aa"
+          "checksumValue": "1f9eeb39e3106d6fdf3de2b90dffde59865f020a405289030bde0442fa5c7210"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/pdfium_dart@0.4.4"
+          "referenceLocator": "pkg:pub/pdfium_dart@0.4.5"
         }
       ]
     },
@@ -2908,46 +2908,46 @@
     {
       "SPDXID": "SPDXRef-133-pdfrx",
       "name": "pdfrx",
-      "versionInfo": "3.2.0",
+      "versionInfo": "3.8.2",
       "supplier": "Organization: espresso3389",
-      "downloadLocation": "https://pub.dev/packages/pdfrx/versions/3.2.0",
+      "downloadLocation": "https://pub.dev/packages/pdfrx/versions/3.8.2",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "407bbae56b0af7095753d4de920890e6baeec65dbfd2b77fbc10a19cf70a8a5a"
+          "checksumValue": "6c17cbd294b44ccf64642a8e6e4f98515c05cbceadf23c8aa41591d4e063ddbb"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/pdfrx@3.2.0"
+          "referenceLocator": "pkg:pub/pdfrx@3.8.2"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-134-pdfrx-engine",
       "name": "pdfrx_engine",
-      "versionInfo": "0.10.0",
+      "versionInfo": "0.10.9",
       "supplier": "Organization: espresso3389",
-      "downloadLocation": "https://pub.dev/packages/pdfrx_engine/versions/0.10.0",
+      "downloadLocation": "https://pub.dev/packages/pdfrx_engine/versions/0.10.9",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0eeda7911ebf30c4d1ca5635d42cc91b5614fb988c3d9e5c989451a212051c06"
+          "checksumValue": "f3947b108d430870efccf98198d609b698269d49c1e7b2b97c0d00e6cda9b7c7"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/pdfrx_engine@0.10.0"
+          "referenceLocator": "pkg:pub/pdfrx_engine@0.10.9"
         }
       ]
     },
@@ -3069,23 +3069,23 @@
     {
       "SPDXID": "SPDXRef-140-pqcrypto",
       "name": "pqcrypto",
-      "versionInfo": "0.4.5",
+      "versionInfo": "0.4.6",
       "supplier": "Organization: turkananation",
-      "downloadLocation": "https://pub.dev/packages/pqcrypto/versions/0.4.5",
+      "downloadLocation": "https://pub.dev/packages/pqcrypto/versions/0.4.6",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "fe69ef9e3ede57a4b4a12abd46ae69ae04855c0afb930f8ea69d4953e7109166"
+          "checksumValue": "05c898bdc3d53cbc8fa803585f6b5f141710d76889f2bfeac4297eee2ff1431d"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/pqcrypto@0.4.5"
+          "referenceLocator": "pkg:pub/pqcrypto@0.4.6"
         }
       ]
     },
@@ -3115,23 +3115,23 @@
     {
       "SPDXID": "SPDXRef-142-provider",
       "name": "provider",
-      "versionInfo": "6.1.5+1",
+      "versionInfo": "6.1.6",
       "supplier": "Organization: rrousselGit",
-      "downloadLocation": "https://pub.dev/packages/provider/versions/6.1.5+1",
+      "downloadLocation": "https://pub.dev/packages/provider/versions/6.1.6",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4e82183fa20e5ca25703ead7e05de9e4cceed1fbd1eadc1ac3cb6f565a09f272"
+          "checksumValue": "5dbf77c164cf7730079b62deafe5b9c7f34a800fa2f6c50e60f4a3e5c0feee92"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/provider@6.1.5+1"
+          "referenceLocator": "pkg:pub/provider@6.1.6"
         }
       ]
     },
@@ -3483,23 +3483,23 @@
     {
       "SPDXID": "SPDXRef-158-safe-local-storage",
       "name": "safe_local_storage",
-      "versionInfo": "2.0.7",
+      "versionInfo": "2.0.9",
       "supplier": "Organization: alexmercerind",
-      "downloadLocation": "https://pub.dev/packages/safe_local_storage/versions/2.0.7",
+      "downloadLocation": "https://pub.dev/packages/safe_local_storage/versions/2.0.9",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "76288b689a3e1fddccb377177feed85d73fdfc64c9c3c52991e2d9aba35c4857"
+          "checksumValue": "89dbd3ac1b98459b07dbfa101b918dff1a9ded737cb3e3724aaa41e8ff32fa90"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/safe_local_storage@2.0.7"
+          "referenceLocator": "pkg:pub/safe_local_storage@2.0.9"
         }
       ]
     },
@@ -3840,23 +3840,23 @@
     {
       "SPDXID": "SPDXRef-175-synchronized",
       "name": "synchronized",
-      "versionInfo": "3.6.1+1",
+      "versionInfo": "3.6.1+3",
       "supplier": "Organization: tekartik",
-      "downloadLocation": "https://pub.dev/packages/synchronized/versions/3.6.1+1",
+      "downloadLocation": "https://pub.dev/packages/synchronized/versions/3.6.1+3",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a77637ebe1460f3b48cac89a790d2eb634f0a8593cab0d3f340c6db174ba9b94"
+          "checksumValue": "3a36b5dba31187941b52b68e13311f0d8c1b638b2864af50eaf2f91d249d072a"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/synchronized@3.6.1+1"
+          "referenceLocator": "pkg:pub/synchronized@3.6.1+3"
         }
       ]
     },
@@ -4208,23 +4208,23 @@
     {
       "SPDXID": "SPDXRef-191-uuid",
       "name": "uuid",
-      "versionInfo": "4.6.0",
+      "versionInfo": "4.7.0",
       "supplier": "Organization: Daegalus",
-      "downloadLocation": "https://pub.dev/packages/uuid/versions/4.6.0",
+      "downloadLocation": "https://pub.dev/packages/uuid/versions/4.7.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd"
+          "checksumValue": "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/uuid@4.6.0"
+          "referenceLocator": "pkg:pub/uuid@4.7.0"
         }
       ]
     },
@@ -4277,23 +4277,23 @@
     {
       "SPDXID": "SPDXRef-194-vector-graphics-compiler",
       "name": "vector_graphics_compiler",
-      "versionInfo": "1.3.8",
+      "versionInfo": "1.3.10",
       "supplier": "Organization: flutter",
-      "downloadLocation": "https://pub.dev/packages/vector_graphics_compiler/versions/1.3.8",
+      "downloadLocation": "https://pub.dev/packages/vector_graphics_compiler/versions/1.3.10",
       "filesAnalyzed": false,
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "BSD-3-Clause",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "921b9ed5fc647a7194dddf5451e97a551fd79077c78cc71577561009f620c061"
+          "checksumValue": "8e162c883f9ce3b937ea444d08c04922f8896a3e4a98b32d40e601050e1e79d7"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/vector_graphics_compiler@1.3.8"
+          "referenceLocator": "pkg:pub/vector_graphics_compiler@1.3.10"
         }
       ]
     },
@@ -4760,23 +4760,23 @@
     {
       "SPDXID": "SPDXRef-215-windows-file-picker",
       "name": "windows_file_picker",
-      "versionInfo": "2.1.0",
+      "versionInfo": "2.2.0",
       "supplier": "Organization: vicajilau",
-      "downloadLocation": "https://pub.dev/packages/windows_file_picker/versions/2.1.0",
+      "downloadLocation": "https://pub.dev/packages/windows_file_picker/versions/2.2.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "33e9617a28492932ec11519b55d324052daf7d1e1123ca379efdbf2b51354282"
+          "checksumValue": "b71e85917b0ec2bae23c2c08336c22384590231e6572cc61b6e1060eff66c892"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/windows_file_picker@2.1.0"
+          "referenceLocator": "pkg:pub/windows_file_picker@2.2.0"
         }
       ]
     },
@@ -4829,23 +4829,23 @@
     {
       "SPDXID": "SPDXRef-218-xml",
       "name": "xml",
-      "versionInfo": "7.0.1",
+      "versionInfo": "7.2.0",
       "supplier": "Organization: renggli",
-      "downloadLocation": "https://pub.dev/packages/xml/versions/7.0.1",
+      "downloadLocation": "https://pub.dev/packages/xml/versions/7.2.0",
       "filesAnalyzed": false,
       "licenseConcluded": "MIT",
       "licenseDeclared": "MIT",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "67f0aff7be013d107995e9b75bf4e7f2c3ef2dfdb2c8e68024bba0a7fd5756a4"
+          "checksumValue": "e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:pub/xml@7.0.1"
+          "referenceLocator": "pkg:pub/xml@7.2.0"
         }
       ]
     },
@@ -5667,7 +5667,7 @@
     {
       "SPDXID": "SPDXRef-259-flutter",
       "name": "flutter",
-      "versionInfo": "3.50.3",
+      "versionInfo": "3.50.4",
       "supplier": "Organization: flutter",
       "downloadLocation": "https://flutter.dev",
       "filesAnalyzed": false,
@@ -6377,6 +6377,11 @@
       "spdxElementId": "SPDXRef-1--fe-analyzer-shared",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-110-meta"
+    },
+    {
+      "spdxElementId": "SPDXRef-1--fe-analyzer-shared",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-219-yaml"
     },
     {
       "spdxElementId": "SPDXRef-2-ai-client",
@@ -8001,6 +8006,11 @@
     {
       "spdxElementId": "SPDXRef-95-jni-util",
       "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-18-cli-util"
+    },
+    {
+      "spdxElementId": "SPDXRef-95-jni-util",
+      "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-122-path"
     },
     {
@@ -8132,11 +8142,6 @@
       "spdxElementId": "SPDXRef-104-markdown",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-9-args"
-    },
-    {
-      "spdxElementId": "SPDXRef-104-markdown",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-110-meta"
     },
     {
       "spdxElementId": "SPDXRef-105-matcher",
