@@ -1,6 +1,7 @@
 // Native MP4 playback and the embed bridge in the same desktop engine.
 // flutter test integration_test/desktop_media_test.dart -d windows
 // flutter test integration_test/desktop_media_test.dart -d linux
+// flutter test integration_test/desktop_media_test.dart -d macos
 // Live YouTube playback remains a separate network/manual check.
 import 'dart:convert';
 import 'dart:io';
@@ -83,23 +84,27 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
-    final directory = await Directory.systemTemp.createTemp('ocideck-embed-');
+    final nativeChildWindow = Platform.isWindows || Platform.isLinux;
     final host = await VideoEmbedHost.start('''<!DOCTYPE html>
 <html><body style="background:black;color:white">Video bridge
 <script>OciDeck.postMessage('ready');</script></body></html>''');
     final ready = Completer<String>();
-    final controller = WebViewController.fromPlatformCreationParams(
-      WindowsWebViewControllerCreationParams(
+    addTearDown(host.close);
+    PlatformWebViewControllerCreationParams params =
+        const PlatformWebViewControllerCreationParams();
+    if (nativeChildWindow) {
+      final directory = await Directory.systemTemp.createTemp('ocideck-embed-');
+      params = WindowsWebViewControllerCreationParams(
         userDataFolder: directory.path,
         suspendDuringDeactive: false,
-      ),
-    );
-    addTearDown(() async {
-      await host.close();
-      await (controller.platform as WindowsPlatformWebViewController).controller
-          .dispose();
+      );
+    }
+    final controller = WebViewController.fromPlatformCreationParams(params);
+    if (nativeChildWindow) {
+      final platform = controller.platform as WindowsPlatformWebViewController;
       // WebView2 may retain its profile while the browser process shuts down.
-    });
+      addTearDown(() async => platform.controller.dispose());
+    }
     await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
     await controller.addJavaScriptChannel(
       'OciDeck',
@@ -124,7 +129,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(WebViewWidget), findsNothing);
+    // macOS composites WebKit inside the route, so the view stays mounted.
+    expect(
+      find.byType(WebViewWidget),
+      nativeChildWindow ? findsNothing : findsOneWidget,
+    );
     Navigator.of(tester.element(find.byType(AlertDialog))).pop();
     await tester.pumpAndSettle();
     expect(find.byType(WebViewWidget), findsOneWidget);
