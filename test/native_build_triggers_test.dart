@@ -92,6 +92,27 @@ void main() {
       );
     });
 
+    test('wacht op de PR-commit en accepteert alleen die spiegelrun', () {
+      expect(
+        text,
+        contains(r'HEAD_SHA: ${{ github.event.pull_request.head.sha }}'),
+      );
+      expect(text, contains(r'.commit.sha == $sha'));
+      expect(text, contains(r'select(.head_sha == $sha)'));
+    });
+
+    test('laat de volledige spiegeljob en de afronding toe', () {
+      final attempts = int.parse(
+        RegExp(r"WAIT_MINUTES: '(\d+)'").firstMatch(text)!.group(1)!,
+      );
+      final timeout = int.parse(
+        RegExp(r'timeout-minutes: (\d+)').firstMatch(text)!.group(1)!,
+      );
+      expect(attempts, greaterThanOrEqualTo(360));
+      expect(timeout, greaterThan(attempts));
+      expect(text, contains(r'seq 1 "$WAIT_MINUTES"'));
+    });
+
     test('faalt zichtbaar in plaats van stil over te slaan', () {
       expect(
         text.contains('exit 1'),
