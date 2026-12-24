@@ -1,13 +1,13 @@
 {
   "images": {
-    "build": "pawprint.vigilis.online/librekat/ocideck-linux-build@sha256:a490c14e2e86b9847f668383f82587bd4e508faaf7d82c59b4a463d9ae218e05",
-    "session": "pawprint.vigilis.online/librekat/ocideck-linux-session@sha256:f77c06e03e05f737398087299f6beca64243b78cfb2ae49a204264a57bb32c75"
+    "build": "pawprint.vigilis.online/librekat/ocideck-linux-build@sha256:dafe5ce9614b7cebe29009f5c1b1526998282164dcb92cd5306aa60c527eb3ff",
+    "session": "pawprint.vigilis.online/librekat/ocideck-linux-session@sha256:e77ac2eb47e7e2d2ac082f3134dc0138d0e03e70283be1015a71f3ee33f6b7ae"
   },
   "schema": 1,
   "sha256": {
-    ".forgejo/ci-image/linux-desktop.Dockerfile": "c81a871dc3e79b51946113f6362527617dc192b8a8ad32bad1b2e2a58e428c1e",
+    ".forgejo/ci-image/linux-desktop.Dockerfile": "a718921682e26e70a25caca222f57d3559e255d97d36d9ffdb0886cab175ddfe",
     "scripts/prepare_linux_probe.sh": "2d6d2ec6c7a762f7b1ddbeeb0865175649587a7471facc91c9f810b5534f6fa3",
     "scripts/verify_linux_ci_image.sh": "88a34d91cd4f241bc0aa779a1c48cdf9b9f8d82e9232b2ae0ca2b373b5b3dd7f"
   },
-  "source": "5f3322e8b7f51b6bde83b5cd293690c6055986f7"
+  "source": "1c65be6e37a027b13f18f83bb74f12c170b5994a"
 }

@@ -27,7 +27,7 @@ jobs:
     name: CVE's, licenties, pins en referentiedata tegen de klok
     runs-on: docker
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.4@sha256:c582a4d0eff4f549b2224747b7a6294d54967f375f6c92fd0953ccbe2c21aa9a
     steps:
       - uses: actions/checkout@v4
 

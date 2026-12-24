@@ -69,7 +69,7 @@ jobs:
     # Kies de bouwplaats vóór de PR. Gewone PR's, forks en pushes blijven op Docker.
     runs-on: ${{ github.repository == 'LibreKAT/Ocideck' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'codex/release-bouw-')) || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/codex/release-candidate-v') && endsWith(github.ref, format('-{0}', github.sha)) && inputs.build_runner == 'ocideck-build')) && 'ocideck-build' || 'docker' }}
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-linux-build@sha256:a490c14e2e86b9847f668383f82587bd4e508faaf7d82c59b4a463d9ae218e05
+      image: pawprint.vigilis.online/librekat/ocideck-linux-build@sha256:dafe5ce9614b7cebe29009f5c1b1526998282164dcb92cd5306aa60c527eb3ff
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -188,7 +188,7 @@ jobs:
       matrix:
         backend: [x11, wayland]
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-linux-session@sha256:f77c06e03e05f737398087299f6beca64243b78cfb2ae49a204264a57bb32c75
+      image: pawprint.vigilis.online/librekat/ocideck-linux-session@sha256:e77ac2eb47e7e2d2ac082f3134dc0138d0e03e70283be1015a71f3ee33f6b7ae
       # Sway, XWayland en grim delen buffers voor twee schermen tot 2880 × 1800.
       options: --shm-size=256m
     steps:

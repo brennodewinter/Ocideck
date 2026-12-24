@@ -61,7 +61,7 @@ jobs:
     env:
       PUB_CACHE: /home/ubuntu/.pub-cache
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-linux-build@sha256:a490c14e2e86b9847f668383f82587bd4e508faaf7d82c59b4a463d9ae218e05
+      image: pawprint.vigilis.online/librekat/ocideck-linux-build@sha256:dafe5ce9614b7cebe29009f5c1b1526998282164dcb92cd5306aa60c527eb3ff
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -210,7 +210,7 @@ jobs:
     runs-on: docker
     timeout-minutes: 155
     container:
-      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.3@sha256:d7604e2e1522f6643c7054de78debf79057803eb54f35542b45d1d9e62ab8f66
+      image: pawprint.vigilis.online/librekat/ocideck-ci:flutter-3.50.4@sha256:c582a4d0eff4f549b2224747b7a6294d54967f375f6c92fd0953ccbe2c21aa9a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
