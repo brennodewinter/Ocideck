@@ -2,6 +2,8 @@
 // binnenkort en geweest bijeenkomsten, de aangeboden-plek-flow en zelf
 // afmelden met het annuleervenster van de uitvoering.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,17 +22,35 @@ import '../../utils/session_timezone.dart';
 /// wachtlijstpositie en het annuleervenster staan niet in `me/bookings` maar
 /// in de uitvoering — die wordt daarom per voorkomende uitvoering
 /// bijgehaald (begrensd, mislukt → kaart zonder die velden).
-class OciServeBookingsView extends ConsumerStatefulWidget {
+class OciServeBookingsView extends ConsumerWidget {
   const OciServeBookingsView({super.key, required this.organizationId});
 
   final String organizationId;
 
   @override
-  ConsumerState<OciServeBookingsView> createState() =>
-      _OciServeBookingsViewState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scope = ref.watch(
+      ociServeProvider.select((state) => state.calendarScope(organizationId)),
+    );
+    // Een open scherm bevat mogelijk nog een eenmalige URL. Vervang de hele
+    // weergave bij een wissel, ook wanneer de organisatie dezelfde blijft.
+    if (scope == null) return const SizedBox.shrink();
+    return _ScopedBookings(organizationId, scope);
+  }
 }
 
-class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
+class _ScopedBookings extends ConsumerStatefulWidget {
+  _ScopedBookings(this.organizationId, this.scope)
+    : super(key: ValueKey(scope));
+
+  final String organizationId;
+  final String scope;
+
+  @override
+  ConsumerState<_ScopedBookings> createState() => _OciServeBookingsViewState();
+}
+
+class _OciServeBookingsViewState extends ConsumerState<_ScopedBookings> {
   /// Pagina's en uitvoeringen zijn begrensd: een pathologisch grote agenda
   /// mag de dialoog niet eindeloos laten laden.
   static const _maxBookingPages = 5;
@@ -47,6 +67,8 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
   DateTime? _calendarExpiresAt;
   String? _freshFeedUrl;
   bool _calendarBusy = false;
+  int _calendarRevision = 0;
+  Timer? _expiryTimer;
   Map<String, OciServeOfferingSummary> _offerings = const {};
   Map<String, OciServeTrainingSession> _sessions = const {};
   String? _actingOn;
@@ -58,7 +80,45 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
     Future<void>.microtask(_load);
   }
 
+  // Tussen een sessiewijziging en het volgende frame kan het oude scherm
+  // nog mounted zijn, bijvoorbeeld bij terugkomst uit een bevestiging.
+  bool get _current =>
+      mounted &&
+      ref.read(ociServeProvider).calendarScope(widget.organizationId) ==
+          widget.scope;
+
+  @override
+  void dispose() {
+    _expiryTimer?.cancel();
+    super.dispose();
+  }
+
+  void _showCalendar(DateTime? expiresAt, {String? feedUrl}) {
+    _expiryTimer?.cancel();
+    final remaining = expiresAt?.difference(DateTime.now());
+    if (remaining == null || remaining <= Duration.zero) {
+      _calendarExpiresAt = null;
+      _freshFeedUrl = null;
+      return;
+    }
+    _calendarExpiresAt = expiresAt;
+    _freshFeedUrl = feedUrl;
+    // Browsers begrenzen één timer op ongeveer 25 dagen.
+    const interval = Duration(days: 14);
+    final checkAgain = remaining > interval;
+    _expiryTimer = Timer(checkAgain ? interval : remaining, () {
+      if (!_current) return;
+      setState(
+        () => _showCalendar(
+          checkAgain ? expiresAt : null,
+          feedUrl: _freshFeedUrl,
+        ),
+      );
+    });
+  }
+
   Future<void> _load() async {
+    if (!_current) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -73,6 +133,7 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
           cursor: cursor,
           includePast: true,
         );
+        if (!_current) return;
         bookings.addAll(result.bookings);
         cursor = result.nextCursor;
         if (cursor == null) break;
@@ -82,6 +143,7 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
       }.take(_maxEnrichedOfferings);
       final offerings = <String, OciServeOfferingSummary>{};
       final sessions = <String, OciServeTrainingSession>{};
+      final revision = _calendarRevision;
       DateTime? calendarExpiresAt;
       try {
         calendarExpiresAt = await notifier.calendarSubscriptionExpiry(
@@ -90,9 +152,10 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
       } catch (error) {
         // Lokale metadata — als die niet leesbaar is, is de boekingenlijst
         // nog steeds bruikbaar.
-        logWarning('OciServe: agenda-verloopdatum lezen', error);
+        logWarning('OciServe: agenda-verloopdatum lezen', error.runtimeType);
       }
       for (final offeringId in offeringIds) {
+        if (!_current) return;
         try {
           final offering = await notifier.courseOffering(
             organizationId: widget.organizationId,
@@ -108,12 +171,14 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
           logWarning('OciServe: uitvoering bij boeking laden', error);
         }
       }
-      if (!mounted) return;
+      if (!_current) return;
       setState(() {
         _bookings = bookings;
         _offerings = offerings;
         _sessions = sessions;
-        _calendarExpiresAt = calendarExpiresAt;
+        if (!_calendarBusy && revision == _calendarRevision) {
+          _showCalendar(calendarExpiresAt);
+        }
         _loading = false;
       });
     } catch (error, stack) {
@@ -201,8 +266,9 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
     AppPalette palette,
   ) {
     final material = MaterialLocalizations.of(context);
-    final expiresAt = _calendarExpiresAt;
-    final freshUrl = _freshFeedUrl;
+    final valid = _calendarExpiresAt?.isAfter(DateTime.now()) ?? false;
+    final expiresAt = valid ? _calendarExpiresAt : null;
+    final freshUrl = valid ? _freshFeedUrl : null;
     // Twee weken vóór verloop waarschuwen, zodat het abonnement niet
     // ongemerkt stopt met bijwerken.
     final expiresSoon =
@@ -261,8 +327,9 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
               children: [
                 FilledButton.tonalIcon(
                   onPressed: () async {
+                    if (!_current || freshUrl != _freshFeedUrl) return;
                     await Clipboard.setData(ClipboardData(text: freshUrl));
-                    if (!mounted) return;
+                    if (!mounted || !_current) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(l10n.d('Link gekopieerd.'))),
                     );
@@ -338,19 +405,20 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
   }
 
   Future<void> _linkCalendar() async {
+    if (!_current) return;
     setState(() => _calendarBusy = true);
     try {
       final result = await ref
           .read(ociServeProvider.notifier)
           .issueCalendarSubscription(widget.organizationId);
-      if (!mounted) return;
+      if (!mounted || !_current) return;
       setState(() {
-        _freshFeedUrl = result.feedUrl.toString();
-        _calendarExpiresAt = result.expiresAt;
+        _calendarRevision++;
+        _showCalendar(result.expiresAt, feedUrl: result.feedUrl.toString());
       });
     } catch (error, stack) {
       logError('OciServe: agenda koppelen', error.runtimeType, stack);
-      if (mounted) {
+      if (mounted && _current) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: CopyableMessage(
@@ -392,7 +460,7 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
         ],
       ),
     );
-    if (sure != true || !mounted) return;
+    if (sure != true || !_current) return;
     await _linkCalendar();
   }
 
@@ -419,20 +487,20 @@ class _OciServeBookingsViewState extends ConsumerState<OciServeBookingsView> {
         ],
       ),
     );
-    if (sure != true || !mounted) return;
+    if (sure != true || !_current) return;
     setState(() => _calendarBusy = true);
     try {
       await ref
           .read(ociServeProvider.notifier)
           .revokeCalendarSubscription(widget.organizationId);
-      if (!mounted) return;
+      if (!mounted || !_current) return;
       setState(() {
-        _calendarExpiresAt = null;
-        _freshFeedUrl = null;
+        _calendarRevision++;
+        _showCalendar(null);
       });
     } catch (error, stack) {
       logError('OciServe: agenda intrekken', error.runtimeType, stack);
-      if (mounted) {
+      if (mounted && _current) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: CopyableMessage(
