@@ -2,9 +2,8 @@ part of 'ociserve_provider.dart';
 
 /// De versleutelde uitgaanswachtrij: voortgangsrapporten
 /// (`playback_report_v1`) en auditgebeurtenissen (`lesson_opened_v1`) die
-/// nog niet naar de server konden. Alles hierin gaat mee bij de volgende
-/// geslaagde flush; de wachtrij woont in dezelfde keychain-namespace als de
-/// refresh-token.
+/// nog niet naar de server konden. De opslag is gedeeld per server.
+/// Alleen het eigen account kan zijn rapporten zien en verzenden.
 mixin _OciServeOutboxMethods on OciServeNotifierBase {
   Future<void> flushPendingReports() {
     final generation = _generation;
@@ -21,34 +20,52 @@ mixin _OciServeOutboxMethods on OciServeNotifierBase {
     });
   }
 
+  // De opslag en capaciteitsgrens gelden voor de hele server. Gebruik
+  // voor de zichtbare telling dezelfde selectie als voor de verzending,
+  // inclusief oudere voortgangsrapporten zonder soort en vóór de batchlimiet.
+  Iterable<Map<String, Object?>> _reportsFor(
+    List<Map<String, Object?>> pending,
+    String accountId,
+  ) => pending.where(
+    (item) =>
+        item['account_id'] == accountId &&
+        (item['kind'] == null ||
+            item['kind'] == 'playback_report_v1' ||
+            item['kind'] == 'lesson_opened_v1'),
+  );
+
+  @override
+  bool _ownsOutbox(String baseUrl, String accountId) =>
+      ref.mounted &&
+      state.authenticated &&
+      state.settings.normalizedBaseUrl == baseUrl &&
+      state.account!.id == accountId;
+
   Future<void> _flushPendingReports() async {
     if (!state.authenticated || (!_secrets.canStore && !_web.available)) return;
     final generation = _generation;
     final settings = state.settings;
     final baseUrl = settings.normalizedBaseUrl;
     final accountId = state.account!.id;
-    final pending = await _readOutbox(baseUrl: baseUrl);
-    if (generation != _generation) return;
-    state = state.copyWith(pendingReports: pending.length);
-    final own = pending
-        .where(
-          (item) =>
-              item['account_id'] == accountId &&
-              (item['kind'] == null ||
-                  item['kind'] == 'playback_report_v1' ||
-                  item['kind'] == 'lesson_opened_v1'),
-        )
-        .take(5)
-        .toList();
-    if (own.isEmpty) return;
+    bool current() =>
+        generation == _generation && _ownsOutbox(baseUrl, accountId);
+    final pending = await OciServeOutboxMutex.serialized(
+      baseUrl,
+      () => _readOutbox(baseUrl: baseUrl),
+    );
+    if (!_ownsOutbox(baseUrl, accountId)) return;
+    final own = _reportsFor(pending, accountId);
+    state = state.copyWith(pendingReports: own.length);
+    if (own.isEmpty || !current()) return;
     final access = await _accessToken();
-    if (generation != _generation) return;
+    if (!current()) return;
     final gateway = _gatewayFactory(settings);
     final currentAccount = await gateway.me(access);
-    if (generation != _generation || currentAccount.id != accountId) return;
+    if (!current() || currentAccount.id != accountId) return;
     state = state.copyWith(account: currentAccount);
     final sent = <Map<String, Object?>>{};
-    for (final item in own) {
+    for (final item in own.take(5)) {
+      if (!current()) return;
       final organizationId = item['organization_id'] as String? ?? '';
       if (!currentAccount.activeMemberships.any(
         (membership) => membership.organizationId == organizationId,
@@ -83,7 +100,7 @@ mixin _OciServeOutboxMethods on OciServeNotifierBase {
         );
       }
     }
-    if (generation != _generation) return;
+    if (!current()) return;
     final sentEncoded = sent.map(jsonEncode).toSet();
     final remaining = await OciServeOutboxMutex.serialized(baseUrl, () async {
       final latest = await _readOutbox(baseUrl: baseUrl);
@@ -93,8 +110,10 @@ mixin _OciServeOutboxMethods on OciServeNotifierBase {
       await _writeOutbox(kept, baseUrl: baseUrl);
       return kept;
     });
-    if (generation != _generation) return;
-    state = state.copyWith(pendingReports: remaining.length);
+    if (!_ownsOutbox(baseUrl, accountId)) return;
+    state = state.copyWith(
+      pendingReports: _reportsFor(remaining, accountId).length,
+    );
   }
 
   @override
@@ -130,20 +149,26 @@ mixin _OciServeOutboxMethods on OciServeNotifierBase {
   /// "les geopend" (`lesson_opened_v1`) — beide gaan mee bij de volgende
   /// geslaagde flush.
   @override
-  Future<void> _enqueueRaw(Map<String, Object?> item) =>
-      OciServeOutboxMutex.serialized(
-        state.settings.normalizedBaseUrl,
-        () async {
-          final pending = await _readOutbox();
-          if (pending.length >= 100) {
-            state = state.copyWith(warningCode: 'outbox_full');
-            throw const OciServeException('outbox_full');
-          }
-          pending.add(item);
-          await _writeOutbox(pending);
-          state = state.copyWith(pendingReports: pending.length);
-        },
-      );
+  Future<void> _enqueueRaw(Map<String, Object?> item) {
+    final baseUrl = state.settings.normalizedBaseUrl;
+    final accountId = state.account!.id;
+    return OciServeOutboxMutex.serialized(baseUrl, () async {
+      final pending = await _readOutbox(baseUrl: baseUrl);
+      if (pending.length >= 100) {
+        if (_ownsOutbox(baseUrl, accountId)) {
+          state = state.copyWith(warningCode: 'outbox_full');
+        }
+        throw const OciServeException('outbox_full');
+      }
+      pending.add(item);
+      await _writeOutbox(pending, baseUrl: baseUrl);
+      if (_ownsOutbox(baseUrl, accountId)) {
+        state = state.copyWith(
+          pendingReports: _reportsFor(pending, accountId).length,
+        );
+      }
+    });
+  }
 
   @override
   Future<List<Map<String, Object?>>> _readOutbox({String? baseUrl}) async {

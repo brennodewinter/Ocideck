@@ -166,7 +166,7 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
   /// aanroepen en zelf in dit bestand leven.
   Future<void> _auditOciDeckLogin(OciServeApi gateway, String accessToken);
   Future<void> _auditLessonOpened({
-    required String organizationId,
+    required LearningSessionRef session,
     required OciServeFeedItem lesson,
     required String accessToken,
   });
@@ -175,6 +175,7 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
   /// Abstract op de basis omdat `login()`, `saveSettings()`, de activatie-
   /// flow en de account-methods ze aanroepen terwijl de wachtrij zelf in
   /// een eigen part-bestand woont.
+  bool _ownsOutbox(String baseUrl, String accountId);
   void _flushInBackground();
   Future<void> _enqueue(
     String organizationId,
@@ -202,11 +203,12 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
         accountId: state.account?.id,
         access: _tokens?.accessToken,
       );
-    }
-    if (serverChanged) {
       final pending = old.normalizedBaseUrl.isEmpty
           ? const <Map<String, Object?>>[]
-          : await _readOutbox(baseUrl: old.normalizedBaseUrl);
+          : await OciServeOutboxMutex.serialized(
+              old.normalizedBaseUrl,
+              () => _readOutbox(baseUrl: old.normalizedBaseUrl),
+            );
       if (pending.isNotEmpty && !discardPendingReports) {
         state = state.copyWith(warningCode: 'pending_reports_not_discarded');
         throw const OciServeException('pending_reports_not_discarded');
@@ -416,12 +418,6 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
     try {
       await _secretWriteInFlight;
       await _clearLocalSession(settings, clearOutbox: false);
-      final pending = await _readOutbox();
-      state = state.copyWith(
-        pendingReports: pending.length,
-        warningCode: pending.isEmpty ? null : 'pending_reports_preserved',
-        clearWarning: pending.isEmpty,
-      );
       return true;
     } catch (error, stack) {
       logError('OciServe: lokale sessie wissen', error.runtimeType, stack);
@@ -674,6 +670,8 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
     open,
   }) async {
     _requireMembership(organizationId);
+    final serverUrl = state.settings.normalizedBaseUrl;
+    final accountId = state.account!.id;
     final access = await _accessToken();
     final gateway = _gatewayFactory(state.settings);
     final grant = await gateway.startLessonSession(
@@ -683,8 +681,8 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
       lessonId: lesson.lessonId,
     );
     final session = LearningSessionRef(
-      serverUrl: state.settings.normalizedBaseUrl,
-      accountId: state.account!.id,
+      serverUrl: serverUrl,
+      accountId: accountId,
       organizationId: organizationId,
       enrollmentId: lesson.enrollmentId,
       courseVersionId: lesson.versionId,
@@ -714,7 +712,7 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
         // belandt.
         unawaited(
           _auditLessonOpened(
-            organizationId: organizationId,
+            session: session,
             lesson: lesson,
             accessToken: access,
           ),

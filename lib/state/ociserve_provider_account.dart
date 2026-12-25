@@ -32,11 +32,12 @@ mixin _OciServeAccountMethods on OciServeNotifierBase {
   /// blokkeert het afspelen nooit.
   @override
   Future<void> _auditLessonOpened({
-    required String organizationId,
+    required LearningSessionRef session,
     required OciServeFeedItem lesson,
     required String accessToken,
   }) async {
-    if (!state.authenticated) return;
+    bool current() => _ownsOutbox(session.serverUrl, session.accountId);
+    if (!current()) return;
     // Eén sleutel voor de eerste call én de herhaling. Een nieuwe sleutel
     // zou dezelfde opening een tweede keer laten tellen.
     final idempotencyKey = _uuid.v4();
@@ -44,7 +45,7 @@ mixin _OciServeAccountMethods on OciServeNotifierBase {
       await _nonInteractive(
         () => _gatewayFactory(state.settings).markLessonOpened(
           accessToken: accessToken,
-          organizationId: organizationId,
+          organizationId: session.organizationId,
           versionId: lesson.versionId,
           lessonId: lesson.lessonId,
           idempotencyKey: idempotencyKey,
@@ -54,8 +55,10 @@ mixin _OciServeAccountMethods on OciServeNotifierBase {
       logError('OciServe: geopende les registreren', error.runtimeType, stack);
       // Een 4xx is een afwijzing, geen transportstoring. Die mag de
       // wachtrij niet blijven vergiftigen.
-      if (state.authenticated && _lessonOpenShouldQueue(error)) {
-        await _enqueueLessonOpened(organizationId, lesson, idempotencyKey);
+      // Een laat antwoord op de vorige sessie hoort nooit bij het
+      // account dat nu is aangemeld.
+      if (current() && _lessonOpenShouldQueue(error)) {
+        await _enqueueLessonOpened(session, lesson, idempotencyKey);
       }
     }
   }
@@ -67,15 +70,15 @@ mixin _OciServeAccountMethods on OciServeNotifierBase {
   }
 
   Future<void> _enqueueLessonOpened(
-    String organizationId,
+    LearningSessionRef session,
     OciServeFeedItem lesson,
     String idempotencyKey,
   ) async {
     try {
       await _enqueueRaw({
         'kind': 'lesson_opened_v1',
-        'account_id': state.account?.id ?? '',
-        'organization_id': organizationId,
+        'account_id': session.accountId,
+        'organization_id': session.organizationId,
         'version_id': lesson.versionId,
         'lesson_id': lesson.lessonId,
         // De sleutel reist mee in de wachtrij: een herzending van dezelfde
