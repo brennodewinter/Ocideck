@@ -621,7 +621,9 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       );
       if (!shared) {
         try {
-          final pending = await DiskTraces().pendingGitWorkFor(scope);
+          final pending = await ref
+              .read(settingsProvider.notifier)
+              .pendingGitWorkFor(scope);
           if (!mounted) return;
           if (pending.isNotEmpty) {
             final go = await _confirmDiscardPendingWork(context, pending);

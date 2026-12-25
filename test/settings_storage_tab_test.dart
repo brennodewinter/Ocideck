@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -562,6 +563,8 @@ void main() {
     'wisfout en opnieuw proberen',
     'nieuw werk vóór Opslaan',
     'bijgewerkt concept vóór Opslaan',
+    if (!kIsWeb) 'gewijzigd bestand vóór Opslaan',
+    if (!kIsWeb) 'annuleren op schijf',
   ]) {
     testWidgets('los Git-concept na bevestiging en $outcome', (tester) async {
       const repo = GitRepoConfig(
@@ -574,13 +577,23 @@ void main() {
       final draft = 'git_draft::${repo.storageSlug}::decks/los';
       final lateDraft = outcome.startsWith('nieuw');
       final changed = outcome.endsWith('vóór Opslaan');
-      if (!lateDraft) await prefs.setString(draft, '{}');
+      final onDisk =
+          outcome.contains('bestand') || outcome.endsWith('op schijf');
+      if (!lateDraft && !onDisk) await prefs.setString(draft, '{}');
       final failOnce = outcome.startsWith('wisfout');
-      final save = outcome != 'annuleren';
+      final save = !outcome.startsWith('annuleren');
       final support = Directory.systemTemp.createTempSync(
         'ocideck_git_settings_',
       );
       addTearDown(() => support.deleteSync(recursive: true));
+      final file = File(
+        '${support.path}/git_mirror/${repo.storageSlug}/decks/los/deck.md',
+      );
+      if (onDisk) {
+        file.parent.createSync(recursive: true);
+        file.writeAsStringSync('eerste');
+      }
+      bool hasDraft() => onDisk ? file.existsSync() : prefs.containsKey(draft);
       await openSettings(
         tester,
         overrides: [
@@ -593,17 +606,33 @@ void main() {
         ],
       );
       final remove = find.byTooltip('Verbinding verwijderen');
-      await tapVisible(tester, remove);
+      Future<void> requestRemoval() async {
+        await tapVisible(tester, remove);
+        await pumpUntil(
+          tester,
+          () =>
+              find.text('Toch verwijderen').evaluate().isNotEmpty ||
+              remove.evaluate().isEmpty,
+        );
+      }
+
+      await requestRemoval();
       if (!lateDraft) {
         expect(find.textContaining('decks/los'), findsOneWidget);
         await tapVisible(tester, find.text('Verbinding behouden'));
         expect(remove, findsOneWidget);
-        expect(prefs.containsKey(draft), isTrue);
-        await tapVisible(tester, remove);
+        expect(hasDraft(), isTrue);
+        await requestRemoval();
         await tapVisible(tester, find.text('Toch verwijderen'));
-        expect(prefs.containsKey(draft), isTrue);
+        expect(hasDraft(), isTrue);
       }
-      if (changed) await prefs.setString(draft, '{"deck.md":"later"}');
+      if (changed) {
+        if (onDisk) {
+          file.writeAsStringSync('tweede');
+        } else {
+          await prefs.setString(draft, '{"deck.md":"later"}');
+        }
+      }
       final action = find.descendant(
         of: find.byKey(const Key('settings-footer')),
         matching: find.text(save ? 'Opslaan' : 'Annuleren'),
@@ -613,24 +642,35 @@ void main() {
         'Verwijderen is niet gelukt. Probeer het opnieuw.',
       );
       if (changed) {
+        await pumpUntil(
+          tester,
+          () => find
+              .text('Er wacht nog werk dat niet verstuurd is')
+              .evaluate()
+              .isNotEmpty,
+        );
         expect(
           find.text('Er wacht nog werk dat niet verstuurd is'),
           findsOneWidget,
         );
-        expect(prefs.getString(draft), '{"deck.md":"later"}');
+        if (onDisk) {
+          expect(file.readAsStringSync(), 'tweede');
+        } else {
+          expect(prefs.getString(draft), '{"deck.md":"later"}');
+        }
         expect(
           jsonDecode(prefs.getString('storageConnections')!) as List,
           hasLength(1),
         );
         await tapVisible(tester, find.text('OK'));
-        await tapVisible(tester, remove);
+        await requestRemoval();
         expect(find.textContaining('decks/los'), findsOneWidget);
         await tapVisible(tester, find.text('Toch verwijderen'));
         await tapVisible(tester, action);
       }
       if (failOnce) {
         expect(error, findsOneWidget);
-        expect(prefs.containsKey(draft), isTrue);
+        expect(hasDraft(), isTrue);
         expect(
           jsonDecode(prefs.getString('storageConnections')!) as List,
           hasLength(1),
@@ -645,7 +685,7 @@ void main() {
             error.evaluate().isNotEmpty,
       );
       expect(error, findsNothing);
-      expect(prefs.containsKey(draft), !save);
+      expect(hasDraft(), !save);
       final stored = jsonDecode(prefs.getString('storageConnections')!) as List;
       expect(stored.length, save ? 0 : 1);
     });

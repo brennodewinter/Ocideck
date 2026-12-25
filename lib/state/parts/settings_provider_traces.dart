@@ -165,6 +165,10 @@ extension SettingsTraces on SettingsNotifier {
     });
   }
 
+  /// Bekijk dezelfde werkkopie die bij het opslaan wordt opgeruimd.
+  Future<PendingGitWork> pendingGitWorkFor(String scope) =>
+      _diskTraces.pendingGitWorkFor(scope);
+
   /// Hoeveel nog niet gepushte commits er in totaal wachten, over alle repo's.
   ///
   /// De vraag vóór [resetToInitialState]: die gooit élke werkkopie weg.

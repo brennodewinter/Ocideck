@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/models/git_settings.dart';
 import 'package:ocideck/models/storage_connection.dart';
 import 'package:ocideck/services/disk_traces.dart';
+import 'package:ocideck/services/git/draft_store_io.dart';
 import 'package:ocideck/services/git/draft_store_web.dart';
 import 'package:ocideck/services/git/outbox.dart';
 import 'package:ocideck/services/secret_store.dart';
@@ -71,6 +72,99 @@ void main() {
     return notifier;
   }
 
+  const localPath = 'decks/plan/deck.md';
+  const assetPath = 'decks/plan/images/nieuw.png';
+  Future<File> writeLocal(
+    String slug, {
+    String text = 'A',
+    bool withAsset = false,
+  }) async {
+    final root = Directory('${support.path}/git_mirror/$slug');
+    await FileDraftStore(baseDir: root).writeDeck(commit.deckDir, {
+      localPath: Uint8List.fromList(text.codeUnits),
+      if (withAsset) assetPath: Uint8List.fromList([0, 255, 17]),
+    });
+    return File('${root.path}/$localPath');
+  }
+
+  test(
+    'een lokaal concept zonder opdracht vereist eigen toestemming',
+    () async {
+      final notifier = await configure();
+      // De app stopte na het schrijven van de tekst maar vóór het inplannen.
+      final draft = await writeLocal(scope);
+      final other = await writeLocal('${scope}0', text: 'Andere repo');
+      final work = await traces.pendingGitWorkFor(scope);
+      expect(await notifier.setConnections(const []), isFalse);
+      expect(notifier.state.connections.single.id, connection.id);
+      expect(await draft.readAsString(), 'A');
+      expect(work.commits, isEmpty);
+      expect(work.otherDecks, {commit.deckDir});
+
+      expect(
+        await notifier.setConnections(
+          const [],
+          confirmedGitWork: {scope: work},
+        ),
+        isTrue,
+      );
+      expect(notifier.state.connections, isEmpty);
+      expect(await draft.exists(), isFalse);
+      expect(await other.readAsString(), 'Andere repo');
+    },
+  );
+
+  for (final change in [
+    'een nieuwe afbeelding',
+    'een verwijderde afbeelding',
+    'gewijzigde tekst',
+  ]) {
+    final asset = change == 'een nieuwe afbeelding';
+    test('bestaande opdracht geeft geen toestemming voor $change', () async {
+      final notifier = await configure();
+      final draft = await writeLocal(
+        scope,
+        withAsset: change == 'een verwijderde afbeelding',
+      );
+      final stamp = await draft.lastModified();
+      final queue = Outbox(scope: scope);
+      await queue.enqueue(commit);
+      final approved = await traces.pendingGitWorkFor(scope);
+      expect(approved.commits.single.deckDir, commit.deckDir);
+      expect(approved.otherDecks, isEmpty);
+
+      // De opdracht blijft gelijk, evenals de lengte en tijd van deck.md.
+      final text = change == 'gewijzigde tekst' ? 'B' : 'A';
+      await writeLocal(scope, text: text, withAsset: asset);
+      await draft.setLastModified(stamp);
+      expect(
+        await notifier.setConnections(
+          const [],
+          confirmedGitWork: {scope: approved},
+        ),
+        isFalse,
+      );
+      expect(notifier.state.connections.single.id, connection.id);
+      expect((await queue.pending()).single.message, commit.message);
+      expect(await draft.readAsString(), text);
+      if (asset) {
+        final image = File('${support.path}/git_mirror/$scope/$assetPath');
+        expect(await image.readAsBytes(), [0, 255, 17]);
+      }
+
+      final current = await traces.pendingGitWorkFor(scope);
+      expect(
+        await notifier.setConnections(
+          const [],
+          confirmedGitWork: {scope: current},
+        ),
+        isTrue,
+      );
+      expect(await queue.isEmpty, isTrue);
+      expect(await draft.parent.exists(), isFalse);
+    });
+  }
+
   test(
     'de laatste verwijzing bepaalt of de gedeelde werkkopie weg mag',
     () async {
@@ -84,14 +178,15 @@ void main() {
       await Outbox(scope: scope).enqueue(commit);
       final clone = Directory('${support.path}/git_clone/$scope')
         ..createSync(recursive: true);
-      final mirror = Directory('${support.path}/git_mirror/$scope')
-        ..createSync(recursive: true);
+      final local = await writeLocal(scope);
+      final mirror = Directory('${support.path}/git_mirror/$scope');
       final userData = File('${support.path}/mijn-eigen-deck.md')..createSync();
       await notifier.removeConnection('een', discardPendingWork: true);
       expect(await drafts.hasDeck(commit.deckDir), isTrue);
       expect(await traces.pendingCommitCount(), 1);
       expect(clone.existsSync(), isTrue);
       expect(mirror.existsSync(), isTrue);
+      expect(await local.readAsString(), 'A');
 
       await notifier.removeConnection('twee', discardPendingWork: true);
       expect(await drafts.hasDeck(commit.deckDir), isFalse);

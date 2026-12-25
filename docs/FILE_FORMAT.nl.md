@@ -195,6 +195,17 @@ wachtrij. Oudere vermeldingen zonder koppeling, andere opslagruimten en
 afzonderlijk bewaarde pakketten onder `browserDeckPackageV1.<id>` blijven
 behouden.
 
+### Git-concepten op de desktop
+
+De lokale REST-werkkopie staat onder `git_mirror/<scope>/` in de map met
+applicatiegegevens. Het concept kan al op schijf staan voordat de opdracht
+de wachtrij bereikt. Bij het verwijderen van de laatste verbinding controleert
+OciDeck ook deze bestanden en bijlagen, zelfs als de wachtrij leeg is.
+De bevestiging geldt voor de bestandsnamen en inhoud van dat moment.
+Verandert het concept, dan vraagt OciDeck bij het opslaan van de instellingen
+opnieuw om bevestiging. De afdrukken voor die vergelijking blijven alleen
+in het geheugen.
+
 ## 2. Markdown-structuur in één oogopslag
 
 ```markdown

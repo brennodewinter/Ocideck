@@ -197,16 +197,22 @@ machine (desktop) or in your browser tab (web). This includes:
   include the text of the deck and can remain in the browser profile even
   when there is no queued change. They have no automatic expiry.
 
-  For browser drafts and queued changes, OciDeck shows the affected decks and any
-  available branch names and commit messages. Choose **Keep connection** to
-  leave the work in place. To discard it, choose **Remove anyway** and save
-  the settings. Cancelling before saving keeps the work. If a browser draft or queued
-  change appears or changes before you save, the connection stays available
-  and you need to confirm again. If cleanup fails, OciDeck reports the failure
-  and you can retry. Some items may already have been removed.
-  Avoid editing in another tab during cleanup. The browser removes items
-  individually. A desktop working copy saved just before a crash can lack a
-  queue entry. Check for local changes before removing a desktop connection.
+  Before removing the last connection, OciDeck shows queued changes,
+  browser drafts and local drafts in the desktop REST working copy. A
+  desktop draft can exist without a queued change if saving was interrupted.
+  Choose **Keep connection** to keep your work. To discard it, choose
+  **Remove anyway** and save the settings. Cancelling leaves the work in place.
+
+  When you save, OciDeck checks for new or changed work. It compares file
+  names and content digests for the desktop drafts, including attachments.
+  These digests stay in memory. A change requires a new confirmation. If
+  OciDeck cannot read the working copy safely or cleanup fails, the connection
+  remains available for a retry. Some items may already have been removed.
+  Avoid editing in another tab or process during cleanup. OciDeck removes
+  items individually. This check covers removing a connection. Check your
+  local Git commits before removing a clone, and back up work separately
+  before resetting the application.
+
   Files in your own folders, separate browser package copies
   and account credentials in the keychain remain available.
 

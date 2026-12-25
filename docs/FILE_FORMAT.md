@@ -190,6 +190,16 @@ the settings clears both kinds of entry, including drafts without a queued
 change. Older entries without a scope, other scopes and separately saved
 `browserDeckPackageV1.<id>` packages stay in place.
 
+### Desktop Git drafts
+
+The desktop REST working copy keeps files under `git_mirror/<scope>/` in
+the application support directory. The draft can reach disk before the
+corresponding queue entry. Removing the last connection also checks these
+files, including attachments, even if the queue is empty. The confirmation
+covers the names and contents seen at that point. A changed draft requires
+a new confirmation when saving settings. OciDeck keeps the comparison
+digests in memory only.
+
 ## 2. Markdown Structure at a Glance
 
 ```markdown
