@@ -197,13 +197,16 @@ machine (desktop) or in your browser tab (web). This includes:
   include the text of the deck and can remain in the browser profile even
   when there is no queued change. They have no automatic expiry.
 
-  Before discarding unsent work, OciDeck shows the affected decks and any
+  For browser drafts and queued changes, OciDeck shows the affected decks and any
   available branch names and commit messages. Choose **Keep connection** to
   leave the work in place. To discard it, choose **Remove anyway** and save
-  the settings. Cancelling before saving keeps the work. If a draft or queued
+  the settings. Cancelling before saving keeps the work. If a browser draft or queued
   change appears or changes before you save, the connection stays available
   and you need to confirm again. If cleanup fails, OciDeck reports the failure
   and you can retry. Some items may already have been removed.
+  Avoid editing in another tab during cleanup. The browser removes items
+  individually. A desktop working copy saved just before a crash can lack a
+  queue entry. Check for local changes before removing a desktop connection.
   Files in your own folders, separate browser package copies
   and account credentials in the keychain remain available.
 

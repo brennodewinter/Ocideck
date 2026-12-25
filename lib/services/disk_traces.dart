@@ -78,6 +78,9 @@ class DiskTraces {
     }
   }
 
+  String _version(SharedPreferences prefs, String key) =>
+      sha256.convert(utf8.encode(prefs.getString(key)!)).toString();
+
   /// Ook een losse werkkopie of onleesbare opdracht kan uniek werk zijn.
   Future<PendingGitWork> pendingGitWorkFor(String slug) async {
     final prefs = await SharedPreferences.getInstance();
@@ -93,17 +96,16 @@ class DiskTraces {
       for (final key in _gitKeys(prefs))
         if (key.startsWith('git_outbox::$slug::') ||
             key.startsWith('git_draft::$slug::'))
-          key: sha256.convert(utf8.encode(prefs.getString(key)!)).toString(),
+          key: _version(prefs, key),
     };
     return PendingGitWork._(commits, extra, versions);
   }
 
   /// Ruim alles op wat [connection] op dit apparaat heeft achtergelaten.
   ///
-  /// Weigert wanneer er nog werk in de wachtrij staat en [discardPendingWork]
-  /// niet is gezet: die commits bestaan alleen hier, en ze stil weggooien is
-  /// dataverlies. De aanroeper die de gebruiker heeft gevraagd — en verteld wát
-  /// er verloren gaat — zet de vlag.
+  /// Geef de gebruiker eerst de gelegenheid om wachtend werk te behouden.
+  /// Met [confirmedGitWork] geldt de toestemming alleen voor de versies die
+  /// toen zichtbaar waren. [discardPendingWork] geldt voor de huidige stand.
   ///
   /// Een lokale verbinding wijst naar een map van de gebruiker zélf. Daar blijft
   /// dit vanaf: "verbinding verwijderen" betekent "uit de lijst", niet "gooi
@@ -115,11 +117,13 @@ class DiskTraces {
   Future<TraceRemoval> removeTracesOf(
     StorageConnection connection, {
     bool discardPendingWork = false,
+    PendingGitWork? confirmedGitWork,
   }) async {
     if (connection is! GitConnection) return const TraceRemoval.nothingToDo();
     return removeGitTraces(
       connection.repo.storageSlug,
       discardPendingWork: discardPendingWork,
+      confirmedGitWork: confirmedGitWork,
     );
   }
 
@@ -127,6 +131,7 @@ class DiskTraces {
   Future<TraceRemoval> removeGitTraces(
     String slug, {
     bool discardPendingWork = false,
+    PendingGitWork? confirmedGitWork,
   }) async {
     if (slug.isEmpty) return const TraceRemoval.nothingToDo();
     // Een storageSlug is één mapnaam en mag geen sleutelscheiding bevatten.
@@ -134,16 +139,12 @@ class DiskTraces {
       return const TraceRemoval(cleanupIncomplete: true);
     }
     try {
-      if (!discardPendingWork) {
-        final pending = await pendingGitWorkFor(slug);
-        if (pending.isNotEmpty) {
-          return TraceRemoval(
-            refusedPendingCommits: pending.commits.length,
-            refusedOtherDecks: pending.otherDecks.length,
-          );
-        }
-      }
-      return await _removeGitCopy(slug, discardPendingWork);
+      // Instellingen geeft de daadwerkelijk getoonde versies door. Bij
+      // rechtstreeks weggooien geldt de stand bij de aanroep als grens.
+      final approved =
+          confirmedGitWork ??
+          (discardPendingWork ? await pendingGitWorkFor(slug) : null);
+      return await _removeGitCopy(slug, approved);
     } catch (error) {
       // SharedPreferences wijzigt de cache al vóór de backend antwoordt.
       // Een volgende poging moet het werk dat bleef staan weer kunnen zien.
@@ -159,11 +160,20 @@ class DiskTraces {
 
   Future<TraceRemoval> _removeGitCopy(
     String slug,
-    bool discardPendingWork,
+    PendingGitWork? approved,
   ) async {
     final support = await _support();
     if (support == null && !kIsWeb) {
       return const TraceRemoval(cleanupIncomplete: true);
+    }
+    // Controleer na het opzoeken van de werkkopie opnieuw de werkelijke
+    // browseropslag. Een andere tab kan intussen iets hebben bewaard.
+    final current = await pendingGitWorkFor(slug);
+    if (current.isNotEmpty && (approved == null || !approved.covers(current))) {
+      return TraceRemoval(
+        refusedPendingCommits: current.commits.length,
+        refusedOtherDecks: current.otherDecks.length,
+      );
     }
     final removed = <String>[];
     var cleanupIncomplete = false;
@@ -184,16 +194,27 @@ class DiskTraces {
       );
       return TraceRemoval(removedPaths: removed, cleanupIncomplete: true);
     }
-    if (!discardPendingWork) return TraceRemoval(removedPaths: removed);
+    if (approved == null) return TraceRemoval(removedPaths: removed);
     final prefs = await SharedPreferences.getInstance();
-    if (kIsWeb) await prefs.reload();
-    final drafts = PrefsDraftStore(scope: slug, prefs: prefs);
-    final dirs = await drafts.storedDeckDirs();
-    // Wis een opdracht vóór de tekst. Bij een geweigerde opdrachtverwijdering
-    // blijft de bijbehorende werkkopie zo beschikbaar.
-    final keys = await Outbox(scope: slug, prefs: prefs).clear();
-    for (final dir in dirs) {
-      await drafts.discardDeck(dir);
+    // Wis alleen de goedgekeurde sleutels. Eerst de opdrachten zodat een
+    // geweigerde opdrachtverwijdering de bijbehorende tekst intact laat.
+    var commands = 0;
+    var drafts = 0;
+    for (final prefix in ['git_outbox::', 'git_draft::']) {
+      for (final entry in current._versions.entries) {
+        final key = entry.key;
+        if (!key.startsWith(prefix)) continue;
+        if (kIsWeb) await prefs.reload();
+        if (!prefs.containsKey(key)) continue;
+        if (_version(prefs, key) != entry.value || !await prefs.remove(key)) {
+          throw StateError('Git-werk gewijzigd of niet verwijderd');
+        }
+        if (prefix == 'git_outbox::') {
+          commands++;
+        } else {
+          drafts++;
+        }
+      }
     }
     // Controleer ook de feitelijke opslag, buiten de geheugen-cache om.
     if (!kIsWeb) await prefs.reload();
@@ -202,8 +223,8 @@ class DiskTraces {
     }
     return TraceRemoval(
       removedPaths: removed,
-      removedOutboxKeys: keys,
-      removedDraftKeys: dirs.length,
+      removedOutboxKeys: commands,
+      removedDraftKeys: drafts,
     );
   }
 

@@ -57,15 +57,10 @@ extension SettingsNotifierConnections on SettingsNotifier {
     for (final connection in gone.whereType<GitConnection>()) {
       final scope = connection.repo.storageSlug;
       if (!retained.add(scope)) continue;
-      final confirmed = confirmedGitWork[scope];
-      if (confirmed != null &&
-          !confirmed.covers(await _diskTraces.pendingGitWorkFor(scope))) {
-        return false;
-      }
       final removal = await _diskTraces.removeTracesOf(
         connection,
-        discardPendingWork:
-            confirmed != null || discardPendingWorkFor.contains(connection.id),
+        discardPendingWork: discardPendingWorkFor.contains(connection.id),
+        confirmedGitWork: confirmedGitWork[scope],
       );
       if (removal.refused) return false;
       if (removal.cleanupIncomplete) {
