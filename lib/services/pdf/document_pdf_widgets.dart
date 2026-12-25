@@ -165,7 +165,9 @@ class DocumentPdfWidgets {
         widgets.add(_widget(block, tight: tight));
       }
       final spacing = _spaceAfter(block, tight: tight);
-      if (spacing > 0 && index + 1 < blocks.length) {
+      // Een los tussenstuk dat op het volgende blad belandt, zou daar
+      // vóór de harde paginaovergang een leeg blad met alleen het logo maken.
+      if (spacing > 0 && next != null && next is! PdfPageBreakBlock) {
         widgets.add(pw.SizedBox(height: spacing));
       }
     }

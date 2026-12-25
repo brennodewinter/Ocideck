@@ -102,6 +102,26 @@ void main() {
     expect(pdfPageCount(two), 2);
   });
 
+  test(
+    'een vol blad met logo laat geen leeg blad voor de volgende sectie',
+    () async {
+      // Met de kopband passen deze regels nog net op één A6. De witruimte
+      // voor een volgende alinea zou op een nieuw blad terechtkomen.
+      final text = List.filled(12, 'Regel.').join('\n\n');
+      final bytes = await render(
+        '$text\n\n---\n\nVervolg',
+        pageSize: const PageSizeSpec(series: PaperSeries.a, number: 6),
+        chrome: DocumentPdfChrome(
+          logo: File('assets/images/librekat-logo.png').readAsBytesSync(),
+          logoAtTop: true,
+        ),
+      );
+      expect(pdfPageCount(bytes), 2);
+      expect(pdfDrawnImageBoxes(bytes), hasLength(2));
+      expect(pdfVisibleTextPerPage(bytes).last, contains('Vervolg'));
+    },
+  );
+
   test('de koppen staan in de bladwijzerboom', () async {
     final bytes = await render('# Hoofdstuk\n\ntekst\n\n## Deel\n\ntekst\n');
     expect(pdfOutlineTitles(bytes), containsAll(['Hoofdstuk', 'Deel']));
