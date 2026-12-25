@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, mapEquals;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,6 +13,8 @@ import '../utils/log.dart';
 import 'asset_staging.dart';
 import 'git/draft_store_web.dart' show PrefsDraftStore;
 import 'git/outbox.dart';
+
+part 'git/local_draft_snapshot.dart';
 
 /// Wat er van OciDeck op déze schijf achterblijft, en hoe je het weghaalt.
 ///
@@ -83,13 +85,35 @@ class DiskTraces {
 
   /// Ook een losse werkkopie of onleesbare opdracht kan uniek werk zijn.
   Future<PendingGitWork> pendingGitWorkFor(String slug) async {
+    return _pendingGitWorkFor(slug, await _support());
+  }
+
+  Future<PendingGitWork> _pendingGitWorkFor(
+    String slug,
+    Directory? support,
+  ) async {
+    if (slug.isEmpty ||
+        slug == '.' ||
+        slug == '..' ||
+        RegExp(r'[:/\\]').hasMatch(slug)) {
+      throw ArgumentError('Ongeldige Git-werkmap');
+    }
+    if (support == null && !kIsWeb) {
+      throw const FileSystemException('App-map niet beschikbaar');
+    }
+    final local = support == null
+        ? null
+        : await _LocalDraftSnapshot.read(support, slug);
     final prefs = await SharedPreferences.getInstance();
     if (kIsWeb) await prefs.reload();
     final queue = Outbox(scope: slug, prefs: prefs);
     final drafts = PrefsDraftStore(scope: slug, prefs: prefs);
     final commits = await queue.pending();
-    final extra = {...queue.corruptDeckDirs, ...await drafts.storedDeckDirs()}
-      ..removeAll(commits.map((commit) => commit.deckDir));
+    final extra = {
+      ...?local?.decks,
+      ...queue.corruptDeckDirs,
+      ...await drafts.storedDeckDirs(),
+    }..removeAll(commits.map((commit) => commit.deckDir));
     // Een bevestiging geldt alleen voor de versies die toen zichtbaar waren.
     // Bewaar geen concepttekst in de bevestiging.
     final versions = {
@@ -98,7 +122,7 @@ class DiskTraces {
             key.startsWith('git_draft::$slug::'))
           key: _version(prefs, key),
     };
-    return PendingGitWork._(commits, extra, versions);
+    return PendingGitWork._(commits, extra, versions, local);
   }
 
   /// Ruim alles op wat [connection] op dit apparaat heeft achtergelaten.
@@ -134,10 +158,6 @@ class DiskTraces {
     PendingGitWork? confirmedGitWork,
   }) async {
     if (slug.isEmpty) return const TraceRemoval.nothingToDo();
-    // Een storageSlug is één mapnaam en mag geen sleutelscheiding bevatten.
-    if (slug == '.' || slug == '..' || RegExp(r'[:/\\]').hasMatch(slug)) {
-      return const TraceRemoval(cleanupIncomplete: true);
-    }
     try {
       // Instellingen geeft de daadwerkelijk getoonde versies door. Bij
       // rechtstreeks weggooien geldt de stand bij de aanroep als grens.
@@ -163,12 +183,8 @@ class DiskTraces {
     PendingGitWork? approved,
   ) async {
     final support = await _support();
-    if (support == null && !kIsWeb) {
-      return const TraceRemoval(cleanupIncomplete: true);
-    }
-    // Controleer na het opzoeken van de werkkopie opnieuw de werkelijke
-    // browseropslag. Een andere tab kan intussen iets hebben bewaard.
-    final current = await pendingGitWorkFor(slug);
+    // Vergelijk de inhoud bij het opslaan met de getoonde versies.
+    final current = await _pendingGitWorkFor(slug, support);
     if (current.isNotEmpty && (approved == null || !approved.covers(current))) {
       return TraceRemoval(
         refusedPendingCommits: current.commits.length,
@@ -176,25 +192,27 @@ class DiskTraces {
       );
     }
     final removed = <String>[];
-    var cleanupIncomplete = false;
     if (support != null) {
-      for (final name in const [cloneDirName, mirrorDirName]) {
-        final dir = Directory(p.join(support.path, name, slug));
-        final existed = await dir.exists();
-        if (await _deleteDir(dir)) {
-          removed.add(dir.path);
-        } else if (existed) {
-          cleanupIncomplete = true;
+      final clone = await _gitDirectory(support, cloneDirName, slug);
+      final local = current._local;
+      if (local != null) {
+        await local.remove();
+        removed.add(local.root.path);
+      }
+      if (clone != null) {
+        if (!await _deleteDir(clone)) {
+          return TraceRemoval(removedPaths: removed, cleanupIncomplete: true);
         }
+        removed.add(clone.path);
       }
     }
-    if (cleanupIncomplete) {
-      logWarning(
-        'DiskTraces: opruimen van $slug is niet volledig gelukt; wachtrij blijft bewaard',
+    if (approved == null) {
+      final latest = await _pendingGitWorkFor(slug, support);
+      return TraceRemoval(
+        removedPaths: removed,
+        cleanupIncomplete: latest.isNotEmpty,
       );
-      return TraceRemoval(removedPaths: removed, cleanupIncomplete: true);
     }
-    if (approved == null) return TraceRemoval(removedPaths: removed);
     final prefs = await SharedPreferences.getInstance();
     // Wis alleen de goedgekeurde sleutels. Eerst de opdrachten zodat een
     // geweigerde opdrachtverwijdering de bijbehorende tekst intact laat.
@@ -475,14 +493,25 @@ class DiskTraces {
 
 /// Toon ook de deckmappen waarvoor geen leesbare verzendopdracht bestaat.
 class PendingGitWork {
-  const PendingGitWork._(this.commits, this.otherDecks, this._versions);
+  const PendingGitWork._(
+    this.commits,
+    this.otherDecks,
+    this._versions,
+    this._local,
+  );
+  final _LocalDraftSnapshot? _local;
   final Map<String, String> _versions;
 
   /// Een eerdere, gedeeltelijk geslaagde wisactie mag opnieuw. Voor
   /// toegevoegd of gewijzigd werk is een nieuwe toestemming nodig.
-  bool covers(PendingGitWork current) => current._versions.entries.every(
-    (entry) => _versions[entry.key] == entry.value,
-  );
+  bool covers(PendingGitWork current) =>
+      mapEquals(
+        _local?._files ?? const {},
+        current._local?._files ?? const {},
+      ) &&
+      current._versions.entries.every(
+        (entry) => _versions[entry.key] == entry.value,
+      );
 
   final List<PendingCommit> commits;
   final Set<String> otherDecks;

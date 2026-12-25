@@ -51,14 +51,20 @@ void main() {
       GitConnection(id: 'c1', name: 'Klant', repo: config);
 
   test(
-    'een git-verbinding verwijderen neemt de sporen op schijf mee',
+    'een Git-verbinding verwijderen neemt de bevestigde werkkopie mee',
     () async {
       workingCopy('git_clone', slug);
       workingCopy('git_mirror', slug);
 
-      final report = await traces.removeTracesOf(connection());
+      final work = await traces.pendingGitWorkFor(slug);
+      expect(work.otherDecks, {'decks/kwartaal'});
+      final report = await traces.removeTracesOf(
+        connection(),
+        confirmedGitWork: work,
+      );
 
       expect(report.refused, isFalse);
+      expect(report.cleanupIncomplete, isFalse);
       expect(report.removedPaths, hasLength(2));
       expect(
         Directory('${support.path}/git_clone/$slug').existsSync(),
@@ -69,6 +75,61 @@ void main() {
         isFalse,
       );
     },
+  );
+
+  test('lege mappen vragen geen toestemming voor een concept', () async {
+    final dir = Directory('${support.path}/git_mirror/$slug/decks/leeg/images')
+      ..createSync(recursive: true);
+    expect((await traces.pendingGitWorkFor(slug)).isNotEmpty, isFalse);
+    final report = await traces.removeTracesOf(connection());
+    expect(report.refused, isFalse);
+    expect(report.cleanupIncomplete, isFalse);
+    expect(dir.existsSync(), isFalse);
+  });
+
+  test('een link na de bevestiging laat de tekst en opdracht intact', () async {
+    final dir = workingCopy('git_mirror', slug);
+    final queue = Outbox(scope: slug);
+    await queue.enqueue(
+      const PendingCommit(
+        deckDir: 'decks/kwartaal',
+        branch: 'main',
+        message: 'lokaal',
+        baseSha: 'abc',
+      ),
+    );
+    final approved = await traces.pendingGitWorkFor(slug);
+    final outside = File('${temp.path}/gegevens')
+      ..writeAsStringSync('andere map');
+    Link('${dir.path}/gegevens').createSync(outside.path);
+    final report = await traces.removeTracesOf(
+      connection(),
+      confirmedGitWork: approved,
+    );
+    expect(report.cleanupIncomplete, isTrue);
+    expect(await queue.pending(), hasLength(1));
+    expect(
+      await File('${dir.path}/deck.md').readAsString(),
+      '# Klantgegevens\n',
+    );
+    expect(await outside.readAsString(), 'andere map');
+  }, skip: Platform.isWindows);
+
+  test(
+    'een omgeleide git_mirror laat bestanden buiten de app-map staan',
+    () async {
+      final outside = Directory('${temp.path}/$slug/decks/kwartaal')
+        ..createSync(recursive: true);
+      final file = File('${outside.path}/deck.md')..writeAsStringSync('eigen');
+      Link('${support.path}/git_mirror').createSync(temp.path);
+      final report = await traces.removeTracesOf(
+        connection(),
+        discardPendingWork: true,
+      );
+      expect(report.cleanupIncomplete, isTrue);
+      expect(await file.readAsString(), 'eigen');
+    },
+    skip: Platform.isWindows,
   );
 
   test('de wachtrij-sleutels van die repo verdwijnen mee', () async {
