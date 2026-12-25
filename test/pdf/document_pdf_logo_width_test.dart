@@ -24,6 +24,8 @@ import 'package:ocideck/services/privacy/privacy_regions.dart';
 import 'pdf_text_probe.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   const labels = DocumentPdfLabels(
     footnotesTitle: 'Noten',
     mathLabel: 'formule',
@@ -46,7 +48,7 @@ void main() {
     img.encodePng(img.Image(width: 2, height: 16)),
   );
 
-  Future<Uint8List> pdfWithLogo(ThemeProfile theme, Uint8List logo) async {
+  Future<Uint8List> pdfWithLogo(ThemeProfile theme, [Uint8List? logo]) async {
     final bundle = await buildDocumentExportBundle(
       '# Offerte\n\nEen alinea tekst.\n',
       projectPath: null,
@@ -60,11 +62,34 @@ void main() {
     final result = await buildDocumentExportPdf(
       bundle,
       labels: labels,
-      embedImage: (source) async =>
-          'data:image/png;base64,${base64Encode(logo)}',
+      embedImage: logo == null
+          ? null
+          : (source) async => 'data:image/png;base64,${base64Encode(logo)}',
     );
     return result.bytes;
   }
+
+  test('LibreKAT tekent het gebundelde logo zonder projectmap', () async {
+    final pdf = await pdfWithLogo(ThemeProfile.libreKat);
+    final (width, height) = pdfDrawnImageBoxes(pdf).single;
+    expect(width, greaterThan(0));
+    expect(height, closeTo(width, 0.1));
+  });
+
+  test('een eigen documentlogo gaat voor het LibreKAT-logo', () async {
+    final theme = ThemeProfile.libreKat.copyWith(documentLogoPath: 'eigen.png');
+    final pdf = await pdfWithLogo(theme, wideLogo);
+    final (width, height) = pdfDrawnImageBoxes(pdf).single;
+    expect(width / height, closeTo(8, 0.1));
+  });
+
+  test('een leeg of onbekend bundelpad levert geen logo op', () async {
+    for (final path in ['', 'asset:assets/images/ontbreekt.png']) {
+      final theme = ThemeProfile.libreKat.copyWith(documentLogoPath: path);
+      final pdf = await pdfWithLogo(theme, wideLogo);
+      expect(pdfDrawnImageBoxes(pdf), isEmpty, reason: path);
+    }
+  });
 
   test('het standaardprofiel tekent het logo een duim breed', () async {
     // Geen documentLogoSize → terugval op logoSize 96 px = 72 pt.
