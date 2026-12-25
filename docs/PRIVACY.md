@@ -244,6 +244,20 @@ the current app session only. Logout removes the token but preserves unsent
 progress for a later authenticated retry; *Reset everything to its initial
 state* removes both. Access tokens remain in memory.
 
+**OciServe calendar subscriptions.** OciDeck shows the private feed link once.
+If you copy it, the system clipboard and your calendar app may keep a copy.
+OciDeck saves only the expiry date in local preferences. A hash of the server,
+account and organisation identifies the entry. Someone with access to the
+device or browser profile can read the date. Hashing does not encrypt it.
+
+Signing out hides the date and link. Signing back in to the same account,
+server and organisation restores the date while it is valid. Renewing the
+link replaces the date. Revoking the link here removes it. OciDeck clears
+expired dates and older entries with no known owner when it starts the
+eLearning connection or reads a subscription date. *Reset everything to its
+initial state* clears all these dates on this device. To stop the feed on
+the server, revoke the link before resetting.
+
 ### Face detection in slide images
 
 When the privacy check is on, OciDeck looks at the images on your slides to see

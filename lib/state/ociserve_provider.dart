@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ociserve_file_contract/ociserve_file_contract.dart'
     show CatalogEntry;
@@ -133,6 +134,7 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
     OciServeSettings settings;
     try {
       final prefs = await SharedPreferences.getInstance();
+      await _cleanCalendarPrefs(prefs);
       final raw = prefs.getString(kOciServeSettingsKey);
       settings = raw == null
           ? const OciServeSettings()
@@ -426,9 +428,8 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
     }
   }
 
-  /// Wist na de algemene resetbevestiging ook OciServe-instellingen en de
-  /// versleutelde voortgangswachtrij. Zo blijft deze notifier de enige eigenaar
-  /// van OciServe-opslag.
+  /// Wist na de algemene resetbevestiging ook de OciServe-instellingen,
+  /// de versleutelde voortgangswachtrij en alle lokale agendadatums.
   Future<bool> resetLocalData() async {
     if (_web.available && state.settings.isConfigured) {
       try {
@@ -467,6 +468,7 @@ abstract class OciServeNotifierBase extends Notifier<OciServeState> {
       }
       await _secretWriteInFlight;
       await _clearLocalSession(settings, clearOutbox: true);
+      await _cleanCalendarPrefs(prefs, reset: true);
       await prefs.remove(kOciServeSettingsKey);
       state = const OciServeState(status: OciServeStatus.signedOut);
       return true;

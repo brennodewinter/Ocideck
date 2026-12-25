@@ -481,7 +481,7 @@ void main() {
 
   group('agenda-abonnement (#2427)', () {
     test('de feed-URL wordt nooit bewaard, alleen de verloopdatum', () async {
-      final expires = DateTime.utc(2027, 1, 1);
+      final expires = DateTime.now().toUtc().add(const Duration(days: 30));
       api.handlers[#issueCalendarSubscription] = (_) async => (
         feedUrl: Uri.parse('https://learn.example/feed/geheim'),
         expiresAt: expires,
@@ -514,7 +514,7 @@ void main() {
       () async {
         api.handlers[#issueCalendarSubscription] = (_) async => (
           feedUrl: Uri.parse('https://learn.example/feed/x'),
-          expiresAt: DateTime.utc(2027, 1, 1),
+          expiresAt: DateTime.now().toUtc().add(const Duration(days: 30)),
         );
         api.handlers[#revokeCalendarSubscription] = (_) async =>
             throw const OciServeException('weg', statusCode: 404);
@@ -530,7 +530,7 @@ void main() {
       () async {
         api.handlers[#issueCalendarSubscription] = (_) async => (
           feedUrl: Uri.parse('https://learn.example/feed/x'),
-          expiresAt: DateTime.utc(2027, 1, 1),
+          expiresAt: DateTime.now().toUtc().add(const Duration(days: 30)),
         );
         api.handlers[#revokeCalendarSubscription] = (_) async =>
             throw const OciServeException('stuk', statusCode: 500);

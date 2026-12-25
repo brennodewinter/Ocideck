@@ -3448,6 +3448,17 @@ ASCII password is returned only by the session-opening response, used to decode
 the verified package in memory and then forgotten. The portable export remains
 AE-1 for interoperability with the existing author workflow.
 
+### 7.3 OciServe calendar preferences
+
+Calendar subscriptions add no fields to decks, sidecars or lesson packages.
+OciDeck stores the expiry as a UTC ISO 8601 string in local preferences.
+The key is `ociserve_calendar_sub_expires_v2_` followed by the lowercase
+hexadecimal SHA-256 digest of a compact UTF-8 JSON array containing the
+normalised server base URL, account ID and organisation ID in that order.
+The preference contains neither the feed URL nor its token. Older keys
+without an account binding are discarded. See [Privacy](PRIVACY.md)
+for retention and reset behaviour.
+
 ---
 
 ## 8. Special Per-Slide Comments (Overview)
