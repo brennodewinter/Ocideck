@@ -16,6 +16,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -23,12 +24,16 @@ import '../../models/chart.dart';
 import '../../models/deck.dart' show TlpLevel, TlpLevelX;
 import '../../models/page_size.dart';
 import '../../models/settings.dart' show ThemeProfile;
+import '../../theme/brand_logo.dart';
+import '../../utils/bundled_asset.dart';
+import '../../utils/log.dart';
 import '../document_deck_bridge.dart';
 import '../form_document_blocks.dart';
 import '../document_chrome_template.dart';
 import '../export_bundle.dart';
 import '../export_metadata.dart';
 import '../marp_html_service.dart' show HtmlImageResolver, MarpHtmlService;
+import '../style_logo_bytes.dart';
 import 'document_pdf_blocks.dart';
 import 'document_pdf_font_assets.dart';
 import 'document_pdf_renderer.dart';
@@ -485,8 +490,20 @@ Future<Uint8List?> _resolveLogo(
   HtmlImageResolver? embedImage,
 ) async {
   final path = logoPath?.trim();
-  if (path == null || path.isEmpty || embedImage == null) return null;
-  return _bytesOf(path, embedImage);
+  if (path == null || path.isEmpty) return null;
+  // Het ingebouwde merk hoort bij de app en heeft geen projectmap nodig.
+  if (isBundledAssetPath(path)) {
+    final key = bundledAssetKey(path);
+    if (BrandLogo.forAssetKey(key) == null) return null;
+    try {
+      final data = await rootBundle.load(key);
+      return styleLogoFromBytes(Uint8List.sublistView(data));
+    } catch (e) {
+      logWarning('PDF-export: gebundeld documentlogo niet beschikbaar', e);
+      return null;
+    }
+  }
+  return embedImage == null ? null : _bytesOf(path, embedImage);
 }
 
 /// De bytes achter één bron, via de `data:`-URI die de resolver teruggeeft.
