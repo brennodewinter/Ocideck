@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -9,6 +11,7 @@ import '../models/storage_connection.dart';
 import '../utils/private_file_system.dart';
 import '../utils/log.dart';
 import 'asset_staging.dart';
+import 'git/draft_store_web.dart' show PrefsDraftStore;
 import 'git/outbox.dart';
 
 /// Wat er van OciDeck op déze schijf achterblijft, en hoe je het weghaalt.
@@ -75,12 +78,25 @@ class DiskTraces {
     }
   }
 
-  /// Het wachtende, nog niet gepushte werk van de repo met [slug].
-  ///
-  /// De vraag die vóór het opruimen gesteld moet worden: hierin staat werk dat
-  /// nergens anders bestaat.
-  Future<List<PendingCommit>> pendingCommitsFor(String slug) =>
-      Outbox(scope: slug).pending();
+  /// Ook een losse werkkopie of onleesbare opdracht kan uniek werk zijn.
+  Future<PendingGitWork> pendingGitWorkFor(String slug) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (kIsWeb) await prefs.reload();
+    final queue = Outbox(scope: slug, prefs: prefs);
+    final drafts = PrefsDraftStore(scope: slug, prefs: prefs);
+    final commits = await queue.pending();
+    final extra = {...queue.corruptDeckDirs, ...await drafts.storedDeckDirs()}
+      ..removeAll(commits.map((commit) => commit.deckDir));
+    // Een bevestiging geldt alleen voor de versies die toen zichtbaar waren.
+    // Bewaar geen concepttekst in de bevestiging.
+    final versions = {
+      for (final key in _gitKeys(prefs))
+        if (key.startsWith('git_outbox::$slug::') ||
+            key.startsWith('git_draft::$slug::'))
+          key: sha256.convert(utf8.encode(prefs.getString(key)!)).toString(),
+    };
+    return PendingGitWork._(commits, extra, versions);
+  }
 
   /// Ruim alles op wat [connection] op dit apparaat heeft achtergelaten.
   ///
@@ -113,17 +129,42 @@ class DiskTraces {
     bool discardPendingWork = false,
   }) async {
     if (slug.isEmpty) return const TraceRemoval.nothingToDo();
-    final outbox = Outbox(scope: slug);
-    final pending = await outbox.pending();
-    if (pending.isNotEmpty && !discardPendingWork) {
-      logWarning(
-        'DiskTraces: werkkopie van $slug blijft staan — '
-        '${pending.length} wachtende commit(s)',
-      );
-      return TraceRemoval(refusedPendingCommits: pending.length);
+    // Een storageSlug is één mapnaam en mag geen sleutelscheiding bevatten.
+    if (slug == '.' || slug == '..' || RegExp(r'[:/\\]').hasMatch(slug)) {
+      return const TraceRemoval(cleanupIncomplete: true);
     }
+    try {
+      if (!discardPendingWork) {
+        final pending = await pendingGitWorkFor(slug);
+        if (pending.isNotEmpty) {
+          return TraceRemoval(
+            refusedPendingCommits: pending.commits.length,
+            refusedOtherDecks: pending.otherDecks.length,
+          );
+        }
+      }
+      return await _removeGitCopy(slug, discardPendingWork);
+    } catch (error) {
+      // SharedPreferences wijzigt de cache al vóór de backend antwoordt.
+      // Een volgende poging moet het werk dat bleef staan weer kunnen zien.
+      logWarning('DiskTraces: Git-opruiming onvolledig', error.runtimeType);
+      try {
+        await (await SharedPreferences.getInstance()).reload();
+      } catch (reloadError) {
+        logWarning('DiskTraces: herladen mislukt', reloadError.runtimeType);
+      }
+      return const TraceRemoval(cleanupIncomplete: true);
+    }
+  }
 
+  Future<TraceRemoval> _removeGitCopy(
+    String slug,
+    bool discardPendingWork,
+  ) async {
     final support = await _support();
+    if (support == null && !kIsWeb) {
+      return const TraceRemoval(cleanupIncomplete: true);
+    }
     final removed = <String>[];
     var cleanupIncomplete = false;
     if (support != null) {
@@ -143,8 +184,27 @@ class DiskTraces {
       );
       return TraceRemoval(removedPaths: removed, cleanupIncomplete: true);
     }
-    final keys = await outbox.clear();
-    return TraceRemoval(removedPaths: removed, removedOutboxKeys: keys);
+    if (!discardPendingWork) return TraceRemoval(removedPaths: removed);
+    final prefs = await SharedPreferences.getInstance();
+    if (kIsWeb) await prefs.reload();
+    final drafts = PrefsDraftStore(scope: slug, prefs: prefs);
+    final dirs = await drafts.storedDeckDirs();
+    // Wis een opdracht vóór de tekst. Bij een geweigerde opdrachtverwijdering
+    // blijft de bijbehorende werkkopie zo beschikbaar.
+    final keys = await Outbox(scope: slug, prefs: prefs).clear();
+    for (final dir in dirs) {
+      await drafts.discardDeck(dir);
+    }
+    // Controleer ook de feitelijke opslag, buiten de geheugen-cache om.
+    if (!kIsWeb) await prefs.reload();
+    if ((await pendingGitWorkFor(slug)).isNotEmpty) {
+      return TraceRemoval(removedPaths: removed, cleanupIncomplete: true);
+    }
+    return TraceRemoval(
+      removedPaths: removed,
+      removedOutboxKeys: keys,
+      removedDraftKeys: dirs.length,
+    );
   }
 
   /// Gooi precies deze logo's weg — de bestanden waar zojuist het laatste
@@ -273,15 +333,20 @@ class DiskTraces {
     return hardened;
   }
 
-  /// Hoeveel nog niet gepushte commits er in totaal wachten, over alle repo's —
-  /// ook die van een verbinding die al is verwijderd.
+  /// Alleen voor inventarisatie. De stores zelf beheren hun eigen sleutels.
+  Iterable<String> _gitKeys(SharedPreferences prefs) => prefs.getKeys().where(
+    (key) => key.startsWith('git_outbox::') || key.startsWith('git_draft::'),
+  );
+
+  Iterable<String> _gitDeckKeys(SharedPreferences prefs) =>
+      _gitKeys(prefs).map((key) => key.substring(key.indexOf('::') + 2));
+
+  /// Tel ieder deck één keer, ook als zowel het concept als de opdracht
+  /// nog bestaat. Ook werk van verdwenen verbindingen telt vóór een reset.
   Future<int> pendingCommitCount() async {
-    final scopeless = Outbox();
-    var total = (await scopeless.pending()).length;
-    for (final slug in await scopeless.knownScopes()) {
-      total += (await Outbox(scope: slug).pending()).length;
-    }
-    return total;
+    final prefs = await SharedPreferences.getInstance();
+    if (kIsWeb) await prefs.reload();
+    return _gitDeckKeys(prefs).toSet().length;
   }
 
   /// Werk buiten de huidige verbindingen blijft bewaard, ook na het wijzigen
@@ -290,14 +355,7 @@ class DiskTraces {
   Future<bool> hasUnattachedGitWork(Set<String> activeScopes) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getKeys().any((key) {
-        final prefix = key.startsWith('git_outbox::')
-            ? 'git_outbox::'
-            : key.startsWith('git_draft::')
-            ? 'git_draft::'
-            : null;
-        if (prefix == null) return false;
-        final rest = key.substring(prefix.length);
+      if (_gitDeckKeys(prefs).any((rest) {
         final separator = rest.indexOf('::');
         return separator < 0 ||
             !activeScopes.contains(rest.substring(0, separator));
@@ -394,21 +452,36 @@ class DiskTraces {
   }
 }
 
+/// Toon ook de deckmappen waarvoor geen leesbare verzendopdracht bestaat.
+class PendingGitWork {
+  const PendingGitWork._(this.commits, this.otherDecks, this._versions);
+  final Map<String, String> _versions;
+
+  /// Een eerdere, gedeeltelijk geslaagde wisactie mag opnieuw. Voor
+  /// toegevoegd of gewijzigd werk is een nieuwe toestemming nodig.
+  bool covers(PendingGitWork current) => current._versions.entries.every(
+    (entry) => _versions[entry.key] == entry.value,
+  );
+
+  final List<PendingCommit> commits;
+  final Set<String> otherDecks;
+
+  bool get isNotEmpty => commits.isNotEmpty || otherDecks.isNotEmpty;
+}
+
 /// Wat een opruimpoging heeft gedaan — of juist bewust niet.
 class TraceRemoval {
   const TraceRemoval({
     this.removedPaths = const [],
     this.removedOutboxKeys = 0,
+    this.removedDraftKeys = 0,
     this.refusedPendingCommits = 0,
+    this.refusedOtherDecks = 0,
     this.cleanupIncomplete = false,
   });
 
   /// Er viel niets op te ruimen voor deze verbinding.
-  const TraceRemoval.nothingToDo()
-    : removedPaths = const [],
-      removedOutboxKeys = 0,
-      refusedPendingCommits = 0,
-      cleanupIncomplete = false;
+  const TraceRemoval.nothingToDo() : this();
 
   /// De mappen die daadwerkelijk zijn verwijderd.
   final List<String> removedPaths;
@@ -416,13 +489,18 @@ class TraceRemoval {
   /// Het aantal gewiste wachtrij-sleutels.
   final int removedOutboxKeys;
 
+  /// Het aantal gewiste concepten in browseropslag.
+  final int removedDraftKeys;
+
   /// Meer dan nul wanneer er níets is opgeruimd omdat er nog werk wachtte.
   final int refusedPendingCommits;
 
-  /// True when a local copy existed but could not be deleted. The outbox is
-  /// retained in that case so the failed cleanup is visible and retryable.
+  /// Aantal overige deckmappen dat de opruiming tegenhield.
+  final int refusedOtherDecks;
+
+  /// Een controle of wisactie is mislukt. Meld geen volledige verwijdering.
   final bool cleanupIncomplete;
 
   /// Of het opruimen is tegengehouden door wachtend werk.
-  bool get refused => refusedPendingCommits > 0;
+  bool get refused => refusedPendingCommits > 0 || refusedOtherDecks > 0;
 }

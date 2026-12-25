@@ -190,12 +190,22 @@ machine (desktop) or in your browser tab (web). This includes:
   the ordinary settings file. If a repository's contents are sensitive, that
   sensitivity is on this disk too, not only on the server.
 
-  **Removing the connection removes the clone.** Deleting a git connection in
-  Settings also deletes the clone under `git_clone/<connection>/`, the draft
-  store under `git_mirror/<connection>/` and the queued commits under the
-  `git_outbox::` keys. The keychain secret stays — deliberately, because it
-  belongs to the account rather than to this one connection, and a second
-  connection to the same server still needs it.
+  **Removing a Git connection.** If this is the last connection to the same
+  repository and branch, saving the change removes the local clone in
+  `git_clone/<scope>/`, any working copy in `git_mirror/<scope>/`, and the
+  browser drafts and queued changes for that storage area. Browser drafts
+  include the text of the deck and can remain in the browser profile even
+  when there is no queued change. They have no automatic expiry.
+
+  Before discarding unsent work, OciDeck shows the affected decks and any
+  available branch names and commit messages. Choose **Keep connection** to
+  leave the work in place. To discard it, choose **Remove anyway** and save
+  the settings. Cancelling before saving keeps the work. If a draft or queued
+  change appears or changes before you save, the connection stays available
+  and you need to confirm again. If cleanup fails, OciDeck reports the failure
+  and you can retry. Some items may already have been removed.
+  Files in your own folders, separate browser package copies
+  and account credentials in the keychain remain available.
 
   Working copies and queue entries created before the repository storage-key
   change remain under their older keys. They are not assigned to a new
@@ -206,13 +216,8 @@ machine (desktop) or in your browser tab (web). This includes:
   found; see *Recovering older Git drafts* in the user guide. A full app-data
   reset can still remove them, so make a backup before using it.
 
-  With one exception, and it is the important one: if that connection still has
-  commits that were never pushed, they exist nowhere else. OciDeck will not throw
-  them away without asking. It shows you which deck, which branch and which
-  commit message is at stake; if you decline, the connection stays and so does
-  the working copy. *Corrected 2026-07-22: until this release, removing a
-  connection left all of the above on disk. The paragraph said so, but the
-  behaviour was wrong, not the wording.*
+  *On 2026-07-22, connection removal was corrected to clean up local
+  working copies. Issue #3756 extends that cleanup to browser drafts.*
 
 - **Style-profile logos.** Importing a `.ocideckstyle` copies its logo into
   `style_logos/` in the application-support folder — often a client's corporate

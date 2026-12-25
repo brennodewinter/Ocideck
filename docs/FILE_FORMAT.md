@@ -179,6 +179,17 @@ Settings → Storage; a settings reset deliberately keeps them.
 
 *(Added 2026-11-08.)*
 
+### Browser drafts for Git
+
+The browser stores the working text of a Git deck in the preference
+`git_draft::<scope>::<deckDir>` as a JSON object mapping file names to text.
+A queued change has a separate `git_outbox::<scope>::<deckDir>` entry. The
+storage scope includes the repository and its configured branch. When the
+last connection to that scope is removed, confirming the discard and saving
+the settings clears both kinds of entry, including drafts without a queued
+change. Older entries without a scope, other scopes and separately saved
+`browserDeckPackageV1.<id>` packages stay in place.
+
 ## 2. Markdown Structure at a Glance
 
 ```markdown

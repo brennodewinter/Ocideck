@@ -325,7 +325,7 @@ void main() {
           isTrue,
         );
 
-        await notifier.addConnection(connection());
+        expect(notifier.state.connections.single.id, 'c1');
         await notifier.removeConnection('c1', discardPendingWork: true);
         expect(
           Directory('${support.path}/git_clone/$slug').existsSync(),

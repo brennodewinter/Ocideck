@@ -250,7 +250,9 @@ class Outbox {
       if (scope.isEmpty && key.substring(_prefix.length).contains('::')) {
         continue;
       }
-      await prefs.remove(key);
+      if (!await prefs.remove(key)) {
+        throw StateError('Git-opdracht niet verwijderd');
+      }
       removed++;
     }
     return removed;
