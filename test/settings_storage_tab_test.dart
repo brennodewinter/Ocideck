@@ -25,12 +25,17 @@ final class _TestTraces extends DiskTraces {
   Future<TraceRemoval> removeGitTraces(
     String slug, {
     bool discardPendingWork = false,
+    PendingGitWork? confirmedGitWork,
   }) async {
     if (failOnce) {
       failOnce = false;
       return const TraceRemoval(cleanupIncomplete: true);
     }
-    return super.removeGitTraces(slug, discardPendingWork: discardPendingWork);
+    return super.removeGitTraces(
+      slug,
+      discardPendingWork: discardPendingWork,
+      confirmedGitWork: confirmedGitWork,
+    );
   }
 }
 
