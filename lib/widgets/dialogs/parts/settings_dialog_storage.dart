@@ -664,3 +664,93 @@ extension _SettingsStorageTab on _SettingsDialogState {
     return (host == null || host.isEmpty) ? null : host;
   }
 }
+
+/// Vraagt of het wachtende werk weg mag, en noemt het bij
+/// naam: welk deck, op welke tak, met welke boodschap. Een aantal alleen zegt
+/// niets — de gebruiker moet kunnen herkennen of dít het werk is waar hij
+/// gisteren een uur aan zat.
+Future<bool> _confirmDiscardPendingWork(
+  BuildContext context,
+  PendingGitWork pending,
+) async {
+  final l10n = context.l10n;
+  final answer = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.d('Er wacht nog werk dat niet verstuurd is')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.d(
+              'Deze git-verbinding heeft wijzigingen die nog niet naar de server zijn gestuurd. Verwijder je de verbinding, dan gaat ook de werkkopie op dit apparaat weg — en bestaat dit werk nergens meer.',
+            ),
+            style: const TextStyle(fontSize: 13),
+          ),
+          const SizedBox(height: 10),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 200),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final line in [
+                    for (final commit in pending.commits)
+                      '${commit.deckDir}  ·  ${commit.branch}  ·  ${commit.message}',
+                    ...pending.otherDecks,
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        '•  $line',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l10n.d('Verbinding behouden')),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l10n.d('Toch verwijderen')),
+        ),
+      ],
+    ),
+  );
+  return answer ?? false;
+}
+
+Future<void> _showRemovalError(BuildContext context, [Object? error]) async {
+  if (error != null) {
+    logWarning('SettingsDialog: Git-opruiming mislukt', error.runtimeType);
+  }
+  final l10n = context.l10n;
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      content: Text(
+        error == null
+            ? l10n.d('Er wacht nog werk dat niet verstuurd is')
+            : l10n.d('Verwijderen is niet gelukt. Probeer het opnieuw.'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(l10n.d('OK')),
+        ),
+      ],
+    ),
+  );
+}

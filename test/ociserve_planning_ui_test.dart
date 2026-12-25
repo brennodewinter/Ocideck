@@ -3,6 +3,8 @@
 // de volledige app-shell is hier niet nodig en zou de tests alleen trager
 // maken.
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +26,7 @@ const _account = OciServeAccount(
 );
 
 const _authenticated = OciServeState(
-  settings: OciServeSettings(enabled: true),
+  settings: OciServeSettings(enabled: true, baseUrl: 'https://learn.example'),
   status: OciServeStatus.authenticated,
   account: _account,
 );
@@ -126,6 +128,47 @@ class _PlanningNotifier extends OciServeNotifier {
   }
 }
 
+class _CalendarNotifier extends _PlanningNotifier {
+  _CalendarNotifier()
+    : super(bookings: [_booking()], offeringDetail: _offering());
+
+  DateTime? expiry;
+  Completer<void>? delay;
+
+  void switchTo({String account = 'learner', String? server}) {
+    expiry = null;
+    state = _authenticated.copyWith(
+      account: OciServeAccount(id: account, memberships: _account.memberships),
+      settings: _authenticated.settings.copyWith(baseUrl: server),
+    );
+  }
+
+  void signOut() {
+    state = const OciServeState(status: OciServeStatus.signedOut);
+  }
+
+  @override
+  Future<DateTime?> calendarSubscriptionExpiry(String organizationId) async =>
+      expiry;
+
+  @override
+  Future<({Uri feedUrl, DateTime expiresAt})> issueCalendarSubscription(
+    String organizationId,
+  ) async {
+    actions.add('issue');
+    await delay?.future;
+    return (
+      feedUrl: Uri.parse('https://learn.example/feed/eenmalig'),
+      expiresAt: DateTime.now().toUtc().add(const Duration(days: 30)),
+    );
+  }
+
+  @override
+  Future<void> revokeCalendarSubscription(String organizationId) async {
+    actions.add('revoke');
+  }
+}
+
 OciServeTrainingSession _session({
   String id = 'ses-1',
   String lessonId = 'les-1',
@@ -221,6 +264,80 @@ Future<void> _pump(WidgetTester tester, Widget child, Object notifier) async {
 void main() {
   // Het agenda-abonnement (#2427) leest zijn verloopdatum uit SharedPreferences.
   SharedPreferences.setMockInitialValues({});
+
+  group('Agenda op een gedeeld apparaat (#3755)', () {
+    const view = OciServeBookingsView(organizationId: 'org');
+    const url = 'https://learn.example/feed/eenmalig';
+    final date = find.textContaining('Uw agenda is gekoppeld tot');
+
+    testWidgets('een getoonde datum verdwijnt meteen bij een accountwissel', (
+      tester,
+    ) async {
+      final notifier = _CalendarNotifier()
+        ..expiry = DateTime.now().toUtc().add(const Duration(days: 30));
+      await _pump(tester, view, notifier);
+      expect(date, findsOneWidget);
+      notifier.switchTo(account: 'ander');
+      await tester.pump();
+      expect(date, findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('Koppelen'), findsOneWidget);
+      await tester.tap(find.text('Koppelen'));
+      await tester.pumpAndSettle();
+      expect(find.text(url), findsOneWidget);
+      notifier.signOut();
+      await tester.pump();
+      expect(find.text(url), findsNothing);
+      expect(find.text('Kopieer'), findsNothing);
+      expect(date, findsNothing);
+    });
+
+    testWidgets('een vertraagde link verschijnt niet op de andere server', (
+      tester,
+    ) async {
+      final blocked = Completer<void>();
+      final notifier = _CalendarNotifier()..delay = blocked;
+      await _pump(tester, view, notifier);
+      await tester.tap(find.text('Koppelen'));
+      await tester.pump();
+      expect(notifier.actions, ['issue']);
+      notifier.switchTo(server: 'https://andere.example');
+      await tester.pumpAndSettle();
+      blocked.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(url), findsNothing);
+      expect(find.text('Koppelen'), findsOneWidget);
+      expect(date, findsNothing);
+    });
+
+    testWidgets('een oude bevestiging trekt de nieuwe koppeling niet in', (
+      tester,
+    ) async {
+      final notifier = _CalendarNotifier()
+        ..expiry = DateTime.now().toUtc().add(const Duration(days: 30));
+      await _pump(tester, view, notifier);
+      await tester.tap(find.text('Intrekken'));
+      await tester.pumpAndSettle();
+      notifier.switchTo(account: 'ander');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Intrekken'));
+      await tester.pumpAndSettle();
+      expect(notifier.actions, isEmpty);
+      expect(find.text('Koppelen'), findsOneWidget);
+    });
+
+    testWidgets('de kaart verbergt een datum ook zonder herladen na verloop', (
+      tester,
+    ) async {
+      final notifier = _CalendarNotifier()
+        ..expiry = DateTime.now().toUtc().add(const Duration(minutes: 5));
+      await _pump(tester, view, notifier);
+      expect(find.textContaining('Uw agenda-link verloopt op'), findsOneWidget);
+      await tester.pump(const Duration(minutes: 6));
+      expect(find.textContaining('Uw agenda-link verloopt op'), findsNothing);
+      expect(find.text('Koppelen'), findsOneWidget);
+    });
+  });
 
   group('Mijn inschrijvingen', () {
     testWidgets('toont binnenkort, geweest en aangeboden boekingen', (

@@ -182,6 +182,19 @@ Opslag; instellingen terugzetten behoudt ze bewust.
 
 *(Toegevoegd 2026-11-08.)*
 
+### Git-concepten in de browser
+
+De browser bewaart de werktekst van een Git-presentatie in de voorkeur
+`git_draft::<scope>::<deckDir>`. Het JSON-object koppelt bestandsnamen aan
+tekst. Een wijziging in de wachtrij heeft een eigen vermelding onder
+`git_outbox::<scope>::<deckDir>`. De opslagruimte hoort bij de repository
+en de ingestelde branch. Wie de laatste verbinding met deze opslagruimte
+verwijdert, het weggooien bevestigt en de instellingen opslaat, wist beide
+soorten vermeldingen. Dit geldt ook voor concepten zonder opdracht in de
+wachtrij. Oudere vermeldingen zonder koppeling, andere opslagruimten en
+afzonderlijk bewaarde pakketten onder `browserDeckPackageV1.<id>` blijven
+behouden.
+
 ## 2. Markdown-structuur in één oogopslag
 
 ```markdown
@@ -3335,6 +3348,18 @@ uitwisselbaarheid van auteurs blijft de draagbare export AE-1 gebruiken.
 Een lespakket kan een `theme.json` met een `definition`-object bevatten. Dat
 object gebruikt de profielvelden uit §3.2. Bij deze route ondersteunt OciDeck
 alleen gebundelde `asset:`-verwijzingen voor de profielafbeeldingen.
+
+### 7.3 Agendavoorkeuren van OciServe
+
+Een agenda-abonnement voegt geen velden toe aan presentaties, bijbestanden
+of lespakketten. OciDeck bewaart de vervaldatum als ISO 8601-tekst in UTC
+in de lokale voorkeuren. De sleutel begint met `ociserve_calendar_sub_expires_v2_`,
+gevolgd door de hexadecimale SHA-256-waarde in kleine letters van een compacte
+JSON-lijst in UTF-8. Die lijst bevat achtereenvolgens de genormaliseerde
+basis-URL van de server, het accountnummer en het organisatienummer.
+De voorkeur bevat geen feed-URL of toegangstoken. Oude sleutels zonder
+accountkoppeling worden verwijderd. Zie [Privacy](PRIVACY.md) voor de
+bewaartermijn en het terugzetten van de instellingen.
 
 ---
 

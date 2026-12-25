@@ -1,15 +1,43 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ocideck/models/git_settings.dart';
+import 'package:ocideck/services/disk_traces.dart';
+import 'package:ocideck/services/secret_store.dart';
 import 'package:ocideck/state/info_safety_provider.dart';
 import 'package:ocideck/state/settings_provider.dart';
 import 'package:ocideck/state/storage_status_provider.dart';
 import 'package:ocideck/widgets/connection_status.dart';
 import 'package:ocideck/widgets/dialogs/settings_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/pump_until.dart';
+
+final class _TestTraces extends DiskTraces {
+  _TestTraces({required super.supportDir, required this.failOnce});
+  bool failOnce;
+
+  @override
+  Future<TraceRemoval> removeGitTraces(
+    String slug, {
+    bool discardPendingWork = false,
+    PendingGitWork? confirmedGitWork,
+  }) async {
+    if (failOnce) {
+      failOnce = false;
+      return const TraceRemoval(cleanupIncomplete: true);
+    }
+    return super.removeGitTraces(
+      slug,
+      discardPendingWork: discardPendingWork,
+      confirmedGitWork: confirmedGitWork,
+    );
+  }
+}
 
 /// Het opslagtabblad: één lijst bestandsverbindingen, en de navigatie eronder.
 ///
@@ -527,6 +555,101 @@ void main() {
     expect(find.text('a.voorbeeld.nl'), findsNothing);
     expect(find.text('prive'), findsOneWidget);
   });
+
+  for (final outcome in [
+    'annuleren',
+    'opslaan',
+    'wisfout en opnieuw proberen',
+    'nieuw werk vóór Opslaan',
+    'bijgewerkt concept vóór Opslaan',
+  ]) {
+    testWidgets('los Git-concept na bevestiging en $outcome', (tester) async {
+      const repo = GitRepoConfig(
+        baseUrl: 'https://git.voorbeeld.nl',
+        owner: 'team',
+        repo: 'proef',
+      );
+      seedConnections([git('g', 'Proef', owner: repo.owner, repo: repo.repo)]);
+      final prefs = await SharedPreferences.getInstance();
+      final draft = 'git_draft::${repo.storageSlug}::decks/los';
+      final lateDraft = outcome.startsWith('nieuw');
+      final changed = outcome.endsWith('vóór Opslaan');
+      if (!lateDraft) await prefs.setString(draft, '{}');
+      final failOnce = outcome.startsWith('wisfout');
+      final save = outcome != 'annuleren';
+      final support = Directory.systemTemp.createTempSync(
+        'ocideck_git_settings_',
+      );
+      addTearDown(() => support.deleteSync(recursive: true));
+      await openSettings(
+        tester,
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(
+              diskTraces: _TestTraces(supportDir: support, failOnce: failOnce),
+              secretStore: SecretStore(canStore: false),
+            ),
+          ),
+        ],
+      );
+      final remove = find.byTooltip('Verbinding verwijderen');
+      await tapVisible(tester, remove);
+      if (!lateDraft) {
+        expect(find.textContaining('decks/los'), findsOneWidget);
+        await tapVisible(tester, find.text('Verbinding behouden'));
+        expect(remove, findsOneWidget);
+        expect(prefs.containsKey(draft), isTrue);
+        await tapVisible(tester, remove);
+        await tapVisible(tester, find.text('Toch verwijderen'));
+        expect(prefs.containsKey(draft), isTrue);
+      }
+      if (changed) await prefs.setString(draft, '{"deck.md":"later"}');
+      final action = find.descendant(
+        of: find.byKey(const Key('settings-footer')),
+        matching: find.text(save ? 'Opslaan' : 'Annuleren'),
+      );
+      await tapVisible(tester, action);
+      final error = find.text(
+        'Verwijderen is niet gelukt. Probeer het opnieuw.',
+      );
+      if (changed) {
+        expect(
+          find.text('Er wacht nog werk dat niet verstuurd is'),
+          findsOneWidget,
+        );
+        expect(prefs.getString(draft), '{"deck.md":"later"}');
+        expect(
+          jsonDecode(prefs.getString('storageConnections')!) as List,
+          hasLength(1),
+        );
+        await tapVisible(tester, find.text('OK'));
+        await tapVisible(tester, remove);
+        expect(find.textContaining('decks/los'), findsOneWidget);
+        await tapVisible(tester, find.text('Toch verwijderen'));
+        await tapVisible(tester, action);
+      }
+      if (failOnce) {
+        expect(error, findsOneWidget);
+        expect(prefs.containsKey(draft), isTrue);
+        expect(
+          jsonDecode(prefs.getString('storageConnections')!) as List,
+          hasLength(1),
+        );
+        await tapVisible(tester, find.text('OK'));
+        await tapVisible(tester, action);
+      }
+      await pumpUntil(
+        tester,
+        () =>
+            find.byType(SettingsDialog).evaluate().isEmpty ||
+            error.evaluate().isNotEmpty,
+      );
+      expect(error, findsNothing);
+      expect(prefs.containsKey(draft), !save);
+      final stored = jsonDecode(prefs.getString('storageConnections')!) as List;
+      expect(stored.length, save ? 0 : 1);
+    });
+  }
 
   testWidgets('een zoektreffer landt op het tabblad dat hij noemt', (
     tester,

@@ -47,7 +47,6 @@ import '../../services/file_service.dart';
 import '../../services/style_logo_bytes.dart';
 import '../../services/style_font_store.dart';
 import '../../services/web_asset_store.dart';
-import '../../services/git/outbox.dart';
 import '../../services/recovery_service.dart';
 import '../../utils/net_guard.dart';
 import '../../utils/sanitize_svg.dart';
@@ -604,7 +603,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
 
   /// Verbindingen waarvan de gebruiker heeft bevestigd dat hun wachtende,
   /// nog niet gepushte werk verloren mag gaan. Zie [_removeConnection].
-  final Set<String> _discardPendingWorkFor = {};
+  final Map<String, PendingGitWork> _confirmedGitWork = {};
 
   /// Verwijder een verbinding uit de bewerkkopie. Het formulier blijft staan:
   /// pas bij Opslaan telt de lijst, en tot dan mag Annuleren alles terugdraaien.
@@ -616,83 +615,29 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   Future<void> _removeConnection(String id) async {
     final connection = _connections.where((c) => c.id == id).firstOrNull;
     if (connection is GitConnection) {
-      final pending = await DiskTraces().pendingCommitsFor(
-        connection.repo.storageSlug,
+      final scope = connection.repo.storageSlug;
+      final shared = _connections.whereType<GitConnection>().any(
+        (other) => other.id != id && other.repo.storageSlug == scope,
       );
-      if (!mounted) return;
-      if (pending.isNotEmpty) {
-        final go = await _confirmDiscardPendingWork(connection, pending);
-        if (!go || !mounted) return;
-        _discardPendingWorkFor.add(id);
+      if (!shared) {
+        try {
+          final pending = await DiskTraces().pendingGitWorkFor(scope);
+          if (!mounted) return;
+          if (pending.isNotEmpty) {
+            final go = await _confirmDiscardPendingWork(context, pending);
+            if (!go || !mounted) return;
+            _confirmedGitWork[scope] = pending;
+          }
+        } catch (error) {
+          if (mounted) await _showRemovalError(context, error);
+          return;
+        }
       }
     }
     setState(() {
       _connections.removeWhere((c) => c.id == id);
       if (_expandedConnectionId == id) _expandedConnectionId = null;
     });
-  }
-
-  /// Vraagt of het wachtende werk van [connection] weg mag, en noemt het bij
-  /// naam: welk deck, op welke tak, met welke boodschap. Een aantal alleen zegt
-  /// niets — de gebruiker moet kunnen herkennen of dít het werk is waar hij
-  /// gisteren een uur aan zat.
-  Future<bool> _confirmDiscardPendingWork(
-    GitConnection connection,
-    List<PendingCommit> pending,
-  ) async {
-    final l10n = context.l10n;
-    final answer = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.d('Er wacht nog werk dat niet verstuurd is')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.d(
-                'Deze git-verbinding heeft wijzigingen die nog niet naar de server zijn gestuurd. Verwijder je de verbinding, dan gaat ook de werkkopie op dit apparaat weg — en bestaat dit werk nergens meer.',
-              ),
-              style: const TextStyle(fontSize: 13),
-            ),
-            const SizedBox(height: 10),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 200),
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final commit in pending)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Text(
-                          '•  ${commit.deckDir}  ·  ${commit.branch}  ·  ${commit.message}',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: Theme.of(ctx).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.d('Verbinding behouden')),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.d('Toch verwijderen')),
-          ),
-        ],
-      ),
-    );
-    return answer ?? false;
   }
 
   /// Hernoem een verbinding in de bewerkkopie.
@@ -760,17 +705,36 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   Future<void> _save() async {
     if (_saved || _aiProfiles.saving) return;
     if (_aiProfiles.dirty && !await _aiProfiles.save()) return;
-    if (mounted) _commitSettings();
-  }
-
-  void _commitSettings() {
+    if (!mounted) return;
     _saved = true;
     final notifier = ref.read(settingsProvider.notifier);
+    try {
+      final applied = await notifier.setConnections(
+        _normalizedConnections(),
+        confirmedGitWork: _confirmedGitWork,
+      );
+      if (!applied) {
+        if (!mounted) return;
+        _saved = false;
+        setState(() {
+          _confirmedGitWork.clear();
+          for (final old in ref.read(settingsProvider).connections) {
+            if (!_connections.any((c) => c.id == old.id)) _connections.add(old);
+          }
+        });
+        await _showRemovalError(context);
+        return;
+      }
+    } catch (error) {
+      _saved = false;
+      if (mounted) await _showRemovalError(context, error);
+      return;
+    }
+    if (mounted) _commitSettings(notifier);
+  }
+
+  void _commitSettings(SettingsNotifier notifier) {
     notifier.saveLanguagePreview(_initialLanguageCode);
-    notifier.setConnections(
-      _normalizedConnections(),
-      discardPendingWorkFor: _discardPendingWorkFor,
-    );
     notifier.setExportDirectory(_exportDirectory);
     notifier.setStartDirectory(document: true, path: _documentStartDirectory);
     notifier.setStartDirectory(
@@ -802,8 +766,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     // De configuraties zijn hierboven als één lijst weggeschreven; hier blijven
     // alleen de geheimen over, die per verbinding hun eigen keychain-entry
     // hebben.
-    for (final form in _gitForms.values) {
-      form.saveSecret(notifier);
+    for (final git in _connections.whereType<GitConnection>()) {
+      _gitForms[git.id]?.saveSecret(notifier);
     }
     for (final form in _webdavForms.values) {
       form.saveSecret(notifier);

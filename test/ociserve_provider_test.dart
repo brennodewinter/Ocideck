@@ -14,6 +14,7 @@ import 'package:ocideck/models/ociserve_settings.dart';
 import 'package:ocideck/models/playback.dart';
 import 'package:ocideck/models/rehearsal.dart';
 import 'package:ocideck/services/ociserve/ociserve_auth.dart';
+import 'package:ocideck/services/ociserve/ociserve_exam_outbox.dart';
 import 'package:ocideck/services/ociserve/ociserve_gateway.dart';
 import 'package:ocideck/services/ociserve/ociserve_http.dart';
 import 'package:ocideck/services/ociserve/ociserve_step_up.dart';
@@ -250,6 +251,7 @@ class _FakeApi implements OciServeApi {
 
   Completer<OciServeAccount>? meCompleter;
   Completer<void>? reportCompleter;
+  final firstReport = Completer<void>();
   OciServeInstallation installationValue = _installation;
   Object? installationError;
   OciServeOidcConfiguration oidcValue = _oidc;
@@ -317,6 +319,7 @@ class _FakeApi implements OciServeApi {
   );
 
   Object? lessonOpenedError;
+  Completer<void>? lessonOpenedGate;
   int lessonOpenedCalls = 0;
   final lessonOpenedKeys = <String>[];
 
@@ -330,6 +333,7 @@ class _FakeApi implements OciServeApi {
   }) async {
     lessonOpenedCalls++;
     lessonOpenedKeys.add(idempotencyKey);
+    if (lessonOpenedGate != null) await lessonOpenedGate!.future;
     final error = lessonOpenedError;
     if (error != null) throw error;
   }
@@ -471,6 +475,7 @@ class _FakeApi implements OciServeApi {
     required OciServePlaybackSnapshot snapshot,
   }) async {
     reports++;
+    if (!firstReport.isCompleted) firstReport.complete();
     lastSnapshot = snapshot;
     if (failReports) throw StateError('offline');
     await reportCompleter?.future;
@@ -1558,6 +1563,278 @@ void main() {
     }
   });
 
+  for (final web in [false, true]) {
+    const other = OciServeAccount(
+      id: 'other',
+      memberships: [OciServeMembership(organizationId: 'org')],
+    );
+    test(
+      'pending reports follow the active account on ${web ? "web" : "native"}',
+      () async {
+        if (web) {
+          api.installationValue = OciServeInstallation(
+            clientId: '',
+            issuer: _installation.issuer,
+            webSession: true,
+          );
+        }
+        final container = _container(
+          api,
+          secrets,
+          webSession: web ? _FakeWebSession() : null,
+        );
+        addTearDown(container.dispose);
+        final notifier = container.read(ociServeProvider.notifier);
+        OciServeState current() => container.read(ociServeProvider);
+        Future<void> queue() => notifier.reportPlayback(
+          session: _session(account: current().account!.id),
+          report: _report,
+          startedAt: DateTime.now(),
+        );
+        Future<void> checkServerChangeBlocked() async {
+          await expectLater(
+            notifier.saveSettings(
+              _settings.copyWith(baseUrl: 'https://other.example'),
+            ),
+            throwsA(
+              isA<OciServeException>().having(
+                (error) => error.code,
+                'code',
+                'pending_reports_not_discarded',
+              ),
+            ),
+          );
+          expect(current().settings.baseUrl, _settings.baseUrl);
+          expect(current().pendingReports, 0);
+        }
+
+        await notifier.saveSettings(_settings);
+        expect(await notifier.login(), isTrue);
+        await notifier.flushPendingReports();
+        await queue();
+        api.failReports = true;
+        await notifier.flushPendingReports();
+        final first = api.lastSnapshot!.sessionId;
+        expect(current().pendingReports, 1);
+
+        // Ook vóór de achtergrondcontrole mag geen oude telling oplichten.
+        final visible = <int>[];
+        container.listen(ociServeProvider, (_, next) {
+          if (!next.authenticated || next.account?.id == other.id) {
+            visible.add(next.pendingReports);
+          }
+        });
+        expect(await notifier.logout(), isTrue);
+        expect(current().pendingSync, 0);
+        expect(current().warningCode, isNull);
+        await checkServerChangeBlocked();
+        api.account = other;
+        expect(await notifier.login(), isTrue);
+        await notifier.flushPendingReports();
+        expect(visible, isNotEmpty);
+        expect(visible, everyElement(0));
+        expect(current().warningCode, isNull);
+        expect(api.reports, 1);
+
+        await queue();
+        expect(current().pendingReports, 1);
+        await queue();
+        await notifier.flushPendingReports();
+        expect(current().pendingReports, 2);
+        expect(api.lastSnapshot!.sessionId, isNot(first));
+        api.failReports = false;
+        await notifier.flushPendingReports();
+        expect(current().pendingReports, 0);
+        expect(api.reports, 5);
+
+        await checkServerChangeBlocked();
+
+        // Alleen het rapport van het eerste account moet nog bestaan.
+        api.account = _account;
+        api.failReports = true;
+        expect(await notifier.login(forceLogin: true), isTrue);
+        await notifier.flushPendingReports();
+        expect(current().pendingReports, 1);
+        expect(api.lastSnapshot!.sessionId, first);
+        api.failReports = false;
+        await notifier.flushPendingReports();
+        expect(api.lastSnapshot!.sessionId, first);
+        expect(current().pendingReports, 0);
+        expect(await secrets.readOciServeOutbox(_settings.baseUrl), isNull);
+      },
+    );
+
+    test(
+      'reloading the provider restores only own durable reports on ${web ? "web" : "native"}',
+      () async {
+        final browser = web ? _FakeWebSession() : null;
+        if (browser != null) {
+          api.installationValue = OciServeInstallation(
+            clientId: '',
+            issuer: _installation.issuer,
+            webSession: true,
+          );
+          browser.restored = await browser.login(_settings);
+        }
+        final first = _container(api, secrets, webSession: browser);
+        final notifier = first.read(ociServeProvider.notifier);
+        await notifier.saveSettings(_settings);
+        expect(await notifier.login(forceLogin: true), isTrue);
+        await notifier.flushPendingReports();
+        await notifier.reportPlayback(
+          session: _session(),
+          report: _report,
+          startedAt: DateTime.now(),
+        );
+        first.dispose();
+
+        api.failReports = true;
+        for (final account in [other, _account]) {
+          api.account = account;
+          final fresh = _container(api, secrets, webSession: browser);
+          addTearDown(fresh.dispose);
+          final ready = Completer<void>();
+          fresh.listen(ociServeProvider, (_, next) {
+            if (next.authenticated && !ready.isCompleted) ready.complete();
+          });
+          await ready.future;
+          await fresh.read(ociServeProvider.notifier).flushPendingReports();
+          expect(fresh.read(ociServeProvider).account?.id, account.id);
+          expect(
+            fresh.read(ociServeProvider).pendingReports,
+            !web && account.id == _account.id ? 1 : 0,
+          );
+        }
+      },
+    );
+  }
+
+  test(
+    'a delayed enqueue updates the same account after remember-login changes',
+    () async {
+      final container = _container(api, secrets);
+      addTearDown(container.dispose);
+      final notifier = container.read(ociServeProvider.notifier);
+      await notifier.saveSettings(_settings);
+      expect(await notifier.login(), isTrue);
+      await notifier.flushPendingReports();
+
+      final gate = Completer<void>();
+      final blocked = OciServeOutboxMutex.serialized(
+        _settings.baseUrl,
+        () => gate.future,
+      );
+      final enqueue = notifier.reportPlayback(
+        session: _session(),
+        report: _report,
+        startedAt: DateTime.now(),
+      );
+      await notifier.saveSettings(_settings.copyWith(rememberLogin: false));
+      gate.complete();
+      await blocked;
+      await enqueue;
+      expect(container.read(ociServeProvider).pendingReports, 1);
+    },
+  );
+
+  test(
+    'a delayed enqueue cannot move to another server or restore a signed-out count',
+    () async {
+      final container = _container(api, secrets);
+      addTearDown(container.dispose);
+      final notifier = container.read(ociServeProvider.notifier);
+      await notifier.saveSettings(_settings);
+      expect(await notifier.login(), isTrue);
+      await notifier.flushPendingReports();
+
+      final gate = Completer<void>();
+      final blocked = OciServeOutboxMutex.serialized(
+        _settings.baseUrl,
+        () => gate.future,
+      );
+      final enqueue = notifier.reportPlayback(
+        session: _session(),
+        report: _report,
+        startedAt: DateTime.now(),
+      );
+      await notifier.logout();
+      const otherServer = 'https://other.example';
+      final change = expectLater(
+        notifier.saveSettings(_settings.copyWith(baseUrl: otherServer)),
+        throwsA(
+          isA<OciServeException>().having(
+            (error) => error.code,
+            'code',
+            'pending_reports_not_discarded',
+          ),
+        ),
+      );
+      gate.complete();
+      await blocked;
+      await enqueue;
+      await change;
+      expect(container.read(ociServeProvider).pendingSync, 0);
+      expect(
+        await secrets.readOciServeOutbox(_settings.baseUrl),
+        contains('"account_id":"user"'),
+      );
+      expect(await secrets.readOciServeOutbox(otherServer), isNull);
+    },
+  );
+
+  test(
+    'progress counts all own reports, including legacy, but leaves exam answers alone',
+    () async {
+      final container = _container(api, secrets);
+      addTearDown(container.dispose);
+      final notifier = container.read(ociServeProvider.notifier);
+      await notifier.saveSettings(_settings);
+      expect(await notifier.login(), isTrue);
+      await notifier.flushPendingReports();
+      const exam = {
+        'account_id': 'user',
+        'organization_id': 'org',
+        'kind': 'exam_answer_v1',
+      };
+      await secrets.writeOciServeOutbox(
+        _settings.baseUrl,
+        jsonEncode([
+          exam,
+          for (var i = 0; i < 6; i++)
+            {
+              'account_id': 'user',
+              'organization_id': 'org',
+              'snapshot': {
+                'session_id': 'legacy-$i',
+                'course_version_id': 'v1',
+                'lesson_id': 'l1',
+                'started_at': '2026-09-06T00:00:00.000Z',
+                'ended_at': '2026-09-06T00:01:00.000Z',
+                'last_slide_anchor': 'a',
+                'completed': false,
+                'slide_time_ms': {'a': 1},
+              },
+            },
+        ]),
+      );
+      api.reportCompleter = Completer<void>();
+      final flushing = notifier.flushPendingReports();
+      await api.firstReport.future;
+      expect(container.read(ociServeProvider).pendingReports, 6);
+      api.reportCompleter!.complete();
+      await flushing;
+      expect(api.reports, 5);
+      expect(container.read(ociServeProvider).pendingReports, 1);
+      await notifier.flushPendingReports();
+      expect(api.reports, 6);
+      expect(container.read(ociServeProvider).pendingReports, 0);
+      expect(
+        jsonDecode((await secrets.readOciServeOutbox(_settings.baseUrl))!),
+        [exam],
+      );
+    },
+  );
+
   test('queued playback rechecks active membership before sending', () async {
     final container = _container(api, secrets);
     addTearDown(container.dispose);
@@ -1598,6 +1875,9 @@ void main() {
       await notifier.login().timeout(const Duration(milliseconds: 200)),
       isTrue,
     );
+    // Aanmelden wacht niet op de opslag of de server. Controleer de nieuwe
+    // telling zodra de achtergrondcontrole de eigen wachtrij heeft gelezen.
+    await api.firstReport.future;
     expect(container.read(ociServeProvider).pendingReports, 1);
     api.reportCompleter!.complete();
     await notifier.flushPendingReports();
@@ -2263,6 +2543,41 @@ void main() {
       });
     }
   });
+
+  test(
+    'a late lesson-open failure cannot add a report to a new account',
+    () async {
+      final container = _container(api, secrets);
+      addTearDown(container.dispose);
+      final notifier = container.read(ociServeProvider.notifier);
+      await notifier.saveSettings(_settings);
+      expect(await notifier.login(), isTrue);
+      api.lessonOpenedError = const OciServeException('network');
+      api.lessonOpenedGate = Completer<void>();
+      await notifier.openLessonPackage(
+        organizationId: 'org',
+        lesson: const OciServeFeedItem(
+          versionId: 'v1',
+          lessonId: 'l1',
+          title: 'Les',
+        ),
+        open: (bytes, password, profile, session) async => true,
+      );
+      expect(api.lessonOpenedCalls, 1);
+      api.account = const OciServeAccount(
+        id: 'other',
+        memberships: [OciServeMembership(organizationId: 'org')],
+      );
+      expect(await notifier.login(forceLogin: true), isTrue);
+      await notifier.flushPendingReports();
+
+      api.lessonOpenedGate!.complete();
+      await Future<void>.delayed(Duration.zero);
+      await notifier.flushPendingReports();
+      expect(container.read(ociServeProvider).pendingReports, 0);
+      expect(api.lessonOpenedCalls, 1);
+    },
+  );
 
   test('een mislukte les-open-audit herhaalt met dezelfde sleutel', () async {
     api.lessonOpenedError = const OciServeException('network');

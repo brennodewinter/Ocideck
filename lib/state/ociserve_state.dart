@@ -71,6 +71,8 @@ class OciServeState {
   final String? errorCode;
   final String? warningCode;
   final String? identityProviderHost;
+
+  /// Wachtende voortgang voor het actieve account op deze server.
   final int pendingReports;
 
   /// Er ligt een bewaarde aanmelding ("ingelogd blijven") voor deze server in
@@ -117,17 +119,31 @@ class OciServeState {
     int? pendingReports,
     bool? hasStoredLogin,
     bool? serverReachable,
-  }) => OciServeState(
-    settings: settings ?? this.settings,
-    status: status ?? this.status,
-    account: clearAccount ? null : account ?? this.account,
-    errorCode: clearError ? null : errorCode ?? this.errorCode,
-    warningCode: clearWarning ? null : warningCode ?? this.warningCode,
-    identityProviderHost: clearIdentityProviderHost
-        ? null
-        : identityProviderHost ?? this.identityProviderHost,
-    pendingReports: pendingReports ?? this.pendingReports,
-    hasStoredLogin: hasStoredLogin ?? this.hasStoredLogin,
-    serverReachable: serverReachable ?? this.serverReachable,
-  );
+  }) {
+    // De wachtrij overleeft het afmelden. De telling en de bijbehorende
+    // waarschuwing mogen ook tijdens het aanmelden nergens meeverhuizen.
+    final sameSession =
+        authenticated &&
+        !clearAccount &&
+        (account == null || account.id == this.account?.id) &&
+        (status == null || status == OciServeStatus.authenticated) &&
+        (settings == null ||
+            (settings.enabled &&
+                settings.normalizedBaseUrl == this.settings.normalizedBaseUrl));
+    return OciServeState(
+      settings: settings ?? this.settings,
+      status: status ?? this.status,
+      account: clearAccount ? null : account ?? this.account,
+      errorCode: clearError ? null : errorCode ?? this.errorCode,
+      warningCode: clearWarning
+          ? null
+          : warningCode ?? (sameSession ? this.warningCode : null),
+      identityProviderHost: clearIdentityProviderHost
+          ? null
+          : identityProviderHost ?? this.identityProviderHost,
+      pendingReports: sameSession ? pendingReports ?? this.pendingReports : 0,
+      hasStoredLogin: hasStoredLogin ?? this.hasStoredLogin,
+      serverReachable: serverReachable ?? this.serverReachable,
+    );
+  }
 }

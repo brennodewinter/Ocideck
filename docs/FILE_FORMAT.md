@@ -179,6 +179,17 @@ Settings → Storage; a settings reset deliberately keeps them.
 
 *(Added 2026-11-08.)*
 
+### Browser drafts for Git
+
+The browser stores the working text of a Git deck in the preference
+`git_draft::<scope>::<deckDir>` as a JSON object mapping file names to text.
+A queued change has a separate `git_outbox::<scope>::<deckDir>` entry. The
+storage scope includes the repository and its configured branch. When the
+last connection to that scope is removed, confirming the discard and saving
+the settings clears both kinds of entry, including drafts without a queued
+change. Older entries without a scope, other scopes and separately saved
+`browserDeckPackageV1.<id>` packages stay in place.
+
 ## 2. Markdown Structure at a Glance
 
 ```markdown
@@ -3447,6 +3458,17 @@ OciDeck accepts no plaintext or mixed-member fallback for this route. The random
 ASCII password is returned only by the session-opening response, used to decode
 the verified package in memory and then forgotten. The portable export remains
 AE-1 for interoperability with the existing author workflow.
+
+### 7.3 OciServe calendar preferences
+
+Calendar subscriptions add no fields to decks, sidecars or lesson packages.
+OciDeck stores the expiry as a UTC ISO 8601 string in local preferences.
+The key is `ociserve_calendar_sub_expires_v2_` followed by the lowercase
+hexadecimal SHA-256 digest of a compact UTF-8 JSON array containing the
+normalised server base URL, account ID and organisation ID in that order.
+The preference contains neither the feed URL nor its token. Older keys
+without an account binding are discarded. See [Privacy](PRIVACY.md)
+for retention and reset behaviour.
 
 ---
 

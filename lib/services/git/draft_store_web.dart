@@ -135,13 +135,16 @@ class PrefsDraftStore implements DraftStore {
   Future<void> discardDeck(String deckDir) async {
     // Wist alléén deze sleutel, nooit het hele domein: hier staan ook de
     // instellingen van de gebruiker.
-    await (await _prefs()).remove(_keyFor(deckDir));
+    if (!await (await _prefs()).remove(_keyFor(deckDir))) {
+      throw StateError('Git-concept niet verwijderd');
+    }
   }
 
-  @override
-  Future<List<String>> deckDirs() async {
+  /// Ook achtergebleven en onleesbare concepten horen bij de werkkopie.
+  /// Lees voor het opruimen alleen de sleutels, zonder de inhoud te openen.
+  Future<List<String>> storedDeckDirs() async {
     final prefs = await _prefs();
-    final dirs = <String>[
+    return <String>[
       for (final key in prefs.getKeys())
         if (key.startsWith(_scopedPrefix) &&
             // Ongescoped mag de sleutels van andere repo's niet oppikken.
@@ -149,6 +152,11 @@ class PrefsDraftStore implements DraftStore {
                 key.substring(_scopedPrefix.length).contains('::')))
           key.substring(_scopedPrefix.length),
     ]..sort();
+  }
+
+  @override
+  Future<List<String>> deckDirs() async {
+    final dirs = await storedDeckDirs();
     // Alleen wat de layout volgt: een sleutel die iets anders is geworden is
     // geen deck.
     return dirs.where((d) => GitRepoLayout.deckNameOf(d) != null).toList();

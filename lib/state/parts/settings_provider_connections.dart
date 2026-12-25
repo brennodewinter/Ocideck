@@ -35,14 +35,40 @@ extension SettingsNotifierConnections on SettingsNotifier {
   /// weg mag. Staat een verbinding daar niet in en wacht er nog werk, dan blijft
   /// haar werkkopie staan — liever een spoor dat de gebruiker zelf kan wissen
   /// dan werk dat stil verdwijnt.
-  Future<void> setConnections(
+  ///
+  /// Geeft false terug als nieuw werk de verwijdering tegenhoudt. Bewaar dan
+  /// ook de verbinding zelf zodat de gebruiker zijn werk nog kan openen.
+  Future<bool> setConnections(
     List<StorageConnection> connections, {
     Set<String> discardPendingWorkFor = const {},
+    Map<String, PendingGitWork> confirmedGitWork = const {},
   }) async {
     final gone = [
       for (final c in currentState.connections)
         if (!connections.any((n) => n.id == c.id)) c,
     ];
+    // Een tweede verbinding kan dezelfde werkkopie gebruiken. Verwijder
+    // alleen de laatste verwijzing en behoud bij een wisfout de mogelijkheid
+    // om vanuit Instellingen opnieuw op te ruimen.
+    final retained = connections
+        .whereType<GitConnection>()
+        .map((connection) => connection.repo.storageSlug)
+        .toSet();
+    for (final connection in gone.whereType<GitConnection>()) {
+      final scope = connection.repo.storageSlug;
+      if (!retained.add(scope)) continue;
+      final removal = await _diskTraces.removeTracesOf(
+        connection,
+        discardPendingWork: discardPendingWorkFor.contains(connection.id),
+        confirmedGitWork: confirmedGitWork[scope],
+      );
+      if (removal.refused) return false;
+      if (removal.cleanupIncomplete) {
+        throw StateError(
+          'De lokale werkkopie van ${connection.name} kon niet volledig worden verwijderd.',
+        );
+      }
+    }
     currentState = currentState.copyWith(connections: connections);
     await _persist('setConnections', (prefs) async {
       await prefs.setString(
@@ -57,17 +83,7 @@ extension SettingsNotifierConnections on SettingsNotifier {
       await prefs.remove('webdavServer');
       await prefs.remove('gitRepo');
     });
-    for (final connection in gone) {
-      final removal = await _diskTraces.removeTracesOf(
-        connection,
-        discardPendingWork: discardPendingWorkFor.contains(connection.id),
-      );
-      if (removal.cleanupIncomplete) {
-        throw StateError(
-          'De lokale werkkopie van ${connection.name} kon niet volledig worden verwijderd.',
-        );
-      }
-    }
+    return true;
   }
 
   /// Voeg een verbinding achteraan toe.

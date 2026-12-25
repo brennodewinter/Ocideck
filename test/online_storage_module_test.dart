@@ -1,9 +1,13 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocideck/l10n/app_localizations.dart';
 import 'package:ocideck/models/git_settings.dart';
 import 'package:ocideck/models/storage_connection.dart';
+import 'package:ocideck/services/disk_traces.dart';
 import 'package:ocideck/state/integration_registry.dart';
 import 'package:ocideck/state/module_registry.dart';
 import 'package:ocideck/state/online_storage_provider.dart';
@@ -43,7 +47,21 @@ void main() {
       Map<String, Object> prefs = const {},
     }) async {
       SharedPreferences.setMockInitialValues({...prefs});
-      final container = ProviderContainer();
+      // Zonder het platformkanaal voor path_provider moet de native proef
+      // zelf een geldige, lege map voor de Git-werkkopie aanbieden.
+      final support = kIsWeb
+          ? null
+          : await Directory.systemTemp.createTemp('online_storage_module_');
+      if (support != null) addTearDown(() => support.delete(recursive: true));
+      final container = ProviderContainer(
+        overrides: [
+          if (support != null)
+            settingsProvider.overrideWith(
+              (_) =>
+                  SettingsNotifier(diskTraces: DiskTraces(supportDir: support)),
+            ),
+        ],
+      );
       addTearDown(container.dispose);
       // Beide notifiers laten laden: de module leest zijn voorkeursleutel en
       // de instellingen hun verbindingslijst.
@@ -94,7 +112,11 @@ void main() {
       await c.read(settingsProvider.notifier).setConnections([gitVerbinding()]);
       expect(c.read(onlineStorageEnabledProvider), isTrue);
 
-      await c.read(settingsProvider.notifier).setConnections(const []);
+      expect(
+        await c.read(settingsProvider.notifier).setConnections(const []),
+        isTrue,
+      );
+      expect(c.read(settingsProvider).connections, isEmpty);
       expect(c.read(onlineStorageEnabledProvider), isFalse);
       expect(c.read(onlineStorageRevealProvider), isFalse);
     });
@@ -102,7 +124,11 @@ void main() {
     test('een opgeslagen keuze wint van verdwijnende inhoud', () async {
       final c = await vers(prefs: {'onlineStorageEnabled': true});
       await c.read(settingsProvider.notifier).setConnections([gitVerbinding()]);
-      await c.read(settingsProvider.notifier).setConnections(const []);
+      expect(
+        await c.read(settingsProvider.notifier).setConnections(const []),
+        isTrue,
+      );
+      expect(c.read(settingsProvider).connections, isEmpty);
       expect(c.read(onlineStorageEnabledProvider), isTrue);
     });
 
